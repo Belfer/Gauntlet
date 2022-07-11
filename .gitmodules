@@ -1,3 +1,4 @@
 [submodule "Project/extern/MetroEngine"]
 	path = Project/extern/MetroEngine
 	url = https://github.com/ConorDamery/MetroEngine.git
+	branch = v0.1.0
