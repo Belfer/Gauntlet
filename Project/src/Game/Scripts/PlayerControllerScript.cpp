@@ -1,18 +1,17 @@
-#include "Scripts/PlayerControllerScript.hpp"
+#include "Game/Scripts/PlayerControllerScript.hpp"
 
-#include "Framework/InputSystem.hpp"
-#include "Framework/Camera.hpp"
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "Framework/Scripts/Body3DScript.hpp"
-#include "Scripts/CharacterControllerScript.hpp"
-#include "Scripts/HealthScript.hpp"
-#include "Scripts/CollisionFlags.hpp"
+#include <Framework/InputSystem.hpp>
+#include <Framework/Camera.hpp>
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include <Framework/Scripts/Body3DScript.hpp>
 
-#include "Scripts/KeyScript.hpp"
-#include "Scripts/TreasureScript.hpp"
-#include "Scripts/PotionScript.hpp"
-
-#include "Levels/LevelMenu.hpp"
+#include "Game/Scripts/CharacterControllerScript.hpp"
+#include "Game/Scripts/HealthScript.hpp"
+#include "Game/Scripts/CollisionFlags.hpp"
+#include "Game/Scripts/KeyScript.hpp"
+#include "Game/Scripts/TreasureScript.hpp"
+#include "Game/Scripts/PotionScript.hpp"
+#include "Game/Levels/LevelMenu.hpp"
 
 #include <imgui.h>
 

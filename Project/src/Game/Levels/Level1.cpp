@@ -1,26 +1,22 @@
-#include "Levels/Level1.hpp"
+#include "Game/Levels/Level1.hpp"
 
-#include "Framework/GaunApplication.hpp"
+#include <Framework/Application.hpp>
+#include <Framework/AudioLoader.hpp>
+#include <Framework/TextureLoader.hpp>
+#include <Framework/ShaderLoader.hpp>
+#include <Framework/ModelLoader.hpp>
+#include <Framework/Physics3DManager.hpp>
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include <Framework/Scripts/ModelScript.hpp>
+#include <Framework/Scripts/Body3DScript.hpp>
 
-#include "Framework/AudioLoader.hpp"
-#include "Framework/TextureLoader.hpp"
-#include "Framework/ShaderLoader.hpp"
-#include "Framework/ModelLoader.hpp"
-#include "Framework/Physics3DManager.hpp"
-
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "Framework/Scripts/ModelScript.hpp"
-#include "Framework/Scripts/Body3DScript.hpp"
-
-#include "Scripts/HudScript.hpp"
-#include "SpawnUtils.hpp"
+#include "Game/Scripts/HudScript.hpp"
+#include "Game/SpawnUtils.hpp"
 
 using namespace Metro;
 
-void Level1::Load(Application& application)
+void Level1::Load(Application& app)
 {
-    auto& app = reinterpret_cast<GaunApplication&>(application);
-
     auto& camera = app.GetCamera();
     camera.SetClearColor(vec4(0.1f, 0.05f, 0.05f, 1.f));
     camera.SetForwardVector(vec3(0, 0, 1));

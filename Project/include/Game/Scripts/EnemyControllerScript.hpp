@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Framework/Script.hpp"
+#include <Framework/Script.hpp>
 
 enum struct EnemyType { RANGE, MELEE };
 enum struct EnemyState { IDLE, WANDER, SEEK, FLEE, ATTACK };

@@ -1,10 +1,10 @@
-#include "Scripts/ProjectileScript.hpp"
+#include "Game/Scripts/ProjectileScript.hpp"
 
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "Framework/Scripts/Body3DScript.hpp"
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include <Framework/Scripts/Body3DScript.hpp>
 
-#include "Scripts/CharacterControllerScript.hpp"
-#include "Scripts/PlayerControllerScript.hpp"
+#include "Game/Scripts/CharacterControllerScript.hpp"
+#include "Game/Scripts/PlayerControllerScript.hpp"
 
 using namespace Metro;
 

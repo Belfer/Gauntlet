@@ -1,4 +1,4 @@
-#include "Scripts/TreasureScript.hpp"
+#include "Game/Scripts/TreasureScript.hpp"
 
 void TreasureScript::Start()
 {

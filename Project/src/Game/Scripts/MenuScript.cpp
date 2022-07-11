@@ -1,9 +1,9 @@
-#include "Scripts/MenuScript.hpp"
+#include "Game/Scripts/MenuScript.hpp"
 
-#include "Levels/Level1.hpp"
-#include "Levels/Level2.hpp"
-#include "Levels/Level3.hpp"
-#include "Levels/LevelTest.hpp"
+#include "Game/Levels/Level1.hpp"
+#include "Game/Levels/Level2.hpp"
+#include "Game/Levels/Level3.hpp"
+#include "Game/Levels/LevelTest.hpp"
 
 #include <imgui.h>
 

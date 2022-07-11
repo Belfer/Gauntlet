@@ -1,4 +1,4 @@
-#include "PlayerSetup.hpp"
+#include "Game/PlayerSetup.hpp"
 
 // Common
 Metro::Model characterMelee;

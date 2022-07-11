@@ -1,7 +1,7 @@
-#include "Scripts/FreeLookScript.hpp"
+#include "Game/Scripts/FreeLookScript.hpp"
 
-#include "Framework/InputSystem.hpp"
-#include "Framework/Camera.hpp";
+#include <Framework/InputSystem.hpp>
+#include <Framework/Camera.hpp>;
 
 #include <imgui.h>
 

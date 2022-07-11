@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Framework/Script.hpp"
+#include <Framework/Script.hpp>
 
 class PotionScript final : public Metro::Script
 {

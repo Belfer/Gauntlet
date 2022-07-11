@@ -1,25 +1,23 @@
 #include "Core/Log.hpp"
 
-#include "Framework/GaunApplication.hpp"
+#include <Framework/Application.hpp>
+#include <Framework/AudioLoader.hpp>
+#include <Framework/TextureLoader.hpp>
+#include <Framework/ShaderLoader.hpp>
+#include <Framework/ModelLoader.hpp>
 
-#include "Framework/AudioLoader.hpp"
-#include "Framework/TextureLoader.hpp"
-#include "Framework/ShaderLoader.hpp"
-#include "Framework/ModelLoader.hpp"
-
-#include "Levels/LevelMenu.hpp"
-
-#include "PlayerSetup.hpp"
+#include "Game/Levels/LevelMenu.hpp"
+#include "Game/PlayerSetup.hpp"
 
 #include <imgui.h>
 
 using namespace Metro;
 
-class GauntletApp final : public GaunApplication
+class GauntletApp final : public Application
 {
 public:
     GauntletApp(const WindowConfig& config)
-        : GaunApplication(config)
+        : Application(config)
     {}
 
     void Initialize() override;
@@ -46,10 +44,10 @@ void GauntletApp::Initialize()
     resourceManager.AddLoader(new AudioLoader(GetAudioManager()));
 
     std::vector<std::string> resources;
-    resources.emplace_back("Audio/GameSong.wav");
+    resources.emplace_back("/Audio/GameSong.wav");
     resourceManager.LoadResources(resources);
 
-    GetAudioManager().Play(GetResourceManager().GetResourceDatabase(), ResourceDatabase::MakeHandle<AudioResource>("Audio/GameSong.wav"), 100.f, true);
+    GetAudioManager().Play(GetResourceManager().GetResourceDatabase(), ResourceDatabase::MakeHandle<AudioResource>("/Audio/GameSong.wav"), 100.f, true);
 
     // Setup input bindings
     auto& inputSystem = GetInputSystem();
@@ -87,8 +85,6 @@ void GauntletApp::Initialize()
 
 void GauntletApp::Update(f32 dt)
 {
-    GaunApplication::Update(dt);
-
     m_frames++;
     m_timer += dt;
     if (m_timer >= 1.f)
@@ -126,8 +122,8 @@ static void SetupPlayerDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmLeft.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmLeft.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         playerLeftArm = model;
     }
 
@@ -137,8 +133,8 @@ static void SetupPlayerDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmRight.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmRight.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         playerRightArm = model;
     }
 
@@ -148,8 +144,8 @@ static void SetupPlayerDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_knightBody.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightBody.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         playerBody = model;
     }
 
@@ -159,8 +155,8 @@ static void SetupPlayerDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_knightHead.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightHead.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         playerHead = model;
     }
 
@@ -170,8 +166,8 @@ static void SetupPlayerDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_knightHelmet.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightHelmet.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         playerHat = model;
     }
 
@@ -181,8 +177,8 @@ static void SetupPlayerDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/axe_common.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Weapon.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/axe_common.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Weapon.shader");
         characterMelee = model;
     }
 
@@ -192,8 +188,8 @@ static void SetupPlayerDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/crossbow_common.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Weapon.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/crossbow_common.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Weapon.shader");
         characterRange = model;
     }
 
@@ -203,8 +199,8 @@ static void SetupPlayerDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/arrow.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Weapon.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/arrow.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Weapon.shader");
         characterProjectile = model;
     }
 }
@@ -220,8 +216,8 @@ static void SetupRangeDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmLeft.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmLeft.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         rangeLeftArm = model;
     }
 
@@ -232,8 +228,8 @@ static void SetupRangeDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmRight.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmRight.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         rangeRightArm = model;
     }
 
@@ -244,8 +240,8 @@ static void SetupRangeDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueBody.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueBody.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         rangeBody = model;
     }
 
@@ -256,8 +252,8 @@ static void SetupRangeDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_skullHead.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_skullHead.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         rangeHead = model;
     }
 
@@ -268,8 +264,8 @@ static void SetupRangeDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHat.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHat.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         rangeHat = model;
     }
 }
@@ -285,8 +281,8 @@ static void SetupMeleeDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmLeft.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmLeft.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         meleeLeftArm = model;
     }
 
@@ -297,8 +293,8 @@ static void SetupMeleeDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmRight.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmRight.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         meleeRightArm = model;
     }
 
@@ -309,8 +305,8 @@ static void SetupMeleeDefaults()
         model.metallic = 1.0f;
         model.roughness = 0.25f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianBody.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianBody.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         meleeBody = model;
     }
 
@@ -321,8 +317,8 @@ static void SetupMeleeDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_skullHead.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_skullHead.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         meleeHead = model;
     }
 
@@ -333,8 +329,8 @@ static void SetupMeleeDefaults()
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 1.f;
-        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHat.obj");
-        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
+        model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHat.obj");
+        model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
         meleeHat = model;
     }
 }
@@ -346,8 +342,8 @@ int AppMain(int argc, char** args, WindowConfig& config)
     
     auto app = new GauntletApp(config);
 
-#ifdef _ASSETSPATH
-    app->GetResourceManager().SetRootDir(_ASSETSPATH);
+#ifdef ASSETSPATH
+    app->GetResourceManager().SetRootDir(ASSETSPATH);
 #else
     if (argc > 1)
         app->GetResourceManager().SetRootDir(args[1]);

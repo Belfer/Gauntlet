@@ -1,12 +1,12 @@
-#include "Scripts/CharacterControllerScript.hpp"
+#include "Game/Scripts/CharacterControllerScript.hpp"
 
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "Framework/Scripts/ModelScript.hpp"
-#include "Framework/Scripts/Body3DScript.hpp"
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include <Framework/Scripts/ModelScript.hpp>
+#include <Framework/Scripts/Body3DScript.hpp>
 
-#include "Scripts/ProjectileScript.hpp"
-#include "Scripts/HealthScript.hpp"
-#include "Scripts/CollisionFlags.hpp"
+#include "Game/Scripts/ProjectileScript.hpp"
+#include "Game/Scripts/HealthScript.hpp"
+#include "Game/Scripts/CollisionFlags.hpp"
 
 using namespace Metro;
 

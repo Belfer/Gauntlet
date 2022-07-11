@@ -1,8 +1,8 @@
-#include "Scripts/CameraControllerScript.hpp"
+#include "Game/Scripts/CameraControllerScript.hpp"
 
-#include "Framework/InputSystem.hpp"
-#include "Framework/Camera.hpp";
-#include "Framework/Scripts/Transform3DScript.hpp"
+#include <Framework/InputSystem.hpp>
+#include <Framework/Camera.hpp>;
+#include <Framework/Scripts/Transform3DScript.hpp>
 
 using namespace Metro;
 

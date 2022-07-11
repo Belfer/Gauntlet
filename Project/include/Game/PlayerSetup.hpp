@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Framework/Scripts/ModelScript.hpp"
+#include <Framework/Scripts/ModelScript.hpp>
 
 // Common
 extern Metro::Model characterMelee;

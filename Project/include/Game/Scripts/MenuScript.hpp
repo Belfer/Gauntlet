@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Framework/Script.hpp"
+#include <Framework/Script.hpp>
 
 enum struct MenuState { MAIN, LEVELS, CUSTOMIZE, TUTORIAL, CREDITS };
 

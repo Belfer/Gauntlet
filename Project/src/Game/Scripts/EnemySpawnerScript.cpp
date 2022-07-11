@@ -1,7 +1,7 @@
-#include "Scripts/EnemySpawnerScript.hpp"
+#include "Game/Scripts/EnemySpawnerScript.hpp"
 
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "SpawnUtils.hpp"
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include "Game/SpawnUtils.hpp"
 
 using namespace Metro;
 

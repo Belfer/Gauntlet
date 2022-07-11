@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Framework/Scripts/ModelScript.hpp"
-
-#include "Framework/Script.hpp"
-#include "Core/Math.hpp"
+#include <Framework/Scripts/ModelScript.hpp>
+#include <Framework/Script.hpp>
+#include <Core/Math.hpp>
 
 enum struct CharacterPart
 {

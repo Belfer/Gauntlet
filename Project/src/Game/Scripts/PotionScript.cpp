@@ -1,4 +1,4 @@
-#include "Scripts/PotionScript.hpp"
+#include "Game/Scripts/PotionScript.hpp"
 
 void PotionScript::Start()
 {

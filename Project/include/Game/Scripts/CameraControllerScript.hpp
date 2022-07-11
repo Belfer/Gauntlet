@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Framework/Script.hpp"
-#include "Core/Math.hpp"
+#include <Framework/Script.hpp>
+#include <Core/Math.hpp>
 
 class CameraControllerScript final : public Metro::Script
 {

@@ -1,6 +1,6 @@
-#include "Scripts/HudScript.hpp"
+#include "Game/Scripts/HudScript.hpp"
 
-#include "Levels/LevelMenu.hpp"
+#include "Game/Levels/LevelMenu.hpp"
 
 #include <imgui.h>
 

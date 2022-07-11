@@ -1,24 +1,23 @@
-#include "Levels/LevelMenu.hpp"
+#include "Game/Levels/LevelMenu.hpp"
 
-#include "Framework/GaunApplication.hpp"
+#include <Framework/Application.hpp>
+#include <Framework/AudioLoader.hpp>
+#include <Framework/TextureLoader.hpp>
+#include <Framework/ShaderLoader.hpp>
+#include <Framework/ModelLoader.hpp>
+#include <Framework/Physics3DManager.hpp>
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include <Framework/Scripts/ModelScript.hpp>
+#include <Framework/Scripts/Body3DScript.hpp>
 
-#include "Framework/AudioLoader.hpp"
-#include "Framework/TextureLoader.hpp"
-#include "Framework/ShaderLoader.hpp"
-#include "Framework/ModelLoader.hpp"
-
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "Framework/Scripts/ModelScript.hpp"
-
-#include "Scripts/MenuScript.hpp"
-#include "Scripts/FreeLookScript.hpp"
+#include "Game/Scripts/HudScript.hpp"
+#include "Game/Scripts/MenuScript.hpp"
+#include "Game/SpawnUtils.hpp"
 
 using namespace Metro;
 
-void LevelMenu::Load(Application& application)
+void LevelMenu::Load(Application& app)
 {
-	auto& app = reinterpret_cast<GaunApplication&>(application);
-
     auto& camera = app.GetCamera();
     camera.SetClearColor(vec4(0.2f, 0.1f, 0.1f, 1.f));
     camera.SetForwardVector(vec3(1, 0, 0));
@@ -33,34 +32,34 @@ void LevelMenu::Load(Application& application)
 
     std::vector<std::string> resources;
     {
-        resources.emplace_back("Audio/GameSong.wav");
+        resources.emplace_back("/Audio/GameSong.wav");
 
-        resources.emplace_back("Shaders/Model.shader");
-        resources.emplace_back("Shaders/Weapon.shader");
+        resources.emplace_back("/Shaders/Model.shader");
+        resources.emplace_back("/Shaders/Weapon.shader");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Arrow00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Arrow00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Arrow00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Arrow00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Axe00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Axe00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Bow00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Bow00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Knife00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Knife00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Knife00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Knife00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Mace00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Mace00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Shield00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Shield00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Staff00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Staff00_diff.png");
 
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj");
-        resources.emplace_back("VertexFrog - Free Stylised Fantasy Weapons/Textures/Sword00_diff.png");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj");
+        resources.emplace_back("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Sword00_diff.png");
     }
 
     auto& resourceManager = app.GetResourceManager();
@@ -87,9 +86,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Arrow00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Arrow00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Arrow00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Arrow00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -105,9 +104,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Axe00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Axe00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -123,9 +122,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Bow00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Bow00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -141,9 +140,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Knife00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Knife00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Knife00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Knife00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -159,9 +158,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Mace00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Mace00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -177,9 +176,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Shield00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Shield00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -195,9 +194,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Staff00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Staff00_diff.png");
         modelScript.AddModel("Model", model);
     }
 
@@ -213,9 +212,9 @@ void LevelMenu::Load(Application& application)
         model.metallic = 0.1f;
         model.roughness = 0.75f;
         model.ao = 0.25f;
-        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("Shaders/Model.shader");
-        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj");
-        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("VertexFrog - Free Stylised Fantasy Weapons/Textures/Sword00_diff.png");
+        model.shaderHandle = ResourceDatabase::MakeHandle<ShaderResource>("/Shaders/Model.shader");
+        model.modelHandle = ResourceDatabase::MakeHandle<ModelResource>("/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj");
+        model.albedoTexHandle = ResourceDatabase::MakeHandle<TextureResource>("/VertexFrog - Free Stylised Fantasy Weapons/Textures/Sword00_diff.png");
         modelScript.AddModel("Model", model);
     }
 }

@@ -1,6 +1,6 @@
-#include "Scripts/DoorScript.hpp"
+#include "Game/Scripts/DoorScript.hpp"
 
-#include "Scripts/PlayerControllerScript.hpp"
+#include "Game/Scripts/PlayerControllerScript.hpp"
 
 using namespace Metro;
 

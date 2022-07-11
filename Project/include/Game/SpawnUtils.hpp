@@ -1,35 +1,30 @@
 #pragma once
 
-#include "Core/Math.hpp"
+#include <Core/Math.hpp>
+#include <Framework/GameObjectManager.hpp>
+#include <Framework/Physics3DManager.hpp>
+#include <Framework/AudioLoader.hpp>
+#include <Framework/TextureLoader.hpp>
+#include <Framework/ShaderLoader.hpp>
+#include <Framework/ModelLoader.hpp>
+#include <Framework/Scripts/Transform3DScript.hpp>
+#include <Framework/Scripts/ModelScript.hpp>
+#include <Framework/Scripts/Body3DScript.hpp>
 
-#include "Framework/GameObjectManager.hpp"
-#include "Framework/Physics3DManager.hpp"
-
-#include "Framework/AudioLoader.hpp"
-#include "Framework/TextureLoader.hpp"
-#include "Framework/ShaderLoader.hpp"
-#include "Framework/ModelLoader.hpp"
-
-#include "Framework/Scripts/Transform3DScript.hpp"
-#include "Framework/Scripts/ModelScript.hpp"
-#include "Framework/Scripts/Body3DScript.hpp"
-
-#include "Scripts/HudScript.hpp"
-#include "Scripts/CameraControllerScript.hpp"
-#include "Scripts/CharacterControllerScript.hpp"
-#include "Scripts/PlayerControllerScript.hpp"
-#include "Scripts/EnemyControllerScript.hpp"
-#include "Scripts/EnemySpawnerScript.hpp"
-#include "Scripts/HealthScript.hpp"
-#include "Scripts/KeyScript.hpp"
-#include "Scripts/TreasureScript.hpp"
-#include "Scripts/PotionScript.hpp"
-#include "Scripts/DoorScript.hpp"
-#include "Scripts/CollisionFlags.hpp"
-
-#include "Scripts/FreeLookScript.hpp"
-
-#include "PlayerSetup.hpp"
+#include "Game/Scripts/HudScript.hpp"
+#include "Game/Scripts/CameraControllerScript.hpp"
+#include "Game/Scripts/CharacterControllerScript.hpp"
+#include "Game/Scripts/PlayerControllerScript.hpp"
+#include "Game/Scripts/EnemyControllerScript.hpp"
+#include "Game/Scripts/EnemySpawnerScript.hpp"
+#include "Game/Scripts/HealthScript.hpp"
+#include "Game/Scripts/KeyScript.hpp"
+#include "Game/Scripts/TreasureScript.hpp"
+#include "Game/Scripts/PotionScript.hpp"
+#include "Game/Scripts/DoorScript.hpp"
+#include "Game/Scripts/CollisionFlags.hpp"
+#include "Game/Scripts/FreeLookScript.hpp"
+#include "Game/PlayerSetup.hpp"
 
 namespace SpawnUtils
 {
@@ -37,54 +32,54 @@ namespace SpawnUtils
     {
         std::vector<std::string> resources;
         {            
-            resources.emplace_back("Audio/GameSong.wav");
+            resources.emplace_back("/Audio/GameSong.wav");
 
-            resources.emplace_back("Shaders/Model.shader");
-            resources.emplace_back("Shaders/Weapon.shader");
+            resources.emplace_back("/Shaders/Model.shader");
+            resources.emplace_back("/Shaders/Weapon.shader");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/tileBrickA_large.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/tileBrickB_large.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/tileBrickB_largeCrackedA.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/tileBrickB_largeCrackedB.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/wallSingle_windowGate.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/wall_windowGate.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/wall_window.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/tileBrickA_large.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/tileBrickB_large.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/tileBrickB_largeCrackedA.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/tileBrickB_largeCrackedB.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/wallSingle_windowGate.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/wall_windowGate.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/wall_window.obj");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/artifact.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/potionLarge_red.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/chest_rare.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/artifact.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/potionLarge_red.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/chest_rare.obj");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/axe_common.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/crossbow_common.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/arrow.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/axe_common.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/crossbow_common.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/arrow.obj");
             
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmLeft.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmRight.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianBody.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHead.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHat.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmLeft.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianArmRight.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianBody.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHead.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_barbarianHat.obj");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmLeft.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmRight.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_knightBody.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_knightHead.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_knightHelmet.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_knightHelmetVisor.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmLeft.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightArmRight.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightBody.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightHead.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightHelmet.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_knightHelmetVisor.obj");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_mageArnLeft.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_mageArmRight.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_mageBody.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_mageHead.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_mageHair.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_mageHat.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_mageArnLeft.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_mageArmRight.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_mageBody.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_mageHead.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_mageHair.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_mageHat.obj");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmLeft.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmRight.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueBody.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueHead.obj");
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_rogueHair.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmLeft.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueArmRight.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueBody.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueHead.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_rogueHair.obj");
 
-            resources.emplace_back("KayKit Dungeon Pack 1.0/Models/Characters/character_skullHead.obj");
+            resources.emplace_back("/KayKit Dungeon Pack 1.0/Models/Characters/character_skullHead.obj");
         }
 
         return resources;
@@ -103,8 +98,8 @@ namespace SpawnUtils
             model.metallic = 0.f;
             model.roughness = 0.f;
             model.ao = 0.f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/tileBrickA_large.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/tileBrickA_large.obj");
             modelScript.AddModel("Floor", model);
 
             auto& body = floor.AddScript<Metro::Body3DScript>();
@@ -130,8 +125,8 @@ namespace SpawnUtils
             model.metallic = 0.f;
             model.roughness = 0.f;
             model.ao = 0.f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/wallSingle_windowGate.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/wallSingle_windowGate.obj");
             modelScript.AddModel("Wall", model);
 
             auto& body = wall.AddScript<Metro::Body3DScript>();
@@ -157,8 +152,8 @@ namespace SpawnUtils
             model.metallic = 0.f;
             model.roughness = 0.f;
             model.ao = 0.f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/wall_windowGate.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/wall_windowGate.obj");
             modelScript.AddModel("WallGate", model);
 
             auto& body = wall.AddScript<Metro::Body3DScript>();
@@ -185,8 +180,8 @@ namespace SpawnUtils
             model.metallic = 0.f;
             model.roughness = 0.f;
             model.ao = 0.f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/wall_window.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/wall_window.obj");
             modelScript.AddModel("WallDoor", model);
 
             auto& body = door.AddScript<Metro::Body3DScript>();
@@ -365,8 +360,8 @@ namespace SpawnUtils
             model.metallic = 0.5f;
             model.roughness = 0.5f;
             model.ao = 0.25f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/artifact.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/artifact.obj");
             modelScript.AddModel("Key", model);
 
             auto& body = key.AddScript<Metro::Body3DScript>();
@@ -393,8 +388,8 @@ namespace SpawnUtils
             model.metallic = 0.5f;
             model.roughness = 0.5f;
             model.ao = 0.25f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/chest_rare.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/chest_rare.obj");
             modelScript.AddModel("Key", model);
 
             auto& body = treasure.AddScript<Metro::Body3DScript>();
@@ -422,8 +417,8 @@ namespace SpawnUtils
             model.metallic = 0.f;
             model.roughness = 0.f;
             model.ao = 1.f;
-            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("Shaders/Model.shader");
-            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("KayKit Dungeon Pack 1.0/Models/potionLarge_red.obj");
+            model.shaderHandle = Metro::ResourceDatabase::MakeHandle<Metro::ShaderResource>("/Shaders/Model.shader");
+            model.modelHandle = Metro::ResourceDatabase::MakeHandle<Metro::ModelResource>("/KayKit Dungeon Pack 1.0/Models/potionLarge_red.obj");
             modelScript.AddModel("Key", model);
 
             auto& body = potion.AddScript<Metro::Body3DScript>();
