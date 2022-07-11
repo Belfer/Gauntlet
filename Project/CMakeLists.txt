@@ -34,6 +34,6 @@ set(GAME_SCRIPTS_SRCS
 	"src/Game/Scripts/TreasureScript.cpp"
 )
 
-add_executable (GauntletApp "src/Game/Gauntlet.cpp" "src/Game/PlayerSetup.cpp" ${GAME_LEVELS_SRCS} ${GAME_SCRIPTS_SRCS})
+add_executable (GauntletApp "src/Game/GauntletApp.cpp" "src/Game/PlayerSetup.cpp" ${GAME_LEVELS_SRCS} ${GAME_SCRIPTS_SRCS})
 target_link_libraries (GauntletApp LINK_PUBLIC Engine)
 target_include_directories (GauntletApp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
