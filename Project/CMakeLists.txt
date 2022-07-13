@@ -1,16 +1,9 @@
-cmake_minimum_required(VERSION 3.1)
-
-project(Gauntlet)
-
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-add_compile_definitions(ASSETSPATH="${CMAKE_CURRENT_SOURCE_DIR}/../Assets")
+cmake_minimum_required (VERSION 3.1)
 
 add_subdirectory (extern)
 
 # Game runtime
-set(GAME_LEVELS_SRCS
+set (GAME_LEVELS_SRCS
 	"src/Game/Levels/Level1.cpp"
 	"src/Game/Levels/Level2.cpp"
 	"src/Game/Levels/Level3.cpp"
@@ -18,7 +11,7 @@ set(GAME_LEVELS_SRCS
 	"src/Game/Levels/LevelTest.cpp"
 )
 
-set(GAME_SCRIPTS_SRCS
+set (GAME_SCRIPTS_SRCS
 	"src/Game/Scripts/CameraControllerScript.cpp"
 	"src/Game/Scripts/CharacterControllerScript.cpp"
 	"src/Game/Scripts/DoorScript.cpp"
