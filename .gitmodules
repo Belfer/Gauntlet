@@ -1,4 +1,46 @@
-[submodule "Project/extern/MetroEngine"]
-	path = Project/extern/MetroEngine
-	url = https://github.com/ConorDamery/MetroEngine.git
-	branch = v0.1.0
+[submodule "Project/extern/ctti"]
+	path = Project/extern/ctti
+	url = https://github.com/Manu343726/ctti.git
+[submodule "Project/extern/cereal"]
+	path = Project/extern/cereal
+	url = https://github.com/USCiLab/cereal.git
+[submodule "Project/extern/fmt"]
+	path = Project/extern/fmt
+	url = https://github.com/fmtlib/fmt.git
+[submodule "Project/extern/glm"]
+	path = Project/extern/glm
+	url = https://github.com/g-truc/glm.git
+[submodule "Project/extern/box2d"]
+	path = Project/extern/box2d
+	url = https://github.com/erincatto/box2d.git
+[submodule "Project/extern/bullet3"]
+	path = Project/extern/bullet3
+	url = https://github.com/bulletphysics/bullet3.git
+[submodule "Project/extern/stb"]
+	path = Project/extern/stb
+	url = https://github.com/nothings/stb.git
+[submodule "Project/extern/glfw"]
+	path = Project/extern/glfw
+	url = https://github.com/glfw/glfw.git
+[submodule "Project/extern/wren"]
+	path = Project/extern/wren
+	url = https://github.com/wren-lang/wren.git
+[submodule "Project/extern/wrenpp"]
+	path = Project/extern/wrenpp
+	url = https://github.com/Nelarius/wrenpp.git
+[submodule "Project/extern/imgui"]
+	path = Project/extern/imgui
+	url = https://github.com/ocornut/imgui.git
+	branch = docking
+[submodule "Project/extern/ImGuizmo"]
+	path = Project/extern/ImGuizmo
+	url = https://github.com/CedricGuillemet/ImGuizmo.git
+[submodule "Project/extern/tinyobjloader"]
+	path = Project/extern/tinyobjloader
+	url = https://github.com/tinyobjloader/tinyobjloader.git
+[submodule "Project/extern/tinygltf"]
+	path = Project/extern/tinygltf
+	url = https://github.com/syoyo/tinygltf.git
+[submodule "Project/extern/portaudio"]
+	path = Project/extern/portaudio
+	url = https://github.com/PortAudio/portaudio.git
