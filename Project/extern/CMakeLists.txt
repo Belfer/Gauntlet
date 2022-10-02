@@ -22,12 +22,13 @@ add_subdirectory (glm)
 # GLAD lib
 add_subdirectory (glad)
 
-# ImGui lib
-add_library (imgui "imgui/imgui.cpp" "imgui/imgui_demo.cpp" "imgui/imgui_draw.cpp" "imgui/imgui_tables.cpp" "imgui/imgui_widgets.cpp")
-target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
-
 # GLFW lib
 add_subdirectory (glfw)
+
+# ImGui lib
+add_library (imgui "imgui/imgui.cpp" "imgui/imgui_demo.cpp" "imgui/imgui_draw.cpp" "imgui/imgui_tables.cpp" "imgui/imgui_widgets.cpp" "imgui/backends/imgui_impl_opengl3.cpp" "imgui/backends/imgui_impl_glfw.cpp")
+target_link_libraries (imgui glfw)
+target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
 # TinyObjLoader lib
 add_subdirectory (tinyobjloader)

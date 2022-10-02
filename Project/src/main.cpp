@@ -1,18 +1,8 @@
-#include "Game/Application.hpp"
-
-namespace Gaun
-{
-	struct Main
-	{
-		static int Run(int argc, char** argv)
-		{
-			auto pApp = new Gaun::Application();
-			return pApp->Run(argc, argv);
-		}
-	};
-}
+#include "Engine/Application.hpp"
+#include "Game/MenuLevel.hpp"
 
 int main(int argc, char** argv)
 {
-	return Gaun::Main::Run(argc, argv);
+	Gaun::Application::SetLevel(new MenuLevel());
+	return Gaun::Application::Run(argc, argv);
 }

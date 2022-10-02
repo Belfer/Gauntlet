@@ -1,0 +1,27 @@
+#pragma once
+
+#include <chrono>
+
+namespace Gaun
+{
+	using Clock = std::chrono::high_resolution_clock;
+
+	class Time
+	{
+	public:
+		void Start()
+		{
+			m_start = m_timer.now();
+		}
+
+		float Elapsed()
+		{
+			static const float toSeconds = 1.0f / 1000000.0f;
+			return std::chrono::duration_cast<std::chrono::microseconds>(m_timer.now() - m_start).count() * toSeconds;
+		}
+
+	private:
+		Clock m_timer;
+		Clock::time_point m_start;
+	};
+}

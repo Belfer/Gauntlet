@@ -2,10 +2,22 @@ cmake_minimum_required (VERSION 3.1)
 
 add_subdirectory (extern)
 
+set (ENGINE_SRCS
+	"src/Engine/Application.cpp"
+	"src/Engine/Graphics.cpp"
+	"src/Engine/Level.cpp"
+	"src/Engine/Resources.cpp"
+	"src/Engine/Window.cpp"
+)
+
+add_library (Engine ${ENGINE_SRCS})
+target_link_libraries (Engine glad fmt cereal glm stb glfw imgui tinyobjloader box2d bullet3)
+target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 set (GAME_SRCS
-	"src/Game/Application.cpp"
+	"src/Game/MenuLevel.cpp"
 )
 
 add_executable (Gauntlet "src/main.cpp" ${GAME_SRCS})
-target_link_libraries (Gauntlet LINK_PUBLIC glad fmt cereal glm stb glfw imgui tinyobjloader box2d bullet3)
+target_link_libraries (Gauntlet Engine)
 target_include_directories (Gauntlet PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

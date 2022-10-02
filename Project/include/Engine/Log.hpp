@@ -6,10 +6,11 @@ namespace Gaun
 {
 	enum struct LogLevel { DEBUG, INFO, WARNING, ERROR };
 
-	namespace Log
+	class Log
 	{
+	public:
 		template <typename... Args>
-		void Print(LogLevel level, const std::string& message, Args&&... args)
+		static void Print(LogLevel level, const std::string& message, Args&&... args)
 		{
 			switch (level)
 			{
@@ -29,27 +30,27 @@ namespace Gaun
 		}
 
 		template <typename... Args>
-		void Debug(const std::string& message, Args&&... args)
+		static void Debug(const std::string& message, Args&&... args)
 		{
 			Print(LogLevel::DEBUG, message, std::forward<Args>(args)...);
 		}
 
 		template <typename... Args>
-		void Info(const std::string& message, Args&&... args)
+		static void Info(const std::string& message, Args&&... args)
 		{
 			Print(LogLevel::INFO, message, std::forward<Args>(args)...);
 		}
 
 		template <typename... Args>
-		void Warning(const std::string& message, Args&&... args)
+		static void Warning(const std::string& message, Args&&... args)
 		{
 			Print(LogLevel::WARNING, message, std::forward<Args>(args)...);
 		}
 
 		template <typename... Args>
-		void Error(const std::string& message, Args&&... args)
+		static void Error(const std::string& message, Args&&... args)
 		{
 			Print(LogLevel::ERROR, message, std::forward<Args>(args)...);
 		}
-	}
+	};
 }
