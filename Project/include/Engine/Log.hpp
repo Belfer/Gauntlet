@@ -2,6 +2,8 @@
 
 #include <fmt/core.h>
 
+#define LOG_LEVEL_OUTPUT 3
+
 namespace Gaun
 {
 	enum struct LogLevel { DEBUG, INFO, WARNING, ERROR };
@@ -9,26 +11,6 @@ namespace Gaun
 	class Log
 	{
 	public:
-		template <typename... Args>
-		static void Print(LogLevel level, const std::string& message, Args&&... args)
-		{
-			switch (level)
-			{
-			case LogLevel::DEBUG:
-				fmt::print("[DEBUG] " + message + "\n", std::forward<Args>(args)...);
-				break;
-			case LogLevel::INFO:
-				fmt::print("[INFO] " + message + "\n", std::forward<Args>(args)...);
-				break;
-			case LogLevel::WARNING:
-				fmt::print("[WARNING] " + message + "\n", std::forward<Args>(args)...);
-				break;
-			case LogLevel::ERROR:
-				fmt::print("[ERROR] " + message + "\n", std::forward<Args>(args)...);
-				break;
-			}
-		}
-
 		template <typename... Args>
 		static void Debug(const std::string& message, Args&&... args)
 		{
@@ -52,5 +34,39 @@ namespace Gaun
 		{
 			Print(LogLevel::ERROR, message, std::forward<Args>(args)...);
 		}
+
+		template <typename... Args>
+		static void Print(LogLevel level, const std::string& message, Args&&... args)
+		{
+			switch (level)
+			{
+#if LOG_LEVEL_OUTPUT > 3
+			case LogLevel::DEBUG:
+				PrintImpl(fmt::format("[DEBUG] " + message + "\n", std::forward<Args>(args)...));
+				break;
+#endif
+
+#if LOG_LEVEL_OUTPUT > 2
+			case LogLevel::INFO:
+				PrintImpl(fmt::format("[INFO] " + message + "\n", std::forward<Args>(args)...));
+				break;
+#endif
+
+#if LOG_LEVEL_OUTPUT > 1
+			case LogLevel::WARNING:
+				PrintImpl(fmt::format("[WARNING] " + message + "\n", std::forward<Args>(args)...));
+				break;
+#endif
+
+#if LOG_LEVEL_OUTPUT > 0
+			case LogLevel::ERROR:
+				PrintImpl(fmt::format("[ERROR] " + message + "\n", std::forward<Args>(args)...));
+				break;
+#endif
+			}
+		}
+
+	private:
+		static void PrintImpl(const std::string& message);
 	};
 }

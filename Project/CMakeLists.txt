@@ -1,11 +1,15 @@
 cmake_minimum_required (VERSION 3.1)
 
+set (CMAKE_CXX_STANDARD 11)
+set (CMAKE_CXX_STANDARD_REQUIRED ON)
+
 add_subdirectory (extern)
 
 set (ENGINE_SRCS
 	"src/Engine/Application.cpp"
 	"src/Engine/Graphics.cpp"
 	"src/Engine/Level.cpp"
+	"src/Engine/Log.cpp"
 	"src/Engine/Resources.cpp"
 	"src/Engine/Window.cpp"
 )
