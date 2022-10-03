@@ -2,6 +2,7 @@
 
 #include "Engine/Log.hpp"
 #include "Engine/Window.hpp"
+#include "Engine/Loader.hpp"
 
 #include <glad/glad.h>
 
@@ -30,6 +31,27 @@
 
 namespace Gaun
 {
+    Shader Graphics::CreateShader(Resource resource)
+    {
+        TextData textData = Loader::GetData<TextData>(resource);
+
+        return INVALID_SHADER;
+    }
+
+    Buffer Graphics::CreateBuffer(Resource resource)
+    {
+        return INVALID_BUFFER;
+    }
+
+    Texture Graphics::CreateTexture(Resource resource)
+    {
+        return INVALID_TEXTURE;
+    }
+
+    void Graphics::SetPipeline(const Pipeline& pipeline)
+    {
+    }
+
     static bool Init_ImGui(void* pWindow)
     {
         // Setup Dear ImGui context
@@ -173,13 +195,15 @@ namespace Gaun
         0, 1, 2
     };
 
-    static uint g_VAO = INVALID_HANDLE;
-    static uint g_ArrayTexture = INVALID_HANDLE;
-    static uint g_VertexBuffer = INVALID_HANDLE;
-    static uint g_ElementBuffer = INVALID_HANDLE;
-    static uint g_IndirectBuffer = INVALID_HANDLE;
-    static uint g_MatrixBuffer = INVALID_HANDLE;
-    static uint g_Program = INVALID_HANDLE;
+    static Shader g_shaderProgram = INVALID_SHADER;
+
+    static Buffer g_vertexBuffer = INVALID_BUFFER;
+    static Buffer g_arrayBuffer = INVALID_BUFFER;
+    static Buffer g_elementBuffer = INVALID_BUFFER;
+    static Buffer g_indirectBuffer = INVALID_BUFFER;
+    static Buffer g_MatrixBuffer = INVALID_BUFFER;
+    
+    static Texture g_arrayTexture = INVALID_TEXTURE;
 
     static std::vector<Vertex> g_vertices;
     static std::vector<glm::mat4> g_matrices;
@@ -196,12 +220,12 @@ namespace Gaun
         memcpy(&g_vertices[vertexIdx], &g_Triangle[0], g_Triangle.size() * sizeof(Vertex));
         vertexIdx += g_Triangle.size();
 
-        glGenVertexArrays(1, &g_VAO);
-        glBindVertexArray(g_VAO);
+        glGenVertexArrays(1, &g_vertexBuffer);
+        glBindVertexArray(g_vertexBuffer);
 
         // Create a vertex buffer object
-        glGenBuffers(1, &g_VertexBuffer);
-        glBindBuffer(GL_ARRAY_BUFFER, g_VertexBuffer);
+        glGenBuffers(1, &g_arrayBuffer);
+        glBindBuffer(GL_ARRAY_BUFFER, g_arrayBuffer);
         glBufferData(GL_ARRAY_BUFFER, g_vertices.size() * sizeof(Vertex), g_vertices.data(), GL_STATIC_DRAW);
 
         // Specify vertex attributes for the shader
@@ -215,8 +239,8 @@ namespace Gaun
         // Create an element buffer and populate it
         GLsizeiptr quadBytes = sizeof(ushort) * g_QuadIndex.size();
         GLsizeiptr triangleBytes = sizeof(ushort) * g_TriangleIndex.size();
-        glGenBuffers(1, &g_ElementBuffer);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_ElementBuffer);
+        glGenBuffers(1, &g_elementBuffer);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_elementBuffer);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, triangleBytes + quadBytes, NULL, GL_STATIC_DRAW);
 
         glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, quadBytes, g_QuadIndex.data());
@@ -230,7 +254,7 @@ namespace Gaun
         }
 
         // Setup per instance matrices using Vertex attributes and the vertex attrib divisor
-        if (g_MatrixBuffer == INVALID_HANDLE)
+        if (g_MatrixBuffer == INVALID_BUFFER)
             glGenBuffers(1, &g_MatrixBuffer);
 
         glBindBuffer(GL_ARRAY_BUFFER, g_MatrixBuffer);
@@ -251,9 +275,9 @@ namespace Gaun
     static void GenerateArrayTexture()
     {
         // Generate an array texture
-        glGenTextures(1, &g_ArrayTexture);
+        glGenTextures(1, &g_arrayTexture);
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, g_ArrayTexture);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, g_arrayTexture);
 
         // Create storage for the texture
         glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGB8, 4, 4, MAX_SAMPLERS);
@@ -319,8 +343,8 @@ namespace Gaun
     static bool Init_Buffers()
     {
         // Create and bind the shader program
-        g_Program = CompileShaders(g_VertexShaderSource, g_FragmentShaderSource);
-        glUseProgram(g_Program);
+        g_shaderProgram = CompileShaders(g_VertexShaderSource, g_FragmentShaderSource);
+        glUseProgram(g_shaderProgram);
 
         GenerateGeometry();
         GenerateArrayTexture();
@@ -425,13 +449,13 @@ namespace Gaun
 
 	void Graphics::Shutdown()
 	{
-        glDeleteProgram(g_Program);
-        glDeleteVertexArrays(1, &g_VAO);
-        glDeleteBuffers(1, &g_VertexBuffer);
-        glDeleteBuffers(1, &g_ElementBuffer);
+        glDeleteProgram(g_shaderProgram);
+        glDeleteVertexArrays(1, &g_vertexBuffer);
+        glDeleteBuffers(1, &g_arrayBuffer);
+        glDeleteBuffers(1, &g_elementBuffer);
         glDeleteBuffers(1, &g_MatrixBuffer);
-        glDeleteBuffers(1, &g_IndirectBuffer);
-        glDeleteTextures(1, &g_ArrayTexture);
+        glDeleteBuffers(1, &g_indirectBuffer);
+        glDeleteTextures(1, &g_arrayTexture);
 
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -471,15 +495,15 @@ namespace Gaun
             }
         }
 
-        if (g_IndirectBuffer == INVALID_HANDLE)
-            glGenBuffers(1, &g_IndirectBuffer);
+        if (g_indirectBuffer == INVALID_BUFFER)
+            glGenBuffers(1, &g_indirectBuffer);
 
         // feed the draw command data to the gpu
-        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, g_IndirectBuffer);
+        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, g_indirectBuffer);
         glBufferData(GL_DRAW_INDIRECT_BUFFER, g_commands.size() * sizeof(DrawElementsCommand), g_commands.data(), GL_DYNAMIC_DRAW);
 
         // feed the instance id to the shader.
-        glBindBuffer(GL_ARRAY_BUFFER, g_IndirectBuffer);
+        glBindBuffer(GL_ARRAY_BUFFER, g_indirectBuffer);
         glEnableVertexAttribArray(3);
         glVertexAttribIPointer(3, 1, GL_UNSIGNED_INT, sizeof(DrawElementsCommand), (void*)(4 * sizeof(uint)));
         // only once per instance
@@ -495,8 +519,8 @@ namespace Gaun
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glUseProgram(g_Program);
-        glBindVertexArray(g_VAO);
+        glUseProgram(g_shaderProgram);
+        glBindVertexArray(g_vertexBuffer);
 
         // Set the sampler for the texture.
         // Hacky but we know that the arraysampler is at bindingpoint 0.

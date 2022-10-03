@@ -383,6 +383,16 @@
           "name": "WITH_WERROR",
           "value": "False",
           "type": "BOOL"
+        },
+        {
+          "name": "PA_USE_OSS",
+          "value": "False",
+          "type": "BOOL"
+        },
+        {
+          "name": "PA_USE_SKELETON",
+          "value": "False",
+          "type": "BOOL"
         }
       ]
     },

@@ -1,22 +1,23 @@
 #pragma once
 
 #include "Engine/Math.hpp"
+#include "Engine/Utils.hpp"
+#include "Engine/Resources.hpp"
 
 namespace Gaun
 {
-	using ushort = unsigned short;
-	using uint = unsigned int;
-	using cstring = const char*;
-
 	using Shader = uint;
-	using Buffer = uint;
-	using Texture = uint;
+	constexpr Shader INVALID_SHADER = 0;
 
-	constexpr uint INVALID_HANDLE = 0;
+	using Buffer = uint;
+	constexpr Buffer INVALID_BUFFER = 0;
+
+	using Texture = uint;
+	constexpr Texture INVALID_TEXTURE = 0;
 
 	struct Camera
 	{
-		Texture target = INVALID_HANDLE;
+		Texture target = INVALID_TEXTURE;
 		glm::mat4 view = glm::mat4(1.0f);;
 		glm::mat4 projection = glm::mat4(1.0f);;
 	};
@@ -40,9 +41,9 @@ namespace Gaun
 	class Graphics
 	{
 	public:
-		static Shader CreateShader(cstring* vert, cstring* frag, cstring* geom);
-		static Buffer CreateBuffer();
-		static Texture CreateTexture();
+		static Shader CreateShader(Resource resource);
+		static Buffer CreateBuffer(Resource resource);
+		static Texture CreateTexture(Resource resource);
 
 		static void SetPipeline(const Pipeline& pipeline);
 

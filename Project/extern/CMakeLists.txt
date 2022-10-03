@@ -1,5 +1,8 @@
 cmake_minimum_required (VERSION 3.1)
 
+# Ctti lib
+add_subdirectory (ctti)
+
 # Cereal lib
 set (BUILD_DOC OFF)
 set (BUILD_SANDBOX OFF)
@@ -18,6 +21,9 @@ set_property(TARGET stb APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CU
 
 # GLM lib
 add_subdirectory (glm)
+
+# Portaudio lib
+add_subdirectory (portaudio)
 
 # GLAD lib
 add_subdirectory (glad)

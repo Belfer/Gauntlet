@@ -7,15 +7,17 @@ add_subdirectory (extern)
 
 set (ENGINE_SRCS
 	"src/Engine/Application.cpp"
+	"src/Engine/Audio.cpp"
 	"src/Engine/Graphics.cpp"
 	"src/Engine/Level.cpp"
+	"src/Engine/Loader.cpp"
 	"src/Engine/Log.cpp"
-	"src/Engine/Resources.cpp"
+	"src/Engine/Physics.cpp"
 	"src/Engine/Window.cpp"
 )
 
 add_library (Engine ${ENGINE_SRCS})
-target_link_libraries (Engine glad fmt cereal glm stb glfw imgui tinyobjloader box2d bullet3)
+target_link_libraries (Engine glad fmt ctti cereal glm PortAudio stb glfw imgui tinyobjloader box2d bullet3)
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (GAME_SRCS
