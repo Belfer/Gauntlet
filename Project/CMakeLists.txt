@@ -10,7 +10,6 @@ set (ENGINE_SRCS
 	"src/Engine/Audio.cpp"
 	"src/Engine/Graphics.cpp"
 	"src/Engine/Level.cpp"
-	"src/Engine/Loader.cpp"
 	"src/Engine/Log.cpp"
 	"src/Engine/Physics.cpp"
 	"src/Engine/Window.cpp"

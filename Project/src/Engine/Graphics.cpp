@@ -2,14 +2,16 @@
 
 #include "Engine/Log.hpp"
 #include "Engine/Window.hpp"
-#include "Engine/Loader.hpp"
 
 #include <glad/glad.h>
 
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
+#include <fstream>
+#include <sstream>
 #include <vector>
+#include <unordered_map>
 
 #if defined WIN32
 #define GL_BACKEND
@@ -23,28 +25,70 @@
 #define GLSL_VERSION "#version 310 es\n"
 #endif
 
+#define GLSL_HEADER "#define MAX_SAMPLERS 100\n"
+
+#define GLSL_VERT_SHADER "#define VERT_SHADER\n"
+#define GLSL_FRAG_SHADER "#define FRAG_SHADER\n"
+
 #define DRAW_COUNT 10000
 #define INSTANCE_COUNT 1
 #define MAX_SAMPLERS 100
 
-#define GLSL_DEFINES "#define MAX_SAMPLERS 100\n"
-
 namespace Gaun
 {
-    Shader Graphics::CreateShader(Resource resource)
+    struct ShaderData
     {
-        TextData textData = Loader::GetData<TextData>(resource);
+        GLuint program = 0;
+    };
 
-        return INVALID_SHADER;
+    struct BufferData
+    {
+        GLuint id = 0;
+    };
+
+    struct TextureData
+    {
+        GLuint id = 0;
+    };
+
+    static std::hash<std::string> g_hashFh;
+    static std::unordered_map<Shader, ShaderData> g_shaders;
+    static std::unordered_map<Buffer, BufferData> g_buffers;
+    static std::unordered_map<Texture, TextureData> g_textures;
+
+    static ShaderData CreateShader(const std::string& vertSrc, const std::string& fragSrc);
+
+    Shader Graphics::LoadShader(const std::string& filename)
+    {
+        const std::string filepath = ASSETS_PATH + filename;
+        Shader shader = g_hashFh(filename);
+
+        std::ifstream is(filepath);
+        std::stringstream ss;
+        ss << is.rdbuf();
+
+        const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, ss.str());
+        const std::string fragSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_FRAG_SHADER, ss.str());
+
+        ShaderData shaderData = CreateShader(vertSrc, fragSrc);
+        g_shaders.insert(std::make_pair(shader, shaderData));
+        
+        return shader;
     }
 
-    Buffer Graphics::CreateBuffer(Resource resource)
+    Buffer Graphics::LoadBuffer(const std::string& filename)
     {
+        const std::string filepath = ASSETS_PATH + filename;
+        Shader shader = g_hashFh(filename);
+
         return INVALID_BUFFER;
     }
 
-    Texture Graphics::CreateTexture(Resource resource)
+    Texture Graphics::LoadTexture(const std::string& filename)
     {
+        const std::string filepath = ASSETS_PATH + filename;
+        Shader shader = g_hashFh(filename);
+
         return INVALID_TEXTURE;
     }
 
@@ -52,106 +96,51 @@ namespace Gaun
     {
     }
 
-    static bool Init_ImGui(void* pWindow)
+    static ShaderData CreateShader(const std::string& vertSrc, const std::string& fragSrc)
     {
-        // Setup Dear ImGui context
-        IMGUI_CHECKVERSION();
-        ImGui::CreateContext();
-        ImGuiIO& io = ImGui::GetIO(); (void)io;
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;       // Enable Keyboard Controls
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;        // Enable Gamepad Controls
-        io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;           // Enable Docking
-        //io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
-        //io.ConfigViewportsNoAutoMerge = true;
-        //io.ConfigViewportsNoTaskBarIcon = true;
+        // Compile vertex shader
+        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+        const char* vertSrc_cstr = vertSrc.c_str();
+        glShaderSource(vertexShader, 1, &vertSrc_cstr, NULL);
+        glCompileShader(vertexShader);
 
-        // Setup Dear ImGui style
-        ImGui::StyleColorsDark();
-        //ImGui::StyleColorsLight();
-
-        // When viewports are enabled we tweak WindowRounding/WindowBg so platform windows can look identical to regular ones.
-        ImGuiStyle& style = ImGui::GetStyle();
-        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        int success;
+        char infoLog[1024];
+        glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+        if (!success)
         {
-            style.WindowRounding = 0.0f;
-            style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+            glGetShaderInfoLog(vertexShader, 1024, NULL, infoLog);
+            Log::Error("SHADER_COMPILATION_ERROR of type: {}", infoLog);
         }
 
-        if (!ImGui_ImplGlfw_InitForOpenGL((GLFWwindow*)pWindow, true))
+        // Compile fragment shader
+        GLuint fragmentShader(glCreateShader(GL_FRAGMENT_SHADER));
+        const char* fragSrc_cstr = fragSrc.c_str();
+        glShaderSource(fragmentShader, 1, &fragSrc_cstr, NULL);
+        glCompileShader(fragmentShader);
+
+        glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
+        if (!success)
         {
-            Log::Error("Failed to initialize ImGui GLFW backend!");
-            return false;
+            glGetShaderInfoLog(fragmentShader, 1024, NULL, infoLog);
+            Log::Error("SHADER_COMPILATION_ERROR of type: {}", infoLog);
         }
 
-#if defined WIN32
-        if (!ImGui_ImplOpenGL3_Init("#version 330 core\n"))
-#elif defined __arm__
-        if (!ImGui_ImplOpenGL3_Init("#version 300 es\n"))
-#endif
-        {
-            Log::Error("Failed to initialize ImGui OpenGL backend!");
-            return false;
-        }
+        // Link vertex and fragment shader together
+        GLuint program = glCreateProgram();
+        glAttachShader(program, vertexShader);
+        glAttachShader(program, fragmentShader);
+        glLinkProgram(program);
 
-        return true;
+        // Delete shaders objects
+        glDeleteShader(vertexShader);
+        glDeleteShader(fragmentShader);
+
+        ShaderData shaderData;
+        shaderData.program = program;
+
+        return shaderData;
     }
-
-    static const GLchar* g_VertexShaderSource[] =
-    {
-        GLSL_VERSION
-        GLSL_DEFINES
-
-        "#ifdef GL_ES\n"
-        "#extension GL_EXT_separate_shader_objects : enable\n"
-        "#endif\n"
-
-        "layout (location = 0) in vec3 position;\n"
-        "layout (location = 1) in vec3 normal;\n"
-        "layout (location = 2) in vec2 texcoord;\n"
-        "layout (location = 3) in uint drawid;\n"
-        "layout (location = 4) in mat4 instanceMatrix;\n"
-
-        "layout (location = 0) out vec3 _position;\n"
-        "layout (location = 1) out vec3 _normal;\n"
-        "layout (location = 2) out vec2 _texcoord;\n"
-        "layout (location = 3) flat out uint _drawid;\n"
-
-        "void main()\n"
-        "{\n"
-        "  _position = position;\n"
-        "  _normal = normal;\n"
-        "  _texcoord = texcoord;\n"
-        "  _drawid = drawid;\n"
-        "  gl_Position = instanceMatrix * vec4(position, 1.0);\n"
-        "}\n"
-    };
-
-    static const GLchar* g_FragmentShaderSource[] =
-    {
-        GLSL_VERSION
-        GLSL_DEFINES
-
-        "#ifdef GL_ES\n"
-        "#extension GL_EXT_separate_shader_objects : enable\n"
-        "#extension GL_EXT_shading_language_420pack : enable\n"
-        "#endif\n"
-
-        "precision mediump float;\n"
-
-        "layout (location = 0) in vec3 _position;\n"
-        "layout (location = 1) in vec3 _normal;\n"
-        "layout (location = 2) in vec2 _texcoord;\n"
-        "layout (location = 3) flat in uint _drawid;\n"
-
-        "layout (location = 0) out vec4 color;\n"
-
-        "layout (binding = 0) uniform mediump sampler2DArray textureArray;\n"
-
-        "void main()\n"
-        "{\n"
-        "  color = texture(textureArray, vec3(_texcoord.x, _texcoord.y, mod(float(_drawid), float(MAX_SAMPLERS))));\n"
-        "}\n"
-    };
 
     struct DrawElementsCommand
     {
@@ -340,11 +329,64 @@ namespace Gaun
         return program;
     }
 
+    static bool Init_ImGui(void* pWindow)
+    {
+        // Setup Dear ImGui context
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO& io = ImGui::GetIO(); (void)io;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;       // Enable Keyboard Controls
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;        // Enable Gamepad Controls
+        io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;           // Enable Docking
+        //io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
+        //io.ConfigViewportsNoAutoMerge = true;
+        //io.ConfigViewportsNoTaskBarIcon = true;
+
+        // Setup Dear ImGui style
+        ImGui::StyleColorsDark();
+        //ImGui::StyleColorsLight();
+
+        // When viewports are enabled we tweak WindowRounding/WindowBg so platform windows can look identical to regular ones.
+        ImGuiStyle& style = ImGui::GetStyle();
+        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        {
+            style.WindowRounding = 0.0f;
+            style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+        }
+
+        if (!ImGui_ImplGlfw_InitForOpenGL((GLFWwindow*)pWindow, true))
+        {
+            Log::Error("Failed to initialize ImGui GLFW backend!");
+            return false;
+        }
+
+#if defined WIN32
+        if (!ImGui_ImplOpenGL3_Init("#version 330 core\n"))
+#elif defined __arm__
+        if (!ImGui_ImplOpenGL3_Init("#version 300 es\n"))
+#endif
+        {
+            Log::Error("Failed to initialize ImGui OpenGL backend!");
+            return false;
+        }
+
+        return true;
+    }
+
+    static void BindShader(Shader shader)
+    {
+        auto it = g_shaders.find(shader);
+        assert(it != g_shaders.end() && "Shader doesn't exist!");
+        const ShaderData& shaderData = it->second;
+
+        glUseProgram(shaderData.program);
+    }
+
     static bool Init_Buffers()
     {
         // Create and bind the shader program
-        g_shaderProgram = CompileShaders(g_VertexShaderSource, g_FragmentShaderSource);
-        glUseProgram(g_shaderProgram);
+        g_shaderProgram = Graphics::LoadShader("/Shaders/Debug.shader");
+        BindShader(g_shaderProgram);
 
         GenerateGeometry();
         GenerateArrayTexture();
@@ -449,7 +491,7 @@ namespace Gaun
 
 	void Graphics::Shutdown()
 	{
-        glDeleteProgram(g_shaderProgram);
+        //glDeleteProgram(g_shaderProgram);
         glDeleteVertexArrays(1, &g_vertexBuffer);
         glDeleteBuffers(1, &g_arrayBuffer);
         glDeleteBuffers(1, &g_elementBuffer);
@@ -519,7 +561,7 @@ namespace Gaun
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glUseProgram(g_shaderProgram);
+        BindShader(g_shaderProgram);
         glBindVertexArray(g_vertexBuffer);
 
         // Set the sampler for the texture.

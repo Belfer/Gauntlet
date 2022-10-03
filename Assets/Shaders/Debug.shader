@@ -1,8 +1,6 @@
 #ifdef VERT_SHADER
 #ifdef GL_ES
     #extension GL_EXT_separate_shader_objects : enable
-#else
-    #extension GL_ARB_separate_shader_objects : enable
 #endif
 
 layout (location = 0) in vec3 position;
@@ -30,9 +28,6 @@ void main()
 #ifdef GL_ES
     #extension GL_EXT_separate_shader_objects : enable
     #extension GL_EXT_shading_language_420pack : enable
-#else
-    #extension GL_ARB_separate_shader_objects : enable
-    #extension GL_ARB_shading_language_420pack : enable
 #endif
 
 precision mediump float;
@@ -48,6 +43,6 @@ layout (binding = 0) uniform mediump sampler2DArray textureArray;
 
 void main()
 {
-    fragColor = texture(textureArray, vec3(_texcoord.x, _texcoord.y, float(_drawid) / float(MAX_SAMPLERS)));
+    fragColor = texture(textureArray, vec3(_texcoord.x, _texcoord.y, mod(float(_drawid), float(MAX_SAMPLERS))));
 }
 #endif

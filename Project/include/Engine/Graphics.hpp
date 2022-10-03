@@ -2,7 +2,9 @@
 
 #include "Engine/Math.hpp"
 #include "Engine/Utils.hpp"
-#include "Engine/Resources.hpp"
+
+#include <string>
+#include <vector>
 
 namespace Gaun
 {
@@ -36,14 +38,21 @@ namespace Gaun
 	struct Pipeline
 	{
 		Camera camera;
+		Shader shader;
+	};
+
+	struct DrawCommand
+	{
+		std::vector<Texture> textures;
+		Buffer buffer;
 	};
 
 	class Graphics
 	{
 	public:
-		static Shader CreateShader(Resource resource);
-		static Buffer CreateBuffer(Resource resource);
-		static Texture CreateTexture(Resource resource);
+		static Shader LoadShader(const std::string& filename);
+		static Buffer LoadBuffer(const std::string& filename);
+		static Texture LoadTexture(const std::string& filename);
 
 		static void SetPipeline(const Pipeline& pipeline);
 
