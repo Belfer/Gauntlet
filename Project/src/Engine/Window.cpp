@@ -47,6 +47,8 @@ namespace Gaun
 		glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+
+		pWindow = glfwCreateWindow(800, 600, "Gauntlet", NULL, NULL);
 #endif
 
 #ifdef __arm__
@@ -54,9 +56,18 @@ namespace Gaun
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
 		glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+
+		GLFWmonitor* pMonitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* pMode = glfwGetVideoMode(pMonitor);
+
+		glfwWindowHint(GLFW_RED_BITS, pMode->redBits);
+		glfwWindowHint(GLFW_GREEN_BITS, pMode->greenBits);
+		glfwWindowHint(GLFW_BLUE_BITS, pMode->blueBits);
+		glfwWindowHint(GLFW_REFRESH_RATE, pMode->refreshRate);
+
+		pWindow = glfwCreateWindow(pMode->width, pMode->height, "Gauntlet", pMonitor, NULL);
 #endif
 
-		pWindow = glfwCreateWindow(800, 600, "Gauntlet", NULL, NULL);
 		if (pWindow == NULL)
 		{
 			Log::Error("Failed to create GLFW window!");
@@ -65,6 +76,7 @@ namespace Gaun
 		}
 
 		glfwMakeContextCurrent(pWindow);
+		glfwSwapInterval(GLFW_TRUE);
 
 		return true;
 	}

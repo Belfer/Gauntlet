@@ -17,9 +17,9 @@ void MenuLevel::Clean()
 
 void MenuLevel::Update(float dt)
 {
+	//ImGui::ShowDemoWindow();
 }
 
 void MenuLevel::Render()
 {
-	ImGui::ShowDemoWindow();
 }

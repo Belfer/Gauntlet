@@ -3,24 +3,29 @@
     #extension GL_EXT_separate_shader_objects : enable
 #endif
 
-layout (location = 0) in vec3 position;
-layout (location = 1) in vec3 normal;
-layout (location = 2) in vec2 texcoord;
-layout (location = 3) in uint drawid;
-layout (location = 4) in mat4 modelMatrix;
+layout (location = 0) in vec3 iPosition;
+layout (location = 1) in vec3 iNormal;
+layout (location = 2) in vec3 iTangent;
+layout (location = 3) in vec2 iTexCoord;
+layout (location = 4) in mat4 iModelMatrix;
+//layout (location = 8) in mat4 iMaterial;
+layout (location = 12) in uint iDrawId;
 
-layout (location = 0) out vec3 _position;
-layout (location = 1) out vec3 _normal;
-layout (location = 2) out vec2 _texcoord;
-layout (location = 3) flat out uint _drawid;
+layout (location = 0) out vec3 ioPosition;
+layout (location = 1) out vec3 ioNormal;
+layout (location = 2) out vec2 ioTexCoord;
+layout (location = 3) flat out uint ioDrawId;
+
+layout (location = 0) uniform mat4 uView;
+layout (location = 1) uniform mat4 uProjection;
 
 void main()
 {
-    _position = position;
-    _normal = normal;
-    _texcoord = texcoord;
-    _drawid = drawid;
-    gl_Position = modelMatrix * vec4(position, 1.0);
+    ioPosition = iPosition;
+    ioNormal = iNormal;
+    ioTexCoord = iTexCoord;
+    ioDrawId = iDrawId;
+    gl_Position = uProjection * uView * iModelMatrix * vec4(iPosition, 1.0);
 }
 #endif
 
@@ -32,17 +37,17 @@ void main()
 
 precision mediump float;
 
-layout (location = 0) in vec3 _position;
-layout (location = 1) in vec3 _normal;
-layout (location = 2) in vec2 _texcoord;
-layout (location = 3) flat in uint _drawid;
+layout (location = 0) in vec3 ioPosition;
+layout (location = 1) in vec3 ioNormal;
+layout (location = 2) in vec2 ioTexCoord;
+layout (location = 3) flat in uint ioDrawId;
 
-layout (location = 0) out vec4 fragColor;
+layout (location = 0) out vec4 oFragColor;
 
-layout (binding = 0) uniform mediump sampler2DArray textureArray;
+layout (binding = 0) uniform mediump sampler2DArray uTextureArray;
 
 void main()
 {
-    fragColor = texture(textureArray, vec3(_texcoord.x, _texcoord.y, mod(float(_drawid), float(MAX_SAMPLERS))));
+    oFragColor = texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, mod(float(ioDrawId), float(MAX_SAMPLERS))));
 }
 #endif

@@ -12,6 +12,7 @@ set (ENGINE_SRCS
 	"src/Engine/Level.cpp"
 	"src/Engine/Log.cpp"
 	"src/Engine/Physics.cpp"
+	"src/Engine/Resource.cpp"
 	"src/Engine/Window.cpp"
 )
 
@@ -21,6 +22,7 @@ target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (GAME_SRCS
 	"src/Game/MenuLevel.cpp"
+	"src/Game/GameLevel.cpp"
 )
 
 add_executable (Gauntlet "src/main.cpp" ${GAME_SRCS})

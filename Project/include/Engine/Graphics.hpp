@@ -2,6 +2,7 @@
 
 #include "Engine/Math.hpp"
 #include "Engine/Utils.hpp"
+#include "Engine/Resource.hpp"
 
 #include <string>
 #include <vector>
@@ -50,7 +51,7 @@ namespace Gaun
 	class Graphics
 	{
 	public:
-		static Shader LoadShader(const std::string& filename);
+		static Shader LoadShader(const Resource<ShaderData>& resource);
 		static Buffer LoadBuffer(const std::string& filename);
 		static Texture LoadTexture(const std::string& filename);
 
@@ -64,5 +65,7 @@ namespace Gaun
 
 		static void NewFrame();
 		static void Render();
+
+		static void Update(float dt);
 	};
 }

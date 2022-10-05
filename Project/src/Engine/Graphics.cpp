@@ -4,13 +4,10 @@
 #include "Engine/Window.hpp"
 
 #include <glad/glad.h>
-
+#include <GLFW/glfw3.h>
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
-#include <fstream>
-#include <sstream>
-#include <vector>
 #include <unordered_map>
 
 #if defined WIN32
@@ -30,74 +27,18 @@
 #define GLSL_VERT_SHADER "#define VERT_SHADER\n"
 #define GLSL_FRAG_SHADER "#define FRAG_SHADER\n"
 
-#define DRAW_COUNT 10000
-#define INSTANCE_COUNT 1
 #define MAX_SAMPLERS 100
 
 namespace Gaun
 {
-    struct ShaderData
+    Shader Graphics::LoadShader(const Resource<ShaderData>& resource)
     {
-        GLuint program = 0;
-    };
+        resource.Load();
 
-    struct BufferData
-    {
-        GLuint id = 0;
-    };
+        const std::string src = resource.GetData().text;
+        const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, src);
+        const std::string fragSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_FRAG_SHADER, src);
 
-    struct TextureData
-    {
-        GLuint id = 0;
-    };
-
-    static std::hash<std::string> g_hashFh;
-    static std::unordered_map<Shader, ShaderData> g_shaders;
-    static std::unordered_map<Buffer, BufferData> g_buffers;
-    static std::unordered_map<Texture, TextureData> g_textures;
-
-    static ShaderData CreateShader(const std::string& vertSrc, const std::string& fragSrc);
-
-    Shader Graphics::LoadShader(const std::string& filename)
-    {
-        const std::string filepath = ASSETS_PATH + filename;
-        Shader shader = g_hashFh(filename);
-
-        std::ifstream is(filepath);
-        std::stringstream ss;
-        ss << is.rdbuf();
-
-        const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, ss.str());
-        const std::string fragSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_FRAG_SHADER, ss.str());
-
-        ShaderData shaderData = CreateShader(vertSrc, fragSrc);
-        g_shaders.insert(std::make_pair(shader, shaderData));
-        
-        return shader;
-    }
-
-    Buffer Graphics::LoadBuffer(const std::string& filename)
-    {
-        const std::string filepath = ASSETS_PATH + filename;
-        Shader shader = g_hashFh(filename);
-
-        return INVALID_BUFFER;
-    }
-
-    Texture Graphics::LoadTexture(const std::string& filename)
-    {
-        const std::string filepath = ASSETS_PATH + filename;
-        Shader shader = g_hashFh(filename);
-
-        return INVALID_TEXTURE;
-    }
-
-    void Graphics::SetPipeline(const Pipeline& pipeline)
-    {
-    }
-
-    static ShaderData CreateShader(const std::string& vertSrc, const std::string& fragSrc)
-    {
         // Compile vertex shader
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
         const char* vertSrc_cstr = vertSrc.c_str();
@@ -136,52 +77,30 @@ namespace Gaun
         glDeleteShader(vertexShader);
         glDeleteShader(fragmentShader);
 
-        ShaderData shaderData;
-        shaderData.program = program;
+        return program;
+    }
 
-        return shaderData;
+    Buffer Graphics::LoadBuffer(const std::string& filename)
+    {
+        return INVALID_BUFFER;
+    }
+
+    Texture Graphics::LoadTexture(const std::string& filename)
+    {
+        return INVALID_TEXTURE;
+    }
+
+    void Graphics::SetPipeline(const Pipeline& pipeline)
+    {
     }
 
     struct DrawElementsCommand
     {
-        uint primCount;
-        uint instanceCount;
-        uint firstIndex;
-        uint baseVertex;
-        uint baseInstance;
-    };
-
-    struct Vertex
-    {
-        glm::vec3 position;
-        glm::vec3 normal;
-        glm::vec2 texcoord;
-    };
-
-    static const std::vector<Vertex> g_Quad =
-    {
-        { { 0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f},	{1.0f, 1.0f} },
-        { { 0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f},	{1.0f, 0.0f} },
-        { {-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f} },
-        { {-0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f},	{0.0f, 1.0f} }
-    };
-
-    static const std::vector<Vertex> g_Triangle =
-    {
-        { {-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f} },
-        { { 0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f} },
-        { { 0.0f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 1.0f} }
-    };
-
-    static const std::vector<ushort> g_QuadIndex =
-    {
-        0, 1, 3,
-        1, 3, 2
-    };
-
-    static const std::vector<ushort> g_TriangleIndex =
-    {
-        0, 1, 2
+        uint primCount = 0;
+        uint instanceCount = 0;
+        uint firstIndex = 0;
+        uint baseVertex = 0;
+        uint baseInstance = 0;
     };
 
     static Shader g_shaderProgram = INVALID_SHADER;
@@ -191,75 +110,82 @@ namespace Gaun
     static Buffer g_elementBuffer = INVALID_BUFFER;
     static Buffer g_indirectBuffer = INVALID_BUFFER;
     static Buffer g_MatrixBuffer = INVALID_BUFFER;
-    
+
     static Texture g_arrayTexture = INVALID_TEXTURE;
 
-    static std::vector<Vertex> g_vertices;
+    static std::vector<MeshData::Vertex> g_vertices;
+    static std::vector<MeshData::Vertex> g_indices;
+
+    static std::unordered_map<std::size_t, DrawElementsCommand> g_commandMap;
+
     static std::vector<glm::mat4> g_matrices;
     static std::vector<DrawElementsCommand> g_commands;
 
-    static void GenerateGeometry()
+    static void GenerateGeometry(const std::vector<Resource<MeshData>>& meshes)
     {
-        g_vertices.resize(g_Quad.size() + g_Triangle.size());
+        // Allocate memory
+        std::size_t vertexCount = 0;
+        std::size_t indexCount = 0;
+
+        for (const auto& meshRes : meshes)
+        {
+            meshRes.Load();
+            const auto& mesh = meshRes.GetData();
+
+            vertexCount += mesh.vertices.size();
+            indexCount += mesh.indices.size();
+        }
+
+        g_vertices.resize(vertexCount);
+        g_indices.resize(indexCount);
+
+        // Copy mesh data into buffers
         uint vertexIdx = 0;
+        uint indexIdx = 0;
+        for (const auto& meshRes : meshes)
+        {
+            const auto& mesh = meshRes.GetData();
 
-        memcpy(&g_vertices[vertexIdx], &g_Quad[0], g_Quad.size() * sizeof(Vertex));
-        vertexIdx += g_Quad.size();
+            DrawElementsCommand cmd;
+            cmd.primCount = mesh.indices.size();
+            cmd.firstIndex = indexIdx;
+            cmd.baseVertex = vertexIdx;
+            g_commandMap.insert(std::make_pair(meshRes.GetHash(), cmd));
 
-        memcpy(&g_vertices[vertexIdx], &g_Triangle[0], g_Triangle.size() * sizeof(Vertex));
-        vertexIdx += g_Triangle.size();
+            memcpy(&g_vertices[vertexIdx], mesh.vertices.data(), mesh.vertices.size() * sizeof(MeshData::Vertex));
+            memcpy(&g_indices[indexIdx], mesh.indices.data(), mesh.indices.size() * sizeof(ushort));
 
+            vertexIdx += mesh.vertices.size();
+            indexIdx += mesh.indices.size();
+        }
+        
         glGenVertexArrays(1, &g_vertexBuffer);
         glBindVertexArray(g_vertexBuffer);
 
         // Create a vertex buffer object
         glGenBuffers(1, &g_arrayBuffer);
         glBindBuffer(GL_ARRAY_BUFFER, g_arrayBuffer);
-        glBufferData(GL_ARRAY_BUFFER, g_vertices.size() * sizeof(Vertex), g_vertices.data(), GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, g_vertices.size() * sizeof(MeshData::Vertex), g_vertices.data(), GL_STATIC_DRAW);
 
         // Specify vertex attributes for the shader
         glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)(0));
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(0));
         glEnableVertexAttribArray(1);
-        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)(3 * sizeof(float)));
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(3 * sizeof(float)));
         glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)(6 * sizeof(float)));
+        glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(6 * sizeof(float)));
+        glEnableVertexAttribArray(3);
+        glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(9 * sizeof(float)));
 
         // Create an element buffer and populate it
-        GLsizeiptr quadBytes = sizeof(ushort) * g_QuadIndex.size();
-        GLsizeiptr triangleBytes = sizeof(ushort) * g_TriangleIndex.size();
         glGenBuffers(1, &g_elementBuffer);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_elementBuffer);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, triangleBytes + quadBytes, NULL, GL_STATIC_DRAW);
-
-        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, quadBytes, g_QuadIndex.data());
-        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, quadBytes, triangleBytes, g_TriangleIndex.data());
-
-        // matrix
-        g_matrices.resize(DRAW_COUNT * INSTANCE_COUNT);
-        for (uint i = 0; i < DRAW_COUNT * INSTANCE_COUNT; ++i)
-        {
-            g_matrices[i] = glm::scale(glm::translate(glm::mat4(1.0f), glm::linearRand(glm::vec3(-1.0f, -1.0f, 0.0f), glm::vec3(1.0f, 1.0f, 0.0f))), glm::vec3(0.05f));
-        }
-
-        // Setup per instance matrices using Vertex attributes and the vertex attrib divisor
-        if (g_MatrixBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &g_MatrixBuffer);
-
-        glBindBuffer(GL_ARRAY_BUFFER, g_MatrixBuffer);
-        glBufferData(GL_ARRAY_BUFFER, g_matrices.size() * sizeof(glm::mat4), g_matrices.data(), GL_STATIC_DRAW);
-
-        // A matrix is 4 vec4s
-        for (uint i = 0; i < 4; i++)
-        {
-            glEnableVertexAttribArray(4 + i);
-            glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (GLvoid*)(i * sizeof(glm::vec4)));
-            // Only apply one per instance
-            glVertexAttribDivisor(4 + i, 1);
-        }
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, g_indices.size() * sizeof(ushort), g_indices.data(), GL_STATIC_DRAW);
 
         glBindVertexArray(0);
     }
+
+#define TEXTURE_SIZE 128
 
     static void GenerateArrayTexture()
     {
@@ -269,23 +195,26 @@ namespace Gaun
         glBindTexture(GL_TEXTURE_2D_ARRAY, g_arrayTexture);
 
         // Create storage for the texture
-        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGB8, 4, 4, MAX_SAMPLERS);
+        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGB8, TEXTURE_SIZE, TEXTURE_SIZE, MAX_SAMPLERS);
 
+        char* pData = new char[3 * TEXTURE_SIZE * TEXTURE_SIZE];
         for (uint i = 0; i < MAX_SAMPLERS; ++i)
         {
-            GLubyte data[3 * 16];
             glm::uvec3 color = glm::linearRand(glm::uvec3(0), glm::uvec3(255));
-            for (uint j = 0; j != 16; ++j)
+            for (uint j = 0; j < TEXTURE_SIZE * TEXTURE_SIZE; ++j)
                 for (uint k = 0; k < 3; ++k)
-                    data[j * 3 + k] = ((j + j / 4) % 2) == 0 ? color[k] : 0;
+                    pData[j * 3 + k] = (((j % 16) + (j % 16) / 4) % 2) == 0 ? color[k] : 0;
 
-            glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, i, 4, 4, 1, GL_RGB, GL_UNSIGNED_BYTE, data);
+            glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, i, TEXTURE_SIZE, TEXTURE_SIZE, 1, GL_RGB, GL_UNSIGNED_BYTE, pData);
         }
-
+        delete[] pData;
+        
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+        //glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
     }
 
     static GLuint CompileShaders(const GLchar** vertexShaderSource, const GLchar** fragmentShaderSource)
@@ -373,22 +302,18 @@ namespace Gaun
         return true;
     }
 
-    static void BindShader(Shader shader)
-    {
-        auto it = g_shaders.find(shader);
-        assert(it != g_shaders.end() && "Shader doesn't exist!");
-        const ShaderData& shaderData = it->second;
-
-        glUseProgram(shaderData.program);
-    }
+    static std::vector<Resource<MeshData>> g_meshes;
 
     static bool Init_Buffers()
     {
         // Create and bind the shader program
-        g_shaderProgram = Graphics::LoadShader("/Shaders/Debug.shader");
-        BindShader(g_shaderProgram);
+        g_shaderProgram = Graphics::LoadShader(Resource<ShaderData>("/Shaders/Debug.shader"));
+        glUseProgram(g_shaderProgram);
 
-        GenerateGeometry();
+        g_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj"));
+        g_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj"));
+        
+        GenerateGeometry(g_meshes);
         GenerateArrayTexture();
 
         return true;
@@ -436,8 +361,8 @@ namespace Gaun
         Log::Debug(message);
     }
 
-	bool Graphics::Initialize()
-	{
+    bool Graphics::Initialize()
+    {
         // Setup GL load proc
 #if defined GL_BACKEND
         if (!gladLoadGLLoader((GLADloadproc)Window::GetLoadProc()))
@@ -487,10 +412,10 @@ namespace Gaun
         }
 
         return true;
-	}
+    }
 
-	void Graphics::Shutdown()
-	{
+    void Graphics::Shutdown()
+    {
         //glDeleteProgram(g_shaderProgram);
         glDeleteVertexArrays(1, &g_vertexBuffer);
         glDeleteBuffers(1, &g_arrayBuffer);
@@ -502,7 +427,7 @@ namespace Gaun
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
-	}
+    }
 
     void Graphics::NewFrame()
     {
@@ -511,70 +436,125 @@ namespace Gaun
         ImGui::NewFrame();
     }
 
-    static void GenerateDrawCommands()
+    struct Model
     {
-        // Generate draw commands
-        g_commands.resize(DRAW_COUNT / INSTANCE_COUNT);
-        for (uint i = 0; i < DRAW_COUNT / INSTANCE_COUNT; ++i)
+        std::size_t mesh = 0;
+        glm::mat4 matrix = glm::mat4(1.0f);
+    };
+
+    static float g_fps = 0.0f;
+    static float g_timer = 0.0f;
+    static int g_frames = 0;
+
+    static int g_drawCount = 1000;
+    static std::vector<Model> g_models;
+
+    static glm::vec3 g_cameraPos = glm::vec3(0);
+    static glm::vec3 g_cameraRot = glm::vec3(0);
+
+    static glm::mat4 g_cameraView = glm::mat4(1);
+    static glm::mat4 g_cameraProj = glm::mat4(1);
+
+    static glm::mat4 GetMatrix()
+    {
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::translate(model, glm::ballRand(2.0f) + glm::vec3(glm::circularRand(5.0f), 0.0f));
+        model = glm::rotate(model, glm::linearRand(0.0f, glm::radians(360.0f)), glm::sphericalRand(1.0f));
+        model = glm::scale(model, glm::vec3(0.5f));
+        return model;
+    }
+
+    void Graphics::Update(float dt)
+    {
+        g_frames++;
+        g_timer += dt;
+        if (g_timer >= 1.0f)
         {
-            // Quad
-            if (i % 2 == 1)
+            g_fps = g_frames / g_timer;
+            g_frames = 0;
+            g_timer -= 1.0f;
+        }
+
+        ImGui::Begin("Debug");
+        ImGui::Text(fmt::format("Average FPS: {:.2f}", g_fps).c_str());
+        ImGui::SliderInt("Draw count1", &g_drawCount, 0, 20000);
+        ImGui::InputInt("Draw count2", &g_drawCount);
+        ImGui::End();
+
+        if (g_drawCount != g_models.size())
+        {
+            g_models.resize(g_drawCount);
+            for (auto& model : g_models)
             {
-                g_commands[i].primCount = 6;
-                g_commands[i].instanceCount = INSTANCE_COUNT;
-                g_commands[i].firstIndex = 0;
-                g_commands[i].baseVertex = 0;
-                g_commands[i].baseInstance = i;
-            }
-            // Triangle
-            else
-            {
-                g_commands[i].primCount = 3;
-                g_commands[i].instanceCount = INSTANCE_COUNT;
-                g_commands[i].firstIndex = 6;
-                g_commands[i].baseVertex = 4;
-                g_commands[i].baseInstance = i;
+                model.matrix = GetMatrix();
+                //model.mesh = g_meshes[glm::linearRand(0, (int)g_meshes.size() - 1)].GetHash();
+                model.mesh = g_meshes[0].GetHash();
             }
         }
 
-        if (g_indirectBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &g_indirectBuffer);
+        const auto& io = ImGui::GetIO();
 
-        // feed the draw command data to the gpu
-        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, g_indirectBuffer);
-        glBufferData(GL_DRAW_INDIRECT_BUFFER, g_commands.size() * sizeof(DrawElementsCommand), g_commands.data(), GL_DYNAMIC_DRAW);
+        glm::vec3 turn = glm::vec3(0);
+        turn.x += io.MouseDelta.y;
+        turn.y -= io.MouseDelta.x;
+        if (io.MouseDown[1]) g_cameraRot += turn * 0.01f;
+        g_cameraRot.x = glm::clamp(g_cameraRot.x, glm::radians(-89.0f), glm::radians(89.0f));
+        glm::quat rot = glm::quat(g_cameraRot);
 
-        // feed the instance id to the shader.
-        glBindBuffer(GL_ARRAY_BUFFER, g_indirectBuffer);
-        glEnableVertexAttribArray(3);
-        glVertexAttribIPointer(3, 1, GL_UNSIGNED_INT, sizeof(DrawElementsCommand), (void*)(4 * sizeof(uint)));
-        // only once per instance
-        glVertexAttribDivisor(3, 1);
+        glm::vec3 move = glm::vec3(0);
+        if (io.KeysDown[GLFW_KEY_W])
+            move.z += 1;
+        if (io.KeysDown[GLFW_KEY_S])
+            move.z -= 1;
+        if (io.KeysDown[GLFW_KEY_Q])
+            move.y += 1;
+        if (io.KeysDown[GLFW_KEY_E])
+            move.y -= 1;
+        if (io.KeysDown[GLFW_KEY_A])
+            move.x += 1;
+        if (io.KeysDown[GLFW_KEY_D])
+            move.x -= 1;
+        g_cameraPos += rot * move * dt;
+
+        g_cameraView = glm::lookAt(g_cameraPos, g_cameraPos + rot * glm::vec3(0, 0, 1), glm::vec3(0, 1, 0));
+        g_cameraProj = glm::perspective(70.0f, io.DisplaySize.x / io.DisplaySize.y, 0.1f, 1000.0f);
+
+        //Log::Info("Pos: {}", glm::to_string(g_cameraPos));
+        //Log::Info("Rot: {}", glm::to_string(g_cameraRot));
     }
 
-	void Graphics::Render()
-	{
+    static void GenerateDrawCommands(const std::vector<Model>& models);
+
+    void Graphics::Render()
+    {
         int width, height;
         Window::GetSize(&width, &height);
 
         glViewport(0, 0, width, height);
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-        BindShader(g_shaderProgram);
-        glBindVertexArray(g_vertexBuffer);
+        glDisable(GL_CULL_FACE);
+        glEnable(GL_DEPTH);
+        glEnable(GL_DEPTH_TEST);
+
+        glUseProgram(g_shaderProgram);
+
+        glUniformMatrix4fv(0, 1, GL_FALSE, glm::value_ptr(g_cameraView));
+        glUniformMatrix4fv(1, 1, GL_FALSE, glm::value_ptr(g_cameraProj));
 
         // Set the sampler for the texture.
-        // Hacky but we know that the arraysampler is at bindingpoint 0.
+        // Hacky but we know that the array sampler is at bindingpoint 0.
         glUniform1i(0, 0);
 
-        GenerateDrawCommands();
+        glBindVertexArray(g_vertexBuffer);
+        GenerateDrawCommands(g_models);
 
 #if defined GL_BACKEND
-        glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)0, DRAW_COUNT / INSTANCE_COUNT, 0);
-        
+        glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)0, g_models.size(), 0);
+
 #elif defined GLES_BACKEND
-        for (uint i = 0; i < DRAW_COUNT; i++)
+        for (uint i = 0; i < g_models.size(); i++)
             glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(DrawElementsCommand)));
 
 #endif
@@ -582,5 +562,59 @@ namespace Gaun
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-	}
+    }
+
+    static void GenerateDrawCommands(const std::vector<Model>& models)
+    {
+        // Update model matrices
+        g_matrices.resize(models.size());
+
+        // Update 10 matrices (aka 10 moving objects) every frame
+        for (uint i = 0; i < models.size(); ++i)
+            g_matrices[i] = models[i].matrix;
+
+        // Setup per instance matrices using Vertex attributes and the vertex attrib divisor
+        if (g_MatrixBuffer == INVALID_BUFFER)
+            glGenBuffers(1, &g_MatrixBuffer);
+
+        glBindBuffer(GL_ARRAY_BUFFER, g_MatrixBuffer);
+        glBufferData(GL_ARRAY_BUFFER, g_matrices.size() * sizeof(glm::mat4), g_matrices.data(), GL_STATIC_DRAW);
+
+        for (uint i = 0; i < 4; i++)
+        {
+            glEnableVertexAttribArray(4 + i);
+            glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (GLvoid*)(i * sizeof(glm::vec4)));
+            glVertexAttribDivisor(4 + i, 1);
+        }
+
+        // Generate draw commands
+        g_commands.resize(models.size());
+        for (uint i = 0; i < models.size(); ++i)
+        {
+            auto it = g_commandMap.find(models[i].mesh);
+            if (it == g_commandMap.end())
+            {
+                Log::Error("Failed to set command buffer at {}. No valid mesh was set!", i);
+                g_commands[i] = DrawElementsCommand();
+                continue;
+            }
+
+            const auto& cmd = it->second;
+            g_commands[i] = cmd;
+            g_commands[i].instanceCount = 1;
+            g_commands[i].baseInstance = i;
+        }
+
+        if (g_indirectBuffer == INVALID_BUFFER)
+            glGenBuffers(1, &g_indirectBuffer);
+
+        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, g_indirectBuffer);
+        glBufferData(GL_DRAW_INDIRECT_BUFFER, g_commands.size() * sizeof(DrawElementsCommand), g_commands.data(), GL_DYNAMIC_DRAW);
+
+        glBindBuffer(GL_ARRAY_BUFFER, g_indirectBuffer);
+        glEnableVertexAttribArray(12);
+        glVertexAttribIPointer(12, 1, GL_UNSIGNED_INT, sizeof(DrawElementsCommand), (void*)(4 * sizeof(uint)));
+        glVertexAttribDivisor(12, 1);
+    }
+
 }
