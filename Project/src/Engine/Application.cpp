@@ -84,7 +84,6 @@ namespace Gaun
 
 		Window::PollEvents();
 		Graphics::NewFrame();
-		Graphics::Update(dt);
 
 		pCurrentLevel->Update(dt);
 	}

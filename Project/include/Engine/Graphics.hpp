@@ -20,42 +20,44 @@ namespace Gaun
 
 	struct Camera
 	{
-		Texture target = INVALID_TEXTURE;
+		glm::vec3 position = glm::vec3(0.0f);
+		glm::vec3 rotation = glm::vec3(0.0f);
 		glm::mat4 view = glm::mat4(1.0f);;
 		glm::mat4 projection = glm::mat4(1.0f);;
 	};
 
-	struct DirectionalLight
+	struct DirLight
 	{
 		glm::vec3 direction = glm::vec3(0.0f);;
 		glm::vec3 color = glm::vec3(1.0f);
 		float intensity = 1.0f;
 	};
 
-	struct PointLight
-	{
-	};
-
 	struct Pipeline
 	{
 		Camera camera;
-		Shader shader;
+		DirLight dirLight;
+
+		Shader shader = INVALID_SHADER;
+		Texture texture = INVALID_TEXTURE;
+		Buffer buffer = INVALID_BUFFER;
 	};
 
 	struct DrawCommand
 	{
-		std::vector<Texture> textures;
-		Buffer buffer;
+		glm::mat4 model;
+		Resource<TextureData> diffuse;
+		Resource<MeshData> mesh;
 	};
 
 	class Graphics
 	{
 	public:
 		static Shader LoadShader(const Resource<ShaderData>& resource);
-		static Buffer LoadBuffer(const std::string& filename);
-		static Texture LoadTexture(const std::string& filename);
+		static Buffer LoadBuffer(const std::vector<Resource<MeshData>>& resources);
+		static Texture LoadTexture(const std::vector<Resource<TextureData>>& resources);
 
-		static void SetPipeline(const Pipeline& pipeline);
+		static void Draw(const Pipeline& pipeline, const std::vector<DrawCommand>& cmds);
 
 	private:
 		friend class Application;
@@ -65,7 +67,5 @@ namespace Gaun
 
 		static void NewFrame();
 		static void Render();
-
-		static void Update(float dt);
 	};
 }

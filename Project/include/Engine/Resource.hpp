@@ -94,13 +94,13 @@ namespace Gaun
 	class Resource
 	{
 	public:
+		Resource() { }
 		Resource(const std::string& filename)
 			: m_filename(filename)
 		{
 			static const std::hash<std::string> s_stringHashFn;
 			m_hash = s_stringHashFn(filename) ^ ctti::type_id<TData>().hash();
 		}
-
 		~Resource() {}
 
 		inline const std::string& GetFilename() const
