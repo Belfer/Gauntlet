@@ -151,7 +151,10 @@ namespace Gaun
         auto& materials = reader.GetMaterials();
 
         MeshData data;
-        std::unordered_map<MeshData::Vertex, ushort, MeshData::Vertex::hash_fn> vertexMap;
+
+        // Reserve memory for mesh data
+        std::size_t vertexCount = attrib.vertices.size() / 3;
+        data.vertices.resize(vertexCount);
 
         // Loop over shapes
         for (size_t s = 0; s < shapes.size(); s++)
@@ -164,22 +167,25 @@ namespace Gaun
                 tinyobj::material_t mat = materials[shapes[s].mesh.material_ids[f]];
 
                 size_t fv = size_t(shapes[s].mesh.num_face_vertices[f]);
+                assert(fv == 3 && "Models with N-gons not supported!");
 
                 // Loop over vertices in the face.
                 for (size_t v = 0; v < fv; v++)
                 {
-                    MeshData::Vertex vert;
-
                     // access to vertex
                     tinyobj::index_t idx = shapes[s].mesh.indices[index_offset + v];
-                    tinyobj::real_t vx = attrib.vertices[3 * size_t(idx.vertex_index) + 0];
-                    tinyobj::real_t vy = attrib.vertices[3 * size_t(idx.vertex_index) + 1];
-                    tinyobj::real_t vz = attrib.vertices[3 * size_t(idx.vertex_index) + 2];
+                    data.indices.emplace_back(idx.vertex_index);
 
-                    vert.position.x = vx;
-                    vert.position.y = vy;
-                    vert.position.z = vz;
+                    auto& vert = data.vertices[idx.vertex_index];
 
+                    tinyobj::real_t px = attrib.vertices[3 * size_t(idx.vertex_index) + 0];
+                    tinyobj::real_t py = attrib.vertices[3 * size_t(idx.vertex_index) + 1];
+                    tinyobj::real_t pz = attrib.vertices[3 * size_t(idx.vertex_index) + 2];
+
+                    vert.position.x = px;
+                    vert.position.y = py;
+                    vert.position.z = pz;
+                    
                     // Check if `normal_index` is zero or positive. negative = no normal data
                     if (idx.normal_index >= 0)
                     {
@@ -202,25 +208,10 @@ namespace Gaun
                         vert.texcoord.y = ty;
                     }
 
-                    // Optional: vertex colors
-                    // tinyobj::real_t red   = attrib.colors[3*size_t(idx.vertex_index)+0];
-                    // tinyobj::real_t green = attrib.colors[3*size_t(idx.vertex_index)+1];
-                    // tinyobj::real_t blue  = attrib.colors[3*size_t(idx.vertex_index)+2];
-                    //tinyobj::real_t cr = mat.diffuse[0];
-                    //tinyobj::real_t cg = mat.diffuse[1];
-                    //tinyobj::real_t cb = mat.diffuse[2];
-                    //vert.color.r = cr;
-                    //vert.color.g = cg;
-                    //vert.color.b = cb;
-
-                    // Add vertex and index
-                    if (vertexMap.count(vert) == 0)
-                    {
-                        vertexMap[vert] = (ushort)data.vertices.size();
-                        data.vertices.emplace_back(vert);
-                    }
-
-                    data.indices.emplace_back(vertexMap[vert]);
+                    // Vertex color
+                    vert.position.w = 1.0f;
+                    vert.normal.w = 1.0f;
+                    vert.tangent.w = 1.0f;
                 }
 
                 index_offset += fv;

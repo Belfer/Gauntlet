@@ -9,28 +9,37 @@
 
 namespace Gaun
 {
-	using Shader = uint;
+	using Shader = u32;
 	constexpr Shader INVALID_SHADER = 0;
 
-	using Buffer = uint;
+	using Buffer = u32;
 	constexpr Buffer INVALID_BUFFER = 0;
 
-	using Texture = uint;
+	using Texture = u32;
 	constexpr Texture INVALID_TEXTURE = 0;
+
+	struct Model
+	{
+		glm::mat4 matrix = glm::mat4(1.0f);
+		glm::vec4 diffuse = glm::vec4(1.0f);
+		glm::vec4 pad2 = glm::vec4(1.0f);
+		glm::vec4 pad3 = glm::vec4(1.0f);
+		glm::vec4 pad4 = glm::vec4(1.0f);
+	};
 
 	struct Camera
 	{
 		glm::vec3 position = glm::vec3(0.0f);
 		glm::vec3 rotation = glm::vec3(0.0f);
-		glm::mat4 view = glm::mat4(1.0f);;
-		glm::mat4 projection = glm::mat4(1.0f);;
+		glm::mat4 view = glm::mat4(1.0f);
+		glm::mat4 projection = glm::mat4(1.0f);
 	};
 
 	struct DirLight
 	{
 		glm::vec3 direction = glm::vec3(0.0f);;
 		glm::vec3 color = glm::vec3(1.0f);
-		float intensity = 1.0f;
+		f32 intensity = 1.0f;
 	};
 
 	struct Pipeline
@@ -45,8 +54,7 @@ namespace Gaun
 
 	struct DrawCommand
 	{
-		glm::mat4 model;
-		Resource<TextureData> diffuse;
+		std::vector<Model> models;
 		Resource<MeshData> mesh;
 	};
 
@@ -57,7 +65,11 @@ namespace Gaun
 		static Buffer LoadBuffer(const std::vector<Resource<MeshData>>& resources);
 		static Texture LoadTexture(const std::vector<Resource<TextureData>>& resources);
 
-		static void Draw(const Pipeline& pipeline, const std::vector<DrawCommand>& cmds);
+		static void Queue(const DrawCommand& cmd);
+		static void Draw(const Pipeline& pipeline);
+
+		static void DebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color);
+		static void DebugShape(const std::vector<glm::mat4>& lines);
 
 	private:
 		friend class Application;

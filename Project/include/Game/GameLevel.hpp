@@ -3,23 +3,26 @@
 #include "Engine/Level.hpp"
 #include "Engine/Graphics.hpp"
 
-class GameLevel final : public Gaun::Level
+using namespace Gaun;
+
+class GameLevel final : public Level
 {
 public:
 
 private:
 	void Start() override;
 	void Clean() override;
-	void Update(float dt) override;
+	void Update(f32 dt) override;
 	void Render() override;
 
 private:
-	float m_fps = 0.0f;
-	float m_timer = 0.0f;
-	int m_frames = 0;
+	f32 m_fps = 0.0f;
+	f32 m_timer = 0.0f;
+	i32 m_frames = 0;
 
-	int m_drawCount = 20;
+	i32 m_drawCount = 2000;
 
-	Gaun::Pipeline m_pipeline;
-	std::vector<Gaun::DrawCommand> m_drawCmds;
+	Pipeline m_pipeline;
+	std::vector<Resource<MeshData>> m_meshes;
+	std::vector<DrawCommand> m_cmds;
 };

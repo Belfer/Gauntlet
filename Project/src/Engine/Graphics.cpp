@@ -33,44 +33,32 @@ namespace Gaun
 {
     struct DrawElementsCommand
     {
-        uint primCount = 0;
-        uint instanceCount = 0;
-        uint firstIndex = 0;
-        uint baseVertex = 0;
-        uint baseInstance = 0;
+        u32 primCount = 0;
+        u32 instanceCount = 0;
+        u32 firstIndex = 0;
+        u32 baseVertex = 0;
+        u32 baseInstance = 0;
     };
 
     struct MeshInfo
     {
-        uint primCount = 0;
-        uint firstIndex = 0;
-        uint baseVertex = 0;
+        u32 primCount = 0;
+        u32 firstIndex = 0;
+        u32 baseVertex = 0;
     };
 
-    struct Model
-    {
-        glm::mat4 matrix = glm::mat4(1.0f);
-        uint material = 0;
-        char pad[15 * 4];
-    };
-
-    static int g_drawCount = 20;// 1000;
+    static i32 g_drawCount = 20;// 1000;
     static std::vector<std::size_t> g_meshes;
     static std::vector<Model> g_models;
 
-    //static Shader g_shaderProgram = INVALID_SHADER;
-    //static Buffer g_vertexBuffer = INVALID_BUFFER;
-    //static Buffer g_arrayBuffer = INVALID_BUFFER;
-    //static Buffer g_elementBuffer = INVALID_BUFFER;
-    static Buffer g_indirectBuffer = INVALID_BUFFER;
-    static Buffer g_modelBuffer = INVALID_BUFFER;
-    //static Texture g_arrayTexture = INVALID_TEXTURE;
-
-    static std::vector<MeshData::Vertex> g_vertices;
-    static std::vector<MeshData::Vertex> g_indices;
+    static Buffer g_commandsBuffer = INVALID_BUFFER;
+    static Buffer g_modelsBuffer = INVALID_BUFFER;
 
     static std::unordered_map<std::size_t, MeshInfo> g_meshInfoMap;
     static std::vector<DrawElementsCommand> g_commands;
+
+    static Buffer g_linesBuffer = INVALID_BUFFER;
+    static std::vector<glm::mat4> g_lines;
 
     Shader Graphics::LoadShader(const Resource<ShaderData>& resource)
     {
@@ -86,7 +74,7 @@ namespace Gaun
         glShaderSource(vertexShader, 1, &vertSrc_cstr, NULL);
         glCompileShader(vertexShader);
 
-        int success;
+        i32 success;
         char infoLog[1024];
         glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
         if (!success)
@@ -136,24 +124,24 @@ namespace Gaun
             indexCount += meshData.indices.size();
         }
 
-        g_vertices.resize(vertexCount);
-        g_indices.resize(indexCount);
+        std::vector<MeshData::Vertex> vertices(vertexCount);
+        std::vector<u16> indices(indexCount);
 
         // Copy mesh data into buffers
-        uint vertexIdx = 0;
-        uint indexIdx = 0;
+        std::size_t vertexIdx = 0;
+        std::size_t indexIdx = 0;
         for (const auto& res : resources)
         {
             const auto& meshData = res.GetData();
 
             MeshInfo meshInfo;
-            meshInfo.primCount = meshData.indices.size();
-            meshInfo.firstIndex = indexIdx;
-            meshInfo.baseVertex = vertexIdx;
+            meshInfo.primCount = (u32)meshData.indices.size();
+            meshInfo.firstIndex = (u32)indexIdx;
+            meshInfo.baseVertex = (u32)vertexIdx;
             g_meshInfoMap.insert(std::make_pair(res.GetHash(), meshInfo));
 
-            memcpy(&g_vertices[vertexIdx], meshData.vertices.data(), meshData.vertices.size() * sizeof(MeshData::Vertex));
-            memcpy(&g_indices[indexIdx], meshData.indices.data(), meshData.indices.size() * sizeof(ushort));
+            memcpy(&vertices[vertexIdx], meshData.vertices.data(), meshData.vertices.size() * sizeof(MeshData::Vertex));
+            memcpy(&indices[indexIdx], meshData.indices.data(), meshData.indices.size() * sizeof(u16));
 
             vertexIdx += meshData.vertices.size();
             indexIdx += meshData.indices.size();
@@ -167,23 +155,20 @@ namespace Gaun
         GLuint vbo;
         glGenBuffers(1, &vbo);
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER, g_vertices.size() * sizeof(MeshData::Vertex), g_vertices.data(), GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(MeshData::Vertex), vertices.data(), GL_STATIC_DRAW);
 
         // Specify vertex attributes for the shader
-        glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(0));
-        glEnableVertexAttribArray(1);
-        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(3 * sizeof(float)));
-        glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(6 * sizeof(float)));
-        glEnableVertexAttribArray(3);
-        glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(9 * sizeof(float)));
+        for (i32 i = 0; i < 4; i++)
+        {
+            glEnableVertexAttribArray(i);
+            glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(i * sizeof(glm::vec4)));
+        }
 
         // Create an element buffer and populate it
         GLuint ebo;
         glGenBuffers(1, &ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, g_indices.size() * sizeof(ushort), g_indices.data(), GL_STATIC_DRAW);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(u16), indices.data(), GL_STATIC_DRAW);
 
         glBindVertexArray(0);
 
@@ -203,11 +188,11 @@ namespace Gaun
         glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGB8, textureSize, textureSize, MAX_SAMPLERS);
 
         char* pData = new char[(long long)3 * textureSize * textureSize];
-        for (uint i = 0; i < MAX_SAMPLERS; ++i)
+        for (u32 i = 0; i < MAX_SAMPLERS; ++i)
         {
             glm::uvec3 color = glm::linearRand(glm::uvec3(0), glm::uvec3(255));
-            for (uint j = 0; j < textureSize * textureSize; ++j)
-                for (uint k = 0; k < 3; ++k)
+            for (GLsizei j = 0; j < textureSize * textureSize; ++j)
+                for (GLsizei k = 0; k < 3; ++k)
                     pData[j * 3 + k] = (((j % 16) + (j % 16) / 4) % 2) == 0 ? color[k] : 0;
 
             glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, i, textureSize, textureSize, 1, GL_RGB, GL_UNSIGNED_BYTE, pData);
@@ -224,88 +209,59 @@ namespace Gaun
         return tex;
     }
 
-    static void GenerateDrawCommands(const std::vector<DrawCommand>& cmds)
+    static void GenerateDrawCommands()
     {
         // Update model matrices and material properties
-        g_models.resize(cmds.size());
-        for (uint i = 0; i < cmds.size(); ++i)
-        {
-            g_models[i].matrix = cmds[i].model;
-            g_models[i].material = i % MAX_SAMPLERS;
-        }
+        if (g_modelsBuffer == INVALID_BUFFER)
+            glGenBuffers(1, &g_modelsBuffer);
 
-        if (g_modelBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &g_modelBuffer);
-
-        glBindBuffer(GL_ARRAY_BUFFER, g_modelBuffer);
+        glBindBuffer(GL_ARRAY_BUFFER, g_modelsBuffer);
         glBufferData(GL_ARRAY_BUFFER, g_models.size() * sizeof(Model), g_models.data(), GL_DYNAMIC_DRAW);
 
-        for (uint i = 0; i < 4; i++)
+        for (u32 i = 0; i < 8; i++)
         {
             glEnableVertexAttribArray(4 + i);
             glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, sizeof(Model), (GLvoid*)(i * sizeof(glm::vec4)));
             glVertexAttribDivisor(4 + i, 1);
         }
 
-        glEnableVertexAttribArray(8);
-        glVertexAttribPointer(8, 1, GL_UNSIGNED_INT, GL_FALSE, sizeof(Model), (GLvoid*)(4 * sizeof(glm::vec4)));
-        glVertexAttribDivisor(8, 1);
-
         // Generate draw commands
-#define DRAW_INSTANCED
-#ifdef DRAW_INSTANCED
-        g_commands.resize(5);
-        for (uint i = 0; i < g_commands.size(); ++i)
-        {
-            DrawElementsCommand& cmd = g_commands[i];
+        if (g_commandsBuffer == INVALID_BUFFER)
+            glGenBuffers(1, &g_commandsBuffer);
 
-            const auto& meshInfo = g_meshInfoMap.find(cmds[0].mesh.GetHash())->second;
-            cmd.primCount = meshInfo.primCount;
-            cmd.firstIndex = meshInfo.firstIndex;
-            cmd.baseVertex = meshInfo.baseVertex;
-
-            g_commands[i].instanceCount = g_drawCount / g_commands.size();
-            g_commands[i].baseInstance = i;
-        }
-#else
-        g_commands.resize(g_models.size());
-        for (uint i = 0; i < g_models.size(); ++i)
-        {
-            auto it = g_meshInfoMap.find(cmds[i].mesh.GetHash());
-            if (it == g_meshInfoMap.end())
-            {
-                Log::Error("Failed to set command buffer at {}. No valid mesh was set!", i);
-                g_commands[i] = DrawElementsCommand();
-                continue;
-            }
-
-            DrawElementsCommand& cmd = g_commands[i];
-
-            const auto& meshInfo = it->second;
-            cmd.primCount = meshInfo.primCount;
-            cmd.firstIndex = meshInfo.firstIndex;
-            cmd.baseVertex = meshInfo.baseVertex;
-
-            g_commands[i].instanceCount = 1;
-            g_commands[i].baseInstance = i;
-        }
-#endif
-
-        if (g_indirectBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &g_indirectBuffer);
-
-        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, g_indirectBuffer);
+        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, g_commandsBuffer);
         glBufferData(GL_DRAW_INDIRECT_BUFFER, g_commands.size() * sizeof(DrawElementsCommand), g_commands.data(), GL_DYNAMIC_DRAW);
 
-        glBindBuffer(GL_ARRAY_BUFFER, g_indirectBuffer);
+        glBindBuffer(GL_ARRAY_BUFFER, g_commandsBuffer);
         glEnableVertexAttribArray(12);
-        glVertexAttribIPointer(12, 1, GL_UNSIGNED_INT, sizeof(DrawElementsCommand), (void*)(4 * sizeof(uint)));
+        glVertexAttribIPointer(12, 1, GL_UNSIGNED_INT, sizeof(DrawElementsCommand), (void*)(4 * sizeof(u32)));
         glVertexAttribDivisor(12, 1);
     }
 
-    void Graphics::Draw(const Pipeline& pipeline, const std::vector<DrawCommand>& cmds)
+    void Graphics::Queue(const DrawCommand& cmd)
     {
-        int width, height;
+        u32 instanceCount = (u32)g_models.size();
+
+        for (const auto& model : cmd.models)
+            g_models.emplace_back(model);
+
+        DrawElementsCommand cmd2;
+        auto it = g_meshInfoMap.find(cmd.mesh.GetHash());
+        if (it != g_meshInfoMap.end())
+        {
+            const auto& meshInfo = it->second;
+            cmd2.primCount = meshInfo.primCount;
+            cmd2.firstIndex = meshInfo.firstIndex;
+            cmd2.baseVertex = meshInfo.baseVertex;
+        }
+        cmd2.instanceCount = cmd.models.size();
+        cmd2.baseInstance = instanceCount;
+        g_commands.emplace_back(cmd2);
+    }
+
+    void Graphics::Draw(const Pipeline& pipeline)
+    {
+        i32 width, height;
         Window::GetSize(&width, &height);
 
         glViewport(0, 0, width, height);
@@ -317,7 +273,7 @@ namespace Gaun
         glEnable(GL_DEPTH_TEST);
 
         glBindVertexArray(pipeline.buffer);
-        GenerateDrawCommands(cmds);
+        GenerateDrawCommands();
 
         glUseProgram(pipeline.shader);
 
@@ -329,56 +285,99 @@ namespace Gaun
         glUniform1i(0, 0);
 
 #if defined GL_BACKEND
-        glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)0, g_commands.size(), 0);
+        glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)0, (GLsizei)g_commands.size(), 0);
 
 #elif defined GLES_BACKEND
-        for (uint i = 0; i < g_commands.size(); i++)
+        for (u32 i = 0; i < g_commands.size(); i++)
             glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(DrawElementsCommand)));
 
 #endif
         glUseProgram(0);
         glBindVertexArray(0);
+
+        g_models.clear();
+        g_commands.clear();
     }
 
-    static void APIENTRY glDebugOutput(GLenum source, GLenum type, uint id, GLenum severity, GLsizei length, const char* message, const void* userParam)
+    void Graphics::DebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color)
+    {
+        glm::mat4 m;
+        m[0] = glm::vec4(p1, 0.0f);
+        m[1] = color;
+        m[2] = glm::vec4(p2, 0.0f);
+        m[3] = color;
+        g_lines.emplace_back(m);
+    }
+
+    void Graphics::DebugShape(const std::vector<glm::mat4>& lines)
+    {
+        g_lines.reserve(std::max(g_lines.capacity(), g_lines.size() + lines.size()));
+        g_lines.insert(g_lines.end(), lines.begin(), lines.end());
+    }
+
+    static void DrawDebug()
+    {
+        if (g_linesBuffer == INVALID_BUFFER)
+            glGenBuffers(1, &g_linesBuffer);
+        glBindBuffer(GL_ARRAY_BUFFER, g_linesBuffer);
+        glBufferData(GL_ARRAY_BUFFER, g_lines.size() * sizeof(glm::mat4), g_lines.data(), GL_DYNAMIC_DRAW);
+        glDrawArrays(GL_LINES, 0, (GLsizei)g_lines.size() * 2);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    }
+
+    static cchar GetGlSource(GLenum source)
+    {
+        switch (source)
+        {
+        case GL_DEBUG_SOURCE_API:               return "API";
+        case GL_DEBUG_SOURCE_WINDOW_SYSTEM:     return "Window System";
+        case GL_DEBUG_SOURCE_SHADER_COMPILER:   return "Shader Compiler";
+        case GL_DEBUG_SOURCE_THIRD_PARTY:       return "Third Party";
+        case GL_DEBUG_SOURCE_APPLICATION:       return "Application";
+        case GL_DEBUG_SOURCE_OTHER:             return "Other";
+        }
+
+        return "Unknown";
+    }
+
+    static cchar GetGlType(GLenum type)
+    {
+        switch (type)
+        {
+        case GL_DEBUG_TYPE_ERROR:               return "Error";
+        case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: return "Deprecated Behaviour";
+        case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:  return "Undefined Behaviour";
+        case GL_DEBUG_TYPE_PORTABILITY:         return "Portability";
+        case GL_DEBUG_TYPE_PERFORMANCE:         return "Performance";
+        case GL_DEBUG_TYPE_MARKER:              return "Marker";
+        case GL_DEBUG_TYPE_PUSH_GROUP:          return "Push Group";
+        case GL_DEBUG_TYPE_POP_GROUP:           return "Pop Group";
+        case GL_DEBUG_TYPE_OTHER:               return "Other";
+        }
+
+        return "Unknown";
+    }
+
+    static cchar GetGlSeverity(GLenum severity)
+    {
+        switch (severity)
+        {
+        case GL_DEBUG_SEVERITY_HIGH:            return "High";
+        case GL_DEBUG_SEVERITY_MEDIUM:          return "Medium";
+        case GL_DEBUG_SEVERITY_LOW:             return "Low";
+        case GL_DEBUG_SEVERITY_NOTIFICATION:    return "Notification";
+        }
+
+        return "Unknown";
+    }
+
+    static void APIENTRY glDebugOutput(GLenum source, GLenum type, u32 id, GLenum severity, GLsizei length, const char* message, const void* userParam)
     {
         // Ignore non-significant error/warning codes
         if (id == 131169 || id == 131185 || id == 131218 || id == 131204)
             return;
 
-        Log::Debug("GL message ({}):", id);
-
-        switch (source)
-        {
-        case GL_DEBUG_SOURCE_API:             Log::Debug("Source: API"); break;
-        case GL_DEBUG_SOURCE_WINDOW_SYSTEM:   Log::Debug("Source: Window System"); break;
-        case GL_DEBUG_SOURCE_SHADER_COMPILER: Log::Debug("Source: Shader Compiler"); break;
-        case GL_DEBUG_SOURCE_THIRD_PARTY:     Log::Debug("Source: Third Party"); break;
-        case GL_DEBUG_SOURCE_APPLICATION:     Log::Debug("Source: Application"); break;
-        case GL_DEBUG_SOURCE_OTHER:           Log::Debug("Source: Other"); break;
-        }
-
-        switch (type)
-        {
-        case GL_DEBUG_TYPE_ERROR:               Log::Debug("Type: Error"); break;
-        case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: Log::Debug("Type: Deprecated Behaviour"); break;
-        case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:  Log::Debug("Type: Undefined Behaviour"); break;
-        case GL_DEBUG_TYPE_PORTABILITY:         Log::Debug("Type: Portability"); break;
-        case GL_DEBUG_TYPE_PERFORMANCE:         Log::Debug("Type: Performance"); break;
-        case GL_DEBUG_TYPE_MARKER:              Log::Debug("Type: Marker"); break;
-        case GL_DEBUG_TYPE_PUSH_GROUP:          Log::Debug("Type: Push Group"); break;
-        case GL_DEBUG_TYPE_POP_GROUP:           Log::Debug("Type: Pop Group"); break;
-        case GL_DEBUG_TYPE_OTHER:               Log::Debug("Type: Other"); break;
-        }
-
-        switch (severity)
-        {
-        case GL_DEBUG_SEVERITY_HIGH:         Log::Debug("Severity: high"); break;
-        case GL_DEBUG_SEVERITY_MEDIUM:       Log::Debug("Severity: medium"); break;
-        case GL_DEBUG_SEVERITY_LOW:          Log::Debug("Severity: low"); break;
-        case GL_DEBUG_SEVERITY_NOTIFICATION: Log::Debug("Severity: notification"); break;
-        }
-
+        Log::Debug("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity));
         Log::Debug(message);
     }
 
@@ -439,7 +438,7 @@ namespace Gaun
             return false;
         }
 
-        int flags;
+        i32 flags;
         glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
         if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
         {
@@ -454,10 +453,10 @@ namespace Gaun
             Log::Warning("GL debug output not supported.");
         }
 
-        int numOfExtensions;
+        i32 numOfExtensions;
         glGetIntegerv(GL_NUM_EXTENSIONS, &numOfExtensions);
         Log::Debug("GL Supported extensions ({}):", numOfExtensions);
-        for (int i = 0; i < numOfExtensions; i++)
+        for (i32 i = 0; i < numOfExtensions; i++)
         {
             Log::Debug((const char*)glGetStringi(GL_EXTENSIONS, i));
         }
@@ -480,8 +479,8 @@ namespace Gaun
         //glDeleteBuffers(1, &g_elementBuffer);
         //glDeleteTextures(1, &g_arrayTexture);
 
-        glDeleteBuffers(1, &g_modelBuffer);
-        glDeleteBuffers(1, &g_indirectBuffer);
+        glDeleteBuffers(1, &g_modelsBuffer);
+        glDeleteBuffers(1, &g_commandsBuffer);
         
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -497,6 +496,8 @@ namespace Gaun
 
     void Graphics::Render()
     {
+        //DrawDebug();
+
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }

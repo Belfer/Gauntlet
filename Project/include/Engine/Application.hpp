@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Engine/Utils.hpp"
+
 namespace Gaun
 {
 	class Application
@@ -12,7 +14,7 @@ namespace Gaun
 		static bool Initialize();
 		static void Shutdown();
 
-		static void Update(float dt);
+		static void Update(f32 dt);
 		static void Render();
 	};
 }

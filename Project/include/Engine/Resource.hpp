@@ -18,9 +18,9 @@ namespace Gaun
 
 	struct TextureData
 	{
-		uint width = 0;
-		uint height = 0;
-		uint channels = 0;
+		u32 width = 0;
+		u32 height = 0;
+		u32 channels = 0;
 		std::vector<char> pixels;
 	};
 
@@ -28,34 +28,15 @@ namespace Gaun
 	{
 		struct Vertex
 		{
-			glm::vec3 position;
-			glm::vec3 normal;
-			glm::vec3 tangent;
-			glm::vec2 texcoord;
-
-			bool operator==(const Vertex& v) const
-			{
-				return position == v.position && normal == v.normal && tangent == v.tangent && texcoord == v.texcoord;
-			}
-
-			struct hash_fn
-			{
-				std::size_t operator() (const Vertex& v) const
-				{
-					static const std::hash<glm::vec2> s_vec2HashFn;
-					static const std::hash<glm::vec3> s_vec3HashFn;
-					static const std::hash<glm::vec4> s_vec4HashFn;
-
-					return s_vec3HashFn(v.position)
-						^ s_vec3HashFn(v.normal)
-						^ s_vec3HashFn(v.tangent)
-						^ s_vec2HashFn(v.texcoord);
-				}
-			};
+			glm::vec4 position = glm::vec4(0);
+			glm::vec4 normal = glm::vec4(0);
+			glm::vec4 tangent = glm::vec4(0);
+			glm::vec2 texcoord = glm::vec2(0);
+			glm::vec2 bones = glm::vec2(0);
 		};
 
 		std::vector<Vertex> vertices;
-		std::vector<ushort> indices;
+		std::vector<u16> indices;
 	};
 
 	template <typename TData>

@@ -2,8 +2,6 @@
 
 #include <fmt/core.h>
 
-#define LOG_LEVEL_OUTPUT 3
-
 namespace Gaun
 {
 	enum struct LogLevel { DEBUG, INFO, WARNING, ERROR };
@@ -38,35 +36,10 @@ namespace Gaun
 		template <typename... Args>
 		static void Print(LogLevel level, const std::string& message, Args&&... args)
 		{
-			switch (level)
-			{
-#if LOG_LEVEL_OUTPUT > 3
-			case LogLevel::DEBUG:
-				PrintImpl(fmt::format("[DEBUG] " + message + "\n", std::forward<Args>(args)...));
-				break;
-#endif
-
-#if LOG_LEVEL_OUTPUT > 2
-			case LogLevel::INFO:
-				PrintImpl(fmt::format("[INFO] " + message + "\n", std::forward<Args>(args)...));
-				break;
-#endif
-
-#if LOG_LEVEL_OUTPUT > 1
-			case LogLevel::WARNING:
-				PrintImpl(fmt::format("[WARNING] " + message + "\n", std::forward<Args>(args)...));
-				break;
-#endif
-
-#if LOG_LEVEL_OUTPUT > 0
-			case LogLevel::ERROR:
-				PrintImpl(fmt::format("[ERROR] " + message + "\n", std::forward<Args>(args)...));
-				break;
-#endif
-			}
+			PrintImpl(level, fmt::format(message + "\n", std::forward<Args>(args)...));
 		}
 
 	private:
-		static void PrintImpl(const std::string& message);
+		static void PrintImpl(LogLevel level, const std::string& message);
 	};
 }

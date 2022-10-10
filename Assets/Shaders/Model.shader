@@ -1,66 +1,97 @@
-#ifdef VERTEX
+#ifdef VERT_SHADER
+layout (location = 0) in mat4 iVertex;
+layout (location = 4) in mat4 iMatrix;
+layout (location = 8) in mat4 iMaterial;
+layout (location = 12) in uint iDrawId;
 
-LAYOUT_IN(0, vec3 aPosition);
-LAYOUT_IN(1, vec3 aNormal);
-LAYOUT_IN(2, vec2 aUv);
-LAYOUT_IN(3, vec4 aColor);
+layout (location = 0) out vec3 ioPosition;
+layout (location = 1) out vec3 ioNormal;
+layout (location = 2) out vec3 ioTangent;
+layout (location = 3) out vec3 ioColor;
+layout (location = 4) out vec2 ioTexCoord;
+layout (location = 5) out vec4 ioDiffuse;
+layout (location = 6) flat out uint ioDrawId;
 
-uniform mat4 uViewProjection;
-uniform mat4 uModel;
-uniform mat4 uInvTransModel;
+layout (location = 0) uniform mat4 uView;
+layout (location = 1) uniform mat4 uProjection;
 
-VS_OUT(vec3 oPosition);
-VS_OUT(vec3 oNormal);
-VS_OUT(vec2 oUv);
-VS_OUT(vec4 oColor);
-
-vec4 vs_main()
+void main()
 {
-	oPosition = vec3(uModel * vec4(aPosition, 1.0));
-    oNormal = vec3(uInvTransModel * vec4(aNormal, 0.0));
-    oUv = aUv;
-    oColor = aColor;
+    ioPosition = iVertex[0].xyz;
+    //ioBones = iVertex[3].zw;
+    gl_Position = uProjection * uView * iMatrix * vec4(ioPosition, 1.0);
 
-    return uViewProjection * uModel * vec4(aPosition, 1.0);
+    ioNormal = iVertex[1].xyz;
+    ioTangent = iVertex[2].xyz;
+    ioColor = vec3(iVertex[0].w, iVertex[1].w, iVertex[2].w);
+    ioTexCoord = iVertex[3].xy;
+    ioDiffuse = iMaterial[0];
+    ioDrawId = iDrawId;
 }
-
-VS_MAIN(vs_main);
 #endif
 
-#ifdef PIXEL
-LAYOUT_OUT(0, vec4 fragColor);
+#ifdef FRAG_SHADER
+precision mediump float;
 
-PS_IN(vec3 oPosition);
-PS_IN(vec3 oNormal);
-PS_IN(vec2 oUv);
-PS_IN(vec4 oColor);
+layout (location = 0) in vec3 ioPosition;
+layout (location = 1) in vec3 ioNormal;
+layout (location = 2) in vec3 ioTangent;
+layout (location = 3) in vec3 ioColor;
+layout (location = 4) in vec2 ioTexCoord;
+layout (location = 5) in vec4 ioDiffuse;
+layout (location = 6) flat in uint ioDrawId;
 
-uniform struct Material
+layout (location = 0) out vec4 oFragColor;
+
+layout (location = 2) uniform vec3 uCameraPosition;
+layout (location = 3) uniform vec3 uDirLightDirection;
+layout (location = 4) uniform vec3 uDirLightColor;
+layout (location = 5) uniform float uDirLightIntensity;
+
+float DistributionGGX(vec3 N, vec3 H, float roughness);
+float GeometrySchlickGGX(float NdotV, float roughness);
+float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness);
+vec3 FresnelSchlick(float cosTheta, vec3 F0);
+vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0, vec3 N, vec3 V, vec3 L, vec3 R);
+
+void main()
 {
-    vec3 albedo;
-    float metallic;
-    float roughness;
-    float ao;
+    vec3 albedo = ioColor * ioDiffuse;
+    float metallic = ioMetallic;
+    float roughness = ioRoughness;
+    float ao = ioAO;
 
-    sampler2D albedoTex;
-    int albedoTexEnable;
-};
+    // Calculate reflectance at normal incidence; if dia-electric (like plastic) use F0 
+    // of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)  
+    vec3 F0 = mix(vec3(0.04), albedo, metallic);
 
-uniform struct Camera
-{
-    vec3 position;
-};
+    vec3 N = normalize(ioNormal);
+    vec3 V = normalize(uCameraPosition - ioPosition);
+    vec3 A = ioColor;
 
-uniform struct DirectionalLight
-{
-    vec3 direction;
-    vec3 color;
-    float intensity;
-};
+    // Reflectance equation
+    vec3 Lo = vec3(0.0);
 
-uniform Material uMaterial;
-uniform Camera uCamera;
-uniform DirectionalLight uDirectionalLight;
+    // Directional light irradiance
+    vec3 Ld = -uDirLightDirection;
+    vec3 Rd = uDirLightColor * uDirLightIntensity;
+    Lo += Irradiance(albedo, metallic, roughness, ao, F0, N, V, Ld, Rd);
+
+    // Ambient lighting
+    vec3 ambient = vec3(0.03) * albedo * ao;
+
+    // Final irradiance
+    vec3 I = ambient + Lo;
+
+    // HDR tonemapping
+    I = I / (I + vec3(1.0));
+
+    // Gamma correct
+    I = pow(I, vec3(1.0 / 2.2));
+
+    // Final color
+    oFragColor = vec4(I, 1.0);
+}
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs
 const float PI = 3.14159265359;
@@ -138,45 +169,4 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
     // Outgoing radiance (irradiance)
     return (kD * albedo / PI + specular) * R * NdotL;  // Note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
 }
-
-vec4 ps_main()
-{
-    vec3 albedo = oColor.rgb * uMaterial.albedo * mix(vec3(1), texture2D(uMaterial.albedoTex, oUv.st).rgb, float(uMaterial.albedoTexEnable));
-    float metallic = uMaterial.metallic;
-    float roughness = uMaterial.roughness;
-    float ao = uMaterial.ao;
-
-    // Calculate reflectance at normal incidence; if dia-electric (like plastic) use F0 
-    // of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)  
-    vec3 F0 = mix(vec3(0.04), albedo, metallic);
-
-    vec3 N = normalize(oNormal);
-    vec3 V = normalize(uCamera.position - oPosition);
-    vec3 A = oColor.rgb;
-
-    // Reflectance equation
-    vec3 Lo = vec3(0.0);
-
-    // Directional light irradiance
-    vec3 Ld = -uDirectionalLight.direction;
-    vec3 Rd = uDirectionalLight.color * uDirectionalLight.intensity;
-    Lo += Irradiance(albedo, metallic, roughness, ao, F0, N, V, Ld, Rd);
-
-    // Ambient lighting
-    vec3 ambient = vec3(0.03) * albedo * ao;
-
-    // Final irradiance
-    vec3 I = ambient + Lo;
-
-    // HDR tonemapping
-    I = I / (I + vec3(1.0));
-
-    // Gamma correct
-    I = pow(I, vec3(1.0 / 2.2));
-
-    // Final color
-    return vec4(I, oColor.a);
-}
-
-PS_MAIN(ps_main, fragColor);
 #endif

@@ -2,13 +2,15 @@
 
 #include "Engine/Level.hpp"
 
-class MenuLevel final : public Gaun::Level
+using namespace Gaun;
+
+class MenuLevel final : public Level
 {
 public:
 
 private:
 	void Start() override;
 	void Clean() override;
-	void Update(float dt) override;
+	void Update(f32 dt) override;
 	void Render() override;
 };

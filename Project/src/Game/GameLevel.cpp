@@ -2,39 +2,65 @@
 
 #include "Engine/Log.hpp"
 
-using namespace Gaun;
-
 #include <imgui.h>
 #include <GLFW/glfw3.h>
-
-void GameLevel::Start()
-{
-    // Setup render pipeline
-    m_pipeline.shader = Graphics::LoadShader(Resource<ShaderData>("/Shaders/Debug.shader"));
-
-    std::vector<Resource<MeshData>> meshes;
-    meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj"));
-    meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj"));
-    m_pipeline.buffer = Graphics::LoadBuffer(meshes);
-
-    std::vector<Resource<TextureData>> textures;
-    m_pipeline.texture = Graphics::LoadTexture(textures);
-}
-
-void GameLevel::Clean()
-{
-}
 
 static glm::mat4 GetMatrix()
 {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, glm::ballRand(2.0f) + glm::vec3(glm::circularRand(5.0f), 0.0f));
     model = glm::rotate(model, glm::linearRand(0.0f, glm::radians(360.0f)), glm::sphericalRand(1.0f));
-    model = glm::scale(model, glm::vec3(0.5f));
+    model = glm::scale(model, glm::vec3(1.0f));
     return model;
 }
 
-void GameLevel::Update(float dt)
+static void GenerateCommands(i32 drawCount, std::vector<Resource<MeshData>>& meshes, std::vector<DrawCommand>& cmds)
+{
+    cmds.clear();
+
+    std::size_t batchCount = meshes.size();
+    std::size_t batchSize = drawCount / meshes.size();
+
+    for (std::size_t i = 0; i < batchCount; ++i)
+    {
+        DrawCommand cmd;
+        cmd.mesh = meshes[i];
+        cmd.models.resize(batchSize);
+
+        for (std::size_t j = 0; j < batchSize; ++j)
+        {
+            cmd.models[j].matrix = GetMatrix();
+            cmd.models[j].diffuse.x = i; // For testing
+        }
+
+        cmds.emplace_back(cmd);
+    }
+}
+
+void GameLevel::Start()
+{
+    // Setup render pipeline
+    m_pipeline.shader = Graphics::LoadShader(Resource<ShaderData>("/Shaders/Debug.shader"));
+
+    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj"));
+    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj"));
+    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj"));
+    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj"));
+    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj"));
+    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj"));
+    m_pipeline.buffer = Graphics::LoadBuffer(m_meshes);
+
+    std::vector<Resource<TextureData>> textures;
+    m_pipeline.texture = Graphics::LoadTexture(textures);
+
+    GenerateCommands(m_drawCount, m_meshes, m_cmds);
+}
+
+void GameLevel::Clean()
+{
+}
+
+void GameLevel::Update(f32 dt)
 {
     m_frames++;
     m_timer += dt;
@@ -47,22 +73,12 @@ void GameLevel::Update(float dt)
 
     ImGui::Begin("Debug");
     ImGui::Text(fmt::format("Average FPS: {:.2f}", m_fps).c_str());
-    ImGui::SliderInt("Draw count1", &m_drawCount, 0, 20000);
-    ImGui::InputInt("Draw count2", &m_drawCount);
+    if (ImGui::SliderInt("Draw count", &m_drawCount, 1, 10000))
+        GenerateCommands(m_drawCount, m_meshes, m_cmds);
     ImGui::End();
 
-    if (m_drawCount != m_drawCmds.size())
-    {
-        auto meshRes = Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj");
-
-        m_drawCmds.resize(m_drawCount);
-
-        for (auto& cmd : m_drawCmds)
-        {
-            cmd.model = GetMatrix();
-            cmd.mesh = meshRes;
-        }
-    }
+    for (const auto& cmd : m_cmds)
+        Graphics::Queue(cmd);
 
     const auto& io = ImGui::GetIO();
     auto& camera = m_pipeline.camera;
@@ -98,5 +114,5 @@ void GameLevel::Update(float dt)
 
 void GameLevel::Render()
 {
-    Graphics::Draw(m_pipeline, m_drawCmds);
+    Graphics::Draw(m_pipeline);
 }

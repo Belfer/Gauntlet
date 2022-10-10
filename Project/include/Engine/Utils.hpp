@@ -2,7 +2,13 @@
 
 namespace Gaun
 {
-	using ushort = unsigned short;
-	using uint = unsigned int;
-	using cstring = const char*;
+	using u16 = unsigned short;
+	using u32 = unsigned int;
+
+	using i16 = short;
+	using i32 = int;
+
+	using f32 = float;
+
+	using cchar = const char*;
 }
