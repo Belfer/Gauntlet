@@ -120,6 +120,11 @@
           "name": "USE_SOFT_BODY_MULTI_BODY_DYNAMICS_WORLD",
           "value": "False",
           "type": "BOOL"
+        },
+        {
+          "name": "BUILD_SHARED_LIBS",
+          "value": "False",
+          "type": "BOOL"
         }
       ]
     },
@@ -241,6 +246,11 @@
         },
         {
           "name": "USE_SOFT_BODY_MULTI_BODY_DYNAMICS_WORLD",
+          "value": "False",
+          "type": "BOOL"
+        },
+        {
+          "name": "BUILD_SHARED_LIBS",
           "value": "False",
           "type": "BOOL"
         }
@@ -553,8 +563,7 @@
       "remoteCopySources": true,
       "rsyncCommandArgs": "-t --delete --delete-excluded",
       "remoteCopyBuildOutput": false,
-      "remoteCopySourcesMethod": "rsync",
-      "variables": []
+      "remoteCopySourcesMethod": "rsync"
     },
     {
       "name": "Linux-Clang-Release",
@@ -573,8 +582,7 @@
       "remoteCopySources": true,
       "rsyncCommandArgs": "-t --delete --delete-excluded",
       "remoteCopyBuildOutput": false,
-      "remoteCopySourcesMethod": "rsync",
-      "variables": []
+      "remoteCopySourcesMethod": "rsync"
     }
   ]
 }

@@ -11,34 +11,6 @@
 
 namespace Gaun
 {
-	struct ShaderData
-	{
-		std::string text;
-	};
-
-	struct TextureData
-	{
-		u32 width = 0;
-		u32 height = 0;
-		u32 channels = 0;
-		std::vector<char> pixels;
-	};
-
-	struct MeshData
-	{
-		struct Vertex
-		{
-			glm::vec4 position = glm::vec4(0);
-			glm::vec4 normal = glm::vec4(0);
-			glm::vec4 tangent = glm::vec4(0);
-			glm::vec2 texcoord = glm::vec2(0);
-			glm::vec2 bones = glm::vec2(0);
-		};
-
-		std::vector<Vertex> vertices;
-		std::vector<u16> indices;
-	};
-
 	template <typename TData>
 	class ResourceDatabase
 	{
@@ -57,14 +29,22 @@ namespace Gaun
 
 		static bool Load(std::size_t hash, const std::string& filename)
 		{
-			Log::Debug("Load resource data: {}", filename);
-			return LoadImpl(hash, filename);
+			if (!LoadImpl(hash, filename))
+			{
+				Log::Warning("Failed to load resource data: {}", filename);
+				return false;
+			}
+			return true;
 		}
 
 		static bool Unload(std::size_t hash, const std::string& filename)
 		{
-			Log::Debug("Unload resource data: {}", filename);
-			return UnloadImpl(hash, filename);
+			if (!UnloadImpl(hash, filename))
+			{
+				Log::Warning("Failed to unload resource data: {}", filename);
+				return false;
+			}
+			return true;
 		}
 
 		static bool LoadImpl(std::size_t hash, const std::string& filename);

@@ -3,9 +3,11 @@
 #include "Engine/Math.hpp"
 #include "Engine/Utils.hpp"
 #include "Engine/Resource.hpp"
+#include "Engine/ResourceData.hpp"
 
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 namespace Gaun
 {
@@ -17,15 +19,6 @@ namespace Gaun
 
 	using Texture = u32;
 	constexpr Texture INVALID_TEXTURE = 0;
-
-	struct Model
-	{
-		glm::mat4 matrix = glm::mat4(1.0f);
-		glm::vec4 diffuse = glm::vec4(1.0f);
-		glm::vec4 pad2 = glm::vec4(1.0f);
-		glm::vec4 pad3 = glm::vec4(1.0f);
-		glm::vec4 pad4 = glm::vec4(1.0f);
-	};
 
 	struct Camera
 	{
@@ -42,34 +35,99 @@ namespace Gaun
 		f32 intensity = 1.0f;
 	};
 
-	struct Pipeline
+	struct PointLight
 	{
-		Camera camera;
-		DirLight dirLight;
-
-		Shader shader = INVALID_SHADER;
-		Texture texture = INVALID_TEXTURE;
-		Buffer buffer = INVALID_BUFFER;
+		glm::vec3 position = glm::vec3(0.0f);;
+		glm::vec3 color = glm::vec3(1.0f);
+		f32 intensity = 1.0f;
 	};
 
-	struct DrawCommand
+	struct Pipeline
 	{
-		std::vector<Model> models;
-		Resource<MeshData> mesh;
+		struct Settings
+		{
+			u32 textureSize = 1024;
+		};
+
+		Camera camera;
+		DirLight dirLight;
+		std::vector<PointLight> pointLights;
+
+		Resource<ShaderData> litShader;
+		std::vector<Resource<MeshData>> meshes;
+
+	private:
+		friend class Graphics;
+		Settings settings;
+
+		Shader shader;
+		Buffer buffer;
+		Texture texture;
+
+		struct MeshInfo
+		{
+			u32 primCount = 0;
+			u32 firstIndex = 0;
+			u32 baseVertex = 0;
+		};
+		std::unordered_map<std::size_t, MeshInfo> meshInfoMap;
+
+		struct TextureInfo
+		{
+			u32 index = 0;
+		};
+		std::unordered_map<std::size_t, TextureInfo> textureInfoMap;
+
+		struct DrawData
+		{
+			glm::mat4 matrix = glm::mat4(1.0f);
+			glm::vec4 diffuse = glm::vec4(1.0f);
+			glm::vec4 pbr = glm::vec4(0.0f, 1.0f, 0.0f, 0.0f);
+			glm::vec4 pbrMaps = glm::vec4(0.0f);
+
+			glm::vec4 pad4 = glm::vec4(1.0f);
+		};
+		std::vector<DrawData> drawData;
+		Buffer drawDataBuffer = INVALID_BUFFER;
+
+		struct DrawCommand
+		{
+			u32 primCount = 0;
+			u32 instanceCount = 0;
+			u32 firstIndex = 0;
+			u32 baseVertex = 0;
+			u32 baseInstance = 0;
+		};
+		std::vector<DrawCommand> commands;
+		Buffer commandsBuffer = INVALID_BUFFER;
+
+		struct DrawBatch
+		{
+			Resource<MeshData> mesh;
+			std::vector<DrawData> drawData;
+		};
+		std::unordered_map<std::size_t, DrawBatch> drawBatchMap;
 	};
 
 	class Graphics
 	{
 	public:
-		static Shader LoadShader(const Resource<ShaderData>& resource);
-		static Buffer LoadBuffer(const std::vector<Resource<MeshData>>& resources);
-		static Texture LoadTexture(const std::vector<Resource<TextureData>>& resources);
+		static void LoadPipeline(Pipeline& pipeline, const Pipeline::Settings& settings);
+		static void UnloadPipeline(Pipeline& pipeline);
 
-		static void Queue(const DrawCommand& cmd);
-		static void Draw(const Pipeline& pipeline);
+		static void DrawStatic(Pipeline& pipeline, const Resource<MeshData>& mesh, const glm::mat4& matrix);
+
+		static void GenerateDrawCommands(Pipeline& pipeline);
+		static void DrawCommands(Pipeline& pipeline);
+		static void ClearDrawCommands(Pipeline& pipeline);
 
 		static void DebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color);
 		static void DebugShape(const std::vector<glm::mat4>& lines);
+
+	private:
+		static void LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource);
+		static void LoadBuffer(Pipeline& pipeline, const std::vector<Resource<MeshData>>& resources);
+		static void LoadTexture(Pipeline& pipeline, const std::vector<Resource<TextureData>>& resources);
 
 	private:
 		friend class Application;

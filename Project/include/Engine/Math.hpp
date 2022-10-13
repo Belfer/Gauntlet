@@ -1,5 +1,8 @@
 #pragma once
 
+#define GLM_LANG_STL11_FORCED
+#define GLM_ENABLE_EXPERIMENTAL
+
 #include <glm/glm.hpp>
 
 #include <glm/gtx/hash.hpp>

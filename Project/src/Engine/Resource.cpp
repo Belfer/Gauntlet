@@ -1,6 +1,7 @@
 #include "Engine/Resource.hpp"
 
 #include "Engine/Log.hpp"
+#include "Engine/ResourceData.hpp"
 
 #include <cassert>
 #include <fstream>
@@ -56,8 +57,8 @@ namespace Gaun
     }
 }
 
+#define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
-#include <stb_image_resize.h>
 
 namespace Gaun
 {
@@ -85,6 +86,14 @@ namespace Gaun
             return true;
 
         TextureData data;
+        stbi_set_flip_vertically_on_load(true);
+        auto pData = stbi_load((ASSETS_PATH + filename).c_str(), &data.width, &data.height, &data.channels, 4);
+        if (pData == nullptr)
+            return false;
+
+        data.pixels.resize((i64)data.width * (i64)data.height * 4);
+        memcpy(data.pixels.data(), pData, data.pixels.size());
+        stbi_image_free(pData);
         
         g_textureDataMap.insert(std::make_pair(hash, data));
         return true;
@@ -132,6 +141,9 @@ namespace Gaun
             return true;
 
         tinyobj::ObjReaderConfig config;
+        config.triangulate = true;
+        config.triangulation_method = "simple";
+        config.vertex_color = true;
         config.mtl_search_path = ASSETS_PATH + filename.substr(0, filename.find_last_of('/') + 1);
 
         tinyobj::ObjReader reader;
@@ -150,72 +162,66 @@ namespace Gaun
         auto& shapes = reader.GetShapes();
         auto& materials = reader.GetMaterials();
 
+        assert(shapes.size() == 1 && "Only one shape supported!");
+        assert(materials.size() == 1 && "Only one material supported!");
+
         MeshData data;
-
-        // Reserve memory for mesh data
-        std::size_t vertexCount = attrib.vertices.size() / 3;
-        data.vertices.resize(vertexCount);
-
-        // Loop over shapes
-        for (size_t s = 0; s < shapes.size(); s++)
+        for (const auto& mat : materials)
         {
-            // Loop over faces(polygon)
-            size_t index_offset = 0;
-            for (size_t f = 0; f < shapes[s].mesh.num_face_vertices.size(); f++)
+            MeshData::Material material;
+            material.diffuse = Resource<TextureData>(mat.diffuse_texname);
+            data.materials.emplace_back(material);
+        }
+        
+        // Loop over shapes
+        for (const tinyobj::shape_t& shape : shapes)
+        {
+            MeshData::Model model;
+            model.name = shape.name;
+            model.materialIdx = 0;
+
+            std::unordered_map<glm::mat4, uint32_t> uniqueVertices;
+
+            for (const auto& index : shape.mesh.indices)
             {
-                // per-face material
-                tinyobj::material_t mat = materials[shapes[s].mesh.material_ids[f]];
+                MeshData::Vertex vert;
+                vert.position.x = attrib.vertices[3 * size_t(index.vertex_index) + 0];
+                vert.position.y = attrib.vertices[3 * size_t(index.vertex_index) + 1];
+                vert.position.z = attrib.vertices[3 * size_t(index.vertex_index) + 2];
 
-                size_t fv = size_t(shapes[s].mesh.num_face_vertices[f]);
-                assert(fv == 3 && "Models with N-gons not supported!");
+                vert.position.w = attrib.colors[3 * size_t(index.vertex_index) + 0];
+                vert.normal.w = attrib.colors[3 * size_t(index.vertex_index) + 1];
+                vert.tangent.w = attrib.colors[3 * size_t(index.vertex_index) + 2];
 
-                // Loop over vertices in the face.
-                for (size_t v = 0; v < fv; v++)
+                if (index.normal_index >= 0)
                 {
-                    // access to vertex
-                    tinyobj::index_t idx = shapes[s].mesh.indices[index_offset + v];
-                    data.indices.emplace_back(idx.vertex_index);
-
-                    auto& vert = data.vertices[idx.vertex_index];
-
-                    tinyobj::real_t px = attrib.vertices[3 * size_t(idx.vertex_index) + 0];
-                    tinyobj::real_t py = attrib.vertices[3 * size_t(idx.vertex_index) + 1];
-                    tinyobj::real_t pz = attrib.vertices[3 * size_t(idx.vertex_index) + 2];
-
-                    vert.position.x = px;
-                    vert.position.y = py;
-                    vert.position.z = pz;
-                    
-                    // Check if `normal_index` is zero or positive. negative = no normal data
-                    if (idx.normal_index >= 0)
-                    {
-                        tinyobj::real_t nx = attrib.normals[3 * size_t(idx.normal_index) + 0];
-                        tinyobj::real_t ny = attrib.normals[3 * size_t(idx.normal_index) + 1];
-                        tinyobj::real_t nz = attrib.normals[3 * size_t(idx.normal_index) + 2];
-
-                        vert.normal.x = nx;
-                        vert.normal.y = ny;
-                        vert.normal.z = nz;
-                    }
-
-                    // Check if `texcoord_index` is zero or positive. negative = no texcoord data
-                    if (idx.texcoord_index >= 0)
-                    {
-                        tinyobj::real_t tx = attrib.texcoords[2 * size_t(idx.texcoord_index) + 0];
-                        tinyobj::real_t ty = attrib.texcoords[2 * size_t(idx.texcoord_index) + 1];
-
-                        vert.texcoord.x = tx;
-                        vert.texcoord.y = ty;
-                    }
-
-                    // Vertex color
-                    vert.position.w = 1.0f;
-                    vert.normal.w = 1.0f;
-                    vert.tangent.w = 1.0f;
+                    vert.normal.x = attrib.normals[3 * size_t(index.normal_index) + 0];
+                    vert.normal.y = attrib.normals[3 * size_t(index.normal_index) + 1];
+                    vert.normal.z = attrib.normals[3 * size_t(index.normal_index) + 2];
                 }
 
-                index_offset += fv;
+                if (index.texcoord_index >= 0)
+                {
+                    vert.texcoord.x = attrib.texcoords[2 * size_t(index.texcoord_index) + 0];
+                    vert.texcoord.y = attrib.texcoords[2 * size_t(index.texcoord_index) + 1];
+                }
+
+                glm::mat4 vertexId;
+                vertexId[0] = vert.position;
+                vertexId[1] = vert.normal;
+                vertexId[2] = vert.tangent;
+                vertexId[3] = glm::vec4(vert.texcoord, vert.bones);
+                if (uniqueVertices.count(vertexId) == 0)
+                {
+                    uniqueVertices[vertexId] = static_cast<uint32_t>(model.vertices.size());
+                    model.vertices.emplace_back(vert);
+                }
+
+                model.indices.emplace_back(uniqueVertices[vertexId]);
             }
+
+            uniqueVertices.clear();
+            data.models.emplace_back(model);
         }
 
         g_meshDataMap.insert(std::make_pair(hash, data));

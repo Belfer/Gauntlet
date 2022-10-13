@@ -1,6 +1,8 @@
 #include "Game/GameLevel.hpp"
 
 #include "Engine/Log.hpp"
+#include "Engine/Time.hpp"
+#include "Engine/ResourceData.hpp"
 
 #include <imgui.h>
 #include <GLFW/glfw3.h>
@@ -14,54 +16,55 @@ static glm::mat4 GetMatrix()
     return model;
 }
 
-static void GenerateCommands(i32 drawCount, std::vector<Resource<MeshData>>& meshes, std::vector<DrawCommand>& cmds)
+static void GenerateGameObjects(i32 drawCount, std::vector<Resource<MeshData>>& meshes, std::vector<GameObject>& objs, Pipeline& pipeline)
 {
-    cmds.clear();
-
-    std::size_t batchCount = meshes.size();
-    std::size_t batchSize = drawCount / meshes.size();
-
-    for (std::size_t i = 0; i < batchCount; ++i)
+    objs.clear();
+    objs.resize(drawCount);
+    for (auto& obj : objs)
     {
-        DrawCommand cmd;
-        cmd.mesh = meshes[i];
-        cmd.models.resize(batchSize);
-
-        for (std::size_t j = 0; j < batchSize; ++j)
-        {
-            cmd.models[j].matrix = GetMatrix();
-            cmd.models[j].diffuse.x = i; // For testing
-        }
-
-        cmds.emplace_back(cmd);
+        obj.mesh = meshes[glm::linearRand(0, (i32)meshes.size() - 1)];
+        obj.matrix = GetMatrix();
     }
+
+    //Graphics::ClearDrawCalls(pipeline);
+    //for (const auto& obj : objs)
+    //    Graphics::DrawStatic(pipeline, obj.mesh, obj.matrix);
+    //Graphics::GenerateDrawCalls(pipeline);
 }
 
 void GameLevel::Start()
 {
     // Setup render pipeline
-    m_pipeline.shader = Graphics::LoadShader(Resource<ShaderData>("/Shaders/Debug.shader"));
+    m_pipeline.dirLight.direction = glm::vec3(0.0f, -1.0f, 0.0f);
+    m_pipeline.dirLight.color = glm::vec3(0.9f, 0.9f, 0.9f);
+    m_pipeline.dirLight.intensity = 2.0f;
 
-    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj"));
-    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj"));
-    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj"));
-    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj"));
-    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj"));
-    m_meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj"));
-    m_pipeline.buffer = Graphics::LoadBuffer(m_meshes);
+    m_pipeline.litShader = Resource<ShaderData>("/Shaders/Model.shader");
 
-    std::vector<Resource<TextureData>> textures;
-    m_pipeline.texture = Graphics::LoadTexture(textures);
+    m_pipeline.meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Shield00_mesh.obj"));
+    m_pipeline.meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Sword00_mesh.obj"));
+    m_pipeline.meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Bow00_mesh.obj"));
+    m_pipeline.meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Axe00_mesh.obj"));
+    m_pipeline.meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Mace00_mesh.obj"));
+    m_pipeline.meshes.emplace_back(Resource<MeshData>("/Models/VertexFrog - Free Stylised Fantasy Weapons/Meshes/Staff00_mesh.obj"));
 
-    GenerateCommands(m_drawCount, m_meshes, m_cmds);
+    Pipeline::Settings settings;
+    settings.textureSize = 128;
+    Graphics::LoadPipeline(m_pipeline, settings);
+
+    GenerateGameObjects(m_drawCount, m_pipeline.meshes, m_gameObjects, m_pipeline);
 }
 
 void GameLevel::Clean()
 {
+    Graphics::UnloadPipeline(m_pipeline);
 }
 
 void GameLevel::Update(f32 dt)
 {
+    //Time timer;
+    //timer.Start();
+
     m_frames++;
     m_timer += dt;
     if (m_timer >= 1.0f)
@@ -74,11 +77,8 @@ void GameLevel::Update(f32 dt)
     ImGui::Begin("Debug");
     ImGui::Text(fmt::format("Average FPS: {:.2f}", m_fps).c_str());
     if (ImGui::SliderInt("Draw count", &m_drawCount, 1, 10000))
-        GenerateCommands(m_drawCount, m_meshes, m_cmds);
+        GenerateGameObjects(m_drawCount, m_pipeline.meshes, m_gameObjects, m_pipeline);
     ImGui::End();
-
-    for (const auto& cmd : m_cmds)
-        Graphics::Queue(cmd);
 
     const auto& io = ImGui::GetIO();
     auto& camera = m_pipeline.camera;
@@ -106,13 +106,35 @@ void GameLevel::Update(f32 dt)
     camera.position += rot * move * dt;
 
     camera.view = glm::lookAt(camera.position, camera.position + rot * glm::vec3(0, 0, 1), glm::vec3(0, 1, 0));
-    camera.projection = glm::perspective(70.0f, io.DisplaySize.x / io.DisplaySize.y, 0.1f, 1000.0f);
+    f32 aspect = io.DisplaySize.y != 0 ? io.DisplaySize.x / io.DisplaySize.y : 1.0f;
+    camera.projection = glm::perspective(70.0f, aspect, 0.1f, 1000.0f);
 
     //Log::Info("Pos: {}", glm::to_string(g_cameraPos));
     //Log::Info("Rot: {}", glm::to_string(g_cameraRot));
+
+    //Log::Info("Update    {:.2f}ms", timer.Elapsed() * 1000);
 }
 
 void GameLevel::Render()
 {
-    Graphics::Draw(m_pipeline);
+    //Time timer;
+    //
+    //timer.Start();
+    for (const auto& obj : m_gameObjects)
+        Graphics::DrawStatic(m_pipeline, obj.mesh, obj.matrix);
+    //Log::Info("DrawStatic           {:.2f}ms", timer.Elapsed() * 1000);
+    
+    //timer.Start();
+    Graphics::GenerateDrawCommands(m_pipeline);
+    //Log::Info("GenerateDrawCalls    {:.2f}ms", timer.Elapsed() * 1000);
+
+    //timer.Start();
+    Graphics::DrawCommands(m_pipeline);
+    //Log::Info("DrawCommands         {:.2f}ms", timer.Elapsed() * 1000);
+
+    //timer.Start();
+    Graphics::ClearDrawCommands(m_pipeline);
+    //Log::Info("ClearDrawCommands    {:.2f}ms", timer.Elapsed() * 1000);
+
+    //Log::Info("Render    {:.2f}ms", timer.Elapsed() * 1000);
 }

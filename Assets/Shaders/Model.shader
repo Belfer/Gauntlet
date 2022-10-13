@@ -10,7 +10,9 @@ layout (location = 2) out vec3 ioTangent;
 layout (location = 3) out vec3 ioColor;
 layout (location = 4) out vec2 ioTexCoord;
 layout (location = 5) out vec4 ioDiffuse;
-layout (location = 6) flat out uint ioDrawId;
+layout (location = 6) out vec4 ioPbr;
+layout (location = 7) out vec4 ioPbrMaps;
+layout (location = 8) flat out uint ioDrawId;
 
 layout (location = 0) uniform mat4 uView;
 layout (location = 1) uniform mat4 uProjection;
@@ -21,11 +23,13 @@ void main()
     //ioBones = iVertex[3].zw;
     gl_Position = uProjection * uView * iMatrix * vec4(ioPosition, 1.0);
 
-    ioNormal = iVertex[1].xyz;
+    ioNormal = inverse(transpose(mat3(iMatrix))) * iVertex[1].xyz;
     ioTangent = iVertex[2].xyz;
     ioColor = vec3(iVertex[0].w, iVertex[1].w, iVertex[2].w);
     ioTexCoord = iVertex[3].xy;
     ioDiffuse = iMaterial[0];
+    ioPbr = iMaterial[1];
+    ioPbrMaps = iMaterial[2];
     ioDrawId = iDrawId;
 }
 #endif
@@ -39,7 +43,9 @@ layout (location = 2) in vec3 ioTangent;
 layout (location = 3) in vec3 ioColor;
 layout (location = 4) in vec2 ioTexCoord;
 layout (location = 5) in vec4 ioDiffuse;
-layout (location = 6) flat in uint ioDrawId;
+layout (location = 6) in vec4 ioPbr;
+layout (location = 7) in vec4 ioPbrMaps;
+layout (location = 8) flat in uint ioDrawId;
 
 layout (location = 0) out vec4 oFragColor;
 
@@ -47,6 +53,8 @@ layout (location = 2) uniform vec3 uCameraPosition;
 layout (location = 3) uniform vec3 uDirLightDirection;
 layout (location = 4) uniform vec3 uDirLightColor;
 layout (location = 5) uniform float uDirLightIntensity;
+
+layout (binding = 0) uniform mediump sampler2DArray uTextureArray;
 
 float DistributionGGX(vec3 N, vec3 H, float roughness);
 float GeometrySchlickGGX(float NdotV, float roughness);
@@ -56,10 +64,11 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
 
 void main()
 {
-    vec3 albedo = ioColor * ioDiffuse;
-    float metallic = ioMetallic;
-    float roughness = ioRoughness;
-    float ao = ioAO;
+    vec4 color = vec4(ioColor, 1.0) * vec4(ioDiffuse.rgb, 1.0) * texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuse.a));
+    vec3 albedo = color.rgb;
+    float metallic = ioPbr.x;
+    float roughness = ioPbr.y;
+    float ao = ioPbr.z;
 
     // Calculate reflectance at normal incidence; if dia-electric (like plastic) use F0 
     // of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)  
@@ -90,7 +99,7 @@ void main()
     I = pow(I, vec3(1.0 / 2.2));
 
     // Final color
-    oFragColor = vec4(I, 1.0);
+    oFragColor = vec4(I, color.a);
 }
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs
