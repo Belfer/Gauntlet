@@ -35,12 +35,9 @@
 [submodule "Project/extern/ImGuizmo"]
 	path = Project/extern/ImGuizmo
 	url = https://github.com/CedricGuillemet/ImGuizmo.git
-[submodule "Project/extern/tinyobjloader"]
-	path = Project/extern/tinyobjloader
-	url = https://github.com/tinyobjloader/tinyobjloader.git
-[submodule "Project/extern/tinygltf"]
-	path = Project/extern/tinygltf
-	url = https://github.com/syoyo/tinygltf.git
 [submodule "Project/extern/portaudio"]
 	path = Project/extern/portaudio
 	url = https://github.com/PortAudio/portaudio.git
+[submodule "Project/extern/assimp"]
+	path = Project/extern/assimp
+	url = git@github.com:assimp/assimp.git
