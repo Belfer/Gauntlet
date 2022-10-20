@@ -125,6 +125,11 @@
           "name": "BUILD_SHARED_LIBS",
           "value": "False",
           "type": "BOOL"
+        },
+        {
+          "name": "ASSIMP_BUILD_TESTS",
+          "value": "False",
+          "type": "BOOL"
         }
       ]
     },
@@ -251,6 +256,11 @@
         },
         {
           "name": "BUILD_SHARED_LIBS",
+          "value": "False",
+          "type": "BOOL"
+        },
+        {
+          "name": "ASSIMP_BUILD_TESTS",
           "value": "False",
           "type": "BOOL"
         }
@@ -403,6 +413,11 @@
           "name": "PA_USE_SKELETON",
           "value": "False",
           "type": "BOOL"
+        },
+        {
+          "name": "ASSIMP_BUILD_TESTS",
+          "value": "False",
+          "type": "BOOL"
         }
       ]
     },
@@ -541,6 +556,11 @@
         },
         {
           "name": "WITH_WERROR",
+          "value": "False",
+          "type": "BOOL"
+        },
+        {
+          "name": "ASSIMP_BUILD_TESTS",
           "value": "False",
           "type": "BOOL"
         }

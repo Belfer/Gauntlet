@@ -5,6 +5,7 @@
 #include "Engine/Window.hpp"
 #include "Engine/Level.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Profiler.hpp"
 
 namespace Gaun
 {
@@ -82,17 +83,17 @@ namespace Gaun
 			pCurrentLevel->Start();
 		}
 
-		Window::PollEvents();
-		Graphics::NewFrame();
-
-		pCurrentLevel->Update(dt);
+		PROFILE(Window::PollEvents());
+		PROFILE(Graphics::NewFrame());
+		PROFILE(pCurrentLevel->Update(dt));
 	}
 
 	void Application::Render()
 	{
-		pCurrentLevel->Render();
+		PROFILE(pCurrentLevel->Render());
 
-		Graphics::Render();
-		Window::Display();
+		PROFILE(Profiler::DrawUI());
+		PROFILE(Graphics::Render());
+		PROFILE(Window::Display());
 	}
 }

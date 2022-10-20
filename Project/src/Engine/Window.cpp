@@ -2,8 +2,9 @@
 
 #include "Engine/Log.hpp"
 
-#include <stdlib.h>
 #include <GLFW/glfw3.h>
+
+#include <stdlib.h>
 
 namespace Gaun
 {
@@ -78,7 +79,7 @@ namespace Gaun
 		}
 
 		glfwMakeContextCurrent(pWindow);
-		glfwSwapInterval(GLFW_TRUE);
+		glfwSwapInterval(1);
 
 		return true;
 	}

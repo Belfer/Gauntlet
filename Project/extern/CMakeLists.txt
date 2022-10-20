@@ -39,6 +39,9 @@ target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 # TinyObjLoader lib
 add_subdirectory (tinyobjloader)
 
+# Assimp
+add_subdirectory (assimp)
+
 # Box2D lib
 set (BOX2D_BUILD_UNIT_TESTS OFF)
 set (BOX2D_BUILD_TESTBED OFF)

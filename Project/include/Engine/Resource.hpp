@@ -74,6 +74,11 @@ namespace Gaun
 			return m_hash;
 		}
 
+		inline bool IsValid() const
+		{
+			return !m_filename.empty();
+		}
+
 		inline bool Load() const
 		{
 			return ResourceLoader<TData>::Load(m_hash, m_filename);

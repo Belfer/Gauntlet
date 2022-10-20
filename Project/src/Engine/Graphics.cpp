@@ -37,7 +37,6 @@ namespace Gaun
 
     void Graphics::LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource)
     {
-        resource.Load();
         assert(resource.HasData() && "Shader resource not loaded!");
 
         const std::string src = resource.GetData().text;
@@ -85,7 +84,7 @@ namespace Gaun
         pipeline.shader = program;
     }
 
-    void Graphics::LoadBuffer(Pipeline& pipeline, const std::vector<Resource<MeshData>>& resources)
+    void Graphics::LoadBuffer(Pipeline& pipeline, const std::vector<Resource<ModelData>>& resources)
     {
         // Allocate memory
         std::size_t vertexCount = 0;
@@ -93,18 +92,17 @@ namespace Gaun
 
         for (const auto& res : resources)
         {
-            res.Load();
             assert(res.HasData() && "Mesh resource not loaded!");
-            const auto& meshData = res.GetData();
+            const auto& modelData = res.GetData();
 
-            for (const auto& model : meshData.models)
+            for (const auto& mesh : modelData.meshes)
             {
-                vertexCount += model.vertices.size();
-                indexCount += model.indices.size();
+                vertexCount += mesh.vertices.size();
+                indexCount += mesh.indices.size();
             }
         }
 
-        std::vector<MeshData::Vertex> vertices(vertexCount);
+        std::vector<ModelData::Vertex> vertices(vertexCount);
         std::vector<u16> indices(indexCount);
 
         // Copy mesh data into buffers
@@ -113,27 +111,27 @@ namespace Gaun
         for (const auto& res : resources)
         {
             Pipeline::DrawBatch drawBatch;
-            drawBatch.mesh = res;
+            drawBatch.model = res;
             pipeline.drawBatchMap.insert(std::make_pair(res.GetHash(), drawBatch));
 
-            const auto& meshData = res.GetData();
+            const auto& modelData = res.GetData();
 
             std::size_t idx = 0;
-            for (const auto& model : meshData.models)
+            for (const auto& mesh : modelData.meshes)
             {
                 Pipeline::MeshInfo meshInfo;
-                meshInfo.primCount = (u32)model.indices.size();
+                meshInfo.primCount = (u32)mesh.indices.size();
                 meshInfo.firstIndex = (u32)indexIdx;
                 meshInfo.baseVertex = (u32)vertexIdx;
 
                 std::size_t hash = res.GetHash() ^ idx++;
                 pipeline.meshInfoMap.insert(std::make_pair(hash, meshInfo));
                 
-                memcpy(&vertices[vertexIdx], model.vertices.data(), model.vertices.size() * sizeof(MeshData::Vertex));
-                memcpy(&indices[indexIdx], model.indices.data(), model.indices.size() * sizeof(u16));
+                memcpy(&vertices[vertexIdx], mesh.vertices.data(), mesh.vertices.size() * sizeof(ModelData::Vertex));
+                memcpy(&indices[indexIdx], mesh.indices.data(), mesh.indices.size() * sizeof(u16));
 
-                vertexIdx += model.vertices.size();
-                indexIdx += model.indices.size();
+                vertexIdx += mesh.vertices.size();
+                indexIdx += mesh.indices.size();
             }
         }
 
@@ -145,13 +143,13 @@ namespace Gaun
         GLuint vbo;
         glGenBuffers(1, &vbo);
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(MeshData::Vertex), vertices.data(), GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(ModelData::Vertex), vertices.data(), GL_STATIC_DRAW);
 
         // Specify vertex attributes for the shader
         for (i32 i = 0; i < 4; i++)
         {
             glEnableVertexAttribArray(i);
-            glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, sizeof(MeshData::Vertex), (GLvoid*)(i * sizeof(glm::vec4)));
+            glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, sizeof(ModelData::Vertex), (GLvoid*)(i * sizeof(glm::vec4)));
         }
 
         // Create an element buffer and populate it
@@ -191,7 +189,6 @@ namespace Gaun
                     for (GLsizei k = 0; k < 4; ++k)
                         pData[y * pipeline.settings.textureSize * 4 + x * 4 + k] = k == 3 ? 255 : (((x / 16) + (y / 16)) % 2) == 0 ? color[k] : 0;
 #else
-            res.Load();
             assert(res.HasData() && "Texture resource not loaded!");
             const auto& data = res.GetData();
 
@@ -223,19 +220,43 @@ namespace Gaun
         pipeline.settings = settings;
 
         LoadShader(pipeline, pipeline.litShader);
-        LoadBuffer(pipeline, pipeline.meshes);
+        LoadBuffer(pipeline, pipeline.models);
 
         std::vector<Resource<TextureData>> textures;
-        for (const auto& res : pipeline.meshes)
+        for (const auto& res : pipeline.models)
         {
-            auto& meshData = res.GetData();
-            for (const auto& material : meshData.materials)
+            auto& modelData = res.GetData();
+            for (const auto& material : modelData.materials)
             {
-                textures.emplace_back(material.diffuse);
+                if (material.diffuse.HasData())
+                    textures.emplace_back(material.diffuse);
             }
         }
 
         LoadTexture(pipeline, textures);
+
+        // Link resources
+        for (auto& it : pipeline.drawBatchMap)
+        {
+            auto& drawBatch = it.second;
+            const auto& modelData = drawBatch.model.GetData();
+
+            for (size_t idx = 0; idx < modelData.meshes.size(); idx++)
+            {
+                const auto& mesh = modelData.meshes[idx];
+                if (mesh.materialIdx >= 0)
+                {
+                    assert(modelData.materials.size() > mesh.materialIdx && "Model does not contain material index!");
+                    auto texRes = modelData.materials[mesh.materialIdx].diffuse;
+                    if (texRes.HasData())
+                    {
+                        auto it2 = pipeline.textureInfoMap.find(texRes.GetHash());
+                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        drawBatch.drawData.diffuseMap = (f32)it2->second.index;
+                    }
+                }
+            }
+        }
     }
 
     void Graphics::UnloadPipeline(Pipeline& pipeline)
@@ -244,16 +265,13 @@ namespace Gaun
         pipeline.drawBatchMap.clear();
     }
 
-    void Graphics::DrawStatic(Pipeline& pipeline, const Resource<MeshData>& mesh, const glm::mat4& matrix)
+    void Graphics::DrawStatic(Pipeline& pipeline, const Resource<ModelData>& mesh, const glm::mat4& matrix)
     {
         auto it = pipeline.drawBatchMap.find(mesh.GetHash());
         assert(it != pipeline.drawBatchMap.end() && "There are no caches for mesh!");
         auto& drawBatch = it->second;
 
-        Pipeline::DrawData drawData;
-        drawData.matrix = matrix;
-
-        drawBatch.drawData.emplace_back(drawData);
+        drawBatch.matrices.emplace_back(matrix);
     }
 
     void Graphics::GenerateDrawCommands(Pipeline& pipeline)
@@ -262,24 +280,18 @@ namespace Gaun
         for (const auto& it : pipeline.drawBatchMap)
         {
             auto& drawBatch = it.second;
-            auto& meshData = drawBatch.mesh.GetData();
+            auto& modelData = drawBatch.model.GetData();
 
-            for (size_t idx = 0; idx < meshData.models.size(); idx++)
+            for (size_t idx = 0; idx < modelData.meshes.size(); idx++)
             {
-                const auto& model = meshData.models[idx];
-                auto it2 = pipeline.textureInfoMap.find(meshData.materials[model.materialIdx].diffuse.GetHash());
-                assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
-                glm::vec4 diffuse = glm::vec4(1.0f, 1.0f, 1.0f, (f32)it2->second.index);
-
-                for (const auto& drawData : drawBatch.drawData)
+                Pipeline::DrawData drawData = drawBatch.drawData;
+                for (const auto& matrix : drawBatch.matrices)
                 {
-                    Pipeline::DrawData drawData2 = drawData;
-                    drawData2.diffuse = diffuse;
-
-                    pipeline.drawData.emplace_back(drawData2);
+                    drawData.matrix = matrix;
+                    pipeline.drawData.emplace_back(drawData);
                 }
 
-                std::size_t hash = drawBatch.mesh.GetHash() ^ idx;
+                std::size_t hash = drawBatch.model.GetHash() ^ idx;
                 auto it3 = pipeline.meshInfoMap.find(hash);
                 assert(it3 != pipeline.meshInfoMap.end() && "No mesh info for draw call!");
                 const auto& meshInfo = it3->second;
@@ -288,7 +300,7 @@ namespace Gaun
                 cmd.primCount = meshInfo.primCount;
                 cmd.firstIndex = meshInfo.firstIndex;
                 cmd.baseVertex = meshInfo.baseVertex;
-                cmd.instanceCount = (u32)drawBatch.drawData.size();
+                cmd.instanceCount = (u32)drawBatch.matrices.size();
                 cmd.baseInstance = baseInstance;
                 baseInstance += cmd.instanceCount;
 
@@ -333,7 +345,7 @@ namespace Gaun
         Window::GetSize(&width, &height);
 
         glViewport(0, 0, width, height);
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+        glClearColor(0.6f, 0.7f, 0.8f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
         glCullFace(GL_CCW);
@@ -371,7 +383,7 @@ namespace Gaun
     void Graphics::ClearDrawCommands(Pipeline& pipeline)
     {
         for (auto& it : pipeline.drawBatchMap)
-            it.second.drawData.clear();
+            it.second.matrices.clear();
 
         pipeline.drawData.clear();
         pipeline.commands.clear();

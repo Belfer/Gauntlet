@@ -47,8 +47,9 @@ layout (binding = 0) uniform mediump sampler2DArray uTextureArray;
 
 void main()
 {
-    vec4 color = vec4(ioDiffuse.rgb, 1.0) * texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuse.a));
-    vec3 I = pow(color.rgb, vec3(1.0 / 2.2));
-    oFragColor = vec4(I, color.a);
+    vec4 diffuseTex = (ioDiffuse.a < 0.0) ? vec4(1) : texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuse.a));
+    vec4 diffuse = vec4(ioColor, 1.0) * vec4(ioDiffuse.rgb, 1.0) * diffuseTex;
+    vec3 I = pow(diffuse.rgb, vec3(1.0 / 2.2));
+    oFragColor = vec4(I, diffuse.a);
 }
 #endif

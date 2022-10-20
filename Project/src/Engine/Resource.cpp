@@ -112,130 +112,169 @@ namespace Gaun
     }
 }
 
-#define TINYOBJLOADER_IMPLEMENTATION
-#include <tiny_obj_loader.h>
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
 
 namespace Gaun
 {
-    static std::unordered_map<std::size_t, MeshData> g_meshDataMap;
+    static std::unordered_map<std::size_t, ModelData> g_modelDataMap;
 
     template<>
-    bool ResourceDatabase<MeshData>::HasData(std::size_t hash)
+    bool ResourceDatabase<ModelData>::HasData(std::size_t hash)
     {
-        return g_meshDataMap.find(hash) != g_meshDataMap.end();
+        return g_modelDataMap.find(hash) != g_modelDataMap.end();
     }
 
     template<>
-    const MeshData& ResourceDatabase<MeshData>::GetData(std::size_t hash)
+    const ModelData& ResourceDatabase<ModelData>::GetData(std::size_t hash)
     {
-        auto it = g_meshDataMap.find(hash);
-        assert(it != g_meshDataMap.end() && "Map does not contain data!");
+        auto it = g_modelDataMap.find(hash);
+        assert(it != g_modelDataMap.end() && "Map does not contain data!");
         return it->second;
     }
 
-    template<>
-    bool ResourceLoader<MeshData>::LoadImpl(std::size_t hash, const std::string& filename)
+    static void MeshDataLoadImpl_AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, ModelData& data)
     {
-        auto it = g_meshDataMap.find(hash);
-        if (it != g_meshDataMap.end())
-            return true;
-
-        tinyobj::ObjReaderConfig config;
-        config.triangulate = true;
-        config.triangulation_method = "simple";
-        config.vertex_color = true;
-        config.mtl_search_path = ASSETS_PATH + filename.substr(0, filename.find_last_of('/') + 1);
-
-        tinyobj::ObjReader reader;
-        if (!reader.ParseFromFile(ASSETS_PATH + filename, config))
+        for (std::size_t i = 0; i < pNode->mNumChildren; ++i)
         {
-            if (!reader.Error().empty())
-                Log::Print(LogLevel::ERROR, "TinyObjReader: {}", reader.Error());
+            auto pChild = pNode->mChildren[i];
+            MeshDataLoadImpl_AssimpLoadNode(pScene, pChild, data);
+        }
 
+        if (pNode->mNumMeshes == 0)
+            return;
+
+        for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
+        {
+            auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];
+            auto pMaterial = pScene->mMaterials[pMesh->mMaterialIndex];
+
+            //assert(pMesh->mPrimitiveTypes == aiPrimitiveType::aiPrimitiveType_NGONEncodingFlag && "Only triangles are supported!");
+
+            ModelData::Mesh mesh;
+            ModelData::Material material;
+
+            aiColor3D c(0.f, 0.f, 0.f);
+            pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c);
+            material.diffuse = glm::vec3(c.r, c.g, c.b);
+
+            mesh.vertices.resize(pMesh->mNumVertices);
+            for (std::size_t v = 0; v < pMesh->mNumVertices; ++v)
+            {
+                auto& vert = mesh.vertices[v];
+                
+                const auto& p = pMesh->mVertices[v];
+                vert.position = glm::vec4(p.x, p.y, p.z, 1.0f);
+
+                if (pMesh->HasNormals())
+                {
+                    const auto& n = pMesh->mNormals[v];
+                    vert.normal = glm::vec4(n.x, n.y, n.z, 1.0f);
+                }
+
+                if (pMesh->HasTangentsAndBitangents())
+                {
+                    const auto& t = pMesh->mTangents[v];
+                    const auto& bt = pMesh->mBitangents[v];
+                    vert.tangent = glm::vec4(t.x, t.y, t.z, 1.0f);
+                    //vert.bitangent = glm::vec4(bt.x, bt.y, bt.z, 0.0f);
+                }
+
+                /*if (pMesh->HasTextureCoords(0))
+                {
+                    const auto& tc = pMesh->mTextureCoords[idx];
+                    vert.texcoord = glm::vec2(tc[0].x, tc[0].y);
+                }*/
+
+                if (pMesh->HasVertexColors(0))
+                {
+                    const auto& c = pMesh->mColors[v];
+                    vert.position.w = c[0].r;
+                    vert.normal.w = c[0].g;
+                    vert.tangent.w = c[0].b;
+                }
+            }
+
+            mesh.indices.resize(pMesh->mNumFaces * (std::size_t)3);
+            for (std::size_t f = 0; f < pMesh->mNumFaces; ++f)
+            {
+                const auto& face = pMesh->mFaces[f];
+                assert(face.mNumIndices == 3 && "Only triangles are supported!");
+                
+                for (std::size_t i = 0; i < face.mNumIndices; ++i)
+                {
+                    auto idx = face.mIndices[i];
+                    mesh.indices[f * 3 + i] = idx;
+                }
+            }
+
+            data.meshes.emplace_back(mesh);
+        }
+    }
+
+    static bool MeshDataLoadImpl_Assimp(std::size_t hash, const std::string& filename, ModelData& data)
+    {
+        // Create an instance of the Importer class
+        Assimp::Importer importer;
+        importer.SetPropertyInteger(AI_CONFIG_PP_SLM_VERTEX_LIMIT, 65536);
+
+        // And have it read the given file with some example postprocessing
+        // Usually - if speed is not the most important aspect for you - you'll
+        // probably to request more postprocessing than we do in this example.
+        const aiScene* pScene = importer.ReadFile(ASSETS_PATH + filename,
+            aiProcess_CalcTangentSpace |
+            aiProcess_Triangulate |
+            aiProcess_JoinIdenticalVertices |
+            aiProcess_GenSmoothNormals |
+            aiProcess_SplitLargeMeshes |
+            aiProcess_PreTransformVertices |
+            ////aiProcess_ValidateDataStructure |
+            aiProcess_ImproveCacheLocality |
+            aiProcess_RemoveRedundantMaterials |
+            aiProcess_OptimizeMeshes |
+            //aiProcess_OptimizeGraph |
+            aiProcess_SortByPType);
+
+        // If the import failed, report it
+        if (pScene == nullptr)
+        {
+            Log::Error(importer.GetErrorString());
             return false;
         }
 
-        if (!reader.Warning().empty())
-            Log::Print(LogLevel::WARNING, "TinyObjReader: {}", reader.Warning());
+        // Now we can access the file's contents.
+        auto pNode = pScene->mRootNode;
+        MeshDataLoadImpl_AssimpLoadNode(pScene, pNode, data);
 
-        auto& attrib = reader.GetAttrib();
-        auto& shapes = reader.GetShapes();
-        auto& materials = reader.GetMaterials();
-
-        assert(shapes.size() == 1 && "Only one shape supported!");
-        assert(materials.size() == 1 && "Only one material supported!");
-
-        MeshData data;
-        for (const auto& mat : materials)
-        {
-            MeshData::Material material;
-            material.diffuse = Resource<TextureData>(mat.diffuse_texname);
-            data.materials.emplace_back(material);
-        }
-        
-        // Loop over shapes
-        for (const tinyobj::shape_t& shape : shapes)
-        {
-            MeshData::Model model;
-            model.name = shape.name;
-            model.materialIdx = 0;
-
-            std::unordered_map<glm::mat4, uint32_t> uniqueVertices;
-
-            for (const auto& index : shape.mesh.indices)
-            {
-                MeshData::Vertex vert;
-                vert.position.x = attrib.vertices[3 * size_t(index.vertex_index) + 0];
-                vert.position.y = attrib.vertices[3 * size_t(index.vertex_index) + 1];
-                vert.position.z = attrib.vertices[3 * size_t(index.vertex_index) + 2];
-
-                vert.position.w = attrib.colors[3 * size_t(index.vertex_index) + 0];
-                vert.normal.w = attrib.colors[3 * size_t(index.vertex_index) + 1];
-                vert.tangent.w = attrib.colors[3 * size_t(index.vertex_index) + 2];
-
-                if (index.normal_index >= 0)
-                {
-                    vert.normal.x = attrib.normals[3 * size_t(index.normal_index) + 0];
-                    vert.normal.y = attrib.normals[3 * size_t(index.normal_index) + 1];
-                    vert.normal.z = attrib.normals[3 * size_t(index.normal_index) + 2];
-                }
-
-                if (index.texcoord_index >= 0)
-                {
-                    vert.texcoord.x = attrib.texcoords[2 * size_t(index.texcoord_index) + 0];
-                    vert.texcoord.y = attrib.texcoords[2 * size_t(index.texcoord_index) + 1];
-                }
-
-                glm::mat4 vertexId;
-                vertexId[0] = vert.position;
-                vertexId[1] = vert.normal;
-                vertexId[2] = vert.tangent;
-                vertexId[3] = glm::vec4(vert.texcoord, vert.bones);
-                if (uniqueVertices.count(vertexId) == 0)
-                {
-                    uniqueVertices[vertexId] = static_cast<uint32_t>(model.vertices.size());
-                    model.vertices.emplace_back(vert);
-                }
-
-                model.indices.emplace_back(uniqueVertices[vertexId]);
-            }
-
-            uniqueVertices.clear();
-            data.models.emplace_back(model);
-        }
-
-        g_meshDataMap.insert(std::make_pair(hash, data));
+        // We're done. Everything will be cleaned up by the importer destructor
         return true;
     }
 
     template<>
-    bool ResourceLoader<MeshData>::UnloadImpl(std::size_t hash, const std::string& filename)
+    bool ResourceLoader<ModelData>::LoadImpl(std::size_t hash, const std::string& filename)
     {
-        auto it = g_meshDataMap.find(hash);
-        if (it == g_meshDataMap.end())
+        auto it = g_modelDataMap.find(hash);
+        if (it != g_modelDataMap.end())
+            return true;
+
+        ModelData data;
+
+        if (!MeshDataLoadImpl_Assimp(hash, filename, data))
             return false;
 
-        g_meshDataMap.erase(it);
+        g_modelDataMap.insert(std::make_pair(hash, data));
+        return true;
+    }
+
+    template<>
+    bool ResourceLoader<ModelData>::UnloadImpl(std::size_t hash, const std::string& filename)
+    {
+        auto it = g_modelDataMap.find(hash);
+        if (it == g_modelDataMap.end())
+            return false;
+
+        g_modelDataMap.erase(it);
 
         return true;
     }

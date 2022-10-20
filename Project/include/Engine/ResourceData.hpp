@@ -17,7 +17,7 @@ namespace Gaun
 		std::vector<unsigned char> pixels;
 	};
 
-	struct MeshData
+	struct ModelData
 	{
 		struct Vertex
 		{
@@ -30,18 +30,28 @@ namespace Gaun
 
 		struct Material
 		{
-			class Resource<TextureData> diffuse;
+			glm::vec3 diffuse = glm::vec3(1.0f);
+			Resource<TextureData> diffuseMap;
+
+			f32 metallic = 0.5f;
+			f32 roughness = 0.5f;
+			f32 ao = 0.5f;
+			f32 emmision = 0.0f;
+
+			Resource<TextureData> metallicMap;
+			Resource<TextureData> roughnessMap;
+			Resource<TextureData> aoMap;
+			Resource<TextureData> emmisionMap;
 		};
 
-		struct Model
+		struct Mesh
 		{
-			std::string name;
-			std::size_t materialIdx = 0;
+			i32 materialIdx = -1;
 			std::vector<Vertex> vertices;
 			std::vector<u16> indices;
 		};
 
-		std::vector<Model> models;
+		std::vector<Mesh> meshes;
 		std::vector<Material> materials;
 	};
 }

@@ -5,16 +5,12 @@
 
 using namespace Gaun;
 
-struct GameObject
-{
-	Resource<MeshData> mesh;
-	glm::mat4 matrix = glm::mat4(1);
-};
+enum struct GameState { LOADING, GAMEPLAY };
 
-struct DrawCache
+struct StaticObject
 {
-	Resource<MeshData> mesh;
-	std::vector<glm::mat4> matrices;
+	Resource<ModelData> model;
+	glm::mat4 matrix = glm::mat4(1);
 };
 
 class GameLevel final : public Level
@@ -28,12 +24,13 @@ private:
 	void Render() override;
 
 private:
-	f32 m_fps = 0.0f;
-	f32 m_timer = 0.0f;
-	i32 m_frames = 0;
+	void LoadingUpdate(f32 dt);
+	void GameplayUpdate(f32 dt);
 
-	i32 m_drawCount = 2000;
+private:
+	GameState m_gameState = GameState::LOADING;
+	std::size_t m_meshIdx = 0;
 
 	Pipeline m_pipeline;
-	std::vector<GameObject> m_gameObjects;
+	std::vector<StaticObject> m_staticObjects;
 };

@@ -19,9 +19,10 @@ layout (location = 1) uniform mat4 uProjection;
 
 void main()
 {
-    ioPosition = iVertex[0].xyz;
+    vec4 position = iMatrix * vec4(iVertex[0].xyz, 1.0);
+    ioPosition = position.xyz;
     //ioBones = iVertex[3].zw;
-    gl_Position = uProjection * uView * iMatrix * vec4(ioPosition, 1.0);
+    gl_Position = uProjection * uView * position;
 
     ioNormal = inverse(transpose(mat3(iMatrix))) * iVertex[1].xyz;
     ioTangent = iVertex[2].xyz;
@@ -64,8 +65,9 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
 
 void main()
 {
-    vec4 color = vec4(ioColor, 1.0) * vec4(ioDiffuse.rgb, 1.0) * texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuse.a));
-    vec3 albedo = color.rgb;
+    vec4 diffuseTex = (ioDiffuse.a < 0.0) ? vec4(1) : texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuse.a));
+    vec4 diffuse = vec4(ioColor, 1.0) * vec4(ioDiffuse.rgb, 1.0) * diffuseTex;
+    vec3 albedo = diffuse.rgb;
     float metallic = ioPbr.x;
     float roughness = ioPbr.y;
     float ao = ioPbr.z;
@@ -99,7 +101,7 @@ void main()
     I = pow(I, vec3(1.0 / 2.2));
 
     // Final color
-    oFragColor = vec4(I, color.a);
+    oFragColor = vec4(I, diffuse.a);
 }
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs
@@ -176,6 +178,8 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
     float NdotL = max(dot(N, L), 0.0);
 
     // Outgoing radiance (irradiance)
-    return (kD * albedo / PI + specular) * R * NdotL;  // Note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
+    vec3 I = (kD * albedo / PI + specular) * R * NdotL;  // Note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
+    
+    return I;
 }
 #endif

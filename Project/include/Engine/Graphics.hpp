@@ -54,7 +54,7 @@ namespace Gaun
 		std::vector<PointLight> pointLights;
 
 		Resource<ShaderData> litShader;
-		std::vector<Resource<MeshData>> meshes;
+		std::vector<Resource<ModelData>> models;
 
 	private:
 		friend class Graphics;
@@ -81,9 +81,19 @@ namespace Gaun
 		struct DrawData
 		{
 			glm::mat4 matrix = glm::mat4(1.0f);
-			glm::vec4 diffuse = glm::vec4(1.0f);
-			glm::vec4 pbr = glm::vec4(0.0f, 1.0f, 0.0f, 0.0f);
-			glm::vec4 pbrMaps = glm::vec4(0.0f);
+
+			glm::vec3 diffuse = glm::vec3(1.0f, 1.0f, 1.0f);
+			f32 diffuseMap = -1;
+
+			f32 metallic = 0.5f;
+			f32 roughness = 0.5f;
+			f32 ao = 0.5f;
+			f32 emmision = 0.0f;
+
+			f32 metallicMap = -1;
+			f32 roughnessMap = -1;
+			f32 aoMap = -1;
+			f32 emmisionMap = -1;
 
 			glm::vec4 pad4 = glm::vec4(1.0f);
 		};
@@ -103,8 +113,9 @@ namespace Gaun
 
 		struct DrawBatch
 		{
-			Resource<MeshData> mesh;
-			std::vector<DrawData> drawData;
+			Resource<ModelData> model;
+			DrawData drawData;
+			std::vector<glm::mat4> matrices;
 		};
 		std::unordered_map<std::size_t, DrawBatch> drawBatchMap;
 	};
@@ -115,7 +126,7 @@ namespace Gaun
 		static void LoadPipeline(Pipeline& pipeline, const Pipeline::Settings& settings);
 		static void UnloadPipeline(Pipeline& pipeline);
 
-		static void DrawStatic(Pipeline& pipeline, const Resource<MeshData>& mesh, const glm::mat4& matrix);
+		static void DrawStatic(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix);
 
 		static void GenerateDrawCommands(Pipeline& pipeline);
 		static void DrawCommands(Pipeline& pipeline);
@@ -126,7 +137,7 @@ namespace Gaun
 
 	private:
 		static void LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource);
-		static void LoadBuffer(Pipeline& pipeline, const std::vector<Resource<MeshData>>& resources);
+		static void LoadBuffer(Pipeline& pipeline, const std::vector<Resource<ModelData>>& resources);
 		static void LoadTexture(Pipeline& pipeline, const std::vector<Resource<TextureData>>& resources);
 
 	private:
