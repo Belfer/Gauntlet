@@ -146,7 +146,7 @@ namespace Gaun
         glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(ModelData::Vertex), vertices.data(), GL_STATIC_DRAW);
 
         // Specify vertex attributes for the shader
-        for (i32 i = 0; i < 4; i++)
+        for (i32 i = 0; i < 8; i++)
         {
             glEnableVertexAttribArray(i);
             glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, sizeof(ModelData::Vertex), (GLvoid*)(i * sizeof(glm::vec4)));
@@ -228,8 +228,25 @@ namespace Gaun
             auto& modelData = res.GetData();
             for (const auto& material : modelData.materials)
             {
-                if (material.diffuse.HasData())
-                    textures.emplace_back(material.diffuse);
+                // Diffuse maps
+                if (material.diffuseMap.HasData())
+                    textures.emplace_back(material.diffuseMap);
+
+                if (material.normalMap.HasData())
+                    textures.emplace_back(material.normalMap);
+
+                if (material.emmisionMap.HasData())
+                    textures.emplace_back(material.emmisionMap);
+
+                // Pbr maps
+                if (material.metallicMap.HasData())
+                    textures.emplace_back(material.metallicMap);
+
+                if (material.roughnessMap.HasData())
+                    textures.emplace_back(material.roughnessMap);
+
+                if (material.aoMap.HasData())
+                    textures.emplace_back(material.aoMap);
             }
         }
 
@@ -247,12 +264,55 @@ namespace Gaun
                 if (mesh.materialIdx >= 0)
                 {
                     assert(modelData.materials.size() > mesh.materialIdx && "Model does not contain material index!");
-                    auto texRes = modelData.materials[mesh.materialIdx].diffuse;
-                    if (texRes.HasData())
+                    const auto& material = modelData.materials[mesh.materialIdx];
+
+                    drawBatch.drawData.diffuse = material.diffuse;
+                    drawBatch.drawData.metallic = material.metallic;
+                    drawBatch.drawData.roughness = material.roughness;
+                    drawBatch.drawData.ao = material.ao;
+
+                    // Diffuse maps
+                    if (material.diffuseMap.HasData())
                     {
-                        auto it2 = pipeline.textureInfoMap.find(texRes.GetHash());
+                        auto it2 = pipeline.textureInfoMap.find(material.diffuseMap.GetHash());
                         assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
                         drawBatch.drawData.diffuseMap = (f32)it2->second.index;
+                    }
+
+                    if (material.normalMap.HasData())
+                    {
+                        auto it2 = pipeline.textureInfoMap.find(material.normalMap.GetHash());
+                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        drawBatch.drawData.normalMap = (f32)it2->second.index;
+                    }
+
+                    if (material.diffuseMap.HasData())
+                    {
+                        auto it2 = pipeline.textureInfoMap.find(material.diffuseMap.GetHash());
+                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        drawBatch.drawData.emmisionMap = (f32)it2->second.index;
+                    }
+
+                    // Pbr maps
+                    if (material.metallicMap.HasData())
+                    {
+                        auto it2 = pipeline.textureInfoMap.find(material.metallicMap.GetHash());
+                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        drawBatch.drawData.metallicMap = (f32)it2->second.index;
+                    }
+
+                    if (material.roughnessMap.HasData())
+                    {
+                        auto it2 = pipeline.textureInfoMap.find(material.roughnessMap.GetHash());
+                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        drawBatch.drawData.roughnessMap = (f32)it2->second.index;
+                    }
+
+                    if (material.aoMap.HasData())
+                    {
+                        auto it2 = pipeline.textureInfoMap.find(material.aoMap.GetHash());
+                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        drawBatch.drawData.aoMap = (f32)it2->second.index;
                     }
                 }
             }
@@ -319,9 +379,9 @@ namespace Gaun
 
         for (u32 i = 0; i < 8; i++)
         {
-            glEnableVertexAttribArray(4 + i);
-            glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, sizeof(Pipeline::DrawData), (GLvoid*)(i * sizeof(glm::vec4)));
-            glVertexAttribDivisor(4 + i, 1);
+            glEnableVertexAttribArray(8 + i);
+            glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, sizeof(Pipeline::DrawData), (GLvoid*)(i * sizeof(glm::vec4)));
+            glVertexAttribDivisor(8 + i, 1);
         }
 
         // Generate draw commands
@@ -331,10 +391,10 @@ namespace Gaun
         glBindBuffer(GL_DRAW_INDIRECT_BUFFER, pipeline.commandsBuffer);
         glBufferData(GL_DRAW_INDIRECT_BUFFER, pipeline.commands.size() * sizeof(Pipeline::DrawCommand), pipeline.commands.data(), GL_DYNAMIC_DRAW);
 
-        glBindBuffer(GL_ARRAY_BUFFER, pipeline.commandsBuffer);
-        glEnableVertexAttribArray(12);
-        glVertexAttribIPointer(12, 1, GL_UNSIGNED_INT, sizeof(Pipeline::DrawCommand), (void*)(4 * sizeof(u32)));
-        glVertexAttribDivisor(12, 1);
+        //glBindBuffer(GL_ARRAY_BUFFER, pipeline.commandsBuffer);
+        //glEnableVertexAttribArray(12);
+        //glVertexAttribIPointer(12, 1, GL_UNSIGNED_INT, sizeof(Pipeline::DrawCommand), (void*)(4 * sizeof(u32)));
+        //glVertexAttribDivisor(12, 1);
 
         glBindVertexArray(0);
     }

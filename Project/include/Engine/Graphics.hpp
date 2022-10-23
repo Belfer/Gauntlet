@@ -82,20 +82,22 @@ namespace Gaun
 		{
 			glm::mat4 matrix = glm::mat4(1.0f);
 
-			glm::vec3 diffuse = glm::vec3(1.0f, 1.0f, 1.0f);
-			f32 diffuseMap = -1;
+			glm::vec4 diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
+			f32 diffuseMap = -1;
+			f32 normalMap = -1;
+			f32 emmisionMap = -1;
+			f32 pad1 = 0;
+			
 			f32 metallic = 0.5f;
 			f32 roughness = 0.5f;
 			f32 ao = 0.5f;
-			f32 emmision = 0.0f;
+			f32 pad2 = 0;
 
 			f32 metallicMap = -1;
 			f32 roughnessMap = -1;
 			f32 aoMap = -1;
-			f32 emmisionMap = -1;
-
-			glm::vec4 pad4 = glm::vec4(1.0f);
+			f32 pad3 = 0;
 		};
 		std::vector<DrawData> drawData;
 		Buffer drawDataBuffer = INVALID_BUFFER;

@@ -235,7 +235,12 @@ void GameLevel::Clean()
         const auto& meshData = meshRes.GetData();
         for (const auto& material : meshData.materials)
         {
-            material.diffuse.Unload();
+            material.diffuseMap.Unload();
+            material.normalMap.Unload();
+            material.emmisionMap.Unload();
+            material.metallicMap.Unload();
+            material.roughnessMap.Unload();
+            material.aoMap.Unload();
         }
         meshRes.Unload();
     }
@@ -309,8 +314,23 @@ void GameLevel::LoadingUpdate(f32 dt)
         const auto& meshData = meshRes.GetData();
         for (const auto& material : meshData.materials)
         {
-            if (material.diffuse.IsValid())
-                material.diffuse.Load();
+            if (material.diffuseMap.IsValid())
+                material.diffuseMap.Load();
+
+            if (material.normalMap.IsValid())
+                material.normalMap.Load();
+
+            if (material.emmisionMap.IsValid())
+                material.emmisionMap.Load();
+
+            if (material.metallicMap.IsValid())
+                material.metallicMap.Load();
+
+            if (material.roughnessMap.IsValid())
+                material.roughnessMap.Load();
+
+            if (material.aoMap.IsValid())
+                material.aoMap.Load();
         }
     }
 

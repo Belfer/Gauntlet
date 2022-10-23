@@ -36,9 +36,6 @@ add_library (imgui STATIC "imgui/imgui.cpp" "imgui/imgui_demo.cpp" "imgui/imgui_
 target_link_libraries (imgui glfw)
 target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
-# TinyObjLoader lib
-add_subdirectory (tinyobjloader)
-
 # Assimp
 add_subdirectory (assimp)
 

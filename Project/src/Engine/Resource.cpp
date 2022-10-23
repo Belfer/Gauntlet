@@ -148,17 +148,49 @@ namespace Gaun
         for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
         {
             auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];
-            auto pMaterial = pScene->mMaterials[pMesh->mMaterialIndex];
-
-            //assert(pMesh->mPrimitiveTypes == aiPrimitiveType::aiPrimitiveType_NGONEncodingFlag && "Only triangles are supported!");
-
             ModelData::Mesh mesh;
-            ModelData::Material material;
 
-            aiColor3D c(0.f, 0.f, 0.f);
-            pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c);
-            material.diffuse = glm::vec3(c.r, c.g, c.b);
+            // Extract material data
+            if (pScene->HasMaterials())
+            {
+                auto pMaterial = pScene->mMaterials[pMesh->mMaterialIndex];
+                ModelData::Material material;
 
+                aiColor3D c(1.f, 1.f, 1.f);
+                if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
+                    material.diffuse = glm::vec4(c.r, c.g, c.b, 1.0f);
+
+                //Diffuse maps
+                int numTextures = pMaterial->GetTextureCount(aiTextureType_DIFFUSE);
+                aiString textureName;
+
+                if (numTextures > 0)
+                {
+                    if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE, 0), textureName) == aiReturn_SUCCESS)
+                        material.diffuseMap = Resource<TextureData>(textureName.data);
+
+                    if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_NORMALS, 0), textureName) == aiReturn_SUCCESS)
+                        material.normalMap = Resource<TextureData>(textureName.data);
+
+                    if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_EMISSIVE, 0), textureName) == aiReturn_SUCCESS)
+                        material.emmisionMap = Resource<TextureData>(textureName.data);
+
+                    if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_METALNESS, 0), textureName) == aiReturn_SUCCESS)
+                        material.metallicMap = Resource<TextureData>(textureName.data);
+
+                    if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE_ROUGHNESS, 0), textureName) == aiReturn_SUCCESS)
+                        material.roughnessMap = Resource<TextureData>(textureName.data);
+
+                    if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_AMBIENT_OCCLUSION, 0), textureName) == aiReturn_SUCCESS)
+                        material.aoMap = Resource<TextureData>(textureName.data);
+                }
+
+                // Add material to model data and link to mesh
+                mesh.materialIdx = data.materials.size();
+                data.materials.emplace_back(material);
+            }
+
+            // Extract mesh data
             mesh.vertices.resize(pMesh->mNumVertices);
             for (std::size_t v = 0; v < pMesh->mNumVertices; ++v)
             {
@@ -181,18 +213,18 @@ namespace Gaun
                     //vert.bitangent = glm::vec4(bt.x, bt.y, bt.z, 0.0f);
                 }
 
-                /*if (pMesh->HasTextureCoords(0))
+                if (pMesh->HasTextureCoords(0))
                 {
-                    const auto& tc = pMesh->mTextureCoords[idx];
-                    vert.texcoord = glm::vec2(tc[0].x, tc[0].y);
-                }*/
+                    const auto& tc = pMesh->mTextureCoords[0][v];
+                    vert.texcoord = glm::vec2(tc.x, tc.y);
+                }
 
                 if (pMesh->HasVertexColors(0))
                 {
-                    const auto& c = pMesh->mColors[v];
-                    vert.position.w = c[0].r;
-                    vert.normal.w = c[0].g;
-                    vert.tangent.w = c[0].b;
+                    const auto& c = pMesh->mColors[0][v];
+                    vert.position.w = c.r;
+                    vert.normal.w = c.g;
+                    vert.tangent.w = c.b;
                 }
             }
 

@@ -1,8 +1,9 @@
 #ifdef VERT_SHADER
 layout (location = 0) in mat4 iVertex;
-layout (location = 4) in mat4 iMatrix;
-layout (location = 8) in mat4 iMaterial;
-layout (location = 12) in uint iDrawId;
+layout (location = 4) in mat4 iVertexExtra;
+layout (location = 8) in mat4 iMatrix;
+layout (location = 12) in mat4 iMaterial;
+//layout (location = 16) in uint iDrawId;
 
 layout (location = 0) out vec3 ioPosition;
 layout (location = 1) out vec3 ioNormal;
@@ -10,9 +11,10 @@ layout (location = 2) out vec3 ioTangent;
 layout (location = 3) out vec3 ioColor;
 layout (location = 4) out vec2 ioTexCoord;
 layout (location = 5) out vec4 ioDiffuse;
-layout (location = 6) out vec4 ioPbr;
-layout (location = 7) out vec4 ioPbrMaps;
-layout (location = 8) flat out uint ioDrawId;
+layout (location = 6) out vec4 ioDiffuseMaps;
+layout (location = 7) out vec4 ioPbr;
+layout (location = 8) out vec4 ioPbrMaps;
+//layout (location = 9) flat out uint ioDrawId;
 
 layout (location = 0) uniform mat4 uView;
 layout (location = 1) uniform mat4 uProjection;
@@ -28,10 +30,13 @@ void main()
     ioTangent = iVertex[2].xyz;
     ioColor = vec3(iVertex[0].w, iVertex[1].w, iVertex[2].w);
     ioTexCoord = iVertex[3].xy;
+
     ioDiffuse = iMaterial[0];
-    ioPbr = iMaterial[1];
-    ioPbrMaps = iMaterial[2];
-    ioDrawId = iDrawId;
+    ioDiffuseMaps = iMaterial[1];
+    ioPbr = iMaterial[2];
+    ioPbrMaps = iMaterial[3];
+
+    //ioDrawId = iDrawId;
 }
 #endif
 
@@ -44,9 +49,10 @@ layout (location = 2) in vec3 ioTangent;
 layout (location = 3) in vec3 ioColor;
 layout (location = 4) in vec2 ioTexCoord;
 layout (location = 5) in vec4 ioDiffuse;
-layout (location = 6) in vec4 ioPbr;
-layout (location = 7) in vec4 ioPbrMaps;
-layout (location = 8) flat in uint ioDrawId;
+layout (location = 6) in vec4 ioDiffuseMaps;
+layout (location = 7) in vec4 ioPbr;
+layout (location = 8) in vec4 ioPbrMaps;
+//layout (location = 9) flat in uint ioDrawId;
 
 layout (location = 0) out vec4 oFragColor;
 
@@ -65,8 +71,8 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
 
 void main()
 {
-    vec4 diffuseTex = (ioDiffuse.a < 0.0) ? vec4(1) : texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuse.a));
-    vec4 diffuse = vec4(ioColor, 1.0) * vec4(ioDiffuse.rgb, 1.0) * diffuseTex;
+    vec4 diffuseTex = (ioDiffuseMaps.x < 0.0) ? vec4(1) : texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuseMaps.x));
+    vec4 diffuse = vec4(ioColor, 1.0) * ioDiffuse * diffuseTex;
     vec3 albedo = diffuse.rgb;
     float metallic = ioPbr.x;
     float roughness = ioPbr.y;
@@ -102,6 +108,8 @@ void main()
 
     // Final color
     oFragColor = vec4(I, diffuse.a);
+
+    //oFragColor = vec4(vec3(ioDiffuseMaps.x), 1.0);
 }
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs
