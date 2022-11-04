@@ -31,6 +31,8 @@ private:
 
 	i32 m_drawCount = 2000;
 
-	Pipeline m_pipeline;
+	Scene m_scene;
+	Pipeline m_staticPipeline;
+	Pipeline m_skinnedPipeline;
 	std::vector<GameObject> m_gameObjects;
 };

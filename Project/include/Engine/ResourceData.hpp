@@ -2,6 +2,9 @@
 
 #include "Engine/Resource.hpp"
 
+#include "unordered_set"
+#include "unordered_map"
+
 namespace Gaun
 {
 	struct ShaderData
@@ -24,10 +27,14 @@ namespace Gaun
 			glm::vec4 position = glm::vec4(0, 0, 0, 1);
 			glm::vec4 normal = glm::vec4(0, 0, 0, 1);
 			glm::vec4 tangent = glm::vec4(0, 0, 0, 1);
-			glm::vec2 texcoord = glm::vec2(0, 0);
-			glm::vec2 bones = glm::vec2(0, 0);
+			glm::vec4 bitangent = glm::vec4(0, 0, 0, 1);
 
-			glm::mat4 extra = glm::mat4(1);
+			glm::vec2 texcoord0 = glm::vec2(0);
+			glm::vec2 texcoord1 = glm::vec2(0);
+			glm::vec2 texcoord2 = glm::vec2(0);
+			glm::vec2 texcoord3 = glm::vec2(0);
+			glm::vec4 bones = glm::vec4(-1);
+			glm::vec4 weights = glm::vec4(0);
 		};
 
 		struct Material
@@ -47,14 +54,36 @@ namespace Gaun
 			Resource<TextureData> aoMap;
 		};
 
+		struct Bone
+		{
+			std::size_t idx = 0;
+			glm::mat4 offset = glm::mat4(1);
+		};
+
+		struct Armature
+		{
+			std::unordered_map<std::string, Bone> bones;
+		};
+
+		struct Animation
+		{
+			f32 duration = 0.f;
+			f32 speed = 0.f;
+			std::unordered_map<std::string, std::vector<glm::mat4>> keyframes;
+		};
+
 		struct Mesh
 		{
 			i32 materialIdx = -1;
+
 			std::vector<Vertex> vertices;
 			std::vector<u16> indices;
+
+			Armature armature;
 		};
 
 		std::vector<Mesh> meshes;
 		std::vector<Material> materials;
+		std::vector<Animation> animations;
 	};
 }

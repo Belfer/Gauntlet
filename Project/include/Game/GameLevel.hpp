@@ -31,6 +31,7 @@ private:
 	GameState m_gameState = GameState::LOADING;
 	std::size_t m_meshIdx = 0;
 
-	Pipeline m_pipeline;
+	Scene m_scene;
+	Pipeline m_staticPipeline;
 	std::vector<StaticObject> m_staticObjects;
 };

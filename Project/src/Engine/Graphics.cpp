@@ -23,26 +23,15 @@
 #define GLSL_VERSION "#version 310 es\n"
 #endif
 
-#define GLSL_HEADER "#define MAX_SAMPLERS 100\n"
+#define GLSL_HEADER "\n"
 
 #define GLSL_VERT_SHADER "#define VERT_SHADER\n"
 #define GLSL_FRAG_SHADER "#define FRAG_SHADER\n"
 
-#define MAX_SAMPLERS 100
-
 namespace Gaun
 {
-    static Buffer g_linesBuffer = INVALID_BUFFER;
-    static std::vector<glm::mat4> g_lines;
-
-    void Graphics::LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource)
+    static GLuint Load_GlShader(const std::string& vertSrc, const std::string& fragSrc, const std::string& geomSrc)
     {
-        assert(resource.HasData() && "Shader resource not loaded!");
-
-        const std::string src = resource.GetData().text;
-        const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, src);
-        const std::string fragSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_FRAG_SHADER, src);
-
         // Compile vertex shader
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
         const char* vertSrc_cstr = vertSrc.c_str();
@@ -81,7 +70,18 @@ namespace Gaun
         glDeleteShader(vertexShader);
         glDeleteShader(fragmentShader);
 
-        pipeline.shader = program;
+        return program;
+    }
+
+    void Graphics::LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource)
+    {
+        assert(resource.HasData() && "Shader resource not loaded!");
+
+        const std::string src = resource.GetData().text;
+        const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, src);
+        const std::string fragSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_FRAG_SHADER, src);
+
+        pipeline.shader = Load_GlShader(vertSrc, fragSrc, "");
     }
 
     void Graphics::LoadBuffer(Pipeline& pipeline, const std::vector<Resource<ModelData>>& resources)
@@ -158,6 +158,20 @@ namespace Gaun
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(u16), indices.data(), GL_STATIC_DRAW);
 
+        // Generate per instance buffer
+        glGenBuffers(1, &pipeline.drawDataBuffer);
+        glBindBuffer(GL_ARRAY_BUFFER, pipeline.drawDataBuffer);
+
+        for (u32 i = 0; i < 8; i++)
+        {
+            glEnableVertexAttribArray(8 + i);
+            glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, sizeof(Pipeline::DrawData), (GLvoid*)(i * sizeof(glm::vec4)));
+            glVertexAttribDivisor(8 + i, 1);
+        }
+
+        // Generate indirect command buffer
+        glGenBuffers(1, &pipeline.commandsBuffer);
+
         glBindVertexArray(0);
 
         pipeline.buffer = vao;
@@ -172,8 +186,8 @@ namespace Gaun
         glBindTexture(GL_TEXTURE_2D_ARRAY, tex);
 
         // Create storage for the texture
-        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, pipeline.settings.textureSize, pipeline.settings.textureSize, MAX_SAMPLERS);
-        //glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_SRGB8_ALPHA8, pipeline.settings.textureSize, pipeline.settings.textureSize, MAX_SAMPLERS);
+        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, pipeline.settings.textureSize, pipeline.settings.textureSize, (GLsizei)resources.size());
+        //glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_SRGB8_ALPHA8, pipeline.settings.textureSize, pipeline.settings.textureSize, (GLsizei)resources.size());
 
         auto pData = new unsigned char[(long long)4 * pipeline.settings.textureSize * pipeline.settings.textureSize];
         for (u32 i = 0; i < resources.size(); ++i)
@@ -212,14 +226,14 @@ namespace Gaun
 
         glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
 
-        pipeline.texture = tex;
+        pipeline.textures = tex;
     }
 
     void Graphics::LoadPipeline(Pipeline& pipeline, const Pipeline::Settings& settings)
     {
         pipeline.settings = settings;
 
-        LoadShader(pipeline, pipeline.litShader);
+        LoadShader(pipeline, pipeline.modelShader);
         LoadBuffer(pipeline, pipeline.models);
 
         std::vector<Resource<TextureData>> textures;
@@ -325,13 +339,28 @@ namespace Gaun
         pipeline.drawBatchMap.clear();
     }
 
-    void Graphics::DrawStatic(Pipeline& pipeline, const Resource<ModelData>& mesh, const glm::mat4& matrix)
+    void Graphics::DrawStatic(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix)
     {
-        auto it = pipeline.drawBatchMap.find(mesh.GetHash());
-        assert(it != pipeline.drawBatchMap.end() && "There are no caches for mesh!");
+        auto it = pipeline.drawBatchMap.find(model.GetHash());
+        assert(it != pipeline.drawBatchMap.end() && "There are no caches for model!");
         auto& drawBatch = it->second;
 
-        drawBatch.matrices.emplace_back(matrix);
+        Pipeline::InstanceData instance;
+        instance.matrix = matrix;
+        drawBatch.instances.emplace_back(instance);
+    }
+
+    void Graphics::DrawSkinned(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix, const std::string& animClip, f32 time)
+    {
+        auto it = pipeline.drawBatchMap.find(model.GetHash());
+        assert(it != pipeline.drawBatchMap.end() && "There are no caches for model!");
+        auto& drawBatch = it->second;
+
+        Pipeline::InstanceData instance;
+        instance.matrix = matrix;
+        instance.animClip = animClip;
+        instance.time = time;
+        drawBatch.instances.emplace_back(instance);
     }
 
     void Graphics::GenerateDrawCommands(Pipeline& pipeline)
@@ -345,9 +374,9 @@ namespace Gaun
             for (size_t idx = 0; idx < modelData.meshes.size(); idx++)
             {
                 Pipeline::DrawData drawData = drawBatch.drawData;
-                for (const auto& matrix : drawBatch.matrices)
+                for (const auto& instance : drawBatch.instances)
                 {
-                    drawData.matrix = matrix;
+                    drawData.matrix = instance.matrix;
                     pipeline.drawData.emplace_back(drawData);
                 }
 
@@ -360,7 +389,7 @@ namespace Gaun
                 cmd.primCount = meshInfo.primCount;
                 cmd.firstIndex = meshInfo.firstIndex;
                 cmd.baseVertex = meshInfo.baseVertex;
-                cmd.instanceCount = (u32)drawBatch.matrices.size();
+                cmd.instanceCount = (u32)drawBatch.instances.size();
                 cmd.baseInstance = baseInstance;
                 baseInstance += cmd.instanceCount;
 
@@ -368,25 +397,25 @@ namespace Gaun
             }
         }
 
-        glBindVertexArray(pipeline.buffer);
+        //glBindVertexArray(pipeline.buffer);
         
         // Update model matrices and material properties
-        if (pipeline.drawDataBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &pipeline.drawDataBuffer);
+        //if (pipeline.drawDataBuffer == INVALID_BUFFER)
+        //    glGenBuffers(1, &pipeline.drawDataBuffer);
 
         glBindBuffer(GL_ARRAY_BUFFER, pipeline.drawDataBuffer);
         glBufferData(GL_ARRAY_BUFFER, pipeline.drawData.size() * sizeof(Pipeline::DrawData), pipeline.drawData.data(), GL_DYNAMIC_DRAW);
 
-        for (u32 i = 0; i < 8; i++)
+        /*for (u32 i = 0; i < 8; i++)
         {
             glEnableVertexAttribArray(8 + i);
             glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, sizeof(Pipeline::DrawData), (GLvoid*)(i * sizeof(glm::vec4)));
             glVertexAttribDivisor(8 + i, 1);
-        }
+        }*/
 
         // Generate draw commands
-        if (pipeline.commandsBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &pipeline.commandsBuffer);
+        //if (pipeline.commandsBuffer == INVALID_BUFFER)
+        //    glGenBuffers(1, &pipeline.commandsBuffer);
 
         glBindBuffer(GL_DRAW_INDIRECT_BUFFER, pipeline.commandsBuffer);
         glBufferData(GL_DRAW_INDIRECT_BUFFER, pipeline.commands.size() * sizeof(Pipeline::DrawCommand), pipeline.commands.data(), GL_DYNAMIC_DRAW);
@@ -396,18 +425,22 @@ namespace Gaun
         //glVertexAttribIPointer(12, 1, GL_UNSIGNED_INT, sizeof(Pipeline::DrawCommand), (void*)(4 * sizeof(u32)));
         //glVertexAttribDivisor(12, 1);
 
-        glBindVertexArray(0);
+        //glBindVertexArray(0);
     }
 
-    void Graphics::DrawCommands(Pipeline& pipeline)
+    void Graphics::ClearFrame(const Scene& scene)
     {
         i32 width, height;
         Window::GetSize(&width, &height);
 
         glViewport(0, 0, width, height);
-        glClearColor(0.6f, 0.7f, 0.8f, 1.0f);
+        const glm::vec4& c = scene.camera.clearColor;
+        glClearColor(c.r, c.g, c.b, c.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    }
 
+    void Graphics::DrawCommands(const Scene& scene, const Pipeline& pipeline)
+    {
         glCullFace(GL_CCW);
         glEnable(GL_CULL_FACE);
         glEnable(GL_DEPTH);
@@ -416,17 +449,21 @@ namespace Gaun
         glBindVertexArray(pipeline.buffer);
         glUseProgram(pipeline.shader);
 
-        glUniformMatrix4fv(0, 1, GL_FALSE, glm::value_ptr(pipeline.camera.view));
-        glUniformMatrix4fv(1, 1, GL_FALSE, glm::value_ptr(pipeline.camera.projection));
+        glUniformMatrix4fv(0, 1, GL_FALSE, glm::value_ptr(scene.camera.view));
+        glUniformMatrix4fv(1, 1, GL_FALSE, glm::value_ptr(scene.camera.projection));
 
-        glUniform3fv(2, 1, glm::value_ptr(pipeline.camera.position));
-        glUniform3fv(3, 1, glm::value_ptr(pipeline.dirLight.direction));
-        glUniform3fv(4, 1, glm::value_ptr(pipeline.dirLight.color));
-        glUniform1f(5, pipeline.dirLight.intensity);
+        glUniform3fv(2, 1, glm::value_ptr(scene.camera.position));
+        glUniform3fv(3, 1, glm::value_ptr(scene.dirLight.direction));
+        glUniform3fv(4, 1, glm::value_ptr(scene.dirLight.color));
+        glUniform1f(5, scene.dirLight.intensity);
 
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, pipeline.texture);
-        glUniform1i(0, 0);
+        //glActiveTexture(GL_TEXTURE0);
+        //glBindTexture(GL_TEXTURE_2D_ARRAY, pipeline.animations);
+        //glUniform1i(0, 0);
+
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, pipeline.textures);
+        glUniform1i(1, 0);
 
 #if defined GL_BACKEND
         glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)0, (GLsizei)pipeline.commands.size(), 0);
@@ -434,8 +471,8 @@ namespace Gaun
 #elif defined GLES_BACKEND
         for (u32 i = 0; i < pipeline.commands.size(); i++)
             glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(Pipeline::DrawCommand)));
-
 #endif
+
         glUseProgram(0);
         glBindVertexArray(0);
     }
@@ -443,36 +480,96 @@ namespace Gaun
     void Graphics::ClearDrawCommands(Pipeline& pipeline)
     {
         for (auto& it : pipeline.drawBatchMap)
-            it.second.matrices.clear();
+            it.second.instances.clear();
 
         pipeline.drawData.clear();
         pipeline.commands.clear();
     }
 
-    void Graphics::DebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color)
+    static Shader s_debugShader = INVALID_SHADER;
+    static Buffer s_debugBuffer = INVALID_BUFFER;
+    static Buffer s_debugBufferObj = INVALID_BUFFER;
+    static std::vector<glm::mat4> s_debugLines;
+
+    static void Init_DebugDraw()
+    {
+        static const char* src =
+            "#ifdef VERT_SHADER\n"
+            "layout (location = 0) in vec4 iPosition;\n"
+            "layout (location = 1) in vec4 iColor;\n"
+            "layout (location = 0) out vec4 ioColor;\n"
+            "layout (location = 0) uniform mat4 uVP;\n"
+            "void main() { ioColor = iColor; gl_Position = uVP * vec4(iPosition.xyz, 1.0); }\n"
+            "#endif\n"
+            "#ifdef FRAG_SHADER\n"
+            "precision mediump float;\n"
+            "layout (location = 0) in vec4 ioColor;\n"
+            "layout (location = 0) out vec4 oFragColor;\n"
+            "void main() { oFragColor = ioColor; }\n"
+            "#endif\n";
+
+        const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, src);
+        const std::string fragSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_FRAG_SHADER, src);
+        s_debugShader = Load_GlShader(vertSrc, fragSrc, "");
+
+        GLuint vao;
+        glGenVertexArrays(1, &vao);
+        glBindVertexArray(vao);
+
+        GLuint vbo;
+        glGenBuffers(1, &vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        for (i32 i = 0; i < 2; i++)
+        {
+            glEnableVertexAttribArray(i);
+            glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, 2 * sizeof(glm::vec4), (GLvoid*)(i * sizeof(glm::vec4)));
+        }
+
+        glBindVertexArray(0);
+        s_debugBufferObj = vbo;
+        s_debugBuffer = vao;
+    }
+
+    static void Dispose_DebugDraw()
+    {
+        glDeleteProgram(s_debugShader);
+        glDeleteBuffers(1, &s_debugBuffer);
+    }
+
+    void Graphics::DrawDebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color)
     {
         glm::mat4 m;
-        m[0] = glm::vec4(p1, 0.0f);
-        m[1] = color;
-        m[2] = glm::vec4(p2, 0.0f);
-        m[3] = color;
-        g_lines.emplace_back(m);
+        m[0] = glm::vec4(p1, 0.0f); m[1] = color;
+        m[2] = glm::vec4(p2, 0.0f); m[3] = color;
+        s_debugLines.emplace_back(m);
     }
 
-    void Graphics::DebugShape(const std::vector<glm::mat4>& lines)
+    void Graphics::DrawDebugShape(const std::vector<glm::mat4>& lines)
     {
-        g_lines.reserve(std::max(g_lines.capacity(), g_lines.size() + lines.size()));
-        g_lines.insert(g_lines.end(), lines.begin(), lines.end());
+        s_debugLines.reserve(std::max(s_debugLines.capacity(), s_debugLines.size() + lines.size()));
+        s_debugLines.insert(s_debugLines.end(), lines.begin(), lines.end());
     }
 
-    static void DrawDebug()
+    void Graphics::DrawDebugCommands(const Scene& scene)
     {
-        if (g_linesBuffer == INVALID_BUFFER)
-            glGenBuffers(1, &g_linesBuffer);
-        glBindBuffer(GL_ARRAY_BUFFER, g_linesBuffer);
-        glBufferData(GL_ARRAY_BUFFER, g_lines.size() * sizeof(glm::mat4), g_lines.data(), GL_DYNAMIC_DRAW);
-        glDrawArrays(GL_LINES, 0, (GLsizei)g_lines.size() * 2);
+        glBindBuffer(GL_ARRAY_BUFFER, s_debugBufferObj);
+        glBufferData(GL_ARRAY_BUFFER, s_debugLines.size() * sizeof(glm::mat4), s_debugLines.data(), GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+        glBindVertexArray(s_debugBuffer);
+        
+        glUseProgram(s_debugShader);
+        glm::mat4 vp = scene.camera.projection * scene.camera.view;
+        glUniformMatrix4fv(0, 1, GL_FALSE, glm::value_ptr(vp));
+        glDrawArrays(GL_LINES, 0, 2 * (GLsizei)s_debugLines.size());
+
+        glUseProgram(0);
+        glBindVertexArray(0);
+    }
+
+    void Graphics::ClearDebugCommands()
+    {
+        s_debugLines.clear();
     }
 
     static cchar GetGlSource(GLenum source)
@@ -575,6 +672,35 @@ namespace Gaun
         return true;
     }
 
+    static bool Init_GlDebugLog()
+    {
+        i32 flags;
+        glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+        if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
+        {
+            // Initialize debug output
+            glEnable(GL_DEBUG_OUTPUT);
+            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+            glDebugMessageCallback(glDebugOutput, nullptr);
+            glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
+            
+            return true;
+        }
+        
+        return false;
+    }
+
+    static void Print_GlInfo()
+    {
+        i32 numOfExtensions;
+        glGetIntegerv(GL_NUM_EXTENSIONS, &numOfExtensions);
+        Log::Debug("GL Supported extensions ({}):", numOfExtensions);
+        for (i32 i = 0; i < numOfExtensions; i++)
+        {
+            Log::Debug((const char*)glGetStringi(GL_EXTENSIONS, i));
+        }
+    }
+
     bool Graphics::Initialize()
     {
         // Setup GL load proc
@@ -588,35 +714,19 @@ namespace Gaun
             return false;
         }
 
-        i32 flags;
-        glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
-        if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
-        {
-            // Initialize debug output
-            glEnable(GL_DEBUG_OUTPUT);
-            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-            glDebugMessageCallback(glDebugOutput, nullptr);
-            glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
-        }
-        else
-        {
+        if (!Init_GlDebugLog())
             Log::Warning("GL debug output not supported.");
-        }
-
-        i32 numOfExtensions;
-        glGetIntegerv(GL_NUM_EXTENSIONS, &numOfExtensions);
-        Log::Debug("GL Supported extensions ({}):", numOfExtensions);
-        for (i32 i = 0; i < numOfExtensions; i++)
-        {
-            Log::Debug((const char*)glGetStringi(GL_EXTENSIONS, i));
-        }
-
+        
         // Initialize ImGui
         if (!Init_ImGui(Window::GetWindowPtr()))
         {
             Log::Error("Failed to initialize ImGui!");
             return false;
         }
+
+        Print_GlInfo();
+
+        Init_DebugDraw();
 
         return true;
     }
@@ -626,6 +736,8 @@ namespace Gaun
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
+
+        Dispose_DebugDraw();
     }
 
     void Graphics::NewFrame()

@@ -26,6 +26,8 @@ namespace Gaun
 		glm::vec3 rotation = glm::vec3(0.0f);
 		glm::mat4 view = glm::mat4(1.0f);
 		glm::mat4 projection = glm::mat4(1.0f);
+
+		glm::vec4 clearColor = glm::vec4(0.1f, 0.1f, 0.1f, 1.0f);
 	};
 
 	struct DirLight
@@ -42,6 +44,26 @@ namespace Gaun
 		f32 intensity = 1.0f;
 	};
 
+	// TODO: Move models batching here instead of pipeline
+	/*struct Batch
+	{
+		Resource<ShaderData> modelShader;
+		std::vector<Resource<ModelData>> models;
+
+	private:
+		friend class Graphics;
+		Shader shaders;
+		Buffer buffer;
+		Texture texture;
+	};*/
+
+	struct Scene
+	{
+		Camera camera;
+		DirLight dirLight;
+		std::vector<PointLight> pointLights;
+	};
+
 	struct Pipeline
 	{
 		struct Settings
@@ -49,11 +71,7 @@ namespace Gaun
 			u32 textureSize = 1024;
 		};
 
-		Camera camera;
-		DirLight dirLight;
-		std::vector<PointLight> pointLights;
-
-		Resource<ShaderData> litShader;
+		Resource<ShaderData> modelShader;
 		std::vector<Resource<ModelData>> models;
 
 	private:
@@ -62,8 +80,10 @@ namespace Gaun
 
 		Shader shader;
 		Buffer buffer;
-		Texture texture;
 
+		Texture animations;
+		Texture textures;
+		
 		struct MeshInfo
 		{
 			u32 primCount = 0;
@@ -87,17 +107,17 @@ namespace Gaun
 			f32 diffuseMap = -1;
 			f32 normalMap = -1;
 			f32 emmisionMap = -1;
-			f32 pad1 = 0;
+			f32 animationIdx = -1;
 			
 			f32 metallic = 0.5f;
 			f32 roughness = 0.5f;
 			f32 ao = 0.5f;
-			f32 pad2 = 0;
+			f32 animationFrames = 0;
 
 			f32 metallicMap = -1;
 			f32 roughnessMap = -1;
 			f32 aoMap = -1;
-			f32 pad3 = 0;
+			f32 animationTime = 0;
 		};
 		std::vector<DrawData> drawData;
 		Buffer drawDataBuffer = INVALID_BUFFER;
@@ -113,11 +133,18 @@ namespace Gaun
 		std::vector<DrawCommand> commands;
 		Buffer commandsBuffer = INVALID_BUFFER;
 
+		struct InstanceData
+		{
+			glm::mat4 matrix = glm::mat4(1);
+			std::string animClip;
+			f32 time = 0.f;
+		};
+
 		struct DrawBatch
 		{
 			Resource<ModelData> model;
 			DrawData drawData;
-			std::vector<glm::mat4> matrices;
+			std::vector<InstanceData> instances;
 		};
 		std::unordered_map<std::size_t, DrawBatch> drawBatchMap;
 	};
@@ -129,13 +156,17 @@ namespace Gaun
 		static void UnloadPipeline(Pipeline& pipeline);
 
 		static void DrawStatic(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix);
+		static void DrawSkinned(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix, const std::string& animClip, f32 time);
 
 		static void GenerateDrawCommands(Pipeline& pipeline);
-		static void DrawCommands(Pipeline& pipeline);
+		static void ClearFrame(const Scene& scene);
+		static void DrawCommands(const Scene& scene, const Pipeline& pipeline);
 		static void ClearDrawCommands(Pipeline& pipeline);
 
-		static void DebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color);
-		static void DebugShape(const std::vector<glm::mat4>& lines);
+		static void DrawDebugLine(const glm::vec3& p1, const glm::vec3& p2, const glm::vec4& color);
+		static void DrawDebugShape(const std::vector<glm::mat4>& lines);
+		static void DrawDebugCommands(const Scene& scene);
+		static void ClearDebugCommands();
 
 	private:
 		static void LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource);

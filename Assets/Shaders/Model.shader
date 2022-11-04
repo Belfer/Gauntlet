@@ -1,42 +1,41 @@
 #ifdef VERT_SHADER
 layout (location = 0) in mat4 iVertex;
 layout (location = 4) in mat4 iVertexExtra;
-layout (location = 8) in mat4 iMatrix;
-layout (location = 12) in mat4 iMaterial;
-//layout (location = 16) in uint iDrawId;
+layout (location = 8) in mat4 iData;
+layout (location = 12) in mat4 iDataExtra;
 
 layout (location = 0) out vec3 ioPosition;
 layout (location = 1) out vec3 ioNormal;
 layout (location = 2) out vec3 ioTangent;
-layout (location = 3) out vec3 ioColor;
-layout (location = 4) out vec2 ioTexCoord;
-layout (location = 5) out vec4 ioDiffuse;
-layout (location = 6) out vec4 ioDiffuseMaps;
-layout (location = 7) out vec4 ioPbr;
-layout (location = 8) out vec4 ioPbrMaps;
-//layout (location = 9) flat out uint ioDrawId;
+layout (location = 3) out vec3 ioBitangent;
+layout (location = 4) out vec4 ioColor;
+layout (location = 5) out vec2 ioTexCoord0;
+layout (location = 6) out vec4 ioDiffuse;
+layout (location = 7) out vec3 ioDiffuseMaps;
+layout (location = 8) out vec3 ioPbr;
+layout (location = 9) out vec3 ioPbrMaps;
 
 layout (location = 0) uniform mat4 uView;
 layout (location = 1) uniform mat4 uProjection;
 
 void main()
 {
-    vec4 position = iMatrix * vec4(iVertex[0].xyz, 1.0);
+    vec4 position = iData * vec4(iVertex[0].xyz, 1.0);
+
     ioPosition = position.xyz;
-    //ioBones = iVertex[3].zw;
-    gl_Position = uProjection * uView * position;
-
-    ioNormal = inverse(transpose(mat3(iMatrix))) * iVertex[1].xyz;
+    ioNormal = inverse(transpose(mat3(iData))) * iVertex[1].xyz;
     ioTangent = iVertex[2].xyz;
-    ioColor = vec3(iVertex[0].w, iVertex[1].w, iVertex[2].w);
-    ioTexCoord = iVertex[3].xy;
+    ioBitangent = iVertex[3].xyz;
+    ioColor = vec4(iVertex[0].w, iVertex[1].w, iVertex[2].w, iVertex[3].w);
 
-    ioDiffuse = iMaterial[0];
-    ioDiffuseMaps = iMaterial[1];
-    ioPbr = iMaterial[2];
-    ioPbrMaps = iMaterial[3];
+    ioTexCoord0 = iVertexExtra[0].xy;
 
-    //ioDrawId = iDrawId;
+    ioDiffuse = iDataExtra[0];
+    ioDiffuseMaps = iDataExtra[1].xyz;
+    ioPbr = iDataExtra[2].xyz;
+    ioPbrMaps = iDataExtra[3].xyz;
+
+    gl_Position = uProjection * uView * position;
 }
 #endif
 
@@ -46,13 +45,13 @@ precision mediump float;
 layout (location = 0) in vec3 ioPosition;
 layout (location = 1) in vec3 ioNormal;
 layout (location = 2) in vec3 ioTangent;
-layout (location = 3) in vec3 ioColor;
-layout (location = 4) in vec2 ioTexCoord;
-layout (location = 5) in vec4 ioDiffuse;
-layout (location = 6) in vec4 ioDiffuseMaps;
-layout (location = 7) in vec4 ioPbr;
-layout (location = 8) in vec4 ioPbrMaps;
-//layout (location = 9) flat in uint ioDrawId;
+layout (location = 3) in vec3 ioBitangent;
+layout (location = 4) in vec4 ioColor;
+layout (location = 5) in vec2 ioTexCoord0;
+layout (location = 6) in vec4 ioDiffuse;
+layout (location = 7) in vec3 ioDiffuseMaps;
+layout (location = 8) in vec3 ioPbr;
+layout (location = 9) in vec3 ioPbrMaps;
 
 layout (location = 0) out vec4 oFragColor;
 
@@ -61,7 +60,7 @@ layout (location = 3) uniform vec3 uDirLightDirection;
 layout (location = 4) uniform vec3 uDirLightColor;
 layout (location = 5) uniform float uDirLightIntensity;
 
-layout (binding = 0) uniform mediump sampler2DArray uTextureArray;
+layout (binding = 1) uniform mediump sampler2DArray uTextures;
 
 float DistributionGGX(vec3 N, vec3 H, float roughness);
 float GeometrySchlickGGX(float NdotV, float roughness);
@@ -71,8 +70,9 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
 
 void main()
 {
-    vec4 diffuseTex = (ioDiffuseMaps.x < 0.0) ? vec4(1) : texture(uTextureArray, vec3(ioTexCoord.x, ioTexCoord.y, ioDiffuseMaps.x));
-    vec4 diffuse = vec4(ioColor, 1.0) * ioDiffuse * diffuseTex;
+    vec4 diffuseTex = (ioDiffuseMaps.x < 0.0) ? vec4(1) : texture(uTextures, vec3(ioTexCoord0.x, ioTexCoord0.y, ioDiffuseMaps.x));
+    vec4 diffuse = ioColor * ioDiffuse * diffuseTex;
+
     vec3 albedo = diffuse.rgb;
     float metallic = ioPbr.x;
     float roughness = ioPbr.y;
@@ -84,7 +84,6 @@ void main()
 
     vec3 N = normalize(ioNormal);
     vec3 V = normalize(uCameraPosition - ioPosition);
-    vec3 A = ioColor;
 
     // Reflectance equation
     vec3 Lo = vec3(0.0);
@@ -108,8 +107,6 @@ void main()
 
     // Final color
     oFragColor = vec4(I, diffuse.a);
-
-    //oFragColor = vec4(vec3(ioDiffuseMaps.x), 1.0);
 }
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs
