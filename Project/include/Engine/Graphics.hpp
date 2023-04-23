@@ -9,7 +9,7 @@
 #include <vector>
 #include <unordered_map>
 
-namespace Gaun
+namespace Engine
 {
 	using Shader = u32;
 	constexpr Shader INVALID_SHADER = 0;

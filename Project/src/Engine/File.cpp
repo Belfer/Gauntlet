@@ -1,0 +1,221 @@
+#include "Engine/File.hpp"
+#include "Engine/Log.hpp"
+#include "Engine/Utils.hpp"
+
+#if defined(PLATFORM_PC)
+#include <filesystem>
+#elif defined(PLATFORM_SWITCH)
+#include <nn/fs.h>
+#include <nn/nn_Assert.h>
+#include <nn/nn_Abort.h>
+#include <nn/nn_Log.h>
+#include <nn/account/account_ApiForApplications.h>
+#include "account_switch.h"
+#endif
+
+#include <cassert>
+#include <fstream>
+#include <unordered_map>
+
+using namespace Engine;
+
+std::unordered_map<std::string, std::string> s_wildcards;
+
+void File::Initialize()
+{
+	AddWildcard("[game]", ASSETS_PATH);
+
+/*#if defined(PLATFORM_PC)
+	AddWildcard("[games]", "./games");
+
+#elif defined(PLATFORM_SWITCH)
+	nn::Result result;
+	size_t cacheSize = 0;
+
+	char* cacheBuffer = nullptr;
+
+	// Mounts the file system.
+	// Mounting requires a cache buffer.
+	{
+		xs::log::info("Mount Rom");
+
+		// Gets the buffer size needed for the file system metadata cache.
+		// No error handling is needed. An abort occurs within the library when getting fails.
+		(void)nn::fs::QueryMountRomCacheSize(&cacheSize);
+
+		cacheBuffer = new char[cacheSize];
+		assert(cacheBuffer);
+
+		// Mounts the file system.
+		// Do not release the cache buffer until you unmount.
+		result = nn::fs::MountRom("rom", cacheBuffer, cacheSize);
+
+		assert(result.IsSuccess());
+	}
+
+	// Mount save data
+	{
+		spdlog::info("Mount save data");
+
+		// Get the user identifier from the account
+		nn::account::Uid user = nn::account::InvalidUid;
+		nn::account::GetUserId(&user, xs::account::get_account_handle());
+
+		// Create the selected user save data.
+		// If data already exists, does nothing and returns nn::ResultSuccess.
+		result = nn::fs::EnsureSaveData(user);
+		if (nn::fs::ResultUsableSpaceNotEnough::Includes(result))
+		{
+			// Error handling when the application does not have enough memory is required for the nn::fs::EnsureSaveData() function.
+			// The system automatically displays a message indicating that there was not enough capacity to create save data in the error viewer.
+			// The application must offer options to cancel account selection and to return to the prior scene.
+			NN_ABORT("Usable space not enough.\n");
+		}
+
+		// Mount the save data as "save."
+		result = nn::fs::MountSaveData("save", user);
+		// Always abort when a failure occurs.
+		NN_ABORT_UNLESS_RESULT_SUCCESS(result);
+	}
+
+	add_wildcard("[games]", "rom:");
+	add_wildcard("[save]", "save:");
+
+#elif defined(PLATFORM_PS5)	
+	add_wildcard("[games]", "/app0");
+#endif
+
+	// All platforms
+	bool success = false;
+	if (Exists("[games]/.ini"))
+	{
+		auto gameStr = ReadTextFile("[games]/.ini");
+		if (!gameStr.empty())
+		{
+			std::string cwd = "[games]/" + gameStr;
+			if (Exists(cwd + "/game.wren"))
+			{
+				cwd = GetPath(cwd);
+				AddWildcard("[game]", cwd);
+				success = true;
+			}
+		}
+	}
+
+#if defined(PLATFORM_PC)
+	if (!success)
+	{
+		Log::Info("Please provide a valid game folder in the games/.ini file!");
+		Log::Info("A valid game folder contanins a valid game.wren script.");
+		Log::Info("Check the documentation and the example that was just created.");
+		File::WriteTextFile("hello", "[games]/.ini");
+		AddWildcard("[game]", "[games]/hello");
+	}
+
+	char* pValue;
+	size_t len;
+	_dupenv_s(&pValue, &len, "APPDATA");
+	if (pValue != nullptr)
+	{
+		auto game_str = ReadTextFile("[games]/.ini");
+		auto tokens = xs::tools::string_split(game_str, "/");
+		game_str = tokens[tokens.size() - 1];
+		std::string save_path = std::string(pValue) + std::string("\\xs\\");
+		if (!std::filesystem::exists(save_path))
+			std::filesystem::create_directory(save_path);
+		save_path.append(game_str);
+		if (!std::filesystem::exists(save_path))
+			std::filesystem::create_directory(save_path);
+		AddWildcard("[save]", save_path);
+	}
+#elif defined(PLATFORM_PS5)	
+	// add_wildcard("[save]", save_path);
+#endif*/
+}
+
+std::vector<char> File::ReadBinaryFile(const std::string& filename)
+{
+	const auto path = GetPath(filename);
+	std::ifstream file(path, std::ios::binary | std::ios::ate);
+	if (!file.is_open())
+	{
+		Log::Error("File {} with full path {} was not found!", filename, path);
+		return std::vector<char>();
+	}
+	const std::streamsize size = file.tellg();
+	file.seekg(0, std::ios::beg);
+	std::vector<char> buffer(size);
+	if (file.read(buffer.data(), size))
+		return  buffer;
+	assert(false);
+	return std::vector<char>();
+}
+
+std::string File::ReadTextFile(const std::string& filename)
+{
+	const auto path = GetPath(filename);
+	std::ifstream file(path);
+	if (!file.is_open())
+	{
+		Log::Error("File {} with full path {} was not found!", filename, path);
+		return std::string();
+	}
+	file.seekg(0, std::ios::end);
+	const size_t size = file.tellg();
+	std::string buffer(size, '\0');
+	file.seekg(0);
+	file.read(&buffer[0], size);
+	return buffer;
+}
+
+bool File::WriteTextFile(const std::string& filename, const std::string& text)
+{
+	auto fullpath = GetPath(filename);
+	std::ofstream ofs;
+	ofs.open(fullpath);
+	if (ofs.is_open())
+	{
+		ofs << text;
+		ofs.close();
+		return true;
+	}
+	return false;
+}
+
+void File::AddWildcard(const std::string& wildcard, const std::string& value)
+{
+	s_wildcards[wildcard] = value;
+}
+
+std::string File::GetPath(const std::string& filename)
+{
+	std::string filepath = filename;
+
+	for (const auto& p : s_wildcards)
+	{
+		if (filepath.find(p.first) != std::string::npos)
+			filepath = Utils::StringReplace(filepath, p.first, p.second);
+	}
+
+	return filepath;
+}
+
+bool File::Exists(const std::string& filename)
+{
+	const auto path = GetPath(filename);
+	std::ifstream f(path.c_str());
+	auto good = f.good();
+	f.close();
+	return good;
+}
+
+uint64_t File::LastWrite(const std::string& filename)
+{
+#if defined(PLATFORM_PC) && (defined(DEBUG) || defined(PROFILE))
+	const auto path = GetPath(filename);
+	std::filesystem::file_time_type ftime = std::filesystem::last_write_time(path);
+	return static_cast<uint64_t>(ftime.time_since_epoch().count());
+#else 
+	return 0;
+#endif
+}

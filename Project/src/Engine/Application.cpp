@@ -1,28 +1,15 @@
 #include "Engine/Application.hpp"
 
 #include "Engine/Log.hpp"
-#include "Engine/Graphics.hpp"
-#include "Engine/Window.hpp"
-#include "Engine/Level.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Profiler.hpp"
+#include "Engine/File.hpp"
+#include "Engine/Script.hpp"
+#include "Engine/Window.hpp"
+#include "Engine/Graphics.hpp"
 
-namespace Gaun
+namespace Engine
 {
-	static Level* pCurrentLevel = nullptr;
-	static Level* pNextLevel = nullptr;
-
-	void Application::SetLevel(Level* pLevel)
-	{
-		if (pNextLevel != nullptr)
-		{
-			Log::Warning("Next level was already set, overwriting previous.");
-			delete pNextLevel;
-		}
-
-		pNextLevel = pLevel;
-	}
-
 	int Application::Run(int argc, char** argv)
 	{
 		if (!Initialize())
@@ -46,6 +33,9 @@ namespace Gaun
 
 	bool Application::Initialize()
 	{
+		File::Initialize();
+		Script::Configure();
+
 		if (!Window::Create())
 		{
 			Log::Error("Failed to create window!");
@@ -58,42 +48,30 @@ namespace Gaun
 			return false;
 		}
 
+		Script::Initialize();
+
 		return true;
 	}
 
 	void Application::Shutdown()
 	{
+		Script::Shutdown();
 		Graphics::Shutdown();
 		Window::Destroy();
 	}
 
 	void Application::Update(float dt)
 	{
-		if (pNextLevel != nullptr)
-		{
-			if (pCurrentLevel != nullptr)
-			{
-				pCurrentLevel->Clean();
-				delete pCurrentLevel;
-			}
-
-			pCurrentLevel = pNextLevel;
-			pNextLevel = nullptr;
-
-			pCurrentLevel->Start();
-		}
-
-		PROFILE(Window::PollEvents());
-		PROFILE(Graphics::NewFrame());
-		PROFILE(pCurrentLevel->Update(dt));
+		Window::PollEvents();
+		Graphics::NewFrame();
+		Script::Update(dt);
 	}
 
 	void Application::Render()
 	{
-		PROFILE(pCurrentLevel->Render());
-
-		PROFILE(Profiler::DrawUI());
-		PROFILE(Graphics::Render());
-		PROFILE(Window::Display());
+		Script::Render();
+		//Profiler::DrawUI();
+		Graphics::Render();
+		Window::Display();
 	}
 }

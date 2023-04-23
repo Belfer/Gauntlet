@@ -28,7 +28,7 @@
 #define GLSL_VERT_SHADER "#define VERT_SHADER\n"
 #define GLSL_FRAG_SHADER "#define FRAG_SHADER\n"
 
-namespace Gaun
+namespace Engine
 {
     static GLuint Load_GlShader(const std::string& vertSrc, const std::string& fragSrc, const std::string& geomSrc)
     {

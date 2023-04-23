@@ -7,7 +7,7 @@
 
 #include <map>
 
-namespace Gaun
+namespace Engine
 {
 	struct Timestamp
 	{

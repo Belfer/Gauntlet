@@ -6,7 +6,7 @@
 
 #include <stdlib.h>
 
-namespace Gaun
+namespace Engine
 {
 	static GLFWwindow* pWindow = nullptr;
 

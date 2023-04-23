@@ -2,7 +2,7 @@
 
 #include <chrono>
 
-namespace Gaun
+namespace Engine
 {
 	using Clock = std::chrono::high_resolution_clock;
 

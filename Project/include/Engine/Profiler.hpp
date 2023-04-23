@@ -9,7 +9,7 @@
 #define PROFILE(func) func;
 #endif
 
-namespace Gaun
+namespace Engine
 {
 	class Profiler
 	{

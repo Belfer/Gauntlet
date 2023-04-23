@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace Gaun
+namespace Engine
 {
 	template <typename TData>
 	class ResourceDatabase

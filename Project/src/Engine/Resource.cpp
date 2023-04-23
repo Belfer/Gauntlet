@@ -8,7 +8,7 @@
 #include <sstream>
 #include <unordered_map>
 
-namespace Gaun
+namespace Engine
 {
     static std::unordered_map<std::size_t, ShaderData> g_shaderDataMap;
 
@@ -60,7 +60,7 @@ namespace Gaun
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
-namespace Gaun
+namespace Engine
 {
     static std::unordered_map<std::size_t, TextureData> g_textureDataMap;
 
@@ -116,7 +116,7 @@ namespace Gaun
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-namespace Gaun
+namespace Engine
 {
     static std::unordered_map<std::size_t, ModelData> g_modelDataMap;
 

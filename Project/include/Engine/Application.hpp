@@ -2,12 +2,11 @@
 
 #include "Engine/Utils.hpp"
 
-namespace Gaun
+namespace Engine
 {
 	class Application
 	{
 	public:
-		static void SetLevel(class Level* pLevel);
 		static int Run(int argc, char** argv);
 
 	private:
