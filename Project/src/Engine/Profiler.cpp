@@ -11,7 +11,7 @@ namespace Engine
 {
 	struct Timestamp
 	{
-		Time timer;
+		Timer timer;
 		float average = 0.0f;
 	};
 

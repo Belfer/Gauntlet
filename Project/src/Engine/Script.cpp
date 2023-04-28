@@ -1,45 +1,23 @@
 #include "Engine/Script.hpp"
+#include "Engine/Time.hpp"
 #include "Engine/File.hpp"
+
 #include <wren.hpp>
 #include <cstdio>
 #include <cstring>
 #include <unordered_map>
 
 extern "C" {
+#include "wren_opt_meta.h"
 #include "wren_opt_random.h"
 }
 
 #include "engine.wren"
+#include "audio.wren"
+#include "graphics.wren"
+#include "physics.wren"
 
 using namespace Engine;
-using namespace Engine::script::detail;
-
-double SlotArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
-void SlotArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
-
-float SlotArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
-void SlotArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
-
-int SlotArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
-void SlotArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
-
-unsigned SlotArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
-void SlotArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
-
-bool SlotArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
-void SlotArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
-
-const char* SlotArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
-void SlotArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
-
-std::string SlotArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void SlotArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
-
-std::string SlotArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void SlotArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
-
-std::string SlotArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void SlotArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
 static WrenVM* s_vm;
 static WrenHandle* s_gameClass = nullptr;
@@ -56,8 +34,10 @@ static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignMethods;
 static std::size_t GetMethodKey(const char* moduleName, const char* className, bool isStatic, const char* signature)
 {
 	static std::hash<std::string> s_strHash;
-	static std::hash<bool> s_boolHash;
-	return s_strHash(moduleName) ^ s_strHash(className) ^ s_strHash(signature) ^ s_boolHash(isStatic);
+	return s_strHash(moduleName)
+		^ s_strHash(className)
+		^ s_strHash(isStatic ? "s" : "")
+		^ s_strHash(signature);
 }
 
 void Script::RegisterFunction(const char* moduleName, const char* className, bool isStatic, const char* signature, WrenForeignMethodFn func)
@@ -84,21 +64,20 @@ static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* modu
 	return res;
 }
 
+#define WREN_MODULE(module, func) if (strcmp(name, #module) == 0) { res.source = func; return res; }
+#define ENGINE_MODULE(module) if (strcmp(name, #module) == 0) { res.source = module##Src; return res; }
+
 static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 {
 	WrenLoadModuleResult res{};
 
-	if (std::strcmp(name, "random") == 0)
-	{
-		res.source = wrenRandomSource();
-		return res;
-	}
+	WREN_MODULE(meta, wrenMetaSource());
+	WREN_MODULE(random, wrenRandomSource());
 
-	if (strcmp(name, "engine") == 0)
-	{
-		res.source = engineSource;
-		return res;
-	}
+	ENGINE_MODULE(engine);
+	ENGINE_MODULE(audio);
+	ENGINE_MODULE(graphics);
+	ENGINE_MODULE(physics);
 
 	//auto filename = "[games]/shared/modules/" + string(name) + ".wren";
 	//if (!xs::fileio::exists(filename))
@@ -143,6 +122,7 @@ void Script::Configure()
 			printf("[Runtime Error] %s\n", msg); break;
 		}
 	};
+	config.bindForeignClassFn = WrenBindForeignClass;
 	config.bindForeignMethodFn = WrenBindForeignMethod;
 	config.bindForeignClassFn = WrenBindForeignClass;
 	config.loadModuleFn = WrenLoadModule;
@@ -177,7 +157,7 @@ void Script::Configure()
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
 		s_configMethod = wrenMakeCallHandle(s_vm, "config()");
 		s_initMethod = wrenMakeCallHandle(s_vm, "init()");
-		s_updateMethod = wrenMakeCallHandle(s_vm, "update(_)");
+		s_updateMethod = wrenMakeCallHandle(s_vm, "update()");
 		s_renderMethod = wrenMakeCallHandle(s_vm, "render()");
 		wrenCall(s_vm, s_configMethod);
 	}
@@ -230,13 +210,12 @@ void Script::Shutdown()
 	wrenFreeVM(s_vm);
 }
 
-void Script::Update(float dt)
+void Script::Update()
 {
 	if (s_initialized)
 	{
-		wrenEnsureSlots(s_vm, 2);
+		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
-		wrenSetSlotDouble(s_vm, 1, dt);
 		wrenCall(s_vm, s_updateMethod);
 	}
 }
@@ -253,7 +232,45 @@ void Script::Render()
 
 static void BindEngineApi()
 {
+	Script::BindFunction<decltype(&Timer::Start), &Timer::Start>("engine", "Timer", false, "start()");
+	Script::BindFunction<decltype(&Timer::Elapsed), &Timer::Elapsed>("engine", "Timer", false, "elapsed()");
+
+	Script::BindFunction<decltype(&Time::GetDeltaTime), &Time::GetDeltaTime>("engine", "Time", true, "deltaTime");
+	Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>("engine", "Time", true, "time");
+
 	Script::BindFunction<decltype(&File::ReadTextFile), &File::ReadTextFile>("engine", "File", true, "readTextFile(_)");
 	Script::BindFunction<decltype(&File::WriteTextFile), &File::WriteTextFile>("engine", "File", true, "writeTextFile(_,_)");
 	Script::BindFunction<decltype(&File::Exists), &File::Exists>("engine", "File", true, "exists(_)");
 }
+
+using namespace Engine::script::detail;
+
+double InvokeArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
+void InvokeArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
+
+float InvokeArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
+void InvokeArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+int InvokeArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
+void InvokeArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+unsigned InvokeArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
+void InvokeArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+bool InvokeArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
+void InvokeArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
+
+const char* InvokeArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
+void InvokeArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
+
+std::string InvokeArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void InvokeArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+
+std::string InvokeArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void InvokeArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+
+std::string InvokeArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void InvokeArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+
+void* InvokeArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
+//void InvokeArg<void*>::Set(WrenVM* vm, int slot, void* val) { wrenSetSlotDouble(vm, slot, val); }

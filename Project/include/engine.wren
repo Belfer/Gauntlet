@@ -1,15 +1,8 @@
-static const char* engineSource = R"=====(
-class File {
-    
-    foreign static readTextFile(filename)
-    foreign static writeTextFile(filename, text)
-    foreign static exists(filename)
-}
-
+static const char* engineSrc = R"=====(
 class Data {
     
     static system   { 2 }
-	static debug    { 3 }
+    static debug    { 3 }
     static game     { 4 }
     static player   { 5 }
 
@@ -37,6 +30,26 @@ class Device {
     //foreign static getPlatform()
     //foreign static canClose()
     //foreign static requestClose()
+}
+
+class Timer {
+    construct new() {}
+    
+    foreign start()
+    foreign elapsed()
+}
+
+class Time {
+    
+    foreign static deltaTime
+    foreign static time
+}
+
+class File {
+    
+    foreign static readTextFile(filename)
+    foreign static writeTextFile(filename, text)
+    foreign static exists(filename)
 }
 
 class Input {
@@ -126,21 +139,5 @@ class Input {
     //foreign static setPadVibration(leftRumble, rightRumble)
     //foreign static setPadLightbarColor(red, green, blue)
     //foreign static resetPadLightbarColor()
-}
-
-class Graphics {
-}
-
-class Audio {
-    
-    static groupSFX    { 1 }
-    static groupMusic  { 2 }
-
-    //foreign static load(name, groupId)
-    //foreign static play(soundId)
-    //foreign static getGroupVolume(groupId)
-    //foreign static setGroupVolume(groupId, volume)
-    //foreign static getChannelVolume(channelId)
-    //foreign static setChannelVolume(channelId, volume)
 }
 )=====";

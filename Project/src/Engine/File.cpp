@@ -3,7 +3,10 @@
 #include "Engine/Utils.hpp"
 
 #if defined(PLATFORM_PC)
-#include <filesystem>
+//#include <unistd.h>
+//#define stat _stat
+#elif defined(PLATFORM_LINUX)
+#include <sys/stat.h>
 #elif defined(PLATFORM_SWITCH)
 #include <nn/fs.h>
 #include <nn/nn_Assert.h>
@@ -23,10 +26,9 @@ std::unordered_map<std::string, std::string> s_wildcards;
 
 void File::Initialize()
 {
+#if defined(PLATFORM_PC) || defined(PLATFORM_LINUX)
 	AddWildcard("[game]", ASSETS_PATH);
-
-/*#if defined(PLATFORM_PC)
-	AddWildcard("[games]", "./games");
+	//AddWildcard("[games]", "./games");
 
 #elif defined(PLATFORM_SWITCH)
 	nn::Result result;
@@ -86,51 +88,52 @@ void File::Initialize()
 #endif
 
 	// All platforms
-	bool success = false;
-	if (Exists("[games]/.ini"))
-	{
-		auto gameStr = ReadTextFile("[games]/.ini");
-		if (!gameStr.empty())
-		{
-			std::string cwd = "[games]/" + gameStr;
-			if (Exists(cwd + "/game.wren"))
-			{
-				cwd = GetPath(cwd);
-				AddWildcard("[game]", cwd);
-				success = true;
-			}
-		}
-	}
+	//bool success = false;
+	//if (Exists("[games]/.ini"))
+	//{
+	//	auto gameStr = ReadTextFile("[games]/.ini");
+	//	if (!gameStr.empty())
+	//	{
+	//		std::string cwd = "[games]/" + gameStr;
+	//		if (Exists(cwd + "/game.wren"))
+	//		{
+	//			cwd = GetPath(cwd);
+	//			AddWildcard("[game]", cwd);
+	//			success = true;
+	//		}
+	//	}
+	//}
 
 #if defined(PLATFORM_PC)
-	if (!success)
-	{
-		Log::Info("Please provide a valid game folder in the games/.ini file!");
-		Log::Info("A valid game folder contanins a valid game.wren script.");
-		Log::Info("Check the documentation and the example that was just created.");
-		File::WriteTextFile("hello", "[games]/.ini");
-		AddWildcard("[game]", "[games]/hello");
-	}
+	//if (!success)
+	//{
+	//	Log::Info("Please provide a valid game folder in the games/.ini file!");
+	//	Log::Info("A valid game folder contanins a valid game.wren script.");
+	//	Log::Info("Check the documentation and the example that was just created.");
+	//	File::WriteTextFile("hello", "[games]/.ini");
+	//	AddWildcard("[game]", "[games]/hello");
+	//}
+	//
+	//char* pValue;
+	//size_t len;
+	//_dupenv_s(&pValue, &len, "APPDATA");
+	//if (pValue != nullptr)
+	//{
+	//	auto game_str = ReadTextFile("[games]/.ini");
+	//	auto tokens = xs::tools::string_split(game_str, "/");
+	//	game_str = tokens[tokens.size() - 1];
+	//	std::string save_path = std::string(pValue) + std::string("\\xs\\");
+	//	if (!std::filesystem::exists(save_path))
+	//		std::filesystem::create_directory(save_path);
+	//	save_path.append(game_str);
+	//	if (!std::filesystem::exists(save_path))
+	//		std::filesystem::create_directory(save_path);
+	//	AddWildcard("[save]", save_path);
+	//}
 
-	char* pValue;
-	size_t len;
-	_dupenv_s(&pValue, &len, "APPDATA");
-	if (pValue != nullptr)
-	{
-		auto game_str = ReadTextFile("[games]/.ini");
-		auto tokens = xs::tools::string_split(game_str, "/");
-		game_str = tokens[tokens.size() - 1];
-		std::string save_path = std::string(pValue) + std::string("\\xs\\");
-		if (!std::filesystem::exists(save_path))
-			std::filesystem::create_directory(save_path);
-		save_path.append(game_str);
-		if (!std::filesystem::exists(save_path))
-			std::filesystem::create_directory(save_path);
-		AddWildcard("[save]", save_path);
-	}
 #elif defined(PLATFORM_PS5)	
-	// add_wildcard("[save]", save_path);
-#endif*/
+	add_wildcard("[save]", save_path);
+#endif
 }
 
 std::vector<char> File::ReadBinaryFile(const std::string& filename)
@@ -202,20 +205,22 @@ std::string File::GetPath(const std::string& filename)
 
 bool File::Exists(const std::string& filename)
 {
-	const auto path = GetPath(filename);
-	std::ifstream f(path.c_str());
-	auto good = f.good();
-	f.close();
-	return good;
+	const auto filepath = GetPath(filename);
+	struct stat info;
+	return (stat(filepath.c_str(), &info) == 0);
 }
 
 uint64_t File::LastWrite(const std::string& filename)
 {
-#if defined(PLATFORM_PC) && (defined(DEBUG) || defined(PROFILE))
-	const auto path = GetPath(filename);
-	std::filesystem::file_time_type ftime = std::filesystem::last_write_time(path);
-	return static_cast<uint64_t>(ftime.time_since_epoch().count());
-#else 
-	return 0;
+#if (defined(PLATFORM_PC) || defined(PLATFORM_LINUX)) \
+&& (defined(BUILD_DEBUG) || defined(BUILD_PROFILE))
+	const auto filepath = GetPath(filename);
+	struct stat info;
+	if (stat(filename.c_str(), &info) == 0)
+	{
+		return info.st_mtime;
+	}
 #endif
+
+	return 0;
 }

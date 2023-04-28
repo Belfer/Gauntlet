@@ -15,15 +15,9 @@ namespace Engine
 		if (!Initialize())
 			return EXIT_FAILURE;
 
-		Time time;
-		time.Start();
-
 		while (Window::IsOpen())
 		{
-			float dt = time.Elapsed();
-			time.Start();
-
-			Update(dt);
+			Update();
 			Render();
 		}
 
@@ -33,7 +27,9 @@ namespace Engine
 
 	bool Application::Initialize()
 	{
+		Time::Initialize();
 		File::Initialize();
+
 		Script::Configure();
 
 		if (!Window::Create())
@@ -60,15 +56,16 @@ namespace Engine
 		Window::Destroy();
 	}
 
-	void Application::Update(float dt)
+	void Application::Update()
 	{
+		Time::Update();
 		Window::PollEvents();
-		Graphics::NewFrame();
-		Script::Update(dt);
+		Script::Update();
 	}
 
 	void Application::Render()
 	{
+		Graphics::NewFrame();
 		Script::Render();
 		//Profiler::DrawUI();
 		Graphics::Render();

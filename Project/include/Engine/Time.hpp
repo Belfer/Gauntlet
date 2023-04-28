@@ -6,7 +6,7 @@ namespace Engine
 {
 	using Clock = std::chrono::high_resolution_clock;
 
-	class Time
+	class Timer
 	{
 	public:
 		void Start()
@@ -23,5 +23,15 @@ namespace Engine
 	private:
 		Clock m_timer;
 		Clock::time_point m_start;
+	};
+
+	class Time
+	{
+	public:
+		static void Initialize();
+		static void Update();
+
+		static float GetDeltaTime();
+		static float GetTime();
 	};
 }
