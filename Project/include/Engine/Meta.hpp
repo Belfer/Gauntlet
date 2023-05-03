@@ -31,11 +31,17 @@ namespace Engine
 		using index_sequence_for = make_index_sequence<sizeof...(T)>;
 
 
+		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 		template<class T>
 		using remove_reference_t = typename std::remove_reference<T>::type;
 
 		template<std::size_t I, class T>
 		using tuple_element_t = typename std::tuple_element<I, T>::type;
+
+		template< class T >
+		using decay_t = typename std::decay<T>::type;
 
 
 		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -63,8 +69,27 @@ namespace Engine
 			struct argument
 			{
 				static_assert(N < arity, "Invalid parameter index.");
-				using type = typename std::tuple_element<N, std::tuple<Args...>>::type;
+				using type = tuple_element_t<N, std::tuple<Args...>>;
 			};
+
+			template<std::size_t N>
+			using argument_t = typename argument<N>::type;
+		};
+
+		template<typename... Args>
+		struct parameter_pack_traits
+		{
+			constexpr static const std::size_t count = sizeof...(Args);
+
+			template<std::size_t N>
+			struct parameter
+			{
+				static_assert(N < count, "Invalid parameter index");
+				using type = tuple_element_t<N, std::tuple<Args...>>;
+			};
+
+			template<std::size_t N>
+			using parameter_t = typename parameter<N>::type;
 		};
 	}
 }

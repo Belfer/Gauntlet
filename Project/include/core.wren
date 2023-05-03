@@ -1,4 +1,4 @@
-static const char* engineSrc = R"=====(
+static const char* coreSrc = R"=====(
 class Data {
     
     static system   { 2 }
@@ -32,7 +32,7 @@ class Device {
     //foreign static requestClose()
 }
 
-class Timer {
+foreign class Timer {
     construct new() {}
     
     foreign start()

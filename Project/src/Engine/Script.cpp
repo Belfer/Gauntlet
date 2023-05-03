@@ -1,6 +1,7 @@
 #include "Engine/Script.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/File.hpp"
+#include "Engine/Math.hpp"
 
 #include <wren.hpp>
 #include <cstdio>
@@ -12,7 +13,8 @@ extern "C" {
 #include "wren_opt_random.h"
 }
 
-#include "engine.wren"
+#include "core.wren"
+#include "math.wren"
 #include "audio.wren"
 #include "graphics.wren"
 #include "physics.wren"
@@ -29,9 +31,21 @@ static WrenHandle* s_renderMethod = nullptr;
 static bool s_initialized = false;
 static bool s_error = false;
 
-static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignMethods;
+static const char* s_moduleName = nullptr;
+static const char* s_className = nullptr;
 
-static std::size_t GetMethodKey(const char* moduleName, const char* className, bool isStatic, const char* signature)
+static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignMethods;
+static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignConstructors;
+static std::unordered_map<std::size_t, WrenFinalizerFn> s_foreignDestructors;
+
+static std::size_t GetClassHash(const char* moduleName, const char* className)
+{
+	static std::hash<std::string> s_strHash;
+	return s_strHash(moduleName)
+		^ s_strHash(className);
+}
+
+static std::size_t GetMethodHash(const char* moduleName, const char* className, bool isStatic, const char* signature)
 {
 	static std::hash<std::string> s_strHash;
 	return s_strHash(moduleName)
@@ -40,15 +54,34 @@ static std::size_t GetMethodKey(const char* moduleName, const char* className, b
 		^ s_strHash(signature);
 }
 
-void Script::RegisterFunction(const char* moduleName, const char* className, bool isStatic, const char* signature, WrenForeignMethodFn func)
+void Script::BeginModule(const char* moduleName)
 {
-	const std::size_t hash = GetMethodKey(moduleName, className, isStatic, signature);
-	s_foreignMethods.insert(std::make_pair(hash, func));
+	s_moduleName = moduleName;
+}
+
+void Script::EndModule()
+{
+	s_moduleName = nullptr;
+}
+
+void Script::BeginClass(const char* className)
+{
+	s_className = className;
+}
+
+void Script::EndClass()
+{
+	s_className = nullptr;
 }
 
 static WrenForeignMethodFn WrenBindForeignMethod(WrenVM* vm, const char* moduleName, const char* className, bool isStatic, const char* signature)
 {
-	const std::size_t hash = GetMethodKey(moduleName, className, isStatic, signature);
+	if (std::strcmp(moduleName, "random") == 0)
+		return nullptr;
+	if (std::strcmp(moduleName, "meta") == 0)
+		return nullptr;
+
+	const std::size_t hash = GetMethodHash(moduleName, className, isStatic, signature);
 	const auto it = s_foreignMethods.find(hash);
 	if (it == s_foreignMethods.end())
 		return nullptr;
@@ -58,10 +91,27 @@ static WrenForeignMethodFn WrenBindForeignMethod(WrenVM* vm, const char* moduleN
 static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* moduleName, const char* className)
 {
 	if (std::strcmp(moduleName, "random") == 0)
-		return wrenRandomBindForeignClass(vm, moduleName, className);
+		return WrenForeignClassMethods { nullptr, nullptr };
+	if (std::strcmp(moduleName, "meta") == 0)
+		return WrenForeignClassMethods{ nullptr, nullptr };
 
-	WrenForeignClassMethods res{};
-	return res;
+	WrenForeignClassMethods methods;
+	methods.allocate = nullptr;
+	methods.finalize = nullptr;
+
+	const std::size_t hash = GetClassHash(moduleName, className);
+	{
+		const auto it = s_foreignConstructors.find(hash);
+		if (it != s_foreignConstructors.end())
+			methods.allocate = it->second;
+	}
+	{
+		const auto it = s_foreignDestructors.find(hash);
+		if (it != s_foreignDestructors.end())
+			methods.finalize = it->second;
+	}
+
+	return methods;
 }
 
 #define WREN_MODULE(module, func) if (strcmp(name, #module) == 0) { res.source = func; return res; }
@@ -74,7 +124,8 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	WREN_MODULE(meta, wrenMetaSource());
 	WREN_MODULE(random, wrenRandomSource());
 
-	ENGINE_MODULE(engine);
+	ENGINE_MODULE(core);
+	ENGINE_MODULE(math);
 	ENGINE_MODULE(audio);
 	ENGINE_MODULE(graphics);
 	ENGINE_MODULE(physics);
@@ -94,6 +145,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	//const auto id = s_hash(filename);
 	//modules[id] = xs::fileio::read_text_file(filename);
 	//res.source = modules[id].c_str();
+
 	return res;
 }
 
@@ -207,7 +259,6 @@ void Script::Shutdown()
 	}
 
 	s_foreignMethods.clear();
-	wrenFreeVM(s_vm);
 }
 
 void Script::Update()
@@ -232,45 +283,117 @@ void Script::Render()
 
 static void BindEngineApi()
 {
-	Script::BindFunction<decltype(&Timer::Start), &Timer::Start>("engine", "Timer", false, "start()");
-	Script::BindFunction<decltype(&Timer::Elapsed), &Timer::Elapsed>("engine", "Timer", false, "elapsed()");
+	Script::BeginModule("core");
+	{
+		Script::BeginClass<Timer>("Timer");
+		{
+			Script::BindFunction<decltype(&Timer::Start), &Timer::Start>(false, "start()");
+			Script::BindFunction<decltype(&Timer::Elapsed), &Timer::Elapsed>(false, "elapsed()");
+		}
+		Script::EndClass();
 
-	Script::BindFunction<decltype(&Time::GetDeltaTime), &Time::GetDeltaTime>("engine", "Time", true, "deltaTime");
-	Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>("engine", "Time", true, "time");
+		Script::BeginClass("Time");
+		{
+			Script::BindFunction<decltype(&Time::GetDeltaTime), &Time::GetDeltaTime>(true, "deltaTime");
+			Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>(true, "time");
+		}
+		Script::EndClass();
 
-	Script::BindFunction<decltype(&File::ReadTextFile), &File::ReadTextFile>("engine", "File", true, "readTextFile(_)");
-	Script::BindFunction<decltype(&File::WriteTextFile), &File::WriteTextFile>("engine", "File", true, "writeTextFile(_,_)");
-	Script::BindFunction<decltype(&File::Exists), &File::Exists>("engine", "File", true, "exists(_)");
+		Script::BeginClass("File");
+		{
+			Script::BindFunction<decltype(&File::ReadTextFile), &File::ReadTextFile>(true, "readTextFile(_)");
+			Script::BindFunction<decltype(&File::WriteTextFile), &File::WriteTextFile>(true, "writeTextFile(_,_)");
+			Script::BindFunction<decltype(&File::Exists), &File::Exists>(true, "exists(_)");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
+
+	Script::BeginModule("math");
+	{
+		Script::BeginClass<Vec3, float, float, float>("Vec3");
+		{
+			Script::BindFunction<decltype(&Vec3::Length), &Vec3::Length>(false, "length");
+			Script::BindFunction<decltype(&Vec3::Dot), &Vec3::Dot>(true, "dot(_,_)");
+			Script::BindFunction<decltype(&Vec3::Cross), &Vec3::Cross>(true, "cross(_,_)");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
 }
 
-using namespace Engine::script::detail;
+static std::unordered_map<std::size_t, std::pair<const char*, const char*>> s_classRegistry;
 
-double InvokeArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
-void InvokeArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
+void Script::RegisterClass(std::size_t classId)
+{
+	if (s_classRegistry.find(classId) == s_classRegistry.end())
+		s_classRegistry.insert(std::make_pair(classId, std::make_pair(s_moduleName, s_className)));
+}
 
-float InvokeArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
-void InvokeArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+const std::pair<const char*, const char*>& Script::GetClassInfo(std::size_t classId)
+{
+	auto it = s_classRegistry.find(classId);
+	ASSERT(it != s_classRegistry.end(), "Class is not registered!");
+	return it->second;
+}
 
-int InvokeArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
-void InvokeArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+void Script::SetClass(WrenVM* vm, int slot, std::size_t classId)
+{
+	const auto& info = Script::GetClassInfo(classId);
 
-unsigned InvokeArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
-void InvokeArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+	wrenEnsureSlots(vm, slot + 1);
+	wrenGetVariable(vm, info.first, info.second, slot);
+}
 
-bool InvokeArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
-void InvokeArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
+void Script::RegisterConstructor(std::size_t arity, const char* signature, WrenForeignMethodFn func)
+{
+	const std::size_t hash = GetClassHash(s_moduleName, s_className);
+	s_foreignConstructors.insert(std::make_pair(hash, func));
+}
 
-const char* InvokeArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
-void InvokeArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
+void Script::RegisterDestructor(WrenFinalizerFn func)
+{
+	const std::size_t hash = GetClassHash(s_moduleName, s_className);
+	s_foreignDestructors.insert(std::make_pair(hash, func));
+}
 
-std::string InvokeArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void InvokeArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+void Script::RegisterFunction(bool isStatic, const char* signature, WrenForeignMethodFn func)
+{
+	const std::size_t hash = GetMethodHash(s_moduleName, s_className, isStatic, signature);
+	s_foreignMethods.insert(std::make_pair(hash, func));
+}
 
-std::string InvokeArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void InvokeArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+void Script::EnsureSlots(WrenVM* vm, int numSlots)
+{
+	wrenEnsureSlots(vm, numSlots);
+}
 
-std::string InvokeArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void InvokeArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+double ScriptInvokeArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
+void ScriptInvokeArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
 
-void* InvokeArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
-//void InvokeArg<void*>::Set(WrenVM* vm, int slot, void* val) { wrenSetSlotDouble(vm, slot, val); }
+float ScriptInvokeArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
+void ScriptInvokeArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+int ScriptInvokeArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
+void ScriptInvokeArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+unsigned ScriptInvokeArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
+void ScriptInvokeArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+bool ScriptInvokeArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
+void ScriptInvokeArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
+
+const char* ScriptInvokeArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
+void ScriptInvokeArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
+
+std::string ScriptInvokeArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void ScriptInvokeArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+
+std::string ScriptInvokeArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void ScriptInvokeArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+
+std::string ScriptInvokeArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void ScriptInvokeArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+
+void* ScriptInvokeArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
+void* ScriptInvokeArg<void*>::Set(WrenVM* vm, int slot, int classSlot, std::size_t size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }
