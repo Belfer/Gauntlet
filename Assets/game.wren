@@ -23,7 +23,6 @@ class Game {
 
         var v1 = Vec3.new(1, 0, 0)
         var v2 = Vec3.new(1, 0, 0)
-
         System.print(Vec3.dot(v1, v2))
         System.print(Vec3.cross(v1, v2))
         //System.print(v.length)

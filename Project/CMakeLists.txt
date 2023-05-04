@@ -33,6 +33,15 @@ set (ENGINE_SRCS
 	"src/Engine/Window.cpp"
 )
 
+set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+include("cmake/FileEmbed.cmake")
+FileEmbedSetup()
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/audio.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/core.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/graphics.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/math.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/physics.wren)
+
 add_library (Engine STATIC ${ENGINE_SRCS})
-target_link_libraries (Engine ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3)
+target_link_libraries (Engine ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

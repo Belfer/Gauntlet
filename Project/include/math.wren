@@ -1,5 +1,4 @@
-static const char* mathSrc = R"=====(
-import "random" for Random
+/*import "random" for Random
 
 class Math {
     static pi { 3.14159265359 }
@@ -193,81 +192,71 @@ class Vec2 {
     //static smoothDamp(a, b, t) { Vec2.new() }
 
     toString { "[%(_x), %(_y)]" }
-}
+}*/
 
 // Representation of 3D vectors and points.
-class Vec3 {
-    construct new() {        
-        _x = 0
-        _y = 0
-        _z = 0
-    }
-
+foreign class Vec3 {
     // 	Creates a new vector with given x, y, z components.
-    construct new(x, y, z) {
-        _x = x
-        _y = y
-        _z = z
-    }
+    construct new(x, y, z) { }
 
     // X component of the vector.
-    x { _x }
-    x=(v) { _x = v }
+    //foreign x
+    //foreign x=(v)
 
     // Y component of the vector.
-    y { _y }
-    y=(v) { _y = v }
+    //foreign y
+    //foreign y=(v)
 
     // Z component of the vector.
-    z { _z }
-    z=(v) { _z = v }
+    //foreign z
+    //foreign z=(v)
 
     // Returns the squared length of this vector.
-    sqrMagnitude { x * x + y * y + z * z }
+    //foreign sqrMagnitude
 
     // Returns the length of this vector.
-    magnitude { sqrMagnitude.sqrt }
+    //foreign magnitude
 
     // Returns this vector with a magnitude of 1.
-    normalized { this / this.magnitude }
+    //foreign normalized
 
     // Access the x, y, z components using [0], [1], [2] respectively.
-    [i] {
-        if (i == 0) {
-            return _x
-        } else if (i == 1) {
-            return _y
-        } else if (i == 2) {
-            return _z
-        }
-    }
+    //[i] {
+    //    if (i == 0) {
+    //        return _x
+    //    } else if (i == 1) {
+    //        return _y
+    //    } else if (i == 2) {
+    //        return _z
+    //    }
+    //}
 
     // Set x, y and z components of an existing vector.
-    set(x, y, z) {
-        _x = x
-        _y = y
-        _z = z
-    }
+    //set(x, y, z) {
+    //    _x = x
+    //    _y = y
+    //    _z = z
+    //}
 
     // Returns a formatted string for this vector.
-    toString { "[%(_x), %(_y), %(_z)]" }
+    //toString { "[%(_x), %(_y), %(_z)]" }
 
     // Adds two vectors.
-    +(other) { Vec3.new(x + other.x, y + other.y, z + other.z) }
+    //+(other) { Vec3.new(x + other.x, y + other.y, z + other.z) }
 
     // Subtracts one vector from another.
-    -{ Vec3.new(-x, -y, -z)}
-    -(other) { this + -other }
+    //-{ Vec3.new(-x, -y, -z)}
+    //-(other) { this + -other }
 
     // Multiplies a vector by a number.
-    *(v) { Vec3.new(x * v, y * v, z * v) }
+    //*(v) { Vec3.new(x * v, y * v, z * v) }
 
     // 	Divides a vector by a number.
-    /(v) { Vec3.new(x / v, y / v, z / v) }
+    ///(v) { Vec3.new(x / v, y / v, z / v) }
 
     // Returns true if two vectors are approximately equal.
-    ==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) }
-    !=(other) { !(this == other) }
+    //==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) }
+    //!=(other) { !(this == other) }
 
     static left { Vec3.new(-1, 0, 0) }
     static right { Vec3.new(1, 0, 0) }
@@ -281,22 +270,22 @@ class Vec3 {
     static negativeInfinity { Vec3.new(-Num.infinity, -Num.infinity, -Num.infinity) }
 
     // Dot Product of two vectors.
-    static dot(a, b) { a.x * b.x + a.y * b.y + a.z * b.z }
+    foreign static dot(a, b)
 
     // Returns the distance between a and b.
-    static distance(a, b) { (a - b).magnitude }
+    //static distance(a, b) { (a - b).magnitude }
 
     // Makes this vector have a magnitude of 1.
-    static normalize(v) { Vec3.new(v.x, v.y, v.z).normalized }
+    //static normalize(v) { Vec3.new(v.x, v.y, v.z).normalized }
 
     // Multiplies two vectors component-wise.
-    static scale(a, b) { Vec3.new(a.x * b.x, a.y * b.y, a.z * b.z) }
+    //static scale(a, b) { Vec3.new(a.x * b.x, a.y * b.y, a.z * b.z) }
 
     // Returns a vector that is made from the smallest components of two vectors.
-    static min(a, b) { Vec3.new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z)) }
+    //static min(a, b) { Vec3.new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z)) }
 
     // Returns a vector that is made from the largest components of two vectors.
-    static max(a, b) { Vec3.new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z)) }
+    //static max(a, b) { Vec3.new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z)) }
 
     // Calculates the angle between vectors a and b.
     //static angle(a, b) { 0 }
@@ -308,7 +297,7 @@ class Vec3 {
     //static clampMagnitude(v, max) { 0 }
 
     // Cross Product of two vectors.
-    static cross(a, b) { Vec3.new(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x) }
+    foreign static cross(a, b)
 
     // Makes vectors normalized and orthogonal to each other.
     //static orthoNormalize(a, b) { Vec3.new() }
@@ -345,7 +334,7 @@ class Vec3 {
 }
 
 // Representation of four-dimensional vectors.
-class Vec4 {
+/*class Vec4 {
     construct new() {        
         _x = 0
         _y = 0
@@ -691,5 +680,4 @@ class Mat4 {
     //static slerp(a, b, t) { Vec3.new() }
 
     toString { "[%(_x), %(_y), %(_z), %(_w)]" }
-}
-)=====";
+}*/

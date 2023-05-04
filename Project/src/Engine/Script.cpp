@@ -13,11 +13,13 @@ extern "C" {
 #include "wren_opt_random.h"
 }
 
-#include "core.wren"
-#include "math.wren"
-#include "audio.wren"
-#include "graphics.wren"
-#include "physics.wren"
+extern "C" {
+#include "core_wren.h"
+#include "math_wren.h"
+#include "audio_wren.h"
+#include "graphics_wren.h"
+#include "physics_wren.h"
+}
 
 using namespace Engine;
 
@@ -115,7 +117,7 @@ static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* modu
 }
 
 #define WREN_MODULE(module, func) if (strcmp(name, #module) == 0) { res.source = func; return res; }
-#define ENGINE_MODULE(module) if (strcmp(name, #module) == 0) { res.source = module##Src; return res; }
+#define ENGINE_MODULE(module) if (strcmp(name, #module) == 0) { res.source = module##_wren_data; return res; }
 
 static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 {

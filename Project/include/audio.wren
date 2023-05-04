@@ -1,4 +1,3 @@
-static const char* audioSrc = R"=====(
 class Audio {
     
     static groupSFX    { 1 }
@@ -11,4 +10,3 @@ class Audio {
     //foreign static getChannelVolume(channelId)
     //foreign static setChannelVolume(channelId, volume)
 }
-)=====";

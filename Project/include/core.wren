@@ -1,4 +1,3 @@
-static const char* coreSrc = R"=====(
 class Data {
     
     static system   { 2 }
@@ -140,4 +139,3 @@ class Input {
     //foreign static setPadLightbarColor(red, green, blue)
     //foreign static resetPadLightbarColor()
 }
-)=====";
