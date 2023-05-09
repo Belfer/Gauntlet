@@ -5,12 +5,14 @@
 #include "Engine/Guard.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Meta.hpp"
+#include "Engine/TypeId.hpp"
 
 #include <bitset>
 #include <functional>
 #include <vector>
 #include <unordered_map>
 #include <memory>
+#include <algorithm>
 
 #ifndef ECS_POOL_SIZE
 #define ECS_POOL_SIZE 100
@@ -575,13 +577,13 @@ namespace Engine
     template <typename TCmp>
     static constexpr void SetComponentMask(ComponentMask& cmpMask)
     {
-        cmpMask |= Ecs::ComponentId<TCmp>::Mask();
+        cmpMask |= ComponentId<TCmp>::Mask();
     }
 
     template <typename TCmpA, typename TCmpB, typename ... TCmps>
     static constexpr void SetComponentMask(ComponentMask& cmpMask)
     {
-        cmpMask |= Ecs::ComponentId<TCmpA>::Mask();
+        cmpMask |= ComponentId<TCmpA>::Mask();
         SetComponentMask<TCmpB, TCmps...>(cmpMask);
     }
 
@@ -676,7 +678,7 @@ namespace Engine
         /// <typeparam name="...TCmps">Components to check for.</typeparam>
         /// <param name="callback">Callback to invoke.</param>
         template <typename ... TCmps>
-        inline void ForEach(typename meta::identity_t<ForEachCallback<TCmps...>> callback)
+        inline void ForEach(typename meta::identity<ForEachCallback<TCmps...>>::type callback)
         {
             const ComponentMask& cmpMask = GetComponentMask<TCmps...>();
             for (std::size_t i = 0; i < m_entities.GetSize(); i++)
@@ -685,7 +687,7 @@ namespace Engine
                     continue;
 
                 auto& entity = m_entities.Get(i);
-                if (Ecs::HasMask(GetComponentMask(entity), cmpMask))
+                if (HasMask(GetComponentMask(entity), cmpMask))
                     Unpack<TCmps...>(entity, callback);
             }
         }
@@ -715,11 +717,11 @@ namespace Engine
             ASSERT(IsValid(entity));
 
             // Get component masks
-            const ComponentMask& cmpMask = Ecs::ComponentId<TCmp>::Mask();
+            const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
             const ComponentMask& entityCmpMask = GetComponentMask(entity);
 
             // True if its subset
-            return Ecs::HasMask(entityCmpMask, cmpMask);
+            return HasMask(entityCmpMask, cmpMask);
         }
 
         /// <summary>
@@ -735,7 +737,7 @@ namespace Engine
             ASSERT(!HasComponent<TCmp>(entity));
 
             // Update entity component mask
-            const ComponentMask& cmpMask = Ecs::ComponentId<TCmp>::Mask();
+            const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
             ComponentMask& entityCmpMask = GetComponentMask(entity);
             entityCmpMask |= cmpMask;
 
@@ -753,7 +755,7 @@ namespace Engine
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
-                if (Ecs::HasMask(cmpHandle.mask, cmpMask))
+                if (HasMask(cmpHandle.mask, cmpMask))
                 {
                     cmpHandle.idx = cmpIdx;
                     found = true;
@@ -787,7 +789,7 @@ namespace Engine
             ASSERT(HasComponent<TCmp>(entity));
 
             // Get component masks
-            const ComponentMask& cmpMask = Ecs::ComponentId<TCmp>::Mask();
+            const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
 
             // Get component pool
             Pool<TCmp>& cmpPool = GetPool<TCmp>();
@@ -800,7 +802,7 @@ namespace Engine
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
-                if (Ecs::HasMask(cmpHandle.mask, cmpMask))
+                if (HasMask(cmpHandle.mask, cmpMask))
                 {
                     return cmpPool.Get(cmpHandle.idx);
                 }
@@ -821,7 +823,7 @@ namespace Engine
             ASSERT(IsValid(entity));
             ASSERT(HasComponent<TCmp>(entity));
 
-            const ComponentMask& cmpMask = Ecs::ComponentId<TCmp>::Mask();
+            const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
 
             // Broadcast component removed event
             m_eventBus.Broadcast<ComponentRemovedEv<TCmp>>(entity, ComponentRef<TCmp>(entity));
@@ -842,7 +844,7 @@ namespace Engine
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
-                if (Ecs::HasMask(cmpHandle.mask, cmpMask))
+                if (HasMask(cmpHandle.mask, cmpMask))
                 {
                     cmpPool.Remove(cmpHandle.idx);
                     cmpHandles.Remove(cmpHandle);
@@ -899,7 +901,7 @@ namespace Engine
         inline static constexpr ComponentMask GetComponentMask()
         {
             ComponentMask cmpMask;
-            Ecs::SetComponentMask<TCmps...>(cmpMask);
+            SetComponentMask<TCmps...>(cmpMask);
             return cmpMask;
         }
 
@@ -974,7 +976,7 @@ namespace Engine
         /// <param name="entity">The entity to get components from.</param>
         /// <param name="callback">The callback to forward components.</param>
         template <typename ... TCmps>
-        void Unpack(const Entity& entity, typename meta::identity_t<ForEachCallback<TCmps...>> callback)
+        void Unpack(const Entity& entity, typename meta::identity<ForEachCallback<TCmps...>>::type callback)
         {
             return callback(entity, UnpackImpl<TCmps>(entity)...);
         }
@@ -988,7 +990,7 @@ namespace Engine
         template <typename TCmp>
         inline Pool<TCmp>& GetPool()
         {
-            const ComponentMask& cmpMask = Ecs::ComponentId<TCmp>::Mask();
+            const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
             Pool<TCmp>* pPool;
 
             if (m_cmpPoolMap.find(cmpMask) != m_cmpPoolMap.end())
@@ -1084,7 +1086,7 @@ namespace Engine
     {
         ASSERT(m_pEntityMgr != nullptr);
         auto mask = m_pEntityMgr->GetComponentMask<TCmps...>();
-        return Ecs::HasMask(GetComponentMask(), mask);
+        return HasMask(GetComponentMask(), mask);
     }
 
     /// <summary>
@@ -1104,7 +1106,7 @@ namespace Engine
         inline EntityManager& GetEntityMgr() { return *m_pEntityMgr; }
 
     private:
-        friend class SystemMgr;
+        friend class SystemManager;
 
         virtual void Initialize() = 0;
         virtual void Update(const Time& deltaTime) = 0;
@@ -1115,10 +1117,10 @@ namespace Engine
         EntityManager* m_pEntityMgr;
     };
 
-    class SystemMgr : NoCopy
+    class SystemManager : NoCopy
     {
     public:
-        SystemMgr(EventBus& eventBus, EntityManager& entityMgr)
+        SystemManager(EventBus& eventBus, EntityManager& entityMgr)
             : m_eventBus(eventBus)
             , m_entityMgr(entityMgr)
         {}
@@ -1128,7 +1130,7 @@ namespace Engine
         {
             auto sys = new TSys(std::forward<TArgs>(args)...);
             m_systems.emplace_back(sys);
-            m_systemMap.insert(std::make_pair(TypeId<TSys>::Id(), sys));
+            m_systemMap.insert(std::make_pair(Type<TSys>::Id(), sys));
 
             sys->m_pEventBus = &m_eventBus;
             sys->m_pEntityMgr = &m_entityMgr;
@@ -1137,7 +1139,7 @@ namespace Engine
         template <typename TSys>
         TSys& GetSystem()
         {
-            std::size_t id = TypeId<TSys>::Id();
+            std::size_t id = Type<TSys>::Id();
             ASSERT(m_systemMap.find(id) != m_systemMap.end());
 
             return *static_cast<TSys*>(m_systemMap[id]);

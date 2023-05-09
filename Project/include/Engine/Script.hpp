@@ -174,6 +174,7 @@ namespace Engine
 		virtual void* Ptr() = 0;
 	};
 
+	// Lives within wren VM
 	template<typename T>
 	struct ScriptObjVal : public ScriptObj
 	{
@@ -183,6 +184,7 @@ namespace Engine
 		typename std::aligned_storage<sizeof(T), alignof(T)>::type obj;
 	};
 
+	// Lives within host
 	template<typename T>
 	struct ScriptObjPtr : public ScriptObj
 	{

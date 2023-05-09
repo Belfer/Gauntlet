@@ -103,17 +103,14 @@ namespace Engine
 		template<typename T>
 		struct identity { typedef T type; };
 
-		template<typename T>
-		using identity_t = typename identity<T>::type;
-
 		//https://stackoverflow.com/questions/27501400/the-implementation-of-stdforward
 		template<typename T>
-		T&& forward(typename identity_t<T>&& param)
+		T&& forward(typename identity<T>::type&& param)
 		{
-			return static_cast<identity<T>::type&&>(param);
+			return static_cast<typename identity<T>::type&&>(param);
 		}
 
 		template<typename Dst>
-		Dst implicit_cast(typename identity_t<Dst> t) { return t; }
+		Dst implicit_cast(typename identity<Dst>::type t) { return t; }
 	}
 }
