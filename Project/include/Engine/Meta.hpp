@@ -58,6 +58,10 @@ namespace Engine
 		template<class C, class R, class... Args>
 		struct function_traits<R(C::*)(Args...)> : public function_traits<R(Args...)> {};
 
+		// const member function pointer
+		template<class C, class R, class... Args>
+		struct function_traits<R(C::*)(Args...) const> : public function_traits<R(Args...)> {};
+
 		template<class R, class... Args>
 		struct function_traits<R(Args...)>
 		{
@@ -91,5 +95,25 @@ namespace Engine
 			template<std::size_t N>
 			using parameter_t = typename parameter<N>::type;
 		};
+
+
+		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+		template<typename T>
+		struct identity { typedef T type; };
+
+		template<typename T>
+		using identity_t = typename identity<T>::type;
+
+		//https://stackoverflow.com/questions/27501400/the-implementation-of-stdforward
+		template<typename T>
+		T&& forward(typename identity_t<T>&& param)
+		{
+			return static_cast<identity<T>::type&&>(param);
+		}
+
+		template<typename Dst>
+		Dst implicit_cast(typename identity_t<Dst> t) { return t; }
 	}
 }

@@ -5,7 +5,6 @@ namespace Engine
 	class Window
 	{
 	public:
-		static bool IsOpen();
 		static void GetSize(int* width, int* height);
 		
 	private:
@@ -18,6 +17,7 @@ namespace Engine
 		static void* GetWindowPtr();
 		static void* GetLoadProc();
 
+		static bool IsOpen();
 		static void PollEvents();
 		static void Display();
 	};

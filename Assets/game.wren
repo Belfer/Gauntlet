@@ -1,6 +1,7 @@
 import "random" for Random
 import "core" for Timer, Time, File
 import "math" for Vec3
+import "ecs" for Entity
 
 class Game {
 
@@ -22,10 +23,27 @@ class Game {
         __timer2.start()
 
         var v1 = Vec3.new(1, 0, 0)
-        var v2 = Vec3.new(1, 0, 0)
+        var v2 = Vec3.new(0, 1, 0)
         System.print(Vec3.dot(v1, v2))
         System.print(Vec3.cross(v1, v2))
-        //System.print(v.length)
+        System.print(v1[0])
+        
+        v1.set(0, 1, 2)
+        System.print(v1[2])
+        
+        var v3 = v1 + v2
+        System.print(v3)
+        Vec3.normalize(v3)
+        System.print(v3)
+
+        System.print(v3 - v2)
+        System.print(-v2)
+
+        System.print(v2 * 2)
+        System.print(v2 / 2)
+
+        var e = Entity.new()
+        System.print(e.isValid())
     }
 
     static update() {

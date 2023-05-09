@@ -38,10 +38,15 @@ namespace Engine
 		static int Run(int argc, char** argv);
 
 	private:
+		friend class EditorApplication;
+
 		static bool Initialize();
 		static void Shutdown();
 
+		static bool IsRunning();
+		static void PollEvents();
 		static void Update();
 		static void Render();
+		static void Display();
 	};
 }

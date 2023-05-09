@@ -15,10 +15,12 @@ namespace Engine
 		if (!Initialize())
 			return EXIT_FAILURE;
 
-		while (Window::IsOpen())
+		while (IsRunning())
 		{
+			PollEvents();
 			Update();
 			Render();
+			Display();
 		}
 
 		Shutdown();
@@ -56,19 +58,33 @@ namespace Engine
 		Window::Destroy();
 	}
 
-	void Application::Update()
+	bool Application::IsRunning()
 	{
+		return Window::IsOpen();
+	}
+
+	void Application::PollEvents()
+	{
+		//Script::CollectGarbage();
 		Time::Update();
 		Window::PollEvents();
+	}
+
+	void Application::Update()
+	{
 		Script::Update();
 	}
 
 	void Application::Render()
 	{
-		Graphics::NewFrame();
 		Script::Render();
-		//Profiler::DrawUI();
 		Graphics::Render();
+		Graphics::NewFrame();
+	}
+
+	void Application::Display()
+	{
+		Graphics::EndFrame();
 		Window::Display();
 	}
 }

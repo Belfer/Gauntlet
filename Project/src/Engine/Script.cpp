@@ -2,11 +2,13 @@
 #include "Engine/Time.hpp"
 #include "Engine/File.hpp"
 #include "Engine/Math.hpp"
+#include "Engine/Ecs.hpp"
 
 #include <wren.hpp>
 #include <cstdio>
 #include <cstring>
 #include <unordered_map>
+#include <functional>
 
 extern "C" {
 #include "wren_opt_meta.h"
@@ -16,6 +18,7 @@ extern "C" {
 extern "C" {
 #include "core_wren.h"
 #include "math_wren.h"
+#include "ecs_wren.h"
 #include "audio_wren.h"
 #include "graphics_wren.h"
 #include "physics_wren.h"
@@ -128,6 +131,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 
 	ENGINE_MODULE(core);
 	ENGINE_MODULE(math);
+	ENGINE_MODULE(ecs);
 	ENGINE_MODULE(audio);
 	ENGINE_MODULE(graphics);
 	ENGINE_MODULE(physics);
@@ -283,6 +287,21 @@ void Script::Render()
 	}
 }
 
+void Script::CollectGarbage()
+{
+	wrenCollectGarbage(s_vm);
+}
+
+bool Script::HasError()
+{
+	return s_error;
+}
+
+void Script::ClearError()
+{
+	s_error = false;
+}
+
 static void BindEngineApi()
 {
 	Script::BeginModule("core");
@@ -315,9 +334,41 @@ static void BindEngineApi()
 	{
 		Script::BeginClass<Vec3, float, float, float>("Vec3");
 		{
-			Script::BindFunction<decltype(&Vec3::Length), &Vec3::Length>(false, "length");
+			Script::BindGetter<Vec3, decltype(Vec3::x), &Vec3::x>("x");
+			Script::BindSetter<Vec3, decltype(Vec3::x), &Vec3::x>("x=(_)");
+			Script::BindGetter<Vec3, decltype(Vec3::y), &Vec3::y>("y");
+			Script::BindSetter<Vec3, decltype(Vec3::y), &Vec3::y>("y=(_)");
+			Script::BindGetter<Vec3, decltype(Vec3::z), &Vec3::z>("z");
+			Script::BindSetter<Vec3, decltype(Vec3::z), &Vec3::z>("z=(_)");
+			Script::BindFunction<decltype(&Vec3::SqrMagnitude), &Vec3::SqrMagnitude>(false, "sqrMagnitude");
+			Script::BindFunction<decltype(&Vec3::Magnitude), &Vec3::Magnitude>(false, "magnitude");
+			Script::BindFunction<decltype(&Vec3::Normalized), &Vec3::Normalized>(false, "normalized");
+			Script::BindFunction<decltype(&Vec3::At), &Vec3::At>(false, "at(_)");
+			Script::BindFunction<decltype(&Vec3::Set), &Vec3::Set>(false, "set(_,_,_)");
+			Script::BindFunction<decltype(&Vec3::Plus), &Vec3::Plus>(false, "+(_)");
+			Script::BindFunction<decltype(&Vec3::Negate), &Vec3::Negate>(false, "negate");
+			Script::BindFunction<decltype(&Vec3::Minus), &Vec3::Minus>(false, "-(_)");
+			Script::BindFunction<decltype(&Vec3::Mul), &Vec3::Mul>(false, "*(_)");
+			Script::BindFunction<decltype(&Vec3::Div), &Vec3::Div>(false, "/(_)");
 			Script::BindFunction<decltype(&Vec3::Dot), &Vec3::Dot>(true, "dot(_,_)");
+			Script::BindFunction<decltype(&Vec3::Normalize), &Vec3::Normalize>(true, "normalize(_)");
 			Script::BindFunction<decltype(&Vec3::Cross), &Vec3::Cross>(true, "cross(_,_)");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
+
+	Script::BeginModule("ecs");
+	{
+		Script::BeginClass<Entity>("Entity");
+		{
+			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid()");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Entity>("EntityManager");
+		{
+			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid()");
 		}
 		Script::EndClass();
 	}
@@ -370,32 +421,32 @@ void Script::EnsureSlots(WrenVM* vm, int numSlots)
 	wrenEnsureSlots(vm, numSlots);
 }
 
-double ScriptInvokeArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
-void ScriptInvokeArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
+double ScriptArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
+void ScriptArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
 
-float ScriptInvokeArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
-void ScriptInvokeArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+float ScriptArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
+void ScriptArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
 
-int ScriptInvokeArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
-void ScriptInvokeArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+int ScriptArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
+void ScriptArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
 
-unsigned ScriptInvokeArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
-void ScriptInvokeArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+unsigned ScriptArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
+void ScriptArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
 
-bool ScriptInvokeArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
-void ScriptInvokeArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
+bool ScriptArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
+void ScriptArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
 
-const char* ScriptInvokeArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
-void ScriptInvokeArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
+const char* ScriptArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
+void ScriptArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
 
-std::string ScriptInvokeArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void ScriptInvokeArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+std::string ScriptArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void ScriptArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
-std::string ScriptInvokeArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void ScriptInvokeArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+std::string ScriptArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void ScriptArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
-std::string ScriptInvokeArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void ScriptInvokeArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+std::string ScriptArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
+void ScriptArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
-void* ScriptInvokeArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
-void* ScriptInvokeArg<void*>::Set(WrenVM* vm, int slot, int classSlot, std::size_t size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }
+void* ScriptArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
+void* ScriptArg<void*>::Set(WrenVM* vm, int slot, int classSlot, std::size_t size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }

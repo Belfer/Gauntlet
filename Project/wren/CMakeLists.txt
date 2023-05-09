@@ -1,0 +1,10 @@
+cmake_minimum_required (VERSION 3.1)
+
+include("${CMAKE_MODULE_PATH}/FileEmbed.cmake")
+FileEmbedSetup()
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/audio.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/ecs.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/core.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/graphics.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/math.wren)
+FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/physics.wren)

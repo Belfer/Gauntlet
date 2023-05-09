@@ -1,6 +1,7 @@
 #include "Engine/Graphics.hpp"
 
 #include "Engine/Log.hpp"
+#include "Engine/Guard.hpp"
 #include "Engine/Window.hpp"
 
 #include <glad/glad.h>
@@ -75,7 +76,7 @@ namespace Engine
 
     void Graphics::LoadShader(Pipeline& pipeline, const Resource<ShaderData>& resource)
     {
-        assert(resource.HasData() && "Shader resource not loaded!");
+        ASSERT(resource.HasData(), "Shader resource not loaded!");
 
         const std::string src = resource.GetData().text;
         const std::string vertSrc = fmt::format("{}{}{}{}", GLSL_VERSION, GLSL_HEADER, GLSL_VERT_SHADER, src);
@@ -92,7 +93,7 @@ namespace Engine
 
         for (const auto& res : resources)
         {
-            assert(res.HasData() && "Mesh resource not loaded!");
+            ASSERT(res.HasData(), "Mesh resource not loaded!");
             const auto& modelData = res.GetData();
 
             for (const auto& mesh : modelData.meshes)
@@ -203,10 +204,10 @@ namespace Engine
                     for (GLsizei k = 0; k < 4; ++k)
                         pData[y * pipeline.settings.textureSize * 4 + x * 4 + k] = k == 3 ? 255 : (((x / 16) + (y / 16)) % 2) == 0 ? color[k] : 0;
 #else
-            assert(res.HasData() && "Texture resource not loaded!");
+            ASSERT(res.HasData(), "Texture resource not loaded!");
             const auto& data = res.GetData();
 
-            assert(data.channels == 4 && "Only RGBA textures can be loaded!");
+            ASSERT(data.channels == 4, "Only RGBA textures can be loaded!");
             stbir_resize_uint8(data.pixels.data(), data.width, data.height, 0, pData, pipeline.settings.textureSize, pipeline.settings.textureSize, 0, 4);
 #endif
 
@@ -277,7 +278,7 @@ namespace Engine
                 const auto& mesh = modelData.meshes[idx];
                 if (mesh.materialIdx >= 0)
                 {
-                    assert(modelData.materials.size() > mesh.materialIdx && "Model does not contain material index!");
+                    ASSERT(modelData.materials.size() > mesh.materialIdx, "Model does not contain material index!");
                     const auto& material = modelData.materials[mesh.materialIdx];
 
                     drawBatch.drawData.diffuse = material.diffuse;
@@ -289,21 +290,21 @@ namespace Engine
                     if (material.diffuseMap.HasData())
                     {
                         auto it2 = pipeline.textureInfoMap.find(material.diffuseMap.GetHash());
-                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        ASSERT(it2 != pipeline.textureInfoMap.end(), "No texture info for draw call!");
                         drawBatch.drawData.diffuseMap = (f32)it2->second.index;
                     }
 
                     if (material.normalMap.HasData())
                     {
                         auto it2 = pipeline.textureInfoMap.find(material.normalMap.GetHash());
-                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        ASSERT(it2 != pipeline.textureInfoMap.end(), "No texture info for draw call!");
                         drawBatch.drawData.normalMap = (f32)it2->second.index;
                     }
 
                     if (material.diffuseMap.HasData())
                     {
                         auto it2 = pipeline.textureInfoMap.find(material.diffuseMap.GetHash());
-                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        ASSERT(it2 != pipeline.textureInfoMap.end(), "No texture info for draw call!");
                         drawBatch.drawData.emmisionMap = (f32)it2->second.index;
                     }
 
@@ -311,21 +312,21 @@ namespace Engine
                     if (material.metallicMap.HasData())
                     {
                         auto it2 = pipeline.textureInfoMap.find(material.metallicMap.GetHash());
-                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        ASSERT(it2 != pipeline.textureInfoMap.end(), "No texture info for draw call!");
                         drawBatch.drawData.metallicMap = (f32)it2->second.index;
                     }
 
                     if (material.roughnessMap.HasData())
                     {
                         auto it2 = pipeline.textureInfoMap.find(material.roughnessMap.GetHash());
-                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        ASSERT(it2 != pipeline.textureInfoMap.end(), "No texture info for draw call!");
                         drawBatch.drawData.roughnessMap = (f32)it2->second.index;
                     }
 
                     if (material.aoMap.HasData())
                     {
                         auto it2 = pipeline.textureInfoMap.find(material.aoMap.GetHash());
-                        assert(it2 != pipeline.textureInfoMap.end() && "No texture info for draw call!");
+                        ASSERT(it2 != pipeline.textureInfoMap.end(), "No texture info for draw call!");
                         drawBatch.drawData.aoMap = (f32)it2->second.index;
                     }
                 }
@@ -342,7 +343,7 @@ namespace Engine
     void Graphics::DrawStatic(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix)
     {
         auto it = pipeline.drawBatchMap.find(model.GetHash());
-        assert(it != pipeline.drawBatchMap.end() && "There are no caches for model!");
+        ASSERT(it != pipeline.drawBatchMap.end(), "There are no caches for model!");
         auto& drawBatch = it->second;
 
         Pipeline::InstanceData instance;
@@ -353,7 +354,7 @@ namespace Engine
     void Graphics::DrawSkinned(Pipeline& pipeline, const Resource<ModelData>& model, const glm::mat4& matrix, const std::string& animClip, f32 time)
     {
         auto it = pipeline.drawBatchMap.find(model.GetHash());
-        assert(it != pipeline.drawBatchMap.end() && "There are no caches for model!");
+        ASSERT(it != pipeline.drawBatchMap.end(), "There are no caches for model!");
         auto& drawBatch = it->second;
 
         Pipeline::InstanceData instance;
@@ -382,7 +383,7 @@ namespace Engine
 
                 std::size_t hash = drawBatch.model.GetHash() ^ idx;
                 auto it3 = pipeline.meshInfoMap.find(hash);
-                assert(it3 != pipeline.meshInfoMap.end() && "No mesh info for draw call!");
+                ASSERT(it3 != pipeline.meshInfoMap.end(), "No mesh info for draw call!");
                 const auto& meshInfo = it3->second;
 
                 Pipeline::DrawCommand cmd;
@@ -669,6 +670,42 @@ namespace Engine
             return false;
         }
 
+        //ImGui::CreateContext();
+        //ImPlot::CreateContext();
+        //ImGui_Impl_Init();
+        //ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+        //
+        //float ys;
+        //float xs;
+        //glfwGetWindowContentScale(device::get_window(), &xs, &ys);
+        //ui_scale = (xs + ys) / 2.0f;
+        //
+        //ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        //
+        //ImGuiIO& io = ImGui::GetIO();
+        //
+        //const float UIScale = ui_scale;
+        //const float fontSize = 14.0f;
+        //const float iconSize = 12.0f;
+
+        //ImFontConfig config;
+        //config.OversampleH = 8;
+        //config.OversampleV = 8;
+        //io.Fonts->AddFontFromFileTTF(fileio::get_path("[games]/shared/fonts/DroidSans.ttf").c_str(), fontSize * UIScale, &config);
+        //static const ImWchar icons_ranges[] = { 0xf000, 0xf3ff, 0 }; // will not be copied by AddFont* so keep in scope.
+        //config.MergeMode = true;
+        //config.OversampleH = 8;
+        //config.OversampleV = 8;
+
+        //std::string fontpath = fileio::get_path("[games]/shared/fonts/FontAwesome5FreeSolid900.otf");
+        //io.Fonts->AddFontFromFileTTF(fontpath.c_str(), iconSize * UIScale, &config, icons_ranges);
+
+        //const std::string iniPath = File::GetPath("[save]/imgui.ini");
+        //const char* constStr = iniPath.c_str();
+        //char* str = new char[iniPath.size() + 1];
+        //strcpy(str, constStr);
+        //io.IniFilename = str;
+
         return true;
     }
 
@@ -740,6 +777,18 @@ namespace Engine
         Dispose_DebugDraw();
     }
 
+    void Graphics::Render()
+    {
+        i32 width, height;
+        Window::GetSize(&width, &height);
+
+        glViewport(0, 0, width, height);
+        glClearColor(0, 0, 0, 0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+        //DrawDebug();
+    }
+
     void Graphics::NewFrame()
     {
         ImGui_ImplGlfw_NewFrame();
@@ -747,10 +796,8 @@ namespace Engine
         ImGui::NewFrame();
     }
 
-    void Graphics::Render()
+    void Graphics::EndFrame()
     {
-        //DrawDebug();
-
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }

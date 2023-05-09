@@ -1,112 +1,86 @@
-#include "inspector.h"
+#include "Editor/Inspector.hpp"
 
-#if defined(PLATFORM_PC) && (defined(DEBUG) || defined(PROFILE))
-#include "IconsFontAwesome5.h"
-#include "fileio.h"
-#include "script.h"
-#include "data.h"
-#include "log.h"
-#include "configuration.h"
-#include "version.h"
-#include "profiler.h"
-#include "device.h"
-#include "render.h"
-#include "tools.h"
-#include "device_pc.h"
+#include "Engine/Application.hpp"
+#include "Engine/Window.hpp"
+#include "Engine/File.hpp"
+#include "Engine/Time.hpp"
+#include "Engine/Script.hpp"
+#include "Engine/Log.hpp"
+#include "Engine/Profiler.hpp"
+
+// TODO: Look into https://github.com/juliettef/IconFontCppHeaders
+//#include "IconsFontAwesome5.h"
+//#include "Engine/Configuration.hpp"
+//#include "version.h"
+//#include "device.h"
+//#include "render.h"
+//#include "tools.h"
+//#include "device_pc.h"
+
 #include <imgui.h>
-#include <imgui_impl.h>
-#include <imgui_internal.h>
-#include <implot.h>
-#include <GLFW/glfw3.h>
+//#include <implot.h>
 
-namespace xs::inspector::internal
+using namespace Engine;
+using namespace Editor;
+
+static bool paused = false;
+static float ui_scale = 1.0f;
+static bool show_registry = false;
+static bool show_profiler = false;
+static float ok_timer = 0.0f;
+static bool theme = false;
+static bool next_frame = false;
+
+static void EmbraceTheDarkness();
+static void FollowTheLight();
+static void GoGray();
+
+void Inspector::Initialize()
 {
-	bool paused = false;
-	float ui_scale = 1.0f;
-	bool show_registry = false;
-	bool show_profiler = false;
-	void embrace_the_darkness();
-	void follow_the_light();
-	void go_gray();
-	float ok_timer = 0.0f;
-	bool theme = false;
-	bool next_frame;
-}
-
-using namespace xs::inspector::internal;
-
-void xs::inspector::initialize()
-{
-	ImGui::CreateContext();
-	ImPlot::CreateContext();
-	ImGui_Impl_Init();
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-
-	float ys;
-	float xs;
-	glfwGetWindowContentScale(device::get_window(), &xs, &ys);
-	internal::ui_scale = (xs + ys) / 2.0f;
-
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-
 	ImGuiIO& io = ImGui::GetIO();
 
-	const float UIScale = internal::ui_scale;
+	const float uiScale = 1.0f;
 	const float fontSize = 14.0f;
 	const float iconSize = 12.0f;
 
 	ImFontConfig config;
 	config.OversampleH = 8;
 	config.OversampleV = 8;
-	io.Fonts->AddFontFromFileTTF(fileio::get_path("[games]/shared/fonts/DroidSans.ttf").c_str(),
-		fontSize * UIScale,
-		&config);
+	io.Fonts->AddFontFromFileTTF(ENGINE_PATH"/fonts/DroidSans.ttf", fontSize * uiScale, &config);
 	static const ImWchar icons_ranges[] = { 0xf000, 0xf3ff, 0 }; // will not be copied by AddFont* so keep in scope.
 	config.MergeMode = true;
 	config.OversampleH = 8;
 	config.OversampleV = 8;
+	io.Fonts->AddFontFromFileTTF(ENGINE_PATH"/fonts/FontAwesome5FreeSolid900.otf", iconSize * uiScale, &config, icons_ranges);
 
-	std::string fontpath = fileio::get_path("[games]/shared/fonts/FontAwesome5FreeSolid900.otf");
-	io.Fonts->AddFontFromFileTTF(fontpath.c_str(), iconSize * UIScale, &config, icons_ranges);
-
-	const std::string iniPath = fileio::get_path("[save]/imgui.ini");
-	const char* constStr = iniPath.c_str();
-	char* str = new char[iniPath.size() + 1];
-	strcpy(str, constStr);
-	io.IniFilename = str;
-
-	xs::inspector::internal::go_gray();
+	GoGray();
 }
 
-void xs::inspector::shutdown()
+void Inspector::Shutdown()
 {
-	ImGui_Impl_Shutdown();
-	ImGui::DestroyContext();
 }
 
 void Tooltip(const char* tooltip)
 {
-	if (ImGui::IsItemHovered() && GImGui->HoveredIdTimer > 0.6f)
-	{
-		ImGui::BeginTooltip();
-		ImGui::SetTooltip("%s", tooltip);
-		ImGui::EndTooltip();
-	}
+	//if (ImGui::IsItemHovered() && GImGui->HoveredIdTimer > 0.6f)
+	//{
+	//	ImGui::BeginTooltip();
+	//	ImGui::SetTooltip("%s", tooltip);
+	//	ImGui::EndTooltip();
+	//}
 }
 
-void xs::inspector::render(float dt)
+void Inspector::Render()
 {
-	ImGui_Impl_NewFrame();
+	//ImGui::ShowDemoWindow();
 
-	// ImGui::ShowDemoWindow();
+	ok_timer -= Time::GetDeltaTime();
 
-	internal::ok_timer -= dt;
-
-	if (xs::script::has_error() ||
-		internal::show_registry ||
-		internal::show_profiler ||
-		(ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
+	if (Script::HasError() || show_registry || show_profiler
+		|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
 	{
+		int width, height;
+		Window::GetSize(&width, &height);
 
 		bool true_that = true;
 		ImGui::Begin("Window", &true_that,
@@ -118,48 +92,48 @@ void xs::inspector::render(float dt)
 			ImGuiWindowFlags_NoSavedSettings |
 			ImGuiWindowFlags_NoScrollWithMouse);
 		ImGui::SetWindowPos({ 0,0 });
-		ImGui::SetWindowSize({ (float)(xs::device::get_width()), -1 });
+		ImGui::SetWindowSize({ (float)(width), -1 });
 
 
 		double hue = 0.0;
 		double dhue = 60.0;
 		ImGuiStyle& style = ImGui::GetStyle();
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
-		if (ImGui::Button(ICON_FA_SYNC_ALT))
+		if (ImGui::Button("\xef\x8b\xb1")) //ICON_FA_SYNC_ALT
 		{
-			render::reload();
-			script::shutdown();
-			script::configure();
-			script::initialize();
-			if (!xs::script::has_error())
-				internal::ok_timer = 4.0f;
+			//render::reload();
+			Script::Shutdown();
+			Script::Configure();
+			Script::Initialize();
+			if (!Script::HasError())
+				ok_timer = 4.0f;
 		}
 		Tooltip("Reload Game");
 
 		hue += dhue;
 		ImGui::SameLine();
-		if (internal::paused)
+		if (paused)
 		{
-			if (ImGui::Button(ICON_FA_PLAY))
-				internal::paused = false;
+			if (ImGui::Button("\xef\x81\x8b")) //ICON_FA_PLAY
+				paused = false;
 			Tooltip("Play");
 			ImGui::SameLine();
-			if (ImGui::Button(ICON_FA_FAST_FORWARD))
-				internal::next_frame = true;
+			if (ImGui::Button("\xef\x81\x90")) //ICON_FA_FAST_FORWARD
+				next_frame = true;
 			Tooltip("Next Frame");
 		}
 		else
 		{
-			if (ImGui::Button(ICON_FA_PAUSE))
-				internal::paused = true;
+			if (ImGui::Button("\xef\x81\x8c")) //ICON_FA_PAUSE
+				paused = true;
 			Tooltip("Pause");
 		}
 
 		hue += dhue;
 		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_DATABASE))
+		if (ImGui::Button("\xef\x87\x80")) //ICON_FA_DATABASE
 		{
-			internal::show_registry = !internal::show_registry;
+			show_registry = !show_registry;
 		}
 		Tooltip("Data");
 
@@ -167,106 +141,102 @@ void xs::inspector::render(float dt)
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button(ICON_FA_CHART_BAR))
+		if (ImGui::Button("\xef\x82\x80")) //ICON_FA_CHART_BAR
 		{
-			internal::show_profiler = !internal::show_profiler;
+			show_profiler = !show_profiler;
 		}
 		Tooltip("Profiler");
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button(ICON_FA_IMAGES))
+		if (ImGui::Button("\xef\x8c\x82")) //ICON_FA_IMAGES
 		{
-			render::reload_resources();
-			internal::next_frame = true;
+			//render::reload_resources();
+			next_frame = true;
 		}
 		Tooltip("Reload Art");
 
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button(ICON_FA_ADJUST))
+		if (ImGui::Button("\xef\x81\x82")) //ICON_FA_ADJUST
 		{
-			internal::theme = !internal::theme;
-			if (internal::theme)
-				internal::embrace_the_darkness();
+			theme = !theme;
+			if (theme)
+				EmbraceTheDarkness();
 			else
-				internal::go_gray();
+				GoGray();
 
 		}
 		Tooltip("Theme");
 
 		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
 		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_QUESTION_CIRCLE))
+		if (ImGui::Button("\xef\x81\x99")) //ICON_FA_QUESTION_CIRCLE
 		{
 		}
 		Tooltip("About");
 		ImGui::SameLine();
-		ImGui::Text("| xs %s |", xs::version::version_string.c_str());
+		//ImGui::Text("| xs %s |", xs::version::version_string.c_str());
 		ImGui::PopStyleColor();
 		Tooltip("Engine Version");
 
 		ImGui::SameLine();
-		if (internal::ok_timer > 0.0f) {
+		if (ok_timer > 0.0f) {
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 1.0f, 0.1f, 1.0f));
-			if (ImGui::Button(ICON_FA_CHECK_CIRCLE))
-				internal::ok_timer = 0.0f;
+			if (ImGui::Button("\xef\x81\x98")) //ICON_FA_CHECK_CIRCLE
+				ok_timer = 0.0f;
 			ImGui::PopStyleColor(1);
 			Tooltip("Reload Complete");
 		}
 
 		ImGui::SameLine();
-		if (xs::script::has_error())
+		if (Script::HasError())
 		{
-			internal::paused = true;
+			paused = true;
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.1f, 1.0f));
-			if (ImGui::Button(ICON_FA_TIMES_CIRCLE))
+			if (ImGui::Button("\xef\x81\x97")) //ICON_FA_TIMES_CIRCLE
 			{
-				xs::script::clear_error();
-				internal::paused = false;
+				Script::ClearError();
+				paused = false;
 			}
 			Tooltip("Script Error! Check output.");
 			ImGui::PopStyleColor(1);
 		}
 
-		if (xs::data::has_chages()) {
-			ImGui::SameLine();
-			ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
-			if (ImGui::Button(ICON_FA_EXCLAMATION_TRIANGLE)) {
-				internal::show_registry = true;
-			}
-			ImGui::PopStyleColor();
-			Tooltip("Data has unsaved changes");
-		}
+		//if (xs::data::has_chages()) {
+		//	ImGui::SameLine();
+		//	ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
+		//	if (ImGui::Button("\xef\x81\xb1")) { //ICON_FA_EXCLAMATION_TRIANGLE
+		//		show_registry = true;
+		//	}
+		//	ImGui::PopStyleColor();
+		//	Tooltip("Data has unsaved changes");
+		//}
 
 		ImGui::PopStyleColor();
 		ImGui::End();
 
-		if (internal::show_registry)
+		if (show_registry)
 		{
-			xs::data::inspect(internal::show_registry);
+			//xs::data::inspect(show_registry);
 		}
 
-		if (internal::show_profiler)
+		if (show_profiler)
 		{
-			xs::profiler::inspect(internal::show_profiler);
+			//xs::profiler::inspect(show_profiler);
 		}
 	}
-
-
-	ImGui::Render();
-	ImGui_Impl_RenderDrawData(ImGui::GetDrawData());
 }
 
-bool xs::inspector::paused()
+bool Inspector::IsPaused()
 {
-	bool t = internal::paused && !internal::next_frame;
-	internal::next_frame = false;
+	bool t = paused && !next_frame;
+	next_frame = false;
 	return t;
 }
 
-void xs::inspector::internal::embrace_the_darkness()
+static void EmbraceTheDarkness()
 {
 	ImVec4* colors = ImGui::GetStyle().Colors;
 	colors[ImGuiCol_Text] = ImVec4(1.00f, 1.00f, 1.00f, 1.00f);
@@ -351,7 +321,7 @@ void xs::inspector::internal::embrace_the_darkness()
 	style.FrameBorderSize = 0;
 }
 
-void xs::inspector::internal::follow_the_light()
+static void FollowTheLight()
 {
 	ImVec4* colors = ImGui::GetStyle().Colors;
 	colors[ImGuiCol_Text] = ImVec4(0.00f, 0.00f, 0.00f, 1.00f);
@@ -413,7 +383,7 @@ void xs::inspector::internal::follow_the_light()
 	style.TabBorderSize = 0;
 }
 
-void xs::inspector::internal::go_gray()
+static void GoGray()
 {
 	ImVec4* colors = ImGui::GetStyle().Colors;
 	colors[ImGuiCol_Text] = ImVec4(1.00f, 1.00f, 1.00f, 1.00f);
@@ -497,4 +467,3 @@ void xs::inspector::internal::go_gray()
 	style.TabRounding = 4;
 	style.FrameBorderSize = 0;
 }
-#endif

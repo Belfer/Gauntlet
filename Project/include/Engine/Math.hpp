@@ -15,29 +15,46 @@
 
 namespace Engine
 {
-	class Vec3
+	struct Vec3
 	{
-	public:
 		Vec3(float x, float y, float z)
-			: x(x), y(y), z(z)
+			: v{ x, y, z }
+		{}
+
+		union
 		{
-		}
+			float v[3];
+			struct { float x, y, z; };
+		};
 
-		inline float Length() { return glm::sqrt(x * x + y * y + z * z); }
+		float SqrMagnitude();
+		float Magnitude();
+		Vec3 Normalized();
 
-		static float Dot(const Vec3& a, const Vec3& b)
-		{
-			return 0;
-		}
+		float At(int i);
+		inline float operator[](int i) { return At(i); }
 
-		static Vec3 Cross(const Vec3& a, const Vec3& b)
-		{
-			return Vec3(0, 0, 0);
-		}
+		void Set(float x, float y, float z);
 
-	private:
-		float x = 0;
-		float y = 0;
-		float z = 0;
+		Vec3 Plus(const Vec3& rhs);
+		inline Vec3 operator+(const Vec3& rhs) { return Plus(rhs); }
+
+		Vec3 Negate();
+		inline Vec3 operator-() { return Negate(); }
+
+		Vec3 Minus(const Vec3& rhs);
+		inline Vec3 operator-(const Vec3& rhs) { return Minus(rhs); }
+
+		Vec3 Mul(float rhs);
+		inline Vec3 operator*(float rhs) { return Mul(rhs); }
+
+		Vec3 Div(float rhs);
+		inline Vec3 operator/(float rhs) { return Div(rhs); }
+
+		static float Dot(const Vec3& a, const Vec3& b);
+		
+		static void Normalize(Vec3& v);
+
+		static Vec3 Cross(const Vec3& a, const Vec3& b);
 	};
 }

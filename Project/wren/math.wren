@@ -196,67 +196,60 @@ class Vec2 {
 
 // Representation of 3D vectors and points.
 foreign class Vec3 {
+
+    construct new() { }
+
     // 	Creates a new vector with given x, y, z components.
     construct new(x, y, z) { }
 
     // X component of the vector.
-    //foreign x
-    //foreign x=(v)
+    foreign x
+    foreign x=(v)
 
     // Y component of the vector.
-    //foreign y
-    //foreign y=(v)
+    foreign y
+    foreign y=(v)
 
     // Z component of the vector.
-    //foreign z
-    //foreign z=(v)
+    foreign z
+    foreign z=(v)
 
     // Returns the squared length of this vector.
-    //foreign sqrMagnitude
+    foreign sqrMagnitude
 
     // Returns the length of this vector.
-    //foreign magnitude
+    foreign magnitude
 
     // Returns this vector with a magnitude of 1.
-    //foreign normalized
+    foreign normalized
 
     // Access the x, y, z components using [0], [1], [2] respectively.
-    //[i] {
-    //    if (i == 0) {
-    //        return _x
-    //    } else if (i == 1) {
-    //        return _y
-    //    } else if (i == 2) {
-    //        return _z
-    //    }
-    //}
+    foreign at(i)
+    [i] { at(i) }
 
     // Set x, y and z components of an existing vector.
-    //set(x, y, z) {
-    //    _x = x
-    //    _y = y
-    //    _z = z
-    //}
+    foreign set(x, y, z)
 
     // Returns a formatted string for this vector.
-    //toString { "[%(_x), %(_y), %(_z)]" }
+    toString { "[%(x), %(y), %(z)]" }
 
     // Adds two vectors.
-    //+(other) { Vec3.new(x + other.x, y + other.y, z + other.z) }
+    foreign +(rhs)
 
     // Subtracts one vector from another.
-    //-{ Vec3.new(-x, -y, -z)}
-    //-(other) { this + -other }
+    foreign negate
+    - { negate }
+    foreign -(rhs)
 
     // Multiplies a vector by a number.
-    //*(v) { Vec3.new(x * v, y * v, z * v) }
+    foreign *(rhs)
 
     // 	Divides a vector by a number.
-    ///(v) { Vec3.new(x / v, y / v, z / v) }
+    foreign /(rhs)
 
     // Returns true if two vectors are approximately equal.
-    //==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) }
-    //!=(other) { !(this == other) }
+    //==(rhs) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) }
+    //!=(rhs) { !(this == other) }
 
     static left { Vec3.new(-1, 0, 0) }
     static right { Vec3.new(1, 0, 0) }
@@ -276,7 +269,7 @@ foreign class Vec3 {
     //static distance(a, b) { (a - b).magnitude }
 
     // Makes this vector have a magnitude of 1.
-    //static normalize(v) { Vec3.new(v.x, v.y, v.z).normalized }
+    foreign static normalize(v)
 
     // Multiplies two vectors component-wise.
     //static scale(a, b) { Vec3.new(a.x * b.x, a.y * b.y, a.z * b.z) }

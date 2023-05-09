@@ -20,6 +20,11 @@ namespace Engine
 		static void Update();
 		static void Render();
 
+		static void CollectGarbage();
+
+		static bool HasError();
+		static void ClearError();
+
 		static void BeginModule(const char* moduleName);
 		static void EndModule();
 
@@ -29,11 +34,17 @@ namespace Engine
 		static void EndClass();
 
 		template<typename F, F f>
-		static void BindFunction(bool isStatic, const char* funcName);
+		static void BindFunction(bool isStatic, const char* signature);
+
+		template<typename T, typename U, U T::* Field>
+		static void BindGetter(const char* signature);
+
+		template<typename T, typename U, U T::* Field>
+		static void BindSetter(const char* signature);
 
 	private:
 		template<typename T>
-		friend struct ScriptInvokeArg;
+		friend struct ScriptArg;
 
 		friend class ScriptInvokeImpl;
 
@@ -82,151 +93,183 @@ namespace Engine
 		static void EnsureSlots(WrenVM* vm, int numSlots);
 	};
 
+	// Script API inspired by: https://github.com/Nelarius/wrenpp
+
 	template<typename T>
-	struct ScriptInvokeArg;
+	struct ScriptArg;
 
 	template<>
-	struct ScriptInvokeArg<float>
+	struct ScriptArg<float>
 	{
 		static float Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, float val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<double>
+	struct ScriptArg<double>
 	{
 		static double Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, double val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<int>
+	struct ScriptArg<int>
 	{
 		static int Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, int val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<unsigned>
+	struct ScriptArg<unsigned>
 	{
 		static unsigned Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, unsigned val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<bool>
+	struct ScriptArg<bool>
 	{
 		static bool Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, bool val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<const char*>
+	struct ScriptArg<const char*>
 	{
 		static const char* Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, const char* val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<std::string>
+	struct ScriptArg<std::string>
 	{
 		static std::string Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, const std::string& val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<std::string&>
+	struct ScriptArg<std::string&>
 	{
 		static std::string Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, const std::string& val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<const std::string&>
+	struct ScriptArg<const std::string&>
 	{
 		static std::string Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, const std::string& val);
 	};
 
 	template<>
-	struct ScriptInvokeArg<void*>
+	struct ScriptArg<void*>
 	{
 		static void* Get(WrenVM* vm, int slot);
 		static void* Set(WrenVM* vm, int slot, int classSlot, std::size_t size);
 	};
 
+	struct ScriptObj
+	{
+		virtual ~ScriptObj() = default;
+		virtual void* Ptr() = 0;
+	};
+
 	template<typename T>
-	struct ScriptInvokeArg
+	struct ScriptObjVal : public ScriptObj
+	{
+		explicit ScriptObjVal() : obj() {}
+		virtual ~ScriptObjVal() { static_cast<T*>(Ptr())->~T(); }
+		void* Ptr() override { return &obj; }
+		typename std::aligned_storage<sizeof(T), alignof(T)>::type obj;
+	};
+
+	template<typename T>
+	struct ScriptObjPtr : public ScriptObj
+	{
+		explicit ScriptObjPtr(T* obj) : obj{ obj } {}
+		virtual ~ScriptObjPtr() = default;
+		void* Ptr() override { return obj; }
+		T* obj;
+	};
+
+	template<typename T>
+	struct ScriptArg
 	{
 		static T Get(WrenVM* vm, int slot)
 		{
-			return *static_cast<T*>(ScriptInvokeArg<void*>::Get(vm, slot));
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, slot));
+			return *static_cast<T*>(obj->Ptr());
 		}
 
 		static void Set(WrenVM* vm, int slot, T val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptInvokeArg<void*>::Set(vm, slot, slot, sizeof(T))) T(val);
+			ScriptObj* obj = new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjVal<T>))) ScriptObjVal<T>();
+			new (obj->Ptr()) T(val);
 		}
 	};
 
 	template<typename T>
-	struct ScriptInvokeArg<T&>
+	struct ScriptArg<T&>
 	{
 		static T& Get(WrenVM* vm, int slot)
 		{
-			return *static_cast<T*>(ScriptInvokeArg<void*>::Get(vm, slot));
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, slot));
+			return *static_cast<T*>(obj->Ptr());
 		}
 
 		static void Set(WrenVM* vm, int slot, T& val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptInvokeArg<void*>::Set(vm, slot, slot, sizeof(T))) T(val);
+			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(&val);
 		}
 	};
 
 	template<typename T>
-	struct ScriptInvokeArg<const T&>
+	struct ScriptArg<const T&>
 	{
 		static const T& Get(WrenVM* vm, int slot)
 		{
-			return *static_cast<T*>(ScriptInvokeArg<void*>::Get(vm, slot));
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, slot));
+			return *static_cast<T*>(obj->Ptr());
 		}
 
 		static void Set(WrenVM* vm, int slot, const T& val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptInvokeArg<void*>::Set(vm, slot, slot, sizeof(T))) T(val);
+			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(&val);
 		}
 	};
 
 	template<typename T>
-	struct ScriptInvokeArg<T*>
+	struct ScriptArg<T*>
 	{
 		static T* Get(WrenVM* vm, int slot)
 		{
-			return static_cast<T*>(ScriptInvokeArg<void*>::Get(vm, slot));
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, slot));
+			return static_cast<T*>(obj->Ptr());
 		}
 
 		static void Set(WrenVM* vm, int slot, T* val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptInvokeArg<void*>::Set(vm, slot, slot, sizeof(T))) T(val);
+			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(val);
 		}
 	};
 
 	template<typename T>
-	struct ScriptInvokeArg<const T*>
+	struct ScriptArg<const T*>
 	{
 		static const T* Get(WrenVM* vm, int slot)
 		{
-			return static_cast<T*>(ScriptInvokeArg<void*>::Get(vm, slot));
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, slot));
+			return static_cast<T*>(obj->Ptr());
 		}
 
-		static void Set(WrenVM* vm, int slot, T* val)
+		static void Set(WrenVM* vm, int slot, const T* val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptInvokeArg<void*>::Set(vm, slot, slot, sizeof(T))) T(val);
+			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(val);
 		}
 	};
 
@@ -254,12 +297,21 @@ namespace Engine
 			return CallImpl(vm, f, meta::make_index_sequence<arity>{});
 		}
 
+		// const member function pointer
+		template<typename R, typename C, typename... Args>
+		static R CallWithArguments(WrenVM* vm, R(C::* f)(Args...) const)
+		{
+			constexpr std::size_t arity = meta::function_traits<decltype(f)>::arity;
+			Script::EnsureSlots(vm, arity);
+			return CallImpl(vm, f, meta::make_index_sequence<arity>{});
+		}
+
 		// function pointer
 		template<typename R, typename... Args, std::size_t... index>
 		static R CallImpl(WrenVM* vm, R(*f)(Args...), meta::index_sequence<index...>)
 		{
 			using Traits = meta::function_traits<meta::remove_reference_t<decltype(f)>>;
-			return f(ScriptInvokeArg<typename Traits::template argument<index>::type>::Get(vm, index + 1)...);
+			return f(ScriptArg<typename Traits::template argument_t<index>>::Get(vm, index + 1)...);
 		}
 
 		// member function pointer
@@ -267,8 +319,19 @@ namespace Engine
 		static R CallImpl(WrenVM* vm, R(C::* f)(Args...), meta::index_sequence<index...>)
 		{
 			using Traits = meta::function_traits<decltype(f)>;
-			C* obj = static_cast<C*>(ScriptInvokeArg<void*>::Get(vm, 0));
-			return (obj->*f)(ScriptInvokeArg<typename Traits::template ArgumentType<index>>::Get(vm, index + 1)...);
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, 0));
+			C* ptr = static_cast<C*>(obj->Ptr());
+			return (ptr->*f)(ScriptArg<typename Traits::template argument_t<index>>::Get(vm, index + 1)...);
+		}
+
+		// const member function pointer
+		template<typename R, typename C, typename... Args, std::size_t... index>
+		static R CallImpl(WrenVM* vm, R(C::* f)(Args...) const, meta::index_sequence<index...>)
+		{
+			using Traits = meta::function_traits<decltype(f)>;
+			ScriptObj* obj = static_cast<ScriptObj*>(ScriptArg<void*>::Get(vm, 0));
+			C* ptr = static_cast<C*>(obj->Ptr());
+			return (ptr->*f)(ScriptArg<typename Traits::template argument_t<index>>::Get(vm, index + 1)...);
 		}
 	};
 
@@ -295,6 +358,13 @@ namespace Engine
 		{
 			ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(C::*)(Args...)>(f));
 		}
+
+		// const member function pointer
+		template<typename R, typename C, typename... Args>
+		static void Call(WrenVM* vm, R(C::* f)(Args...) const)
+		{
+			ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(C::*)(Args...) const>(f));
+		}
 	};
 
 	template<>
@@ -309,7 +379,7 @@ namespace Engine
 		static void Call(WrenVM* vm, R(*f)(Args...))
 		{
 			using ReturnType = typename meta::function_traits<meta::remove_reference_t<decltype(f)>>::return_type;
-			ScriptInvokeArg<ReturnType>::Set(vm, 0, ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(*)(Args...)>(f)));
+			ScriptArg<ReturnType>::Set(vm, 0, ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(*)(Args...)>(f)));
 		}
 
 		// member function pointer
@@ -317,7 +387,15 @@ namespace Engine
 		static void Call(WrenVM* vm, R(C::* f)(Args...))
 		{
 			using ReturnType = typename meta::function_traits<meta::remove_reference_t<decltype(f)>>::return_type;
-			ScriptInvokeArg<ReturnType>::Set(vm, 0, ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(C::*)(Args...)>(f)));
+			ScriptArg<ReturnType>::Set(vm, 0, ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(C::*)(Args...)>(f)));
+		}
+
+		// const member function pointer
+		template<typename R, typename C, typename... Args>
+		static void Call(WrenVM* vm, R(C::* f)(Args...) const)
+		{
+			using ReturnType = typename meta::function_traits<meta::remove_reference_t<decltype(f)>>::return_type;
+			ScriptArg<ReturnType>::Set(vm, 0, ScriptInvokeImpl::CallWithArguments(vm, std::forward<R(C::*)(Args...) const>(f)));
 		}
 	};
 
@@ -348,18 +426,50 @@ namespace Engine
 		}
 	};
 
+	template<typename R, typename C, typename... Args, R(C::* f)(Args...) const>
+	class ScriptInvokeWrapper<R(C::*)(Args...) const, f>
+	{
+	private:
+		friend class Script;
+
+		static void Call(WrenVM* vm)
+		{
+			ScriptInvoke<std::is_void<R>::value>::Call(vm, f);
+		}
+	};
+
+	template<typename T, typename U, U T::* Field>
+	class ScriptProperty
+	{
+	private:
+		friend class Script;
+
+		static void Get(WrenVM* vm)
+		{
+			T* obj = ScriptArg<T*>::Get(vm, 0);
+			ScriptArg<U>::Set(vm, 0, obj->*Field);
+		}
+
+		static void Set(WrenVM* vm)
+		{
+			T* obj = ScriptArg<T*>::Get(vm, 0);
+			obj->*Field = ScriptArg<U>::Get(vm, 1);
+		}
+	};
+
 	template<typename T, typename... Args, std::size_t... index>
 	void Script::Construct(WrenVM* vm, void* memory, meta::index_sequence<index...>)
 	{
 		using Traits = meta::parameter_pack_traits<Args...>;
 		EnsureSlots(vm, Traits::count);
-		new (memory) T{ ScriptInvokeArg<typename Traits::template parameter_t<index>>::Get(vm, index + 1)... };
+		ScriptObjVal<T>* obj = new (memory) ScriptObjVal<T>{};
+		new (obj->Ptr()) T{ ScriptArg<typename Traits::template parameter_t<index>>::Get(vm, index + 1)... };
 	}
 
 	template<typename T, typename... Args>
 	void Script::Allocate(WrenVM* vm)
 	{
-		void* memory = ScriptInvokeArg<void*>::Set(vm, 0, 0, sizeof(T));
+		void* memory = ScriptArg<void*>::Set(vm, 0, 0, sizeof(ScriptObjVal<T>));
 		Construct<T, Args...>(vm, memory, meta::make_index_sequence<meta::parameter_pack_traits<Args...>::count>{});
 	}
 
@@ -384,8 +494,20 @@ namespace Engine
 	}
 
 	template<typename F, F f>
-	void Script::BindFunction(bool isStatic, const char* funcName)
+	void Script::BindFunction(bool isStatic, const char* signature)
 	{
-		RegisterFunction(isStatic, funcName, ScriptInvokeWrapper<decltype(f), f>::Call);
+		RegisterFunction(isStatic, signature, ScriptInvokeWrapper<decltype(f), f>::Call);
+	}
+
+	template<typename T, typename U, U T::* Field>
+	void Script::BindGetter(const char* signature)
+	{
+		RegisterFunction(false, signature, ScriptProperty<T, U, Field>::Get);
+	}
+
+	template<typename T, typename U, U T::* Field>
+	void Script::BindSetter(const char* signature)
+	{
+		RegisterFunction(false, signature, ScriptProperty<T, U, Field>::Set);
 	}
 }

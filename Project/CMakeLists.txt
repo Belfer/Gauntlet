@@ -3,6 +3,8 @@ cmake_minimum_required (VERSION 3.1)
 set (CMAKE_CXX_STANDARD 11)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
+add_compile_definitions (ENGINE_PATH="${CMAKE_CURRENT_SOURCE_DIR}")
+
 if (${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
 	add_compile_definitions (PLATFORM_PC)
 endif ()
@@ -17,6 +19,9 @@ endif ()
 
 add_subdirectory (extern)
 
+set (CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+add_subdirectory (wren)
+
 set (ENGINE_SRCS
 	"src/Engine/Application.cpp"
 	"src/Engine/Audio.cpp"
@@ -24,6 +29,7 @@ set (ENGINE_SRCS
 	"src/Engine/File.cpp"
 	"src/Engine/Graphics.cpp"
 	"src/Engine/Log.cpp"
+	"src/Engine/Math.cpp"
 	"src/Engine/Memory.cpp"
 	"src/Engine/Physics.cpp"
 	"src/Engine/Profiler.cpp"
@@ -33,15 +39,16 @@ set (ENGINE_SRCS
 	"src/Engine/Window.cpp"
 )
 
-set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
-include("cmake/FileEmbed.cmake")
-FileEmbedSetup()
-FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/audio.wren)
-FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/core.wren)
-FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/graphics.wren)
-FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/math.wren)
-FileEmbedAdd(${CMAKE_CURRENT_SOURCE_DIR}/include/physics.wren)
+include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_library (Engine STATIC ${ENGINE_SRCS})
 target_link_libraries (Engine ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+set (EDITOR_SRCS
+	"src/Editor/Inspector.cpp"
+)
+
+add_executable (Editor "src/Editor/main.cpp" ${EDITOR_SRCS})
+target_link_libraries (Editor Engine)
+target_include_directories (Editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

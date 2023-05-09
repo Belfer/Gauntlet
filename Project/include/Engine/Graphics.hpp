@@ -179,7 +179,9 @@ namespace Engine
 		static bool Initialize();
 		static void Shutdown();
 
-		static void NewFrame();
 		static void Render();
+
+		static void NewFrame();
+		static void EndFrame();
 	};
 }
