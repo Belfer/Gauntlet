@@ -47,8 +47,9 @@ target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (EDITOR_SRCS
 	"src/Editor/Inspector.cpp"
+	"src/Editor/ProfilerView.cpp"
 )
 
 add_executable (Editor "src/Editor/main.cpp" ${EDITOR_SRCS})
-target_link_libraries (Editor Engine)
+target_link_libraries (Editor Engine implot IconFontCppHeaders FontAwesome FreeFonts)
 target_include_directories (Editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

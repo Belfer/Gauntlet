@@ -5,6 +5,8 @@
 namespace Engine
 {
 	using Clock = std::chrono::high_resolution_clock;
+	using TimePoint = Clock::time_point;
+	using TimeSpan = std::chrono::nanoseconds;
 
 	class Timer
 	{
@@ -22,7 +24,7 @@ namespace Engine
 
 	private:
 		Clock m_timer;
-		Clock::time_point m_start;
+		TimePoint m_start;
 	};
 
 	class Time

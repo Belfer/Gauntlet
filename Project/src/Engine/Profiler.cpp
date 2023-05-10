@@ -1,54 +1,47 @@
 #include "Engine/Profiler.hpp"
 
-#include "Engine/Time.hpp"
+using namespace Engine;
 
-#include <imgui.h>
-#include <fmt/core.h>
+static std::unordered_map<std::string, ProfilerEntry> s_entries;
+static Timer timer;
 
-#include <map>
-
-namespace Engine
+ProfilerSection::ProfilerSection(const std::string& name) : m_name(name)
 {
-	struct Timestamp
-	{
-		Timer timer;
-		float average = 0.0f;
-	};
+    Profiler::BeginSection(m_name);
+}
 
-	static std::map<std::string, Timestamp> s_timestamps;
+ProfilerSection::~ProfilerSection()
+{
+    Profiler::EndSection(m_name);
+}
 
-	void Profiler::Start(const std::string& name)
-	{
-		auto& ts = s_timestamps[name];
-		ts.timer.Start();
-	}
+void Profiler::BeginSection(const std::string& name)
+{
+#if defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+    s_entries[name].start = Clock::now();
+#endif // defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+}
 
-	void Profiler::End(const std::string& name)
-	{
-		auto& ts = s_timestamps[name];
-		ts.average += ts.timer.Elapsed();
-		ts.average *= 0.5f;
-	}
+void Profiler::EndSection(const std::string& name)
+{
+#if defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+    auto& e = s_entries[name];
+    e.end = Clock::now();
+    e.accum += e.end - e.start;
+#endif // defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+}
 
-	void Profiler::DrawUI()
-	{
-#ifdef ENABLE_PROFILER
-		ImGui::SetNextWindowPos(ImVec2(0, 0));
-		ImGui::Begin("Profiler", 0, ImGuiWindowFlags_AlwaysAutoResize);
-		if (ImGui::BeginTable("Profiler Stats", 2, ImGuiTableFlags_None))
-		{
-			ImGui::TableSetupColumn("Function");
-			ImGui::TableSetupColumn("Frame Time");
-			for (auto it : s_timestamps)
-			{
-				ImGui::TableNextColumn();
-				ImGui::Text(it.first.c_str());
-				ImGui::TableNextColumn();
-				ImGui::Text(fmt::format("{:.2f}ms", it.second.average * 1000).c_str());
-			}
-			ImGui::EndTable();
-		}
-		ImGui::End();
-#endif
-	}
+void Profiler::BeginTiming()
+{
+    timer.Start();
+}
+
+float Profiler::EndTiming()
+{
+    return timer.Elapsed();
+}
+
+std::unordered_map<std::string, ProfilerEntry>& Profiler::GetEntries()
+{
+    return s_entries;
 }

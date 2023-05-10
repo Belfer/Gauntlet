@@ -1,22 +1,41 @@
 #pragma once
 
+#include "Engine/Time.hpp"
 #include <string>
+#include <unordered_map>
+#include <deque>
 
-#define ENABLE_PROFILER
-#ifdef ENABLE_PROFILER
-#define PROFILE(func) Profiler::Start(#func); func; Profiler::End(#func);
-#else
-#define PROFILE(func) func;
-#endif
+#define PROFILE_FUNCTION() Engine::ProfilerSection s_sect(__FUNCTION__);
+#define PROFILE_SECTION(id) Engine::ProfilerSection s_sect(id);
 
 namespace Engine
 {
+	class ProfilerSection
+	{
+	public:
+		ProfilerSection(const std::string& name);
+		~ProfilerSection();
+	private:
+		std::string m_name;
+	};
+
+	struct ProfilerEntry
+	{
+		TimePoint start{};
+		TimePoint end{};
+		TimeSpan accum{};
+		float avg = 0.0f;
+		std::deque<float> history;
+	};
+
 	class Profiler
 	{
 	public:
-		static void Start(const std::string& name);
-		static void End(const std::string& name);
+		static void BeginSection(const std::string& name);
+		static void EndSection(const std::string& name);
+		static void BeginTiming();
+		static float EndTiming();
 
-		static void DrawUI();
+		static std::unordered_map<std::string, ProfilerEntry>& GetEntries();
 	};
 }

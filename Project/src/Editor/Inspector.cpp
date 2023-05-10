@@ -1,4 +1,5 @@
 #include "Editor/Inspector.hpp"
+#include "Editor/ProfilerView.hpp"
 
 #include "Engine/Application.hpp"
 #include "Engine/Window.hpp"
@@ -8,17 +9,9 @@
 #include "Engine/Log.hpp"
 #include "Engine/Profiler.hpp"
 
-// TODO: Look into https://github.com/juliettef/IconFontCppHeaders
-//#include "IconsFontAwesome5.h"
-//#include "Engine/Configuration.hpp"
-//#include "version.h"
-//#include "device.h"
-//#include "render.h"
-//#include "tools.h"
-//#include "device_pc.h"
-
+#include <IconsFontAwesome5.h>
 #include <imgui.h>
-//#include <implot.h>
+#include <implot.h>
 
 using namespace Engine;
 using namespace Editor;
@@ -37,6 +30,8 @@ static void GoGray();
 
 void Inspector::Initialize()
 {
+	ImPlot::CreateContext();
+
 	ImGuiIO& io = ImGui::GetIO();
 
 	const float uiScale = 1.0f;
@@ -46,18 +41,19 @@ void Inspector::Initialize()
 	ImFontConfig config;
 	config.OversampleH = 8;
 	config.OversampleV = 8;
-	io.Fonts->AddFontFromFileTTF(ENGINE_PATH"/fonts/DroidSans.ttf", fontSize * uiScale, &config);
+	io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS, fontSize * uiScale, &config);
 	static const ImWchar icons_ranges[] = { 0xf000, 0xf3ff, 0 }; // will not be copied by AddFont* so keep in scope.
 	config.MergeMode = true;
 	config.OversampleH = 8;
 	config.OversampleV = 8;
-	io.Fonts->AddFontFromFileTTF(ENGINE_PATH"/fonts/FontAwesome5FreeSolid900.otf", iconSize * uiScale, &config, icons_ranges);
+	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &config, icons_ranges);
 
 	GoGray();
 }
 
 void Inspector::Shutdown()
 {
+	ImPlot::DestroyContext();
 }
 
 void Tooltip(const char* tooltip)
@@ -99,7 +95,7 @@ void Inspector::Render()
 		double dhue = 60.0;
 		ImGuiStyle& style = ImGui::GetStyle();
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
-		if (ImGui::Button("\xef\x8b\xb1")) //ICON_FA_SYNC_ALT
+		if (ImGui::Button(ICON_FA_SYNC_ALT))
 		{
 			//render::reload();
 			Script::Shutdown();
@@ -114,24 +110,24 @@ void Inspector::Render()
 		ImGui::SameLine();
 		if (paused)
 		{
-			if (ImGui::Button("\xef\x81\x8b")) //ICON_FA_PLAY
+			if (ImGui::Button(ICON_FA_PLAY))
 				paused = false;
 			Tooltip("Play");
 			ImGui::SameLine();
-			if (ImGui::Button("\xef\x81\x90")) //ICON_FA_FAST_FORWARD
+			if (ImGui::Button(ICON_FA_FAST_FORWARD))
 				next_frame = true;
 			Tooltip("Next Frame");
 		}
 		else
 		{
-			if (ImGui::Button("\xef\x81\x8c")) //ICON_FA_PAUSE
+			if (ImGui::Button(ICON_FA_PAUSE))
 				paused = true;
 			Tooltip("Pause");
 		}
 
 		hue += dhue;
 		ImGui::SameLine();
-		if (ImGui::Button("\xef\x87\x80")) //ICON_FA_DATABASE
+		if (ImGui::Button(ICON_FA_DATABASE))
 		{
 			show_registry = !show_registry;
 		}
@@ -141,7 +137,7 @@ void Inspector::Render()
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button("\xef\x82\x80")) //ICON_FA_CHART_BAR
+		if (ImGui::Button(ICON_FA_CHART_BAR))
 		{
 			show_profiler = !show_profiler;
 		}
@@ -149,7 +145,7 @@ void Inspector::Render()
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button("\xef\x8c\x82")) //ICON_FA_IMAGES
+		if (ImGui::Button(ICON_FA_IMAGES))
 		{
 			//render::reload_resources();
 			next_frame = true;
@@ -159,7 +155,7 @@ void Inspector::Render()
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button("\xef\x81\x82")) //ICON_FA_ADJUST
+		if (ImGui::Button(ICON_FA_ADJUST))
 		{
 			theme = !theme;
 			if (theme)
@@ -172,7 +168,7 @@ void Inspector::Render()
 
 		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
 		ImGui::SameLine();
-		if (ImGui::Button("\xef\x81\x99")) //ICON_FA_QUESTION_CIRCLE
+		if (ImGui::Button(ICON_FA_QUESTION_CIRCLE))
 		{
 		}
 		Tooltip("About");
@@ -184,7 +180,7 @@ void Inspector::Render()
 		ImGui::SameLine();
 		if (ok_timer > 0.0f) {
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 1.0f, 0.1f, 1.0f));
-			if (ImGui::Button("\xef\x81\x98")) //ICON_FA_CHECK_CIRCLE
+			if (ImGui::Button(ICON_FA_CHECK_CIRCLE))
 				ok_timer = 0.0f;
 			ImGui::PopStyleColor(1);
 			Tooltip("Reload Complete");
@@ -195,7 +191,7 @@ void Inspector::Render()
 		{
 			paused = true;
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.1f, 1.0f));
-			if (ImGui::Button("\xef\x81\x97")) //ICON_FA_TIMES_CIRCLE
+			if (ImGui::Button(ICON_FA_TIMES_CIRCLE))
 			{
 				Script::ClearError();
 				paused = false;
@@ -207,7 +203,7 @@ void Inspector::Render()
 		//if (xs::data::has_chages()) {
 		//	ImGui::SameLine();
 		//	ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
-		//	if (ImGui::Button("\xef\x81\xb1")) { //ICON_FA_EXCLAMATION_TRIANGLE
+		//	if (ImGui::Button(ICON_FA_EXCLAMATION_TRIANGLE)) {
 		//		show_registry = true;
 		//	}
 		//	ImGui::PopStyleColor();
@@ -224,7 +220,7 @@ void Inspector::Render()
 
 		if (show_profiler)
 		{
-			//xs::profiler::inspect(show_profiler);
+			ProfilerView::Inspect(show_profiler);
 		}
 	}
 }

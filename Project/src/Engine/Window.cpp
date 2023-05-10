@@ -1,9 +1,8 @@
 #include "Engine/Window.hpp"
-
 #include "Engine/Log.hpp"
+#include "Engine/Profiler.hpp"
 
 #include <GLFW/glfw3.h>
-
 #include <stdlib.h>
 
 namespace Engine
@@ -110,6 +109,7 @@ namespace Engine
 
 	void Window::Display()
 	{
+		PROFILE_FUNCTION();
 		glfwSwapBuffers(pWindow);
 	}
 }

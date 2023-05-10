@@ -41,3 +41,15 @@
 [submodule "Project/extern/assimp"]
 	path = Project/extern/assimp
 	url = git@github.com:assimp/assimp.git
+[submodule "Project/extern/Font-Awesome"]
+	path = Project/extern/Font-Awesome
+	url = https://github.com/FortAwesome/Font-Awesome.git
+[submodule "Project/extern/IconFontCppHeaders"]
+	path = Project/extern/IconFontCppHeaders
+	url = https://github.com/juliettef/IconFontCppHeaders.git
+[submodule "Project/extern/implot"]
+	path = Project/extern/implot
+	url = https://github.com/epezent/implot.git
+[submodule "Project/extern/free-fonts"]
+	path = Project/extern/free-fonts
+	url = https://github.com/jenskutilek/free-fonts.git

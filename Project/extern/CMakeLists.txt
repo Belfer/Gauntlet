@@ -50,6 +50,25 @@ add_library (imgui STATIC "imgui/imgui.cpp" "imgui/imgui_demo.cpp" "imgui/imgui_
 target_link_libraries (imgui glfw)
 target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
+# ImPlot lib
+add_library (implot STATIC "implot/implot.cpp" "implot/implot_demo.cpp" "implot/implot_items.cpp")
+target_link_libraries (implot imgui)
+target_include_directories (implot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/implot)
+
+# IconFontCppHeaders lib
+add_library (IconFontCppHeaders INTERFACE)
+set_property (TARGET IconFontCppHeaders APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/IconFontCppHeaders)
+
+# Font-Awesome
+add_library (FontAwesome INTERFACE)
+target_compile_definitions (FontAwesome INTERFACE FONT_AWESOME_6_BRANDS_REGULAR_400="${CMAKE_CURRENT_SOURCE_DIR}/Font-Awesome/otfs/Font Awesome 6 Brands-Regular-400.otf")
+target_compile_definitions (FontAwesome INTERFACE FONT_AWESOME_6_FREE_REGULAR_400="${CMAKE_CURRENT_SOURCE_DIR}/Font-Awesome/otfs/Font Awesome 6 Free-Regular-400.otf")
+target_compile_definitions (FontAwesome INTERFACE FONT_AWESOME_6_FREE_SOLID_900="${CMAKE_CURRENT_SOURCE_DIR}/Font-Awesome/otfs/Font Awesome 6 Free-Solid-900.otf")
+
+# free-fonts
+add_library (FreeFonts INTERFACE)
+target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans/TTF/DroidSans.ttf")
+
 # Assimp
 add_subdirectory (assimp)
 

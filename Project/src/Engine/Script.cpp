@@ -1,5 +1,6 @@
 #include "Engine/Script.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
 #include "Engine/Math.hpp"
 #include "Engine/Ecs.hpp"
@@ -269,6 +270,8 @@ void Script::Shutdown()
 
 void Script::Update()
 {
+	PROFILE_FUNCTION();
+
 	if (s_initialized)
 	{
 		wrenEnsureSlots(s_vm, 1);
@@ -279,6 +282,8 @@ void Script::Update()
 
 void Script::Render()
 {
+	PROFILE_FUNCTION();
+
 	if (s_initialized)
 	{
 		wrenEnsureSlots(s_vm, 1);

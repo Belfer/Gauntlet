@@ -1,0 +1,57 @@
+#include "Editor/ProfilerView.hpp"
+#include "Engine/Profiler.hpp"
+#include <imgui.h>
+#include <implot.h>
+
+using namespace Engine;
+using namespace Editor;
+
+void ProfilerView::Inspect(bool& show)
+{
+    ImGui::Begin("Profiler", &show, ImGuiWindowFlags_NoCollapse);
+
+    auto& entries = Profiler::GetEntries();
+
+    for (auto& itr : entries)
+    {
+        auto& e = itr.second;
+        float duration = (float)((double)e.accum.count() / 1000000.0);
+        if (e.history.size() > 100)
+            e.history.pop_front();
+        e.history.push_back(duration);
+    
+        e.avg = 0.0f;
+        for (float f : e.history)
+            e.avg += f;
+    
+        e.avg /= (float)e.history.size();
+    }
+    
+    if (ImPlot::BeginPlot("Profiler", ImVec2(-1, 200)))
+    {
+        ImPlot::SetupAxes("Sample", "Time");
+        ImPlot::SetupAxesLimits(0, 50, 0, 20);
+        for (auto& itr : entries)
+        {
+            auto& e = itr.second;
+    
+            std::vector<float> vals(
+                e.history.begin(),
+                e.history.end());
+    
+            ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
+            ImPlot::PlotShaded(itr.first.c_str(), vals.data(), (int)vals.size());
+            ImPlot::PopStyleVar();
+            ImPlot::PlotLine(itr.first.c_str(), vals.data(), (int)vals.size());
+        }
+        ImPlot::EndPlot();
+    }
+    
+    for (auto& itr : entries)
+        ImGui::LabelText(itr.first.c_str(), "%f ms", itr.second.avg);
+
+    ImGui::End();
+
+    for (auto& itr : entries)
+        itr.second.accum = {};
+}
