@@ -1,7 +1,5 @@
 #pragma once
 
-#pragma once
-
 #include "Engine/Guard.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Meta.hpp"
@@ -137,7 +135,7 @@ namespace Engine
             m_data[idx] = data;
         }
 
-        TData& Get(std::size_t idx)
+        inline TData& Get(std::size_t idx)
         {
             ASSERT(idx < GetSize(), "Index out of bounds!");
             ASSERT(IsValid(idx), "Index is invalid!");
@@ -145,7 +143,7 @@ namespace Engine
             return m_data[idx];
         }
 
-        const TData& Get(std::size_t idx) const
+        inline const TData& Get(std::size_t idx) const
         {
             ASSERT(idx < GetSize(), "Index out of bounds!");
             ASSERT(IsValid(idx), "Index is invalid!");
@@ -247,19 +245,15 @@ namespace Engine
     public:
         using SigSPtr = std::shared_ptr<ISignal>;
 
-        EventBus() {}
-
-        ~EventBus()
-        {
-            // TODO, clean memory
-        }
+        static void Initialize() {}
+        static void Shutdown() {} // TODO, clean memory
 
         template <typename TEvent, typename TReceiver>
-        void Subscribe(TReceiver& receiver)
+        static void Subscribe(TReceiver& receiver)
         {
             if (receiver.m_sigHandles.size() == 0)
             {
-                receiver.m_clearSigFn = std::bind(&EventBus::ClearSignals, this, std::placeholders::_1);
+                receiver.m_clearSigFn = std::bind(&EventBus::ClearSignals, std::placeholders::_1);
             }
 
             void (TReceiver:: * receive)(const TEvent&) = &TReceiver::Receive;
@@ -274,7 +268,7 @@ namespace Engine
         }
 
         template <typename TEvent, typename TReceiver>
-        void Unsubscribe(TReceiver& receiver)
+        static void Unsubscribe(TReceiver& receiver)
         {
             auto& sigSlots = GetSlotsFor(Signal<TEvent>::Id());
             for (auto handle : receiver.m_sigHandles)
@@ -287,13 +281,13 @@ namespace Engine
         }
 
         template <typename TEvent, typename... TArgs>
-        void Broadcast(TArgs&&... args)
+        static void Broadcast(TArgs&&... args)
         {
             Broadcast(TEvent(std::forward<TArgs>(args)...));
         }
 
         template <typename TEvent>
-        void Broadcast(const TEvent& event)
+        static void Broadcast(const TEvent& event)
         {
             auto& sigSlots = GetSlotsFor(Signal<TEvent>::Id());
             for (auto sig : sigSlots.second)
@@ -305,16 +299,16 @@ namespace Engine
     private:
         using SigSlots = std::unordered_map<SignalId, SigSPtr>;
 
-        std::pair<SignalId, SigSlots>& GetSlotsFor(SignalId eId)
+        static std::pair<SignalId, SigSlots>& GetSlotsFor(SignalId eId)
         {
-            if (eId >= m_bus.size())
+            if (eId >= GetBus().size())
             {
-                m_bus.resize(eId + 1);
+                GetBus().resize(eId + 1);
             }
-            return m_bus[eId];
+            return GetBus()[eId];
         }
 
-        void ClearSignals(std::vector<SigHandle>& sigHandles)
+        static void ClearSignals(std::vector<SigHandle>& sigHandles)
         {
             for (auto handle : sigHandles)
             {
@@ -323,7 +317,11 @@ namespace Engine
             }
         }
 
-        std::vector<std::pair<SignalId, SigSlots>> m_bus;
+        static std::vector<std::pair<SignalId, SigSlots>>& GetBus()
+        {
+            static std::vector<std::pair<SignalId, SigSlots>> s_bus;
+            return s_bus;
+        }
     };
 
     using EntityId = std::size_t;
@@ -507,7 +505,6 @@ namespace Engine
         inline TCmp* GetComponentPtr() const;
 
         EntityId m_id = -1;
-        class EntityManager* m_pEntityMgr = nullptr;
     };
 
     struct IComponentRef
@@ -598,56 +595,57 @@ namespace Engine
     class EntityManager : NoCopy
     {
     public:
-        EntityManager(EventBus& eventBus)
-            : m_eventBus(eventBus)
-            , m_entities(Entity::Invalid(), ECS_POOL_SIZE)
+        static void Initialize()
         {
             // Reserve the default number of entities for each registries
-            m_cmpMaskMap.reserve(ECS_POOL_SIZE);
-            m_cmpHandles.reserve(ECS_POOL_SIZE);
+            GetCmpMaskMap().reserve(ECS_POOL_SIZE);
+            GetCmpHandles().reserve(ECS_POOL_SIZE);
 
             // Reserve the max number of components for each pool entry
-            m_cmpPoolMap.reserve(ECS_MAX_COMPONENTS);
+            GetCmpPoolMap().reserve(ECS_MAX_COMPONENTS);
+        }
+
+        static void Shutdown()
+        {
         }
 
         /// <summary>
         /// Creates a new entity with valid ID.
         /// </summary>
         /// <returns>New valid entity.</returns>
-        Entity CreateEntity()
+        static Entity CreateEntity()
         {
             static EntityId s_nextEntityId = 0;
 
             // Setup entity
-            Entity& entity = m_entities.GetValidData();
-            entity.m_pEntityMgr = this;
+            Entity& entity = GetEntities().GetValidData();
 
             if (entity.m_id == -1)
                 entity.m_id = s_nextEntityId++;
 
             // Update registries
-            if (m_cmpMaskMap.find(entity.GetId()) == m_cmpMaskMap.end())
-                m_cmpMaskMap.insert(std::make_pair(entity.GetId(), ComponentMask()));
+            if (GetCmpMaskMap().find(entity.GetId()) == GetCmpMaskMap().end())
+                GetCmpMaskMap().insert(std::make_pair(entity.GetId(), ComponentMask()));
 
-            if (m_cmpHandles.find(entity.GetId()) == m_cmpHandles.end())
-                m_cmpHandles.insert(std::make_pair(entity.GetId(), Pool<ComponentHandle>(ComponentHandle(), ECS_MAX_COMPONENTS)));
+            if (GetCmpHandles().find(entity.GetId()) == GetCmpHandles().end())
+                GetCmpHandles().insert(std::make_pair(entity.GetId(), Pool<ComponentHandle>(ComponentHandle(), ECS_MAX_COMPONENTS)));
 
             // Broadcast event
-            m_eventBus.Broadcast<EntityCreatedEv>(entity);
+            EventBus::Broadcast<EntityCreatedEv>(entity);
             return entity;
         }
 
         /// <summary>
         /// Destroys all entities.
         /// </summary>
-        void DestroyAll()
+        static void DestroyAll()
         {
-            for (std::size_t i = 0; i < m_entities.GetSize(); i++)
+            for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
             {
-                if (!m_entities.IsValid(i))
+                if (!GetEntities().IsValid(i))
                     continue;
 
-                Destroy(m_entities.Get(i));
+                Destroy(GetEntities().Get(i));
             }
         }
 
@@ -660,14 +658,14 @@ namespace Engine
         /// Iterates through all valid entities and invokes a callback for each one.
         /// </summary>
         /// <param name="callback">Callback to invoke.</param>
-        inline void ForAll(const ForAllCallback& callback)
+        static void ForAll(const ForAllCallback& callback)
         {
-            for (std::size_t i = 0; i < m_entities.GetSize(); i++)
+            for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
             {
-                if (!m_entities.IsValid(i))
+                if (!GetEntities().IsValid(i))
                     continue;
 
-                auto& entity = m_entities.Get(i);
+                auto& entity = GetEntities().Get(i);
                 callback(entity);
             }
         }
@@ -678,15 +676,15 @@ namespace Engine
         /// <typeparam name="...TCmps">Components to check for.</typeparam>
         /// <param name="callback">Callback to invoke.</param>
         template <typename ... TCmps>
-        inline void ForEach(typename meta::identity<ForEachCallback<TCmps...>>::type callback)
+        static void ForEach(typename meta::identity<ForEachCallback<TCmps...>>::type callback)
         {
             const ComponentMask& cmpMask = GetComponentMask<TCmps...>();
-            for (std::size_t i = 0; i < m_entities.GetSize(); i++)
+            for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
             {
-                if (!m_entities.IsValid(i))
+                if (!GetEntities().IsValid(i))
                     continue;
 
-                auto& entity = m_entities.Get(i);
+                auto& entity = GetEntities().Get(i);
                 if (HasMask(GetComponentMask(entity), cmpMask))
                     Unpack<TCmps...>(entity, callback);
             }
@@ -700,9 +698,9 @@ namespace Engine
         /// </summary>
         /// <param name="entity">Entity to check.</param>
         /// <returns>True if entity is valid.</returns>
-        inline bool IsValid(const Entity& entity) const
+        static bool IsValid(const Entity& entity)
         {
-            return m_entities.IsValid(entity);
+            return GetEntities().IsValid(entity);
         }
 
         /// <summary>
@@ -712,7 +710,7 @@ namespace Engine
         /// <param name="entity">Entity to check for component.</param>
         /// <returns>True if entity has component.</returns>
         template <typename TCmp>
-        bool HasComponent(const Entity& entity) const
+        static bool HasComponent(const Entity& entity)
         {
             ASSERT(IsValid(entity));
 
@@ -731,7 +729,7 @@ namespace Engine
         /// <param name="entity">Entity to add component to.</param>
         /// <returns>A reference of the added component.</returns>
         template <typename TCmp>
-        void AddComponent(const Entity& entity)
+        static void AddComponent(const Entity& entity)
         {
             ASSERT(IsValid(entity));
             ASSERT(!HasComponent<TCmp>(entity));
@@ -772,8 +770,8 @@ namespace Engine
             }
 
             // Broadcast events
-            m_eventBus.Broadcast<ComponentAddedEv<TCmp>>(entity, ComponentRef<TCmp>(entity));
-            m_eventBus.Broadcast<AnyComponentAddedEv>(entity, cmpMask);
+            EventBus::Broadcast<ComponentAddedEv<TCmp>>(entity, ComponentRef<TCmp>(entity));
+            EventBus::Broadcast<AnyComponentAddedEv>(entity, cmpMask);
         }
 
         /// <summary>
@@ -783,7 +781,7 @@ namespace Engine
         /// <param name="entity">Entity to get component from.</param>
         /// <returns>Component reference.</returns>
         template <typename TCmp>
-        TCmp& GetComponent(const Entity& entity)
+        static TCmp& GetComponent(const Entity& entity)
         {
             ASSERT(IsValid(entity));
             ASSERT(HasComponent<TCmp>(entity));
@@ -818,7 +816,7 @@ namespace Engine
         /// <typeparam name="TCmp">Component type.</typeparam>
         /// <param name="entity">Entity to remove component from.</param>
         template <typename TCmp>
-        void RemoveComponent(const Entity& entity)
+        static void RemoveComponent(const Entity& entity)
         {
             ASSERT(IsValid(entity));
             ASSERT(HasComponent<TCmp>(entity));
@@ -826,8 +824,8 @@ namespace Engine
             const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
 
             // Broadcast component removed event
-            m_eventBus.Broadcast<ComponentRemovedEv<TCmp>>(entity, ComponentRef<TCmp>(entity));
-            m_eventBus.Broadcast<AnyComponentRemovedEv>(entity, cmpMask);
+            EventBus::Broadcast<ComponentRemovedEv<TCmp>>(entity, ComponentRef<TCmp>(entity));
+            EventBus::Broadcast<AnyComponentRemovedEv>(entity, cmpMask);
 
             // Update entity component mask
             ComponentMask& entityCmpMask = GetComponentMask(entity);
@@ -859,15 +857,15 @@ namespace Engine
         /// Destroys and invalidates an entity.
         /// </summary>
         /// <param name="entity">Entity to destroy.</param>
-        void Destroy(Entity& entity)
+        static void Destroy(Entity& entity)
         {
             ASSERT(IsValid(entity));
 
             ComponentMask& entityMask = GetComponentMask(entity);
 
             // Broadcast entity destroyed event
-            m_eventBus.Broadcast<EntityDestroyedEv>(entity);
-            m_eventBus.Broadcast<AnyComponentRemovedEv>(entity, entityMask);
+            EventBus::Broadcast<EntityDestroyedEv>(entity);
+            EventBus::Broadcast<AnyComponentRemovedEv>(entity, entityMask);
 
             // Remove components
             auto& cmpHandles = GetComponentHandles(entity);
@@ -877,7 +875,7 @@ namespace Engine
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
-                m_cmpPoolMap[cmpHandle.mask]->Remove(cmpHandle.idx);
+                GetCmpPoolMap()[cmpHandle.mask]->Remove(cmpHandle.idx);
 
                 cmpHandle.idx = -1;
                 cmpHandle.mask.reset();
@@ -886,9 +884,8 @@ namespace Engine
 
             // Update registries
             entityMask.reset();
-            m_entities.Remove(entity);
+            GetEntities().Remove(entity);
 
-            entity.m_pEntityMgr = nullptr;
             entity.m_id = -1;
         }
 
@@ -898,7 +895,7 @@ namespace Engine
         /// <typeparam name="...TCmps">Set of component types.</typeparam>
         /// <returns>Component mask from component set.</returns>
         template <typename ... TCmps>
-        inline static constexpr ComponentMask GetComponentMask()
+        static constexpr ComponentMask GetComponentMask()
         {
             ComponentMask cmpMask;
             SetComponentMask<TCmps...>(cmpMask);
@@ -910,43 +907,20 @@ namespace Engine
         /// </summary>
         /// <param name="entity">The entity to get mask.</param>
         /// <returns>Entity mask reference.</returns>
-        inline ComponentMask& GetComponentMask(const Entity& entity)
+        static ComponentMask& GetComponentMask(const Entity& entity)
         {
             ASSERT(IsValid(entity));
-            auto it = m_cmpMaskMap.find(entity.GetId());
-            ASSERT(it != m_cmpMaskMap.end());
+            auto it = GetCmpMaskMap().find(entity.GetId());
+            ASSERT(it != GetCmpMaskMap().end());
 
             return it->second;
         }
 
-        /// <summary>
-        /// Return the const reference to the entity component mask.
-        /// </summary>
-        /// <param name="entity">The entity to get mask.</param>
-        /// <returns>Entity mask const reference.</returns>
-        inline const ComponentMask& GetComponentMask(const Entity& entity) const
+        static Pool<ComponentHandle>& GetComponentHandles(const Entity& entity)
         {
             ASSERT(IsValid(entity));
-            auto it = m_cmpMaskMap.find(entity.GetId());
-            ASSERT(it != m_cmpMaskMap.end());
-
-            return it->second;
-        }
-
-        inline Pool<ComponentHandle>& GetComponentHandles(const Entity& entity)
-        {
-            ASSERT(IsValid(entity));
-            auto it = m_cmpHandles.find(entity.GetId());
-            ASSERT(it != m_cmpHandles.end());
-
-            return it->second;
-        }
-
-        inline const Pool<ComponentHandle>& GetComponentHandles(const Entity& entity) const
-        {
-            ASSERT(IsValid(entity));
-            auto it = m_cmpHandles.find(entity.GetId());
-            ASSERT(it != m_cmpHandles.end());
+            auto it = GetCmpHandles().find(entity.GetId());
+            ASSERT(it != GetCmpHandles().end());
 
             return it->second;
         }
@@ -955,7 +929,7 @@ namespace Engine
         /// End of recursion unpack impl.
         /// </summary>
         template<typename TCmp>
-        TCmp& UnpackImpl(const Entity& entity)
+        static TCmp& UnpackImpl(const Entity& entity)
         {
             return GetComponent<TCmp>(entity);
         }
@@ -964,7 +938,7 @@ namespace Engine
         /// Recursion unpack impl.
         /// </summary>
         template<typename TCmpA, typename TCmpB, typename ... TCmps>
-        TCmpA& UnpackImpl(const Entity& entity)
+        static TCmpA& UnpackImpl(const Entity& entity)
         {
             return GetComponent<TCmpA>(entity);
         }
@@ -976,7 +950,7 @@ namespace Engine
         /// <param name="entity">The entity to get components from.</param>
         /// <param name="callback">The callback to forward components.</param>
         template <typename ... TCmps>
-        void Unpack(const Entity& entity, typename meta::identity<ForEachCallback<TCmps...>>::type callback)
+        static void Unpack(const Entity& entity, typename meta::identity<ForEachCallback<TCmps...>>::type callback)
         {
             return callback(entity, UnpackImpl<TCmps>(entity)...);
         }
@@ -988,30 +962,46 @@ namespace Engine
         /// <typeparam name="TCmp">The component type.</typeparam>
         /// <returns>A pool reference casted to TCmp.</returns>
         template <typename TCmp>
-        inline Pool<TCmp>& GetPool()
+        static Pool<TCmp>& GetPool()
         {
             const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
             Pool<TCmp>* pPool;
 
-            if (m_cmpPoolMap.find(cmpMask) != m_cmpPoolMap.end())
+            if (GetCmpPoolMap().find(cmpMask) != GetCmpPoolMap().end())
             {
-                pPool = static_cast<Pool<TCmp>*>(m_cmpPoolMap[cmpMask]);
+                pPool = static_cast<Pool<TCmp>*>(GetCmpPoolMap()[cmpMask]);
                 return *pPool;
             }
 
             pPool = new Pool<TCmp>(TCmp(), ECS_POOL_SIZE);
-            m_cmpPoolMap[cmpMask] = pPool;
+            GetCmpPoolMap()[cmpMask] = pPool;
             return *pPool;
         }
 
     private:
-        EventBus& m_eventBus;
+        static Pool<Entity>& GetEntities()
+        {
+            static Pool<Entity> s_entities(Entity::Invalid(), ECS_POOL_SIZE);
+            return s_entities;
+        }
 
-        Pool<Entity> m_entities;
-        std::unordered_map<EntityId, ComponentMask> m_cmpMaskMap;
-        std::unordered_map<EntityId, Pool<ComponentHandle>> m_cmpHandles;
+        static std::unordered_map<EntityId, ComponentMask>& GetCmpMaskMap()
+        {
+            static std::unordered_map<EntityId, ComponentMask> s_cmpMaskMap;
+            return s_cmpMaskMap;
+        }
 
-        std::unordered_map<ComponentMask, IPool*> m_cmpPoolMap;
+        static std::unordered_map<EntityId, Pool<ComponentHandle>>& GetCmpHandles()
+        {
+            static std::unordered_map<EntityId, Pool<ComponentHandle>> s_cmpHandles;
+            return s_cmpHandles;
+        }
+
+        static std::unordered_map<ComponentMask, IPool*>& GetCmpPoolMap()
+        {
+            static std::unordered_map<ComponentMask, IPool*> s_cmpPoolMap;
+            return s_cmpPoolMap;
+        }
     };
 
     /// <summary>
@@ -1019,7 +1009,7 @@ namespace Engine
     /// </summary>
     inline bool Entity::IsValid() const
     {
-        return m_pEntityMgr != nullptr && m_pEntityMgr->IsValid(*this);
+        return EntityManager::IsValid(*this);
     }
 
     /// <summary>
@@ -1028,8 +1018,7 @@ namespace Engine
     template <typename TCmp>
     inline bool Entity::HasComponent() const
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        return m_pEntityMgr->HasComponent<TCmp>(*this);
+        return EntityManager::HasComponent<TCmp>(*this);
     }
 
     /// <summary>
@@ -1038,8 +1027,7 @@ namespace Engine
     template <typename TCmp>
     inline ComponentRef<TCmp> Entity::AddComponent() const
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        m_pEntityMgr->AddComponent<TCmp>(*this);
+        EntityManager::AddComponent<TCmp>(*this);
         return ComponentRef<TCmp>(*this);
     }
 
@@ -1049,7 +1037,6 @@ namespace Engine
     template <typename TCmp>
     inline ComponentRef<TCmp> Entity::GetComponent() const
     {
-        ASSERT(m_pEntityMgr != nullptr);
         return ComponentRef<TCmp>(*this);
     }
 
@@ -1059,8 +1046,7 @@ namespace Engine
     template <typename TCmp>
     inline void Entity::RemoveComponent() const
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        m_pEntityMgr->RemoveComponent<TCmp>(*this);
+        EntityManager::RemoveComponent<TCmp>(*this);
     }
 
     /// <summary>
@@ -1068,8 +1054,7 @@ namespace Engine
     /// </summary>
     inline void Entity::Destroy()
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        m_pEntityMgr->Destroy(*this);
+        EntityManager::Destroy(*this);
     }
 
     /// <summary>
@@ -1077,15 +1062,13 @@ namespace Engine
     /// </summary>
     inline ComponentMask Entity::GetComponentMask()
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        m_pEntityMgr->GetComponentMask(*this);
+        EntityManager::GetComponentMask(*this);
     }
 
     template<typename ... TCmps>
     inline bool Entity::HasComponents()
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        auto mask = m_pEntityMgr->GetComponentMask<TCmps...>();
+        auto mask = EntityManager::GetComponentMask<TCmps...>();
         return HasMask(GetComponentMask(), mask);
     }
 
@@ -1095,16 +1078,11 @@ namespace Engine
     template <typename TCmp>
     inline TCmp* Entity::GetComponentPtr() const
     {
-        ASSERT(m_pEntityMgr != nullptr);
-        return &m_pEntityMgr->GetComponent<TCmp>(*this);
+        return &EntityManager::GetComponent<TCmp>(*this);
     }
 
     class System
     {
-    protected:
-        inline EventBus& GetEventMgr() { return *m_pEventBus; }
-        inline EntityManager& GetEntityMgr() { return *m_pEntityMgr; }
-
     private:
         friend class SystemManager;
 
@@ -1112,82 +1090,77 @@ namespace Engine
         virtual void Update(const Time& deltaTime) = 0;
         virtual void Render() = 0;
         virtual void Clean() = 0;
-
-        EventBus* m_pEventBus;
-        EntityManager* m_pEntityMgr;
     };
 
     class SystemManager : NoCopy
     {
     public:
-        SystemManager(EventBus& eventBus, EntityManager& entityMgr)
-            : m_eventBus(eventBus)
-            , m_entityMgr(entityMgr)
-        {}
-
-        template <typename TSys, typename... TArgs>
-        void AddSystem(TArgs&&... args)
+        static void Initialize()
         {
-            auto sys = new TSys(std::forward<TArgs>(args)...);
-            m_systems.emplace_back(sys);
-            m_systemMap.insert(std::make_pair(Type<TSys>::Id(), sys));
-
-            sys->m_pEventBus = &m_eventBus;
-            sys->m_pEntityMgr = &m_entityMgr;
-        }
-
-        template <typename TSys>
-        TSys& GetSystem()
-        {
-            std::size_t id = Type<TSys>::Id();
-            ASSERT(m_systemMap.find(id) != m_systemMap.end());
-
-            return *static_cast<TSys*>(m_systemMap[id]);
-        }
-
-        template <typename TSys>
-        void RemoveSystem()
-        {
-            // TODO
-        }
-
-        inline void Initialize()
-        {
-            for (auto& sys : m_systems)
+            for (auto& sys : GetSystems())
             {
                 sys->Initialize();
             }
         }
 
-        inline void Update(const Time& deltaTime)
+        static void Update(const Time& deltaTime)
         {
-            for (auto& sys : m_systems)
+            for (auto& sys : GetSystems())
             {
                 sys->Update(deltaTime);
             }
         }
 
-        inline void Render()
+        static void Render()
         {
-            for (auto& sys : m_systems)
+            for (auto& sys : GetSystems())
             {
                 sys->Render();
             }
         }
 
-        inline void Clean()
+        static void Shutdown()
         {
-            for (auto& sys : m_systems)
+            for (auto& sys : GetSystems())
             {
                 sys->Clean();
             }
         }
 
-    private:
-        EventBus& m_eventBus;
-        EntityManager& m_entityMgr;
+        template <typename TSys, typename... TArgs>
+        static void AddSystem(TArgs&&... args)
+        {
+            auto sys = new TSys(std::forward<TArgs>(args)...);
+            GetSystems().emplace_back(sys);
+            GetSystemsMap().insert(std::make_pair(Type<TSys>::Id(), sys));
+        }
 
-        std::vector<System*> m_systems;
-        std::unordered_map<std::size_t, System*> m_systemMap;
+        template <typename TSys>
+        static TSys& GetSystem()
+        {
+            std::size_t id = Type<TSys>::Id();
+            ASSERT(GetSystemsMap().find(id) != GetSystemsMap().end());
+
+            return *static_cast<TSys*>(GetSystemsMap()[id]);
+        }
+
+        template <typename TSys>
+        static void RemoveSystem()
+        {
+            // TODO
+        }
+
+    private:
+        static std::vector<System*>& GetSystems()
+        {
+            static std::vector<System*> s_systems;
+            return s_systems;
+        }
+
+        static std::unordered_map<std::size_t, System*>& GetSystemsMap()
+        {
+            static std::unordered_map<std::size_t, System*> s_systemsMap;
+            return s_systemsMap;
+        }
     };
 }

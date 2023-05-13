@@ -4,6 +4,9 @@
 #include "Engine/File.hpp"
 #include "Engine/Math.hpp"
 #include "Engine/Ecs.hpp"
+#include "Engine/Systems/Renderer.hpp"
+#include "Engine/Components/Transform.hpp"
+#include "Engine/Components/Material.hpp"
 
 #include <wren.hpp>
 #include <cstdio>
@@ -367,13 +370,9 @@ static void BindEngineApi()
 	{
 		Script::BeginClass<Entity>("Entity");
 		{
+			//Script::BindFunction<decltype(&Entity::GetId), &Entity::GetId>(false, "id");
 			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid()");
-		}
-		Script::EndClass();
-
-		Script::BeginClass<Entity>("EntityManager");
-		{
-			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid()");
+			Script::BindFunction<decltype(&Entity::Destroy), &Entity::Destroy>(false, "destroy()");
 		}
 		Script::EndClass();
 	}

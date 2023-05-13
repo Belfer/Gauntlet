@@ -17,18 +17,18 @@ ProfilerSection::~ProfilerSection()
 
 void Profiler::BeginSection(const std::string& name)
 {
-#if defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+#ifdef BUILD_DEBUG
     s_entries[name].start = Clock::now();
-#endif // defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+#endif
 }
 
 void Profiler::EndSection(const std::string& name)
 {
-#if defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+#ifdef BUILD_DEBUG
     auto& e = s_entries[name];
     e.end = Clock::now();
     e.accum += e.end - e.start;
-#endif // defined(PLATFORM_PC) || defined(PLATFORM_SWITCH)
+#endif
 }
 
 void Profiler::BeginTiming()

@@ -2,6 +2,7 @@
 #include "Engine/Profiler.hpp"
 #include <imgui.h>
 #include <implot.h>
+#include <vector>
 
 using namespace Engine;
 using namespace Editor;
