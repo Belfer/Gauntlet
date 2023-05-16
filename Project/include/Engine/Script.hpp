@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Engine/Meta.hpp"
+#include "Engine/Guard.hpp"
 #include <string>
+#include <array>
 
 typedef struct WrenVM WrenVM;
 typedef void (*WrenForeignMethodFn)(WrenVM* vm);
@@ -99,17 +101,10 @@ namespace Engine
 	struct ScriptArg;
 
 	template<>
-	struct ScriptArg<float>
+	struct ScriptArg<bool>
 	{
-		static float Get(WrenVM* vm, int slot);
-		static void Set(WrenVM* vm, int slot, float val);
-	};
-
-	template<>
-	struct ScriptArg<double>
-	{
-		static double Get(WrenVM* vm, int slot);
-		static void Set(WrenVM* vm, int slot, double val);
+		static bool Get(WrenVM* vm, int slot);
+		static void Set(WrenVM* vm, int slot, bool val);
 	};
 
 	template<>
@@ -127,10 +122,17 @@ namespace Engine
 	};
 
 	template<>
-	struct ScriptArg<bool>
+	struct ScriptArg<float>
 	{
-		static bool Get(WrenVM* vm, int slot);
-		static void Set(WrenVM* vm, int slot, bool val);
+		static float Get(WrenVM* vm, int slot);
+		static void Set(WrenVM* vm, int slot, float val);
+	};
+
+	template<>
+	struct ScriptArg<double>
+	{
+		static double Get(WrenVM* vm, int slot);
+		static void Set(WrenVM* vm, int slot, double val);
 	};
 
 	template<>
@@ -166,6 +168,10 @@ namespace Engine
 	{
 		static void* Get(WrenVM* vm, int slot);
 		static void* Set(WrenVM* vm, int slot, int classSlot, std::size_t size);
+
+		static int GetListCount(WrenVM* vm, int slot);
+		static void GetListElement(WrenVM* vm, int listSlot, int index, int elementSlot);
+		//static void* SetList(WrenVM* vm, int slot, int classSlot, std::size_t size);
 	};
 
 	struct ScriptObj
@@ -273,6 +279,46 @@ namespace Engine
 			Script::SetClass<T>(vm, slot);
 			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(val);
 		}
+	};
+
+	template<class T, std::size_t Size>
+	struct ScriptArgArray
+	{
+		static std::array<T, Size> Get(WrenVM* vm, int slot)
+		{
+			std::array<T, Size> val;
+			int count = ScriptArg<void*>::GetListCount(vm, slot);
+			ASSERT(Size == count, "List does not match size of array!");
+			for (int i = 0; i < count; i++)
+			{
+				ScriptArg<void*>::GetListElement(vm, slot, i, 0);
+				val[i] = ScriptArg<T>::Get(vm, 0);
+			}
+			return val;
+		}
+
+		//static void Set(WrenVM* vm, int slot, const std::array<float, Size>& val)
+		//{
+		//	new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(val);
+		//}
+	};
+
+	template<class T, std::size_t Size>
+	struct ScriptArg<std::array<T, Size>>
+	{
+		static std::array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
+	};
+
+	template<class T, std::size_t Size>
+	struct ScriptArg<std::array<T, Size>&>
+	{
+		static std::array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
+	};
+
+	template<class T, std::size_t Size>
+	struct ScriptArg<const std::array<T, Size>&>
+	{
+		static std::array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
 	};
 
 	class ScriptInvokeImpl

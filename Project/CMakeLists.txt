@@ -33,7 +33,6 @@ set (ENGINE_SRCS
 	"src/Engine/Memory.cpp"
 	"src/Engine/Physics.cpp"
 	"src/Engine/Profiler.cpp"
-	"src/Engine/Resource.cpp"
 	"src/Engine/Script.cpp"
 	"src/Engine/Time.cpp"
 	"src/Engine/Window.cpp"

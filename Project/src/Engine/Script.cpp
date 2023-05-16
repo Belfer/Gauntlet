@@ -1,5 +1,6 @@
 #include "Engine/Script.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Graphics.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
 #include "Engine/Math.hpp"
@@ -11,6 +12,7 @@
 #include <wren.hpp>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include <unordered_map>
 #include <functional>
 
@@ -371,8 +373,73 @@ static void BindEngineApi()
 		Script::BeginClass<Entity>("Entity");
 		{
 			//Script::BindFunction<decltype(&Entity::GetId), &Entity::GetId>(false, "id");
-			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid()");
+			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid");
 			Script::BindFunction<decltype(&Entity::Destroy), &Entity::Destroy>(false, "destroy()");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
+
+	Script::BeginModule("graphics");
+	{
+		Script::BeginClass<Resource<ShaderData>, const std::string&>("ShaderResource");
+		{
+			Script::BindFunction<decltype(&Resource<ShaderData>::GetFilename), &Resource<ShaderData>::GetFilename>(false, "filename");
+			//Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
+			Script::BindFunction<decltype(&Resource<ShaderData>::IsValid), &Resource<ShaderData>::IsValid>(false, "isValid");
+			Script::BindFunction<decltype(&Resource<ShaderData>::HasData), &Resource<ShaderData>::HasData>(false, "hasData");
+			//Script::BindFunction<decltype(&Resource<ShaderData>::GetData), &Resource<ShaderData>::GetData>(false, "data");
+			Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
+			Script::BindFunction<decltype(&Resource<ShaderData>::Unload), &Resource<ShaderData>::Unload>(false, "unload()");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Resource<TextureData>, const std::string&>("TextureResource");
+		{
+			Script::BindFunction<decltype(&Resource<TextureData>::GetFilename), &Resource<TextureData>::GetFilename>(false, "filename");
+			//Script::BindFunction<decltype(&Resource<TextureData>::GetHash), &Resource<TextureData>::GetHash>(false, "hash");
+			Script::BindFunction<decltype(&Resource<TextureData>::IsValid), &Resource<TextureData>::IsValid>(false, "isValid");
+			Script::BindFunction<decltype(&Resource<TextureData>::HasData), &Resource<TextureData>::HasData>(false, "hasData");
+			//Script::BindFunction<decltype(&Resource<TextureData>::GetData), &Resource<TextureData>::GetData>(false, "data");
+			Script::BindFunction<decltype(&Resource<TextureData>::Load), &Resource<TextureData>::Load>(false, "load()");
+			Script::BindFunction<decltype(&Resource<TextureData>::Unload), &Resource<TextureData>::Unload>(false, "unload()");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Resource<ModelData>, const std::string&>("ModelResource");
+		{
+			Script::BindFunction<decltype(&Resource<ModelData>::GetFilename), &Resource<ModelData>::GetFilename>(false, "filename");
+			//Script::BindFunction<decltype(&Resource<ModelData>::GetHash), &Resource<ModelData>::GetHash>(false, "hash");
+			Script::BindFunction<decltype(&Resource<ModelData>::IsValid), &Resource<ModelData>::IsValid>(false, "isValid");
+			Script::BindFunction<decltype(&Resource<ModelData>::HasData), &Resource<ModelData>::HasData>(false, "hasData");
+			//Script::BindFunction<decltype(&Resource<ModelData>::GetData), &Resource<ModelData>::GetData>(false, "data");
+			Script::BindFunction<decltype(&Resource<ModelData>::Load), &Resource<ModelData>::Load>(false, "load()");
+			Script::BindFunction<decltype(&Resource<ModelData>::Unload), &Resource<ModelData>::Unload>(false, "unload()");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Primitive, int>("Primitive");
+
+		Script::EndClass();
+
+		Script::BeginClass("Graphics");
+		{
+			Script::BindFunction<decltype(&Graphics::LoadShader), &Graphics::LoadShader>(true, "loadShader(_)");
+			Script::BindFunction<decltype(&Graphics::LoadTexture), &Graphics::LoadTexture>(true, "loadTexture(_)");
+			Script::BindFunction<decltype(&Graphics::LoadModel), &Graphics::LoadModel>(true, "loadModel(_)");
+
+			Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
+			Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_)");
+			Script::BindFunction<decltype(&Graphics::BatchDraw), &Graphics::BatchDraw>(true, "batchDraw(_,_)");
+			Script::BindFunction<decltype(&Graphics::BatchEnd), &Graphics::BatchEnd>(true, "batchEnd()");
+			
+			Script::BindFunction<decltype(&Graphics::DrawBegin), &Graphics::DrawBegin>(true, "drawBegin(_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetFloat), &Graphics::DrawSetFloat>(true, "drawSetFloat(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetFloat2), &Graphics::DrawSetFloat2>(true, "drawSetFloat2(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetFloat3), &Graphics::DrawSetFloat3>(true, "drawSetFloat3(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetFloat4), &Graphics::DrawSetFloat4>(true, "drawSetFloat4(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetFloat16), &Graphics::DrawSetFloat16>(true, "drawSetFloat16(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
 		}
 		Script::EndClass();
 	}
@@ -425,11 +492,8 @@ void Script::EnsureSlots(WrenVM* vm, int numSlots)
 	wrenEnsureSlots(vm, numSlots);
 }
 
-double ScriptArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
-void ScriptArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
-
-float ScriptArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
-void ScriptArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+bool ScriptArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
+void ScriptArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
 
 int ScriptArg<int>::Get(WrenVM* vm, int slot) { return static_cast<int>(wrenGetSlotDouble(vm, slot)); }
 void ScriptArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
@@ -437,8 +501,11 @@ void ScriptArg<int>::Set(WrenVM* vm, int slot, int val) { wrenSetSlotDouble(vm, 
 unsigned ScriptArg<unsigned>::Get(WrenVM* vm, int slot) { return static_cast<unsigned>(wrenGetSlotDouble(vm, slot)); }
 void ScriptArg<unsigned>::Set(WrenVM* vm, int slot, unsigned val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
 
-bool ScriptArg<bool>::Get(WrenVM* vm, int slot) { return wrenGetSlotBool(vm, slot); }
-void ScriptArg<bool>::Set(WrenVM* vm, int slot, bool val) { wrenSetSlotBool(vm, slot, val); }
+float ScriptArg<float>::Get(WrenVM* vm, int slot) { return static_cast<float>(wrenGetSlotDouble(vm, slot)); }
+void ScriptArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
+
+double ScriptArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
+void ScriptArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
 
 const char* ScriptArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
 void ScriptArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
@@ -454,3 +521,5 @@ void ScriptArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string&
 
 void* ScriptArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
 void* ScriptArg<void*>::Set(WrenVM* vm, int slot, int classSlot, std::size_t size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }
+int ScriptArg<void*>::GetListCount(WrenVM* vm, int slot) { return wrenGetListCount(vm, slot); }
+void ScriptArg<void*>::GetListElement(WrenVM* vm, int listSlot, int index, int elementSlot) { wrenGetListElement(vm, listSlot, index, elementSlot); }

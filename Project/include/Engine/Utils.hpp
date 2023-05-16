@@ -14,8 +14,6 @@ namespace Engine
 
 	using f32 = float;
 
-	using cchar = const char*;
-
 	class Utils
 	{
 	public:

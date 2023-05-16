@@ -1,5 +1,5 @@
 foreign class Entity {
     construct new() { }
 
-    foreign isValid()
+    foreign isValid
 }

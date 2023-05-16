@@ -77,8 +77,8 @@ namespace Engine
 
 	void Application::Render()
 	{
-		Script::Render();
 		Graphics::Render();
+		Script::Render();
 		Graphics::NewFrame();
 	}
 
