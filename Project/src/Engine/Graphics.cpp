@@ -124,7 +124,7 @@ static void APIENTRY glDebugOutput(GLenum source, GLenum type, u32 id, GLenum se
     Log::Debug(message);
 }
 
-static bool InitializeImGui(void* pWindow)
+static bool InitializeImGui(GLFWwindow* glfwWindow)
 {
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -149,7 +149,7 @@ static bool InitializeImGui(void* pWindow)
         style.Colors[ImGuiCol_WindowBg].w = 1.0f;
     }
 
-    if (!ImGui_ImplGlfw_InitForOpenGL((GLFWwindow*)pWindow, true))
+    if (!ImGui_ImplGlfw_InitForOpenGL(glfwWindow, true))
     {
         Log::Error("Failed to initialize ImGui GLFW backend!");
         return false;
@@ -233,7 +233,7 @@ static void PrintOglInfo()
     }
 }
 
-static void InitializeBatchDraw()
+static void InitializeCtxBuffers()
 {
     glGenVertexArrays(1, &ctx.vao);
     glGenBuffers(1, &ctx.vbo);
@@ -265,13 +265,37 @@ static void InitializeBatchDraw()
     glBindVertexArray(0);
 }
 
-bool Graphics::Initialize()
+static void UpdateCtxBufferData()
 {
+    glBindBuffer(GL_ARRAY_BUFFER, ctx.vbo);
+    glBufferData(GL_ARRAY_BUFFER, ctx.vertices.size() * sizeof(ModelData::Vertex), ctx.vertices.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ctx.ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, ctx.triangles.size() * sizeof(ModelData::Triangle), ctx.triangles.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+}
+
+static void UpdateBatchBufferData()
+{
+    glBindBuffer(GL_ARRAY_BUFFER, batch.dbo);
+    glBufferData(GL_ARRAY_BUFFER, batch.data.size() * sizeof(float), batch.data.data(), GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
+    glBufferData(GL_DRAW_INDIRECT_BUFFER, batch.cmds.size() * sizeof(DrawCmd), batch.cmds.data(), GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
+}
+
+bool Graphics::Initialize(void* device)
+{
+    GLFWwindow* glfwWindow = (GLFWwindow*)device;
+
     // Setup GL load proc
 #if defined GL_BACKEND
-    if (!gladLoadGLLoader((GLADloadproc)Window::GetLoadProc()))
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 #elif defined GLES_BACKEND
-    if (!gladLoadGLES2Loader((GLADloadproc)Window::GetLoadProc()))
+    if (!gladLoadGLES2Loader((GLADloadproc)glfwGetProcAddress))
 #endif
     {
         Log::Error("Failed to initialize GLAD!");
@@ -282,7 +306,7 @@ bool Graphics::Initialize()
         Log::Warning("GL debug output not supported.");
 
     // Initialize ImGui
-    if (!InitializeImGui(Window::GetWindowPtr()))
+    if (!InitializeImGui(glfwWindow))
     {
         Log::Error("Failed to initialize ImGui!");
         return false;
@@ -290,7 +314,7 @@ bool Graphics::Initialize()
 
     PrintOglInfo();
 
-    InitializeBatchDraw();
+    InitializeCtxBuffers();
     //InitializeDebugDraw();
 
     return true;
@@ -328,6 +352,37 @@ void Graphics::EndFrame()
 {
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+void Graphics::Reset()
+{
+    ctx.vertices.clear();
+    ctx.triangles.clear();
+    UpdateCtxBufferData();
+
+    batch.data.clear();
+    batch.cmds.clear();
+    UpdateBatchBufferData();
+
+    for (auto& i : shaders)
+    {
+        glDeleteProgram(i.id);
+        if (i.data.IsLoaded()) i.data.Unload();
+    }
+    shaders.clear();
+
+    for (auto& i : textures)
+    {
+        glDeleteTextures(1, &i.id);
+        if (i.data.IsLoaded()) i.data.Unload();
+    }
+    textures.clear();
+
+    for (auto& i : models)
+    {
+        if (i.data.IsLoaded()) i.data.Unload();
+    }
+    models.clear();
 }
 
 static bool CompileShader(GLuint* shader, GLenum type, const GLchar* source)
@@ -389,9 +444,15 @@ static bool LinkProgram(GLuint program)
     return status != 0;
 }
 
-int Graphics::LoadShader(const Resource<ShaderData>& res)
+int Graphics::LoadShader(const char* filename)
+{
+    return LoadShaderRes(Resource<ShaderData>(filename));
+}
+
+int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
 {
     Shader shader;
+    shader.data = res;
 
     if (!res.Load()) return -1;
     const auto& data = res.GetData();
@@ -443,9 +504,15 @@ int Graphics::LoadShader(const Resource<ShaderData>& res)
     return shaders.size() - 1;
 }
 
-int Graphics::LoadTexture(const Resource<TextureData>& res)
+int Graphics::LoadTexture(const char* filename)
+{
+    return LoadTextureRes(Resource<TextureData>(filename));
+}
+
+int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 {
     Texture texture;
+    texture.data = res;
 
     if (!res.Load()) return -1;
     const auto& data = res.GetData();
@@ -485,9 +552,15 @@ int Graphics::LoadTexture(const Resource<TextureData>& res)
     return textures.size() - 1;
 }
 
-int Graphics::LoadModel(const Resource<ModelData>& res)
+int Graphics::LoadModel(const char* filename)
+{
+    return LoadModelRes(Resource<ModelData>(filename));
+}
+
+int Graphics::LoadModelRes(const Resource<ModelData>& res)
 {
     Model model;
+    model.data = res;
 
     if (!res.Load()) return -1;
     const auto& data = res.GetData();
@@ -510,13 +583,7 @@ int Graphics::LoadModel(const Resource<ModelData>& res)
         model.parts.emplace_back(part);
     }
 
-    glBindBuffer(GL_ARRAY_BUFFER, ctx.vbo);
-    glBufferData(GL_ARRAY_BUFFER, ctx.vertices.size() * sizeof(ModelData::Vertex), ctx.vertices.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ctx.ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, ctx.triangles.size() * sizeof(ModelData::Triangle), ctx.triangles.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    UpdateCtxBufferData();
 
     res.Unload();
 
@@ -533,17 +600,17 @@ void Graphics::BatchBegin()
     batch.cmds.clear();
 }
 
-void Graphics::BatchInstance(const std::array<float, 16>& m, const std::array<float, 16>& e)
+void Graphics::BatchInstance(const Mat4& m, const Mat4& e)
 {
     std::size_t idx = batch.data.size();
     batch.data.resize(batch.data.size() + 32);
-    memcpy(&batch.data[idx], m.data(), 16 * sizeof(float));
-    memcpy(&batch.data[idx + 16], e.data(), 16 * sizeof(float));
+    memcpy(&batch.data[idx], m.data, 16 * sizeof(float));
+    memcpy(&batch.data[idx + 16], e.data, 16 * sizeof(float));
 }
 
-void Graphics::BatchDraw(int model_id, int count)
+void Graphics::BatchDraw(int modelId, int count)
 {
-    const auto& model = models[model_id];
+    const auto& model = models[modelId];
 
     for (const auto& part : model.parts)
     {
@@ -561,52 +628,46 @@ void Graphics::BatchDraw(int model_id, int count)
 
 void Graphics::BatchEnd()
 {
-    glBindBuffer(GL_ARRAY_BUFFER, batch.dbo);
-    glBufferData(GL_ARRAY_BUFFER, batch.data.size() * sizeof(float), batch.data.data(), GL_DYNAMIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
-    glBufferData(GL_DRAW_INDIRECT_BUFFER, batch.cmds.size() * sizeof(DrawCmd), batch.cmds.data(), GL_DYNAMIC_DRAW);
-    glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
+    UpdateBatchBufferData();
 }
 
-void Graphics::DrawBegin(int shader_id)
+void Graphics::DrawBegin(int shaderId)
 {
     glEnable(GL_CULL_FACE);
     glCullFace(GL_FRONT);
-    glFrontFace(GL_CCW);
+    glFrontFace(GL_CW);
 
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
     glDepthFunc(GL_LEQUAL);
 
-    const auto& shader = shaders[shader_id];
+    const auto& shader = shaders[shaderId];
     glUseProgram(shader.id);
 }
 
-void Graphics::DrawSetFloat(int i, float f)
+void Graphics::DrawSetFloat(int i, float v)
 {
-    glUniform1f(i, f);
+    glUniform1f(i, v);
 }
 
-void Graphics::DrawSetFloat2(int i, const std::array<float, 2>& f2)
+void Graphics::DrawSetVec2(int i, const Vec2& v)
 {
-    glUniform2fv(i, 1, f2.data());
+    glUniform2fv(i, 1, v.data);
 }
 
-void Graphics::DrawSetFloat3(int i, const std::array<float, 3>& f3)
+void Graphics::DrawSetVec3(int i, const Vec3& v)
 {
-    glUniform3fv(i, 1, f3.data());
+    glUniform3fv(i, 1, v.data);
 }
 
-void Graphics::DrawSetFloat4(int i, const std::array<float, 4>& f4)
+void Graphics::DrawSetVec4(int i, const Vec4& v)
 {
-    glUniform4fv(i, 1, f4.data());
+    glUniform4fv(i, 1, v.data);
 }
 
-void Graphics::DrawSetFloat16(int i, const std::array<float, 16>& f16)
+void Graphics::DrawSetMat4(int i, const Mat4& v)
 {
-    glUniformMatrix4fv(i, 1, GL_FALSE, f16.data());
+    glUniformMatrix4fv(i, 1, GL_FALSE, v.data);
 }
 
 void Graphics::DrawEnd(Primitive p)

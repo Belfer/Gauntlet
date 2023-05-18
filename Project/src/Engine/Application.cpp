@@ -6,6 +6,7 @@
 #include "Engine/File.hpp"
 #include "Engine/Script.hpp"
 #include "Engine/Window.hpp"
+#include "Engine/Input.hpp"
 #include "Engine/Graphics.hpp"
 
 namespace Engine
@@ -40,7 +41,9 @@ namespace Engine
 			return false;
 		}
 
-		if (!Graphics::Initialize())
+		Input::Initialize(Window::GetDevicePtr());
+
+		if (!Graphics::Initialize(Window::GetDevicePtr()))
 		{
 			Log::Error("Failed to initialize graphics!");
 			return false;
@@ -68,6 +71,7 @@ namespace Engine
 		//Script::CollectGarbage();
 		Time::Update();
 		Window::PollEvents();
+		Input::Poll();
 	}
 
 	void Application::Update()

@@ -17,18 +17,18 @@ ProfilerSection::~ProfilerSection()
 
 void Profiler::BeginSection(const std::string& name)
 {
-#ifdef BUILD_DEBUG
+//#ifdef BUILD_DEBUG
     s_entries[name].start = Clock::now();
-#endif
+//#endif
 }
 
 void Profiler::EndSection(const std::string& name)
 {
-#ifdef BUILD_DEBUG
+//#ifdef BUILD_DEBUG
     auto& e = s_entries[name];
     e.end = Clock::now();
     e.accum += e.end - e.start;
-#endif
+//#endif
 }
 
 void Profiler::BeginTiming()

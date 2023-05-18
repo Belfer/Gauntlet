@@ -9,13 +9,11 @@ namespace Engine
 		
 	private:
 		friend class Application;
-		friend class Graphics;
 
 		static bool Create();
 		static void Destroy();
 
-		static void* GetWindowPtr();
-		static void* GetLoadProc();
+		static void* GetDevicePtr();
 
 		static bool IsOpen();
 		static void PollEvents();

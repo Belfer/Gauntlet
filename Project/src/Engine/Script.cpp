@@ -1,5 +1,6 @@
 #include "Engine/Script.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Input.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
@@ -337,11 +338,49 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&File::Exists), &File::Exists>(true, "exists(_)");
 		}
 		Script::EndClass();
+
+		Script::BeginClass<GamepadButton, int>("GamepadButton");
+		Script::BeginClass<GamepadAxis, int>("GamepadAxis");
+		Script::BeginClass<MouseButton, int>("MouseButton");
+
+		Script::BeginClass("Input");
+		{
+			Script::BindFunction<decltype(&Input::GetAxis), &Input::GetAxis>(true, "getAxis(_)");
+			Script::BindFunction<decltype(&Input::GetButton), &Input::GetButton>(true, "getButton(_)");
+			Script::BindFunction<decltype(&Input::GetButtonOnce), &Input::GetButtonOnce>(true, "getButtonOnce(_)");
+
+			Script::BindFunction<decltype(&Input::GetKey), &Input::GetKey>(true, "getKey(_)");
+			Script::BindFunction<decltype(&Input::GetKeyOnce), &Input::GetKeyOnce>(true, "getKeyOnce(_)");
+
+			Script::BindFunction<decltype(&Input::GetMouse), &Input::GetMouse>(true, "getMouse()");
+			Script::BindFunction<decltype(&Input::GetMouseButton), &Input::GetMouseButton>(true, "getMouseButton(_)");
+			Script::BindFunction<decltype(&Input::GetMouseButtonOnce), &Input::GetMouseButtonOnce>(true, "getMouseButtonOnce(_)");
+			Script::BindFunction<decltype(&Input::GetMouseX), &Input::GetMouseX>(true, "getMouseX()");
+			Script::BindFunction<decltype(&Input::GetMouseY), &Input::GetMouseY>(true, "getMouseY()");
+
+			Script::BindFunction<decltype(&Input::GetNumTouches), &Input::GetNumTouches>(true, "getNumTouches()");
+			Script::BindFunction<decltype(&Input::GetTouchId), &Input::GetTouchId>(true, "getTouchId(_)");
+			Script::BindFunction<decltype(&Input::GetTouchX), &Input::GetTouchX>(true, "getTouchX(_)");
+			Script::BindFunction<decltype(&Input::GetTouchY), &Input::GetTouchY>(true, "getTouchY(_)");
+
+			Script::BindFunction<decltype(&Input::SetPadVibration), &Input::SetPadVibration>(true, "setPadVibration(_,_)");
+			Script::BindFunction<decltype(&Input::SetPadLightbarColor), &Input::SetPadLightbarColor>(true, "setPadLightbarColor(_,_,_)");
+			Script::BindFunction<decltype(&Input::ResetPadLightbarColor), &Input::ResetPadLightbarColor>(true, "resetPadLightbarColor()");
+		}
+		Script::EndClass();
 	}
 	Script::EndModule();
 
 	Script::BeginModule("math");
 	{
+		Script::BeginClass<Vec2, float, float>("Vec2");
+		{
+			Script::BindGetter<Vec2, decltype(Vec2::x), &Vec2::x>("x");
+			Script::BindSetter<Vec2, decltype(Vec2::x), &Vec2::x>("x=(_)");
+			Script::BindGetter<Vec2, decltype(Vec2::y), &Vec2::y>("y");
+			Script::BindSetter<Vec2, decltype(Vec2::y), &Vec2::y>("y=(_)");
+		}
+
 		Script::BeginClass<Vec3, float, float, float>("Vec3");
 		{
 			Script::BindGetter<Vec3, decltype(Vec3::x), &Vec3::x>("x");
@@ -363,6 +402,52 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&Vec3::Dot), &Vec3::Dot>(true, "dot(_,_)");
 			Script::BindFunction<decltype(&Vec3::Normalize), &Vec3::Normalize>(true, "normalize(_)");
 			Script::BindFunction<decltype(&Vec3::Cross), &Vec3::Cross>(true, "cross(_,_)");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Vec4, float, float, float, float>("Vec4");
+		{
+			Script::BindGetter<Vec4, decltype(Vec4::x), &Vec4::x>("x");
+			Script::BindSetter<Vec4, decltype(Vec4::x), &Vec4::x>("x=(_)");
+			Script::BindGetter<Vec4, decltype(Vec4::y), &Vec4::y>("y");
+			Script::BindSetter<Vec4, decltype(Vec4::y), &Vec4::y>("y=(_)");
+			Script::BindGetter<Vec4, decltype(Vec4::z), &Vec4::z>("z");
+			Script::BindSetter<Vec4, decltype(Vec4::z), &Vec4::z>("z=(_)");
+			Script::BindGetter<Vec4, decltype(Vec4::w), &Vec4::w>("w");
+			Script::BindSetter<Vec4, decltype(Vec4::w), &Vec4::w>("w=(_)");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Quat, float, float, float, float>("Quat");
+		{
+			Script::BindGetter<Quat, decltype(Quat::x), &Quat::x>("x");
+			Script::BindSetter<Quat, decltype(Quat::x), &Quat::x>("x=(_)");
+			Script::BindGetter<Quat, decltype(Quat::y), &Quat::y>("y");
+			Script::BindSetter<Quat, decltype(Quat::y), &Quat::y>("y=(_)");
+			Script::BindGetter<Quat, decltype(Quat::z), &Quat::z>("z");
+			Script::BindSetter<Quat, decltype(Quat::z), &Quat::z>("z=(_)");
+			Script::BindGetter<Quat, decltype(Quat::w), &Quat::w>("w");
+			Script::BindSetter<Quat, decltype(Quat::w), &Quat::w>("w=(_)");
+			Script::BindFunction<decltype(&Quat::MulQuat), &Quat::MulQuat>(false, "mulQuat(_)");
+			Script::BindFunction<decltype(&Quat::MulVec3), &Quat::MulVec3>(false, "mulVec3(_)");
+			Script::BindFunction<decltype(&Quat::Euler), &Quat::Euler>(true, "euler(_,_,_)");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Mat4, Vec4, Vec4, Vec4, Vec4>("Mat4");
+		{
+			Script::BindGetter<Mat4, decltype(Mat4::x), &Mat4::x>("x");
+			Script::BindSetter<Mat4, decltype(Mat4::x), &Mat4::x>("x=(_)");
+			Script::BindGetter<Mat4, decltype(Mat4::y), &Mat4::y>("y");
+			Script::BindSetter<Mat4, decltype(Mat4::y), &Mat4::y>("y=(_)");
+			Script::BindGetter<Mat4, decltype(Mat4::z), &Mat4::z>("z");
+			Script::BindSetter<Mat4, decltype(Mat4::z), &Mat4::z>("z=(_)");
+			Script::BindGetter<Mat4, decltype(Mat4::w), &Mat4::w>("w");
+			Script::BindSetter<Mat4, decltype(Mat4::w), &Mat4::w>("w=(_)");
+			Script::BindFunction<decltype(&Mat4::LookAt), &Mat4::LookAt>(true, "lookAt(_,_,_)");
+			Script::BindFunction<decltype(&Mat4::Ortho), &Mat4::Ortho>(true, "ortho(_,_,_,_,_,_)");
+			Script::BindFunction<decltype(&Mat4::Perspective), &Mat4::Perspective>(true, "perspective(_,_,_,_)");
+			Script::BindFunction<decltype(&Mat4::TRS), &Mat4::TRS>(true, "trs(_,_,_)");
 		}
 		Script::EndClass();
 	}
@@ -387,7 +472,7 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&Resource<ShaderData>::GetFilename), &Resource<ShaderData>::GetFilename>(false, "filename");
 			//Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
 			Script::BindFunction<decltype(&Resource<ShaderData>::IsValid), &Resource<ShaderData>::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Resource<ShaderData>::HasData), &Resource<ShaderData>::HasData>(false, "hasData");
+			Script::BindFunction<decltype(&Resource<ShaderData>::IsLoaded), &Resource<ShaderData>::IsLoaded>(false, "isLoaded");
 			//Script::BindFunction<decltype(&Resource<ShaderData>::GetData), &Resource<ShaderData>::GetData>(false, "data");
 			Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
 			Script::BindFunction<decltype(&Resource<ShaderData>::Unload), &Resource<ShaderData>::Unload>(false, "unload()");
@@ -399,7 +484,7 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&Resource<TextureData>::GetFilename), &Resource<TextureData>::GetFilename>(false, "filename");
 			//Script::BindFunction<decltype(&Resource<TextureData>::GetHash), &Resource<TextureData>::GetHash>(false, "hash");
 			Script::BindFunction<decltype(&Resource<TextureData>::IsValid), &Resource<TextureData>::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Resource<TextureData>::HasData), &Resource<TextureData>::HasData>(false, "hasData");
+			Script::BindFunction<decltype(&Resource<TextureData>::IsLoaded), &Resource<TextureData>::IsLoaded>(false, "isLoaded");
 			//Script::BindFunction<decltype(&Resource<TextureData>::GetData), &Resource<TextureData>::GetData>(false, "data");
 			Script::BindFunction<decltype(&Resource<TextureData>::Load), &Resource<TextureData>::Load>(false, "load()");
 			Script::BindFunction<decltype(&Resource<TextureData>::Unload), &Resource<TextureData>::Unload>(false, "unload()");
@@ -411,7 +496,7 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&Resource<ModelData>::GetFilename), &Resource<ModelData>::GetFilename>(false, "filename");
 			//Script::BindFunction<decltype(&Resource<ModelData>::GetHash), &Resource<ModelData>::GetHash>(false, "hash");
 			Script::BindFunction<decltype(&Resource<ModelData>::IsValid), &Resource<ModelData>::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Resource<ModelData>::HasData), &Resource<ModelData>::HasData>(false, "hasData");
+			Script::BindFunction<decltype(&Resource<ModelData>::IsLoaded), &Resource<ModelData>::IsLoaded>(false, "isLoaded");
 			//Script::BindFunction<decltype(&Resource<ModelData>::GetData), &Resource<ModelData>::GetData>(false, "data");
 			Script::BindFunction<decltype(&Resource<ModelData>::Load), &Resource<ModelData>::Load>(false, "load()");
 			Script::BindFunction<decltype(&Resource<ModelData>::Unload), &Resource<ModelData>::Unload>(false, "unload()");
@@ -435,10 +520,10 @@ static void BindEngineApi()
 			
 			Script::BindFunction<decltype(&Graphics::DrawBegin), &Graphics::DrawBegin>(true, "drawBegin(_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetFloat), &Graphics::DrawSetFloat>(true, "drawSetFloat(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetFloat2), &Graphics::DrawSetFloat2>(true, "drawSetFloat2(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetFloat3), &Graphics::DrawSetFloat3>(true, "drawSetFloat3(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetFloat4), &Graphics::DrawSetFloat4>(true, "drawSetFloat4(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetFloat16), &Graphics::DrawSetFloat16>(true, "drawSetFloat16(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetVec2), &Graphics::DrawSetVec2>(true, "drawSetVec2(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
 		}
 		Script::EndClass();

@@ -28,6 +28,7 @@ set (ENGINE_SRCS
 	"src/Engine/Ecs.cpp"
 	"src/Engine/File.cpp"
 	"src/Engine/Graphics.cpp"
+	"src/Engine/Input.cpp"
 	"src/Engine/Log.cpp"
 	"src/Engine/Math.cpp"
 	"src/Engine/Memory.cpp"
@@ -47,6 +48,7 @@ target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set (EDITOR_SRCS
 	"src/Editor/Inspector.cpp"
 	"src/Editor/ProfilerView.cpp"
+	"src/Editor/DataView.cpp"
 )
 
 add_executable (Editor "src/Editor/main.cpp" ${EDITOR_SRCS})

@@ -3,7 +3,7 @@ foreign class ShaderResource {
     foreign filename
     //foreign hash
     foreign isValid
-    foreign hasData
+    foreign isLoaded
     //foreign data
     foreign load()
     foreign unload()
@@ -14,7 +14,7 @@ foreign class TextureResource {
     foreign filename
     //foreign hash
     foreign isValid
-    foreign hasData
+    foreign isLoaded
     //foreign data
     foreign load()
     foreign unload()
@@ -25,7 +25,7 @@ foreign class ModelResource {
     foreign filename
     //foreign hash
     foreign isValid
-    foreign hasData
+    foreign isLoaded
     //foreign data
     foreign load()
     foreign unload()
@@ -50,10 +50,10 @@ class Graphics {
     foreign static batchEnd()
 
     foreign static drawBegin(shaderId)
-    foreign static drawSetFloat(i, f)
-    foreign static drawSetFloat2(i, f2)
-    foreign static drawSetFloat3(i, f3)
-    foreign static drawSetFloat4(i, f4)
-    foreign static drawSetFloat16(i, f16)
+    foreign static drawSetFloat(i, v)
+    foreign static drawSetVec2(i, v)
+    foreign static drawSetVec3(i, v)
+    foreign static drawSetVec4(i, v)
+    foreign static drawSetMat4(i, v)
     foreign static drawEnd(primitive)
 }

@@ -15,38 +15,55 @@
 
 using namespace Engine;
 
+//template <typename T>
+//static T FromValuePtr(float* vptr)
+//{
+//	T t;
+//	memcpy(t.data, vptr, sizeof(T));
+//	return t;
+//}
+
+Vec2 Vec2::FromValuePtr(float* vptr)
+{
+	Vec2 v;
+	memcpy(v.data, vptr, sizeof(Vec2));
+	return v;
+
+	//return FromValuePtr<Vec2>(vptr);
+}
+
 float Vec3::SqrMagnitude()
 {
-	glm::vec3 v3 = glm::make_vec3(v);
-	return glm::dot(v3, v3);
+	glm::vec3 v = glm::make_vec3(data);
+	return glm::dot(v, v);
 }
 
 float Vec3::Magnitude()
 {
-	glm::vec3 v3 = glm::make_vec3(v);
-	return glm::length(v3);
+	glm::vec3 v = glm::make_vec3(data);
+	return glm::length(v);
 }
 
 Vec3 Vec3::Normalized()
 {
-	glm::vec3 v3 = glm::normalize(glm::make_vec3(v));
-	return Vec3(v3.x, v3.y, v3.z);
+	glm::vec3 v = glm::normalize(glm::make_vec3(data));
+	return Vec3(v.x, v.y, v.z);
 }
 
 float Vec3::At(int i)
 {
-	return v[i];
+	return data[i];
 }
 
 void Vec3::Set(float x, float y, float z)
 {
-	v[0] = x; v[1] = y; v[2] = z;
+	data[0] = x; data[1] = y; data[2] = z;
 }
 
 Vec3 Vec3::Plus(const Vec3& rhs)
 {
-	glm::vec3 v3 = glm::make_vec3(v) + glm::make_vec3(rhs.v);
-	return Vec3(v3.x, v3.y, v3.z);
+	glm::vec3 v = glm::make_vec3(data) + glm::make_vec3(rhs.data);
+	return Vec3(v.x, v.y, v.z);
 }
 
 Vec3 Vec3::Negate()
@@ -56,25 +73,25 @@ Vec3 Vec3::Negate()
 
 Vec3 Vec3::Minus(const Vec3& rhs)
 {
-	glm::vec3 v3 = glm::make_vec3(v) - glm::make_vec3(rhs.v);
-	return Vec3(v3.x, v3.y, v3.z);
+	glm::vec3 v = glm::make_vec3(data) - glm::make_vec3(rhs.data);
+	return Vec3(v.x, v.y, v.z);
 }
 
 Vec3 Vec3::Mul(float rhs)
 {
-	glm::vec3 v3 = glm::make_vec3(v) * rhs;
-	return Vec3(v3.x, v3.y, v3.z);
+	glm::vec3 v = glm::make_vec3(data) * rhs;
+	return Vec3(v.x, v.y, v.z);
 }
 
 Vec3 Vec3::Div(float rhs)
 {
-	glm::vec3 v3 = glm::make_vec3(v) / rhs;
-	return Vec3(v3.x, v3.y, v3.z);
+	glm::vec3 v = glm::make_vec3(data) / rhs;
+	return Vec3(v.x, v.y, v.z);
 }
 
 float Vec3::Dot(const Vec3& a, const Vec3& b)
 {
-	return glm::dot(glm::make_vec3(a.v), glm::make_vec3(b.v));
+	return glm::dot(glm::make_vec3(a.data), glm::make_vec3(b.data));
 }
 
 void Vec3::Normalize(Vec3& v)
@@ -84,6 +101,107 @@ void Vec3::Normalize(Vec3& v)
 
 Vec3 Vec3::Cross(const Vec3& a, const Vec3& b)
 {
-	glm::vec3 v3 = glm::cross(glm::make_vec3(a.v), glm::make_vec3(b.v));
-	return Vec3(v3.x, v3.y, v3.z);
+	glm::vec3 v = glm::cross(glm::make_vec3(a.data), glm::make_vec3(b.data));
+	return Vec3(v.x, v.y, v.z);
+}
+
+Vec3 Vec3::FromValuePtr(float* vptr)
+{
+	Vec3 v;
+	memcpy(v.data, vptr, sizeof(Vec3));
+	return v;
+}
+
+Vec4 Vec4::FromValuePtr(float* vptr)
+{
+	Vec4 v;
+	memcpy(v.data, vptr, sizeof(Vec4));
+	return v;
+}
+
+Quat Quat::MulQuat(Quat rhs)
+{
+	glm::quat l = glm::make_quat(data);
+	glm::quat r = glm::make_quat(rhs.data);
+	glm::quat q = l * r;
+	return Quat::FromValuePtr(glm::value_ptr(q));
+}
+
+Vec3 Quat::MulVec3(Vec3 rhs)
+{
+	glm::quat l = glm::make_quat(data);
+	glm::vec3 r = glm::make_vec3(rhs.data);
+	glm::vec3 v = l * r;
+	return Vec3::FromValuePtr(glm::value_ptr(v));
+}
+
+Quat Quat::Euler(float x, float y, float z)
+{
+	glm::quat q = glm::quat(glm::radians(glm::vec3(x, y, z)));
+	return Quat::FromValuePtr(glm::value_ptr(q));
+}
+
+Quat Quat::FromValuePtr(float* vptr)
+{
+	Quat q;
+	memcpy(q.data, vptr, sizeof(Quat));
+	return q;
+}
+
+Mat4 Mat4::Identity()
+{
+	return Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 1, 0), Vec4(0, 0, 0, 1));
+}
+
+Mat4 Mat4::Zero()
+{
+	return Mat4(Vec4(0, 0, 0, 0), Vec4(0, 0, 0, 0), Vec4(0, 0, 0, 0), Vec4(0, 0, 0, 0));
+}
+
+Mat4 Mat4::LookAt(const Vec3& eye, const Vec3& center, const Vec3& up)
+{
+	glm::vec3 e = glm::make_vec3(eye.data);
+	glm::vec3 c = glm::make_vec3(center.data);
+	glm::vec3 u = glm::make_vec3(up.data);
+	glm::mat4 m = glm::lookAt(e, c, u);
+	return Mat4::FromValuePtr(glm::value_ptr(m));
+}
+
+Mat4 Mat4::Ortho(float left, float right, float bottom, float top, float zNear, float zFar)
+{
+	glm::mat4 m = glm::ortho(left, right, bottom, top, zNear, zFar);
+	return Mat4::FromValuePtr(glm::value_ptr(m));
+}
+
+Mat4 Mat4::Perspective(float fov, float aspect, float zNear, float zFar)
+{
+	glm::mat4 m = glm::perspective(glm::radians(fov), aspect, zNear, zFar);
+	return Mat4::FromValuePtr(glm::value_ptr(m));
+}
+
+Mat4 Mat4::TRS(const Vec3& pos, const Quat& rot, const Vec3& scl)
+{
+	/* This creates a mat4 directly from pos, euler, scale
+	r = rad(r)
+        var cr = r.map { |n| n.cos }.toList
+        var sr = r.map { |n| n.sin }.toList
+
+        return [s[0] * ( cr[1] * cr[2]),    s[1] * (sr[0] * sr[1] * cr[2] - cr[0] * sr[2]),     s[2] * (cr[0] * sr[1] * cr[2] + sr[0] * sr[2]),     0,
+                s[0] * ( cr[1] * sr[2]),    s[1] * (sr[0] * sr[1] * sr[2] + cr[0] * cr[2]),     s[2] * (cr[0] * sr[1] * sr[2] - sr[0] * cr[2]),     0,
+                s[0] * (-sr[1]),            s[1] * (sr[0] * cr[1]),                             s[2] * (cr[0] * cr[1]),                             0,
+                p[0],                       p[1],                                               p[2],                                               1]
+	*/
+
+	glm::vec3 p = glm::make_vec3(pos.data);
+	glm::quat r = glm::make_quat(rot.data);
+	glm::vec3 s = glm::make_vec3(scl.data);
+	glm::mat4 m = glm::translate(glm::mat4(1.0f), p) * glm::mat4(r) * glm::scale(glm::mat4(1.0f), s);
+	return Mat4::FromValuePtr(glm::value_ptr(m));
+}
+
+Mat4 Mat4::FromValuePtr(float* vptr)
+{
+	Mat4 m;
+	memcpy(m.data, vptr, sizeof(Mat4));
+	return m;
 }

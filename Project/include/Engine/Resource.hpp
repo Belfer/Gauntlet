@@ -22,7 +22,7 @@ namespace Engine
 			return s_dataMap;
 		}
 
-		static bool HasData(std::size_t hash)
+		static bool IsLoaded(std::size_t hash)
 		{
 			auto& dataMap = GetDataMap();
 			return dataMap.find(hash) != dataMap.end();
@@ -76,7 +76,7 @@ namespace Engine
 		virtual std::size_t GetHash() const = 0;
 
 		virtual bool IsValid() const = 0;
-		virtual bool HasData() const = 0;
+		virtual bool IsLoaded() const = 0;
 
 		virtual bool Load() const = 0;
 		virtual bool Unload() const = 0;
@@ -110,9 +110,9 @@ namespace Engine
 			return m_hash != 0 && !m_filename.empty();
 		}
 
-		inline bool HasData() const override
+		inline bool IsLoaded() const override
 		{
-			return ResourceData<TData>::HasData(m_hash);
+			return ResourceData<TData>::IsLoaded(m_hash);
 		}
 
 		inline const TData& GetData() const

@@ -89,14 +89,9 @@ namespace Engine
 		glfwTerminate();
 	}
 
-	void* Window::GetWindowPtr()
+	void* Window::GetDevicePtr()
 	{
 		return (void*)pWindow;
-	}
-
-	void* Window::GetLoadProc()
-	{
-		return (void*)glfwGetProcAddress;
 	}
 
 	void Window::PollEvents()

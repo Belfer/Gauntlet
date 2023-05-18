@@ -1,8 +1,10 @@
 #include "Editor/Inspector.hpp"
 #include "Editor/ProfilerView.hpp"
+#include "Editor/DataView.hpp"
 
 #include "Engine/Application.hpp"
 #include "Engine/Window.hpp"
+#include "Engine/Graphics.hpp"
 #include "Engine/File.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Script.hpp"
@@ -58,12 +60,12 @@ void Inspector::Shutdown()
 
 void Tooltip(const char* tooltip)
 {
-	//if (ImGui::IsItemHovered() && GImGui->HoveredIdTimer > 0.6f)
-	//{
-	//	ImGui::BeginTooltip();
-	//	ImGui::SetTooltip("%s", tooltip);
-	//	ImGui::EndTooltip();
-	//}
+	if (ImGui::IsItemHovered())// && GImGui->HoveredIdTimer > 0.6f)
+	{
+		ImGui::BeginTooltip();
+		ImGui::SetTooltip("%s", tooltip);
+		ImGui::EndTooltip();
+	}
 }
 
 void Inspector::Render()
@@ -90,21 +92,22 @@ void Inspector::Render()
 		ImGui::SetWindowPos({ 0,0 });
 		ImGui::SetWindowSize({ (float)(width), -1 });
 
-
 		double hue = 0.0;
 		double dhue = 60.0;
 		ImGuiStyle& style = ImGui::GetStyle();
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
 		if (ImGui::Button(ICON_FA_SYNC_ALT))
 		{
-			//render::reload();
+			// Clear modules state
+			Graphics::Reset();
+
 			Script::Shutdown();
 			Script::Configure();
 			Script::Initialize();
 			if (!Script::HasError())
 				ok_timer = 4.0f;
 		}
-		Tooltip("Reload Game");
+		Tooltip("Reload");
 
 		hue += dhue;
 		ImGui::SameLine();
@@ -133,11 +136,23 @@ void Inspector::Render()
 		}
 		Tooltip("Data");
 
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_LIST))
+		{
+			//show_registry = !show_registry;
+		}
+		Tooltip("Scene");
 
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_EDIT))
+		{
+			//show_registry = !show_registry;
+		}
+		Tooltip("Edit");
 
 		ImGui::SameLine();
 		hue += dhue;
-		if (ImGui::Button(ICON_FA_CHART_BAR))
+		if (ImGui::Button(ICON_FA_CHART_PIE))
 		{
 			show_profiler = !show_profiler;
 		}
@@ -150,7 +165,7 @@ void Inspector::Render()
 			//render::reload_resources();
 			next_frame = true;
 		}
-		Tooltip("Reload Art");
+		Tooltip("Assets");
 
 
 		ImGui::SameLine();
@@ -162,7 +177,6 @@ void Inspector::Render()
 				EmbraceTheDarkness();
 			else
 				GoGray();
-
 		}
 		Tooltip("Theme");
 
@@ -170,12 +184,14 @@ void Inspector::Render()
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_QUESTION_CIRCLE))
 		{
+			// TODO
 		}
 		Tooltip("About");
 		ImGui::SameLine();
+		ImGui::Text("| %s |", "0.0.1");
 		//ImGui::Text("| xs %s |", xs::version::version_string.c_str());
 		ImGui::PopStyleColor();
-		Tooltip("Engine Version");
+		Tooltip("Version");
 
 		ImGui::SameLine();
 		if (ok_timer > 0.0f) {
@@ -215,7 +231,7 @@ void Inspector::Render()
 
 		if (show_registry)
 		{
-			//xs::data::inspect(show_registry);
+			DataView::Inspect(show_registry);
 		}
 
 		if (show_profiler)

@@ -151,27 +151,32 @@ namespace Engine
 	class Graphics
 	{
 	public:
-		static int LoadShader(const Resource<ShaderData>& res);
-		static int LoadTexture(const Resource<TextureData>& res);
-		static int LoadModel(const Resource<ModelData>& res);
+		static int LoadShader(const char* filename);
+		static int LoadShaderRes(const Resource<ShaderData>& res);
+		static int LoadTexture(const char* filename);
+		static int LoadTextureRes(const Resource<TextureData>& res);
+		static int LoadModel(const char* filename);
+		static int LoadModelRes(const Resource<ModelData>& res);
 
 		static void BatchBegin();
-		static void BatchInstance(const std::array<float, 16>& m, const std::array<float, 16>& e);
-		static void BatchDraw(int model_id, int count);
+		static void BatchInstance(const Mat4& m, const Mat4& e);
+		static void BatchDraw(int modelId, int count);
 		static void BatchEnd();
 
-		static void DrawBegin(int shader_id);
-		static void DrawSetFloat(int i, float f);
-		static void DrawSetFloat2(int i, const std::array<float, 2>& f2);
-		static void DrawSetFloat3(int i, const std::array<float, 3>& f3);
-		static void DrawSetFloat4(int i, const std::array<float, 4>& f4);
-		static void DrawSetFloat16(int i, const std::array<float, 16>& f16);
+		static void DrawBegin(int shaderId);
+		static void DrawSetFloat(int i, float v);
+		static void DrawSetVec2(int i, const Vec2& v);
+		static void DrawSetVec3(int i, const Vec3& v);
+		static void DrawSetVec4(int i, const Vec4& v);
+		static void DrawSetMat4(int i, const Mat4& v);
 		static void DrawEnd(Primitive p);
+
+		static void Reset();
 
 	private:
 		friend class Application;
 
-		static bool Initialize();
+		static bool Initialize(void* device);
 		static void Shutdown();
 
 		static void Render();
@@ -179,4 +184,17 @@ namespace Engine
 		static void NewFrame();
 		static void EndFrame();
 	};
+
+	//class DebugDraw
+	//{
+	//public:
+	//
+	//private:
+	//	friend class Application;
+	//
+	//	static bool Initialize();
+	//	static void Shutdown();
+	//
+	//	static void Render();
+	//};
 }

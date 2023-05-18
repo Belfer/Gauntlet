@@ -51,91 +51,100 @@ class File {
     foreign static exists(filename)
 }
 
-class Input {
-    
-    static keyRight  { 262 }
-    static keyLeft   { 263 }
-    static keyDown   { 264 }
-    static keyUp     { 265 }
-    static keySpace  { 32  }
-    static keyEscape { 256 }
-    static keyEnter  { 257 }
+foreign class GamepadButton {
+    construct new(i) { }
+    static south { GamepadButton.new(0) }
+    static east { GamepadButton.new(1) }
+    static west { GamepadButton.new(2) }
+    static north { GamepadButton.new(3) }
+    static shoulderLeft { GamepadButton.new(4) }
+    static shoulderRight { GamepadButton.new(5) }
+    static select { GamepadButton.new(6) }
+    static start { GamepadButton.new(7) }
+    static leftStickPress { GamepadButton.new(9) }
+    static rightStickPress { GamepadButton.new(10) }
+    static dPadUp { GamepadButton.new(11) }
+    static dPadRight { GamepadButton.new(12) }
+    static dPadDown { GamepadButton.new(13) }
+    static dPadLeft { GamepadButton.new(14) }
+}
 
-    static keyA { 65 }
-    static keyB { 66 }
-    static keyC { 67 }
-    static keyD { 68 }
-    static keyE { 69 }
-    static keyF { 70 }
-    static keyG { 71 }
-    static keyH { 72 }
-    static keyI { 73 }
-    static keyJ { 74 }
-    static keyK { 75 }
-    static keyL { 76 }
-    static keyM { 77 }
-    static keyN { 78 }
-    static keyO { 79 }
-    static keyP { 80 }
-    static keyQ { 81 }
-    static keyR { 82 }
-    static keyS { 83 }
-    static keyT { 84 }
-    static keyU { 85 }
-    static keyV { 86 }
-    static keyW { 87 }
-    static keyX { 88 }
-    static keyY { 89 }
-    static keyZ { 90 }
+foreign class GamepadAxis {
+    construct new(i) { }
+    static leftStickX { GamepadAxis.new(0) }
+    static leftStickY { GamepadAxis.new(1) }
+    static rightStickX { GamepadAxis.new(2) }
+    static rightStickY { GamepadAxis.new(3) }
+    static leftTrigger { GamepadAxis.new(4) }
+    static rightTrigger { GamepadAxis.new(5) }
+}
+
+foreign class MouseButton {
+    construct new(i) { }
+    static left { MouseButton.new(0) }
+    static right { MouseButton.new(1) }
+    static middle { MouseButton.new(2) }
+}
+
+class Key {
+    static right  { 262 }
+    static left   { 263 }
+    static down   { 264 }
+    static up     { 265 }
+    static space  { 32  }
+    static escape { 256 }
+    static enter  { 257 }
+
+    static a { 65 }
+    static b { 66 }
+    static c { 67 }
+    static d { 68 }
+    static e { 69 }
+    static f { 70 }
+    static g { 71 }
+    static h { 72 }
+    static i { 73 }
+    static j { 74 }
+    static k { 75 }
+    static l { 76 }
+    static m { 77 }
+    static n { 78 }
+    static o { 79 }
+    static p { 80 }
+    static q { 81 }
+    static r { 82 }
+    static s { 83 }
+    static t { 84 }
+    static u { 85 }
+    static v { 86 }
+    static w { 87 }
+    static x { 88 }
+    static y { 89 }
+    static z { 90 }
 
     // TODO: add more keys
+}
 
-    static gamepadButtonSouth      { 0  }
-    static gamepadButtonEast       { 1  }
-    static gamepadButtonWest       { 2  }
-    static gamepadButtonNorth      { 3  }
-    static gamepadShoulderLeft     { 4  }
-    static gamepadShoulderRight    { 5  }
-    static gamepadButtonSelect     { 6  }
-    static gamepadButtonStart      { 7  }
+class Input {
+    foreign static getAxis(axis)
+    foreign static getButton(button)
+    foreign static getButtonOnce(button)
     
-    static gamepadLeftStickPress   { 9  }
-    static gamepadRightStickPress  { 10 }
-    static gamepadDPadUp           { 11 }
-    static gamepadDPadRight        { 12 }
-    static gamepadDPadDown         { 13 }
-    static gamepadDPadLeft         { 14 }
-
-    static gamepadAxisLeftStickX   { 0  }
-    static gamepadAxisLeftStickY   { 1  }
-    static gamepadAxisRightStickX  { 2  }
-    static gamepadAxisRightStickY  { 3  }
-    static gamepadAxisLeftTrigger  { 4  }
-    static gamepadAxisRightTrigger { 5  }
-
-    static mouseButtonLeft   { 0 }
-    static mouseButtonRight  { 1 }
-    static mouseButtonMiddle { 2 }
-
-    //foreign static getAxis(axis)
-    //foreign static getButton(button)
-    //foreign static getButtonOnce(button)
-    //
-    //foreign static getKey(key)
-    //foreign static getKeyOnce(key)
-    //
-    //foreign static getMouse()
-    //foreign static getMouseButton(button)
-    //foreign static getMouseButtonOnce(button)
-    //foreign static getMouseX()
-    //foreign static getMouseY()
-    //
-    //foreign static getNrTouches()
-    //foreign static getTouchId(index)
-    //foreign static getTouchX(index)
-    //foreign static getTouchY(index)
-    //
-    //foreign static setPadVibration(leftRumble, rightRumble)
-    //foreign static setPadLightbarColor(red, green, blue)
-    //foreign static resetPadLightbarColor()
+    foreign static getKey(key)
+    foreign static getKeyOnce(key)
+    
+    foreign static getMouse()
+    foreign static getMouseButton(button)
+    foreign static getMouseButtonOnce(button)
+    foreign static getMouseX()
+    foreign static getMouseY()
+    
+    foreign static getNumTouches()
+    foreign static getTouchId(index)
+    foreign static getTouchX(index)
+    foreign static getTouchY(index)
+    
+    foreign static setPadVibration(leftRumble, rightRumble)
+    foreign static setPadLightbarColor(r, g, b)
+    foreign static resetPadLightbarColor()
 }

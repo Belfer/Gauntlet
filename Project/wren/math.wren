@@ -124,44 +124,40 @@ class Geom {
 
         return Vec2.distance(c, d)
     }
-}
+}*/
 
 // Representation of 2D vectors and points.
-class Vec2 {
-    construct new() {        
-        _x = 0
-        _y = 0
-    }
+foreign class Vec2 {
+    // 	Creates a new vector with given x, y components.
+    construct new(x, y) {}
 
-    construct new(x, y) {
-        _x = x
-        _y = y
-    }
+    // X component of the vector.
+    foreign x
+    foreign x=(v)
 
-    x { _x }
-    y { _y }
-    x=(v) { _x = v }
-    y=(v) { _y = v }
+    // Y component of the vector.
+    foreign y
+    foreign y=(v)
 
-    sqrMagnitude { x * x + y * y }
-    magnitude { sqrMagnitude.sqrt }
-    normalized { this / this.magnitude }
+    //sqrMagnitude { x * x + y * y }
+    //magnitude { sqrMagnitude.sqrt }
+    //normalized { this / this.magnitude }
 
-    [i] {
-        if (i == 0) {
-            return _x
-        } else if (i == 1) {
-            return _y
-        }
-    }
+    //[i] {
+    //    if (i == 0) {
+    //        return _x
+    //    } else if (i == 1) {
+    //        return _y
+    //    }
+    //}
 
-    +(other) { Vec2.new(x + other.x, y + other.y) }
-    -{ Vec2.new(-x, -y)}
-    -(other) { this + -other }
-    *(v) { Vec2.new(x * v, y * v) }
-    /(v) { Vec2.new(x / v, y / v) }
-    ==(other) { (other != null) && (x == other.x) && (y == other.y) }
-    !=(other) { !(this == other) }
+    //+(other) { Vec2.new(x + other.x, y + other.y) }
+    //-{ Vec2.new(-x, -y)}
+    //-(other) { this + -other }
+    //*(v) { Vec2.new(x * v, y * v) }
+    ///(v) { Vec2.new(x / v, y / v) }
+    //==(other) { (other != null) && (x == other.x) && (y == other.y) }
+    //!=(other) { !(this == other) }
 
     static left { Vec2.new(-1, 0) }
     static right { Vec2.new(1, 0) }
@@ -172,35 +168,32 @@ class Vec2 {
     static positiveInfinity { Vec2.new(Num.infinity, Num.infinity) }
     static negativeInfinity { Vec2.new(-Num.infinity, -Num.infinity) }
 
-    static dot(a, b) { a.x * b.x + a.y * b.y }
-    static distance(a, b) { (a - b).magnitude }
-    static normalize(v) { Vec2.new(v.x, v.y).normalized }
-    static scale(a, b) { Vec2.new(a.x * b.x, a.y * b.y) }
+    //static dot(a, b) { a.x * b.x + a.y * b.y }
+    //static distance(a, b) { (a - b).magnitude }
+    //static normalize(v) { Vec2.new(v.x, v.y).normalized }
+    //static scale(a, b) { Vec2.new(a.x * b.x, a.y * b.y) }
 
-    static min(a, b) { Vec2.new(a.x.min(b.x), a.y.min(b.y)) }
-    static max(a, b) { Vec2.new(a.x.max(b.x), a.y.max(b.y)) }
+    //static min(a, b) { Vec2.new(a.x.min(b.x), a.y.min(b.y)) }
+    //static max(a, b) { Vec2.new(a.x.max(b.x), a.y.max(b.y)) }
 
-    //static angle(a, b) { 0 }
-    //static signedAngle(a, b) { 0 }
-    //static clampMagnitude(v, max) { 0 }
-    //static perpendicular(v, d) { Vec2.new() }
-    //static reflect(d, n) { Vec2.new() }
+    ////static angle(a, b) { 0 }
+    ////static signedAngle(a, b) { 0 }
+    ////static clampMagnitude(v, max) { 0 }
+    ////static perpendicular(v, d) { Vec2.new() }
+    ////static reflect(d, n) { Vec2.new() }
     
-    //static moveTowards(a, b, dt) { Vec2.new() }
-    //static lerpUnclamped(a, b, t) { Vec2.new() }
-    //static lerp(a, b, t) { Vec2.new() }
-    //static smoothDamp(a, b, t) { Vec2.new() }
+    ////static moveTowards(a, b, dt) { Vec2.new() }
+    ////static lerpUnclamped(a, b, t) { Vec2.new() }
+    ////static lerp(a, b, t) { Vec2.new() }
+    ////static smoothDamp(a, b, t) { Vec2.new() }
 
-    toString { "[%(_x), %(_y)]" }
-}*/
+    toString { "[%(x), %(y)]" }
+}
 
 // Representation of 3D vectors and points.
 foreign class Vec3 {
-
-    construct new() { }
-
     // 	Creates a new vector with given x, y, z components.
-    construct new(x, y, z) { }
+    construct new(x, y, z) {}
 
     // X component of the vector.
     foreign x
@@ -327,87 +320,75 @@ foreign class Vec3 {
 }
 
 // Representation of four-dimensional vectors.
-/*class Vec4 {
-    construct new() {        
-        _x = 0
-        _y = 0
-        _z = 0
-        _w = 0
-    }
-
+foreign class Vec4 {
     // Creates a new vector with given x, y, z, w components.
-    construct new(x, y, z, w) {
-        _x = x
-        _y = y
-        _z = z
-        _w = w
-    }
+    construct new(x, y, z, w) {}
 
     // X component of the vector.
-    x { _x }
-    x=(v) { _x = v }
+    foreign x
+    foreign x=(v)
 
     // Y component of the vector.
-    y { _y }
-    y=(v) { _y = v }
+    foreign y
+    foreign y=(v)
 
     // Z component of the vector.
-    z { _z }
-    z=(v) { _z = v }
+    foreign z
+    foreign z=(v)
 
     // W component of the vector.
-    w { _w }
-    w=(v) { _w = v }
+    foreign w
+    foreign w=(v)
 
     // Returns the squared length of this vector.
-    sqrMagnitude { x * x + y * y + z * z + w * w }
+    //sqrMagnitude { x * x + y * y + z * z + w * w }
 
     // Returns the length of this vector.
-    magnitude { sqrMagnitude.sqrt }
+    //magnitude { sqrMagnitude.sqrt }
 
     // Returns this vector with a magnitude of 1.
-    normalized { this / this.magnitude }
+    //normalized { this / this.magnitude }
 
     // Access the x, y, z, w components using [0], [1], [2], [3] respectively.
-    [i] {
-        if (i == 0) {
-            return _x
-        } else if (i == 1) {
-            return _y
-        } else if (i == 2) {
-            return _z
-        } else if (i == 3) {
-            return _w
-        }
-    }
+    //[i] {
+    //    if (i == 0) {
+    //        return _x
+    //    } else if (i == 1) {
+    //        return _y
+    //    } else if (i == 2) {
+    //        return _z
+    //    } else if (i == 3) {
+    //        return _w
+    //    }
+    //}
 
     // Set x, y, z and w components of an existing Vector4.
-    set(x, y, z, w) {
-        _x = x
-        _y = y
-        _z = z
-        _w = w
-    }
+    //set(x, y, z, w) {
+    //    _x = x
+    //    _y = y
+    //    _z = z
+    //    _w = w
+    //}
 
     // Returns a formatted string for this vector.
-    toString { "[%(_x), %(_y), %(_z), %(_w)]" }
+    toString { "[%(x), %(y), %(z), %(w)]" }
 
     // Adds two vectors.
-    +(other) { Vec3.new(x + other.x, y + other.y, z + other.z, w + other.w) }
+    //+(other) { Vec3.new(x + other.x, y + other.y, z + other.z, w + other.w) }
 
     // Subtracts one vector from another.
-    -{ Vec3.new(-x, -y, -z, -w)}
-    -(other) { this + -other }
+    //-{ Vec3.new(-x, -y, -z, -w)}
+    //-(other) { this + -other }
 
     // Multiplies a vector by a number.
-    *(v) { Vec3.new(x * v, y * v, z * v, w * v) }
+    //*(v) { Vec3.new(x * v, y * v, z * v, w * v) }
 
     // Divides a vector by a number.
-    /(v) { Vec3.new(x / v, y / v, z / v, w / v) }
+    ///(v) { Vec3.new(x / v, y / v, z / v, w / v) }
 
     // Returns true if two vectors are approximately equal.
-    ==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) && (w == other.w) }
-    !=(other) { !(this == other) }
+    //==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) && (w == other.w) }
+    //!=(other) { !(this == other) }
 
     // Shorthand for writing Vec4.new(1, 1, 1, 1).
     static one { Vec4.new(1, 1, 1, 1) }
@@ -422,22 +403,22 @@ foreign class Vec3 {
     static negativeInfinity { Vec4.new(-Num.infinity, -Num.infinity, -Num.infinity, -Num.infinity) }
 
     // Dot Product of two vectors.
-    static dot(a, b) { a.x * b.x + a.y * b.y + a.z * b.z }
+    //static dot(a, b) { a.x * b.x + a.y * b.y + a.z * b.z }
 
     // Returns the distance between a and b.
-    static distance(a, b) { (a - b).magnitude }
+    //static distance(a, b) { (a - b).magnitude }
 
     // Makes this vector have a magnitude of 1.
-    static normalize(v) { Vec4.new(v.x, v.y, v.z, v.w).normalized }
+    //static normalize(v) { Vec4.new(v.x, v.y, v.z, v.w).normalized }
 
     // Multiplies two vectors component-wise.
-    static scale(a, b) { Vec4.new(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w) }
+    //static scale(a, b) { Vec4.new(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w) }
 
     // Returns a vector that is made from the smallest components of two vectors.
-    static min(a, b) { Vec4.new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z), a.w.min(b.w)) }
+    //static min(a, b) { Vec4.new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z), a.w.min(b.w)) }
 
     // Returns a vector that is made from the largest components of two vectors.
-    static max(a, b) { Vec4.new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z), a.w.max(b.w)) }
+    //static max(a, b) { Vec4.new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z), a.w.max(b.w)) }
     
     // Projects a vector onto another vector.
     //static project(a, b) { Vec4.new() }
@@ -453,102 +434,91 @@ foreign class Vec3 {
 }
 
 // Quaternions are used to represent rotations.
-class Quat {
-    construct new() {        
-        _x = 0
-        _y = 0
-        _z = 0
-        _w = 0
-    }
-
+foreign class Quat {
     // Constructs new Quaternion with given x,y,z,w components.
-    construct new(x, y, z, w) {
-        _x = x
-        _y = y
-        _z = z
-        _w = w
-    }
+    construct new(x, y, z, w) {}
 
     // X component of the Quaternion. Don't modify this directly unless you know quaternions inside out.
-    x { _x }
-    x=(v) { _x = v }
+    foreign x
+    foreign x=(v)
 
     // Y component of the Quaternion. Don't modify this directly unless you know quaternions inside out.
-    y { _y }
-    y=(v) { _y = v }
+    foreign y
+    foreign y=(v)
 
     // Z component of the Quaternion. Don't modify this directly unless you know quaternions inside out.
-    z { _z }
-    z=(v) { _z = v }
+    foreign z
+    foreign z=(v)
 
     // W component of the Quaternion. Do not directly modify quaternions.
-    w { _w }
-    w=(v) { _w = v }
+    foreign w
+    foreign w=(v)
 
     // Returns or sets the euler angle representation of the rotation.
-    eulerAngles { Vec3.new() }
+    //eulerAngles { Vec3.new() }
 
     // Returns this quaternion with a magnitude of 1.
-    normalized { this / this.magnitude }
+    //normalized { this / this.magnitude }
 
     // Access the x, y, z, w components using [0], [1], [2], [3] respectively.
-    [i] {
-        if (i == 0) {
-            return _x
-        } else if (i == 1) {
-            return _y
-        } else if (i == 2) {
-            return _z
-        } else if (i == 3) {
-            return _w
-        }
-    }
+    //[i] {
+    //    if (i == 0) {
+    //        return _x
+    //    } else if (i == 1) {
+    //        return _y
+    //    } else if (i == 2) {
+    //        return _z
+    //    } else if (i == 3) {
+    //        return _w
+    //    }
+    //}
 
     // Set x, y, z and w components of an existing Quaternion.
-    set(x, y, z, w) {
-        _x = x
-        _y = y
-        _z = z
-        _w = w
-    }
+    //set(x, y, z, w) {
+    //    _x = x
+    //    _y = y
+    //    _z = z
+    //    _w = w
+    //}
 
     // Creates a rotation which rotates from a to b.
-    setFromToRotation(a, b) {
-    }
+    //setFromToRotation(a, b) {
+    //}
 
     // Creates a rotation with the specified forward and upwards directions.
-    setLookRotation(f, u) {
-    }
+    //setLookRotation(f, u) {
+    //}
 
     // Converts a rotation to angle(w)-axis(x,y,z) representation (angles in degrees).
-    toAngleAxis() {
-        Vec4.new()
-    }
+    //toAngleAxis() {
+    //    Vec4.new()
+    //}
 
     // Returns a formatted string for this quaternion.
-    toString { "[%(_x), %(_y), %(_z), %(_w)]" }
+    toString { "[%(x), %(y), %(z), %(w)]" }
 
     // Combines rotations this and other.
+    foreign mulQuat(o)
+    foreign mulVec3(o)
     *(o) {
-        Quat.new(
-            w * o.x + x * o.w + y * o.z - z * o.y,
-            w * o.y - x * o.z + y * o.w + z * o.x,
-            w * o.z + x * o.y - y * o.x + z * o.w,
-            w * o.w - x * o.x - y * o.y - z * o.z)
+        if (o is Vec3) {
+            return mulVec3(o)
+        }
+        return mulQuat(o)
     }
 
     // Are two quaternions equal to each other?
-    ==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) && (w == other.w) }
-    !=(other) { !(this == other) }
+    //==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) && (w == other.w) }
+    //!=(other) { !(this == other) }
 
     // The identity rotation.
     static identity { Vec4.new(0, 0, 0, 1) }
 
     // The dot product between two rotations.
-    static dot(a, b) { a.x * b.x + a.y * b.y + a.z * b.z }
+    //static dot(a, b) { a.x * b.x + a.y * b.y + a.z * b.z }
 
     // Converts this quaternion to one with the same orientation but with a magnitude of 1.
-    static normalize(v) { Vec3.new(v.x, v.y, v.z).normalized }
+    //static normalize(v) { Vec3.new(v.x, v.y, v.z).normalized }
 
     // Returns the angle in degrees between two rotations a and b.
     //static angle(a, b) { 0 }
@@ -557,7 +527,7 @@ class Quat {
     //static angleAxis(a, v) { Quat.new() }
 
     // Returns a rotation that rotates z degrees around the z axis, x degrees around the x axis, and y degrees around the y axis; applied in that order.
-    //static euler(x, y, z) { Quat.new() }
+    foreign static euler(x, y, z)
 
     // Creates a rotation which rotates from a to b.
     //static fromToRotation(a, b) { Quat.new() }
@@ -585,92 +555,55 @@ class Quat {
 }
 
 // A standard 4x4 transformation matrix.
-class Mat4 {
-    construct new() {        
-        _x = Vec4.new(1, 0, 0, 0)
-        _y = Vec4.new(0, 1, 0, 0)
-        _z = Vec4.new(0, 0, 1, 0)
-        _w = Vec4.new(0, 0, 0, 1)
-    }
+foreign class Mat4 {
+    construct new(x, y, z, w) {}
 
-    construct new(x, y, z, w) {
-        _x = x
-        _y = y
-        _z = z
-        _w = w
-    }
+    foreign x
+    foreign x=(v)
 
-    x { _x }
-    y { _y }
-    z { _z }
-    w { _w }
-    x=(v) { _x = v }
-    y=(v) { _y = v }
-    z=(v) { _z = v }
-    w=(v) { _w = v }
+    foreign y
+    foreign y=(v)
 
-    sqrMagnitude { x * x + y * y + z * z + w * w }
-    magnitude { sqrMagnitude.sqrt }
-    normalized { this / this.magnitude }
+    foreign z
+    foreign z=(v)
 
-    [i] {
-        if (i == 0) {
-            return _x
-        } else if (i == 1) {
-            return _y
-        } else if (i == 2) {
-            return _z
-        } else if (i == 3) {
-            return _w
-        }
-    }
+    foreign w
+    foreign w=(v)
 
-    *(o) {
-        Mat4.new(
-            Vec4.new(
-                0,
-                0,
-                0,
-                0),
-            Vec4.new(
-                0,
-                0,
-                0,
-                0),
-            Vec4.new(
-                0,
-                0,
-                0,
-                0),
-            Vec4.new(
-                0,
-                0,
-                0,
-                0))
-    }
-    ==(other) { (other != null) && (x == other.x) && (y == other.y) && (z == other.z) && (w == other.w) }
-    !=(other) { !(this == other) }
+    //foreign decomposeProjection
+    //foreign determinant
+    //foreign inverse
+    //foreign isIdentity
+    //foreign lossyScale
+    //foreign rotation
+    //[i, j] {}
+    //foreign transpose
+
+    //*(o) {}
 
     static identity { Mat4.new(Vec4.new(1, 0, 0, 0), Vec4.new(0, 1, 0, 0), Vec4.new(0, 0, 1, 0), Vec4.new(0, 0, 0, 1)) }
     static zero { Mat4.new(Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0)) }
 
-    //static dot(a, b) { a.x * b.x + a.y * b.y + a.z * b.z }
-    //static distance(a, b) { (a - b).magnitude }
-    //static normalize(v) { Vec3.new(v.x, v.y, v.z).normalized }
-    //static scale(a, b) { Vec3.new(a.x * b.x, a.y * b.y, a.z * b.z) }
+    //foreign getColumn(pos, q, s)
+    //foreign getPosition(pos, q, s)
+    //foreign getRow(pos, q, s)
+    //foreign multiplyPoint(pos, q, s)
+    //foreign multiplyPoint3x4(pos, q, s)
+    //foreign multiplyVector(pos, q, s)
+    //foreign setColumn(pos, q, s)
+    //foreign setRow(pos, q, s)
+    //foreign setTrs(pos, q, s)
+    //foreign transformPlane(pos, q, s)
+    //foreign validTrs(pos, rot, scl)
 
-    //static angle(a, b) { 0 }
-    //static angleAxis(a, b) { 0 }
-    //static euler(a, b) { 0 }
-    //static fromToRotation(a, b) { 0 }
-    //static inverse(a, b) { 0 }
-    //static lookRotation(a, b) { 0 }
+    //foreign static frustrum(pos, q, s)
+    //foreign static inverse3DAffine(pos, q, s)
+    foreign static lookAt(eye, center, up)
+    foreign static ortho(left, right, bottom, top, zNear, zFar)
+    foreign static perspective(fov, aspect, zNear, zFar)
+    //foreign static scale(scl)
+    //foreign static translate(pos)
+    foreign static trs(pos, rot, scl)
 
-    //static rotateTowards(a, b, dr, dm) { Vec3.new() }
-    //static lerpUnclamped(a, b, t) { Vec3.new() }
-    //static lerp(a, b, t) { Vec3.new() }
-    //static slerpUnclamped(a, b, t) { Vec3.new() }
-    //static slerp(a, b, t) { Vec3.new() }
-
-    toString { "[%(_x), %(_y), %(_z), %(_w)]" }
-}*/
+    toString { "[%(x), %(y), %(z), %(w)]" }
+}
