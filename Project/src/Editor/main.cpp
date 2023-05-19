@@ -2,6 +2,8 @@
 #include "Engine/Window.hpp"
 #include "Editor/Inspector.hpp"
 
+#include <cstdlib>
+
 namespace Engine
 {
 	class EditorApplication

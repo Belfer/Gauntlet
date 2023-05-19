@@ -1,6 +1,5 @@
 #include "Engine/File.hpp"
 #include "Engine/Log.hpp"
-#include "Engine/Utils.hpp"
 
 #if defined(PLATFORM_PC)
 //#include <unistd.h>
@@ -190,6 +189,23 @@ void File::AddWildcard(const std::string& wildcard, const std::string& value)
 	s_wildcards[wildcard] = value;
 }
 
+static std::string StringReplace(
+	const std::string& subject,
+	const std::string& search,
+	const std::string& replace)
+{
+	std::string result(subject);
+	size_t pos = 0;
+
+	while ((pos = subject.find(search, pos)) != std::string::npos)
+	{
+		result.replace(pos, search.length(), replace);
+		pos += search.length();
+	}
+
+	return result;
+}
+
 std::string File::GetPath(const std::string& filename)
 {
 	std::string filepath = filename;
@@ -197,7 +213,7 @@ std::string File::GetPath(const std::string& filename)
 	for (const auto& p : s_wildcards)
 	{
 		if (filepath.find(p.first) != std::string::npos)
-			filepath = Utils::StringReplace(filepath, p.first, p.second);
+			filepath = StringReplace(filepath, p.first, p.second);
 	}
 
 	return filepath;

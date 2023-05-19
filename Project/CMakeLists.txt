@@ -25,6 +25,7 @@ add_subdirectory (wren)
 set (ENGINE_SRCS
 	"src/Engine/Application.cpp"
 	"src/Engine/Audio.cpp"
+	"src/Engine/Data.cpp"
 	"src/Engine/Ecs.cpp"
 	"src/Engine/File.cpp"
 	"src/Engine/Graphics.cpp"

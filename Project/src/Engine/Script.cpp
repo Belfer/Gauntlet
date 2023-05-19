@@ -1,6 +1,7 @@
 #include "Engine/Script.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Input.hpp"
+#include "Engine/Data.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
@@ -24,6 +25,7 @@ extern "C" {
 
 extern "C" {
 #include "core_wren.h"
+#include "device_wren.h"
 #include "math_wren.h"
 #include "ecs_wren.h"
 #include "audio_wren.h"
@@ -137,6 +139,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	WREN_MODULE(random, wrenRandomSource());
 
 	ENGINE_MODULE(core);
+	ENGINE_MODULE(device);
 	ENGINE_MODULE(math);
 	ENGINE_MODULE(ecs);
 	ENGINE_MODULE(audio);
@@ -317,6 +320,25 @@ static void BindEngineApi()
 {
 	Script::BeginModule("core");
 	{
+		Script::BeginClass<DataTarget>("DataTarget");
+
+		Script::BeginClass("Data");
+		{
+			Script::BindFunction<decltype(&Data::GetBool), &Data::GetBool>(true, "getBool(_,_)");
+			Script::BindFunction<decltype(&Data::GetInt), &Data::GetInt>(true, "getInt(_,_)");
+			Script::BindFunction<decltype(&Data::GetUInt), &Data::GetUInt>(true, "getUInt(_,_)");
+			Script::BindFunction<decltype(&Data::GetFloat), &Data::GetFloat>(true, "getFloat(_,_)");
+			Script::BindFunction<decltype(&Data::GetDouble), &Data::GetDouble>(true, "getDouble(_,_)");
+			Script::BindFunction<decltype(&Data::GetString), &Data::GetString>(true, "getString(_,_)");
+			Script::BindFunction<decltype(&Data::SetBool), &Data::SetBool>(true, "setBool(_,_,_)");
+			Script::BindFunction<decltype(&Data::SetInt), &Data::SetInt>(true, "setInt(_,_,_)");
+			Script::BindFunction<decltype(&Data::SetUInt), &Data::SetUInt>(true, "setUInt(_,_,_)");
+			Script::BindFunction<decltype(&Data::SetFloat), &Data::SetFloat>(true, "setFloat(_,_,_)");
+			Script::BindFunction<decltype(&Data::SetDouble), &Data::SetDouble>(true, "setDouble(_,_,_)");
+			Script::BindFunction<decltype(&Data::SetString), &Data::SetString>(true, "setString(_,_,_)");
+		}
+		Script::EndClass();
+
 		Script::BeginClass<Timer>("Timer");
 		{
 			Script::BindFunction<decltype(&Timer::Start), &Timer::Start>(false, "start()");
@@ -338,6 +360,11 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&File::Exists), &File::Exists>(true, "exists(_)");
 		}
 		Script::EndClass();
+	}
+	Script::EndModule();
+
+	Script::BeginModule("device");
+	{
 
 		Script::BeginClass<GamepadButton, int>("GamepadButton");
 		Script::BeginClass<GamepadAxis, int>("GamepadAxis");

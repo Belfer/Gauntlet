@@ -1,23 +1,23 @@
 import "random" for Random
-import "core" for Time, GamepadButton, GamepadAxis, MouseButton, Key, Input
+import "core" for Time, Data, DataTarget
+import "device" for GamepadButton, GamepadAxis, MouseButton, Key, Input
 import "math" for Vec2, Vec3, Vec4, Quat, Mat4
 import "ecs" for Entity
 import "graphics" for ShaderResource, TextureResource, ModelResource, Primitive, Graphics
 
 class Game {
     static config() {
-        /*Data.setString("Title", "xs - hello", Data.system)
-        Data.setNumber("Width", 640, Data.system)
-        Data.setNumber("Height", 360, Data.system)
-        Data.setNumber("Multiplier", 1, Data.system)
-        Data.setBool("Fullscreen", false, Data.system)*/
+        Data.setString("Title", "Guantlet", DataTarget.system)
+        Data.setUInt("Width", 800, DataTarget.system)
+        Data.setUInt("Height", 600, DataTarget.system)
+        Data.setBool("Fullscreen", false, DataTarget.system)
     }
 
     static init() {
         __rng = Random.new()
 
-        var w = 800//Data.getNumber("Width", Data.system)
-        var h = 600//Data.getNumber("Height", Data.system)
+        var w = Data.getUInt("Width", DataTarget.system)
+        var h = Data.getUInt("Height", DataTarget.system)
         __proj = Mat4.perspective(60, w / h, 0.1, 1000)
 
         __mousePos = Vec2.new(Input.getMouseX(), Input.getMouseY())
@@ -59,7 +59,7 @@ class Game {
             __camRot = __camRot + Vec3.new(-dy, dx, 0) * s * Time.deltaTime
         }
 
-        if (Input.getMouseButton(MouseButton.right)) {
+        /*if (Input.getMouseButton(MouseButton.right)) {
             var s = 1//Data.getNumber("Camera Move Speed")
             __camPos = __camPos + Vec3.new(dx, dy, 0) * s * Time.deltaTime
         }
@@ -67,7 +67,7 @@ class Game {
         if (Input.getMouseButton(MouseButton.middle)) {
             var s = 1//Data.getNumber("Camera Zoom Speed")
             __camPos = __camPos + Vec3.new(0, 0, dy) * s * Time.deltaTime
-        }
+        }*/
         
         var move = Vec3.new(Input.getAxis(GamepadAxis.leftStickX), 0, -Input.getAxis(GamepadAxis.leftStickY))
         if (Input.getKey(Key.up)) {

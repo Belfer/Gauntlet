@@ -65,6 +65,7 @@ namespace Engine
         constexpr bool operator !=(Enum rhs) const { return value != rhs.value; } \
         constexpr bool operator ==(Value rhs) const { return value == rhs; } \
         constexpr bool operator !=(Value rhs) const { return value != rhs; } \
+        struct Hash { std::size_t operator()(const Enum& e) const { return e.value; } }; \
         private: Value value; \
         friend class cereal::access; template<class Archive> void serialize(Archive& archive) { archive(value); } \
     }

@@ -78,7 +78,7 @@ namespace Engine
 		}
 
 		glfwMakeContextCurrent(pWindow);
-		glfwSwapInterval(1);
+		glfwSwapInterval(0);
 
 		return true;
 	}

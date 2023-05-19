@@ -58,7 +58,7 @@ void Inspector::Shutdown()
 	ImPlot::DestroyContext();
 }
 
-void Tooltip(const char* tooltip)
+static void Tooltip(const char* tooltip)
 {
 	if (ImGui::IsItemHovered())// && GImGui->HoveredIdTimer > 0.6f)
 	{
