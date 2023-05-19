@@ -35,6 +35,7 @@ namespace Engine
 		bool active = false;
 
 		inline bool operator <(const DataRecord& other) const { return (name < other.name); }
+		template <class Archive> void serialize(Archive& archive) { archive(name, target, type, active); }
 	};
 
 	class Data
@@ -63,7 +64,7 @@ namespace Engine
 	private:
 		friend class Application;
 
-		void Initialize();
-		void Shutdown();
+		static void Initialize();
+		static void Shutdown();
 	};
 }

@@ -2,6 +2,7 @@
 
 #include "Engine/Log.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Data.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
 #include "Engine/Script.hpp"
@@ -32,6 +33,7 @@ namespace Engine
 	{
 		Time::Initialize();
 		File::Initialize();
+		Data::Initialize();
 
 		Script::Configure();
 
@@ -58,7 +60,9 @@ namespace Engine
 	{
 		Script::Shutdown();
 		Graphics::Shutdown();
+		Input::Shutdown(Window::GetDevicePtr());
 		Window::Destroy();
+		Data::Shutdown();
 	}
 
 	bool Application::IsRunning()

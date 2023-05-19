@@ -79,83 +79,121 @@ static void Tooltip(const char* tooltip)
 	}
 }
 
-//template <typename T>
-//static void InspectEntryVal(const std::string& name, T& val, bool& edited);
-//
-//template <>
-//static void InspectEntryVal<double>(const std::string& name, double& val, bool& edited)
-//{
-//	float flt = (float)val;
-//	edited = ImGui::DragFloat(name.c_str(), &flt, 0.01f);
-//	val = flt;
-//}
+template <typename T>
+static bool InspectEntryVal(const std::string& name, T& val);
+
+template <>
+static bool InspectEntryVal<bool>(const std::string& name, bool& val)
+{
+	bool edited = ImGui::Checkbox(name.c_str(), &val);
+	return edited;
+}
+
+template <>
+static bool InspectEntryVal<int>(const std::string& name, int& val)
+{
+	bool edited = ImGui::DragInt(name.c_str(), &val);
+	return edited;
+}
+
+template <>
+static bool InspectEntryVal<unsigned>(const std::string& name, unsigned& val)
+{
+	ImVec4 vec = DecodeColor(val);
+	bool edited = ImGui::ColorEdit4(name.c_str(), &vec.x);
+	val = EncodeColor(vec);
+	return edited;
+}
+
+template <>
+static bool InspectEntryVal<float>(const std::string& name, float& val)
+{
+	bool edited = ImGui::DragFloat(name.c_str(), &val, 0.01f);
+	return edited;
+}
+
+template <>
+static bool InspectEntryVal<double>(const std::string& name, double& val)
+{
+	float flt = (float)val;
+	bool edited = ImGui::DragFloat(name.c_str(), &flt, 0.01f);
+	val = flt;
+	return edited;
+}
+
+template <>
+static bool InspectEntryVal<std::string>(const std::string& name, std::string& val)
+{
+	ImGui::PushItemWidth(0);
+	bool edited = ImGui::InputText(name.c_str(), &val);
+	ImGui::PopItemWidth();
+	return edited;
+}
 
 static bool InspectEntry(const DataRecord& record)
 {
 	bool edited = false;
 
-	//switch (record.type)
-	//{
-	//case DataType::DOUBLE:
-	//	InspectEntryVal(itr.first.c_str(), itr.second.val_double, edited);
-	//	break;
-	//}
-
+	switch (record.type)
 	{
-		//auto val = std::get_if<bool>(&itr.second.value);
-		//if (val)
-		//{
-		//	edited = ImGui::Checkbox(itr.first.c_str(), val);
-		//	set(itr.first, *val, itr.second.type, itr.second.active);
-		//}
+	case DataType::BOOL:
+	{
+		bool val = Data::GetBool(record.name, record.target);
+		if (InspectEntryVal(record.name, val))
+		{
+			Data::SetBool(record.name, val, record.target);
+			edited = true;
+		}
+	} break;
+
+	case DataType::INT:
+	{
+		int val = Data::GetInt(record.name, record.target);
+		if (InspectEntryVal(record.name, val))
+		{
+			Data::SetInt(record.name, val, record.target);
+			edited = true;
+		}
+	} break;
+
+	case DataType::UINT:
+	{
+		unsigned val = Data::GetUInt(record.name, record.target);
+		if (InspectEntryVal(record.name, val))
+		{
+			Data::SetUInt(record.name, val, record.target);
+			edited = true;
+		}
+	} break;
+
+	case DataType::FLOAT:
+	{
+		float val = Data::GetFloat(record.name, record.target);
+		if (InspectEntryVal(record.name, val))
+		{
+			Data::SetFloat(record.name, val, record.target);
+			edited = true;
+		}
+	} break;
+
+	case DataType::DOUBLE:
+	{
+		double val = Data::GetDouble(record.name, record.target);
+		if (InspectEntryVal(record.name, val))
+		{
+			Data::SetDouble(record.name, val, record.target);
+			edited = true;
+		}
+	} break;
 	}
 
-	{
-		//auto val = std::get_if<uint32_t>(&itr.second.value);
-		//if (val)
-		//{
-		//	ImVec4 vec = color_convert(*val);
-		//	edited = ImGui::ColorEdit4(itr.first.c_str(), &vec.x);
-		//	*val = color_convert(vec);
-		//	set(itr.first, *val, itr.second.type, itr.second.active);
-		//}
-	}
-
-	{
-		//auto val = std::get_if<string>(&itr.second.value);
-		//if (val)
-		//{
-		//	ImGui::PushItemWidth(0);
-		//	edited = ImGui::InputText(itr.first.c_str(), val);
-		//	ImGui::PopItemWidth();
-		//	set(itr.first, *val, itr.second.type);
-		//}
-	}
-
-	//if (ImGui::IsItemDeactivatedAfterEdit())
-	//{
-	//	if (historyStackPointer > 0)
-	//	{
-	//		history.resize(history.size() - historyStackPointer);
-	//		historyStackPointer = 0;
-	//	}
-	//
-	//	DataMap state = Data::GetDataState();
-	//	history.push_back(state);
-	//}
-	//
-	//if (!itr.second.active)
-	//{
-	//	ImGui::SameLine(ImGui::GetWindowWidth() - 40);
-	//	ImGui::PushID(itr.first.c_str());
-	//	if (ImGui::Button(u8"\xf1f8"))
-	//	{
-	//		Data::GetDataState().erase(itr.first);
-	//	}
-	//	ImGui::PopID();
-	//}
-	
 	return edited;
+}
+
+static void Save(DataTarget target)
+{
+	Data::Save(target);
+	edited[target] = false;
 }
 
 static void InspectTarget(const std::string& type_name, ImGuiTextFilter& filter, DataTarget target)
@@ -172,8 +210,7 @@ static void InspectTarget(const std::string& type_name, ImGuiTextFilter& filter,
 		{
 			bool ted = ed;
 			if (ted) ImGui::PushStyleColor(ImGuiCol_Button, 0xFF773049);
-			if (ImGui::Button("Save"))
-				Data::Save(target);
+			if (ImGui::Button("Save")) Save(target);
 			if (ted) ImGui::PopStyleColor();
 			Tooltip("Save to a file");
 			ImGui::SameLine();
@@ -200,7 +237,8 @@ static void InspectTarget(const std::string& type_name, ImGuiTextFilter& filter,
 
 		ImGui::EndChild();
 	}
-	else {
+	else
+	{
 		if (edited[target])
 			ImGui::PopStyleColor();
 	}
@@ -216,28 +254,29 @@ void DataView::Inspect(bool& show)
 
 	ImGui::Begin(u8"\U0000f1c0  Data", &show, ImGuiWindowFlags_NoCollapse);
 
-	//ImGui::BeginDisabled(!(historyStackPointer < history.size() - 1));
-	//if (ImGui::Button(ICON_FA_UNDO))
-	//{
-	//	Undo();
-	//}
-	//Tooltip("Undo");
-	//ImGui::EndDisabled();
-	//ImGui::SameLine();
-	//
-	//ImGui::BeginDisabled(historyStackPointer == 0);
-	//if (ImGui::Button(ICON_FA_REDO))
-	//{
-	//	Redo();
-	//}
-	//Tooltip("Redo");
-	//ImGui::EndDisabled();
-	//ImGui::SameLine();
+	ImGui::BeginDisabled();// !(historyStackPointer < history.size() - 1));
+	if (ImGui::Button(ICON_FA_UNDO))
+	{
+		Undo();
+	}
+	Tooltip("Undo");
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	
+	ImGui::BeginDisabled();// historyStackPointer == 0);
+	if (ImGui::Button(ICON_FA_REDO))
+	{
+		Redo();
+	}
+	Tooltip("Redo");
+	ImGui::EndDisabled();
+	ImGui::SameLine();
 
 	static ImGuiTextFilter filter;
 	filter.Draw(ICON_FA_SEARCH);
 	ImGui::SameLine();
-	if (ImGui::Button(ICON_FA_TIMES)) {
+	if (ImGui::Button(ICON_FA_TIMES))
+	{
 		filter.Clear();
 	}
 

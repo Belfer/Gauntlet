@@ -320,7 +320,7 @@ static void BindEngineApi()
 {
 	Script::BeginModule("core");
 	{
-		Script::BeginClass<DataTarget>("DataTarget");
+		Script::BeginClass<DataTarget, int>("DataTarget");
 
 		Script::BeginClass("Data");
 		{

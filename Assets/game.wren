@@ -3,21 +3,22 @@ import "core" for Time, Data, DataTarget
 import "device" for GamepadButton, GamepadAxis, MouseButton, Key, Input
 import "math" for Vec2, Vec3, Vec4, Quat, Mat4
 import "ecs" for Entity
-import "graphics" for ShaderResource, TextureResource, ModelResource, Primitive, Graphics
+import "graphics" for Primitive, Graphics
 
 class Game {
     static config() {
-        Data.setString("Title", "Guantlet", DataTarget.system)
-        Data.setUInt("Width", 800, DataTarget.system)
-        Data.setUInt("Height", 600, DataTarget.system)
-        Data.setBool("Fullscreen", false, DataTarget.system)
+        //Data.setString("Title", "Guantlet", DataTarget.system)
+        //Data.setInt("Width", 800, DataTarget.system)
+        //Data.setInt("Height", 600, DataTarget.system)
+        //Data.setBool("Fullscreen", false, DataTarget.system)
+        //Data.setFloat("TestFloat", 0, DataTarget.system)
     }
 
     static init() {
         __rng = Random.new()
 
-        var w = Data.getUInt("Width", DataTarget.system)
-        var h = Data.getUInt("Height", DataTarget.system)
+        var w = Data.getInt("Width", DataTarget.system)
+        var h = Data.getInt("Height", DataTarget.system)
         __proj = Mat4.perspective(60, w / h, 0.1, 1000)
 
         __mousePos = Vec2.new(Input.getMouseX(), Input.getMouseY())
@@ -106,6 +107,6 @@ class Game {
         Graphics.drawSetMat4(1, __proj)
         Graphics.drawSetVec3(2, Vec3.new(1, 1, 1))
         Graphics.drawSetVec3(3, Vec3.new(0.5, -2, -1))
-        Graphics.drawEnd(Primitive.triangles)
+        Graphics.drawEnd(Primitive.lines)
     }
 }

@@ -670,13 +670,23 @@ void Graphics::DrawSetMat4(int i, const Mat4& v)
     glUniformMatrix4fv(i, 1, GL_FALSE, v.data);
 }
 
+static GLenum GetMode(Primitive p)
+{
+    switch (p)
+    {
+    case Primitive::POINTS: return GL_POINTS;
+    case Primitive::LINES: return GL_LINES;
+    case Primitive::TRIANGLES: return GL_TRIANGLES;
+    }
+}
+
 void Graphics::DrawEnd(Primitive p)
 {
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
     glBindVertexArray(ctx.vao);
 
 #if defined GL_BACKEND
-    glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, (void*)0, (GLsizei)batch.cmds.size(), 0);
+    glMultiDrawElementsIndirect(GetMode(p), GL_UNSIGNED_INT, (void*)0, (GLsizei)batch.cmds.size(), 0);
 #elif defined GLES_BACKEND
     for (u32 i = 0; i < pipeline.commands.size(); i++)
         glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(Pipeline::DrawCommand)));
