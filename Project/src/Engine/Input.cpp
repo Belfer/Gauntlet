@@ -1,5 +1,6 @@
 #include "Engine/Input.hpp"
 #include "Engine/Guard.hpp"
+#include "Engine/Profiler.hpp"
 
 #include <GLFW/glfw3.h>
 
@@ -66,6 +67,7 @@ void Input::Shutdown(void* device)
 
 void Input::Poll()
 {
+	PROFILE_FUNCTION();
 	for (int i = 0; i < nr_keys; ++i)
 	{
 		prev_keys_down[i] = keys_down[i];

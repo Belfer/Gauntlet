@@ -1062,7 +1062,7 @@ namespace Engine
     /// </summary>
     inline ComponentMask Entity::GetComponentMask()
     {
-        EntityManager::GetComponentMask(*this);
+        return EntityManager::GetComponentMask(*this);
     }
 
     template<typename ... TCmps>

@@ -4,6 +4,7 @@
 #include "Engine/Guard.hpp"
 #include "Engine/Window.hpp"
 #include "Engine/File.hpp"
+#include "Engine/Profiler.hpp"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -331,6 +332,8 @@ void Graphics::Shutdown()
 
 void Graphics::Render()
 {
+    PROFILE_FUNCTION();
+
     i32 width, height;
     Window::GetSize(&width, &height);
 
@@ -343,6 +346,8 @@ void Graphics::Render()
 
 void Graphics::NewFrame()
 {
+    PROFILE_FUNCTION();
+
     ImGui_ImplGlfw_NewFrame();
     ImGui_ImplOpenGL3_NewFrame();
     ImGui::NewFrame();
@@ -350,6 +355,8 @@ void Graphics::NewFrame()
 
 void Graphics::EndFrame()
 {
+    PROFILE_FUNCTION();
+
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
@@ -471,14 +478,14 @@ int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
     GLboolean ret = CompileShader(&vert_shader, GL_VERTEX_SHADER, vsSrc);
     if (!ret)
     {
-        Log::Error("Renderer failed to compile sprite vertex shader");
+        Log::Error("Renderer failed to compile vertex shader");
         return -1;
     }
 
     ret = CompileShader(&frag_shader, GL_FRAGMENT_SHADER, fsSrc);
     if (!ret)
     {
-        Log::Error("Renderer failed to compile sprite fragment shader");
+        Log::Error("Renderer failed to compile fragment shader");
         return -1;
     }
 
@@ -610,6 +617,7 @@ void Graphics::BatchInstance(const Mat4& m, const Mat4& e)
 
 void Graphics::BatchDraw(int modelId, int count)
 {
+    ASSERT(modelId < models.size(), "Model ID not found!");
     const auto& model = models[modelId];
 
     for (const auto& part : model.parts)
@@ -641,6 +649,7 @@ void Graphics::DrawBegin(int shaderId)
     glDepthMask(GL_TRUE);
     glDepthFunc(GL_LEQUAL);
 
+    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
     const auto& shader = shaders[shaderId];
     glUseProgram(shader.id);
 }
@@ -677,6 +686,7 @@ static GLenum GetMode(Primitive p)
     case Primitive::POINTS: return GL_POINTS;
     case Primitive::LINES: return GL_LINES;
     case Primitive::TRIANGLES: return GL_TRIANGLES;
+    default: ASSERT(false, "Mode not supported!");
     }
 }
 
@@ -686,10 +696,10 @@ void Graphics::DrawEnd(Primitive p)
     glBindVertexArray(ctx.vao);
 
 #if defined GL_BACKEND
-    glMultiDrawElementsIndirect(GetMode(p), GL_UNSIGNED_INT, (void*)0, (GLsizei)batch.cmds.size(), 0);
+    glMultiDrawElementsIndirect(GetMode(p), GL_UNSIGNED_SHORT, (void*)0, (GLsizei)batch.cmds.size(), 0);
 #elif defined GLES_BACKEND
-    for (u32 i = 0; i < pipeline.commands.size(); i++)
-        glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(Pipeline::DrawCommand)));
+    for (std::size_t i = 0; i < batch.cmds.size(); i++)
+        glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(DrawCmd)));
 #endif
 
     glBindVertexArray(0);

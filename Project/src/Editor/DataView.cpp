@@ -83,21 +83,21 @@ template <typename T>
 static bool InspectEntryVal(const std::string& name, T& val);
 
 template <>
-static bool InspectEntryVal<bool>(const std::string& name, bool& val)
+bool InspectEntryVal<bool>(const std::string& name, bool& val)
 {
 	bool edited = ImGui::Checkbox(name.c_str(), &val);
 	return edited;
 }
 
 template <>
-static bool InspectEntryVal<int>(const std::string& name, int& val)
+bool InspectEntryVal<int>(const std::string& name, int& val)
 {
 	bool edited = ImGui::DragInt(name.c_str(), &val);
 	return edited;
 }
 
 template <>
-static bool InspectEntryVal<unsigned>(const std::string& name, unsigned& val)
+bool InspectEntryVal<unsigned>(const std::string& name, unsigned& val)
 {
 	ImVec4 vec = DecodeColor(val);
 	bool edited = ImGui::ColorEdit4(name.c_str(), &vec.x);
@@ -106,14 +106,14 @@ static bool InspectEntryVal<unsigned>(const std::string& name, unsigned& val)
 }
 
 template <>
-static bool InspectEntryVal<float>(const std::string& name, float& val)
+bool InspectEntryVal<float>(const std::string& name, float& val)
 {
 	bool edited = ImGui::DragFloat(name.c_str(), &val, 0.01f);
 	return edited;
 }
 
 template <>
-static bool InspectEntryVal<double>(const std::string& name, double& val)
+bool InspectEntryVal<double>(const std::string& name, double& val)
 {
 	float flt = (float)val;
 	bool edited = ImGui::DragFloat(name.c_str(), &flt, 0.01f);
@@ -121,8 +121,15 @@ static bool InspectEntryVal<double>(const std::string& name, double& val)
 	return edited;
 }
 
+struct InputTextCallback_UserData
+{
+	std::string* Str;
+	ImGuiInputTextCallback  ChainCallback;
+	void* ChainCallbackUserData;
+};
+
 template <>
-static bool InspectEntryVal<std::string>(const std::string& name, std::string& val)
+bool InspectEntryVal<std::string>(const std::string& name, std::string& val)
 {
 	ImGui::PushItemWidth(0);
 	bool edited = ImGui::InputText(name.c_str(), &val);

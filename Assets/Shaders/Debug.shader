@@ -1,4 +1,9 @@
 #ifdef vert
+//precision mediump float;
+//precision mediump int;
+//precision lowp sampler2D;
+//precision lowp samplerCube;
+
 layout (location = 0) in vec4 a_position;
 layout (location = 1) in vec4 a_normal;
 layout (location = 2) in vec4 a_tangent;
@@ -29,6 +34,11 @@ void main()
 #endif
 
 #ifdef frag
+precision mediump float;
+//precision lowp int;
+//precision lowp sampler2D;
+//precision lowp samplerCube;
+
 out vec4 frag_color;
 
 layout (location = 2) uniform vec3 u_lightCol;

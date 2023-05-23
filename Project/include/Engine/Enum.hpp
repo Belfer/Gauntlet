@@ -10,28 +10,28 @@ namespace Engine
 {
     // TODO: Make this solution constexpr and template only.
     // See: https://stackoverflow.com/questions/7124969/recursive-variadic-template-to-print-out-the-contents-of-a-parameter-pack
-    template <std::size_t Count>
-    static std::array<std::string, Count> get_names(const char* args)
-    {
-        std::array<std::string, Count> names;
-
-        std::string nameArgs = args;
-        std::string temp;
-        std::istringstream ss(nameArgs);
-        for (std::size_t i = 0; i < Count; ++i)
-        {
-            std::getline(ss, temp, ',');
-            while (temp.front() == ' ')
-                temp.erase(0, 1);
-            names[i] = temp;
-        }
-
-        return names;
-    }
-
-    /// See: https://stackoverflow.com/questions/2124339/c-preprocessor-va-args-number-of-arguments
-    template<typename ...Args>
-    static constexpr std::size_t va_count(Args&&...) { return sizeof...(Args); }
+    //template <std::size_t Count>
+    //static std::array<std::string, Count> get_names(const char* args)
+    //{
+    //    std::array<std::string, Count> names;
+    //
+    //    std::string nameArgs = args;
+    //    std::string temp;
+    //    std::istringstream ss(nameArgs);
+    //    for (std::size_t i = 0; i < Count; ++i)
+    //    {
+    //        std::getline(ss, temp, ',');
+    //        while (temp.front() == ' ')
+    //            temp.erase(0, 1);
+    //        names[i] = temp;
+    //    }
+    //
+    //    return names;
+    //}
+    //
+    ///// See: https://stackoverflow.com/questions/2124339/c-preprocessor-va-args-number-of-arguments
+    //template<typename ...Args>
+    //static constexpr std::size_t va_count(Args&&...) { return sizeof...(Args); }
 
     /// See: https://stackoverflow.com/questions/21295935/can-a-c-enum-class-have-methods
     //#define ENUM_STRUCT(Enum, ...) \

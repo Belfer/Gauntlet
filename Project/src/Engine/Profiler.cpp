@@ -2,7 +2,7 @@
 
 using namespace Engine;
 
-static std::unordered_map<std::string, ProfilerEntry> s_entries;
+static std::map<std::string, ProfilerEntry> s_entries;
 static Timer timer;
 
 ProfilerSection::ProfilerSection(const std::string& name) : m_name(name)
@@ -41,7 +41,7 @@ float Profiler::EndTiming()
     return timer.Elapsed();
 }
 
-std::unordered_map<std::string, ProfilerEntry>& Profiler::GetEntries()
+std::map<std::string, ProfilerEntry>& Profiler::GetEntries()
 {
     return s_entries;
 }

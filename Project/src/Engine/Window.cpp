@@ -96,6 +96,7 @@ namespace Engine
 
 	void Window::PollEvents()
 	{
+		PROFILE_FUNCTION();
 		glfwPollEvents();
 
 		if (glfwGetKey(pWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS)

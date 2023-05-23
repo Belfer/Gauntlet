@@ -137,7 +137,6 @@ namespace Engine
 		{
 			float data[16];
 			Vec4 basis[4];
-			struct { Vec4 x, y, z, w; };
 		};
 
 		static Mat4 Identity();

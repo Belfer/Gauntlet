@@ -2,7 +2,7 @@
 
 #include "Engine/Time.hpp"
 #include <string>
-#include <unordered_map>
+#include <map>
 #include <deque>
 
 #ifndef _MSC_VER
@@ -57,6 +57,6 @@ namespace Engine
 		static void BeginTiming();
 		static float EndTiming();
 
-		static std::unordered_map<std::string, ProfilerEntry>& GetEntries();
+		static std::map<std::string, ProfilerEntry>& GetEntries();
 	};
 }

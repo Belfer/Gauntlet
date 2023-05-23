@@ -43,7 +43,7 @@ namespace Engine
 	public:
 		static void Save(DataTarget target);
 		static void Load(DataTarget target);
-		static const std::string& Data::GetFilepath(DataTarget target);
+		static const std::string& GetFilepath(DataTarget target);
 
 		static const std::vector<DataRecord>& GetRecords();
 		

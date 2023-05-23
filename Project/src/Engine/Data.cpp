@@ -12,24 +12,24 @@ using namespace Engine;
 
 template <typename T>
 static std::unordered_map<std::string, T>& GetStorage();
-template <> static std::unordered_map<std::string, bool>& GetStorage() { static std::unordered_map<std::string, bool> map; return map; }
-template <> static std::unordered_map<std::string, int>& GetStorage() { static std::unordered_map<std::string, int> map; return map; }
-template <> static std::unordered_map<std::string, unsigned>& GetStorage() { static std::unordered_map<std::string, unsigned> map; return map; }
-template <> static std::unordered_map<std::string, float>& GetStorage() { static std::unordered_map<std::string, float> map; return map; }
-template <> static std::unordered_map<std::string, double>& GetStorage() { static std::unordered_map<std::string, double> map; return map; }
-template <> static std::unordered_map<std::string, std::string>& GetStorage() { static std::unordered_map<std::string, std::string> map; return map; }
+template <> std::unordered_map<std::string, bool>& GetStorage() { static std::unordered_map<std::string, bool> map; return map; }
+template <> std::unordered_map<std::string, int>& GetStorage() { static std::unordered_map<std::string, int> map; return map; }
+template <> std::unordered_map<std::string, unsigned>& GetStorage() { static std::unordered_map<std::string, unsigned> map; return map; }
+template <> std::unordered_map<std::string, float>& GetStorage() { static std::unordered_map<std::string, float> map; return map; }
+template <> std::unordered_map<std::string, double>& GetStorage() { static std::unordered_map<std::string, double> map; return map; }
+template <> std::unordered_map<std::string, std::string>& GetStorage() { static std::unordered_map<std::string, std::string> map; return map; }
 
 static std::vector<DataRecord> records;
 const std::vector<DataRecord>& Data::GetRecords() { return records; }
 
 template <typename T>
 static DataType GetType() { return DataType::NONE; }
-template <> static DataType GetType<bool>() { return DataType::BOOL; }
-template <> static DataType GetType<int>() { return DataType::INT; }
-template <> static DataType GetType<unsigned>() { return DataType::UINT; }
-template <> static DataType GetType<float>() { return DataType::FLOAT; }
-template <> static DataType GetType<double>() { return DataType::DOUBLE; }
-template <> static DataType GetType<std::string>() { return DataType::STRING; }
+template <> DataType GetType<bool>() { return DataType::BOOL; }
+template <> DataType GetType<int>() { return DataType::INT; }
+template <> DataType GetType<unsigned>() { return DataType::UINT; }
+template <> DataType GetType<float>() { return DataType::FLOAT; }
+template <> DataType GetType<double>() { return DataType::DOUBLE; }
+template <> DataType GetType<std::string>() { return DataType::STRING; }
 
 void Data::Initialize()
 {
@@ -109,7 +109,13 @@ T Get(const std::string& name, DataTarget target)
 	auto it = storage.find(name);
 	if (it == storage.end())
 	{
-		records.emplace_back(DataRecord{ name, target, GetType<T>(), false });
+		DataRecord record;
+		record.name = name;
+		record.target = target;
+		record.type = GetType<T>();
+		record.active = false;
+
+		records.emplace_back(record);
 		storage.insert(std::make_pair(name, T{}));
 		return Get<T>(name, target);
 	}
@@ -123,7 +129,13 @@ void Set(const std::string& name, T value, DataTarget target)
 	auto it = storage.find(name);
 	if (it == storage.end())
 	{
-		records.emplace_back(DataRecord{ name, target, GetType<T>(), false });
+		DataRecord record;
+		record.name = name;
+		record.target = target;
+		record.type = GetType<T>();
+		record.active = false;
+
+		records.emplace_back(record);
 		storage.insert(std::make_pair(name, T{}));
 		return Set<T>(name, value, target);
 	}

@@ -43,9 +43,9 @@ namespace Engine
 
 		struct Triangle
 		{
-			int a = 0;
-			int b = 0;
-			int c = 0;
+			u16 a = 0;
+			u16 b = 0;
+			u16 c = 0;
 		};
 
 		struct Material

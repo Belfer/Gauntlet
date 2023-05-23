@@ -303,6 +303,7 @@ void Script::Render()
 
 void Script::CollectGarbage()
 {
+	PROFILE_FUNCTION();
 	wrenCollectGarbage(s_vm);
 }
 
@@ -463,14 +464,14 @@ static void BindEngineApi()
 
 		Script::BeginClass<Mat4, Vec4, Vec4, Vec4, Vec4>("Mat4");
 		{
-			Script::BindGetter<Mat4, decltype(Mat4::x), &Mat4::x>("x");
-			Script::BindSetter<Mat4, decltype(Mat4::x), &Mat4::x>("x=(_)");
-			Script::BindGetter<Mat4, decltype(Mat4::y), &Mat4::y>("y");
-			Script::BindSetter<Mat4, decltype(Mat4::y), &Mat4::y>("y=(_)");
-			Script::BindGetter<Mat4, decltype(Mat4::z), &Mat4::z>("z");
-			Script::BindSetter<Mat4, decltype(Mat4::z), &Mat4::z>("z=(_)");
-			Script::BindGetter<Mat4, decltype(Mat4::w), &Mat4::w>("w");
-			Script::BindSetter<Mat4, decltype(Mat4::w), &Mat4::w>("w=(_)");
+			//Script::BindGetter<Mat4, decltype(Mat4::x), &Mat4::x>("x");
+			//Script::BindSetter<Mat4, decltype(Mat4::x), &Mat4::x>("x=(_)");
+			//Script::BindGetter<Mat4, decltype(Mat4::y), &Mat4::y>("y");
+			//Script::BindSetter<Mat4, decltype(Mat4::y), &Mat4::y>("y=(_)");
+			//Script::BindGetter<Mat4, decltype(Mat4::z), &Mat4::z>("z");
+			//Script::BindSetter<Mat4, decltype(Mat4::z), &Mat4::z>("z=(_)");
+			//Script::BindGetter<Mat4, decltype(Mat4::w), &Mat4::w>("w");
+			//Script::BindSetter<Mat4, decltype(Mat4::w), &Mat4::w>("w=(_)");
 			Script::BindFunction<decltype(&Mat4::LookAt), &Mat4::LookAt>(true, "lookAt(_,_,_)");
 			Script::BindFunction<decltype(&Mat4::Ortho), &Mat4::Ortho>(true, "ortho(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&Mat4::Perspective), &Mat4::Perspective>(true, "perspective(_,_,_,_)");

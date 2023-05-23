@@ -72,7 +72,7 @@ namespace Engine
 
 	void Application::PollEvents()
 	{
-		//Script::CollectGarbage();
+		Script::CollectGarbage();
 		Time::Update();
 		Window::PollEvents();
 		Input::Poll();

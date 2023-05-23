@@ -107,6 +107,6 @@ class Game {
         Graphics.drawSetMat4(1, __proj)
         Graphics.drawSetVec3(2, Vec3.new(1, 1, 1))
         Graphics.drawSetVec3(3, Vec3.new(0.5, -2, -1))
-        Graphics.drawEnd(Primitive.lines)
+        Graphics.drawEnd(Primitive.triangles)
     }
 }

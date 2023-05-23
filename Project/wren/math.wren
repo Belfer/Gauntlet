@@ -558,17 +558,17 @@ foreign class Quat {
 foreign class Mat4 {
     construct new(x, y, z, w) {}
 
-    foreign x
-    foreign x=(v)
-
-    foreign y
-    foreign y=(v)
-
-    foreign z
-    foreign z=(v)
-
-    foreign w
-    foreign w=(v)
+    //foreign x
+    //foreign x=(v)
+//
+    //foreign y
+    //foreign y=(v)
+//
+    //foreign z
+    //foreign z=(v)
+//
+    //foreign w
+    //foreign w=(v)
 
     //foreign decomposeProjection
     //foreign determinant
