@@ -2,8 +2,17 @@
 #include "Engine/Log.hpp"
 
 #if defined(PLATFORM_PC)
-//#include <unistd.h>
-//#define stat _stat
+#include <windows.h>
+#include <tchar.h> 
+#include <stdio.h>
+#include <strsafe.h>
+#pragma comment(lib, "User32.lib")
+#undef CreateDirectory
+#ifdef UNICODE
+#define WinCreateDirectory  CreateDirectoryW
+#else
+#define WinCreateDirectory  CreateDirectoryA
+#endif // !UNICODE
 #elif defined(PLATFORM_LINUX)
 #include <sys/stat.h>
 #elif defined(PLATFORM_SWITCH)
@@ -17,17 +26,44 @@
 
 #include <cassert>
 #include <fstream>
+#include <sstream>
 #include <unordered_map>
 
 using namespace Engine;
 
 std::unordered_map<std::string, std::string> s_wildcards;
 
+static std::vector<std::string> StringSplit(const std::string& source, const char* delimiter, bool keep_empty)
+{
+	std::vector<std::string> results;
+
+	size_t prev = 0;
+	size_t next = 0;
+
+	while ((next = source.find_first_of(delimiter, prev)) != std::string::npos)
+	{
+		if (keep_empty || (next - prev != 0))
+		{
+			results.push_back(source.substr(prev, next - prev));
+		}
+		prev = next + 1;
+	}
+
+	if (prev < source.size())
+	{
+		results.push_back(source.substr(prev));
+	}
+
+	return results;
+}
+
 void File::Initialize()
 {
 #if defined(PLATFORM_PC) || defined(PLATFORM_LINUX)
-	AddWildcard("[game]", ASSETS_PATH);
-	//AddWildcard("[games]", "./games");
+	AddWildcard("[game]", GAME_PATH);
+	AddWildcard("[assets]", GAME_PATH"/Assets");
+	AddWildcard("[settings]", GAME_PATH"/Settings");
+	AddWildcard("[source]", GAME_PATH"/Source");
 
 #elif defined(PLATFORM_SWITCH)
 	nn::Result result;
@@ -38,7 +74,7 @@ void File::Initialize()
 	// Mounts the file system.
 	// Mounting requires a cache buffer.
 	{
-		xs::log::info("Mount Rom");
+		Log::Info("Mount Rom");
 
 		// Gets the buffer size needed for the file system metadata cache.
 		// No error handling is needed. An abort occurs within the library when getting fails.
@@ -56,7 +92,7 @@ void File::Initialize()
 
 	// Mount save data
 	{
-		spdlog::info("Mount save data");
+		Log::Info("Mount save data");
 
 		// Get the user identifier from the account
 		nn::account::Uid user = nn::account::InvalidUid;
@@ -79,59 +115,35 @@ void File::Initialize()
 		NN_ABORT_UNLESS_RESULT_SUCCESS(result);
 	}
 
-	add_wildcard("[games]", "rom:");
-	add_wildcard("[save]", "save:");
+	AddWildcard("[game]", "rom:");
+	AddWildcard("[save]", "save:");
 
 #elif defined(PLATFORM_PS5)	
-	add_wildcard("[games]", "/app0");
+	AddWildcard("[games]", "/app0");
 #endif
 
 	// All platforms
-	//bool success = false;
-	//if (Exists("[games]/.ini"))
-	//{
-	//	auto gameStr = ReadTextFile("[games]/.ini");
-	//	if (!gameStr.empty())
-	//	{
-	//		std::string cwd = "[games]/" + gameStr;
-	//		if (Exists(cwd + "/game.wren"))
-	//		{
-	//			cwd = GetPath(cwd);
-	//			AddWildcard("[game]", cwd);
-	//			success = true;
-	//		}
-	//	}
-	//}
+	if (!Exists("[settings]/.ini"))
+	{
+		Log::Info("Please provide a valid game name in the .ini file!");
+		File::WriteTextFile("[settings]/.ini", "Game");
+	}
+	auto gameStr = ReadTextFile("[settings]/.ini");
 
 #if defined(PLATFORM_PC)
-	//if (!success)
-	//{
-	//	Log::Info("Please provide a valid game folder in the games/.ini file!");
-	//	Log::Info("A valid game folder contanins a valid game.wren script.");
-	//	Log::Info("Check the documentation and the example that was just created.");
-	//	File::WriteTextFile("hello", "[games]/.ini");
-	//	AddWildcard("[game]", "[games]/hello");
-	//}
-	//
-	//char* pValue;
-	//size_t len;
-	//_dupenv_s(&pValue, &len, "APPDATA");
-	//if (pValue != nullptr)
-	//{
-	//	auto game_str = ReadTextFile("[games]/.ini");
-	//	auto tokens = xs::tools::string_split(game_str, "/");
-	//	game_str = tokens[tokens.size() - 1];
-	//	std::string save_path = std::string(pValue) + std::string("\\xs\\");
-	//	if (!std::filesystem::exists(save_path))
-	//		std::filesystem::create_directory(save_path);
-	//	save_path.append(game_str);
-	//	if (!std::filesystem::exists(save_path))
-	//		std::filesystem::create_directory(save_path);
-	//	AddWildcard("[save]", save_path);
-	//}
+	char* pValue;
+	size_t len;
+	_dupenv_s(&pValue, &len, "APPDATA");
+	if (pValue != nullptr)
+	{
+		std::string save_path = fmt::format("{}/{}/", std::string(pValue), gameStr);
+		if (!Exists(save_path))
+			CreateDirectory(save_path);
+		AddWildcard("[save]", save_path);
+	}
 
 #elif defined(PLATFORM_PS5)	
-	add_wildcard("[save]", save_path);
+	AddWildcard("[save]", save_path);
 #endif
 }
 
@@ -156,6 +168,10 @@ std::vector<char> File::ReadBinaryFile(const std::string& filename)
 std::string File::ReadTextFile(const std::string& filename)
 {
 	const auto path = GetPath(filename);
+
+	//std::ifstream file(path);
+	//return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+
 	std::ifstream file(path);
 	if (!file.is_open())
 	{
@@ -219,11 +235,27 @@ std::string File::GetPath(const std::string& filename)
 	return filepath;
 }
 
-bool File::Exists(const std::string& filename)
+bool File::Exists(const std::string& path)
 {
-	const auto filepath = GetPath(filename);
+	const auto filepath = GetPath(path);
 	struct stat info;
 	return (stat(filepath.c_str(), &info) == 0);
+}
+
+bool File::CreateDirectory(const std::string& path)
+{
+#if defined(PLATFORM_PC)
+#include <windows.h>
+	BOOL ret = WinCreateDirectory(path.c_str(), NULL);
+	switch (GetLastError())
+	{
+	case ERROR_ALREADY_EXISTS: Log::Error("Directory already exists, failed to create!"); break;
+	case ERROR_PATH_NOT_FOUND: Log::Error("Directory path not found, failed to create!"); break;
+	}
+	return ret;
+#else
+	ASSERT(false, "Create directory not supported!");
+#endif
 }
 
 uint64_t File::LastWrite(const std::string& filename)
@@ -240,3 +272,53 @@ uint64_t File::LastWrite(const std::string& filename)
 
 	return 0;
 }
+
+#if defined(PLATFORM_PC)
+bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
+{
+	std::string rootPath = GetPath(root);
+
+	if (rootPath.size() > (MAX_PATH - 3))
+		return false;
+
+	TCHAR szDir[MAX_PATH];
+	StringCchCopy(szDir, MAX_PATH, rootPath.c_str());
+	StringCchCat(szDir, MAX_PATH, TEXT("\\*"));
+
+	WIN32_FIND_DATA ffd;
+	HANDLE hFind = FindFirstFile(szDir, &ffd);
+	if (hFind == INVALID_HANDLE_VALUE)
+		return false;
+
+	LARGE_INTEGER filesize;
+	do
+	{
+		if (ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+		{
+			if (strcmp(ffd.cFileName, ".") == 0) continue;
+			if (strcmp(ffd.cFileName, "..") == 0) continue;
+
+			if (File::Find(root + "/" + ffd.cFileName, filename, filepath))
+				return true;
+		}
+		else
+		{
+			filesize.LowPart = ffd.nFileSizeLow;
+			filesize.HighPart = ffd.nFileSizeHigh;
+			if (strcmp(ffd.cFileName, filename.c_str()) == 0)
+			{
+				filepath = root + "/" + ffd.cFileName;
+				return true;
+			}
+		}
+	} while (FindNextFile(hFind, &ffd) != 0);
+
+	FindClose(hFind);
+	return false;
+}
+#elif defined(PLATFORM_LINUX)
+bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
+{
+	return false;
+}
+#endif

@@ -11,13 +11,7 @@
 using namespace Engine;
 
 template <typename T>
-static std::unordered_map<std::string, T>& GetStorage();
-template <> std::unordered_map<std::string, bool>& GetStorage() { static std::unordered_map<std::string, bool> map; return map; }
-template <> std::unordered_map<std::string, int>& GetStorage() { static std::unordered_map<std::string, int> map; return map; }
-template <> std::unordered_map<std::string, unsigned>& GetStorage() { static std::unordered_map<std::string, unsigned> map; return map; }
-template <> std::unordered_map<std::string, float>& GetStorage() { static std::unordered_map<std::string, float> map; return map; }
-template <> std::unordered_map<std::string, double>& GetStorage() { static std::unordered_map<std::string, double> map; return map; }
-template <> std::unordered_map<std::string, std::string>& GetStorage() { static std::unordered_map<std::string, std::string> map; return map; }
+static std::unordered_map<std::string, T>& GetStorage() { static std::unordered_map<std::string, T> map; return map; }
 
 static std::vector<DataRecord> records;
 const std::vector<DataRecord>& Data::GetRecords() { return records; }
@@ -41,6 +35,10 @@ void Data::Initialize()
 
 void Data::Shutdown()
 {
+	Save(DataTarget::GAME);
+	Save(DataTarget::SYSTEM);
+	Save(DataTarget::PLAYER);
+	Save(DataTarget::DEBUG);
 }
 
 void Data::Save(DataTarget target)
@@ -79,16 +77,14 @@ void Data::Load(DataTarget target)
 
 const std::string& Data::GetFilepath(DataTarget target)
 {
-	static const std::string game_path = "[game]/game.json";
-	static const std::string player_path = "[save]/player.json";
-	static const std::string system_path = "[game]/system.json";
-	static const std::string debug_path = "[save]/debug.json";
 	static const std::string no_path = "";
-
+	static const std::string system_path = "[settings]/system.json";
+	static const std::string debug_path = "[save]/debug.json";
+	static const std::string game_path = "[settings]/game.json";
+	static const std::string player_path = "[save]/player.json";
+	
 	switch (target)
 	{
-	case DataTarget::NONE:
-		return no_path;
 	case DataTarget::SYSTEM:
 		return system_path;
 	case DataTarget::DEBUG:
@@ -97,13 +93,14 @@ const std::string& Data::GetFilepath(DataTarget target)
 		return game_path;
 	case DataTarget::PLAYER:
 		return player_path;
-	}
 
-	return no_path;
+	case DataTarget::NONE:
+	default: return no_path;
+	}
 }
 
 template <typename T>
-T Get(const std::string& name, DataTarget target)
+const T& GetSet(const std::string& name, const T& value, DataTarget target)
 {
 	auto& storage = GetStorage<T>();
 	auto it = storage.find(name);
@@ -116,14 +113,21 @@ T Get(const std::string& name, DataTarget target)
 		record.active = false;
 
 		records.emplace_back(record);
-		storage.insert(std::make_pair(name, T{}));
-		return Get<T>(name, target);
+		storage.insert(std::make_pair(name, value));
+		return GetSet<T>(name, value, target);
 	}
 	return it->second;
 }
 
 template <typename T>
-void Set(const std::string& name, T value, DataTarget target)
+const T& Get(const std::string& name, DataTarget target)
+{
+	T value{};
+	return GetSet(name, value, target);
+}
+
+template <typename T>
+void Set(const std::string& name, const T& value, DataTarget target)
 {
 	auto& storage = GetStorage<T>();
 	auto it = storage.find(name);
@@ -147,10 +151,18 @@ int Data::GetInt(const std::string& name, DataTarget target) { return Get<int>(n
 unsigned Data::GetUInt(const std::string& name, DataTarget target) { return Get<unsigned>(name, target); }
 float Data::GetFloat(const std::string& name, DataTarget target) { return Get<float>(name, target); }
 double Data::GetDouble(const std::string& name, DataTarget target) { return Get<double>(name, target); }
-std::string Data::GetString(const std::string& name, DataTarget target) { return Get<std::string>(name, target); }
+const std::string& Data::GetString(const std::string& name, DataTarget target) { return Get<std::string>(name, target); }
+
+bool Data::GetSetBool(const std::string& name, bool value, DataTarget target) { return GetSet<bool>(name, value, target); }
+int Data::GetSetInt(const std::string& name, int value, DataTarget target) { return GetSet<int>(name, value, target); }
+unsigned Data::GetSetUInt(const std::string& name, unsigned value, DataTarget target) { return GetSet<unsigned>(name, value, target); }
+float Data::GetSetFloat(const std::string& name, float value, DataTarget target) { return GetSet<float>(name, value, target); }
+double Data::GetSetDouble(const std::string& name, double value, DataTarget target) { return GetSet<double>(name, value, target); }
+const std::string& Data::GetSetString(const std::string& name, const std::string& value, DataTarget target) { return GetSet<std::string>(name, value, target); }
+
 void Data::SetBool(const std::string& name, bool value, DataTarget target) { Set(name, value, target); }
 void Data::SetInt(const std::string& name, int value, DataTarget target) { Set(name, value, target); }
 void Data::SetUInt(const std::string& name, unsigned value, DataTarget target) { Set(name, value, target); }
 void Data::SetFloat(const std::string& name, float value, DataTarget target) { Set(name, value, target); }
 void Data::SetDouble(const std::string& name, double value, DataTarget target) { Set(name, value, target); }
-void Data::SetString(const std::string& name, std::string value, DataTarget target) { Set(name, value, target); }
+void Data::SetString(const std::string& name, const std::string& value, DataTarget target) { Set(name, value, target); }

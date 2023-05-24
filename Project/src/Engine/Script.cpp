@@ -51,6 +51,7 @@ static const char* s_className = nullptr;
 static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignMethods;
 static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignConstructors;
 static std::unordered_map<std::size_t, WrenFinalizerFn> s_foreignDestructors;
+static std::unordered_map<std::string, std::string> s_modules;
 
 static std::size_t GetClassHash(const char* moduleName, const char* className)
 {
@@ -146,22 +147,21 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	ENGINE_MODULE(graphics);
 	ENGINE_MODULE(physics);
 
-	//auto filename = "[games]/shared/modules/" + string(name) + ".wren";
-	//if (!xs::fileio::exists(filename))
-	//{
-	//	auto mstring = string(main);
-	//	auto i = mstring.find_last_of('/');
-	//	filename = mstring.erase(i) + '/' + string(name) + ".wren";
-	//	if (!xs::fileio::exists(filename))
-	//	{
-	//		log::warn("Module '{}' can not be found!", name);
-	//	}
-	//}
-	//static std::hash<std::string> s_hash;
-	//const auto id = s_hash(filename);
-	//modules[id] = xs::fileio::read_text_file(filename);
-	//res.source = modules[id].c_str();
+	std::string moduleName = name;
+	if (s_modules.find(moduleName) == s_modules.end())
+	{
+		std::string filepath;
+		if (!File::Find("[assets]", std::string(name) + ".wren", filepath))
+		{
+			Log::Error("Module '{}' can not be found!", name);
+			return res;
+		}
 
+		std::string moduleSrc = File::ReadTextFile(filepath);
+		s_modules.insert(std::make_pair(moduleName, moduleSrc));
+	}
+
+	res.source = s_modules[moduleName].c_str();
 	return res;
 }
 
@@ -189,6 +189,8 @@ void Script::Configure()
 		case WREN_ERROR_RUNTIME:
 			printf("[Runtime Error] %s\n", msg); break;
 		}
+
+		s_error = true;
 	};
 	config.bindForeignClassFn = WrenBindForeignClass;
 	config.bindForeignMethodFn = WrenBindForeignMethod;
@@ -201,9 +203,8 @@ void Script::Configure()
 
 	BindEngineApi();
 
-	const std::string gameSrc = File::ReadTextFile("[game]/game.wren");
-	WrenInterpretResult result = wrenInterpret(s_vm, "game", gameSrc.c_str());
-	switch (result)
+	const std::string gameSrc = File::ReadTextFile("[assets]/game.wren");
+	switch (wrenInterpret(s_vm, "game", gameSrc.c_str()))
 	{
 	case WREN_RESULT_COMPILE_ERROR:
 		s_error = true;
@@ -233,7 +234,7 @@ void Script::Configure()
 
 void Script::Initialize()
 {
-	if (s_initialized)
+	if (s_initialized && !s_error)
 	{
 		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
@@ -281,7 +282,7 @@ void Script::Update()
 {
 	PROFILE_FUNCTION();
 
-	if (s_initialized)
+	if (s_initialized && !s_error)
 	{
 		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
@@ -293,7 +294,7 @@ void Script::Render()
 {
 	PROFILE_FUNCTION();
 
-	if (s_initialized)
+	if (s_initialized && !s_error)
 	{
 		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
@@ -331,6 +332,14 @@ static void BindEngineApi()
 			Script::BindFunction<decltype(&Data::GetFloat), &Data::GetFloat>(true, "getFloat(_,_)");
 			Script::BindFunction<decltype(&Data::GetDouble), &Data::GetDouble>(true, "getDouble(_,_)");
 			Script::BindFunction<decltype(&Data::GetString), &Data::GetString>(true, "getString(_,_)");
+
+			Script::BindFunction<decltype(&Data::GetSetBool), &Data::GetSetBool>(true, "getSetBool(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetSetInt), &Data::GetSetInt>(true, "getSetInt(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetSetUInt), &Data::GetSetUInt>(true, "getSetUInt(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetSetFloat), &Data::GetSetFloat>(true, "getSetFloat(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetSetDouble), &Data::GetSetDouble>(true, "getSetDouble(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetSetString), &Data::GetSetString>(true, "getSetString(_,_,_)");
+
 			Script::BindFunction<decltype(&Data::SetBool), &Data::SetBool>(true, "setBool(_,_,_)");
 			Script::BindFunction<decltype(&Data::SetInt), &Data::SetInt>(true, "setInt(_,_,_)");
 			Script::BindFunction<decltype(&Data::SetUInt), &Data::SetUInt>(true, "setUInt(_,_,_)");

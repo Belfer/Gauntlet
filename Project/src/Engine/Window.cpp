@@ -1,5 +1,6 @@
 #include "Engine/Window.hpp"
 #include "Engine/Log.hpp"
+#include "Engine/Data.hpp"
 #include "Engine/Profiler.hpp"
 
 #include <GLFW/glfw3.h>
@@ -41,6 +42,10 @@ namespace Engine
 			return false;
 		}
 
+		const auto& title = Data::GetSetString("Title", "Title", DataTarget::SYSTEM);
+		int width = Data::GetSetInt("Width", 800, DataTarget::SYSTEM);
+		int height = Data::GetSetInt("Height", 600, DataTarget::SYSTEM);
+
 #ifdef WIN32
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -49,7 +54,7 @@ namespace Engine
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
 		glfwWindowHint(GLFW_SAMPLES, 8);
 
-		pWindow = glfwCreateWindow(800, 600, "Gauntlet", NULL, NULL);
+		pWindow = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
 #endif
 
 #ifdef __arm__

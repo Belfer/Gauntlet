@@ -47,11 +47,12 @@ target_link_libraries (Engine ctti cereal fmt stb glm PortAudio glad glfw wren i
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (EDITOR_SRCS
+	"src/Editor/EditorApplication.cpp"
 	"src/Editor/Inspector.cpp"
 	"src/Editor/ProfilerView.cpp"
 	"src/Editor/DataView.cpp"
 )
 
-add_executable (Editor "src/Editor/main.cpp" ${EDITOR_SRCS})
+add_library (Editor STATIC ${EDITOR_SRCS})
 target_link_libraries (Editor Engine implot IconFontCppHeaders FontAwesome FreeFonts)
 target_include_directories (Editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
