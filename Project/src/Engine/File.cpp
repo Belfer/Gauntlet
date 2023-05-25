@@ -1,5 +1,6 @@
 #include "Engine/File.hpp"
 #include "Engine/Log.hpp"
+#include "Engine/Guard.hpp"
 
 #if defined(PLATFORM_PC)
 #include <windows.h>
@@ -15,6 +16,7 @@
 #endif // !UNICODE
 #elif defined(PLATFORM_LINUX)
 #include <sys/stat.h>
+#include <dirent.h>
 #elif defined(PLATFORM_SWITCH)
 #include <nn/fs.h>
 #include <nn/nn_Assert.h>
@@ -253,6 +255,8 @@ bool File::CreateDirectory(const std::string& path)
 	case ERROR_PATH_NOT_FOUND: Log::Error("Directory path not found, failed to create!"); break;
 	}
 	return ret;
+#elif defined(PLATFORM_LINUX)
+
 #else
 	ASSERT(false, "Create directory not supported!");
 #endif
@@ -273,9 +277,10 @@ uint64_t File::LastWrite(const std::string& filename)
 	return 0;
 }
 
-#if defined(PLATFORM_PC)
 bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
 {
+#if defined(PLATFORM_PC)
+
 	std::string rootPath = GetPath(root);
 
 	if (rootPath.size() > (MAX_PATH - 3))
@@ -299,7 +304,10 @@ bool File::Find(const std::string& root, const std::string& filename, std::strin
 			if (strcmp(ffd.cFileName, "..") == 0) continue;
 
 			if (File::Find(root + "/" + ffd.cFileName, filename, filepath))
+			{
+				FindClose(hFind);
 				return true;
+			}
 		}
 		else
 		{
@@ -308,6 +316,7 @@ bool File::Find(const std::string& root, const std::string& filename, std::strin
 			if (strcmp(ffd.cFileName, filename.c_str()) == 0)
 			{
 				filepath = root + "/" + ffd.cFileName;
+				FindClose(hFind);
 				return true;
 			}
 		}
@@ -315,10 +324,48 @@ bool File::Find(const std::string& root, const std::string& filename, std::strin
 
 	FindClose(hFind);
 	return false;
-}
+
 #elif defined(PLATFORM_LINUX)
-bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
-{
+
+	std::string rootPath = GetPath(root);
+
+	DIR* dir = opendir(rootPath.c_str());
+	if (dir == NULL)
+		return false;
+
+	struct dirent* ent;
+	while ((ent = readdir(dir)) != NULL)
+	{
+		if (ent->d_type == DT_DIR)
+		{
+			if (strcmp(ent->d_name, ".") == 0) continue;
+			if (strcmp(ent->d_name, "..") == 0) continue;
+			//printf("%s\n", ent->d_name);
+
+			if (File::Find(root + "/" + ent->d_name, filename, filepath))
+			{
+				closedir(dir);
+				return true;
+			}
+		}
+		else
+		{
+			if (strcmp(ent->d_name, filename.c_str()) == 0)
+			{
+				filepath = root + "/" + ent->d_name;
+				closedir(dir);
+				return true;
+			}
+		}
+	}
+
+	closedir(dir);
 	return false;
-}
+
+#else
+
+	ASSERT(false, "Find file not supported!");
+	return false;
+
 #endif
+}

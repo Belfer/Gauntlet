@@ -1,9 +1,13 @@
 #include "Editor/Inspector.hpp"
 #include "Editor/ProfilerView.hpp"
 #include "Editor/DataView.hpp"
+#include "Editor/SceneView.hpp"
+#include "Editor/EntityView.hpp"
+#include "Editor/AssetsView.hpp"
 
 #include "Engine/Application.hpp"
 #include "Engine/Window.hpp"
+#include "Engine/Version.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/File.hpp"
 #include "Engine/Time.hpp"
@@ -21,7 +25,10 @@ using namespace Editor;
 static bool paused = false;
 static float ui_scale = 1.0f;
 static bool show_registry = false;
+static bool show_scene = false;
+static bool show_entity = false;
 static bool show_profiler = false;
+static bool show_assets = false;
 static float ok_timer = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
@@ -68,14 +75,52 @@ static void Tooltip(const char* tooltip)
 	}
 }
 
+struct InspectorView
+{
+	InspectorViewCallback inspect = nullptr;
+	bool show = false;
+};
+
+static std::vector<InspectorView> s_views;
+
+void Inspector::AddView(InspectorViewCallback inspect)
+{
+	InspectorView view;
+	view.inspect = inspect;
+	s_views.emplace_back(view);
+}
+
 void Inspector::Render()
 {
 	//ImGui::ShowDemoWindow();
 
 	ok_timer -= Time::GetDeltaTime();
 
-	if (Script::HasError() || show_registry || show_profiler
-		|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
+	ImVec2 mainMenuBarSize;
+	if (ImGui::BeginMainMenuBar())
+	{
+		mainMenuBarSize = ImGui::GetWindowSize();
+
+		if (ImGui::BeginMenu("File"))
+		{
+			//ShowExampleMenuFile();
+			ImGui::EndMenu();
+		}
+		if (ImGui::BeginMenu("Edit"))
+		{
+			if (ImGui::MenuItem("Undo", "CTRL+Z")) {}
+			if (ImGui::MenuItem("Redo", "CTRL+Y", false, false)) {}  // Disabled item
+			ImGui::Separator();
+			if (ImGui::MenuItem("Cut", "CTRL+X")) {}
+			if (ImGui::MenuItem("Copy", "CTRL+C")) {}
+			if (ImGui::MenuItem("Paste", "CTRL+V")) {}
+			ImGui::EndMenu();
+		}
+		ImGui::EndMainMenuBar();
+	}
+
+	//if (Script::HasError() || show_registry || show_profiler || show_scene || show_entity || show_assets
+	//	|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
 	{
 		int width, height;
 		Window::GetSize(&width, &height);
@@ -88,8 +133,9 @@ void Inspector::Render()
 			ImGuiWindowFlags_NoMove |
 			ImGuiWindowFlags_NoCollapse |
 			ImGuiWindowFlags_NoSavedSettings |
-			ImGuiWindowFlags_NoScrollWithMouse);
-		ImGui::SetWindowPos({ 0,0 });
+			ImGuiWindowFlags_NoScrollWithMouse |
+			ImGuiWindowFlags_NoDocking);
+		ImGui::SetWindowPos({ 0, mainMenuBarSize.y });
 		ImGui::SetWindowSize({ (float)(width), -1 });
 
 		double hue = 0.0;
@@ -139,16 +185,16 @@ void Inspector::Render()
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_LIST))
 		{
-			//show_registry = !show_registry;
+			show_scene = !show_scene;
 		}
 		Tooltip("Scene");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_EDIT))
 		{
-			//show_registry = !show_registry;
+			show_entity = !show_entity;
 		}
-		Tooltip("Edit");
+		Tooltip("Entity");
 
 		ImGui::SameLine();
 		hue += dhue;
@@ -163,7 +209,9 @@ void Inspector::Render()
 		if (ImGui::Button(ICON_FA_IMAGES))
 		{
 			//render::reload_resources();
-			next_frame = true;
+			//next_frame = true;
+
+			show_assets = !show_assets;
 		}
 		Tooltip("Assets");
 
@@ -188,8 +236,7 @@ void Inspector::Render()
 		}
 		Tooltip("About");
 		ImGui::SameLine();
-		ImGui::Text("| %s |", "0.0.1");
-		//ImGui::Text("| xs %s |", xs::version::version_string.c_str());
+		ImGui::Text("| Engine v%s |", ENGINE_VERSION_STR);
 		ImGui::PopStyleColor();
 		Tooltip("Version");
 
@@ -238,6 +285,26 @@ void Inspector::Render()
 		{
 			ProfilerView::Inspect(show_profiler);
 		}
+
+		if (show_scene)
+		{
+			SceneView::Inspect(show_scene);
+		}
+
+		if (show_entity)
+		{
+			EntityView::Inspect(show_entity);
+		}
+
+		if (show_assets)
+		{
+			AssetsView::Inspect(show_assets);
+		}
+	}
+
+	for (auto& view : s_views)
+	{
+		view.inspect(view.show);
 	}
 }
 

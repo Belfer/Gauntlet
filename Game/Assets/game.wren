@@ -6,6 +6,7 @@ import "ecs" for Entity
 import "graphics" for Primitive, Graphics
 
 import "player" for Player
+import "testcpp" for TestCpp
 
 class Game {
     static config() {
@@ -20,6 +21,8 @@ class Game {
 
         __player = Player.new()
         __player.start()
+
+        TestCpp.test()
     }
 
     static update() {

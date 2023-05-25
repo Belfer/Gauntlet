@@ -1,0 +1,7 @@
+#pragma once
+
+#define ENGINE_VERSION_MAJOR 0
+#define ENGINE_VERSION_MINOR 0
+#define ENGINE_VERSION_DEV 1
+
+#define ENGINE_VERSION_STR "0.0.1"

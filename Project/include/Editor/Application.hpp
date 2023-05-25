@@ -1,8 +1,8 @@
 #pragma once
 
-namespace Engine
+namespace Editor
 {
-	class EditorApplication
+	class Application
 	{
 	public:
 		static int Run(int argc, char** argv);

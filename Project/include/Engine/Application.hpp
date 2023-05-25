@@ -1,5 +1,7 @@
 #pragma once
 
+namespace Editor { class Application; }
+
 namespace Engine
 {
 	class Application
@@ -8,7 +10,7 @@ namespace Engine
 		static int Run(int argc, char** argv);
 
 	private:
-		friend class EditorApplication;
+		friend class Editor::Application;
 
 		static bool Initialize();
 		static void Shutdown();

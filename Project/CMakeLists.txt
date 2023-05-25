@@ -22,6 +22,8 @@ add_subdirectory (extern)
 set (CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 add_subdirectory (wren)
 
+include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 set (ENGINE_SRCS
 	"src/Engine/Application.cpp"
 	"src/Engine/Audio.cpp"
@@ -33,6 +35,7 @@ set (ENGINE_SRCS
 	"src/Engine/Log.cpp"
 	"src/Engine/Math.cpp"
 	"src/Engine/Memory.cpp"
+	"src/Engine/Module.cpp"
 	"src/Engine/Physics.cpp"
 	"src/Engine/Profiler.cpp"
 	"src/Engine/Script.cpp"
@@ -40,17 +43,18 @@ set (ENGINE_SRCS
 	"src/Engine/Window.cpp"
 )
 
-include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
-
 add_library (Engine STATIC ${ENGINE_SRCS})
 target_link_libraries (Engine ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (EDITOR_SRCS
-	"src/Editor/EditorApplication.cpp"
+	"src/Editor/Application.cpp"
 	"src/Editor/Inspector.cpp"
 	"src/Editor/ProfilerView.cpp"
 	"src/Editor/DataView.cpp"
+	"src/Editor/SceneView.cpp"
+	"src/Editor/EntityView.cpp"
+	"src/Editor/AssetsView.cpp"
 )
 
 add_library (Editor STATIC ${EDITOR_SRCS})

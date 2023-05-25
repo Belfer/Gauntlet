@@ -2,6 +2,7 @@
 #include "Engine/Time.hpp"
 #include "Engine/Input.hpp"
 #include "Engine/Data.hpp"
+#include "Engine/Module.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
@@ -165,8 +166,6 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	return res;
 }
 
-static void BindEngineApi();
-
 void Script::Configure()
 {
 	s_initialized = false;
@@ -201,7 +200,7 @@ void Script::Configure()
 	//config.heapGrowthPercent = 80;
 	s_vm = wrenNewVM(&config);
 
-	BindEngineApi();
+	BindApi();
 
 	const std::string gameSrc = File::ReadTextFile("[assets]/game.wren");
 	switch (wrenInterpret(s_vm, "game", gameSrc.c_str()))
@@ -318,7 +317,7 @@ void Script::ClearError()
 	s_error = false;
 }
 
-static void BindEngineApi()
+void Script::BindApi()
 {
 	Script::BeginModule("core");
 	{
@@ -566,6 +565,9 @@ static void BindEngineApi()
 		Script::EndClass();
 	}
 	Script::EndModule();
+
+	// TODO: Move this to Application
+	Module::BindApi();
 }
 
 static std::unordered_map<std::size_t, std::pair<const char*, const char*>> s_classRegistry;

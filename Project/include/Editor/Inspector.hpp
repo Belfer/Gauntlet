@@ -2,6 +2,8 @@
 
 namespace Editor
 {
+	using InspectorViewCallback = void(*)(bool&);
+
 	class Inspector
 	{
 	public:
@@ -9,5 +11,7 @@ namespace Editor
 		static void Shutdown();
 		static void Render();
 		static bool IsPaused();
+
+		static void AddView(InspectorViewCallback inspect);
 	};
 }

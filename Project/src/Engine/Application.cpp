@@ -9,6 +9,7 @@
 #include "Engine/Window.hpp"
 #include "Engine/Input.hpp"
 #include "Engine/Graphics.hpp"
+#include "Engine/Module.hpp"
 
 namespace Engine
 {
@@ -53,11 +54,15 @@ namespace Engine
 
 		Script::Initialize();
 
+		Module::Initialize();
+
 		return true;
 	}
 
 	void Application::Shutdown()
 	{
+		Module::Shutdown();
+
 		Script::Shutdown();
 		Graphics::Shutdown();
 		Input::Shutdown(Window::GetDevicePtr());

@@ -17,6 +17,7 @@ namespace Engine
 		static void Configure();
 		
 		static void Initialize();
+		static void BindApi();
 		static void Shutdown();
 
 		static void Update();
