@@ -1,11 +1,11 @@
 #include "Editor/Inspector.hpp"
+#include "Editor/Application.hpp"
 #include "Editor/ProfilerView.hpp"
 #include "Editor/DataView.hpp"
 #include "Editor/SceneView.hpp"
 #include "Editor/EntityView.hpp"
 #include "Editor/AssetsView.hpp"
 
-#include "Engine/Application.hpp"
 #include "Engine/Window.hpp"
 #include "Engine/Version.hpp"
 #include "Engine/Graphics.hpp"
@@ -144,12 +144,7 @@ void Inspector::Render()
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
 		if (ImGui::Button(ICON_FA_SYNC_ALT))
 		{
-			// Clear modules state
-			Graphics::Reset();
-
-			Script::Shutdown();
-			Script::Configure();
-			Script::Initialize();
+			Application::Reload();
 			if (!Script::HasError())
 				ok_timer = 4.0f;
 		}

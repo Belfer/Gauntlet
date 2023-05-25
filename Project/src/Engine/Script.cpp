@@ -1,8 +1,8 @@
 #include "Engine/Script.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Window.hpp"
 #include "Engine/Input.hpp"
 #include "Engine/Data.hpp"
-#include "Engine/Module.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/File.hpp"
@@ -166,7 +166,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	return res;
 }
 
-void Script::Configure()
+void Script::CreateVm()
 {
 	s_initialized = false;
 	s_error = false;
@@ -199,9 +199,46 @@ void Script::Configure()
 	//config.minHeapSize = 1024 * 1024 * 16;
 	//config.heapGrowthPercent = 80;
 	s_vm = wrenNewVM(&config);
+}
 
-	BindApi();
+void Script::DestroyVm()
+{
+	if (s_vm)
+	{
+		if (s_gameClass)
+		{
+			wrenReleaseHandle(s_vm, s_gameClass);
+			s_gameClass = nullptr;
+		}
+		if (s_configMethod)
+		{
+			wrenReleaseHandle(s_vm, s_configMethod);
+			s_configMethod = nullptr;
+		}
+		if (s_initMethod)
+		{
+			wrenReleaseHandle(s_vm, s_initMethod);
+			s_initMethod = nullptr;
+		}
+		if (s_updateMethod)
+		{
+			wrenReleaseHandle(s_vm, s_updateMethod);
+			s_updateMethod = nullptr;
+		}
+		if (s_renderMethod)
+		{
+			wrenReleaseHandle(s_vm, s_renderMethod);
+			s_renderMethod = nullptr;
+		}
+		wrenFreeVM(s_vm);
+		s_vm = nullptr;
+	}
 
+	s_foreignMethods.clear();
+}
+
+void Script::Configure()
+{
 	const std::string gameSrc = File::ReadTextFile("[assets]/game.wren");
 	switch (wrenInterpret(s_vm, "game", gameSrc.c_str()))
 	{
@@ -243,38 +280,7 @@ void Script::Initialize()
 
 void Script::Shutdown()
 {
-	if (s_vm)
-	{
-		if (s_gameClass)
-		{
-			wrenReleaseHandle(s_vm, s_gameClass);
-			s_gameClass = nullptr;
-		}
-		if (s_configMethod)
-		{
-			wrenReleaseHandle(s_vm, s_configMethod);
-			s_configMethod = nullptr;
-		}
-		if (s_initMethod)
-		{
-			wrenReleaseHandle(s_vm, s_initMethod);
-			s_initMethod = nullptr;
-		}
-		if (s_updateMethod)
-		{
-			wrenReleaseHandle(s_vm, s_updateMethod);
-			s_updateMethod = nullptr;
-		}
-		if (s_renderMethod)
-		{
-			wrenReleaseHandle(s_vm, s_renderMethod);
-			s_renderMethod = nullptr;
-		}
-		wrenFreeVM(s_vm);
-		s_vm = nullptr;
-	}
-
-	s_foreignMethods.clear();
+	DestroyVm();
 }
 
 void Script::Update()
@@ -402,6 +408,13 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Input::SetPadVibration), &Input::SetPadVibration>(true, "setPadVibration(_,_)");
 			Script::BindFunction<decltype(&Input::SetPadLightbarColor), &Input::SetPadLightbarColor>(true, "setPadLightbarColor(_,_,_)");
 			Script::BindFunction<decltype(&Input::ResetPadLightbarColor), &Input::ResetPadLightbarColor>(true, "resetPadLightbarColor()");
+		}
+		Script::EndClass();
+
+		Script::BeginClass("Screen");
+		{
+			Script::BindFunction<decltype(&Screen::GetWidth), &Screen::GetWidth>(true, "width");
+			Script::BindFunction<decltype(&Screen::GetHeight), &Screen::GetHeight>(true, "height");
 		}
 		Script::EndClass();
 	}
@@ -565,9 +578,6 @@ void Script::BindApi()
 		Script::EndClass();
 	}
 	Script::EndModule();
-
-	// TODO: Move this to Application
-	Module::BindApi();
 }
 
 static std::unordered_map<std::size_t, std::pair<const char*, const char*>> s_classRegistry;

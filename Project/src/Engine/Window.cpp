@@ -6,111 +6,144 @@
 #include <GLFW/glfw3.h>
 #include <stdlib.h>
 
-namespace Engine
+using namespace Engine;
+
+static GLFWwindow* pWindow = nullptr;
+
+static int screenWidth = 1;
+static int screenHeight = 1;
+
+int Screen::GetWidth()
 {
-	static GLFWwindow* pWindow = nullptr;
+	return screenWidth;
+}
 
-	bool Window::IsOpen()
-	{
-		return !glfwWindowShouldClose(pWindow);
-	}
+int Screen::GetHeight()
+{
+	return screenHeight;
+}
 
-	void Window::GetSize(int* width, int* height)
-	{
-		glfwGetFramebufferSize(pWindow, width, height);
-	}
+void Screen::SetWidth(int width)
+{
+	screenWidth = width;
+}
 
-	static void glfw_error_callback(int i, const char* c)
-	{
-		Log::Error("GLFW ({}) {}", i, c);
-	}
+void Screen::SetHeight(int height)
+{
+	screenHeight = height;
+}
 
-	bool Window::Create()
-	{
+bool Window::IsOpen()
+{
+	return !glfwWindowShouldClose(pWindow);
+}
+
+void Window::GetSize(int* width, int* height)
+{
+	glfwGetFramebufferSize(pWindow, width, height);
+}
+
+static void glfw_error_callback(int i, const char* c)
+{
+	Log::Error("GLFW ({}) {}", i, c);
+}
+
+static void glfw_window_size_callback(GLFWwindow* window, int width, int height)
+{
+	Screen::SetWidth(width);
+	Screen::SetHeight(height);
+}
+
+bool Window::Create()
+{
 #ifdef __arm__
-		if (putenv((char*)"DISPLAY=:0"))
-		{
-			Log::Error("Failed to set DISPLAY enviroment variable!");
-			return false;
-		}
+	if (putenv((char*)"DISPLAY=:0"))
+	{
+		Log::Error("Failed to set DISPLAY enviroment variable!");
+		return false;
+	}
 #endif
 
-		glfwSetErrorCallback(glfw_error_callback);
-		if (!glfwInit())
-		{
-			Log::Error("Failed to initialize GLFW!");
-			return false;
-		}
+	glfwSetErrorCallback(glfw_error_callback);
+	if (!glfwInit())
+	{
+		Log::Error("Failed to initialize GLFW!");
+		return false;
+	}
 
-		const auto& title = Data::GetSetString("Title", "Title", DataTarget::SYSTEM);
-		int width = Data::GetSetInt("Width", 800, DataTarget::SYSTEM);
-		int height = Data::GetSetInt("Height", 600, DataTarget::SYSTEM);
+	const auto& title = Data::GetSetString("Title", "Title", DataTarget::SYSTEM);
+	int width = Data::GetSetInt("Width", 800, DataTarget::SYSTEM);
+	int height = Data::GetSetInt("Height", 600, DataTarget::SYSTEM);
+
+	Screen::SetWidth(width);
+	Screen::SetHeight(height);
 
 #ifdef WIN32
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-		glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
-		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
-		glfwWindowHint(GLFW_SAMPLES, 8);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+	glfwWindowHint(GLFW_SAMPLES, 8);
 
-		pWindow = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
+	pWindow = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
 #endif
 
 #ifdef __arm__
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
-		glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
-		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
-		//glfwWindowHint(GLFW_SAMPLES, 2);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+	//glfwWindowHint(GLFW_SAMPLES, 2);
 
-		GLFWmonitor* pMonitor = glfwGetPrimaryMonitor();
-		const GLFWvidmode* pMode = glfwGetVideoMode(pMonitor);
+	GLFWmonitor* pMonitor = glfwGetPrimaryMonitor();
+	const GLFWvidmode* pMode = glfwGetVideoMode(pMonitor);
 
-		glfwWindowHint(GLFW_RED_BITS, pMode->redBits);
-		glfwWindowHint(GLFW_GREEN_BITS, pMode->greenBits);
-		glfwWindowHint(GLFW_BLUE_BITS, pMode->blueBits);
-		glfwWindowHint(GLFW_REFRESH_RATE, pMode->refreshRate);
+	glfwWindowHint(GLFW_RED_BITS, pMode->redBits);
+	glfwWindowHint(GLFW_GREEN_BITS, pMode->greenBits);
+	glfwWindowHint(GLFW_BLUE_BITS, pMode->blueBits);
+	glfwWindowHint(GLFW_REFRESH_RATE, pMode->refreshRate);
 
-		pWindow = glfwCreateWindow(pMode->width, pMode->height, "Gauntlet", pMonitor, NULL);
+	pWindow = glfwCreateWindow(pMode->width, pMode->height, "Gauntlet", pMonitor, NULL);
 #endif
 
-		if (pWindow == NULL)
-		{
-			Log::Error("Failed to create GLFW window!");
-			glfwTerminate();
-			return false;
-		}
-
-		glfwMakeContextCurrent(pWindow);
-		glfwSwapInterval(0);
-
-		return true;
-	}
-
-	void Window::Destroy()
+	if (pWindow == NULL)
 	{
-		glfwDestroyWindow(pWindow);
+		Log::Error("Failed to create GLFW window!");
 		glfwTerminate();
+		return false;
 	}
 
-	void* Window::GetDevicePtr()
-	{
-		return (void*)pWindow;
-	}
+	glfwSetWindowSizeCallback(pWindow, glfw_window_size_callback);
 
-	void Window::PollEvents()
-	{
-		PROFILE_FUNCTION();
-		glfwPollEvents();
+	glfwMakeContextCurrent(pWindow);
+	glfwSwapInterval(0);
 
-		if (glfwGetKey(pWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-			glfwSetWindowShouldClose(pWindow, true);
-	}
+	return true;
+}
 
-	void Window::Display()
-	{
-		PROFILE_FUNCTION();
-		glfwSwapBuffers(pWindow);
-	}
+void Window::Destroy()
+{
+	glfwDestroyWindow(pWindow);
+	glfwTerminate();
+}
+
+void* Window::GetDevicePtr()
+{
+	return (void*)pWindow;
+}
+
+void Window::PollEvents()
+{
+	PROFILE_FUNCTION();
+	glfwPollEvents();
+
+	if (glfwGetKey(pWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+		glfwSetWindowShouldClose(pWindow, true);
+}
+
+void Window::Display()
+{
+	PROFILE_FUNCTION();
+	glfwSwapBuffers(pWindow);
 }

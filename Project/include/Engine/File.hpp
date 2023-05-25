@@ -5,32 +5,20 @@
 
 namespace Engine
 {
-	//class FileHandle
-	//{
-	//public:
-	//	std::vector<char> ReadBinary();
-	//	std::string ReadText();
-	//
-	//	void WriteText(const std::string& text);
-	//
-	//private:
-	//	std::string m_filename;
-	//	uint64_t m_lastWrite;
-	//};
-	//
-	//class FileTree
-	//{
-	//public:
-	//	struct Node
-	//	{
-	//		bool directory;
-	//		FileHandle root;
-	//		std::vector<FileHandle> children;
-	//	};
-	//
-	//private:
-	//	Node m_root;
-	//};
+	class FileHandle
+	{
+	public:
+		FileHandle(const std::string& filename, bool isDirectory)
+			: m_filename(filename), m_isDirectory(isDirectory)
+		{}
+
+		inline const std::string& GetFilename() const { return m_filename; }
+		inline bool IsDirectory() const { return m_isDirectory; }
+
+	private:
+		std::string m_filename;
+		bool m_isDirectory = false;
+	};
 
 	class File
 	{
@@ -43,6 +31,7 @@ namespace Engine
 
 		static bool CreateDirectory(const std::string& path);
 		static bool Find(const std::string& root, const std::string& filename, std::string& filepath);
+		static bool ListFiles(const std::string& root, std::vector<FileHandle>& files);
 
 		static std::vector<char> ReadBinaryFile(const std::string& filename);
 		static std::string ReadTextFile(const std::string& filename);

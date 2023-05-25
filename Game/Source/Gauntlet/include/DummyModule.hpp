@@ -2,7 +2,7 @@
 
 namespace Gauntlet
 {
-	class DummyGame
+	class DummyModule
 	{
 	public:
 		static void Initialize();

@@ -1,10 +1,10 @@
-#include "DummyEditor.hpp"
+#include "DummyView.hpp"
 
 #include <imgui.h>
 
 using namespace Gauntlet;
 
-void DummyEditor::Inspect(bool& show)
+void DummyView::Inspect(bool& show)
 {
 	if (ImGui::BeginMainMenuBar())
 	{

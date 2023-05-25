@@ -1,6 +1,6 @@
 import "random" for Random
 import "core" for Time, Data, DataTarget
-import "device" for GamepadButton, GamepadAxis, MouseButton, Key, Input
+import "device" for Screen, Input, GamepadButton, GamepadAxis, MouseButton, Key
 import "math" for Vec2, Vec3, Vec4, Quat, Mat4
 import "ecs" for Entity
 import "graphics" for Primitive, Graphics

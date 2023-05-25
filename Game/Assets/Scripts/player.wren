@@ -1,6 +1,6 @@
 import "random" for Random
 import "core" for Time, Data, DataTarget
-import "device" for GamepadButton, GamepadAxis, MouseButton, Key, Input
+import "device" for Screen, Input, GamepadButton, GamepadAxis, MouseButton, Key
 import "math" for Vec2, Vec3, Vec4, Quat, Mat4
 import "ecs" for Entity
 import "graphics" for Primitive, Graphics
@@ -10,10 +10,6 @@ class Player {
 
     start() {
         __rng = Random.new()
-
-        var w = Data.getInt("Width", DataTarget.system)
-        var h = Data.getInt("Height", DataTarget.system)
-        _proj = Mat4.perspective(60, w / h, 0.1, 1000)
 
         _mousePos = Vec2.new(Input.getMouseX(), Input.getMouseY())
         _camPos = Vec3.new(0, 0, -50)
@@ -49,51 +45,45 @@ class Player {
         var dy = _mousePos.y - mousePos.y
         _mousePos = mousePos
 
-        if (Input.getMouseButton(MouseButton.left)) {
-            var s = 10//Data.getNumber("Camera Look Speed")
-            _camRot = _camRot + Vec3.new(-dy, dx, 0) * s * Time.deltaTime
+        if (Input.getMouseButton(MouseButton.right)) {
+            var s = Data.getSetFloat("Camera Look Speed", 0.5)
+            _camRot = _camRot + Vec3.new(-dy, dx, 0) * s
         }
-
-        /*if (Input.getMouseButton(MouseButton.right)) {
-            var s = 1//Data.getNumber("Camera Move Speed")
-            __camPos = __camPos + Vec3.new(dx, dy, 0) * s * Time.deltaTime
-        }
-
-        if (Input.getMouseButton(MouseButton.middle)) {
-            var s = 1//Data.getNumber("Camera Zoom Speed")
-            __camPos = __camPos + Vec3.new(0, 0, dy) * s * Time.deltaTime
-        }*/
         
-        //var move = Vec3.new(Input.getAxis(GamepadAxis.leftStickX), 0, -Input.getAxis(GamepadAxis.leftStickY))
-        var move = Vec3.zero
-        if (Input.getKey(Key.up)) {
+        var move = Vec3.new(Input.getAxis(GamepadAxis.leftStickX), 0, -Input.getAxis(GamepadAxis.leftStickY))
+        if (Input.getKey(Key.w)) {
             move.z = 1.0
         }
-        if(Input.getKey(Key.down)) {
+        if(Input.getKey(Key.s)) {
             move.z = -1.0
         }
-        if (Input.getKey(Key.right)) {
+        if (Input.getKey(Key.q)) {
+            move.y = -1.0
+        }
+        if(Input.getKey(Key.e)) {
+            move.y = 1.0
+        }
+        if (Input.getKey(Key.d)) {
             move.x = -1.0
         }
-        if (Input.getKey(Key.left)) {
+        if (Input.getKey(Key.a)) {
             move.x = 1.0
         }
         var lsq = move.sqrMagnitude
         if (lsq > 1) {
             Vec3.normalize(move)
         }
-        var speed = 1//Data.getNumber("Player Speed")
-        var dz = 0//Data.getNumber("Player Input Dead Zone")
+        var speed = Data.getSetFloat("Player Speed", 50)
+        var dz = Data.getSetFloat("Player Input Dead Zone", 0.1)
         speed = lsq > dz ? speed : 0
-        move = move * speed
+        move = move * speed * Time.deltaTime
 
         var rot = Quat.euler(_camRot.x, _camRot.y, _camRot.z)
         move = rot * move
         _camPos = _camPos + move
         _view = Mat4.lookAt(_camPos, _camPos + (rot * Vec3.forward), Vec3.up)
-
-        //System.print("Pos: %(__camPos)")
-        //System.print("Rot: %(__camRot)")
+        
+        _proj = Mat4.perspective(60, Screen.width / Screen.height, 0.1, 1000)
     }
 
     render() {

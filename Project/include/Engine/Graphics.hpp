@@ -170,12 +170,11 @@ namespace Engine
 		static void DrawSetMat4(int i, const Mat4& v);
 		static void DrawEnd(Primitive p);
 
-		static void Reset();
-
 	private:
 		friend class Application;
 
 		static bool Initialize(void* device);
+		static void Reload();
 		static void Shutdown();
 
 		static void Render();

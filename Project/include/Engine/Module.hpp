@@ -14,7 +14,6 @@ namespace Engine
 
 	private:
 		friend class Application;
-		friend class Script;
 		static void Initialize();
 		static void BindApi();
 		static void Reload();

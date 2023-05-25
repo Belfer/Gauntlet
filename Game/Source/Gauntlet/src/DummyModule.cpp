@@ -1,4 +1,4 @@
-#include "DummyGame.hpp"
+#include "DummyModule.hpp"
 
 #include "Engine/Log.hpp"
 #include "Engine/Script.hpp"
@@ -15,11 +15,11 @@ public:
 	}
 };
 
-void DummyGame::Initialize()
+void DummyModule::Initialize()
 {
 }
 
-void DummyGame::BindApi()
+void DummyModule::BindApi()
 {
 	Script::BeginModule("testcpp");
 	{
@@ -32,10 +32,10 @@ void DummyGame::BindApi()
 	Script::EndModule();
 }
 
-void DummyGame::Reload()
+void DummyModule::Reload()
 {
 }
 
-void DummyGame::Shutdown()
+void DummyModule::Shutdown()
 {
 }

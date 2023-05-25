@@ -1,3 +1,9 @@
+class Time {
+    
+    foreign static deltaTime
+    foreign static time
+}
+
 foreign class DataTarget {
     construct new(i) {}
     static system { DataTarget.new(1) }
@@ -48,12 +54,6 @@ class Data {
     foreign static setFloat(name, value, target)
     foreign static setDouble(name, value, target)
     foreign static setString(name, value, target)
-}
-
-class Time {
-    
-    foreign static deltaTime
-    foreign static time
 }
 
 class File {

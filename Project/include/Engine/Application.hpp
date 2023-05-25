@@ -13,6 +13,7 @@ namespace Engine
 		friend class Editor::Application;
 
 		static bool Initialize();
+		static void Reload();
 		static void Shutdown();
 
 		static bool IsRunning();

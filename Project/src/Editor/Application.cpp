@@ -30,3 +30,8 @@ int Editor::Application::Run(int argc, char** argv)
 
 	return EXIT_SUCCESS;
 }
+
+void Editor::Application::Reload()
+{
+	Engine::Application::Reload();
+}

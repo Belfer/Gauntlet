@@ -95,3 +95,8 @@ class Input {
     foreign static setPadLightbarColor(r, g, b)
     foreign static resetPadLightbarColor()
 }
+
+class Screen {
+    foreign static width
+    foreign static height
+}

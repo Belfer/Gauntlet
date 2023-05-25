@@ -11,93 +11,107 @@
 #include "Engine/Graphics.hpp"
 #include "Engine/Module.hpp"
 
-namespace Engine
+using namespace Engine;
+
+int Application::Run(int argc, char** argv)
 {
-	int Application::Run(int argc, char** argv)
+	if (!Initialize())
+		return EXIT_FAILURE;
+
+	while (IsRunning())
 	{
-		if (!Initialize())
-			return EXIT_FAILURE;
-
-		while (IsRunning())
-		{
-			PollEvents();
-			Update();
-			Render();
-			Display();
-		}
-
-		Shutdown();
-		return EXIT_SUCCESS;
+		PollEvents();
+		Update();
+		Render();
+		Display();
 	}
 
-	bool Application::Initialize()
+	Shutdown();
+	return EXIT_SUCCESS;
+}
+
+bool Application::Initialize()
+{
+	Time::Initialize();
+	File::Initialize();
+	Data::Initialize();
+
+	Script::CreateVm();
+	Script::BindApi();
+	Module::BindApi();
+	Script::Configure();
+
+	if (!Window::Create())
 	{
-		Time::Initialize();
-		File::Initialize();
-		Data::Initialize();
-
-		Script::Configure();
-
-		if (!Window::Create())
-		{
-			Log::Error("Failed to create window!");
-			return false;
-		}
-
-		Input::Initialize(Window::GetDevicePtr());
-
-		if (!Graphics::Initialize(Window::GetDevicePtr()))
-		{
-			Log::Error("Failed to initialize graphics!");
-			return false;
-		}
-
-		Script::Initialize();
-
-		Module::Initialize();
-
-		return true;
+		Log::Error("Failed to create window!");
+		return false;
 	}
 
-	void Application::Shutdown()
-	{
-		Module::Shutdown();
+	Input::Initialize(Window::GetDevicePtr());
 
-		Script::Shutdown();
-		Graphics::Shutdown();
-		Input::Shutdown(Window::GetDevicePtr());
-		Window::Destroy();
-		Data::Shutdown();
+	if (!Graphics::Initialize(Window::GetDevicePtr()))
+	{
+		Log::Error("Failed to initialize graphics!");
+		return false;
 	}
 
-	bool Application::IsRunning()
-	{
-		return Window::IsOpen();
-	}
+	Module::Initialize();
+	Script::Initialize();
 
-	void Application::PollEvents()
-	{
-		Script::CollectGarbage();
-		Time::Update();
-		Window::PollEvents();
-		Input::Poll();
-	}
+	return true;
+}
 
-	void Application::Update()
-	{
-		Script::Update();
-	}
+void Application::Reload()
+{
+	Graphics::Reload();
+	Module::Reload();
 
-	void Application::Render()
-	{
-		Graphics::Render();
-		Script::Render();
-		Graphics::NewFrame();
-	}
+	Script::DestroyVm();
+	Script::CreateVm();
+	Script::BindApi();
+	Module::BindApi();
+	Script::Configure();
+	Script::Initialize();
+}
 
-	void Application::Display()
-	{
-		Graphics::EndFrame();
-		Window::Display();
-	}
+void Application::Shutdown()
+{
+	Module::Shutdown();
+
+	Script::Shutdown();
+	Graphics::Shutdown();
+	Input::Shutdown(Window::GetDevicePtr());
+	Window::Destroy();
+	Data::Shutdown();
+}
+
+bool Application::IsRunning()
+{
+	return Window::IsOpen();
+}
+
+void Application::PollEvents()
+{
+	Script::CollectGarbage();
+	Time::Update();
+	Window::PollEvents();
+	Input::Poll();
+}
+
+void Application::Update()
+{
+	Script::Update();
+}
+
+void Application::Render()
+{
+	Graphics::Render();
+	Script::Render();
+	Graphics::NewFrame();
+}
+
+void Application::Display()
+{
+	Graphics::EndFrame();
+	Window::Display();
 }

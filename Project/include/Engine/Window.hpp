@@ -2,6 +2,16 @@
 
 namespace Engine
 {
+	class Screen
+	{
+	public:
+		static int GetWidth();
+		static int GetHeight();
+
+		static void SetWidth(int width);
+		static void SetHeight(int height);
+	};
+
 	class Window
 	{
 	public:

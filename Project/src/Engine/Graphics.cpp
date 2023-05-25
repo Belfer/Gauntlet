@@ -321,6 +321,37 @@ bool Graphics::Initialize(void* device)
     return true;
 }
 
+void Graphics::Reload()
+{
+    ctx.vertices.clear();
+    ctx.triangles.clear();
+    UpdateCtxBufferData();
+
+    batch.data.clear();
+    batch.cmds.clear();
+    UpdateBatchBufferData();
+
+    for (auto& i : shaders)
+    {
+        glDeleteProgram(i.id);
+        if (i.data.IsLoaded()) i.data.Unload();
+    }
+    shaders.clear();
+
+    for (auto& i : textures)
+    {
+        glDeleteTextures(1, &i.id);
+        if (i.data.IsLoaded()) i.data.Unload();
+    }
+    textures.clear();
+
+    for (auto& i : models)
+    {
+        if (i.data.IsLoaded()) i.data.Unload();
+    }
+    models.clear();
+}
+
 void Graphics::Shutdown()
 {
     ImGui_ImplOpenGL3_Shutdown();
@@ -359,37 +390,6 @@ void Graphics::EndFrame()
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-}
-
-void Graphics::Reset()
-{
-    ctx.vertices.clear();
-    ctx.triangles.clear();
-    UpdateCtxBufferData();
-
-    batch.data.clear();
-    batch.cmds.clear();
-    UpdateBatchBufferData();
-
-    for (auto& i : shaders)
-    {
-        glDeleteProgram(i.id);
-        if (i.data.IsLoaded()) i.data.Unload();
-    }
-    shaders.clear();
-
-    for (auto& i : textures)
-    {
-        glDeleteTextures(1, &i.id);
-        if (i.data.IsLoaded()) i.data.Unload();
-    }
-    textures.clear();
-
-    for (auto& i : models)
-    {
-        if (i.data.IsLoaded()) i.data.Unload();
-    }
-    models.clear();
 }
 
 static bool CompileShader(GLuint* shader, GLenum type, const GLchar* source)

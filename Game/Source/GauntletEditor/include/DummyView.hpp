@@ -2,7 +2,7 @@
 
 namespace Gauntlet
 {
-	class DummyEditor
+	class DummyView
 	{
 	public:
 		static void Inspect(bool& show);

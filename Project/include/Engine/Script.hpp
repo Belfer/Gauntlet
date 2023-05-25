@@ -14,17 +14,6 @@ namespace Engine
 	class Script
 	{
 	public:
-		static void Configure();
-		
-		static void Initialize();
-		static void BindApi();
-		static void Shutdown();
-
-		static void Update();
-		static void Render();
-
-		static void CollectGarbage();
-
 		static bool HasError();
 		static void ClearError();
 
@@ -46,6 +35,21 @@ namespace Engine
 		static void BindSetter(const char* signature);
 
 	private:
+		friend class Application;
+
+		static void CreateVm();
+		static void BindApi();
+		static void Configure();
+		static void DestroyVm();
+
+		static void Initialize();
+		static void Shutdown();
+
+		static void Update();
+		static void Render();
+
+		static void CollectGarbage();
+
 		template<typename T>
 		friend struct ScriptArg;
 
