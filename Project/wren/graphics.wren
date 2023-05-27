@@ -1,35 +1,13 @@
-foreign class ShaderResource {
-    construct new(filename) { }
-    foreign filename
-    //foreign hash
-    foreign isValid
-    foreign isLoaded
-    //foreign data
-    foreign load()
-    foreign unload()
-}
-
-foreign class TextureResource {
-    construct new(filename) { }
-    foreign filename
-    //foreign hash
-    foreign isValid
-    foreign isLoaded
-    //foreign data
-    foreign load()
-    foreign unload()
-}
-
-foreign class ModelResource {
-    construct new(filename) { }
-    foreign filename
-    //foreign hash
-    foreign isValid
-    foreign isLoaded
-    //foreign data
-    foreign load()
-    foreign unload()
-}
+//foreign class ShaderResource {
+//    construct new(filename) { }
+//    foreign filename
+//    foreign hash
+//    foreign isValid
+//    foreign isLoaded
+//    foreign data
+//    foreign load()
+//    foreign unload()
+//}
 
 foreign class Primitive {
     construct new(i) { }
@@ -45,7 +23,7 @@ class Graphics {
     foreign static loadModel(res)
 
     foreign static batchBegin()
-    foreign static batchInstance(m, e)
+    foreign static batchInstance(model, diffuse, pbr, maps, mapsPbr)
     foreign static batchDraw(modelId, count)
     foreign static batchEnd()
 

@@ -433,6 +433,27 @@ foreign class Vec4 {
     //static lerp(a, b, t) { Vec4.new() }
 }
 
+foreign class Vec4i {
+    // Creates a new vector with given x, y, z, w components.
+    construct new(x, y, z, w) {}
+
+    // X component of the vector.
+    foreign x
+    foreign x=(v)
+
+    // Y component of the vector.
+    foreign y
+    foreign y=(v)
+
+    // Z component of the vector.
+    foreign z
+    foreign z=(v)
+
+    // W component of the vector.
+    foreign w
+    foreign w=(v)
+}
+
 // Quaternions are used to represent rotations.
 foreign class Quat {
     // Constructs new Quaternion with given x,y,z,w components.

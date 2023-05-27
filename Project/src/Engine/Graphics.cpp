@@ -36,6 +36,7 @@ struct DrawCtx
     u32 vao = 0;
     u32 vbo = 0;
     u32 ebo = 0;
+    u32 tex = 0;
 
     std::vector<ModelData::Vertex> vertices;
     std::vector<ModelData::Triangle> triangles;
@@ -56,7 +57,7 @@ struct DrawBatch
     int base_instance = 0;
 
     unsigned dbo = 0;
-    std::vector<float> data;
+    std::vector<unsigned char> data;
 
     unsigned cbo = 0;
     std::vector<DrawCmd> cmds;
@@ -255,10 +256,16 @@ static void InitializeCtxBuffers()
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindBuffer(GL_ARRAY_BUFFER, batch.dbo);
-    for (i32 i = 0; i < 8; i++)
+    for (i32 i = 0; i < 6; i++)
     {
         glEnableVertexAttribArray(8 + i);
         glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, 32 * sizeof(float), (GLvoid*)(i * sizeof(glm::vec4)));
+        glVertexAttribDivisor(8 + i, 1);
+    }
+    for (i32 i = 5; i < 8; i++)
+    {
+        glEnableVertexAttribArray(8 + i);
+        glVertexAttribIPointer(8 + i, 4, GL_INT, 32 * sizeof(int), (GLvoid*)(i * sizeof(glm::ivec4)));
         glVertexAttribDivisor(8 + i, 1);
     }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -280,7 +287,7 @@ static void UpdateCtxBufferData()
 static void UpdateBatchBufferData()
 {
     glBindBuffer(GL_ARRAY_BUFFER, batch.dbo);
-    glBufferData(GL_ARRAY_BUFFER, batch.data.size() * sizeof(float), batch.data.data(), GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, batch.data.size() * sizeof(unsigned char), batch.data.data(), GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
@@ -361,6 +368,16 @@ void Graphics::Shutdown()
     //ShutdownDebugDraw();
 }
 
+#define GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX          0x9047
+#define GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_NVX    0x9048
+#define GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX  0x9049
+#define GPU_MEMORY_INFO_EVICTION_COUNT_NVX            0x904A
+#define GPU_MEMORY_INFO_EVICTED_MEMORY_NVX            0x904B
+
+#define VBO_FREE_MEMORY_ATI                     0x87FB
+#define TEXTURE_FREE_MEMORY_ATI                 0x87FC
+#define RENDERBUFFER_FREE_MEMORY_ATI            0x87FD
+
 void Graphics::Render()
 {
     PROFILE_FUNCTION();
@@ -369,10 +386,15 @@ void Graphics::Render()
     Window::GetSize(&width, &height);
 
     glViewport(0, 0, width, height);
-    glClearColor(0, 0, 0, 0);
+    glClearColor(0.1, 0.1, 0.1, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-    //DrawDebug();
+    // TODO: Find way to track GPU memory on Rpi
+    //int values[4] = { -1, -1, -1, -1 };
+    //glGetIntegerv(GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX, values);
+    //if (values[0] > -1) Log::Info("GPU memory: {}", values[0]);
+    //glGetIntegerv(TEXTURE_FREE_MEMORY_ATI, values);
+    //if (values[0] > -1) Log::Info("GPU memory: {}", values[0]);
 }
 
 void Graphics::NewFrame()
@@ -390,6 +412,18 @@ void Graphics::EndFrame()
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+    // Update and Render additional Platform Windows
+    // (Platform functions may change the current OpenGL context, so we save/restore it to make it easier to paste this code elsewhere.
+    //  For this specific demo app we could also call glfwMakeContextCurrent(window) directly)
+    ImGuiIO& io = ImGui::GetIO();
+    if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+        GLFWwindow* backup_current_context = glfwGetCurrentContext();
+        ImGui::UpdatePlatformWindows();
+        ImGui::RenderPlatformWindowsDefault();
+        glfwMakeContextCurrent(backup_current_context);
+    }
 }
 
 static bool CompileShader(GLuint* shader, GLenum type, const GLchar* source)
@@ -518,43 +552,72 @@ int Graphics::LoadTexture(const char* filename)
 
 int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 {
+    // TODO: Use bindless textures if supported, otherwise texture array
+    //#if defined GL_BACKEND
+    //#elif defined GLES_BACKEND
+    //#endif
+
+    // Generate an array texture
+    const int textureWidth = 64;
+    const int textureHeight = 64;
+    const int textureCount = 64;
+
+    if (ctx.tex == 0)
+    {
+        glGenTextures(1, &ctx.tex);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tex);
+
+        // Create storage for the texture
+        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, textureWidth, textureHeight, textureCount);
+
+        // This is required to generate mipmaps, the entire texture array needs to be filled
+        // TODO: Check if mipmap works after changing texture data after zeroing.
+        //long long size = (long long)4 * textureWidth * textureHeight * textureCount;
+        //auto pData = new unsigned char[size];
+        //memset(pData, 0, size);
+        //glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, textureWidth, textureHeight, textureCount, GL_RGBA, GL_UNSIGNED_BYTE, pData);
+        //delete[] pData;
+
+        //glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+
+        // TODO: Research compression
+        ////glClearTexSubImage();
+        ////glCompressedTexSubImage3D(,)
+    }
+    else
+    {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tex);
+    }
+
     Texture texture;
     texture.data = res;
 
-    if (!res.Load()) return -1;
+    //if (!res.Load()) return -1;
+    if (!res.IsLoaded()) return -1;
+
     const auto& data = res.GetData();
+    ASSERT(data.channels == 4, "Only RGBA textures can be loaded!");
 
-    GLint format = GL_INVALID_VALUE;
-    GLint usage = GL_INVALID_VALUE;
-    switch (data.channels)
-    {
-    case 1:
-        format = GL_R8;
-        usage = GL_RED;
-        break;
-    case 4:
-        format = GL_RGBA;
-        usage = GL_RGBA;
-        break;
-    case 3:
-        format = GL_RGB;
-        usage = GL_RGBA;
-        break;
-    default:
-        assert(false);
-    }
+    int currentTexture = textures.size();
+    ASSERT(currentTexture < textureCount, "Max number of texture slots reached!");
 
-    glGenTextures(1, &texture.id);
-    glBindTexture(GL_TEXTURE_2D, texture.id);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    auto pData = new unsigned char[(long long)4 * textureWidth * textureHeight];
+    stbir_resize_uint8(data.pixels.data(), data.width, data.height, 0, pData, textureWidth, textureHeight, 0, 4);
+    //glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // See: https://www.khronos.org/opengl/wiki/Pixel_Transfer#Pixel_layout
+    glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, currentTexture, textureWidth, textureHeight, 1, GL_RGBA, GL_UNSIGNED_BYTE, pData);
+    delete[] pData;
 
-    glTexImage2D(GL_TEXTURE_2D, 0, format, data.width, data.height, 0, usage, GL_UNSIGNED_BYTE, data.pixels.data());
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR); //GL_LINEAR_MIPMAP_LINEAR
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    res.Unload();
+    glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+    //res.Unload();
 
+    texture.id = currentTexture;
     textures.emplace_back(texture);
     return textures.size() - 1;
 }
@@ -588,6 +651,9 @@ int Graphics::LoadModelRes(const Resource<ModelData>& res)
         part.firstIndex = (u32)tidx * 3;
         part.baseVertex = (u32)vidx;
         model.parts.emplace_back(part);
+
+        const auto& material = data.materials[mesh.materialIdx];
+        LoadTextureRes(material.albedoMap);
     }
 
     UpdateCtxBufferData();
@@ -607,12 +673,28 @@ void Graphics::BatchBegin()
     batch.cmds.clear();
 }
 
-void Graphics::BatchInstance(const Mat4& m, const Mat4& e)
+void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4& pbr, const Vec4i& maps, const Vec4i& mapsPbr)
 {
     std::size_t idx = batch.data.size();
-    batch.data.resize(batch.data.size() + 32);
-    memcpy(&batch.data[idx], m.data, 16 * sizeof(float));
-    memcpy(&batch.data[idx + 16], e.data, 16 * sizeof(float));
+    batch.data.resize(batch.data.size() + sizeof(DrawData));
+
+    DrawData data;
+    data.matrix = glm::make_mat4(matrix.data);
+    data.diffuse = glm::make_vec4(diffuse.data);
+    data.metallic = pbr.x;
+    data.roughness = pbr.y;
+    data.ao = pbr.z;
+    data.animationFrames = pbr.w;
+    data.albedoMap = maps.x;
+    data.normalMap = maps.y;
+    data.emmisionMap = maps.z;
+    data.animationIdx = maps.w;
+    data.metallicMap = mapsPbr.x;
+    data.roughnessMap = mapsPbr.y;
+    data.aoMap = mapsPbr.z;
+    data.animationTime = mapsPbr.w;
+
+    memcpy(&batch.data[idx], &data, sizeof(DrawData));
 }
 
 void Graphics::BatchDraw(int modelId, int count)
@@ -695,11 +777,15 @@ void Graphics::DrawEnd(Primitive p)
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
     glBindVertexArray(ctx.vao);
 
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tex);
+    glUniform1i(0, 0);
+
 #if defined GL_BACKEND
     glMultiDrawElementsIndirect(GetMode(p), GL_UNSIGNED_SHORT, (void*)0, (GLsizei)batch.cmds.size(), 0);
 #elif defined GLES_BACKEND
     for (std::size_t i = 0; i < batch.cmds.size(); i++)
-        glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_SHORT, (void*)(i * sizeof(DrawCmd)));
+        glDrawElementsIndirect(GetMode(p), GL_UNSIGNED_SHORT, (void*)(i * sizeof(DrawCmd)));
 #endif
 
     glBindVertexArray(0);
@@ -991,6 +1077,36 @@ static void Assimp_CalcHierarchy(const aiScene* pScene, std::unordered_map<std::
     }*/
 }
 
+static bool LoadTextureResource_Assimp(const std::string& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
+{
+    aiString textureName;
+    if (pMaterial->Get(AI_MATKEY_TEXTURE(type, 0), textureName) != aiReturn_SUCCESS)
+        return false;
+
+    if (auto texture = pScene->GetEmbeddedTexture(textureName.C_Str()))
+    {
+        resource = Resource<TextureData>(filename + "/" + textureName.C_Str(), ResourceStorage::MEMORY);
+        TextureData data;
+
+        stbi_set_flip_vertically_on_load(true);
+        auto pData = stbi_load_from_memory((stbi_uc*)texture->pcData, texture->mWidth * sizeof(aiTexel), &data.width, &data.height, &data.channels, 4);
+        if (pData == nullptr)
+            return false;
+
+        // TODO: Check if channels is really 4 (stbi_load* sets it from source not output)
+        data.channels = 4;
+
+        data.pixels.resize((i64)data.width * (i64)data.height * 4);
+        memcpy(data.pixels.data(), pData, data.pixels.size());
+        stbi_image_free(pData);
+
+        return resource.Load(&data);
+    }
+
+    resource = Resource<TextureData>(textureName.C_Str(), ResourceStorage::DISK);
+    return true;
+}
+
 static bool MeshDataLoadImpl_Assimp(const std::string& filename, ModelData& data)
 {
     // Create an instance of the Importer class
@@ -1039,23 +1155,23 @@ static bool MeshDataLoadImpl_Assimp(const std::string& filename, ModelData& data
 
             if (numTextures > 0)
             {
-                if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE, 0), textureName) == aiReturn_SUCCESS)
-                    material.diffuseMap = Resource<TextureData>(textureName.data);
+                if (!LoadTextureResource_Assimp(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
+                    Log::Warning("Failed to load albedo texture from model: {}", filename);
 
-                if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_NORMALS, 0), textureName) == aiReturn_SUCCESS)
-                    material.normalMap = Resource<TextureData>(textureName.data);
-
-                if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_EMISSIVE, 0), textureName) == aiReturn_SUCCESS)
-                    material.emmisionMap = Resource<TextureData>(textureName.data);
-
-                if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_METALNESS, 0), textureName) == aiReturn_SUCCESS)
-                    material.metallicMap = Resource<TextureData>(textureName.data);
-
-                if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE_ROUGHNESS, 0), textureName) == aiReturn_SUCCESS)
-                    material.roughnessMap = Resource<TextureData>(textureName.data);
-
-                if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_AMBIENT_OCCLUSION, 0), textureName) == aiReturn_SUCCESS)
-                    material.aoMap = Resource<TextureData>(textureName.data);
+                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_NORMALS, 0), textureName) == aiReturn_SUCCESS)
+                //    material.normalMap = Resource<TextureData>(textureName.data);
+                //
+                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_EMISSIVE, 0), textureName) == aiReturn_SUCCESS)
+                //    material.emmisionMap = Resource<TextureData>(textureName.data);
+                //
+                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_METALNESS, 0), textureName) == aiReturn_SUCCESS)
+                //    material.metallicMap = Resource<TextureData>(textureName.data);
+                //
+                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE_ROUGHNESS, 0), textureName) == aiReturn_SUCCESS)
+                //    material.roughnessMap = Resource<TextureData>(textureName.data);
+                //
+                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_AMBIENT_OCCLUSION, 0), textureName) == aiReturn_SUCCESS)
+                //    material.aoMap = Resource<TextureData>(textureName.data);
             }
         }
     }

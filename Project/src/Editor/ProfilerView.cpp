@@ -1,5 +1,6 @@
 #include "Editor/ProfilerView.hpp"
 #include "Engine/Profiler.hpp"
+#include "Engine/Time.hpp"
 #include <imgui.h>
 #include <implot.h>
 #include <vector>
@@ -7,9 +8,23 @@
 using namespace Engine;
 using namespace Editor;
 
+static int s_frames = 0;
+static float s_time = 0;
+static int s_fps = 0;
+
 void ProfilerView::Inspect(bool& show)
 {
     ImGui::Begin("Profiler", &show, ImGuiWindowFlags_NoCollapse);
+
+    s_frames++;
+    s_time += Time::GetDeltaTime();
+    if (s_time >= 1.f)
+    {
+        s_fps = s_frames / s_time;
+        s_time -= 1.f;
+        s_frames = 0;
+    }
+    ImGui::Text("FPS: %i", s_fps);
 
     auto& entries = Profiler::GetEntries();
 

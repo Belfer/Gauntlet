@@ -126,7 +126,9 @@ void Inspector::Render()
 		Window::GetSize(&width, &height);
 
 		bool true_that = true;
-		ImGui::Begin("Window", &true_that,
+
+		ImGui::SetNextWindowViewport(ImGui::GetMainViewport()->ID);
+		ImGui::Begin("Inspector", &true_that,
 			ImGuiWindowFlags_NoScrollbar |
 			ImGuiWindowFlags_NoTitleBar |
 			ImGuiWindowFlags_NoResize |

@@ -1,7 +1,7 @@
 import "random" for Random
 import "core" for Time, Data, DataTarget
 import "device" for Screen, Input, GamepadButton, GamepadAxis, MouseButton, Key
-import "math" for Vec2, Vec3, Vec4, Quat, Mat4
+import "math" for Vec2, Vec3, Vec4, Vec4i, Quat, Mat4
 import "ecs" for Entity
 import "graphics" for Primitive, Graphics
 
@@ -16,27 +16,55 @@ class Player {
         _camRot = Vec3.new(0, 0, 0)
 
         _shader = Graphics.loadShader("[assets]/Shaders/Debug.shader")
-        _model = Graphics.loadModel("[assets]/Models/Primitives/Cube.glb")
+        _models = []
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Arrow00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Axe00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Bow00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Knife00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Mace00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Shield00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Staff00.glb"))
+        _models.add(Graphics.loadModel("[assets]/Models/Weapons/Sword00.glb"))
 
         _transforms = []
-        var size = Data.getSetInt("Size", 10)
-        for (z in 0..size) {
-            for (y in 0..size) {
-                for (x in 0..size) {
+        var size = 16//Data.getSetInt("Size", 10)
+        for (z in 0...size) {
+            for (y in 0...size) {
+                for (x in 0...size) {
                     var p = Vec3.new((x - size * 0.5) * 2, (y - size * 0.5) * 2, (z - size * 0.5) * 2)
                     var r = Vec3.new(__rng.float() * 360, __rng.float() * 360, __rng.float() * 360)
-                    var s = Vec3.one * __rng.float()
+                    var s = Vec3.one * 10 * __rng.float()
                     _transforms.add(Mat4.trs(p, Quat.euler(r.x, r.y, r.z), s))
                 }
             }
         }
 
         Graphics.batchBegin()
+        var count = _transforms.count / _models.count
+        var i = 0
+        var texId = 0
         for (trx in _transforms) {
-            Graphics.batchInstance(trx, Mat4.new(Vec4.new(1, 1, 1, 1), Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0)))
+            Graphics.batchInstance(trx, Vec4.new(1, 1, 1, 1), Vec4.new(0.1, 0.9, 0.5, 0), Vec4i.new(texId, 0, 0, 0), Vec4i.new(0, 0, 0, 0))
+            i = i + 1
+            if (i >= count) {
+                i = 0
+                texId = texId + 1
+            }
         }
-        Graphics.batchDraw(_model, _transforms.count)
+
+        //var i = 0
+        //for (trx in _transforms) {
+        //    var texId = i % count
+        //    i = i + 1
+        //    Graphics.batchInstance(trx, Vec4.new(1, 1, 1, 1), Vec4.new(0.1, 0.9, 0.5, 0), Vec4i.new(texId, 0, 0, 0), Vec4i.new(0, 0, 0, 0))
+        //}
+
+        for (model in _models) {
+            Graphics.batchDraw(model, count)
+        }
         Graphics.batchEnd()
+
+        System.print("object count = %(_transforms.count), model count = %(_models.count), count = %(count)")
     }
 
     update() {
@@ -82,7 +110,7 @@ class Player {
         move = rot * move
         _camPos = _camPos + move
         _view = Mat4.lookAt(_camPos, _camPos + (rot * Vec3.forward), Vec3.up)
-        
+
         _proj = Mat4.perspective(60, Screen.width / Screen.height, 0.1, 1000)
     }
 
@@ -91,7 +119,7 @@ class Player {
         Graphics.drawSetMat4(0, _view)
         Graphics.drawSetMat4(1, _proj)
         Graphics.drawSetVec3(2, Vec3.new(1, 1, 1))
-        Graphics.drawSetVec3(3, Vec3.new(0.5, -2, -1))
+        Graphics.drawSetVec3(3, Vec3.new(0.5, -2, 1))
         Graphics.drawEnd(Primitive.triangles)
     }
 }

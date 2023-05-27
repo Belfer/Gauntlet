@@ -119,6 +119,13 @@ Vec4 Vec4::FromValuePtr(float* vptr)
 	return v;
 }
 
+Vec4i Vec4i::FromValuePtr(int* vptr)
+{
+	Vec4i v;
+	memcpy(v.data, vptr, sizeof(Vec4i));
+	return v;
+}
+
 Quat Quat::MulQuat(Quat rhs)
 {
 	glm::quat l = glm::make_quat(data);

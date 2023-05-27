@@ -53,7 +53,20 @@ namespace Engine
 			return true;
 		}
 
-		static bool Unload(std::size_t hash, const std::string& filename)
+		static bool Load(std::size_t hash, const TData& data)
+		{
+			auto& dataMap = GetDataMap();
+
+			auto it = dataMap.find(hash);
+			if (it == dataMap.end())
+				dataMap.insert(std::make_pair(hash, data));
+			else
+				it->second = data;
+
+			return true;
+		}
+
+		static bool Unload(std::size_t hash)
 		{
 			auto& dataMap = GetDataMap();
 
@@ -79,16 +92,20 @@ namespace Engine
 		virtual bool IsLoaded() const = 0;
 
 		virtual bool Load() const = 0;
+		virtual bool Load(void* data) const = 0;
 		virtual bool Unload() const = 0;
 	};
+
+	enum struct ResourceStorage { NONE, DISK, MEMORY };
 
 	template <typename TData>
 	class Resource : public IResource
 	{
 	public:
-		Resource() { }
-		Resource(const std::string& filename)
+		Resource() : m_storage(ResourceStorage::NONE) { }
+		Resource(const std::string& filename, ResourceStorage storage = ResourceStorage::DISK)
 			: m_filename(filename)
+			, m_storage(storage)
 		{
 			static const std::hash<std::string> s_stringHashFn;
 			m_hash = s_stringHashFn(filename);//^ ctti::type_id<TData>().hash();
@@ -122,7 +139,19 @@ namespace Engine
 
 		inline bool Load() const override
 		{
+			ASSERT(m_storage == ResourceStorage::DISK, "Cannot load embedded resource with filename!");
 			if (!ResourceData<TData>::Load(m_hash, m_filename))
+			{
+				Log::Warning("Failed to load resource data: {}", m_filename);
+				return false;
+			}
+			return true;
+		}
+
+		inline bool Load(void* data) const override
+		{
+			ASSERT(m_storage == ResourceStorage::MEMORY, "Cannot load file resource from memory!");
+			if (!ResourceData<TData>::Load(m_hash, *static_cast<TData*>(data)))
 			{
 				Log::Warning("Failed to load resource data: {}", m_filename);
 				return false;
@@ -132,7 +161,7 @@ namespace Engine
 
 		inline bool Unload() const override
 		{
-			if (!ResourceData<TData>::Unload(m_hash, m_filename))
+			if (!ResourceData<TData>::Unload(m_hash))
 			{
 				Log::Warning("Failed to unload resource data: {}", m_filename);
 				return false;
@@ -145,6 +174,7 @@ namespace Engine
 
 	private:
 		std::string m_filename;
+		ResourceStorage m_storage;
 		std::size_t m_hash = 0;
 	};
 }

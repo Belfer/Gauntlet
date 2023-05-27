@@ -52,6 +52,9 @@ static void glfw_window_size_callback(GLFWwindow* window, int width, int height)
 {
 	Screen::SetWidth(width);
 	Screen::SetHeight(height);
+
+	Data::SetInt("Width", width, DataTarget::SYSTEM);
+	Data::SetInt("Height", height, DataTarget::SYSTEM);
 }
 
 bool Window::Create()
@@ -117,7 +120,7 @@ bool Window::Create()
 	glfwSetWindowSizeCallback(pWindow, glfw_window_size_callback);
 
 	glfwMakeContextCurrent(pWindow);
-	glfwSwapInterval(0);
+	glfwSwapInterval(1);
 
 	return true;
 }

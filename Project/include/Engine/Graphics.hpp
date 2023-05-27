@@ -52,17 +52,20 @@ namespace Engine
 		{
 			glm::vec4 diffuse = glm::vec4(1.0f);
 
-			Resource<TextureData> diffuseMap;
-			Resource<TextureData> normalMap;
-			Resource<TextureData> emmisionMap;
-
 			f32 metallic = 0.1f;
 			f32 roughness = 0.9f;
 			f32 ao = 0.5f;
+			f32 animationFrames = 0;
+
+			Resource<TextureData> albedoMap;
+			Resource<TextureData> normalMap;
+			Resource<TextureData> emmisionMap;
+			i32 animationIdx = -1;
 
 			Resource<TextureData> metallicMap;
 			Resource<TextureData> roughnessMap;
 			Resource<TextureData> aoMap;
+			i32 animationTime = 0;
 		};
 
 		struct Bone
@@ -104,20 +107,20 @@ namespace Engine
 
 		glm::vec4 diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
-		f32 diffuseMap = -1;
-		f32 normalMap = -1;
-		f32 emmisionMap = -1;
-		f32 animationIdx = -1;
-
 		f32 metallic = 0.5f;
 		f32 roughness = 0.5f;
 		f32 ao = 0.5f;
 		f32 animationFrames = 0;
 
-		f32 metallicMap = -1;
-		f32 roughnessMap = -1;
-		f32 aoMap = -1;
-		f32 animationTime = 0;
+		i32 albedoMap = -1;
+		i32 normalMap = -1;
+		i32 emmisionMap = -1;
+		i32 animationIdx = -1;
+
+		i32 metallicMap = -1;
+		i32 roughnessMap = -1;
+		i32 aoMap = -1;
+		i32 animationTime = 0;
 	};
 
 	ENUM_STRUCT(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
@@ -158,7 +161,7 @@ namespace Engine
 		static int LoadModelRes(const Resource<ModelData>& res);
 
 		static void BatchBegin();
-		static void BatchInstance(const Mat4& m, const Mat4& e);
+		static void BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4& pbr, const Vec4i& maps, const Vec4i& mapsPbr);
 		static void BatchDraw(int modelId, int count);
 		static void BatchEnd();
 

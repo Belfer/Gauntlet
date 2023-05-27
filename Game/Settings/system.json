@@ -49,6 +49,36 @@
                 "value0": 2
             },
             "value3": false
+        },
+        {
+            "value0": "Player Speed",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 4
+            },
+            "value3": false
+        },
+        {
+            "value0": "Player Input Dead Zone",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 4
+            },
+            "value3": false
+        },
+        {
+            "value0": "Camera Look Speed",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 4
+            },
+            "value3": false
         }
     ],
     "value1": [
@@ -60,11 +90,11 @@
     "value2": [
         {
             "key": "Width",
-            "value": 800
+            "value": 1607
         },
         {
             "key": "Height",
-            "value": 600
+            "value": 921
         },
         {
             "key": "Size",
@@ -72,7 +102,20 @@
         }
     ],
     "value3": [],
-    "value4": [],
+    "value4": [
+        {
+            "key": "Player Speed",
+            "value": 50.0
+        },
+        {
+            "key": "Player Input Dead Zone",
+            "value": 0.10000000149011612
+        },
+        {
+            "key": "Camera Look Speed",
+            "value": 0.5
+        }
+    ],
     "value5": [],
     "value6": [
         {

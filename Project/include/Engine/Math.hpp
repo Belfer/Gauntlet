@@ -103,6 +103,22 @@ namespace Engine
 		static Vec4 FromValuePtr(float* v);
 	};
 
+	struct Vec4i
+	{
+		Vec4i() : data{ 0, 0, 0, 0 } {}
+		Vec4i(int x, int y, int z, int w)
+			: data{ x, y, z, w }
+		{}
+
+		union
+		{
+			int data[4];
+			struct { int x, y, z, w; };
+		};
+
+		static Vec4i FromValuePtr(int* v);
+	};
+
 	struct Quat
 	{
 		Quat() : data{ 0, 0, 0, 0 } {}

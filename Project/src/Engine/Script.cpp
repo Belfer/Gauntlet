@@ -235,6 +235,9 @@ void Script::DestroyVm()
 	}
 
 	s_foreignMethods.clear();
+	s_foreignConstructors.clear();
+	s_foreignDestructors.clear();
+	s_modules.clear();
 }
 
 void Script::Configure()
@@ -467,6 +470,19 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
+		Script::BeginClass<Vec4i, int, int, int, int>("Vec4i");
+		{
+			Script::BindGetter<Vec4i, decltype(Vec4i::x), &Vec4i::x>("x");
+			Script::BindSetter<Vec4i, decltype(Vec4i::x), &Vec4i::x>("x=(_)");
+			Script::BindGetter<Vec4i, decltype(Vec4i::y), &Vec4i::y>("y");
+			Script::BindSetter<Vec4i, decltype(Vec4i::y), &Vec4i::y>("y=(_)");
+			Script::BindGetter<Vec4i, decltype(Vec4i::z), &Vec4i::z>("z");
+			Script::BindSetter<Vec4i, decltype(Vec4i::z), &Vec4i::z>("z=(_)");
+			Script::BindGetter<Vec4i, decltype(Vec4i::w), &Vec4i::w>("w");
+			Script::BindSetter<Vec4i, decltype(Vec4i::w), &Vec4i::w>("w=(_)");
+		}
+		Script::EndClass();
+
 		Script::BeginClass<Quat, float, float, float, float>("Quat");
 		{
 			Script::BindGetter<Quat, decltype(Quat::x), &Quat::x>("x");
@@ -516,41 +532,17 @@ void Script::BindApi()
 
 	Script::BeginModule("graphics");
 	{
-		Script::BeginClass<Resource<ShaderData>, const std::string&>("ShaderResource");
-		{
-			Script::BindFunction<decltype(&Resource<ShaderData>::GetFilename), &Resource<ShaderData>::GetFilename>(false, "filename");
-			//Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
-			Script::BindFunction<decltype(&Resource<ShaderData>::IsValid), &Resource<ShaderData>::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Resource<ShaderData>::IsLoaded), &Resource<ShaderData>::IsLoaded>(false, "isLoaded");
-			//Script::BindFunction<decltype(&Resource<ShaderData>::GetData), &Resource<ShaderData>::GetData>(false, "data");
-			Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
-			Script::BindFunction<decltype(&Resource<ShaderData>::Unload), &Resource<ShaderData>::Unload>(false, "unload()");
-		}
-		Script::EndClass();
-
-		Script::BeginClass<Resource<TextureData>, const std::string&>("TextureResource");
-		{
-			Script::BindFunction<decltype(&Resource<TextureData>::GetFilename), &Resource<TextureData>::GetFilename>(false, "filename");
-			//Script::BindFunction<decltype(&Resource<TextureData>::GetHash), &Resource<TextureData>::GetHash>(false, "hash");
-			Script::BindFunction<decltype(&Resource<TextureData>::IsValid), &Resource<TextureData>::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Resource<TextureData>::IsLoaded), &Resource<TextureData>::IsLoaded>(false, "isLoaded");
-			//Script::BindFunction<decltype(&Resource<TextureData>::GetData), &Resource<TextureData>::GetData>(false, "data");
-			Script::BindFunction<decltype(&Resource<TextureData>::Load), &Resource<TextureData>::Load>(false, "load()");
-			Script::BindFunction<decltype(&Resource<TextureData>::Unload), &Resource<TextureData>::Unload>(false, "unload()");
-		}
-		Script::EndClass();
-
-		Script::BeginClass<Resource<ModelData>, const std::string&>("ModelResource");
-		{
-			Script::BindFunction<decltype(&Resource<ModelData>::GetFilename), &Resource<ModelData>::GetFilename>(false, "filename");
-			//Script::BindFunction<decltype(&Resource<ModelData>::GetHash), &Resource<ModelData>::GetHash>(false, "hash");
-			Script::BindFunction<decltype(&Resource<ModelData>::IsValid), &Resource<ModelData>::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Resource<ModelData>::IsLoaded), &Resource<ModelData>::IsLoaded>(false, "isLoaded");
-			//Script::BindFunction<decltype(&Resource<ModelData>::GetData), &Resource<ModelData>::GetData>(false, "data");
-			Script::BindFunction<decltype(&Resource<ModelData>::Load), &Resource<ModelData>::Load>(false, "load()");
-			Script::BindFunction<decltype(&Resource<ModelData>::Unload), &Resource<ModelData>::Unload>(false, "unload()");
-		}
-		Script::EndClass();
+		//Script::BeginClass<Resource<ShaderData>, const std::string&>("ShaderResource");
+		//{
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetFilename), &Resource<ShaderData>::GetFilename>(false, "filename");
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::IsValid), &Resource<ShaderData>::IsValid>(false, "isValid");
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::IsLoaded), &Resource<ShaderData>::IsLoaded>(false, "isLoaded");
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetData), &Resource<ShaderData>::GetData>(false, "data");
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
+		//	Script::BindFunction<decltype(&Resource<ShaderData>::Unload), &Resource<ShaderData>::Unload>(false, "unload()");
+		//}
+		//Script::EndClass();
 
 		Script::BeginClass<Primitive, int>("Primitive");
 
@@ -563,7 +555,7 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Graphics::LoadModel), &Graphics::LoadModel>(true, "loadModel(_)");
 
 			Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
-			Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_)");
+			Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_,_,_,_)");
 			Script::BindFunction<decltype(&Graphics::BatchDraw), &Graphics::BatchDraw>(true, "batchDraw(_,_)");
 			Script::BindFunction<decltype(&Graphics::BatchEnd), &Graphics::BatchEnd>(true, "batchEnd()");
 			

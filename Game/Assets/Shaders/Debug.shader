@@ -14,14 +14,19 @@ layout (location = 6) in vec4 a_bones;
 layout (location = 7) in vec4 a_weights;
 
 layout (location = 8) in mat4 a_model;
-layout (location = 12) in mat4 a_extra;
+layout (location = 12) in vec4 a_diffuse;
+layout (location = 13) in vec4 a_pbr;
+layout (location = 14) in ivec4 a_maps;
+layout (location = 15) in ivec4 a_maps_pbr;
 
 layout (location = 0) uniform mat4 u_view;
 layout (location = 1) uniform mat4 u_proj;
 
 out vec3 v_position;
 out vec3 v_normal;
+out vec2 v_texcoord0;
 out vec4 v_albedo;
+out flat ivec4 v_maps;
 
 void main()
 {
@@ -29,7 +34,9 @@ void main()
 
 	v_position = (a_model * vec4(a_position.xyz, 1.0)).xyz;
 	v_normal = (a_model * vec4(a_normal.xyz, 0.0)).xyz;
-	v_albedo = a_extra[0];
+	v_texcoord0 = a_texcoord01.xy;
+	v_albedo = a_diffuse;
+	v_maps = a_maps;
 }
 #endif
 
@@ -38,6 +45,7 @@ precision mediump float;
 //precision lowp int;
 //precision lowp sampler2D;
 //precision lowp samplerCube;
+//precision mediump sampler2DArray;
 
 out vec4 frag_color;
 
@@ -46,20 +54,26 @@ layout (location = 3) uniform vec3 u_lightDir;
 
 in vec3 v_position;
 in vec3 v_normal;
+in vec2 v_texcoord0;
 in vec4 v_albedo;
+in flat ivec4 v_maps;
+
+layout (binding = 0) uniform mediump sampler2DArray u_textures;
 
 void main()
 {
-	vec3 albedo = v_albedo.rgb;
-	float alpha = v_albedo.a;
-	vec3 n = normalize(v_normal);
-	vec3 lc = u_lightCol;
-	vec3 ld = normalize(-u_lightDir);
+	vec4 albedoMap = texture(u_textures, vec3(v_texcoord0.x, v_texcoord0.y, v_maps.x));
+	vec3 albedo = v_albedo.rgb * albedoMap.rgb;
+	float alpha = v_albedo.a * albedoMap.a;
 
-	vec3 a = lc * 0.1;
-	vec3 d = lc * max(dot(n, ld), 0.0);
+	vec3 N = normalize(v_normal);
+	vec3 Lc = u_lightCol;
+	vec3 Ld = normalize(-u_lightDir);
 
-	vec3 c = albedo * (a + d);
-	frag_color = vec4(c, alpha);
+	vec3 A = Lc * 0.1;
+	vec3 D = Lc * max(dot(N, Ld), 0.0);
+
+	vec3 I = albedo * (A + D);
+	frag_color = vec4(I, alpha);
 }
 #endif
