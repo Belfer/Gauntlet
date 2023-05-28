@@ -128,13 +128,13 @@ namespace Engine
 	struct Shader
 	{
 		Resource<ShaderData> data;
-		unsigned id = 0;
+		unsigned id = -1;
 	};
 
 	struct Texture
 	{
 		Resource<TextureData> data;
-		unsigned id = 0;
+		unsigned id = -1;
 	};
 
 	struct Model

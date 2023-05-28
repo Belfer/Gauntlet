@@ -4,6 +4,7 @@
 #include <imgui.h>
 #include <implot.h>
 #include <vector>
+#include <algorithm>
 
 using namespace Engine;
 using namespace Editor;
@@ -43,10 +44,12 @@ void ProfilerView::Inspect(bool& show)
         e.avg /= (float)e.history.size();
     }
     
-    if (ImPlot::BeginPlot("Profiler", ImVec2(-1, 200)))
+    int height = std::max(200, (int)(20 * entries.size()));
+    if (ImPlot::BeginPlot("Profiler", ImVec2(-1, height)))
     {
-        ImPlot::SetupAxes("Sample", "Time");
-        ImPlot::SetupAxesLimits(0, 50, 0, 20);
+        ImPlot::SetupAxes("Frame", "Milliseconds");
+        ImPlot::SetupAxesLimits(0, 100, 0, 50);
+        ImPlot::SetupLegend(ImPlotLocation_NorthWest, ImPlotLegendFlags_Outside);
         for (auto& itr : entries)
         {
             auto& e = itr.second;

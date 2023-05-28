@@ -1,6 +1,10 @@
 #include "Engine/Log.hpp"
 
+#ifdef BUILD_DEBUG
+#define LOG_LEVEL_OUTPUT 4
+#else
 #define LOG_LEVEL_OUTPUT 3
+#endif
 
 namespace Engine
 {

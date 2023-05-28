@@ -509,6 +509,7 @@ void Script::BindApi()
 			//Script::BindSetter<Mat4, decltype(Mat4::z), &Mat4::z>("z=(_)");
 			//Script::BindGetter<Mat4, decltype(Mat4::w), &Mat4::w>("w");
 			//Script::BindSetter<Mat4, decltype(Mat4::w), &Mat4::w>("w=(_)");
+			Script::BindFunction<decltype(&Mat4::Mul), &Mat4::Mul>(false, "mulMat4(_)");
 			Script::BindFunction<decltype(&Mat4::LookAt), &Mat4::LookAt>(true, "lookAt(_,_,_)");
 			Script::BindFunction<decltype(&Mat4::Ortho), &Mat4::Ortho>(true, "ortho(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&Mat4::Perspective), &Mat4::Perspective>(true, "perspective(_,_,_,_)");

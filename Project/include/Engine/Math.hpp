@@ -15,6 +15,7 @@
 
 namespace Engine
 {
+	using u8 = unsigned char;
 	using u16 = unsigned short;
 	using u32 = unsigned int;
 	using u64 = unsigned long long;
@@ -153,7 +154,14 @@ namespace Engine
 		{
 			float data[16];
 			Vec4 basis[4];
+			//f32 m00, m01, m02, m03,
+			//	m10, m11, m12, m13,
+			//	m20, m21, m22, m23,
+			//	m30, m31, m32, m33;
 		};
+
+		Mat4 Mul(const Mat4& rhs);
+		inline Mat4 operator*(const Mat4& rhs) { return Mul(rhs); }
 
 		static Mat4 Identity();
 		static Mat4 Zero();

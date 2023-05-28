@@ -8,17 +8,19 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <backends/imgui_impl_glfw.h>
-#include <backends/imgui_impl_opengl3.h>
-
-#define STB_IMAGE_RESIZE_IMPLEMENTATION
-#include <stb_image_resize.h>
 
 #if defined WIN32
 #define GL_BACKEND
 #elif defined __arm__
 #define GLES_BACKEND
+#define IMGUI_IMPL_OPENGL_ES3
 #endif
+
+#include <backends/imgui_impl_glfw.h>
+#include <backends/imgui_impl_opengl3.h>
+
+#define STB_IMAGE_RESIZE_IMPLEMENTATION
+#include <stb_image_resize.h>
 
 #if defined GL_BACKEND
 #define GLSL_VERSION "#version 460 core\n"
@@ -26,20 +28,36 @@
 #define GLSL_VERSION "#version 310 es\n"
 #endif
 
-#define GLSL_VERT_SHADER GLSL_VERSION"#define vert\n"
-#define GLSL_FRAG_SHADER GLSL_VERSION"#define frag\n"
+#define GLSL_VERT_SHADER GLSL_VERSION"#define VERT_SHADER\n"
+#define GLSL_FRAG_SHADER GLSL_VERSION"#define FRAG_SHADER\n"
 
 using namespace Engine;
 
+struct Light
+{
+    glm::vec4 position = glm::vec4(0, -1, 0, 0);
+    glm::vec4 color = glm::vec4(1, 1, 1, 1);
+    glm::vec4 pad0;
+    glm::vec4 pad1;
+};
+
 struct DrawCtx
 {
-    u32 vao = 0;
-    u32 vbo = 0;
-    u32 ebo = 0;
-    u32 tex = 0;
+    u32 vao = 0; // Vertex array object
+    u32 vbo = 0; // Vertex buffer object
+    u32 ebo = 0; // Element buffer object
+
+    u32 tbo = 0; // Texture buffer object
+    u32 lbo = 0; // Light buffer object
 
     std::vector<ModelData::Vertex> vertices;
     std::vector<ModelData::Triangle> triangles;
+
+#if defined GL_BACKEND
+    std::vector<u64> textures;
+#endif
+
+    std::vector<Light> lights;
 };
 
 struct DrawCmd
@@ -122,8 +140,7 @@ static void APIENTRY glDebugOutput(GLenum source, GLenum type, u32 id, GLenum se
     if (id == 131169 || id == 131185 || id == 131218 || id == 131204)
         return;
 
-    Log::Debug("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity));
-    Log::Debug(message);
+    Log::Debug("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})\n{}", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity), message);
 }
 
 static bool InitializeImGui(GLFWwindow* glfwWindow)
@@ -208,6 +225,7 @@ static bool InitializeImGui(GLFWwindow* glfwWindow)
 
 static bool InitializeOglDebug()
 {
+#if defined GL_BACKEND
     i32 flags;
     glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
     if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
@@ -220,6 +238,20 @@ static bool InitializeOglDebug()
 
         return true;
     }
+#elif defined GLES_BACKEND
+    //i32 flags;
+    //glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+    //if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
+    {
+        // Initialize debug output
+        //glEnable(GL_DEBUG_OUTPUT);
+        //glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+        //glDebugMessageCallback(glDebugOutput, nullptr);
+        //glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
+
+        return true;
+    }
+#endif
 
     return false;
 }
@@ -240,6 +272,11 @@ static void InitializeCtxBuffers()
     glGenVertexArrays(1, &ctx.vao);
     glGenBuffers(1, &ctx.vbo);
     glGenBuffers(1, &ctx.ebo);
+
+#if defined GL_BACKEND
+    glGenBuffers(1, &ctx.tbo);
+#endif
+    glGenBuffers(1, &ctx.lbo);
 
     glGenBuffers(1, &batch.dbo);
     glGenBuffers(1, &batch.cbo);
@@ -271,6 +308,20 @@ static void InitializeCtxBuffers()
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindVertexArray(0);
+
+#if defined GL_BACKEND
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.tbo);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ctx.tbo);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+#endif
+
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.lbo);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, ctx.lbo);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+
+    //glBindBuffer(GL_SHADER_STORAGE_BUFFER, BufferName[buffer::ATOMIC_COUNTER]);
+    //glBufferStorage(GL_SHADER_STORAGE_BUFFER, sizeof(GLuint), nullptr, GL_MAP_WRITE_BIT);
+    //glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
 static void UpdateCtxBufferData()
@@ -293,6 +344,16 @@ static void UpdateBatchBufferData()
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
     glBufferData(GL_DRAW_INDIRECT_BUFFER, batch.cmds.size() * sizeof(DrawCmd), batch.cmds.data(), GL_DYNAMIC_DRAW);
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
+
+#if defined GL_BACKEND
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.tbo);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, ctx.textures.size() * sizeof(u64), ctx.textures.data(), GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+#endif
+
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.lbo);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, ctx.lights.size() * sizeof(Light), ctx.lights.data(), GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
 bool Graphics::Initialize(void* device)
@@ -545,6 +606,25 @@ int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
     return shaders.size() - 1;
 }
 
+#ifdef GL_BACKEND
+static i32 GetTextureIdx(int textureId)
+{
+    ASSERT(textureId >= 0 && textureId < textures.size(), "Invalid texture ID!");
+
+    const auto& texture = textures[textureId];
+    GLuint64 handle = glGetTextureHandleARB(texture.id);
+    if (!glIsTextureHandleResidentARB(handle))
+    {
+        glMakeTextureHandleResidentARB(handle);
+        ctx.textures.emplace_back(handle);
+    }
+    
+    auto it = std::find(ctx.textures.begin(), ctx.textures.end(), handle);
+    ASSERT(it != ctx.textures.end());
+    return it - ctx.textures.begin();
+}
+#endif
+
 int Graphics::LoadTexture(const char* filename)
 {
     return LoadTextureRes(Resource<TextureData>(filename));
@@ -552,34 +632,81 @@ int Graphics::LoadTexture(const char* filename)
 
 int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 {
+#if defined GL_BACKEND
+    Texture texture;
+    texture.data = res;
+
+    //if (!res.Load()) return -1;
+    if (!res.IsLoaded()) return -1;
+
+    const auto& data = res.GetData();
+    //ASSERT(data.channels == 4, "Only RGBA textures can be loaded!");
+
+    GLint format = GL_INVALID_VALUE;
+    GLint usage = GL_INVALID_VALUE;
+    switch (data.channels)
+    {
+    case 1:
+        format = GL_R8;
+        usage = GL_RED;
+        break;
+    case 4:
+        format = GL_RGBA;
+        usage = GL_RGBA;
+        break;
+    case 3:
+        format = GL_RGB;
+        usage = GL_RGBA;
+        break;
+    default:
+        assert(false);
+    }
+
+    glGenTextures(1, &texture.id);
+    glBindTexture(GL_TEXTURE_2D, texture.id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, format, data.width, data.height, 0, usage, GL_UNSIGNED_BYTE, data.pixels.data());
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+    //res.Unload();
+
+    textures.emplace_back(texture);
+    return textures.size() - 1;
+
+#elif defined GLES_BACKEND
     // TODO: Use bindless textures if supported, otherwise texture array
     //#if defined GL_BACKEND
     //#elif defined GLES_BACKEND
     //#endif
 
     // Generate an array texture
-    const int textureWidth = 64;
-    const int textureHeight = 64;
+    const int textureWidth = 128;
+    const int textureHeight = 128;
     const int textureCount = 64;
 
-    if (ctx.tex == 0)
+    if (ctx.tbo == 0)
     {
-        glGenTextures(1, &ctx.tex);
+        glGenTextures(1, &ctx.tbo);
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tex);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tbo);
 
         // Create storage for the texture
         glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, textureWidth, textureHeight, textureCount);
 
         // This is required to generate mipmaps, the entire texture array needs to be filled
         // TODO: Check if mipmap works after changing texture data after zeroing.
-        //long long size = (long long)4 * textureWidth * textureHeight * textureCount;
-        //auto pData = new unsigned char[size];
-        //memset(pData, 0, size);
-        //glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, textureWidth, textureHeight, textureCount, GL_RGBA, GL_UNSIGNED_BYTE, pData);
-        //delete[] pData;
+        long long size = (long long)4 * textureWidth * textureHeight * textureCount;
+        auto pData = new unsigned char[size];
+        memset(pData, 0, size);
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, textureWidth, textureHeight, textureCount, GL_RGBA, GL_UNSIGNED_BYTE, pData);
+        delete[] pData;
 
-        //glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+        glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
 
         // TODO: Research compression
         ////glClearTexSubImage();
@@ -588,7 +715,7 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     else
     {
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tex);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tbo);
     }
 
     Texture texture;
@@ -620,6 +747,7 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     texture.id = currentTexture;
     textures.emplace_back(texture);
     return textures.size() - 1;
+#endif
 }
 
 int Graphics::LoadModel(const char* filename)
@@ -671,6 +799,14 @@ void Graphics::BatchBegin()
 
     batch.data.clear();
     batch.cmds.clear();
+
+    ctx.lights.clear();
+    
+    // TODO: Remove (DEBUGGING)
+    Light light;
+    light.position = glm::vec4(0.5f, -2.0f, 1.0f, 0.0f);
+    light.color = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+    ctx.lights.emplace_back(light);
 }
 
 void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4& pbr, const Vec4i& maps, const Vec4i& mapsPbr)
@@ -679,6 +815,24 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
     batch.data.resize(batch.data.size() + sizeof(DrawData));
 
     DrawData data;
+
+#if defined GL_BACKEND
+    data.matrix = glm::make_mat4(matrix.data);
+    data.diffuse = glm::make_vec4(diffuse.data);
+    data.metallic = pbr.x;
+    data.roughness = pbr.y;
+    data.ao = pbr.z;
+    data.animationFrames = pbr.w;
+    data.albedoMap = GetTextureIdx(maps.x);
+    data.normalMap = 0;// GetTextureIdx(maps.y);
+    data.emmisionMap = 0;//GetTextureIdx(maps.z);
+    data.animationIdx = 0;//GetTextureIdx(maps.w);
+    data.metallicMap = 0;//GetTextureIdx(mapsPbr.x);
+    data.roughnessMap = 0;//GetTextureIdx(mapsPbr.y);
+    data.aoMap = 0;//GetTextureIdx(mapsPbr.z);
+    data.animationTime = 0;//GetTextureIdx(mapsPbr.w);
+
+#elif defined GLES_BACKEND
     data.matrix = glm::make_mat4(matrix.data);
     data.diffuse = glm::make_vec4(diffuse.data);
     data.metallic = pbr.x;
@@ -693,6 +847,7 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
     data.roughnessMap = mapsPbr.y;
     data.aoMap = mapsPbr.z;
     data.animationTime = mapsPbr.w;
+#endif
 
     memcpy(&batch.data[idx], &data, sizeof(DrawData));
 }
@@ -726,7 +881,7 @@ void Graphics::DrawBegin(int shaderId)
     glEnable(GL_CULL_FACE);
     glCullFace(GL_FRONT);
     glFrontFace(GL_CW);
-
+    
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
     glDepthFunc(GL_LEQUAL);
@@ -777,13 +932,13 @@ void Graphics::DrawEnd(Primitive p)
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
     glBindVertexArray(ctx.vao);
 
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tex);
-    glUniform1i(0, 0);
-
 #if defined GL_BACKEND
     glMultiDrawElementsIndirect(GetMode(p), GL_UNSIGNED_SHORT, (void*)0, (GLsizei)batch.cmds.size(), 0);
+
 #elif defined GLES_BACKEND
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tbo);
+
     for (std::size_t i = 0; i < batch.cmds.size(); i++)
         glDrawElementsIndirect(GetMode(p), GL_UNSIGNED_SHORT, (void*)(i * sizeof(DrawCmd)));
 #endif

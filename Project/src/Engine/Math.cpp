@@ -155,6 +155,14 @@ Quat Quat::FromValuePtr(float* vptr)
 	return q;
 }
 
+Mat4 Mat4::Mul(const Mat4& rhs)
+{
+	glm::mat4 l = glm::make_mat4(data);
+	glm::mat4 r = glm::make_mat4(rhs.data);
+	glm::mat4 m = l * r;
+	return Mat4::FromValuePtr(glm::value_ptr(m));
+}
+
 Mat4 Mat4::Identity()
 {
 	return Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 1, 0), Vec4(0, 0, 0, 1));

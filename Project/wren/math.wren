@@ -600,7 +600,10 @@ foreign class Mat4 {
     //[i, j] {}
     //foreign transpose
 
-    //*(o) {}
+    foreign mulMat4(o)
+    *(o) {
+        return mulMat4(o)
+    }
 
     static identity { Mat4.new(Vec4.new(1, 0, 0, 0), Vec4.new(0, 1, 0, 0), Vec4.new(0, 0, 1, 0), Vec4.new(0, 0, 0, 1)) }
     static zero { Mat4.new(Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0), Vec4.new(0, 0, 0, 0)) }

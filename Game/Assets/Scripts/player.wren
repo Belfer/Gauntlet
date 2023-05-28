@@ -116,10 +116,7 @@ class Player {
 
     render() {
         Graphics.drawBegin(_shader)
-        Graphics.drawSetMat4(0, _view)
-        Graphics.drawSetMat4(1, _proj)
-        Graphics.drawSetVec3(2, Vec3.new(1, 1, 1))
-        Graphics.drawSetVec3(3, Vec3.new(0.5, -2, 1))
+        Graphics.drawSetMat4(0, _proj * _view)
         Graphics.drawEnd(Primitive.triangles)
     }
 }
