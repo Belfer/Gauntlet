@@ -20,6 +20,7 @@ foreign class Primitive {
 class Graphics {
     foreign static loadShader(res)
     foreign static loadTexture(res)
+    foreign static loadCubemap(res)
     foreign static loadModel(res)
 
     foreign static batchBegin()
@@ -28,10 +29,14 @@ class Graphics {
     foreign static batchEnd()
 
     foreign static drawBegin(shaderId)
-    foreign static drawSetFloat(i, v)
-    foreign static drawSetVec2(i, v)
-    foreign static drawSetVec3(i, v)
-    foreign static drawSetVec4(i, v)
-    foreign static drawSetMat4(i, v)
+    foreign static drawSetFloat(loc, v)
+    foreign static drawSetVec2(loc, v)
+    foreign static drawSetVec3(loc, v)
+    foreign static drawSetVec4(loc, v)
+    foreign static drawSetMat4(loc, v)
+    foreign static drawBindCubemap(loc, i, id)
     foreign static drawEnd(primitive)
+
+    foreign static convoluteEnvMap(shaderId, cubemapId, resolution)
+    foreign static drawSkybox(shaderId, cubemapId, view, proj)
 }

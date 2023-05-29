@@ -26,11 +26,13 @@ int Screen::GetHeight()
 void Screen::SetWidth(int width)
 {
 	screenWidth = width;
+	Data::SetInt("Width", width, DataTarget::SYSTEM);
 }
 
 void Screen::SetHeight(int height)
 {
 	screenHeight = height;
+	Data::SetInt("Height", height, DataTarget::SYSTEM);
 }
 
 bool Window::IsOpen()
@@ -52,9 +54,6 @@ static void glfw_window_size_callback(GLFWwindow* window, int width, int height)
 {
 	Screen::SetWidth(width);
 	Screen::SetHeight(height);
-
-	Data::SetInt("Width", width, DataTarget::SYSTEM);
-	Data::SetInt("Height", height, DataTarget::SYSTEM);
 }
 
 bool Window::Create()
@@ -78,9 +77,6 @@ bool Window::Create()
 	int width = Data::GetSetInt("Width", 800, DataTarget::SYSTEM);
 	int height = Data::GetSetInt("Height", 600, DataTarget::SYSTEM);
 
-	Screen::SetWidth(width);
-	Screen::SetHeight(height);
-
 #ifdef WIN32
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -93,6 +89,8 @@ bool Window::Create()
 #else
 	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, false);
 #endif
+
+	glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
 
 	pWindow = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
 #endif
@@ -127,6 +125,10 @@ bool Window::Create()
 		glfwTerminate();
 		return false;
 	}
+
+	glfwGetWindowSize(pWindow, &width, &height);
+	Screen::SetWidth(width);
+	Screen::SetHeight(height);
 
 	glfwSetWindowSizeCallback(pWindow, glfw_window_size_callback);
 

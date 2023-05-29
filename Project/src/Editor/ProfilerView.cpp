@@ -13,10 +13,14 @@ static int s_frames = 0;
 static float s_time = 0;
 static int s_fps = 0;
 
+static int s_frame = 0;
+
 void ProfilerView::Inspect(bool& show)
 {
     ImGui::Begin("Profiler", &show, ImGuiWindowFlags_NoCollapse);
 
+    // TODO: Fix moving frame number
+    //s_frame++;
     s_frames++;
     s_time += Time::GetDeltaTime();
     if (s_time >= 1.f)
@@ -48,7 +52,7 @@ void ProfilerView::Inspect(bool& show)
     if (ImPlot::BeginPlot("Profiler", ImVec2(-1, height)))
     {
         ImPlot::SetupAxes("Frame", "Milliseconds");
-        ImPlot::SetupAxesLimits(0, 100, 0, 50);
+        ImPlot::SetupAxesLimits(s_frame, s_frame + 100, 0, 50, ImPlotCond_Always);
         ImPlot::SetupLegend(ImPlotLocation_NorthWest, ImPlotLegendFlags_Outside);
         for (auto& itr : entries)
         {

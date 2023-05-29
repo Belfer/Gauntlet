@@ -101,41 +101,7 @@ namespace Engine
 		std::vector<Animation> animations;
 	};
 
-	struct DrawData
-	{
-		glm::mat4 matrix = glm::mat4(1.0f);
-
-		glm::vec4 diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
-
-		f32 metallic = 0.5f;
-		f32 roughness = 0.5f;
-		f32 ao = 0.5f;
-		f32 animationFrames = 0;
-
-		i32 albedoMap = -1;
-		i32 normalMap = -1;
-		i32 emmisionMap = -1;
-		i32 animationIdx = -1;
-
-		i32 metallicMap = -1;
-		i32 roughnessMap = -1;
-		i32 aoMap = -1;
-		i32 animationTime = 0;
-	};
-
 	ENUM_STRUCT(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
-
-	struct Shader
-	{
-		Resource<ShaderData> data;
-		unsigned id = -1;
-	};
-
-	struct Texture
-	{
-		Resource<TextureData> data;
-		unsigned id = -1;
-	};
 
 	struct Model
 	{
@@ -157,6 +123,8 @@ namespace Engine
 		static int LoadShaderRes(const Resource<ShaderData>& res);
 		static int LoadTexture(const char* filename);
 		static int LoadTextureRes(const Resource<TextureData>& res);
+		static int LoadCubemap(const std::array<const char*, 6>& filenames);
+		static int LoadCubemapRes(const std::array<Resource<TextureData>, 6>& resArray);
 		static int LoadModel(const char* filename);
 		static int LoadModelRes(const Resource<ModelData>& res);
 
@@ -166,12 +134,18 @@ namespace Engine
 		static void BatchEnd();
 
 		static void DrawBegin(int shaderId);
-		static void DrawSetFloat(int i, float v);
-		static void DrawSetVec2(int i, const Vec2& v);
-		static void DrawSetVec3(int i, const Vec3& v);
-		static void DrawSetVec4(int i, const Vec4& v);
-		static void DrawSetMat4(int i, const Mat4& v);
+		static void DrawSetFloat(int loc, float v);
+		static void DrawSetVec2(int loc, const Vec2& v);
+		static void DrawSetVec3(int loc, const Vec3& v);
+		static void DrawSetVec4(int loc, const Vec4& v);
+		static void DrawSetMat4(int loc, const Mat4& v);
+		//static void DrawBindTexture(int i, int loc, int id);
+		//static void DrawBindTextureArray(int i, int loc, int id);
+		static void DrawBindCubemap(int loc, int i, int id);
 		static void DrawEnd(Primitive p);
+
+		static int ConvoluteEnvMap(int shaderId, int cubemapId, int resolution);
+		static void DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const Mat4& proj);
 
 	private:
 		friend class Application;

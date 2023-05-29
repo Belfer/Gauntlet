@@ -9,6 +9,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+//#define EMULATE_GL_ES
+
 #if defined WIN32
 #define GL_BACKEND
 #elif defined __arm__
@@ -23,7 +25,11 @@
 #include <stb_image_resize.h>
 
 #if defined GL_BACKEND
+#if defined EMULATE_GL_ES
+#define GLSL_VERSION "#version 460 core\n#define EMULATE_GL_ES\n"
+#else
 #define GLSL_VERSION "#version 460 core\n"
+#endif
 #elif defined GLES_BACKEND
 #define GLSL_VERSION "#version 310 es\n"
 #endif
@@ -32,6 +38,24 @@
 #define GLSL_FRAG_SHADER GLSL_VERSION"#define FRAG_SHADER\n"
 
 using namespace Engine;
+
+struct Shader
+{
+    Resource<ShaderData> data;
+    u32 id = -1;
+};
+
+struct Texture
+{
+    Resource<TextureData> data;
+    u32 id = -1;
+};
+
+struct Cubemap
+{
+    std::array<Resource<TextureData>, 6> data;
+    u32 id = -1;
+};
 
 struct Light
 {
@@ -53,11 +77,23 @@ struct DrawCtx
     std::vector<ModelData::Vertex> vertices;
     std::vector<ModelData::Triangle> triangles;
 
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     std::vector<u64> textures;
 #endif
 
     std::vector<Light> lights;
+};
+
+struct CubemapCtx
+{
+    u32 vao = 0;
+    u32 vbo = 0;
+};
+
+struct DebugCtx
+{
+    u32 vao = 0;
+    u32 vbo = 0;
 };
 
 struct DrawCmd
@@ -72,20 +108,46 @@ struct DrawCmd
 struct DrawBatch
 {
     bool bound = false;
-    int base_instance = 0;
+    i32 base_instance = 0;
 
-    unsigned dbo = 0;
-    std::vector<unsigned char> data;
+    u32 dbo = 0;
+    std::vector<u8> data;
 
-    unsigned cbo = 0;
+    u32 cbo = 0;
     std::vector<DrawCmd> cmds;
 };
 
+struct DrawData
+{
+    glm::mat4 matrix = glm::mat4(1.0f);
+
+    glm::vec4 diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+
+    f32 metallic = 0.5f;
+    f32 roughness = 0.5f;
+    f32 ao = 0.5f;
+    f32 animationFrames = 0;
+
+    i32 albedoMap = -1;
+    i32 normalMap = -1;
+    i32 emmisionMap = -1;
+    i32 animationIdx = -1;
+
+    i32 metallicMap = -1;
+    i32 roughnessMap = -1;
+    i32 aoMap = -1;
+    i32 animationTime = 0;
+};
+
 static DrawCtx ctx;
+static CubemapCtx cubemap_ctx;
+static DebugCtx debug_ctx;
+
 static DrawBatch batch;
 
 static std::vector<Shader> shaders;
 static std::vector<Texture> textures;
+static std::vector<Cubemap> cubemaps;
 static std::vector<Model> models;
 
 static const char* GetGlSource(GLenum source)
@@ -248,7 +310,7 @@ static bool InitializeOglDebug()
         //glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
         //glDebugMessageCallback(glDebugOutput, nullptr);
         //glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
-
+        
         return true;
     }
 #endif
@@ -273,7 +335,7 @@ static void InitializeCtxBuffers()
     glGenBuffers(1, &ctx.vbo);
     glGenBuffers(1, &ctx.ebo);
 
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     glGenBuffers(1, &ctx.tbo);
 #endif
     glGenBuffers(1, &ctx.lbo);
@@ -296,20 +358,20 @@ static void InitializeCtxBuffers()
     for (i32 i = 0; i < 6; i++)
     {
         glEnableVertexAttribArray(8 + i);
-        glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, 32 * sizeof(float), (GLvoid*)(i * sizeof(glm::vec4)));
+        glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, 32 * sizeof(f32), (GLvoid*)(i * sizeof(glm::vec4)));
         glVertexAttribDivisor(8 + i, 1);
     }
     for (i32 i = 5; i < 8; i++)
     {
         glEnableVertexAttribArray(8 + i);
-        glVertexAttribIPointer(8 + i, 4, GL_INT, 32 * sizeof(int), (GLvoid*)(i * sizeof(glm::ivec4)));
+        glVertexAttribIPointer(8 + i, 4, GL_INT, 32 * sizeof(i32), (GLvoid*)(i * sizeof(glm::ivec4)));
         glVertexAttribDivisor(8 + i, 1);
     }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindVertexArray(0);
 
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.tbo);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ctx.tbo);
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
@@ -322,6 +384,26 @@ static void InitializeCtxBuffers()
     //glBindBuffer(GL_SHADER_STORAGE_BUFFER, BufferName[buffer::ATOMIC_COUNTER]);
     //glBufferStorage(GL_SHADER_STORAGE_BUFFER, sizeof(GLuint), nullptr, GL_MAP_WRITE_BIT);
     //glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+
+    // Setup cubemap context
+    glGenVertexArrays(1, &cubemap_ctx.vao);
+    glGenBuffers(1, &cubemap_ctx.vbo);
+    glBindVertexArray(cubemap_ctx.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, cubemap_ctx.vbo);
+    static f32 cubemap_verts[] =
+    {       
+        -1.0f,  1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f,  1.0f, -1.0f, -1.0f,  1.0f, -1.0f,
+        -1.0f, -1.0f,  1.0f, -1.0f, -1.0f, -1.0f, -1.0f,  1.0f, -1.0f, -1.0f,  1.0f, -1.0f, -1.0f,  1.0f,  1.0f, -1.0f, -1.0f,  1.0f,
+         1.0f, -1.0f, -1.0f, 1.0f, -1.0f,  1.0f, 1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, 1.0f,  1.0f, -1.0f, 1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f,  1.0f, -1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, 1.0f, -1.0f,  1.0f, -1.0f, -1.0f,  1.0f,
+        -1.0f,  1.0f, -1.0f, 1.0f,  1.0f, -1.0f, 1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, -1.0f,  1.0f,  1.0f, -1.0f,  1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f, -1.0f, -1.0f,  1.0f, 1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, -1.0f, -1.0f,  1.0f, 1.0f, -1.0f,  1.0f
+    };
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cubemap_verts), &cubemap_verts, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(f32), (void*)0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
 }
 
 static void UpdateCtxBufferData()
@@ -338,14 +420,14 @@ static void UpdateCtxBufferData()
 static void UpdateBatchBufferData()
 {
     glBindBuffer(GL_ARRAY_BUFFER, batch.dbo);
-    glBufferData(GL_ARRAY_BUFFER, batch.data.size() * sizeof(unsigned char), batch.data.data(), GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, batch.data.size() * sizeof(u8), batch.data.data(), GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
     glBufferData(GL_DRAW_INDIRECT_BUFFER, batch.cmds.size() * sizeof(DrawCmd), batch.cmds.data(), GL_DYNAMIC_DRAW);
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
 
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.tbo);
     glBufferData(GL_SHADER_STORAGE_BUFFER, ctx.textures.size() * sizeof(u64), ctx.textures.data(), GL_DYNAMIC_DRAW);
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
@@ -546,21 +628,10 @@ static bool LinkProgram(GLuint program)
     return status != 0;
 }
 
-int Graphics::LoadShader(const char* filename)
+static int CreateShader(const std::string& src)
 {
-    return LoadShaderRes(Resource<ShaderData>(filename));
-}
-
-int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
-{
-    Shader shader;
-    shader.data = res;
-
-    if (!res.Load()) return -1;
-    const auto& data = res.GetData();
-
-    auto vsStr = std::string(GLSL_VERT_SHADER) + data.source;
-    auto fsStr = std::string(GLSL_FRAG_SHADER) + data.source;
+    auto vsStr = std::string(GLSL_VERT_SHADER) + src;
+    auto fsStr = std::string(GLSL_FRAG_SHADER) + src;
 
     const char* const vsSrc = vsStr.c_str();
     const char* const fsSrc = fsStr.c_str();
@@ -568,7 +639,7 @@ int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
     GLuint vert_shader = 0;
     GLuint frag_shader = 0;
 
-    int program = glCreateProgram();
+    u32 program = glCreateProgram();
 
     GLboolean ret = CompileShader(&vert_shader, GL_VERTEX_SHADER, vsSrc);
     if (!ret)
@@ -598,15 +669,29 @@ int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
 
     glDeleteShader(vert_shader);
     glDeleteShader(frag_shader);
-    shader.id = program;
+    return program;
+}
 
+int Graphics::LoadShader(const char* filename)
+{
+    return LoadShaderRes(Resource<ShaderData>(filename));
+}
+
+int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
+{
+    Shader shader;
+    shader.data = res;
+
+    if (!res.Load()) return -1;
+    const auto& data = res.GetData();
+    shader.id = CreateShader(data.source);
     res.Unload();
 
     shaders.emplace_back(shader);
     return shaders.size() - 1;
 }
 
-#ifdef GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
 static i32 GetTextureIdx(int textureId)
 {
     ASSERT(textureId >= 0 && textureId < textures.size(), "Invalid texture ID!");
@@ -630,37 +715,38 @@ int Graphics::LoadTexture(const char* filename)
     return LoadTextureRes(Resource<TextureData>(filename));
 }
 
+static void GetFormats(i32 channels, GLint& internalFormat, GLenum& format)
+{
+    switch (channels)
+    {
+    case 1:
+        internalFormat = GL_R8; format = GL_RED;
+        break;
+    case 3:
+        internalFormat = GL_RGB; format = GL_RGBA;
+        break;
+    case 4:
+        internalFormat = GL_RGBA; format = GL_RGBA;
+        break;
+    default:
+        ASSERT(false, "Invalid texture format!");
+    }
+}
+
 int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 {
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     Texture texture;
     texture.data = res;
 
-    //if (!res.Load()) return -1;
-    if (!res.IsLoaded()) return -1;
+    if (!res.IsLoaded()) res.Load();
+    ASSERT(res.IsLoaded(), "Failed to load resource!");
 
     const auto& data = res.GetData();
-    //ASSERT(data.channels == 4, "Only RGBA textures can be loaded!");
 
-    GLint format = GL_INVALID_VALUE;
-    GLint usage = GL_INVALID_VALUE;
-    switch (data.channels)
-    {
-    case 1:
-        format = GL_R8;
-        usage = GL_RED;
-        break;
-    case 4:
-        format = GL_RGBA;
-        usage = GL_RGBA;
-        break;
-    case 3:
-        format = GL_RGB;
-        usage = GL_RGBA;
-        break;
-    default:
-        assert(false);
-    }
+    GLint internalFormat = GL_INVALID_VALUE;
+    GLenum format = GL_INVALID_VALUE;
+    GetFormats(data.channels, internalFormat, format);
 
     glGenTextures(1, &texture.id);
     glBindTexture(GL_TEXTURE_2D, texture.id);
@@ -669,25 +755,25 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, format, data.width, data.height, 0, usage, GL_UNSIGNED_BYTE, data.pixels.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, data.width, data.height, 0, format, GL_UNSIGNED_BYTE, data.pixels.data());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     glBindTexture(GL_TEXTURE_2D, 0);
-    //res.Unload();
+    res.Unload();
 
     textures.emplace_back(texture);
     return textures.size() - 1;
 
-#elif defined GLES_BACKEND
+#elif defined GLES_BACKEND || defined EMULATE_GL_ES
     // TODO: Use bindless textures if supported, otherwise texture array
     //#if defined GL_BACKEND
     //#elif defined GLES_BACKEND
     //#endif
 
     // Generate an array texture
-    const int textureWidth = 128;
-    const int textureHeight = 128;
-    const int textureCount = 64;
+    const i32 textureWidth = 128;
+    const i32 textureHeight = 128;
+    const i32 textureCount = 64;
 
     if (ctx.tbo == 0)
     {
@@ -701,7 +787,7 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
         // This is required to generate mipmaps, the entire texture array needs to be filled
         // TODO: Check if mipmap works after changing texture data after zeroing.
         long long size = (long long)4 * textureWidth * textureHeight * textureCount;
-        auto pData = new unsigned char[size];
+        auto pData = new u8[size];
         memset(pData, 0, size);
         glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, textureWidth, textureHeight, textureCount, GL_RGBA, GL_UNSIGNED_BYTE, pData);
         delete[] pData;
@@ -721,8 +807,8 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     Texture texture;
     texture.data = res;
 
-    //if (!res.Load()) return -1;
-    if (!res.IsLoaded()) return -1;
+    if (!res.IsLoaded()) res.Load();
+    ASSERT(res.IsLoaded(), "Failed to load resource!");
 
     const auto& data = res.GetData();
     ASSERT(data.channels == 4, "Only RGBA textures can be loaded!");
@@ -730,7 +816,7 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     int currentTexture = textures.size();
     ASSERT(currentTexture < textureCount, "Max number of texture slots reached!");
 
-    auto pData = new unsigned char[(long long)4 * textureWidth * textureHeight];
+    auto pData = new u8[(long long)4 * textureWidth * textureHeight];
     stbir_resize_uint8(data.pixels.data(), data.width, data.height, 0, pData, textureWidth, textureHeight, 0, 4);
     //glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // See: https://www.khronos.org/opengl/wiki/Pixel_Transfer#Pixel_layout
     glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, currentTexture, textureWidth, textureHeight, 1, GL_RGBA, GL_UNSIGNED_BYTE, pData);
@@ -742,12 +828,62 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
-    //res.Unload();
+    res.Unload();
 
     texture.id = currentTexture;
     textures.emplace_back(texture);
     return textures.size() - 1;
 #endif
+}
+
+int Graphics::LoadCubemap(const std::array<const char*, 6>& filenames)
+{
+    auto resArray = std::array<Resource<TextureData>, 6>
+    {
+        Resource<TextureData>(filenames[0]),
+        Resource<TextureData>(filenames[1]),
+        Resource<TextureData>(filenames[2]),
+        Resource<TextureData>(filenames[3]),
+        Resource<TextureData>(filenames[4]),
+        Resource<TextureData>(filenames[5])
+    };
+    return LoadCubemapRes(resArray);
+}
+
+int Graphics::LoadCubemapRes(const std::array<Resource<TextureData>, 6>& resArray)
+{
+    Cubemap cubemap;
+    cubemap.data = resArray;
+
+    glGenTextures(1, &cubemap.id);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
+
+    int i = 0;
+    for (const auto& res : resArray)
+    {
+        if (!res.IsLoaded()) res.Load();
+        ASSERT(res.IsLoaded(), "Failed to load resource!");
+
+        const auto& data = res.GetData();
+
+        GLint internalFormat = GL_INVALID_VALUE;
+        GLenum format = GL_INVALID_ENUM;
+        GetFormats(data.channels, internalFormat, format);
+
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, internalFormat, data.width, data.height, 0, format, GL_UNSIGNED_BYTE, data.pixels.data());
+
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+        res.Unload();
+        i++;
+    }
+
+    cubemaps.emplace_back(cubemap);
+    return cubemaps.size() - 1;
 }
 
 int Graphics::LoadModel(const char* filename)
@@ -816,13 +952,13 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
 
     DrawData data;
 
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     data.matrix = glm::make_mat4(matrix.data);
     data.diffuse = glm::make_vec4(diffuse.data);
     data.metallic = pbr.x;
     data.roughness = pbr.y;
     data.ao = pbr.z;
-    data.animationFrames = pbr.w;
+    data.animationFrames = 0;
     data.albedoMap = GetTextureIdx(maps.x);
     data.normalMap = 0;// GetTextureIdx(maps.y);
     data.emmisionMap = 0;//GetTextureIdx(maps.z);
@@ -832,7 +968,7 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
     data.aoMap = 0;//GetTextureIdx(mapsPbr.z);
     data.animationTime = 0;//GetTextureIdx(mapsPbr.w);
 
-#elif defined GLES_BACKEND
+#elif defined GLES_BACKEND || defined EMULATE_GL_ES
     data.matrix = glm::make_mat4(matrix.data);
     data.diffuse = glm::make_vec4(diffuse.data);
     data.metallic = pbr.x;
@@ -891,29 +1027,42 @@ void Graphics::DrawBegin(int shaderId)
     glUseProgram(shader.id);
 }
 
-void Graphics::DrawSetFloat(int i, float v)
+void Graphics::DrawSetFloat(int loc, float v)
 {
-    glUniform1f(i, v);
+    glUniform1f(loc, v);
 }
 
-void Graphics::DrawSetVec2(int i, const Vec2& v)
+void Graphics::DrawSetVec2(int loc, const Vec2& v)
 {
-    glUniform2fv(i, 1, v.data);
+    glUniform2fv(loc, 1, v.data);
 }
 
-void Graphics::DrawSetVec3(int i, const Vec3& v)
+void Graphics::DrawSetVec3(int loc, const Vec3& v)
 {
-    glUniform3fv(i, 1, v.data);
+    glUniform3fv(loc, 1, v.data);
 }
 
-void Graphics::DrawSetVec4(int i, const Vec4& v)
+void Graphics::DrawSetVec4(int loc, const Vec4& v)
 {
-    glUniform4fv(i, 1, v.data);
+    glUniform4fv(loc, 1, v.data);
 }
 
-void Graphics::DrawSetMat4(int i, const Mat4& v)
+void Graphics::DrawSetMat4(int loc, const Mat4& v)
 {
-    glUniformMatrix4fv(i, 1, GL_FALSE, v.data);
+    glUniformMatrix4fv(loc, 1, GL_FALSE, v.data);
+}
+
+void Graphics::DrawBindCubemap(int loc, int i, int id)
+{
+    ASSERT(id < cubemaps.size(), "Cubemap ID not found!");
+    const auto& cubemap = cubemaps[id];
+
+    // TODO: Research
+    //glBindTextureUnit(loc, cubemap.id);
+
+    glUniform1i(loc, i);
+    glActiveTexture(GL_TEXTURE0 + i);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
 }
 
 static GLenum GetMode(Primitive p)
@@ -932,10 +1081,11 @@ void Graphics::DrawEnd(Primitive p)
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, batch.cbo);
     glBindVertexArray(ctx.vao);
 
-#if defined GL_BACKEND
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
     glMultiDrawElementsIndirect(GetMode(p), GL_UNSIGNED_SHORT, (void*)0, (GLsizei)batch.cmds.size(), 0);
 
-#elif defined GLES_BACKEND
+#elif defined GLES_BACKEND || defined EMULATE_GL_ES
+    glUniform1i(1, 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D_ARRAY, ctx.tbo);
 
@@ -946,6 +1096,93 @@ void Graphics::DrawEnd(Primitive p)
     glBindVertexArray(0);
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
 
+    glUseProgram(0);
+}
+
+int Graphics::ConvoluteEnvMap(int shaderId, int cubemapId, int resolution)
+{
+    Cubemap irradianceMap;
+    //irradianceMap.data = INVALID; // TODO: We don't set data to a resource
+
+    glGenTextures(1, &irradianceMap.id);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, irradianceMap.id);
+    for (u32 i = 0; i < 6; ++i)
+    {
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, resolution, resolution, 0, GL_RGB, GL_FLOAT, nullptr);
+#elif defined GLES_BACKEND || defined EMULATE_GL_ES
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, resolution, resolution, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+#endif
+    }
+
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+    u32 fbo;
+    u32 rbo;
+    glGenFramebuffers(1, &fbo);
+    glGenRenderbuffers(1, &rbo);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
+    
+    glm::mat4 proj = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
+    glm::mat4 views[] =
+    {
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(-1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  1.0f,  0.0f), glm::vec3(0.0f,  0.0f,  1.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f,  0.0f), glm::vec3(0.0f,  0.0f, -1.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f,  1.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
+    };
+
+    glViewport(0, 0, resolution, resolution); // don't forget to configure the viewport to the capture dimensions.
+    for (unsigned int i = 0; i < 6; ++i)
+    {
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, irradianceMap.id, 0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        DrawSkybox(shaderId, cubemapId, Mat4::FromValuePtr(glm::value_ptr(views[i])), Mat4::FromValuePtr(glm::value_ptr(proj)));
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    cubemaps.emplace_back(irradianceMap);
+    return cubemaps.size() - 1;
+}
+
+void Graphics::DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const Mat4& proj)
+{
+    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
+    const auto& shader = shaders[shaderId];
+
+    ASSERT(cubemapId < cubemaps.size(), "Cubemap ID not found!");
+    const auto& cubemap = cubemaps[cubemapId];
+
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+
+    glUseProgram(shader.id);
+    glBindVertexArray(cubemap_ctx.vao);
+
+    glUniformMatrix4fv(0, 1, GL_FALSE, view.data);
+    glUniformMatrix4fv(1, 1, GL_FALSE, proj.data);
+    
+    glUniform1i(2, 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
+    
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+
+    glBindVertexArray(0);
     glUseProgram(0);
 }
 
@@ -1063,10 +1300,12 @@ bool ResourceData<ShaderData>::LoadImpl(const std::string& filename, ShaderData&
 template<>
 bool ResourceData<TextureData>::LoadImpl(const std::string& filename, TextureData& data)
 {
-    stbi_set_flip_vertically_on_load(true);
+    stbi_set_flip_vertically_on_load(false);
     auto pData = stbi_load(File::GetPath(filename).c_str(), &data.width, &data.height, &data.channels, 4);
     if (pData == nullptr)
         return false;
+
+    data.channels = 4;
 
     data.pixels.resize((i64)data.width * (i64)data.height * 4);
     memcpy(data.pixels.data(), pData, data.pixels.size());

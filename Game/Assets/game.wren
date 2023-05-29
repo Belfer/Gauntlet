@@ -1,8 +1,10 @@
-import "random" for Random
 import "core" for Data, DataTarget
 
-import "player" for Player
 import "testcpp" for TestCpp
+
+import "world" for World
+import "player" for Player
+import "tower" for Tower
 
 class Game {
     static config() {
@@ -13,19 +15,25 @@ class Game {
     }
 
     static init() {
-        __rng = Random.new()
-
-        __player = Player.new()
-        __player.start()
-
         TestCpp.test()
+
+        World.init()
+
+        //__player = Player.new()
+        __tower = Tower.new()
     }
 
     static update() {
-        __player.update()
+        World.update()
+
+        //__player.update()
+        __tower.update()
     }
 
     static render() {
-        __player.render()
+        World.render()
+
+        //__player.render()
+        __tower.render()
     }
 }

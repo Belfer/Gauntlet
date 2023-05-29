@@ -553,6 +553,7 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&Graphics::LoadShader), &Graphics::LoadShader>(true, "loadShader(_)");
 			Script::BindFunction<decltype(&Graphics::LoadTexture), &Graphics::LoadTexture>(true, "loadTexture(_)");
+			Script::BindFunction<decltype(&Graphics::LoadCubemap), &Graphics::LoadCubemap>(true, "loadCubemap(_)");
 			Script::BindFunction<decltype(&Graphics::LoadModel), &Graphics::LoadModel>(true, "loadModel(_)");
 
 			Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
@@ -566,7 +567,11 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawBindCubemap), &Graphics::DrawBindCubemap>(true, "drawBindCubemap(_,_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
+
+			Script::BindFunction<decltype(&Graphics::ConvoluteEnvMap), &Graphics::ConvoluteEnvMap>(true, "convoluteEnvMap(_,_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawSkybox), &Graphics::DrawSkybox>(true, "drawSkybox(_,_,_,_)");
 		}
 		Script::EndClass();
 	}
