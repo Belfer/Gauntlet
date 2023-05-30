@@ -25,7 +25,7 @@ out vec4 p_fragcolor;
 
 in vec3 v_world_pos;
 
-layout (location = 2) uniform samplerCube u_skybox;
+layout (location = 2) uniform samplerCube u_envMap;
 
 // Based on: https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/2.1.2.ibl_irradiance/2.1.2.irradiance_convolution.fs
 const float PI = 3.14159265359;
@@ -57,7 +57,7 @@ void main()
             // tangent space to world
             vec3 sampleVec = tangentSample.x * right + tangentSample.y * up + tangentSample.z * N; 
 
-            irradiance += texture(u_skybox, sampleVec).rgb * cos(theta) * sin(theta);
+            irradiance += texture(u_envMap, sampleVec).rgb * cos(theta) * sin(theta);
             nrSamples++;
         }
     }

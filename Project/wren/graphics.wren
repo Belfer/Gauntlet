@@ -1,12 +1,5 @@
 //foreign class ShaderResource {
 //    construct new(filename) { }
-//    foreign filename
-//    foreign hash
-//    foreign isValid
-//    foreign isLoaded
-//    foreign data
-//    foreign load()
-//    foreign unload()
 //}
 
 foreign class Primitive {
@@ -34,9 +27,14 @@ class Graphics {
     foreign static drawSetVec3(loc, v)
     foreign static drawSetVec4(loc, v)
     foreign static drawSetMat4(loc, v)
+    foreign static drawBindTexture(loc, i, id)
     foreign static drawBindCubemap(loc, i, id)
     foreign static drawEnd(primitive)
 
     foreign static convoluteEnvMap(shaderId, cubemapId, resolution)
+    foreign static prefilterEnvMap(shaderId, cubemapId, resolution)
+    foreign static genBrdfLut(shaderId, resolution)
+
+    foreign static drawScreen(shaderId, textureId)
     foreign static drawSkybox(shaderId, cubemapId, view, proj)
 }

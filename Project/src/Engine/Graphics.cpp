@@ -1,5 +1,4 @@
 #include "Engine/Graphics.hpp"
-
 #include "Engine/Log.hpp"
 #include "Engine/Guard.hpp"
 #include "Engine/Window.hpp"
@@ -9,33 +8,47 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-//#define EMULATE_GL_ES
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_RESIZE_IMPLEMENTATION
+#include <stb_image.h>
+#include <stb_image_resize.h>
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
+#include <cstring>
+#include <fstream>
+#include <sstream>
+
+// Use this to debug gles calls on gl4
+#define EMULATE_GL_ES
 
 #if defined WIN32
 #define GL_BACKEND
+#if defined EMULATE_GL_ES
+#define GLSL_VERSION "#version 460 core\n#define EMULATE_GL_ES\n"
+#define MAX_TEXTURE_SIZE 128
+#define MAX_TEXTURE_COUNT 64
+#else
+#define GLSL_VERSION "#version 460 core\n"
+#endif
+
 #elif defined __arm__
 #define GLES_BACKEND
 #define IMGUI_IMPL_OPENGL_ES3
+#define GLSL_VERSION "#version 310 es\n"
+#define MAX_TEXTURE_SIZE 128
+#define MAX_TEXTURE_COUNT 64
 #endif
 
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
-#define STB_IMAGE_RESIZE_IMPLEMENTATION
-#include <stb_image_resize.h>
-
-#if defined GL_BACKEND
-#if defined EMULATE_GL_ES
-#define GLSL_VERSION "#version 460 core\n#define EMULATE_GL_ES\n"
-#else
-#define GLSL_VERSION "#version 460 core\n"
-#endif
-#elif defined GLES_BACKEND
-#define GLSL_VERSION "#version 310 es\n"
-#endif
-
 #define GLSL_VERT_SHADER GLSL_VERSION"#define VERT_SHADER\n"
 #define GLSL_FRAG_SHADER GLSL_VERSION"#define FRAG_SHADER\n"
+
+#define ENGINE_GRAPHICS_TEXTURE_BLACK 0
+#define ENGINE_GRAPHICS_TEXTURE_WHITE 1
+#define ENGINE_GRAPHICS_TEXTURE_BLUE 2
 
 using namespace Engine;
 
@@ -84,10 +97,22 @@ struct DrawCtx
     std::vector<Light> lights;
 };
 
+struct ScreenCtx
+{
+    u32 vao = 0;
+    u32 vbo = 0;
+
+    u32 fbo = 0;
+    u32 rbo = 0;
+};
+
 struct CubemapCtx
 {
     u32 vao = 0;
     u32 vbo = 0;
+
+    u32 fbo = 0;
+    u32 rbo = 0;
 };
 
 struct DebugCtx
@@ -140,6 +165,7 @@ struct DrawData
 };
 
 static DrawCtx ctx;
+static CubemapCtx screen_ctx;
 static CubemapCtx cubemap_ctx;
 static DebugCtx debug_ctx;
 
@@ -196,7 +222,7 @@ static const char* GetGlSeverity(GLenum severity)
     return "Unknown";
 }
 
-static void APIENTRY glDebugOutput(GLenum source, GLenum type, u32 id, GLenum severity, GLsizei length, const char* message, const void* userParam)
+static void APIENTRY OglDebugOutput(GLenum source, GLenum type, u32 id, GLenum severity, GLsizei length, const char* message, const void* userParam)
 {
     // Ignore non-significant error/warning codes
     if (id == 131169 || id == 131185 || id == 131218 || id == 131204)
@@ -236,9 +262,9 @@ static bool InitializeImGui(GLFWwindow* glfwWindow)
         return false;
     }
 
-#if defined WIN32
+#if defined GL_BACKEND
     if (!ImGui_ImplOpenGL3_Init("#version 330 core\n"))
-#elif defined __arm__
+#elif defined GLES_BACKEND
     if (!ImGui_ImplOpenGL3_Init("#version 300 es\n"))
 #endif
     {
@@ -295,7 +321,7 @@ static bool InitializeOglDebug()
         // Initialize debug output
         glEnable(GL_DEBUG_OUTPUT);
         glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-        glDebugMessageCallback(glDebugOutput, nullptr);
+        glDebugMessageCallback(OglDebugOutput, nullptr);
         glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
 
         return true;
@@ -385,13 +411,33 @@ static void InitializeCtxBuffers()
     //glBufferStorage(GL_SHADER_STORAGE_BUFFER, sizeof(GLuint), nullptr, GL_MAP_WRITE_BIT);
     //glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
+    // Setup screen context
+    glGenVertexArrays(1, &screen_ctx.vao);
+    glGenBuffers(1, &screen_ctx.vbo);
+    glBindVertexArray(screen_ctx.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, screen_ctx.vbo);
+    static f32 screen_verts[] =
+    {
+        -1.0f,  1.0f, 0.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,  1.0f, 0.0f, 1.0f, 1.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+    };
+    glBufferData(GL_ARRAY_BUFFER, sizeof(screen_verts), &screen_verts, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void*)(3 * sizeof(f32)));
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    glGenFramebuffers(1, &screen_ctx.fbo);
+    glGenRenderbuffers(1, &screen_ctx.rbo);
+
     // Setup cubemap context
     glGenVertexArrays(1, &cubemap_ctx.vao);
     glGenBuffers(1, &cubemap_ctx.vbo);
     glBindVertexArray(cubemap_ctx.vao);
     glBindBuffer(GL_ARRAY_BUFFER, cubemap_ctx.vbo);
     static f32 cubemap_verts[] =
-    {       
+    {
         -1.0f,  1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f,  1.0f, -1.0f, -1.0f,  1.0f, -1.0f,
         -1.0f, -1.0f,  1.0f, -1.0f, -1.0f, -1.0f, -1.0f,  1.0f, -1.0f, -1.0f,  1.0f, -1.0f, -1.0f,  1.0f,  1.0f, -1.0f, -1.0f,  1.0f,
          1.0f, -1.0f, -1.0f, 1.0f, -1.0f,  1.0f, 1.0f,  1.0f,  1.0f, 1.0f,  1.0f,  1.0f, 1.0f,  1.0f, -1.0f, 1.0f, -1.0f, -1.0f,
@@ -404,6 +450,11 @@ static void InitializeCtxBuffers()
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(f32), (void*)0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
+
+    glGenFramebuffers(1, &cubemap_ctx.fbo);
+    glGenRenderbuffers(1, &cubemap_ctx.rbo);
+
+
 }
 
 static void UpdateCtxBufferData()
@@ -663,7 +714,7 @@ static int CreateShader(const std::string& src)
         glDeleteShader(vert_shader);
         glDeleteShader(frag_shader);
         glDeleteProgram(program);
-        Log::Error("Renderer failed to link sprite shader program");
+        Log::Error("Renderer failed to link shader program");
         return -1;
     }
 
@@ -682,9 +733,23 @@ int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
     Shader shader;
     shader.data = res;
 
-    if (!res.Load()) return -1;
+    if (!res.Load())
+    {
+        Log::Error("Failed to load shader: {}", res.GetFilename());
+        return -1;
+    }
+
     const auto& data = res.GetData();
+
     shader.id = CreateShader(data.source);
+    if (shader.id == -1)
+    {
+        Log::Error("Failed to compile shader: {}", res.GetFilename());
+
+        res.Unload();
+        return -1;
+    }
+
     res.Unload();
 
     shaders.emplace_back(shader);
@@ -735,6 +800,8 @@ static void GetFormats(i32 channels, GLint& internalFormat, GLenum& format)
 
 int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 {
+    stbi_set_flip_vertically_on_load(true);
+
 #if defined GL_BACKEND && !defined EMULATE_GL_ES
     Texture texture;
     texture.data = res;
@@ -750,8 +817,8 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 
     glGenTextures(1, &texture.id);
     glBindTexture(GL_TEXTURE_2D, texture.id);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
@@ -771,9 +838,9 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     //#endif
 
     // Generate an array texture
-    const i32 textureWidth = 128;
-    const i32 textureHeight = 128;
-    const i32 textureCount = 64;
+    const i32 textureWidth = MAX_TEXTURE_SIZE;
+    const i32 textureHeight = MAX_TEXTURE_SIZE;
+    const i32 textureCount = MAX_TEXTURE_COUNT;
 
     if (ctx.tbo == 0)
     {
@@ -852,6 +919,8 @@ int Graphics::LoadCubemap(const std::array<const char*, 6>& filenames)
 
 int Graphics::LoadCubemapRes(const std::array<Resource<TextureData>, 6>& resArray)
 {
+    stbi_set_flip_vertically_on_load(false);
+
     Cubemap cubemap;
     cubemap.data = resArray;
 
@@ -916,8 +985,13 @@ int Graphics::LoadModelRes(const Resource<ModelData>& res)
         part.baseVertex = (u32)vidx;
         model.parts.emplace_back(part);
 
-        const auto& material = data.materials[mesh.materialIdx];
-        LoadTextureRes(material.albedoMap);
+        //const auto& material = data.materials[mesh.materialIdx];
+        //if (material.albedoMap.IsValid()) LoadTextureRes(material.albedoMap);
+        //if (material.normalMap.IsValid()) LoadTextureRes(material.normalMap);
+        //if (material.emmisionMap.IsValid()) LoadTextureRes(material.emmisionMap);
+        //if (material.metallicMap.IsValid()) LoadTextureRes(material.metallicMap);
+        //if (material.roughnessMap.IsValid()) LoadTextureRes(material.roughnessMap);
+        //if (material.aoMap.IsValid()) LoadTextureRes(material.aoMap);
     }
 
     UpdateCtxBufferData();
@@ -941,7 +1015,7 @@ void Graphics::BatchBegin()
     // TODO: Remove (DEBUGGING)
     Light light;
     light.position = glm::vec4(0.5f, -2.0f, 1.0f, 0.0f);
-    light.color = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+    light.color = glm::vec4(1.0f, 1.0f, 1.0f, 2.0f);
     ctx.lights.emplace_back(light);
 }
 
@@ -960,12 +1034,12 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
     data.ao = pbr.z;
     data.animationFrames = 0;
     data.albedoMap = GetTextureIdx(maps.x);
-    data.normalMap = 0;// GetTextureIdx(maps.y);
-    data.emmisionMap = 0;//GetTextureIdx(maps.z);
-    data.animationIdx = 0;//GetTextureIdx(maps.w);
-    data.metallicMap = 0;//GetTextureIdx(mapsPbr.x);
-    data.roughnessMap = 0;//GetTextureIdx(mapsPbr.y);
-    data.aoMap = 0;//GetTextureIdx(mapsPbr.z);
+    data.normalMap = GetTextureIdx(maps.y);
+    data.emmisionMap = GetTextureIdx(maps.z);
+    data.animationIdx = 0;// GetTextureIdx(maps.w);
+    data.metallicMap = GetTextureIdx(mapsPbr.x);
+    data.roughnessMap = GetTextureIdx(mapsPbr.y);
+    data.aoMap = GetTextureIdx(mapsPbr.z);
     data.animationTime = 0;//GetTextureIdx(mapsPbr.w);
 
 #elif defined GLES_BACKEND || defined EMULATE_GL_ES
@@ -1052,6 +1126,19 @@ void Graphics::DrawSetMat4(int loc, const Mat4& v)
     glUniformMatrix4fv(loc, 1, GL_FALSE, v.data);
 }
 
+void Graphics::DrawBindTexture(int loc, int i, int id)
+{
+    ASSERT(id < textures.size(), "Texture ID not found!");
+    const auto& texture = textures[id];
+
+    // TODO: Research
+    //glBindTextureUnit(loc, cubemap.id);
+
+    glUniform1i(loc, i);
+    glActiveTexture(GL_TEXTURE0 + i);
+    glBindTexture(GL_TEXTURE_2D, texture.id);
+}
+
 void Graphics::DrawBindCubemap(int loc, int i, int id)
 {
     ASSERT(id < cubemaps.size(), "Cubemap ID not found!");
@@ -1121,15 +1208,10 @@ int Graphics::ConvoluteEnvMap(int shaderId, int cubemapId, int resolution)
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
-    u32 fbo;
-    u32 rbo;
-    glGenFramebuffers(1, &fbo);
-    glGenRenderbuffers(1, &rbo);
-
-    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, cubemap_ctx.fbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, cubemap_ctx.rbo);
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, cubemap_ctx.rbo);
     
     glm::mat4 proj = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
     glm::mat4 views[] =
@@ -1156,6 +1238,142 @@ int Graphics::ConvoluteEnvMap(int shaderId, int cubemapId, int resolution)
     return cubemaps.size() - 1;
 }
 
+int Graphics::PrefilterEnvMap(int shaderId, int cubemapId, int resolution)
+{
+    Cubemap prefilterMap;
+    //prefilterMap.data = INVALID; // TODO: We don't set data to a resource
+
+    glGenTextures(1, &prefilterMap.id);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, prefilterMap.id);
+    for (unsigned int i = 0; i < 6; ++i)
+    {
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, resolution, resolution, 0, GL_RGB, GL_FLOAT, nullptr);
+#elif defined GLES_BACKEND || defined EMULATE_GL_ES
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, resolution, resolution, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+#endif
+    }
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); // be sure to set minification filter to mip_linear 
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // generate mipmaps for the cubemap so OpenGL automatically allocates the required memory.
+    glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, cubemap_ctx.fbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, cubemap_ctx.fbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, cubemap_ctx.rbo);
+
+    glm::mat4 proj = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
+    glm::mat4 views[] =
+    {
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(-1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  1.0f,  0.0f), glm::vec3(0.0f,  0.0f,  1.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f,  0.0f), glm::vec3(0.0f,  0.0f, -1.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f,  1.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
+    };
+
+    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
+    const auto& shader = shaders[shaderId];
+
+    // pbr: run a quasi monte-carlo simulation on the environment lighting to create a prefilter (cube)map.
+    // ----------------------------------------------------------------------------------------------------
+    glBindFramebuffer(GL_FRAMEBUFFER, cubemap_ctx.fbo);
+    unsigned int maxMipLevels = 5;
+    for (unsigned int mip = 0; mip < maxMipLevels; ++mip)
+    {
+        // reisze framebuffer according to mip-level size.
+        unsigned int mipWidth = static_cast<unsigned int>(resolution * std::pow(0.5, mip));
+        unsigned int mipHeight = static_cast<unsigned int>(resolution * std::pow(0.5, mip));
+        glBindRenderbuffer(GL_RENDERBUFFER, cubemap_ctx.rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, mipWidth, mipHeight);
+        glViewport(0, 0, mipWidth, mipHeight);
+
+        float roughness = (float)mip / (float)(maxMipLevels - 1);
+        for (unsigned int i = 0; i < 6; ++i)
+        {
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, prefilterMap.id, mip);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            
+            glUseProgram(shader.id);
+            glUniform1f(3, roughness);
+            DrawSkybox(shaderId, cubemapId, Mat4::FromValuePtr(glm::value_ptr(views[i])), Mat4::FromValuePtr(glm::value_ptr(proj)));
+        }
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    cubemaps.emplace_back(prefilterMap);
+    return cubemaps.size() - 1;
+}
+
+int Graphics::GenBrdfLut(int shaderId, int resolution)
+{
+    Texture brdfLUTTexture;
+    glGenTextures(1, &brdfLUTTexture.id);
+
+    // pre-allocate enough memory for the LUT texture.
+    glBindTexture(GL_TEXTURE_2D, brdfLUTTexture.id);
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16F, resolution, resolution, 0, GL_RG, GL_FLOAT, 0);
+#elif defined GLES_BACKEND || defined EMULATE_GL_ES
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16F, resolution, resolution, 0, GL_RG, GL_FLOAT, 0);
+#endif
+    
+    // be sure to set wrapping mode to GL_CLAMP_TO_EDGE
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // then re-configure capture framebuffer object and render screen-space quad with BRDF shader.
+    glBindFramebuffer(GL_FRAMEBUFFER, screen_ctx.fbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, screen_ctx.rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, brdfLUTTexture.id, 0);
+
+    glViewport(0, 0, resolution, resolution);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    DrawScreen(shaderId, -1);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    textures.emplace_back(brdfLUTTexture);
+    return textures.size() - 1;
+}
+
+void Graphics::DrawScreen(int shaderId, int textureId)
+{
+    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
+    const auto& shader = shaders[shaderId];
+
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+
+    glUseProgram(shader.id);
+    glBindVertexArray(screen_ctx.vao);
+
+    if (textureId != -1)
+    {
+        ASSERT(textureId < textures.size(), "Texture ID not found!");
+        const auto& texture = textures[textureId];
+
+        glUniform1i(0, 0);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture.id);
+    }
+
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+
+    glBindVertexArray(0);
+    glUseProgram(0);
+}
+
 void Graphics::DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const Mat4& proj)
 {
     ASSERT(shaderId < shaders.size(), "Shader ID not found!");
@@ -1164,6 +1382,7 @@ void Graphics::DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const M
     ASSERT(cubemapId < cubemaps.size(), "Cubemap ID not found!");
     const auto& cubemap = cubemaps[cubemapId];
 
+    glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
 
@@ -1272,17 +1491,6 @@ void Graphics::DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const M
 //    s_debugLines.clear();
 //}
 
-#include <fstream>
-#include <sstream>
-
-#define STB_IMAGE_IMPLEMENTATION
-#include <stb_image.h>
-#include <cstring>
-
-#include <assimp/Importer.hpp>
-#include <assimp/scene.h>
-#include <assimp/postprocess.h>
-
 template<>
 bool ResourceData<ShaderData>::LoadImpl(const std::string& filename, ShaderData& data)
 {
@@ -1300,7 +1508,7 @@ bool ResourceData<ShaderData>::LoadImpl(const std::string& filename, ShaderData&
 template<>
 bool ResourceData<TextureData>::LoadImpl(const std::string& filename, TextureData& data)
 {
-    stbi_set_flip_vertically_on_load(false);
+    //stbi_set_flip_vertically_on_load(true);
     auto pData = stbi_load(File::GetPath(filename).c_str(), &data.width, &data.height, &data.channels, 4);
     if (pData == nullptr)
         return false;
@@ -1314,7 +1522,7 @@ bool ResourceData<TextureData>::LoadImpl(const std::string& filename, TextureDat
     return true;
 }
 
-static glm::mat4 aiMatrix4x4_to_glmmat4(const aiMatrix4x4& m)
+static glm::mat4 AssimpMat4(const aiMatrix4x4& m)
 {
     glm::mat4 mm = glm::mat4(1);
     for (std::size_t i = 0; i < 4; ++i)
@@ -1323,12 +1531,12 @@ static glm::mat4 aiMatrix4x4_to_glmmat4(const aiMatrix4x4& m)
     return mm;
 }
 
-static void MeshDataLoadImpl_AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, ModelData& data)
+static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, ModelData& data)
 {
     for (std::size_t i = 0; i < pNode->mNumChildren; ++i)
     {
         auto pChild = pNode->mChildren[i];
-        MeshDataLoadImpl_AssimpLoadNode(pScene, pChild, data);
+        AssimpLoadNode(pScene, pChild, data);
     }
 
     if (pNode->mNumMeshes == 0)
@@ -1392,7 +1600,7 @@ static void MeshDataLoadImpl_AssimpLoadNode(const aiScene* pScene, const aiNode*
 
                 ModelData::Bone bone;
                 bone.idx = b;
-                bone.offset = aiMatrix4x4_to_glmmat4(pBone->mOffsetMatrix);
+                bone.offset = AssimpMat4(pBone->mOffsetMatrix);
                 mesh.armature.bones.insert(std::make_pair(pBone->mName.C_Str(), bone));
 
                 for (std::size_t w = 0; w < pBone->mNumWeights; w++)
@@ -1429,7 +1637,7 @@ static void MeshDataLoadImpl_AssimpLoadNode(const aiScene* pScene, const aiNode*
     }
 }
 
-static void Assimp_CalcHierarchy(const aiScene* pScene, std::unordered_map<std::string, glm::mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
+static void AssimpCalcHierarchy(const aiScene* pScene, std::unordered_map<std::string, glm::mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
 {
     /*std::string name = pNode->mName.C_Str();
 
@@ -1471,8 +1679,12 @@ static void Assimp_CalcHierarchy(const aiScene* pScene, std::unordered_map<std::
     }*/
 }
 
-static bool LoadTextureResource_Assimp(const std::string& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
+static bool AssimpLoadTextureResource(const std::string& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
 {
+    int numTextures = pMaterial->GetTextureCount(type);
+    if (numTextures == 0)
+        return false;
+
     aiString textureName;
     if (pMaterial->Get(AI_MATKEY_TEXTURE(type, 0), textureName) != aiReturn_SUCCESS)
         return false;
@@ -1487,9 +1699,7 @@ static bool LoadTextureResource_Assimp(const std::string& filename, const aiScen
         if (pData == nullptr)
             return false;
 
-        // TODO: Check if channels is really 4 (stbi_load* sets it from source not output)
         data.channels = 4;
-
         data.pixels.resize((i64)data.width * (i64)data.height * 4);
         memcpy(data.pixels.data(), pData, data.pixels.size());
         stbi_image_free(pData);
@@ -1501,7 +1711,8 @@ static bool LoadTextureResource_Assimp(const std::string& filename, const aiScen
     return true;
 }
 
-static bool MeshDataLoadImpl_Assimp(const std::string& filename, ModelData& data)
+template<>
+bool ResourceData<ModelData>::LoadImpl(const std::string& filename, ModelData& data)
 {
     // Create an instance of the Importer class
     Assimp::Importer importer;
@@ -1543,30 +1754,22 @@ static bool MeshDataLoadImpl_Assimp(const std::string& filename, ModelData& data
             if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
                 material.diffuse = glm::vec4(c.r, c.g, c.b, 1.0f);
 
-            // Diffuse maps
-            int numTextures = pMaterial->GetTextureCount(aiTextureType_DIFFUSE);
-            aiString textureName;
-
-            if (numTextures > 0)
-            {
-                if (!LoadTextureResource_Assimp(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
-                    Log::Warning("Failed to load albedo texture from model: {}", filename);
-
-                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_NORMALS, 0), textureName) == aiReturn_SUCCESS)
-                //    material.normalMap = Resource<TextureData>(textureName.data);
-                //
-                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_EMISSIVE, 0), textureName) == aiReturn_SUCCESS)
-                //    material.emmisionMap = Resource<TextureData>(textureName.data);
-                //
-                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_METALNESS, 0), textureName) == aiReturn_SUCCESS)
-                //    material.metallicMap = Resource<TextureData>(textureName.data);
-                //
-                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE_ROUGHNESS, 0), textureName) == aiReturn_SUCCESS)
-                //    material.roughnessMap = Resource<TextureData>(textureName.data);
-                //
-                //if (pMaterial->Get(AI_MATKEY_TEXTURE(aiTextureType_AMBIENT_OCCLUSION, 0), textureName) == aiReturn_SUCCESS)
-                //    material.aoMap = Resource<TextureData>(textureName.data);
-            }
+            // Load textures
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
+            //    Log::Warning("Failed to load albedo texture from model: {}", filename);
+            //
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, material.normalMap))
+            //    Log::Warning("Failed to load normal texture from model: {}", filename);
+            //
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, material.metallicMap))
+            //    Log::Warning("Failed to load metallic texture from model: {}", filename);
+            //
+            // TODO: texture name is the same as aiTextureType_METALNESS
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, material.roughnessMap))
+            //    Log::Warning("Failed to load roughness texture from model: {}", filename);
+            //
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, material.aoMap))
+            //    Log::Warning("Failed to load AO texture from model: {}", filename);
         }
     }
 
@@ -1611,14 +1814,8 @@ static bool MeshDataLoadImpl_Assimp(const std::string& filename, ModelData& data
 
     // Now we can access the file's contents.
     auto pNode = pScene->mRootNode;
-    MeshDataLoadImpl_AssimpLoadNode(pScene, pNode, data);
+    AssimpLoadNode(pScene, pNode, data);
 
     // We're done. Everything will be cleaned up by the importer destructor
     return true;
-}
-
-template<>
-bool ResourceData<ModelData>::LoadImpl(const std::string& filename, ModelData& data)
-{
-    return MeshDataLoadImpl_Assimp(filename, data);
 }

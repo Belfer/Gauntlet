@@ -139,12 +139,16 @@ namespace Engine
 		static void DrawSetVec3(int loc, const Vec3& v);
 		static void DrawSetVec4(int loc, const Vec4& v);
 		static void DrawSetMat4(int loc, const Mat4& v);
-		//static void DrawBindTexture(int i, int loc, int id);
+		static void DrawBindTexture(int i, int loc, int id);
 		//static void DrawBindTextureArray(int i, int loc, int id);
 		static void DrawBindCubemap(int loc, int i, int id);
 		static void DrawEnd(Primitive p);
 
 		static int ConvoluteEnvMap(int shaderId, int cubemapId, int resolution);
+		static int PrefilterEnvMap(int shaderId, int cubemapId, int resolution);
+		static int GenBrdfLut(int shaderId, int resolution);
+
+		static void DrawScreen(int shaderId, int textureId);
 		static void DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const Mat4& proj);
 
 	private:

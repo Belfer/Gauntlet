@@ -533,14 +533,14 @@ void Script::BindApi()
 
 	Script::BeginModule("graphics");
 	{
-		//Script::BeginClass<Resource<ShaderData>, const std::string&>("ShaderResource");
+		//Script::BeginClass<Resource<ModelData>, const std::string&>("ModelResource");
 		//{
 		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetFilename), &Resource<ShaderData>::GetFilename>(false, "filename");
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
+		//	//Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
 		//	Script::BindFunction<decltype(&Resource<ShaderData>::IsValid), &Resource<ShaderData>::IsValid>(false, "isValid");
 		//	Script::BindFunction<decltype(&Resource<ShaderData>::IsLoaded), &Resource<ShaderData>::IsLoaded>(false, "isLoaded");
 		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetData), &Resource<ShaderData>::GetData>(false, "data");
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
+		//	//Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
 		//	Script::BindFunction<decltype(&Resource<ShaderData>::Unload), &Resource<ShaderData>::Unload>(false, "unload()");
 		//}
 		//Script::EndClass();
@@ -567,10 +567,15 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawBindTexture), &Graphics::DrawBindTexture>(true, "drawBindTexture(_,_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawBindCubemap), &Graphics::DrawBindCubemap>(true, "drawBindCubemap(_,_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
 
 			Script::BindFunction<decltype(&Graphics::ConvoluteEnvMap), &Graphics::ConvoluteEnvMap>(true, "convoluteEnvMap(_,_,_)");
+			Script::BindFunction<decltype(&Graphics::PrefilterEnvMap), &Graphics::PrefilterEnvMap>(true, "prefilterEnvMap(_,_,_)");
+			Script::BindFunction<decltype(&Graphics::GenBrdfLut), &Graphics::GenBrdfLut>(true, "genBrdfLut(_,_)");
+
+			Script::BindFunction<decltype(&Graphics::DrawScreen), &Graphics::DrawScreen>(true, "drawScreen(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSkybox), &Graphics::DrawSkybox>(true, "drawSkybox(_,_,_,_)");
 		}
 		Script::EndClass();

@@ -5,25 +5,13 @@ import "ecs" for Entity
 import "graphics" for Primitive, Graphics
 
 class World {
-
-    static camPos { __camPos }
-    static camRot { __camRot }
-    static camView { __camView }
-    static camProj { __camProj }
-    static camViewProj { __camViewProj }
-
-    static modelShader { __modelShader }
-    static skyboxShader { __skyboxShader }
-    static skybox { __skybox }
-    static irrConvShader { __irrConvShader }
-    static skyboxIrrMap { __skyboxIrrMap }
-
     static init() {
         __mousePos = Vec2.new(Input.getMouseX(), Input.getMouseY())
         __camPos = Vec3.new(0, 0, -50)
         __camRot = Vec3.new(0, 0, 0)
 
         __modelShader = Graphics.loadShader("[assets]/Shaders/Model.shader")
+        __screenShader = Graphics.loadShader("[assets]/Shaders/Screen.shader")
 
         __skyboxShader = Graphics.loadShader("[assets]/Shaders/Skybox.shader")
         __skybox = Graphics.loadCubemap([
@@ -36,7 +24,32 @@ class World {
 
         __irrConvShader = Graphics.loadShader("[assets]/Shaders/IrrConv.shader")
         __skyboxIrrMap = Graphics.convoluteEnvMap(__irrConvShader, __skybox, 32)
+
+        __prefilterShader = Graphics.loadShader("[assets]/Shaders/Prefilter.shader")
+        __skyboxPfMap = Graphics.prefilterEnvMap(__prefilterShader, __skybox, 128)
+
+        __brdfShader = Graphics.loadShader("[assets]/Shaders/Brdf.shader")
+        __brdfLut = Graphics.genBrdfLut(__brdfShader, 512)
     }
+
+    static camPos { __camPos }
+    static camRot { __camRot }
+    static camView { __camView }
+    static camProj { __camProj }
+    static camViewProj { __camViewProj }
+
+    static modelShader { __modelShader }
+    static screenShader { __screenShader }
+
+    static skyboxShader { __skyboxShader }
+    static skybox { __skybox }
+    
+    static irrConvShader { __irrConvShader }
+    static skyboxIrrMap { __skyboxIrrMap }
+    static prefilterShader { __prefilterShader }
+    static skyboxPfMap { __skyboxPfMap }
+    static brdfShader { __brdfShader }
+    static brdfLut { __brdfLut }
 
     static update() {
         var mousePos = Vec2.new(Input.getMouseX(), Input.getMouseY())
@@ -81,7 +94,11 @@ class World {
         move = rot * move
         __camPos = __camPos + move
         __camView = Mat4.lookAt(__camPos, __camPos + (rot * Vec3.forward), Vec3.up)
-        __camProj = Mat4.perspective(60, Screen.width / Screen.height, 0.1, 1000)
+        
+        if (Screen.height > 0) {
+            __camProj = Mat4.perspective(60, Screen.width / Screen.height, 0.1, 1000)
+        }
+        
         __camViewProj = __camProj * __camView
     }
 

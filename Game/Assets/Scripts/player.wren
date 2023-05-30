@@ -33,8 +33,9 @@ class Player {
                 }
             }
         }
+    }
 
-        Graphics.batchBegin()
+    load() {
         var count = _transforms.count / _models.count
         var i = 0
         var texId = 0
@@ -50,8 +51,7 @@ class Player {
         for (model in _models) {
             Graphics.batchDraw(model, count)
         }
-        Graphics.batchEnd()
-
+        
         System.print("object count = %(_transforms.count), model count = %(_models.count), count = %(count)")
     }
 
