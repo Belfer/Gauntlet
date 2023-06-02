@@ -1,16 +1,22 @@
 # Gauntlet
-A remake of the arcade game Gauntlet with 3D graphics and support for the Raspberry Pi 4.
+A remake of the arcade game [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)) with 3D graphics inspired on [Gauntlet Slayer Edition](https://store.steampowered.com/app/258970/Gauntlet_Slayer_Edition/).
+
+The point of this remake is to develop an engine with similar capabilities and support for the Raspberry Pi 4.
 
 
 
 ## How to build
 
-This project supports building and cross-compiling with the latest Visual Studio versions (2019+) with [CMake installed](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio?view=msvc-170). Launch Visual Studio and open a new CMake project by navigating to *"File->Open->CMake"* and opening the main CMakeLists.txt
+This project supports building and cross-compiling with the latest Visual Studio versions (2019+) with the [CMake plugin](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio?view=msvc-170) installed.
 
-After opening Visual Studio will start generating the cache, once it completes without errors there should be a target called *"Gauntlet (Project\Gauntlet)"* which is the game runtime.
+Launch Visual Studio and open a new CMake project by navigating to *"File->Open->CMake"* and opening the main CMakeLists.txt.
 
-When switching to the ARM based platform rsync will need to copy all the assets and source files over, this might take a while so if the connection times out try generating the cache again by saving the CMakeLists.txt file (no changes required).
+Alternatively, you can right click on the root folder which has this file and in the drop box menu select *"Open with Visual Studio"*
 
-If you want audio you will need to [get the ALSA dev packages](http://www.portaudio.com/docs/v19-doxydocs/compile_linux.html) on the pi with:
+After opening Visual Studio will start generating the cache, once it completes without errors there should be two targets called *"Gauntlet.exe"* and *"GauntletEditor.exe"*, which are the game and editor runtimes respectively.
+
+When switching to the ARM based platform rsync will need to copy all the assets and source files over, this might take a while so if the connection times-out try deleting the cache and re-generating it.
+
+If you want audio on the raspberry pi you will need to [get the ALSA dev packages](http://www.portaudio.com/docs/v19-doxydocs/compile_linux.html) with:
 
 `sudo apt-get install libasound-dev`
