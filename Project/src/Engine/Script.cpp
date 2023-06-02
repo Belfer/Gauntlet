@@ -12,7 +12,6 @@
 #include "Engine/Components/Transform.hpp"
 #include "Engine/Components/Material.hpp"
 
-#include <wren.hpp>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -20,18 +19,21 @@
 #include <functional>
 
 extern "C" {
-#include "wren_opt_meta.h"
-#include "wren_opt_random.h"
+#include <wren.h>
+#include <wren_vm.h>
+#include <wren_opt_meta.h>
+#include <wren_opt_random.h>
 }
 
 extern "C" {
 #include "core_wren.h"
 #include "device_wren.h"
 #include "math_wren.h"
-#include "ecs_wren.h"
-#include "audio_wren.h"
 #include "graphics_wren.h"
 #include "physics_wren.h"
+#include "audio_wren.h"
+#include "ecs_wren.h"
+#include "components_wren.h"
 }
 
 using namespace Engine;
@@ -53,6 +55,9 @@ static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignMethods;
 static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignConstructors;
 static std::unordered_map<std::size_t, WrenFinalizerFn> s_foreignDestructors;
 static std::unordered_map<std::string, std::string> s_modules;
+
+static std::unordered_map<TypeId, ScriptClassInfo> s_classRegistry;
+static std::unordered_map<Value, TypeId> s_wrenClassTypeMap;
 
 static std::size_t GetClassHash(const char* moduleName, const char* className)
 {
@@ -143,10 +148,11 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	ENGINE_MODULE(core);
 	ENGINE_MODULE(device);
 	ENGINE_MODULE(math);
-	ENGINE_MODULE(ecs);
-	ENGINE_MODULE(audio);
 	ENGINE_MODULE(graphics);
 	ENGINE_MODULE(physics);
+	ENGINE_MODULE(audio);
+	ENGINE_MODULE(ecs);
+	ENGINE_MODULE(components);
 
 	std::string moduleName = name;
 	if (s_modules.find(moduleName) == s_modules.end())
@@ -257,6 +263,17 @@ void Script::Configure()
 		break;
 	}
 
+	for (auto& it : s_classRegistry)
+	{
+		auto& info = it.second;
+
+		wrenEnsureSlots(s_vm, 1);
+		wrenGetVariable(s_vm, info.moduleName, info.className, 0);
+		info.handle = wrenGetSlotHandle(s_vm, 0);
+
+		s_wrenClassTypeMap.insert(std::make_pair(info.handle->value, info.typeId));
+	}
+
 	if (s_initialized && !s_error)
 	{
 		wrenEnsureSlots(s_vm, 1);
@@ -324,6 +341,100 @@ bool Script::HasError()
 void Script::ClearError()
 {
 	s_error = false;
+}
+
+struct ComponentClassWrapper
+{
+	using HasComponentFn =  void(*)(WrenVM*, Entity);
+	using AddComponentFn = void(*)(WrenVM*, Entity);
+	using GetComponentFn = void(*)(WrenVM*, Entity);
+	using RemoveComponentFn = void(*)(WrenVM*, Entity);
+
+	HasComponentFn hasComponentFn = nullptr;
+	AddComponentFn addComponentFn = nullptr;
+	GetComponentFn getComponentFn = nullptr;
+	RemoveComponentFn removeComponentFn = nullptr;
+};
+
+static std::unordered_map<TypeId, ComponentClassWrapper> s_componentClassWrappers;
+
+template <typename TCmp>
+static void BeginComponentClass(const char* className)
+{
+	Script::BeginClass<TCmp>(className);
+
+	ComponentClassWrapper wrapper;
+	wrapper.hasComponentFn = [](WrenVM* vm, Entity e)
+	{
+		ScriptArg<bool>::Set(vm, 0, e.HasComponent<TCmp>());
+	};
+	wrapper.addComponentFn = [](WrenVM* vm, Entity e)
+	{
+		// HIGH TODO: AddComponent returns as ComponentRef<T>.
+		// For now we set the return to the pointer to T, however, this pointer can get invalidated!
+		auto cmp = e.AddComponent<TCmp>();
+		ScriptArg<TCmp*>::Set(vm, 0, cmp.Get());
+	};
+	wrapper.getComponentFn = [](WrenVM* vm, Entity e)
+	{
+		// HIGH TODO: AddComponent returns as ComponentRef<T>.
+		// For now we set the return to the pointer to T, however, this pointer can get invalidated!
+		auto cmp = e.GetComponent<TCmp>();
+		ScriptArg<TCmp*>::Set(vm, 0, cmp.Get());
+	};
+	wrapper.removeComponentFn = [](WrenVM* vm, Entity e)
+	{
+		e.RemoveComponent<TCmp>();
+	};
+
+	s_componentClassWrappers.insert(std::make_pair(Type<TCmp>::Id(), wrapper));
+}
+
+static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapper& wrapper)
+{
+	wrenEnsureSlots(vm, 2);
+	entity = ScriptArg<Entity&>::Get(vm, 0);
+	WrenHandle* cmpClassHandle = wrenGetSlotHandle(vm, 1);
+
+	auto it = s_wrenClassTypeMap.find(cmpClassHandle->value);
+	ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	const auto& typeId = it->second;
+
+	auto it2 = s_componentClassWrappers.find(typeId);
+	ASSERT(it2 != s_componentClassWrappers.end(), "Component is not registered!");
+	wrapper = it2->second;
+}
+
+static void HasComponent(WrenVM* vm)
+{
+	Entity entity;
+	ComponentClassWrapper wrapper;
+	GetComponentCallInfo(vm, entity, wrapper);
+	wrapper.hasComponentFn(vm, entity);
+}
+
+static void AddComponent(WrenVM* vm)
+{
+	Entity entity;
+	ComponentClassWrapper wrapper;
+	GetComponentCallInfo(vm, entity, wrapper);
+	wrapper.addComponentFn(vm, entity);
+}
+
+static void GetComponent(WrenVM* vm)
+{
+	Entity entity;
+	ComponentClassWrapper wrapper;
+	GetComponentCallInfo(vm, entity, wrapper);
+	wrapper.getComponentFn(vm, entity);
+}
+
+static void RemoveComponent(WrenVM* vm)
+{
+	Entity entity;
+	ComponentClassWrapper wrapper;
+	GetComponentCallInfo(vm, entity, wrapper);
+	wrapper.removeComponentFn(vm, entity);
 }
 
 void Script::BindApi()
@@ -519,18 +630,6 @@ void Script::BindApi()
 	}
 	Script::EndModule();
 
-	Script::BeginModule("ecs");
-	{
-		Script::BeginClass<Entity>("Entity");
-		{
-			//Script::BindFunction<decltype(&Entity::GetId), &Entity::GetId>(false, "id");
-			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid");
-			Script::BindFunction<decltype(&Entity::Destroy), &Entity::Destroy>(false, "destroy()");
-		}
-		Script::EndClass();
-	}
-	Script::EndModule();
-
 	Script::BeginModule("graphics");
 	{
 		//Script::BeginClass<Resource<ModelData>, const std::string&>("ModelResource");
@@ -581,29 +680,74 @@ void Script::BindApi()
 		Script::EndClass();
 	}
 	Script::EndModule();
+
+	Script::BeginModule("ecs");
+	{
+		Script::BeginClass<Entity>("Entity");
+		{
+			Script::BindFunction<decltype(&EntityManager::CreateEntity), &EntityManager::CreateEntity>(true, "create()");
+			Script::BindFunction<decltype(&Entity::Invalid), &Entity::Invalid>(true, "invalid");
+
+			//Script::BindFunction<decltype(&Entity::GetId), &Entity::GetId>(false, "id");
+			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid");
+			//Script::BindFunction<decltype(&Entity::GetComponentMask), &Entity::GetComponentMask>(false, "getComponentMask()");
+			//Script::BindFunction<decltype(&Entity::HasComponents), &Entity::HasComponents>(false, "hasComponents()");
+			Script::BindCFunction(false, "hasComponent(_)", HasComponent);
+			Script::BindCFunction(false, "addComponent(_)", AddComponent);
+			Script::BindCFunction(false, "getComponent(_)", GetComponent);
+			Script::BindCFunction(false, "removeComponent(_)", RemoveComponent);
+			Script::BindFunction<decltype(&Entity::Destroy), &Entity::Destroy>(false, "destroy()");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
+
+	Script::BeginModule("components");
+	{
+		BeginComponentClass<Transform>("Transform");
+		{
+			Script::BindFunction<decltype(&Transform::GetName), &Transform::GetName>(false, "name");
+			Script::BindFunction<decltype(&Transform::SetName), &Transform::SetName>(false, "name=(_)");
+			Script::BindFunction<decltype(&Transform::GetPosition), &Transform::GetPosition>(false, "position");
+			Script::BindFunction<decltype(&Transform::SetPosition), &Transform::SetPosition>(false, "position=(_)");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
 }
 
-static std::unordered_map<std::size_t, std::pair<const char*, const char*>> s_classRegistry;
-
-void Script::RegisterClass(std::size_t classId)
+void Script::RegisterClass(TypeId typeId)
 {
-	if (s_classRegistry.find(classId) == s_classRegistry.end())
-		s_classRegistry.insert(std::make_pair(classId, std::make_pair(s_moduleName, s_className)));
+	if (s_classRegistry.find(typeId) == s_classRegistry.end())
+	{
+		ScriptClassInfo info;
+		info.moduleName = s_moduleName;
+		info.className = s_className;
+		info.typeId = typeId;
+
+		s_classRegistry.insert(std::make_pair(typeId, info));
+	}
 }
 
-const std::pair<const char*, const char*>& Script::GetClassInfo(std::size_t classId)
+const ScriptClassInfo& Script::GetClassInfo(TypeId typeId)
 {
-	auto it = s_classRegistry.find(classId);
+	auto it = s_classRegistry.find(typeId);
 	ASSERT(it != s_classRegistry.end(), "Class is not registered!");
 	return it->second;
 }
 
-void Script::SetClass(WrenVM* vm, int slot, std::size_t classId)
+void Script::SetClass(WrenVM* vm, int slot, TypeId typeId)
 {
-	const auto& info = Script::GetClassInfo(classId);
+	const auto& info = Script::GetClassInfo(typeId);
 
 	wrenEnsureSlots(vm, slot + 1);
-	wrenGetVariable(vm, info.first, info.second, slot);
+	wrenGetVariable(vm, info.moduleName, info.className, slot);
+
+	// TODO: Test this
+	//auto it = s_classRegistry.find(typeId);
+	//ASSERT(it != s_classRegistry.end(), "Class is not registered!");
+	//const auto& info = it->second;
+	//wrenSetSlotHandle(vm, slot, info.handle);
 }
 
 void Script::RegisterConstructor(std::size_t arity, const char* signature, WrenForeignMethodFn func)

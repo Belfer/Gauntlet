@@ -20,14 +20,12 @@
 #include <sstream>
 
 // Use this to debug gles calls on gl4
-#define EMULATE_GL_ES
+//#define EMULATE_GL_ES
 
 #if defined WIN32
 #define GL_BACKEND
 #if defined EMULATE_GL_ES
 #define GLSL_VERSION "#version 460 core\n#define EMULATE_GL_ES\n"
-#define MAX_TEXTURE_SIZE 128
-#define MAX_TEXTURE_COUNT 64
 #else
 #define GLSL_VERSION "#version 460 core\n"
 #endif
@@ -36,6 +34,9 @@
 #define GLES_BACKEND
 #define IMGUI_IMPL_OPENGL_ES3
 #define GLSL_VERSION "#version 310 es\n"
+#endif
+
+#if defined GLES_BACKEND || defined EMULATE_GL_ES
 #define MAX_TEXTURE_SIZE 128
 #define MAX_TEXTURE_COUNT 64
 #endif

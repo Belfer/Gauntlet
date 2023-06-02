@@ -27,8 +27,8 @@ namespace Engine
     public:
         virtual ~IPool() {}
 
-        virtual bool IsValid(std::size_t idx) const = 0;
-        virtual std::size_t GetValidIndex() = 0;
+        virtual bool IsUsed(std::size_t idx) const = 0;
+        virtual std::size_t GetFreeIndex() = 0;
         virtual std::size_t GetSize() const = 0;
         virtual void Remove(std::size_t idx) = 0;
         virtual void Clear() = 0;
@@ -39,106 +39,51 @@ namespace Engine
     class Pool : public IPool
     {
     public:
-        Pool(TData initializer, std::size_t size = 1)
+        Pool(TData initializer, std::size_t size)
             : m_initializer(initializer)
         {
-            m_valid.resize(size);
+            m_used.resize(size);
             m_data.resize(size);
+
+            //std::fill(std::begin(m_used), std::end(m_used), false);
         }
         virtual ~Pool() {}
 
-        virtual inline bool IsValid(std::size_t idx) const override
-        {
-            return m_valid[idx];
-        }
-
-        virtual inline std::size_t GetValidIndex() override
-        {
-            for (std::size_t idx = 0; idx < GetSize(); ++idx)
-            {
-                if (!m_valid[idx])
-                    return idx;
-            }
-
-            Resize((GetSize() + 1) * 2);
-            return GetValidIndex();
-        }
-
-        virtual inline std::size_t GetSize() const override
-        {
-            return m_data.size();
-        }
-
-        virtual inline void Remove(std::size_t idx) override
-        {
-            ASSERT(idx < GetSize(), "Index out of bounds!");
-            ASSERT(IsValid(idx), "Index is invalid!");
-
-            //m_valid[idx] = false;
-
-            // Reset memory
-            TData& data = m_data[idx];
-            data.~TData();
-            new(&data) TData(m_initializer);
-        }
-
-        virtual inline void Clear() override
-        {
-            for (std::size_t i = 0; i < GetSize(); ++i)
-            {
-                if (IsValid(i))
-                    Remove(i);
-            }
-        }
-
-        inline bool IsValid(const TData& data) const
+        inline bool IsUsed(const TData& data) const
         {
             auto it = std::find(m_data.begin(), m_data.end(), data);
             if (it != m_data.end())
             {
                 std::size_t idx = it - m_data.begin();
-                return IsValid(idx);
+                return IsUsed(idx);
             }
 
             return false;
         }
 
-        inline TData& GetValidData()
+        virtual inline bool IsUsed(std::size_t idx) const override
         {
-            std::size_t idx = GetValidIndex();
-            //m_valid[idx] = true;
+            return m_used[idx];
+        }
 
+        inline TData& New()
+        {
+            std::size_t idx = GetFreeIndex();
+            m_used[idx] = true;
             return Get(idx);
         }
 
-        inline TData& Set(std::size_t idx)
+        inline TData& New(std::size_t idx)
         {
-            ASSERT(idx < GetSize(), "Index out of bounds!");
-            ASSERT(!IsValid(idx), "Setting data to valid index!");
-
-            //m_valid[idx] = true;
-            return m_data[idx];
-        }
-
-        inline void Set(const TData& data)
-        {
-            std::size_t idx = GetValidIndex();
-            Set(idx, data);
-        }
-
-        inline void Set(std::size_t idx, const TData& data)
-        {
-            ASSERT(idx < GetSize(), "Index out of bounds!");
-            ASSERT(!IsValid(idx), "Setting data to valid index!");
-
-            //m_valid[idx] = true;
-            m_data[idx] = data;
+            ASSERT(m_used[idx] == false, "New called on used index!");
+            m_used[idx] = true;
+            return Get(idx);
         }
 
         inline TData& Get(std::size_t idx)
         {
             ASSERT(idx < GetSize(), "Index out of bounds!");
-            ASSERT(IsValid(idx), "Index is invalid!");
+            ASSERT(IsUsed(idx), "Index is not used!");
 
             return m_data[idx];
         }
@@ -146,9 +91,43 @@ namespace Engine
         inline const TData& Get(std::size_t idx) const
         {
             ASSERT(idx < GetSize(), "Index out of bounds!");
-            ASSERT(IsValid(idx), "Index is invalid!");
+            ASSERT(IsUsed(idx), "Index is not used!");
 
             return m_data[idx];
+        }
+
+        virtual inline std::size_t GetFreeIndex() override
+        {
+            for (std::size_t idx = 0; idx < GetSize(); ++idx)
+            {
+                if (!m_used[idx])
+                    return idx;
+            }
+
+            Resize((GetSize() + 1) * 2);
+            return GetFreeIndex();
+        }
+
+        inline TData& Set(std::size_t idx)
+        {
+            ASSERT(idx < GetSize(), "Index out of bounds!");
+            ASSERT(IsUsed(idx), "Setting data to unused index!");
+
+            return m_data[idx];
+        }
+
+        inline void Set(const TData& data)
+        {
+            std::size_t idx = GetFreeIndex();
+            Set(idx, data);
+        }
+
+        inline void Set(std::size_t idx, const TData& data)
+        {
+            ASSERT(idx < GetSize(), "Index out of bounds!");
+            ASSERT(IsUsed(idx), "Setting data to unused index!");
+
+            m_data[idx] = data;
         }
 
         inline void Remove(const TData& data)
@@ -161,6 +140,19 @@ namespace Engine
             }
         }
 
+        virtual inline void Remove(std::size_t idx) override
+        {
+            ASSERT(idx < GetSize(), "Index out of bounds!");
+            ASSERT(IsUsed(idx), "Index is not used!");
+
+            m_used[idx] = false;
+
+            // Reset memory
+            TData& data = m_data[idx];
+            data.~TData();
+            new(&data) TData(m_initializer);
+        }
+
         inline TData& operator[](std::size_t idx)
         {
             return Get(idx);
@@ -171,15 +163,29 @@ namespace Engine
             return Get[idx];
         }
 
+        virtual inline std::size_t GetSize() const override
+        {
+            return m_data.size();
+        }
+
+        virtual inline void Clear() override
+        {
+            for (std::size_t i = 0; i < GetSize(); ++i)
+            {
+                if (IsUsed(i))
+                    Remove(i);
+            }
+        }
+
     private:
         inline void Resize(std::size_t size)
         {
-            m_valid.resize((m_valid.size() + 1) * 2, false);
+            m_used.resize((m_used.size() + 1) * 2, false);
             m_data.resize((m_data.size() + 1) * 2, m_initializer);
         }
 
         TData m_initializer;
-        std::vector<bool> m_valid;
+        std::vector<bool> m_used;
         std::vector<TData> m_data;
     };
 
@@ -449,6 +455,19 @@ namespace Engine
         inline bool IsValid() const;
 
         /// <summary>
+        /// Gets the component mask associated with this entity.
+        /// </summary>
+        /// <returns>Entity component mask.</returns>
+        inline ComponentMask GetComponentMask();
+
+        /// <summary>
+        /// Checks whether this entity's mask contains desired mask.
+        /// </summary>
+        /// <returns>True if entity contains mask.</returns>
+        template<typename ... TCmps>
+        inline bool HasComponents();
+
+        /// <summary>
         /// Checks whether an entity has a given component.
         /// </summary>
         /// <typeparam name="TCmp">Component type.</typeparam>
@@ -484,19 +503,6 @@ namespace Engine
         /// </summary>
         inline void Destroy();
 
-        /// <summary>
-        /// Gets the component mask associated with this entity.
-        /// </summary>
-        /// <returns>Entity component mask.</returns>
-        inline ComponentMask GetComponentMask();
-
-        /// <summary>
-        /// Checks whether this entity's mask contains desired mask.
-        /// </summary>
-        /// <returns>True if entity contains mask.</returns>
-        template<typename ... TCmps>
-        inline bool HasComponents();
-
     private:
         friend class EntityManager;
         friend struct IComponentRef;
@@ -507,16 +513,25 @@ namespace Engine
         EntityId m_id = -1;
     };
 
-    struct IComponentRef
+    class IComponentRef
     {
+    public:
+        virtual ~IComponentRef() {}
+
     protected:
         template <typename TCmp>
         inline TCmp* GetCmpPtr(const Entity& entity) const { return entity.GetComponentPtr<TCmp>(); }
     };
 
     template <typename TCmp>
-    struct ComponentRef : IComponentRef
+    class ComponentRef : public IComponentRef
     {
+    public:
+        ComponentRef(const Entity& entity)
+            : m_entity(entity)
+        {}
+        ~ComponentRef() {}
+
         inline TCmp* Get() const
         {
             if (!m_entity.IsValid() || !m_entity.HasComponent<TCmp>())
@@ -532,10 +547,6 @@ namespace Engine
     private:
         friend struct Entity;
         friend class EntityManager;
-
-        ComponentRef(const Entity& entity)
-            : m_entity(entity)
-        {}
 
         Entity m_entity;
     };
@@ -618,7 +629,7 @@ namespace Engine
             static EntityId s_nextEntityId = 0;
 
             // Setup entity
-            Entity& entity = GetEntities().GetValidData();
+            Entity& entity = GetEntities().New();
 
             if (entity.m_id == -1)
                 entity.m_id = s_nextEntityId++;
@@ -642,7 +653,7 @@ namespace Engine
         {
             for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
             {
-                if (!GetEntities().IsValid(i))
+                if (!GetEntities().IsUsed(i))
                     continue;
 
                 Destroy(GetEntities().Get(i));
@@ -662,7 +673,7 @@ namespace Engine
         {
             for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
             {
-                if (!GetEntities().IsValid(i))
+                if (!GetEntities().IsUsed(i))
                     continue;
 
                 auto& entity = GetEntities().Get(i);
@@ -681,7 +692,7 @@ namespace Engine
             const ComponentMask& cmpMask = GetComponentMask<TCmps...>();
             for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
             {
-                if (!GetEntities().IsValid(i))
+                if (!GetEntities().IsUsed(i))
                     continue;
 
                 auto& entity = GetEntities().Get(i);
@@ -700,7 +711,7 @@ namespace Engine
         /// <returns>True if entity is valid.</returns>
         static bool IsValid(const Entity& entity)
         {
-            return GetEntities().IsValid(entity);
+            return GetEntities().IsUsed(entity);
         }
 
         /// <summary>
@@ -741,15 +752,16 @@ namespace Engine
 
             // Get available component index
             Pool<TCmp>& cmpPool = GetPool<TCmp>();
-            std::size_t cmpIdx = cmpPool.GetValidIndex();
-            TCmp& cmp = cmpPool.Set(cmpIdx);
+            std::size_t cmpIdx = cmpPool.GetFreeIndex();
+            TCmp& cmp = cmpPool.New(cmpIdx);
+            new (&cmp) TCmp();
 
             // Update component handle
             bool found = false;
             auto& cmpHandles = GetComponentHandles(entity);
             for (std::size_t i = 0; i < cmpHandles.GetSize(); i++)
             {
-                if (!cmpHandles.IsValid(i))
+                if (!cmpHandles.IsUsed(i))
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
@@ -764,7 +776,7 @@ namespace Engine
             // If component handle is not present we need to add it.
             if (!found)
             {
-                auto& cmpHandle = cmpHandles.GetValidData();
+                auto& cmpHandle = cmpHandles.New();
                 cmpHandle.mask = cmpMask;
                 cmpHandle.idx = cmpIdx;
             }
@@ -796,7 +808,7 @@ namespace Engine
             auto& cmpHandles = GetComponentHandles(entity);
             for (std::size_t i = 0; i < cmpHandles.GetSize(); i++)
             {
-                if (!cmpHandles.IsValid(i))
+                if (!cmpHandles.IsUsed(i))
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
@@ -838,7 +850,7 @@ namespace Engine
             auto& cmpHandles = GetComponentHandles(entity);
             for (std::size_t i = 0; i < cmpHandles.GetSize(); i++)
             {
-                if (!cmpHandles.IsValid(i))
+                if (!cmpHandles.IsUsed(i))
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);
@@ -871,7 +883,7 @@ namespace Engine
             auto& cmpHandles = GetComponentHandles(entity);
             for (std::size_t i = 0; i < cmpHandles.GetSize(); i++)
             {
-                if (!cmpHandles.IsValid(i))
+                if (!cmpHandles.IsUsed(i))
                     continue;
 
                 auto& cmpHandle = cmpHandles.Get(i);

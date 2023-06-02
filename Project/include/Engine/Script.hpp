@@ -2,15 +2,25 @@
 
 #include "Engine/Meta.hpp"
 #include "Engine/Guard.hpp"
+#include "Engine/TypeId.hpp"
 #include <string>
 #include <array>
 
 typedef struct WrenVM WrenVM;
+typedef struct WrenHandle WrenHandle;
 typedef void (*WrenForeignMethodFn)(WrenVM* vm);
 typedef void (*WrenFinalizerFn)(void* data);
 
 namespace Engine
 {
+	struct ScriptClassInfo
+	{
+		const char* moduleName = nullptr;
+		const char* className = nullptr;
+		TypeId typeId = INVALID_TYPEID;
+		WrenHandle* handle = nullptr;
+	};
+
 	class Script
 	{
 	public:
@@ -27,6 +37,8 @@ namespace Engine
 
 		template<typename F, F f>
 		static void BindFunction(bool isStatic, const char* signature);
+
+		static void BindCFunction(bool isStatic, const char* signature, WrenForeignMethodFn fn);
 
 		template<typename T, typename U, U T::* Field>
 		static void BindGetter(const char* signature);
@@ -55,33 +67,14 @@ namespace Engine
 
 		friend class ScriptInvokeImpl;
 
-		static std::size_t RegisterTypeId()
-		{
-			static std::size_t id = 0u;
-			return id++;
-		}
-
-		template<typename T>
-		static std::size_t GetTypeIdImpl()
-		{
-			static std::size_t id = RegisterTypeId();
-			return id;
-		}
-
-		template<typename T>
-		static std::size_t GetTypeId()
-		{
-			return GetTypeIdImpl<meta::decay_t<T>>();
-		}
-
-		static void RegisterClass(std::size_t classId);
-		static const std::pair<const char*, const char*>& GetClassInfo(std::size_t classId);
-		static void SetClass(WrenVM* vm, int slot, std::size_t classId);
+		static void RegisterClass(TypeId typeId);
+		static const ScriptClassInfo& GetClassInfo(TypeId typeId);
+		static void SetClass(WrenVM* vm, int slot, TypeId typeId);
 
 		template<typename T>
 		static void SetClass(WrenVM* vm, int slot)
 		{
-			SetClass(vm, slot, Script::GetTypeId<T>());
+			SetClass(vm, slot, Type<T>::Id());
 		}
 
 		static void RegisterConstructor(std::size_t arity, const char* signature, WrenForeignMethodFn func);
@@ -250,7 +243,7 @@ namespace Engine
 		static void Set(WrenVM* vm, int slot, const T& val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(&val);
+			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(const_cast<T*>(&val));
 		}
 	};
 
@@ -282,7 +275,7 @@ namespace Engine
 		static void Set(WrenVM* vm, int slot, const T* val)
 		{
 			Script::SetClass<T>(vm, slot);
-			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(val);
+			new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(const_cast<T*>(val));
 		}
 	};
 
@@ -529,15 +522,15 @@ namespace Engine
 	template<typename T>
 	void Script::Finalize(void* data)
 	{
-		T* obj = static_cast<T*>(data);
-		obj->~T();
+		ScriptObj* obj = static_cast<ScriptObj*>(data);
+		obj->~ScriptObj();
 	}
 
 	template<typename T, typename... Args>
 	void Script::BeginClass(const char* className)
 	{
 		BeginClass(className);
-		RegisterClass(GetTypeId<T>());
+		RegisterClass(Type<T>::Id());
 
 		WrenForeignMethodFn allocate = &Allocate<T, Args...>;
 		RegisterConstructor(0, "", allocate);
@@ -550,6 +543,11 @@ namespace Engine
 	void Script::BindFunction(bool isStatic, const char* signature)
 	{
 		RegisterFunction(isStatic, signature, ScriptInvokeWrapper<decltype(f), f>::Call);
+	}
+
+	inline void Script::BindCFunction(bool isStatic, const char* signature, WrenForeignMethodFn fn)
+	{
+		RegisterFunction(isStatic, signature, fn);
 	}
 
 	template<typename T, typename U, U T::* Field>
