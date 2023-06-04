@@ -3,6 +3,7 @@
 #include "Engine/Meta.hpp"
 #include "Engine/Guard.hpp"
 #include "Engine/TypeId.hpp"
+#include "Engine/Ecs.hpp"
 #include <string>
 #include <array>
 
@@ -21,6 +22,19 @@ namespace Engine
 		WrenHandle* handle = nullptr;
 	};
 
+	struct ComponentClassWrapper
+	{
+		using HasComponentFn = void(*)(WrenVM*, Entity);
+		using AddComponentFn = void(*)(WrenVM*, Entity);
+		using GetComponentFn = void(*)(WrenVM*, Entity);
+		using RemoveComponentFn = void(*)(WrenVM*, Entity);
+
+		HasComponentFn hasComponentFn = nullptr;
+		AddComponentFn addComponentFn = nullptr;
+		GetComponentFn getComponentFn = nullptr;
+		RemoveComponentFn removeComponentFn = nullptr;
+	};
+
 	class Script
 	{
 	public:
@@ -33,6 +47,10 @@ namespace Engine
 		template<typename T, typename... Args>
 		static void BeginClass(const char* className);
 		static void BeginClass(const char* className);
+
+		template <typename TCmp>
+		static void BeginComponentClass(const char* className);
+
 		static void EndClass();
 
 		template<typename F, F f>
@@ -68,6 +86,7 @@ namespace Engine
 		friend class ScriptInvokeImpl;
 
 		static void RegisterClass(TypeId typeId);
+		static void RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper);
 		static const ScriptClassInfo& GetClassInfo(TypeId typeId);
 		static void SetClass(WrenVM* vm, int slot, TypeId typeId);
 
@@ -132,6 +151,13 @@ namespace Engine
 		static double Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, double val);
 	};
+
+	//template<>
+	//struct ScriptArg<std::size_t>
+	//{
+	//	static std::size_t Get(WrenVM* vm, int slot);
+	//	static void Set(WrenVM* vm, int slot, std::size_t val);
+	//};
 
 	template<>
 	struct ScriptArg<const char*>
@@ -537,6 +563,38 @@ namespace Engine
 
 		WrenFinalizerFn finalize = &Finalize<T>;
 		RegisterDestructor(finalize);
+	}
+
+	template <typename TCmp>
+	void Script::BeginComponentClass(const char* className)
+	{
+		Script::BeginClass<TCmp>(className);
+
+		ComponentClassWrapper wrapper;
+		wrapper.hasComponentFn = [](WrenVM* vm, Entity e)
+		{
+			ScriptArg<bool>::Set(vm, 0, e.HasComponent<TCmp>());
+		};
+		wrapper.addComponentFn = [](WrenVM* vm, Entity e)
+		{
+			// HIGH TODO: AddComponent returns as ComponentRef<T>.
+			// For now we set the return to the pointer to T, however, this pointer can get invalidated!
+			auto cmp = e.AddComponent<TCmp>();
+			ScriptArg<TCmp*>::Set(vm, 0, cmp.Get());
+		};
+		wrapper.getComponentFn = [](WrenVM* vm, Entity e)
+		{
+			// HIGH TODO: AddComponent returns as ComponentRef<T>.
+			// For now we set the return to the pointer to T, however, this pointer can get invalidated!
+			auto cmp = e.GetComponent<TCmp>();
+			ScriptArg<TCmp*>::Set(vm, 0, cmp.Get());
+		};
+		wrapper.removeComponentFn = [](WrenVM* vm, Entity e)
+		{
+			e.RemoveComponent<TCmp>();
+		};
+
+		RegisterComponentClass(Type<TCmp>::Id(), wrapper);
 	}
 
 	template<typename F, F f>

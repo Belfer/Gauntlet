@@ -10,6 +10,8 @@
 #include "Engine/Input.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/Module.hpp"
+#include "Engine/Ecs.hpp"
+#include "Engine/Systems/Renderer.hpp"
 
 using namespace Engine;
 
@@ -58,6 +60,9 @@ bool Application::Initialize()
 	Module::Initialize();
 	Script::Initialize();
 
+	SystemManager::AddSystem<Renderer>();
+	SystemManager::Initialize();
+
 	return true;
 }
 
@@ -76,6 +81,8 @@ void Application::Reload()
 
 void Application::Shutdown()
 {
+	SystemManager::Shutdown();
+
 	Module::Shutdown();
 
 	Script::Shutdown();
@@ -101,11 +108,13 @@ void Application::PollEvents()
 void Application::Update()
 {
 	Script::Update();
+	SystemManager::Update();
 }
 
 void Application::Render()
 {
 	Graphics::Render();
+	SystemManager::Render();
 	Script::Render();
 	Graphics::NewFrame();
 }

@@ -138,6 +138,8 @@ namespace Engine
 		inline Quat operator*(Quat rhs) { return MulQuat(rhs); }
 		inline Vec3 operator*(Vec3 rhs) { return MulVec3(rhs); }
 
+		Vec3 EulerAngles() const;
+
 		static Quat Euler(float x, float y, float z);
 
 		static Quat FromValuePtr(float* v);

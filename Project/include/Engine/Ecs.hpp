@@ -907,7 +907,7 @@ namespace Engine
         /// <typeparam name="...TCmps">Set of component types.</typeparam>
         /// <returns>Component mask from component set.</returns>
         template <typename ... TCmps>
-        static constexpr ComponentMask GetComponentMask()
+        static ComponentMask GetComponentMask()
         {
             ComponentMask cmpMask;
             SetComponentMask<TCmps...>(cmpMask);
@@ -1099,7 +1099,7 @@ namespace Engine
         friend class SystemManager;
 
         virtual void Initialize() = 0;
-        virtual void Update(const Time& deltaTime) = 0;
+        virtual void Update() = 0;
         virtual void Render() = 0;
         virtual void Clean() = 0;
     };
@@ -1115,11 +1115,11 @@ namespace Engine
             }
         }
 
-        static void Update(const Time& deltaTime)
+        static void Update()
         {
             for (auto& sys : GetSystems())
             {
-                sys->Update(deltaTime);
+                sys->Update();
             }
         }
 

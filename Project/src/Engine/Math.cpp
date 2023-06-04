@@ -142,6 +142,13 @@ Vec3 Quat::MulVec3(Vec3 rhs)
 	return Vec3::FromValuePtr(glm::value_ptr(v));
 }
 
+Vec3 Quat::EulerAngles() const
+{
+	glm::quat q = glm::make_quat(data);
+	glm::vec3 e = glm::degrees(glm::eulerAngles(q));
+	return Vec3::FromValuePtr(glm::value_ptr(e));
+}
+
 Quat Quat::Euler(float x, float y, float z)
 {
 	glm::quat q = glm::quat(glm::radians(glm::vec3(x, y, z)));

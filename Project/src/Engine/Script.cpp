@@ -10,7 +10,8 @@
 #include "Engine/Ecs.hpp"
 #include "Engine/Systems/Renderer.hpp"
 #include "Engine/Components/Transform.hpp"
-#include "Engine/Components/Material.hpp"
+#include "Engine/Components/MeshFilter.hpp"
+#include "Engine/Components/MeshRenderer.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -58,6 +59,8 @@ static std::unordered_map<std::string, std::string> s_modules;
 
 static std::unordered_map<TypeId, ScriptClassInfo> s_classRegistry;
 static std::unordered_map<Value, TypeId> s_wrenClassTypeMap;
+
+static std::unordered_map<TypeId, ComponentClassWrapper> s_componentClassWrappers;
 
 static std::size_t GetClassHash(const char* moduleName, const char* className)
 {
@@ -343,51 +346,9 @@ void Script::ClearError()
 	s_error = false;
 }
 
-struct ComponentClassWrapper
+void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper)
 {
-	using HasComponentFn =  void(*)(WrenVM*, Entity);
-	using AddComponentFn = void(*)(WrenVM*, Entity);
-	using GetComponentFn = void(*)(WrenVM*, Entity);
-	using RemoveComponentFn = void(*)(WrenVM*, Entity);
-
-	HasComponentFn hasComponentFn = nullptr;
-	AddComponentFn addComponentFn = nullptr;
-	GetComponentFn getComponentFn = nullptr;
-	RemoveComponentFn removeComponentFn = nullptr;
-};
-
-static std::unordered_map<TypeId, ComponentClassWrapper> s_componentClassWrappers;
-
-template <typename TCmp>
-static void BeginComponentClass(const char* className)
-{
-	Script::BeginClass<TCmp>(className);
-
-	ComponentClassWrapper wrapper;
-	wrapper.hasComponentFn = [](WrenVM* vm, Entity e)
-	{
-		ScriptArg<bool>::Set(vm, 0, e.HasComponent<TCmp>());
-	};
-	wrapper.addComponentFn = [](WrenVM* vm, Entity e)
-	{
-		// HIGH TODO: AddComponent returns as ComponentRef<T>.
-		// For now we set the return to the pointer to T, however, this pointer can get invalidated!
-		auto cmp = e.AddComponent<TCmp>();
-		ScriptArg<TCmp*>::Set(vm, 0, cmp.Get());
-	};
-	wrapper.getComponentFn = [](WrenVM* vm, Entity e)
-	{
-		// HIGH TODO: AddComponent returns as ComponentRef<T>.
-		// For now we set the return to the pointer to T, however, this pointer can get invalidated!
-		auto cmp = e.GetComponent<TCmp>();
-		ScriptArg<TCmp*>::Set(vm, 0, cmp.Get());
-	};
-	wrapper.removeComponentFn = [](WrenVM* vm, Entity e)
-	{
-		e.RemoveComponent<TCmp>();
-	};
-
-	s_componentClassWrappers.insert(std::make_pair(Type<TCmp>::Id(), wrapper));
+	s_componentClassWrappers.insert(std::make_pair(typeId, wrapper));
 }
 
 static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapper& wrapper)
@@ -606,6 +567,7 @@ void Script::BindApi()
 			Script::BindSetter<Quat, decltype(Quat::w), &Quat::w>("w=(_)");
 			Script::BindFunction<decltype(&Quat::MulQuat), &Quat::MulQuat>(false, "mulQuat(_)");
 			Script::BindFunction<decltype(&Quat::MulVec3), &Quat::MulVec3>(false, "mulVec3(_)");
+			Script::BindFunction<decltype(&Quat::EulerAngles), &Quat::EulerAngles>(false, "eulerAngles");
 			Script::BindFunction<decltype(&Quat::Euler), &Quat::Euler>(true, "euler(_,_,_)");
 		}
 		Script::EndClass();
@@ -704,12 +666,32 @@ void Script::BindApi()
 
 	Script::BeginModule("components");
 	{
-		BeginComponentClass<Transform>("Transform");
+		Script::BeginComponentClass<Transform>("Transform");
 		{
 			Script::BindFunction<decltype(&Transform::GetName), &Transform::GetName>(false, "name");
 			Script::BindFunction<decltype(&Transform::SetName), &Transform::SetName>(false, "name=(_)");
 			Script::BindFunction<decltype(&Transform::GetPosition), &Transform::GetPosition>(false, "position");
 			Script::BindFunction<decltype(&Transform::SetPosition), &Transform::SetPosition>(false, "position=(_)");
+			Script::BindFunction<decltype(&Transform::GetRotation), &Transform::GetRotation>(false, "rotation");
+			Script::BindFunction<decltype(&Transform::SetRotation), &Transform::SetRotation>(false, "rotation=(_)");
+			Script::BindFunction<decltype(&Transform::GetScale), &Transform::GetScale>(false, "scale");
+			Script::BindFunction<decltype(&Transform::SetScale), &Transform::SetScale>(false, "scale=(_)");
+		}
+		Script::EndClass();
+
+		Script::BeginComponentClass<MeshFilter>("MeshFilter");
+		{
+			Script::BindFunction<decltype(&MeshFilter::GetMesh), &MeshFilter::GetMesh>(false, "mesh");
+			Script::BindFunction<decltype(&MeshFilter::SetMesh), &MeshFilter::SetMesh>(false, "mesh=(_)");
+		}
+		Script::EndClass();
+
+		Script::BeginComponentClass<MeshRenderer>("MeshRenderer");
+		{
+			//Script::BindFunction<decltype(&MeshRenderer::GetMaterials), &MeshRenderer::GetMaterials>(false, "getMaterials()");
+			Script::BindFunction<decltype(&MeshRenderer::AddMaterial), &MeshRenderer::AddMaterial>(false, "addMaterial(_)");
+			Script::BindFunction<decltype(&MeshRenderer::RemoveMaterial), &MeshRenderer::RemoveMaterial>(false, "removeMaterial(_)");
+			Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "setMaterial(_,_)");
 		}
 		Script::EndClass();
 	}
@@ -787,6 +769,9 @@ void ScriptArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(
 
 double ScriptArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
 void ScriptArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
+
+//std::size_t ScriptArg<std::size_t>::Get(WrenVM* vm, int slot) { return static_cast<std::size_t>(wrenGetSlotDouble(vm, slot)); }
+//void ScriptArg<std::size_t>::Set(WrenVM* vm, int slot, std::size_t val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
 
 const char* ScriptArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
 void ScriptArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }

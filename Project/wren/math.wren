@@ -476,7 +476,7 @@ foreign class Quat {
     foreign w=(v)
 
     // Returns or sets the euler angle representation of the rotation.
-    //eulerAngles { Vec3.new() }
+    foreign eulerAngles
 
     // Returns this quaternion with a magnitude of 1.
     //normalized { this / this.magnitude }

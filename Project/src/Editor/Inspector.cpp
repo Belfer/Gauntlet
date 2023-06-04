@@ -180,6 +180,14 @@ void Inspector::Render()
 		Tooltip("Data");
 
 		ImGui::SameLine();
+		hue += dhue;
+		if (ImGui::Button(ICON_FA_CHART_PIE))
+		{
+			show_profiler = !show_profiler;
+		}
+		Tooltip("Profiler");
+
+		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_LIST))
 		{
 			show_scene = !show_scene;
@@ -192,14 +200,6 @@ void Inspector::Render()
 			show_entity = !show_entity;
 		}
 		Tooltip("Entity");
-
-		ImGui::SameLine();
-		hue += dhue;
-		if (ImGui::Button(ICON_FA_CHART_PIE))
-		{
-			show_profiler = !show_profiler;
-		}
-		Tooltip("Profiler");
 
 		ImGui::SameLine();
 		hue += dhue;

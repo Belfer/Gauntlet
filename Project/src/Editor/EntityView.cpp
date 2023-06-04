@@ -2,6 +2,8 @@
 #include "Editor/SceneView.hpp"
 #include "Engine/Ecs.hpp"
 #include "Engine/Components/Transform.hpp"
+#include "Engine/Components/MeshFilter.hpp"
+#include "Engine/Components/MeshRenderer.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -76,11 +78,14 @@ static bool DrawVec3Control(const std::string& name, Vec3& value, bool& hasChang
 	return isChanging;
 }
 
-static void EditTransform(Transform& trx)
+static bool s_transformChanged = false;
+static Transform s_prevTransform;
+
+static void EditTransform(Transform& cmp)
 {
 	if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		//ImGui::Indent(m_headerIndentAmount);
+		ImGui::Indent(10);
 
 		//glm::mat4 modelMat = value.GetModel();
 		//glm::vec3 pos, rot, scl;
@@ -90,29 +95,70 @@ static void EditTransform(Transform& trx)
 		bool isChanging = false;
 		bool hasChanged = false;
 
-		auto pos = trx.GetPosition();
+		auto pos = cmp.GetPosition();
+		auto rot = cmp.GetRotation().EulerAngles();
+		auto scl = cmp.GetScale();
+
 		isChanging |= DrawVec3Control("Position", pos, hasChanged);
-		//isChanging |= DrawVec3Control("Rotation", rot, hasChanged);
-		//isChanging |= DrawVec3Control("Scale", scl, hasChanged, 1.0f);
+		isChanging |= DrawVec3Control("Rotation", rot, hasChanged);
+		isChanging |= DrawVec3Control("Scale", scl, hasChanged, 1.0f);
 
-		//if (!g_transformChanged && isChanging)
-		//{
-		//	g_transformChanged = true;
-		//	g_oldTransform = value;
-		//}
-		//
-		//value.SetTransform(pos, rot, scl);
-
+		if (!s_transformChanged && isChanging)
+		{
+			s_transformChanged = true;
+			s_prevTransform = cmp;
+		}
+		
 		//Check if transform has moved if so add to command history
-		//if (g_transformChanged && hasChanged)
-		//{
-		//	g_transformChanged = false;
-		//	//CommandHistory::Add(new TransformChanged(m_currentEntity, g_oldTransform, value));
-		//}
-		//
-		//value.SetTransform(pos, rot, scl);
+		if (s_transformChanged && hasChanged)
+		{
+			s_transformChanged = false;
+			//CommandHistory::Add(new TransformChanged(m_currentEntity, g_oldTransform, value));
+		}
 
-		//ImGui::Unindent(m_headerIndentAmount);
+		cmp.Set(pos, Quat::Euler(rot.x, rot.y, rot.z), scl);
+
+		ImGui::Unindent(10);
+	}
+	ImGui::Spacing();
+	ImGui::Separator();
+	ImGui::Spacing();
+}
+
+static void EditMeshFilter(MeshFilter& cmp)
+{
+	if (ImGui::CollapsingHeader("Mesh Filter", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent(10);
+
+		//ImGui::Text("Mesh: %s", cmp.GetMesh().c_str());
+		ImGui::Text("Mesh: %i", cmp.GetMesh());
+
+		ImGui::Unindent(10);
+	}
+	ImGui::Spacing();
+	ImGui::Separator();
+	ImGui::Spacing();
+}
+
+static void EditMeshRenderer(MeshRenderer& cmp)
+{
+	if (ImGui::CollapsingHeader("Mesh Renderer", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent(10);
+
+		ImGui::Text("Materials");
+		if (ImGui::BeginListBox(""))
+		{
+			for (const auto& m : cmp.GetMaterials())
+			{
+				//ImGui::Text(m.c_str());
+				ImGui::Text("Material: %i", m);
+			}
+			ImGui::EndListBox();
+		}
+
+		ImGui::Unindent(10);
 	}
 	ImGui::Spacing();
 	ImGui::Separator();
@@ -124,11 +170,23 @@ void EntityView::Inspect(bool& show)
 	ImGui::Begin("Entity", &show, ImGuiWindowFlags_NoCollapse);
 
 	Entity selected = SceneView::GetSelected();
-	auto trx = selected.GetComponent<Transform>();
 	if (selected.IsValid())
 	{
+		auto trx = selected.GetComponent<Transform>();
 		ImGui::Text("Entity: %s", trx->GetName().c_str());
 		EditTransform(*trx.Get());
+
+		if (selected.HasComponent<MeshFilter>())
+		{
+			auto cmp = selected.GetComponent<MeshFilter>();
+			EditMeshFilter(*cmp.Get());
+		}
+
+		if (selected.HasComponent<MeshRenderer>())
+		{
+			auto cmp = selected.GetComponent<MeshRenderer>();
+			EditMeshRenderer(*cmp.Get());
+		}
 	}
 
 	ImGui::End();

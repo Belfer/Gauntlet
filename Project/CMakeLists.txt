@@ -41,6 +41,8 @@ set (ENGINE_SRCS
 	"src/Engine/Script.cpp"
 	"src/Engine/Time.cpp"
 	"src/Engine/Window.cpp"
+
+	"src/Engine/Systems/Renderer.cpp"
 )
 
 add_library (Engine STATIC ${ENGINE_SRCS})
@@ -58,5 +60,5 @@ set (EDITOR_SRCS
 )
 
 add_library (Editor STATIC ${EDITOR_SRCS})
-target_link_libraries (Editor Engine implot IconFontCppHeaders FontAwesome FreeFonts)
+target_link_libraries (Editor Engine implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
 target_include_directories (Editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
