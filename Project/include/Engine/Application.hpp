@@ -17,6 +17,8 @@ namespace Engine
 		static void Shutdown();
 
 		static bool IsRunning();
+		static void Close();
+
 		static void PollEvents();
 		static void Update();
 		static void Render();

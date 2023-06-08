@@ -1,254 +1,207 @@
 #include "Editor/AssetsView.hpp"
+#include "Editor/Selection.hpp"
 
 #include "Engine/File.hpp"
+#include "Engine/Time.hpp"
+#include "Engine/Resource.hpp"
+#include "Engine/Graphics.hpp"
 
 #include <imgui.h>
 
 using namespace Engine;
 using namespace Editor;
 
-struct AssetNode
+static bool s_importing = false;
+
+static Asset* s_root;
+static Asset* s_current;
+
+static std::string GetExtension(const std::string& name)
 {
-	std::string filepath;
-	std::string filename;
-
-	AssetNode* parent;
-
-	bool isDirectory = false;
-	std::vector<AssetNode> children;
-};
-
-static bool initialized = false;
-static AssetNode root;
-static AssetNode* current;
-
-static void CacheDirectory(AssetNode& root)
-{
-	std::vector<FileHandle> handles;
-	File::ListFiles(root.filepath, handles);
-	for (const auto& handle : handles)
-	{
-		AssetNode node;
-		node.filepath = root.filepath + "/" + handle.GetFilename();
-		node.filename = handle.GetFilename();
-		node.parent = &root;
-		node.isDirectory = handle.IsDirectory();
-		root.children.emplace_back(node);
-	}
-
-	for (auto& node : root.children)
-		if (node.isDirectory) CacheDirectory(node);
+	return name.substr(name.find_last_of(".") + 1);
 }
 
-static void Initialize()
+static void CacheDirectory(Asset* parent)
 {
-	initialized = true;
+	std::vector<FileHandle> handles;
+	File::ListFiles(parent->path, handles);
+	for (const auto& handle : handles)
+	{
+		Asset* child = new Asset();
+		child->path = parent->path + "/" + handle.GetFilename();
+		child->name = handle.GetFilename();
+		child->extension = GetExtension(child->name);
+		child->parent = parent;
+		parent->children.emplace_back(child);
 
-	root.filepath = "[assets]";
-	root.filename = "[assets]";
-	root.parent = nullptr;
-	CacheDirectory(root);
+		if (handle.IsDirectory())
+		{
+			child->isDirectory = true;
+			CacheDirectory(child);
+		}
+	}
+}
 
-	current = &root;
+void AssetsView::Initialize()
+{
+	s_root = new Asset();
+	s_root->path = "[assets]";
+	s_root->name = "";
+	s_root->extension = "";
+	s_root->parent = nullptr;
+	s_root->isDirectory = true;
+
+	CacheDirectory(s_root);
+	s_current = s_root;
+
+	s_importing = true;
+}
+
+bool AssetsView::IsImporting()
+{
+	return s_importing;
+}
+
+static float timer = 0;
+static bool popup = false;
+
+void AssetsView::Import()
+{
+	if (!s_importing)
+		return;
+
+	timer += Time::GetDeltaTime();
+	if (timer >= 1)
+	{
+		popup = false;
+		s_importing = false;
+	}
+
+	auto& io = ImGui::GetIO();
+	ImVec2 size = io.DisplaySize; //ImGui::GetMainViewport()->Size;
+	ImVec2 center = ImVec2(size.x * 0.5f, size.y * 0.5f); //ImGui::GetMainViewport()->GetCenter();
+	ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	ImGui::SetNextWindowSize(ImVec2(size.x * 0.25f, size.y * 0.1f));
+	
+	if (!popup)
+	{
+		popup = true;
+		ImGui::OpenPopup("Importing");
+	}
+
+	if (ImGui::BeginPopupModal("Importing", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		if (!s_importing)
+			ImGui::CloseCurrentPopup();
+
+		ImGui::ProgressBar(timer * 0.1f);
+
+		ImGui::EndPopup();
+	}
+}
+
+static void InspectDir(Asset* parent, std::size_t& id)
+{
+	Handle selected = Selection::GetSelected();
+
+	auto& children = parent->children;
+	for (auto node : children)
+	{
+		bool isParent = node->isDirectory;
+		bool isSelected = selected.Is<Asset>() ? node->path == selected.AsRef<Asset>().path : false;
+
+		ImGuiTreeNodeFlags flags =
+			ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanFullWidth
+			| (!isParent ? ImGuiTreeNodeFlags_Leaf : 0)
+			| (isSelected ? ImGuiTreeNodeFlags_Selected : 0);
+
+		ImGui::PushID(id++);
+		if (ImGui::TreeNodeEx(node->name.c_str(), flags))
+		{
+			if (ImGui::IsItemClicked() && !node->isDirectory)
+			{
+				Selection::SetSelected(Handle::CreateRef<Asset>(*node));
+			}
+
+			if (node->isDirectory)
+			{
+				if (ImGui::BeginPopupContextItem())
+				{
+					if (ImGui::MenuItem("Create"))
+					{
+						Selection::SetSelected(Handle::CreateRef<Asset>(*node));
+						ImGui::OpenPopup("CreatePopup");
+					}
+
+					ImGui::EndPopup();
+				}
+
+				InspectDir(node, id);
+			}
+			else
+			{
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+				{
+					ImGui::BeginTooltip();
+					ImGui::Text(node->path.c_str());
+					ImGui::EndTooltip();
+				}
+			}
+
+			ImGui::TreePop();
+		}
+		ImGui::PopID();
+	}
 }
 
 void AssetsView::Inspect(bool& show)
 {
-	if (!initialized)
+	if (ImGui::BeginMainMenuBar())
 	{
-		Initialize();
+		if (ImGui::BeginMenu("Assets"))
+		{
+			if (ImGui::MenuItem("New Material"))
+			{
+				Handle selected = Selection::GetSelected();
+				Asset* target = selected.Is<Asset>() ? selected.AsPtr<Asset>() : s_root;
+				while (!target->isDirectory)
+					target = target->parent;
+
+				Resource<Material> materialRes(target->path + "/NewMaterial.mat", ResourceStorage::MEMORY);
+				Material material;
+				materialRes.Load(&material);
+				materialRes.Save(materialRes.GetFilename());
+			}
+
+			ImGui::EndMenu();
+		}
+
+		ImGui::EndMainMenuBar();
 	}
 
 	ImGui::Begin("Assets", &show, ImGuiWindowFlags_NoCollapse);
-
-	//Check if current folder is not the starting folder if so place a back button
-	if (current->parent != nullptr)
+	
+	if (ImGui::IsItemClicked())
 	{
-		if (ImGui::Button("Back"))
-		{
-			current = current->parent;
-		}
+		Selection::ClearSelection();
 	}
 
-	int id = 0;
-	int iconSize = 50;
+	std::size_t id = 0;
+	InspectDir(s_root, id);
+	
+	auto& io = ImGui::GetIO();
+	ImVec2 size = io.DisplaySize; //ImGui::GetMainViewport()->Size;
+	ImVec2 center = ImVec2(size.x * 0.5f, size.y * 0.5f); //ImGui::GetMainViewport()->GetCenter();
+	ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	ImGui::SetNextWindowSize(ImVec2(size.x * 0.25f, size.y * 0.25f));
 
-	//Distance between icons
-	int padding = 45;
-	float BrowserWidth = ImGui::GetContentRegionAvail().x;
-
-	int MaxColumns = static_cast<int>(BrowserWidth / (iconSize + padding));
-	if (MaxColumns <= 1)
+	if (ImGui::BeginPopupModal("CreatePopup", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		MaxColumns = 1;
+		if (ImGui::Button("Cancel"))
+			ImGui::CloseCurrentPopup();
+
+		ImGui::EndPopup();
 	}
-	ImGui::Columns(MaxColumns, 0, false);
 
-	//Loop over all Items in current directory
-	auto& children = current->children;
-	for (auto& node : children)
-	{
-		// Get path and name
-		//auto& path = directoryEntry.path();
-		//auto relativePath = std::filesystem::relative(path, basePath);
-		//std::string fileName = relativePath.filename().string();
-		//
-		//if (strcmp(relativePath.extension().string().c_str(), ".json") == 0) {
-		//	continue;
-		//}
-
-		//EditorTextureData curTextureData;
-		ImGui::PushID(id);
-
-		//Check if it is a folder or a file
-		if (node.isDirectory)
-		{
-			//curTextureData = m_iconTextures.at("Folder");
-			//if (ImGui::ImageButton("", (void*)static_cast<intptr_t>(curTextureData.textureID), ImVec2(50, 50)))
-			if (ImGui::Button(node.filename.c_str()))
-			{
-				current = &node;
-			}
-			//ImGui::Text(fileName.c_str());
-		}
-		else
-		{
-			//Check what file we are dealing with and change texture accordingly.
-			//if (relativePath.extension().string() == ".ktx")
-			//{
-			//	curTextureData = m_iconTextures.at("Texture");
-			//}
-			//else if (relativePath.extension().string() == ".wav")
-			//{
-			//	curTextureData = m_iconTextures.at("Audio");
-			//}
-			//else
-			//{
-			//	curTextureData = m_iconTextures.at("File");
-			//}
-
-			ImGui::BeginGroup();
-			//if (ImGui::ImageButton("", (void*)static_cast<intptr_t>(curTextureData.textureID), ImVec2(50, 50)))
-			//{
-			//	if (relativePath.extension().string() == ".kplvl") {
-			//		//TODO: Make this dubble click possible ?
-			//		SceneManager::OpenScene(path.string());
-			//	}
-			//	if (relativePath.extension().string() == ".KPF")
-			//	{
-			//		std::string tempPath = relativePath.string();
-			//		std::replace(tempPath.begin(), tempPath.end(), '\\', '/');
-			//		tempPath = "/" + tempPath;
-			//		Entity e = PrefabCreator::LoadEntityPrefab(tempPath);
-			//
-			//	}
-			//}
-			//
-			//if (ImGui::IsItemHovered() && ImGui::GetIO().MouseClicked[1])
-			//{
-			//	ImGui::OpenPopup("ContextRC");
-			//}
-			//
-			//
-			//if (relativePath.extension().string() == ".ktx")
-			//{
-			//	if (ImGui::BeginDragDropSource())
-			//	{
-			//		//TODO TEMP USE OF CHERNO IMPLEMENTATION, NEED TO FIND A WAY TO JUST USE STRINGS INSTEAD OF WCHAR
-			//
-			//		//Get the Data you want to send
-			//		const wchar_t* itemPath = relativePath.c_str();
-			//
-			//		//Set the payload typeID, data and the size of the data
-			//		ImGui::SetDragDropPayload("BrowserTexture", itemPath, (wcslen(itemPath) + 1) * sizeof(wchar_t));
-			//		//Text to display what u are dragging
-			//		ImGui::Text(fileName.c_str());
-			//		ImGui::EndDragDropSource();
-			//	}
-			//}
-			//if (relativePath.extension().string() == ".ksh")
-			//{
-			//	if (ImGui::BeginDragDropSource())
-			//	{
-			//		//TODO TEMP USE OF CHERNO IMPLEMENTATION, NEED TO FIND A WAY TO JUST USE STRINGS INSTEAD OF WCHAR
-			//
-			//		//Get the Data you want to send
-			//		const wchar_t* itemPath = relativePath.c_str();
-			//
-			//		//Set the payload typeID, data and the size of the data
-			//		ImGui::SetDragDropPayload("BrowserShader", itemPath, (wcslen(itemPath) + 1) * sizeof(wchar_t));
-			//		//Text to display what u are dragging
-			//		ImGui::Text(fileName.c_str());
-			//		ImGui::EndDragDropSource();
-			//	}
-			//}
-			//
-			//if (relativePath.extension().string() == ".wav")
-			//{
-			//	if (ImGui::BeginDragDropSource())
-			//	{
-			//		//Get the Data you want to send
-			//		const wchar_t* itemPath = relativePath.c_str();
-			//
-			//		//Set the payload typeID, data and the size of the data
-			//		ImGui::SetDragDropPayload("BrowserAudio", itemPath, (wcslen(itemPath) + 1) * sizeof(wchar_t));
-			//		//Text to display what u are dragging
-			//		ImGui::Text(fileName.c_str());
-			//		ImGui::EndDragDropSource();
-			//	}
-			//}
-			//
-			//if (relativePath.extension().string() == ".kplvl")
-			//{
-			//	if (ImGui::BeginDragDropSource())
-			//	{
-			//		const wchar_t* itemPath = relativePath.c_str();
-			//
-			//		ImGui::SetDragDropPayload("BrowserNewLevel", itemPath, (wcslen(itemPath) + 1) * sizeof(wchar_t));
-			//		ImGui::Text(fileName.c_str());
-			//		ImGui::EndDragDropSource();
-			//	}
-			//}
-			//
-			//if (relativePath.extension().string() == ".KPF")
-			//{
-			//	if (ImGui::BeginDragDropSource())
-			//	{
-			//		//Get the Data you want to send
-			//		const wchar_t* itemPath = relativePath.c_str();
-			//		//Set the payload typeID, data and the size of the data
-			//		ImGui::SetDragDropPayload("BrowserPrefab", itemPath, (wcslen(itemPath) + 1) * sizeof(wchar_t));
-			//		//Text to display what u are dragging
-			//		ImGui::Text(fileName.c_str());
-			//		ImGui::EndDragDropSource();
-			//	}
-			//}
-			
-			ImGui::Text(node.filename.c_str());
-			ImGui::EndGroup();
-
-			//Create a small hover in case names are to long
-			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-			{
-				ImGui::BeginTooltip();
-				ImGui::Text(node.filename.c_str());
-				ImGui::EndTooltip();
-			}
-		}
-
-		//if (ImGui::BeginPopupContextItem("ContextRC"))
-		//{
-		//	if (ImGui::MenuItem("Delete"))
-		//	{
-		//		std::remove(path.string().c_str());
-		//	}
-		//	ImGui::EndPopup();
-		//}
-
-		ImGui::PopID();
-		ImGui::NextColumn();
-		id++;
-
-	}
 	ImGui::End();
 }

@@ -7,6 +7,11 @@ namespace Editor
 	public:
 		static int Run(int argc, char** argv);
 
-		static void Reload();
+	private:
+		static void Initialize();
+		static void Shutdown();
+
+		static void Inspect();
+		static bool IsPaused();
 	};
 }

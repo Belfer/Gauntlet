@@ -249,10 +249,9 @@ void Script::DestroyVm()
 	s_modules.clear();
 }
 
-void Script::Configure()
+static void Compile(const char* module, const char* src)
 {
-	const std::string gameSrc = File::ReadTextFile("[assets]/game.wren");
-	switch (wrenInterpret(s_vm, "game", gameSrc.c_str()))
+	switch (wrenInterpret(s_vm, module, src))
 	{
 	case WREN_RESULT_COMPILE_ERROR:
 		s_error = true;
@@ -265,6 +264,20 @@ void Script::Configure()
 		printf("Success!\n");
 		break;
 	}
+}
+
+void Script::Configure()
+{
+	Compile("core", core_wren_data);
+	Compile("device", device_wren_data);
+	Compile("math", math_wren_data);
+	Compile("graphics", graphics_wren_data);
+	Compile("physics", physics_wren_data);
+	Compile("audio", audio_wren_data);
+	Compile("ecs", ecs_wren_data);
+	Compile("components", components_wren_data);
+
+	Compile("game", File::ReadTextFile("[assets]/game.wren").c_str());
 
 	for (auto& it : s_classRegistry)
 	{
@@ -606,19 +619,30 @@ void Script::BindApi()
 		//}
 		//Script::EndClass();
 
-		Script::BeginClass<Primitive, int>("Primitive");
+		Script::BeginClass<Shader>("Shader");
+		Script::EndClass();
 
+		Script::BeginClass<Texture2D>("Texture2D");
+		Script::EndClass();
+
+		Script::BeginClass<Cubemap>("Cubemap");
+		Script::EndClass();
+
+		Script::BeginClass<Model>("Model");
+		Script::EndClass();
+
+		Script::BeginClass<Primitive, int>("Primitive");
 		Script::EndClass();
 
 		Script::BeginClass("Graphics");
 		{
-			Script::BindFunction<decltype(&Graphics::LoadShader), &Graphics::LoadShader>(true, "loadShader(_)");
-			Script::BindFunction<decltype(&Graphics::LoadTexture), &Graphics::LoadTexture>(true, "loadTexture(_)");
-			Script::BindFunction<decltype(&Graphics::LoadCubemap), &Graphics::LoadCubemap>(true, "loadCubemap(_)");
-			Script::BindFunction<decltype(&Graphics::LoadModel), &Graphics::LoadModel>(true, "loadModel(_)");
+			Script::BindFunction<decltype(&Graphics::CreateShader), &Graphics::CreateShader>(true, "createShader(_)");
+			Script::BindFunction<decltype(&Graphics::CreateTexture2D), &Graphics::CreateTexture2D>(true, "createTexture2D(_)");
+			Script::BindFunction<decltype(&Graphics::CreateCubemap), &Graphics::CreateCubemap>(true, "createCubemap(_)");
+			Script::BindFunction<decltype(&Graphics::CreateMesh), &Graphics::CreateMesh>(true, "createMesh(_)");
 
 			Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
-			Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_,_,_,_)");
+			Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_)");
 			Script::BindFunction<decltype(&Graphics::BatchDraw), &Graphics::BatchDraw>(true, "batchDraw(_,_)");
 			Script::BindFunction<decltype(&Graphics::BatchEnd), &Graphics::BatchEnd>(true, "batchEnd()");
 			
@@ -628,7 +652,7 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawBindTexture), &Graphics::DrawBindTexture>(true, "drawBindTexture(_,_,_)");
+			Script::BindFunction<decltype(&Graphics::DrawBindTexture2D), &Graphics::DrawBindTexture2D>(true, "drawBindTexture(_,_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawBindCubemap), &Graphics::DrawBindCubemap>(true, "drawBindCubemap(_,_,_)");
 			Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
 

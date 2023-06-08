@@ -99,6 +99,106 @@
                 "value0": 4
             },
             "value3": false
+        },
+        {
+            "value0": "ModelShader",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "ScreenShader",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "SkyboxShader",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "Skybox",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "IrrConvShader",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "SkyboxIrrMap",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "PreFilterShader",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "SkyboxPfMap",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "BrdfShader",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
+        },
+        {
+            "value0": "BrdfLut",
+            "value1": {
+                "value0": 3
+            },
+            "value2": {
+                "value0": 2
+            },
+            "value3": false
         }
     ],
     "value1": [
@@ -109,6 +209,10 @@
     ],
     "value2": [
         {
+            "key": "IrrConvShader",
+            "value": 3
+        },
+        {
             "key": "Width",
             "value": 1920
         },
@@ -117,8 +221,44 @@
             "value": 1017
         },
         {
+            "key": "ScreenShader",
+            "value": 1
+        },
+        {
             "key": "Size",
             "value": 16
+        },
+        {
+            "key": "Skybox",
+            "value": 0
+        },
+        {
+            "key": "ModelShader",
+            "value": 0
+        },
+        {
+            "key": "SkyboxShader",
+            "value": 2
+        },
+        {
+            "key": "SkyboxIrrMap",
+            "value": 1
+        },
+        {
+            "key": "PreFilterShader",
+            "value": 4
+        },
+        {
+            "key": "SkyboxPfMap",
+            "value": 2
+        },
+        {
+            "key": "BrdfShader",
+            "value": 5
+        },
+        {
+            "key": "BrdfLut",
+            "value": 0
         }
     ],
     "value3": [],
@@ -128,20 +268,20 @@
             "value": 50.0
         },
         {
-            "key": "Player Input Dead Zone",
-            "value": 0.10000000149011612
-        },
-        {
             "key": "Camera Move Speed",
             "value": 50.0
         },
         {
-            "key": "Camera Look Speed",
-            "value": 0.5
+            "key": "Player Input Dead Zone",
+            "value": 0.10000000149011612
         },
         {
             "key": "Camera Input Dead Zone",
             "value": 0.10000000149011612
+        },
+        {
+            "key": "Camera Look Speed",
+            "value": 0.5
         }
     ],
     "value5": [],

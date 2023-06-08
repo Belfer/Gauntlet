@@ -1,4 +1,11 @@
 #include "Editor/SceneView.hpp"
+#include "Editor/Selection.hpp"
+
+#include "Engine/Input.hpp"
+#include "Engine/Ecs.hpp"
+#include "Engine/Time.hpp"
+#include "Engine/Data.hpp"
+#include "Engine/Window.hpp"
 #include "Engine/Components/Transform.hpp"
 
 #include <imgui.h>
@@ -9,17 +16,23 @@
 using namespace Engine;
 using namespace Editor;
 
-static Camera s_camera;
-static Entity s_selected = Entity::Invalid();
+static Vec2 s_mousePos;
+static Vec3 s_cameraPos;
+static Vec3 s_cameraRot;
+static Mat4 s_cameraView;
+static Mat4 s_cameraProj;
+static Mat4 s_cameraViewProj;
 
-//static bool useWindow = true;
-static int gizmoCount = 1;
-static float camDistance = 8.f;
-static ImGuizmo::OPERATION mCurrentGizmoOperation(ImGuizmo::TRANSLATE);
+static ImGuizmo::OPERATION currentGizmoOperation = ImGuizmo::TRANSLATE;
 
-void EditTransform(float* cameraView, float* cameraProjection, float* matrix, bool editTransformDecomposition)
+Vec3 SceneView::GetCameraPos() { return s_cameraPos; }
+Mat4 SceneView::GetCameraView() { return s_cameraView; }
+Mat4 SceneView::GetCameraProj() { return s_cameraProj; }
+Mat4 SceneView::GetCameraViewProj() { return s_cameraViewProj; }
+
+static void EditTransform(float* cameraView, float* cameraProjection, float* matrix, bool editTransformDecomposition)
 {
-    static ImGuizmo::MODE mCurrentGizmoMode(ImGuizmo::LOCAL);
+    static ImGuizmo::MODE currentGizmoMode = ImGuizmo::LOCAL;
     static bool useSnap = false;
     static float snap[3] = { 1.f, 1.f, 1.f };
     static float bounds[] = { -0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f };
@@ -29,22 +42,30 @@ void EditTransform(float* cameraView, float* cameraProjection, float* matrix, bo
 
     if (editTransformDecomposition)
     {
-        if (ImGui::IsKeyPressed(ImGuiKey_T))
-            mCurrentGizmoOperation = ImGuizmo::TRANSLATE;
-        if (ImGui::IsKeyPressed(ImGuiKey_E))
-            mCurrentGizmoOperation = ImGuizmo::ROTATE;
-        if (ImGui::IsKeyPressed(ImGuiKey_R)) // r Key
-            mCurrentGizmoOperation = ImGuizmo::SCALE;
-        if (ImGui::RadioButton("Translate", mCurrentGizmoOperation == ImGuizmo::TRANSLATE))
-            mCurrentGizmoOperation = ImGuizmo::TRANSLATE;
+        if (!Input::GetMouseButton(MouseButton::MOUSE_BUTTON_RIGHT))
+        {
+            if (ImGui::IsKeyPressed(ImGuiKey_W))
+                currentGizmoOperation = ImGuizmo::TRANSLATE;
+            if (ImGui::IsKeyPressed(ImGuiKey_E))
+                currentGizmoOperation = ImGuizmo::ROTATE;
+            if (ImGui::IsKeyPressed(ImGuiKey_R))
+                currentGizmoOperation = ImGuizmo::SCALE;
+        }
+
+        ImGui::Begin("##GizmoControls", 0, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking);
+
+        if (ImGui::RadioButton("Translate", currentGizmoOperation == ImGuizmo::TRANSLATE))
+            currentGizmoOperation = ImGuizmo::TRANSLATE;
         ImGui::SameLine();
-        if (ImGui::RadioButton("Rotate", mCurrentGizmoOperation == ImGuizmo::ROTATE))
-            mCurrentGizmoOperation = ImGuizmo::ROTATE;
+        if (ImGui::RadioButton("Rotate", currentGizmoOperation == ImGuizmo::ROTATE))
+            currentGizmoOperation = ImGuizmo::ROTATE;
         ImGui::SameLine();
-        if (ImGui::RadioButton("Scale", mCurrentGizmoOperation == ImGuizmo::SCALE))
-            mCurrentGizmoOperation = ImGuizmo::SCALE;
-        if (ImGui::RadioButton("Universal", mCurrentGizmoOperation == ImGuizmo::UNIVERSAL))
-            mCurrentGizmoOperation = ImGuizmo::UNIVERSAL;
+        if (ImGui::RadioButton("Scale", currentGizmoOperation == ImGuizmo::SCALE))
+            currentGizmoOperation = ImGuizmo::SCALE;
+
+        if (ImGui::RadioButton("Universal", currentGizmoOperation == ImGuizmo::UNIVERSAL))
+            currentGizmoOperation = ImGuizmo::UNIVERSAL;
+
         float matrixTranslation[3], matrixRotation[3], matrixScale[3];
         ImGuizmo::DecomposeMatrixToComponents(matrix, matrixTranslation, matrixRotation, matrixScale);
         ImGui::InputFloat3("Tr", matrixTranslation);
@@ -52,20 +73,22 @@ void EditTransform(float* cameraView, float* cameraProjection, float* matrix, bo
         ImGui::InputFloat3("Sc", matrixScale);
         ImGuizmo::RecomposeMatrixFromComponents(matrixTranslation, matrixRotation, matrixScale, matrix);
 
-        if (mCurrentGizmoOperation != ImGuizmo::SCALE)
+        if (currentGizmoOperation != ImGuizmo::SCALE)
         {
-            if (ImGui::RadioButton("Local", mCurrentGizmoMode == ImGuizmo::LOCAL))
-                mCurrentGizmoMode = ImGuizmo::LOCAL;
+            if (ImGui::RadioButton("Local", currentGizmoMode == ImGuizmo::LOCAL))
+                currentGizmoMode = ImGuizmo::LOCAL;
             ImGui::SameLine();
-            if (ImGui::RadioButton("World", mCurrentGizmoMode == ImGuizmo::WORLD))
-                mCurrentGizmoMode = ImGuizmo::WORLD;
+            if (ImGui::RadioButton("World", currentGizmoMode == ImGuizmo::WORLD))
+                currentGizmoMode = ImGuizmo::WORLD;
         }
-        if (ImGui::IsKeyPressed(ImGuiKey_S))
-            useSnap = !useSnap;
+
+        //if (ImGui::IsKeyPressed(ImGuiKey_S))
+        //    useSnap = !useSnap;
+        
         ImGui::Checkbox("##UseSnap", &useSnap);
         ImGui::SameLine();
 
-        switch (mCurrentGizmoOperation)
+        switch (currentGizmoOperation)
         {
         case ImGuizmo::TRANSLATE:
             ImGui::InputFloat3("Snap", &snap[0]);
@@ -86,249 +109,149 @@ void EditTransform(float* cameraView, float* cameraProjection, float* matrix, bo
             ImGui::InputFloat3("Snap", boundsSnap);
             ImGui::PopID();
         }
+        
+        ImGui::End();
     }
 
     ImGuiIO& io = ImGui::GetIO();
     float viewManipulateRight = io.DisplaySize.x;
     float viewManipulateTop = 0;
     static ImGuiWindowFlags gizmoWindowFlags = 0;
-    //if (useWindow)
-    //{
-    //    ImGui::SetNextWindowSize(ImVec2(800, 400), ImGuiCond_Appearing);
-    //    ImGui::SetNextWindowPos(ImVec2(400, 20), ImGuiCond_Appearing);
-    //    ImGui::PushStyleColor(ImGuiCol_WindowBg, (ImVec4)ImColor(0.35f, 0.3f, 0.3f));
-    //    ImGui::Begin("Gizmo", 0, gizmoWindowFlags);
-    //    ImGuizmo::SetDrawlist();
-    //    float windowWidth = (float)ImGui::GetWindowWidth();
-    //    float windowHeight = (float)ImGui::GetWindowHeight();
-    //    ImGuizmo::SetRect(ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, windowWidth, windowHeight);
-    //    viewManipulateRight = ImGui::GetWindowPos().x + windowWidth;
-    //    viewManipulateTop = ImGui::GetWindowPos().y;
-    //    ImGuiWindow* window = ImGui::GetCurrentWindow();
-    //    gizmoWindowFlags = ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(window->InnerRect.Min, window->InnerRect.Max) ? ImGuiWindowFlags_NoMove : 0;
-    //}
-    //else
+
+    ImGuizmo::Manipulate(cameraView, cameraProjection, currentGizmoOperation, currentGizmoMode, matrix, NULL, useSnap ? &snap[0] : NULL, boundSizing ? bounds : NULL, boundSizingSnap ? boundsSnap : NULL);
+}
+
+void SceneView::Update()
+{
+    Vec2 mousePos = Vec2(Input::GetMouseX(), Input::GetMouseY());
+    f32 dx = s_mousePos.x - mousePos.x;
+    f32 dy = s_mousePos.y - mousePos.y;
+    s_mousePos = mousePos;
+
+    if (Input::GetMouseButton(MouseButton::MOUSE_BUTTON_RIGHT))
     {
-        ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+        f32 s = Data::GetSetFloat("Camera Look Speed", 0.5f, DataTarget::GAME);
+        s_cameraRot += Vec3(-dy, dx, 0) * s;
+
+        Vec3 move = Vec3(Input::GetAxis(GamepadAxis::STICK_LEFT_X), 0, -Input::GetAxis(GamepadAxis::STICK_LEFT_Y));
+        if (Input::GetKey(Key::W))
+            move.z = 1.0f;
+        if (Input::GetKey(Key::S))
+            move.z = -1.0f;
+        if (Input::GetKey(Key::Q))
+            move.y = -1.0f;
+        if (Input::GetKey(Key::E))
+            move.y = 1.0f;
+        if (Input::GetKey(Key::D))
+            move.x = -1.0f;
+        if (Input::GetKey(Key::A))
+            move.x = 1.0f;
+
+        f32 lsq = move.SqrMagnitude();
+        if (lsq > 1)
+            Vec3::Normalize(move);
+
+        f32 speed = Data::GetSetFloat("Camera Move Speed", 50.f, DataTarget::GAME);
+        f32 dz = Data::GetSetFloat("Camera Input Dead Zone", 0.1f, DataTarget::GAME);
+        speed = lsq > dz ? speed : 0;
+        move = move * speed * Time::GetDeltaTime();
+
+        Quat rot = Quat::Euler(s_cameraRot.x, s_cameraRot.y, s_cameraRot.z);
+        move = rot * move;
+        s_cameraPos += move;
+
+        s_cameraView = Mat4::LookAt(s_cameraPos, s_cameraPos + (rot * Vec3::Forward()), Vec3::Up());
+    }
+    else
+    {
+        Quat rot = Quat::Euler(s_cameraRot.x, s_cameraRot.y, s_cameraRot.z);
+        s_cameraView = Mat4::LookAt(s_cameraPos, s_cameraPos + (rot * Vec3::Forward()), Vec3::Up());
     }
 
-    //ImGuizmo::DrawGrid(cameraView, cameraProjection, identityMatrix, 100.f);
-    //ImGuizmo::DrawCubes(cameraView, cameraProjection, &objectMatrix[0][0], gizmoCount);
-    //ImGuizmo::Manipulate(cameraView, cameraProjection, mCurrentGizmoOperation, mCurrentGizmoMode, matrix, NULL, useSnap ? &snap[0] : NULL, boundSizing ? bounds : NULL, boundSizingSnap ? boundsSnap : NULL);
-    //
-    //ImGuizmo::ViewManipulate(cameraView, camDistance, ImVec2(viewManipulateRight - 128, viewManipulateTop), ImVec2(128, 128), 0x10101010);
+    float width = Screen::GetWidth();
+    float height = Screen::GetHeight();
+    if (height > 0)
+    {
+        float aspect = width / height;
+        s_cameraProj = Mat4::Perspective(60, aspect, 0.1f, 1000.0f);
+    }
 
-    //if (useWindow)
-    //{
-    //    ImGui::End();
-    //    ImGui::PopStyleColor(1);
-    //}
+    s_cameraViewProj = s_cameraProj * s_cameraView;
+}
+
+void SceneView::Render()
+{
+    ImGuizmo::SetOrthographic(false);
+
+    ImGuizmo::BeginFrame();
+    ImGuiIO& io = ImGui::GetIO();
+    ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+
+    //ImGuizmo::DrawGrid(s_cameraView.data, s_cameraProj.data, Mat4::Identity().data, 100.f);
+    //ImGuizmo::ViewManipulate(cameraView, camDistance, ImVec2(viewManipulateRight - 128, viewManipulateTop), ImVec2(128, 128), 0x10101010);
 }
 
 void SceneView::Inspect(bool& show)
 {
 	ImGui::Begin("Scene", &show, ImGuiWindowFlags_NoCollapse);
 
-    std::vector<Entity> deleted;
-
-    if (ImGui::TreeNodeEx("Root", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::IsItemClicked())
     {
-        EntityManager::ForEach<Transform>(
-            [&](const Entity entity, const Transform& trx)
-            {
-                bool isParent = false;
-                bool isSelected = entity == s_selected;
-
-                ImGuiTreeNodeFlags flags =
-                    ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick
-                    | (!isParent ? ImGuiTreeNodeFlags_Leaf : 0)
-                    | (isSelected ? ImGuiTreeNodeFlags_Selected : 0);
-
-                ImGui::PushID(entity.GetId());
-                if (ImGui::TreeNodeEx(trx.GetName().c_str(), flags))
-                {
-                    if (ImGui::IsItemClicked())
-                    {
-                        s_selected = entity;
-                    }
-
-                    if (ImGui::BeginPopupContextItem())
-                    {
-                        if (ImGui::MenuItem("Delete"))
-                        {
-                            deleted.emplace_back(entity);
-                        }
-
-                        ImGui::EndPopup();
-                    }
-
-                    ImGui::TreePop();
-                }
-                ImGui::PopID();
-            });
-        ImGui::TreePop();
+        Selection::ClearSelection();
     }
+
+    std::vector<Entity> deleted;
+    Handle selected = Selection::GetSelected();
+
+    EntityManager::ForEach<Transform>(
+        [&](const Entity entity, const Transform& trx)
+        {
+            bool isParent = false; // TODO
+            bool isSelected = selected.Is<Entity>() ? entity == selected.AsVal<Entity, EntityId>() : false;
+
+            ImGuiTreeNodeFlags flags =
+                ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanFullWidth
+                | (!isParent ? ImGuiTreeNodeFlags_Leaf : 0)
+                | (isSelected ? ImGuiTreeNodeFlags_Selected : 0);
+
+            ImGui::PushID(entity.GetId());
+            if (ImGui::TreeNodeEx(trx.GetName().c_str(), flags))
+            {
+                if (ImGui::IsItemClicked())
+                {
+                    Selection::SetSelected(Handle::CreateVal<Entity>(entity.GetId()));
+                }
+
+                if (ImGui::BeginPopupContextItem())
+                {
+                    if (ImGui::MenuItem("Delete"))
+                    {
+                        deleted.emplace_back(entity);
+                    }
+
+                    ImGui::EndPopup();
+                }
+
+                ImGui::TreePop();
+            }
+            ImGui::PopID();
+        });
 
 	ImGui::End();
 
     for (auto e : deleted)
         e.Destroy();
 
-    ImGuizmo::SetOrthographic(false);
-    ImGuizmo::BeginFrame();
-
-    ImGui::SetNextWindowPos(ImVec2(1024, 100), ImGuiCond_Appearing);
-    ImGui::SetNextWindowSize(ImVec2(256, 256), ImGuiCond_Appearing);
-
-    // create a window and insert the inspector
-    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_Appearing);
-    ImGui::SetNextWindowSize(ImVec2(320, 340), ImGuiCond_Appearing);
-    ImGui::Begin("Editor");
-    //if (ImGui::RadioButton("Full view", !useWindow)) useWindow = false;
-    //ImGui::SameLine();
-    //if (ImGui::RadioButton("Window", useWindow)) useWindow = true;
-
-    ImGui::Text("Camera");
-    bool viewDirty = false;
-    //if (ImGui::RadioButton("Perspective", isPerspective)) isPerspective = true;
-    //ImGui::SameLine();
-    //if (ImGui::RadioButton("Orthographic", !isPerspective)) isPerspective = false;
-    //if (isPerspective)
+    // Use transform gizmo if selected
+    if (selected.Is<Entity>())
     {
-        float fov = 60;
-        ImGui::SliderFloat("Fov", &fov, 20.f, 110.f);
+        Entity entity = selected.AsVal<Entity, EntityId>();
+        if (entity.IsValid())
+        {
+            auto& trx = entity.GetComponent<Transform>();
+            auto matrix = trx->GetMatrix();
+            EditTransform(s_cameraView.data, s_cameraProj.data, matrix.data, true);
+            trx->SetMatrix(matrix);
+        }
     }
-    //else
-    //{
-    //    ImGui::SliderFloat("Ortho width", &viewWidth, 1, 20);
-    //}
-    viewDirty |= ImGui::SliderFloat("Distance", &camDistance, 1.f, 10.f);
-    ImGui::SliderInt("Gizmo count", &gizmoCount, 1, 4);
-
-    //if (viewDirty || firstFrame)
-    //{
-    //    float eye[] = { cosf(camYAngle) * cosf(camXAngle) * camDistance, sinf(camXAngle) * camDistance, sinf(camYAngle) * cosf(camXAngle) * camDistance };
-    //    float at[] = { 0.f, 0.f, 0.f };
-    //    float up[] = { 0.f, 1.f, 0.f };
-    //    LookAt(eye, at, up, cameraView);
-    //    firstFrame = false;
-    //}
-
-    //ImGui::Text("X: %f Y: %f", io.MousePos.x, io.MousePos.y);
-    if (ImGuizmo::IsUsing())
-    {
-        ImGui::Text("Using gizmo");
-    }
-    else
-    {
-        ImGui::Text(ImGuizmo::IsOver() ? "Over gizmo" : "");
-        ImGui::SameLine();
-        ImGui::Text(ImGuizmo::IsOver(ImGuizmo::TRANSLATE) ? "Over translate gizmo" : "");
-        ImGui::SameLine();
-        ImGui::Text(ImGuizmo::IsOver(ImGuizmo::ROTATE) ? "Over rotate gizmo" : "");
-        ImGui::SameLine();
-        ImGui::Text(ImGuizmo::IsOver(ImGuizmo::SCALE) ? "Over scale gizmo" : "");
-    }
-    ImGui::Separator();
-    //for (int matId = 0; matId < gizmoCount; matId++)
-    //{
-    //    ImGuizmo::SetID(matId);
-    //
-    //    EditTransform(cameraView, cameraProjection, objectMatrix[matId], lastUsing == matId);
-    //    if (ImGuizmo::IsUsing())
-    //    {
-    //        lastUsing = matId;
-    //    }
-    //}
-
-    ImGui::End();
-
-    //ImGui::SetNextWindowPos(ImVec2(10, 350), ImGuiCond_Appearing);
-    //
-    //ImGui::SetNextWindowSize(ImVec2(940, 480), ImGuiCond_Appearing);
-    //ImGui::Begin("Other controls");
-    //if (ImGui::CollapsingHeader("Zoom Slider"))
-    //{
-    //    static float uMin = 0.4f, uMax = 0.6f;
-    //    static float vMin = 0.4f, vMax = 0.6f;
-    //    ImGui::Image((ImTextureID)(uint64_t)procTexture, ImVec2(900, 300), ImVec2(uMin, vMin), ImVec2(uMax, vMax));
-    //    {
-    //        ImGui::SameLine();
-    //        ImGui::PushID(18);
-    //        ImZoomSlider::ImZoomSlider(0.f, 1.f, vMin, vMax, 0.01f, ImZoomSlider::ImGuiZoomSliderFlags_Vertical);
-    //        ImGui::PopID();
-    //    }
-    //
-    //    {
-    //        ImGui::PushID(19);
-    //        ImZoomSlider::ImZoomSlider(0.f, 1.f, uMin, uMax);
-    //        ImGui::PopID();
-    //    }
-    //}
-    //if (ImGui::CollapsingHeader("Sequencer"))
-    //{
-    //    // let's create the sequencer
-    //    static int selectedEntry = -1;
-    //    static int firstFrame = 0;
-    //    static bool expanded = true;
-    //    static int currentFrame = 100;
-    //
-    //    ImGui::PushItemWidth(130);
-    //    ImGui::InputInt("Frame Min", &mySequence.mFrameMin);
-    //    ImGui::SameLine();
-    //    ImGui::InputInt("Frame ", &currentFrame);
-    //    ImGui::SameLine();
-    //    ImGui::InputInt("Frame Max", &mySequence.mFrameMax);
-    //    ImGui::PopItemWidth();
-    //    Sequencer(&mySequence, &currentFrame, &expanded, &selectedEntry, &firstFrame, ImSequencer::SEQUENCER_EDIT_STARTEND | ImSequencer::SEQUENCER_ADD | ImSequencer::SEQUENCER_DEL | ImSequencer::SEQUENCER_COPYPASTE | ImSequencer::SEQUENCER_CHANGE_FRAME);
-    //    // add a UI to edit that particular item
-    //    if (selectedEntry != -1)
-    //    {
-    //        const MySequence::MySequenceItem& item = mySequence.myItems[selectedEntry];
-    //        ImGui::Text("I am a %s, please edit me", SequencerItemTypeNames[item.mType]);
-    //        // switch (type) ....
-    //    }
-    //}
-    //
-    //// Graph Editor
-    //static GraphEditor::Options options;
-    //static GraphEditorDelegate delegate;
-    //static GraphEditor::ViewState viewState;
-    //static GraphEditor::FitOnScreen fit = GraphEditor::Fit_None;
-    //static bool showGraphEditor = true;
-    //
-    //if (ImGui::CollapsingHeader("Graph Editor"))
-    //{
-    //    ImGui::Checkbox("Show GraphEditor", &showGraphEditor);
-    //    GraphEditor::EditOptions(options);
-    //}
-
-    //ImGui::End();
-
-    //if (showGraphEditor)
-    //{
-    //    ImGui::Begin("Graph Editor", NULL, 0);
-    //    if (ImGui::Button("Fit all nodes"))
-    //    {
-    //        fit = GraphEditor::Fit_AllNodes;
-    //    }
-    //    ImGui::SameLine();
-    //    if (ImGui::Button("Fit selected nodes"))
-    //    {
-    //        fit = GraphEditor::Fit_SelectedNodes;
-    //    }
-    //    GraphEditor::Show(delegate, options, viewState, true, &fit);
-    //
-    //    ImGui::End();
-    //}
-}
-
-Camera SceneView::GetCamera()
-{
-    return s_camera;
-}
-
-Entity SceneView::GetSelected()
-{
-    return s_selected;
 }

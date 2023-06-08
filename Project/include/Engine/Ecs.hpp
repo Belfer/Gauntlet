@@ -431,6 +431,11 @@ namespace Engine
     /// </summary>
     struct Entity
     {
+        Entity() : m_id(-1) {}
+        Entity(std::size_t id)
+            : m_id(id)
+        {}
+
         inline bool operator <(const Entity& rhs) const { return GetId() < rhs.GetId(); }
         inline bool operator >(const Entity& rhs) const { return GetId() > rhs.GetId(); }
         inline bool operator ==(const Entity& rhs) const { return GetId() == rhs.GetId(); }

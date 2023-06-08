@@ -64,6 +64,7 @@ void File::Initialize()
 #if defined(PLATFORM_PC) || defined(PLATFORM_LINUX)
 	AddWildcard("[game]", GAME_PATH);
 	AddWildcard("[assets]", GAME_PATH"/Assets");
+	AddWildcard("[cache]", GAME_PATH"/Cache");
 	AddWildcard("[settings]", GAME_PATH"/Settings");
 	AddWildcard("[source]", GAME_PATH"/Source");
 
@@ -127,10 +128,16 @@ void File::Initialize()
 	// All platforms
 	if (!Exists("[settings]/.ini"))
 	{
-		Log::Info("Please provide a valid game name in the .ini file!");
-		File::WriteTextFile("[settings]/.ini", "Game");
+		Log::Warning("Not game .ini file, creating default.");
+		File::WriteTextFile("[settings]/.ini", "GameName");
 	}
 	auto gameStr = ReadTextFile("[settings]/.ini");
+	if (gameStr.empty())
+	{
+		gameStr = "GameName";
+		Log::Warning("Game .ini does not have game name, setting to default.");
+		File::WriteTextFile("[settings]/.ini", gameStr);
+	}
 
 #if defined(PLATFORM_PC)
 	char* pValue;
@@ -204,6 +211,14 @@ bool File::WriteTextFile(const std::string& filename, const std::string& text)
 
 void File::AddWildcard(const std::string& wildcard, const std::string& value)
 {
+	if (!Exists(value))
+	{
+		if (!CreateDirectory(value))
+		{
+			Log::Error("Failed to create directory!");
+			ASSERT(false, "Create directory failed!");
+		}
+	}
 	s_wildcards[wildcard] = value;
 }
 
@@ -256,7 +271,7 @@ bool File::CreateDirectory(const std::string& path)
 	}
 	return ret;
 #elif defined(PLATFORM_LINUX)
-
+	ASSERT(false, "Create directory not supported!");
 #else
 	ASSERT(false, "Create directory not supported!");
 #endif

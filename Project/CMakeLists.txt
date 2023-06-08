@@ -25,6 +25,7 @@ add_subdirectory (wren)
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (ENGINE_SRCS
+	"src/Engine/Systems/Renderer.cpp"
 	"src/Engine/Application.cpp"
 	"src/Engine/Audio.cpp"
 	"src/Engine/Data.cpp"
@@ -39,10 +40,9 @@ set (ENGINE_SRCS
 	"src/Engine/Physics.cpp"
 	"src/Engine/Profiler.cpp"
 	"src/Engine/Script.cpp"
+	"src/Engine/Thread.cpp"
 	"src/Engine/Time.cpp"
 	"src/Engine/Window.cpp"
-
-	"src/Engine/Systems/Renderer.cpp"
 )
 
 add_library (Engine STATIC ${ENGINE_SRCS})
@@ -51,12 +51,15 @@ target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (EDITOR_SRCS
 	"src/Editor/Application.cpp"
-	"src/Editor/Inspector.cpp"
-	"src/Editor/ProfilerView.cpp"
-	"src/Editor/DataView.cpp"
-	"src/Editor/SceneView.cpp"
-	"src/Editor/EntityView.cpp"
 	"src/Editor/AssetsView.cpp"
+	"src/Editor/Command.cpp"
+	"src/Editor/DataView.cpp"
+	"src/Editor/InspectorView.cpp"
+	
+	"src/Editor/ProfilerView.cpp"
+	"src/Editor/SceneView.cpp"
+	"src/Editor/Selection.cpp"
+	"src/Editor/View.cpp"
 )
 
 add_library (Editor STATIC ${EDITOR_SRCS})

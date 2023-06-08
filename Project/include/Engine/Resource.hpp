@@ -2,7 +2,12 @@
 
 #include "Engine/Guard.hpp"
 #include "Engine/Log.hpp"
-#include "Engine/Math.hpp"
+#include "Engine/TypeId.hpp"
+
+#include <cereal/cereal.hpp>
+#include <cereal/access.hpp>
+#include <cereal/types/vector.hpp>
+#include <cereal/types/unordered_map.hpp>
 
 #include <string>
 #include <vector>
@@ -10,171 +15,277 @@
 
 namespace Engine
 {
-	template <typename TData>
-	class ResourceData
+	enum struct ResourceStorage { NONE, DISK, MEMORY };
+
+	struct ResourceInfo
 	{
-	private:
-		template <typename TData2> friend class Resource;
-
-		static std::unordered_map<std::size_t, TData>& GetDataMap()
-		{
-			static std::unordered_map<std::size_t, TData> s_dataMap;
-			return s_dataMap;
-		}
-
-		static bool IsLoaded(std::size_t hash)
-		{
-			auto& dataMap = GetDataMap();
-			return dataMap.find(hash) != dataMap.end();
-		}
-
-		static const TData& GetData(std::size_t hash)
-		{
-			auto& dataMap = GetDataMap();
-
-			auto it = dataMap.find(hash);
-			ASSERT(it != dataMap.end() && "Map does not contain data!");
-			return it->second;
-		}
-
-		static bool Load(std::size_t hash, const std::string& filename)
-		{
-			auto& dataMap = GetDataMap();
-
-			auto it = dataMap.find(hash);
-			if (it != dataMap.end())
-				return true;
-
-			TData data;
-			if (!LoadImpl(filename, data))
-				return false;
-
-			dataMap.insert(std::make_pair(hash, data));
-			return true;
-		}
-
-		static bool Load(std::size_t hash, const TData& data)
-		{
-			auto& dataMap = GetDataMap();
-
-			auto it = dataMap.find(hash);
-			if (it == dataMap.end())
-				dataMap.insert(std::make_pair(hash, data));
-			else
-				it->second = data;
-
-			return true;
-		}
-
-		static bool Unload(std::size_t hash)
-		{
-			auto& dataMap = GetDataMap();
-
-			auto it = dataMap.find(hash);
-			if (it == dataMap.end())
-				return false;
-
-			dataMap.erase(it);
-
-			return true;
-		}
-
-		static bool LoadImpl(const std::string& filename, TData& data);
+		std::string filename;
+		ResourceStorage storage = ResourceStorage::NONE;
+		std::size_t hash = 0;
 	};
 
 	class IResource
 	{
 	public:
-		virtual const std::string& GetFilename() const = 0;
-		virtual std::size_t GetHash() const = 0;
+		IResource(std::size_t hash)
+			: m_hash(hash)
+		{}
 
-		virtual bool IsValid() const = 0;
+		virtual TypeId GetDataType() const = 0;
+		inline std::size_t GetHash() const { return m_hash; }
+
+		inline bool IsValid() const { return m_hash != 0; }
+		inline const std::string& GetFilename() const { return GetResource(m_hash).filename; }
+		inline ResourceStorage GetStorageType() const { return GetResource(m_hash).storage; }
+
 		virtual bool IsLoaded() const = 0;
 
 		virtual bool Load() const = 0;
 		virtual bool Load(void* data) const = 0;
+		virtual bool Save(const std::string& filename) const = 0;
 		virtual bool Unload() const = 0;
-	};
 
-	enum struct ResourceStorage { NONE, DISK, MEMORY };
+	protected:
+		static std::unordered_map<std::size_t, ResourceInfo>& GetResources()
+		{
+			static std::unordered_map<std::size_t, ResourceInfo> s_resources;
+			return s_resources;
+		}
+
+		static bool HasResource(std::size_t hash)
+		{
+			auto& resources = GetResources();
+			return resources.find(hash) != resources.end();
+		}
+
+		static const ResourceInfo& GetResource(std::size_t hash)
+		{
+			auto& resources = GetResources();
+			auto it = resources.find(hash);
+			ASSERT(it != resources.end(), "Resource not found!");
+			return it->second;
+		}
+
+		static void RegisterResource(std::size_t hash, const ResourceInfo& resource)
+		{
+			auto& resources = GetResources();
+			ASSERT(resources.find(hash) == resources.end(), "Registering already existing hash with new filename!");
+			resources.insert(std::make_pair(hash, resource));
+		}
+
+	private:
+		std::size_t m_hash = 0;
+	};
 
 	template <typename TData>
 	class Resource : public IResource
 	{
 	public:
-		Resource() : m_storage(ResourceStorage::NONE) { }
-		Resource(const std::string& filename, ResourceStorage storage = ResourceStorage::DISK)
-			: m_filename(filename)
-			, m_storage(storage)
-		{
-			static const std::hash<std::string> s_stringHashFn;
-			m_hash = s_stringHashFn(filename);//^ ctti::type_id<TData>().hash();
-		}
-		~Resource() {}
+		Resource();
+		Resource(std::size_t hash);
+		Resource(const std::string& filename, ResourceStorage storage = ResourceStorage::DISK);
+		~Resource();
 
-		inline const std::string& GetFilename() const override
-		{
-			return m_filename;
-		}
+		inline TypeId GetDataType() const override;
 
-		inline std::size_t GetHash() const override
-		{
-			return m_hash;
-		}
+		inline bool IsLoaded() const override;
 
-		inline bool IsValid() const override
-		{
-			return m_hash != 0 && !m_filename.empty();
-		}
+		inline TData& GetData() const;
 
-		inline bool IsLoaded() const override
-		{
-			return ResourceData<TData>::IsLoaded(m_hash);
-		}
+		inline bool Load() const override;
+		inline bool Load(void* data) const override;
+		inline bool Save(const std::string& filename) const override;
+		inline bool Unload() const override;
 
-		inline const TData& GetData() const
-		{
-			return ResourceData<TData>::GetData(m_hash);
-		}
-
-		inline bool Load() const override
-		{
-			ASSERT(m_storage == ResourceStorage::DISK, "Cannot load embedded resource with filename!");
-			if (!ResourceData<TData>::Load(m_hash, m_filename))
-			{
-				Log::Warning("Failed to load resource data: {}", m_filename);
-				return false;
-			}
-			return true;
-		}
-
-		inline bool Load(void* data) const override
-		{
-			ASSERT(m_storage == ResourceStorage::MEMORY, "Cannot load file resource from memory!");
-			if (!ResourceData<TData>::Load(m_hash, *static_cast<TData*>(data)))
-			{
-				Log::Warning("Failed to load resource data: {}", m_filename);
-				return false;
-			}
-			return true;
-		}
-
-		inline bool Unload() const override
-		{
-			if (!ResourceData<TData>::Unload(m_hash))
-			{
-				Log::Warning("Failed to unload resource data: {}", m_filename);
-				return false;
-			}
-			return true;
-		}
-
-		inline bool operator==(const Resource& r) { return m_hash == r.m_hash; }
-		inline bool operator!=(const Resource& r) { return m_hash != r.m_hash; }
+		inline bool operator==(const Resource<TData>& r) const { return GetHash() == r.GetHash(); }
+		inline bool operator!=(const Resource<TData>& r) const { return GetHash() != r.GetHash(); }
 
 	private:
-		std::string m_filename;
-		ResourceStorage m_storage;
-		std::size_t m_hash = 0;
+		static std::size_t MakeHash(const std::string& filename, ResourceStorage storage);
+
+		static std::unordered_map<std::size_t, TData>& GetStorage();
+
+		static bool LoadImpl(const Resource<TData>& res);
+		static bool LoadImpl(const Resource<TData>& res, TData& data);
+		static bool SaveImpl(const std::string& filename, const Resource<TData>& res);
+		static bool UnloadImpl(const Resource<TData>& res);
+
+		static bool Load(const Resource<TData>& res, TData& data);
+		static bool Unload(const Resource<TData>& res, TData& data);
+		static bool Save(const std::string& filename, const Resource<TData>& res, const TData& data);
+	};
+
+	// Resource implementation
+
+	template <typename TData>
+	Resource<TData>::Resource() : IResource(0) {}
+
+	template <typename TData>
+	Resource<TData>::Resource(std::size_t hash) : IResource(hash) {}
+
+	template <typename TData>
+	Resource<TData>::Resource(const std::string& filename, ResourceStorage storage = ResourceStorage::DISK)
+		: IResource(MakeHash(filename, storage))
+	{
+		if (!IResource::HasResource(GetHash()))
+		{
+			ResourceInfo resource;
+			resource.filename = filename;
+			resource.storage = storage;
+			resource.hash = GetHash();
+			IResource::RegisterResource(GetHash(), resource);
+		}
+	}
+
+	template <typename TData>
+	Resource<TData>::~Resource() {}
+
+	template <typename TData>
+	inline TypeId Resource<TData>::GetDataType() const
+	{
+		return Type<TData>::Id();
+	}
+
+	template <typename TData>
+	inline bool Resource<TData>::IsLoaded() const
+	{
+		auto& storage = GetStorage();
+		return storage.find(GetHash()) != storage.end();
+	}
+
+	template <typename TData>
+	inline TData& Resource<TData>::GetData() const
+	{
+		auto& storage = GetStorage();
+
+		auto it = storage.find(GetHash());
+		ASSERT(it != storage.end() && "Map does not contain data!");
+		return it->second;
+	}
+
+	template <typename TData>
+	inline bool Resource<TData>::Load() const
+	{
+		ASSERT(GetStorageType() == ResourceStorage::DISK, "Cannot load embedded resource with filename!");
+		if (!LoadImpl(*this))
+		{
+			Log::Warning("Failed to load resource data: {}", GetFilename());
+			return false;
+		}
+		return true;
+	}
+
+	template <typename TData>
+	inline bool Resource<TData>::Load(void* data) const
+	{
+		ASSERT(GetStorageType() == ResourceStorage::MEMORY, "Cannot load file resource from memory!");
+		if (!LoadImpl(*this, *static_cast<TData*>(data)))
+		{
+			Log::Warning("Failed to load resource data: {}", GetFilename());
+			return false;
+		}
+		return true;
+	}
+
+	template <typename TData>
+	inline bool Resource<TData>::Save(const std::string& filename) const
+	{
+		if (!SaveImpl(filename, *this))
+		{
+			Log::Warning("Failed to load resource data: {}", GetFilename());
+			return false;
+		}
+		return true;
+	}
+
+	template <typename TData>
+	inline bool Resource<TData>::Unload() const
+	{
+		if (!UnloadImpl(*this))
+		{
+			Log::Warning("Failed to unload resource data: {}", GetFilename());
+			return false;
+		}
+		return true;
+	}
+
+	template <typename TData>
+	std::size_t Resource<TData>::MakeHash(const std::string& filename, ResourceStorage storage)
+	{
+		static const std::hash<std::string> s_stringHashFn;
+		return Type<TData>::Id() ^ s_stringHashFn(filename) ^ (std::size_t)storage;
+	}
+
+	template <typename TData>
+	std::unordered_map<std::size_t, TData>& Resource<TData>::GetStorage()
+	{
+		static std::unordered_map<std::size_t, TData> s_storage;
+		return s_storage;
+	}
+
+	template <typename TData>
+	bool Resource<TData>::LoadImpl(const Resource<TData>& res)
+	{
+		TData data;
+		return LoadImpl(res, data);
+	}
+
+	template <typename TData>
+	bool Resource<TData>::LoadImpl(const Resource<TData>& res, TData& data)
+	{
+		auto& storage = GetStorage();
+
+		auto it = storage.find(res.GetHash());
+		if (it != storage.end())
+			return true;
+
+		if (!Load(res, data))
+			return false;
+
+		storage.insert(std::make_pair(res.GetHash(), data));
+
+		return true;
+	}
+
+	template <typename TData>
+	bool Resource<TData>::SaveImpl(const std::string& filename, const Resource<TData>& res)
+	{
+		auto& storage = GetStorage();
+
+		auto it = storage.find(res.GetHash());
+		ASSERT(it != storage.end(), "Data for resource not found!");
+
+		if (!Save(filename, res, it->second))
+			return false;
+
+		return true;
+	}
+
+	template <typename TData>
+	bool Resource<TData>::UnloadImpl(const Resource<TData>& res)
+	{
+		auto& storage = GetStorage();
+
+		auto it = storage.find(res.GetHash());
+		if (it == storage.end())
+			return false;
+
+		if (!Unload(res, it->second))
+			return false;
+
+		storage.erase(it);
+		return true;
+	}
+}
+
+namespace std
+{
+	template <typename TData>
+	struct hash<Engine::Resource<TData>>
+	{
+		size_t operator()(const Engine::Resource<TData>& x) const
+		{
+			return x.GetHash();
+		}
 	};
 }

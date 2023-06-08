@@ -1,4 +1,4 @@
-#include "Editor/Command.h"
+#include "Editor/Command.hpp"
 
 #include <vector>
 

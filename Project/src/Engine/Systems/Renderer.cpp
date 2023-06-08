@@ -1,8 +1,12 @@
 #include "Engine/Systems/Renderer.hpp"
+#include "Engine/Data.hpp"
 #include "Engine/Graphics.hpp"
 #include "Engine/Components/Transform.hpp"
 #include "Engine/Components/MeshFilter.hpp"
 #include "Engine/Components/MeshRenderer.hpp"
+
+// HIGH TODO: REMOVE THIS!!!
+#include "Editor/SceneView.hpp"
 
 using namespace Engine;
 
@@ -16,52 +20,72 @@ void Renderer::Update()
 
 struct ModelInstance
 {
-    Mat4 matrix = Mat4::Identity();
-    Vec4 diffuse = Vec4(1, 1, 1, 1);
-    Vec4 pbr = Vec4(1, 1, 0.5f, 0);
-    Vec4i maps = Vec4i(0, 0, 0, 0);
-    Vec4i pbrMaps = Vec4i(0, 0, 0, 0);
+    ModelInstance(const Mat4& matrix, Material& material)
+        : matrix(matrix)
+        , material(material)
+    {}
+
+    const Mat4& matrix;
+    Material& material;
 };
 
-static std::unordered_map<int, std::vector<ModelInstance>> s_drawCalls;
+struct DrawList
+{
+    std::unordered_map<Resource<Model>, std::vector<ModelInstance>> drawCalls;
+};
+
+static std::unordered_map<Resource<Shader>, DrawList> s_drawLists;
 
 void Renderer::Render()
 {
-    s_drawCalls.clear();
-
+    s_drawLists.clear();
+    
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
-        [&](Entity entity, const Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
+        [&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
         {
-            auto& instances = s_drawCalls[mf.GetMesh()];
-            ModelInstance instance;
-            instance.matrix = Mat4::TRS(trx.GetPosition(), trx.GetRotation(), trx.GetScale());
-            instance.diffuse = Vec4(1, 1, 1, 1);
-            instance.pbr = Vec4(1, 1, 0.5f, 0);
+            const auto& materials = mr.GetMaterials();
+            if (materials.size() == 0) return;
 
-            const auto& m = mr.GetMaterials();
-            instance.maps = Vec4i(m[0], m[1], 0, 0);
-            instance.pbrMaps = Vec4i(m[2], m[3], 0, 0);
-            instances.emplace_back(instance);
+            const auto& materialRes = materials[0];
+            if (!materialRes.IsLoaded()) return;
+            auto& material = materialRes.GetData();
+
+            const auto& shaderRes = material.GetShader();
+            if (!shaderRes.IsLoaded()) return;
+            auto& shader = shaderRes.GetData();
+
+            const auto& modelRes = mf.GetMesh();            
+            if (!modelRes.IsLoaded()) return;
+            const auto& model = modelRes.GetData();
+
+            auto& drawList = s_drawLists[shaderRes];
+            auto& instances = drawList.drawCalls[modelRes];
+            instances.emplace_back(ModelInstance(trx.GetMatrix(), material));
         });
-
-    Graphics::BatchBegin();
-    for (const auto& it : s_drawCalls)
+    
+    for (const auto& it : s_drawLists)
     {
-        for (const auto& i : it.second)
+        Graphics::BatchBegin();
+        for (const auto& it2 : it.second.drawCalls)
         {
-            Graphics::BatchInstance(i.matrix, i.diffuse, i.pbr, i.maps, i.pbrMaps);
+            for (const auto& i : it2.second)
+            {
+                Graphics::BatchInstance(i.matrix, i.material);
+            }
+            Graphics::BatchDraw(it2.first.GetData(), it2.second.size());
         }
-        Graphics::BatchDraw(it.first, it.second.size());
-    }
-    Graphics::BatchEnd();
+        Graphics::BatchEnd();
 
-    //Graphics.drawBegin(World.modelShader)
-    //Graphics.drawSetMat4(0, World.camViewProj)
-    //Graphics.drawSetVec3(2, World.camPos)
-    //Graphics.drawBindCubemap(3, 1, World.skyboxIrrMap)
-    //Graphics.drawBindCubemap(4, 2, World.skyboxPfMap)
-    //Graphics.drawBindTexture(5, 3, World.brdfLut)
-    //Graphics.drawEnd(Primitive.triangles)
+        //Graphics::DrawSkybox(Data::GetInt("SkyboxShader", DataTarget::GAME), Data::GetInt("Skybox", DataTarget::GAME), Editor::SceneView::GetCameraView(), Editor::SceneView::GetCameraProj());
+
+        Graphics::DrawBegin(it.first.GetData());
+        Graphics::DrawSetMat4(0, Editor::SceneView::GetCameraViewProj());
+        Graphics::DrawSetVec3(2, Editor::SceneView::GetCameraPos());
+        //Graphics::DrawBindCubemap(3, 1, Data::GetInt("SkyboxIrrMap", DataTarget::GAME));
+        //Graphics::DrawBindCubemap(4, 2, Data::GetInt("SkyboxPfMap", DataTarget::GAME));
+        //Graphics::DrawBindTexture(5, 3, Data::GetInt("BrdfLut", DataTarget::GAME));
+        Graphics::DrawEnd(Primitive::TRIANGLES);
+    }
 }
 
 void Renderer::Clean()

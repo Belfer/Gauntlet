@@ -4,6 +4,11 @@
 #include "Engine/Enum.hpp"
 #include "Engine/Resource.hpp"
 
+#include <cereal/cereal.hpp>
+#include <cereal/access.hpp>
+#include <cereal/types/vector.hpp>
+#include <cereal/types/unordered_map.hpp>
+
 #include <string>
 #include <vector>
 #include <array>
@@ -11,34 +16,75 @@
 
 namespace Engine
 {
-	struct ShaderData
+	ENUM_STRUCT(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
+
+	ENUM_STRUCT(ShaderParamType, int, FLOAT = 0, VEC4 = 1, COLOR = 2, TEXTURE_2D = 3);
+
+	struct ShaderParamInfo
 	{
-		std::string source;
+		std::string name = "";
+		ShaderParamType type = ShaderParamType::TEXTURE_2D;
 	};
 
-	struct TextureData
+	class Shader
 	{
+	public:
+		inline const std::string& GetSource() const { return m_source; }
+		inline void SetSource(const std::string& source) { m_source = source; }
+
+		inline const std::vector<ShaderParamInfo>& GetParams() const { return m_params; }
+		inline void SetParams(const std::vector<ShaderParamInfo>& params) { m_params = params; }
+
+	private:
+		friend class Graphics;
+
+		std::string m_source;
+		std::vector<ShaderParamInfo> m_params;
+
+		u32 id = -1;
+	};
+
+	class Texture
+	{
+	private:
+		friend class Graphics;
+		u32 id = -1;
+	};
+
+	class Texture2D : public Texture
+	{
+	public:
 		i32 width = 0;
 		i32 height = 0;
 		i32 channels = 0;
 		std::vector<unsigned char> pixels;
 	};
 
-	struct ModelData
+	class Cubemap : public Texture
 	{
+	public:
+		i32 width = 0;
+		i32 height = 0;
+		i32 channels = 0;
+		std::array<std::vector<unsigned char>, 6> pixels;
+	};
+
+	class Model
+	{
+	public:
 		struct Vertex
 		{
-			glm::vec4 position = glm::vec4(0, 0, 0, 1);
-			glm::vec4 normal = glm::vec4(0, 0, 0, 1);
-			glm::vec4 tangent = glm::vec4(0, 0, 0, 1);
-			glm::vec4 bitangent = glm::vec4(0, 0, 0, 1);
+			Vec4 position = Vec4(0, 0, 0, 1);
+			Vec4 normal = Vec4(0, 0, 0, 1);
+			Vec4 tangent = Vec4(0, 0, 0, 1);
+			Vec4 bitangent = Vec4(0, 0, 0, 1);
 
-			glm::vec2 texcoord0 = glm::vec2(0);
-			glm::vec2 texcoord1 = glm::vec2(0);
-			glm::vec2 texcoord2 = glm::vec2(0);
-			glm::vec2 texcoord3 = glm::vec2(0);
-			glm::vec4 bones = glm::vec4(-1);
-			glm::vec4 weights = glm::vec4(0);
+			Vec2 texcoord0 = Vec2(0, 0);
+			Vec2 texcoord1 = Vec2(0, 0);
+			Vec2 texcoord2 = Vec2(0, 0);
+			Vec2 texcoord3 = Vec2(0, 0);
+			Vec4 bones = Vec4(-1, -1, -1, -1);
+			Vec4 weights = Vec4(0, 0, 0, 0);
 		};
 
 		struct Triangle
@@ -50,28 +96,28 @@ namespace Engine
 
 		struct Material
 		{
-			glm::vec4 diffuse = glm::vec4(1.0f);
+			Vec4 diffuse = Vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
 			f32 metallic = 0.1f;
 			f32 roughness = 0.9f;
 			f32 ao = 0.5f;
 			f32 animationFrames = 0;
 
-			Resource<TextureData> albedoMap;
-			Resource<TextureData> normalMap;
-			Resource<TextureData> emmisionMap;
+			Resource<Texture2D> albedoMap;
+			Resource<Texture2D> normalMap;
+			Resource<Texture2D> emmisionMap;
 			i32 animationIdx = -1;
 
-			Resource<TextureData> metallicMap;
-			Resource<TextureData> roughnessMap;
-			Resource<TextureData> aoMap;
+			Resource<Texture2D> metallicMap;
+			Resource<Texture2D> roughnessMap;
+			Resource<Texture2D> aoMap;
 			i32 animationTime = 0;
 		};
 
 		struct Bone
 		{
 			std::size_t idx = 0;
-			glm::mat4 offset = glm::mat4(1);
+			Mat4 offset = Mat4::Identity();
 		};
 
 		struct Armature
@@ -83,7 +129,7 @@ namespace Engine
 		{
 			f32 duration = 0.f;
 			f32 speed = 0.f;
-			std::unordered_map<std::string, std::vector<glm::mat4>> keyframes;
+			std::unordered_map<std::string, std::vector<Mat4>> keyframes;
 		};
 
 		struct Mesh
@@ -99,57 +145,89 @@ namespace Engine
 		std::vector<Mesh> meshes;
 		std::vector<Material> materials;
 		std::vector<Animation> animations;
-	};
 
-	ENUM_STRUCT(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
-
-	struct Model
-	{
-		Resource<ModelData> data;
+	private:
+		friend class Graphics;
 
 		struct Part
 		{
-			unsigned primCount = 0;
-			unsigned firstIndex = 0;
-			unsigned baseVertex = 0;
+			u32 primCount = 0;
+			u32 firstIndex = 0;
+			u32 baseVertex = 0;
 		};
 		std::vector<Part> parts;
 	};
 
+	class Material
+	{
+	public:
+		inline const Resource<Shader>& GetShader() const { return m_shader; }
+		inline void SetShader(const Resource<Shader>& shader) { m_shader = shader; }
+
+		inline f32 GetFloat(const std::string& name) { return m_floats[name]; }
+		inline void SetFloat(const std::string& name, f32 v) { m_floats[name] = v; }
+
+		inline const Vec4& GetVec4(const std::string& name) { return m_vec4s[name]; }
+		inline void SetVec4(const std::string& name, const Vec4& v) { m_vec4s[name] = v; }
+
+		inline const Color& GetColor(const std::string& name) { return m_colors[name]; }
+		inline void SetColor(const std::string& name, const Color& v) { m_colors[name] = v; }
+
+		inline const Resource<Texture2D>& GetTexture2D(const std::string& name) { return m_textures2d[name]; }
+		inline void SetTexture2D(const std::string& name, const Resource<Texture2D>& v) { m_textures2d[name] = v; }
+
+	private:
+		friend struct MaterialSerial;
+
+		Resource<Shader> m_shader;
+		std::unordered_map<std::string, f32> m_floats;
+		std::unordered_map<std::string, Vec4> m_vec4s;
+		std::unordered_map<std::string, Color> m_colors;
+		std::unordered_map<std::string, Resource<Texture2D>> m_textures2d;
+	};
+
+	struct Light
+	{
+		Vec4 position = Vec4(0, -1, 0, 0);
+		Vec4 color = Vec4(1, 1, 1, 1);
+		Vec4 pad0;
+		Vec4 pad1;
+	};
+	
 	class Graphics
 	{
 	public:
-		static int LoadShader(const char* filename);
-		static int LoadShaderRes(const Resource<ShaderData>& res);
-		static int LoadTexture(const char* filename);
-		static int LoadTextureRes(const Resource<TextureData>& res);
-		static int LoadCubemap(const std::array<const char*, 6>& filenames);
-		static int LoadCubemapRes(const std::array<Resource<TextureData>, 6>& resArray);
-		static int LoadModel(const char* filename);
-		static int LoadModelRes(const Resource<ModelData>& res);
+		static bool CreateShader(Shader& shader);
+		static bool CreateTexture2D(Texture2D& texture);
+		static bool CreateCubemap(Cubemap& cubemap);
+		static bool CreateMesh(Model& model);
+
+		//static void DestroyShader(Shader& shader);
+		//static void DestroyTexture2D(Texture2D& texture);
+		//static void DestroyCubemap(Cubemap& cubemap);
+		//static void DestroyModel(Model& model);
 
 		static void BatchBegin();
-		static void BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4& pbr, const Vec4i& maps, const Vec4i& mapsPbr);
-		static void BatchDraw(int modelId, int count);
+		static void BatchInstance(const Mat4& matrix, Material& material);
+		static void BatchDraw(const Model& model, int count);
 		static void BatchEnd();
 
-		static void DrawBegin(int shaderId);
+		static void DrawBegin(const Shader& shader);
 		static void DrawSetFloat(int loc, float v);
 		static void DrawSetVec2(int loc, const Vec2& v);
 		static void DrawSetVec3(int loc, const Vec3& v);
 		static void DrawSetVec4(int loc, const Vec4& v);
 		static void DrawSetMat4(int loc, const Mat4& v);
-		static void DrawBindTexture(int i, int loc, int id);
-		//static void DrawBindTextureArray(int i, int loc, int id);
-		static void DrawBindCubemap(int loc, int i, int id);
+		static void DrawBindTexture2D(int i, int loc, const Texture2D& texture);
+		static void DrawBindCubemap(int i, int loc, const Cubemap& cubemap);
 		static void DrawEnd(Primitive p);
 
-		static int ConvoluteEnvMap(int shaderId, int cubemapId, int resolution);
-		static int PrefilterEnvMap(int shaderId, int cubemapId, int resolution);
-		static int GenBrdfLut(int shaderId, int resolution);
+		static Cubemap ConvoluteEnvMap(const Shader& shader, const Cubemap& cubemap, int resolution);
+		static Cubemap PrefilterEnvMap(const Shader& shader, const Cubemap& cubemap, int resolution);
+		static Texture2D GenBrdfLut(const Shader& shader, int resolution);
 
-		static void DrawScreen(int shaderId, int textureId);
-		static void DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const Mat4& proj);
+		static void DrawScreen(const Shader& shader, const Texture2D& texture);
+		static void DrawSkybox(const Shader& shader, const Cubemap& cubemap, const Mat4& view, const Mat4& proj);
 
 	private:
 		friend class Application;
@@ -163,17 +241,4 @@ namespace Engine
 		static void NewFrame();
 		static void EndFrame();
 	};
-
-	//class DebugDraw
-	//{
-	//public:
-	//
-	//private:
-	//	friend class Application;
-	//
-	//	static bool Initialize();
-	//	static void Shutdown();
-	//
-	//	static void Render();
-	//};
 }

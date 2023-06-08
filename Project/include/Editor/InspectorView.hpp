@@ -2,7 +2,7 @@
 
 namespace Editor
 {
-	class EntityView
+	class InspectorView
 	{
 	public:
 		static void Inspect(bool& show);

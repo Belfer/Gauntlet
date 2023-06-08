@@ -12,18 +12,19 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/matrix_decompose.hpp>
 
 using namespace Engine;
 
 //template <typename T>
-//static T FromValuePtr(float* vptr)
+//static T FromValuePtr(f32* vptr)
 //{
 //	T t;
 //	memcpy(t.data, vptr, sizeof(T));
 //	return t;
 //}
 
-Vec2 Vec2::FromValuePtr(float* vptr)
+Vec2 Vec2::FromValuePtr(f32* vptr)
 {
 	Vec2 v;
 	memcpy(v.data, vptr, sizeof(Vec2));
@@ -32,13 +33,13 @@ Vec2 Vec2::FromValuePtr(float* vptr)
 	//return FromValuePtr<Vec2>(vptr);
 }
 
-float Vec3::SqrMagnitude()
+f32 Vec3::SqrMagnitude()
 {
 	glm::vec3 v = glm::make_vec3(data);
 	return glm::dot(v, v);
 }
 
-float Vec3::Magnitude()
+f32 Vec3::Magnitude()
 {
 	glm::vec3 v = glm::make_vec3(data);
 	return glm::length(v);
@@ -50,12 +51,12 @@ Vec3 Vec3::Normalized()
 	return Vec3(v.x, v.y, v.z);
 }
 
-float Vec3::At(int i)
+f32 Vec3::At(i32 i)
 {
 	return data[i];
 }
 
-void Vec3::Set(float x, float y, float z)
+void Vec3::Set(f32 x, f32 y, f32 z)
 {
 	data[0] = x; data[1] = y; data[2] = z;
 }
@@ -77,19 +78,19 @@ Vec3 Vec3::Minus(const Vec3& rhs)
 	return Vec3(v.x, v.y, v.z);
 }
 
-Vec3 Vec3::Mul(float rhs)
+Vec3 Vec3::Mul(f32 rhs)
 {
 	glm::vec3 v = glm::make_vec3(data) * rhs;
 	return Vec3(v.x, v.y, v.z);
 }
 
-Vec3 Vec3::Div(float rhs)
+Vec3 Vec3::Div(f32 rhs)
 {
 	glm::vec3 v = glm::make_vec3(data) / rhs;
 	return Vec3(v.x, v.y, v.z);
 }
 
-float Vec3::Dot(const Vec3& a, const Vec3& b)
+f32 Vec3::Dot(const Vec3& a, const Vec3& b)
 {
 	return glm::dot(glm::make_vec3(a.data), glm::make_vec3(b.data));
 }
@@ -105,21 +106,21 @@ Vec3 Vec3::Cross(const Vec3& a, const Vec3& b)
 	return Vec3(v.x, v.y, v.z);
 }
 
-Vec3 Vec3::FromValuePtr(float* vptr)
+Vec3 Vec3::FromValuePtr(f32* vptr)
 {
 	Vec3 v;
 	memcpy(v.data, vptr, sizeof(Vec3));
 	return v;
 }
 
-Vec4 Vec4::FromValuePtr(float* vptr)
+Vec4 Vec4::FromValuePtr(f32* vptr)
 {
 	Vec4 v;
 	memcpy(v.data, vptr, sizeof(Vec4));
 	return v;
 }
 
-Vec4i Vec4i::FromValuePtr(int* vptr)
+Vec4i Vec4i::FromValuePtr(i32* vptr)
 {
 	Vec4i v;
 	memcpy(v.data, vptr, sizeof(Vec4i));
@@ -149,13 +150,13 @@ Vec3 Quat::EulerAngles() const
 	return Vec3::FromValuePtr(glm::value_ptr(e));
 }
 
-Quat Quat::Euler(float x, float y, float z)
+Quat Quat::Euler(f32 x, f32 y, f32 z)
 {
 	glm::quat q = glm::quat(glm::radians(glm::vec3(x, y, z)));
 	return Quat::FromValuePtr(glm::value_ptr(q));
 }
 
-Quat Quat::FromValuePtr(float* vptr)
+Quat Quat::FromValuePtr(f32* vptr)
 {
 	Quat q;
 	memcpy(q.data, vptr, sizeof(Quat));
@@ -172,7 +173,8 @@ Mat4 Mat4::Mul(const Mat4& rhs)
 
 Mat4 Mat4::Identity()
 {
-	return Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 1, 0), Vec4(0, 0, 0, 1));
+	static Mat4 s_identity = Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 1, 0), Vec4(0, 0, 0, 1));
+	return s_identity;
 }
 
 Mat4 Mat4::Zero()
@@ -189,13 +191,13 @@ Mat4 Mat4::LookAt(const Vec3& eye, const Vec3& center, const Vec3& up)
 	return Mat4::FromValuePtr(glm::value_ptr(m));
 }
 
-Mat4 Mat4::Ortho(float left, float right, float bottom, float top, float zNear, float zFar)
+Mat4 Mat4::Ortho(f32 left, f32 right, f32 bottom, f32 top, f32 zNear, f32 zFar)
 {
 	glm::mat4 m = glm::ortho(left, right, bottom, top, zNear, zFar);
 	return Mat4::FromValuePtr(glm::value_ptr(m));
 }
 
-Mat4 Mat4::Perspective(float fov, float aspect, float zNear, float zFar)
+Mat4 Mat4::Perspective(f32 fov, f32 aspect, f32 zNear, f32 zFar)
 {
 	glm::mat4 m = glm::perspective(glm::radians(fov), aspect, zNear, zFar);
 	return Mat4::FromValuePtr(glm::value_ptr(m));
@@ -221,7 +223,21 @@ Mat4 Mat4::TRS(const Vec3& pos, const Quat& rot, const Vec3& scl)
 	return Mat4::FromValuePtr(glm::value_ptr(m));
 }
 
-Mat4 Mat4::FromValuePtr(float* vptr)
+void Mat4::Decompose(const Mat4& m, Vec3& pos, Quat& rot, Vec3& scl)
+{
+	glm::mat4 transformation = glm::make_mat4(m.data);
+	glm::vec3 scale;
+	glm::quat rotation;
+	glm::vec3 translation;
+	glm::vec3 skew;
+	glm::vec4 perspective;
+	glm::decompose(transformation, scale, rotation, translation, skew, perspective);
+	pos = Vec3::FromValuePtr(glm::value_ptr(translation));
+	rot = Quat::FromValuePtr(glm::value_ptr(rotation));
+	scl = Vec3::FromValuePtr(glm::value_ptr(scale));
+}
+
+Mat4 Mat4::FromValuePtr(f32* vptr)
 {
 	Mat4 m;
 	memcpy(m.data, vptr, sizeof(Mat4));

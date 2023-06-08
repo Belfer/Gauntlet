@@ -1,5 +1,4 @@
 class Time {
-    
     foreign static deltaTime
     foreign static time
 }
@@ -57,7 +56,6 @@ class Data {
 }
 
 class File {
-    
     foreign static readTextFile(filename)
     foreign static writeTextFile(filename, text)
     foreign static exists(filename)
@@ -66,7 +64,6 @@ class File {
 // TODO: Move these
 
 class Device {
-    
     static PlatformPC      { 0 }
     static PlatformPS5     { 1 }
     static PlatformSwitch  { 2 }
@@ -82,3 +79,9 @@ foreign class Timer {
     foreign start()
     foreign elapsed()
 }
+
+/*foreign class Resource {
+    foreign getData()
+
+    foreign static create(type, filename)
+}*/

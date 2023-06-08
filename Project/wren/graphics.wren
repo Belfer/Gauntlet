@@ -1,6 +1,18 @@
-//foreign class ShaderResource {
-//    construct new(filename) { }
-//}
+foreign class Shader {
+    construct new() { }
+}
+
+foreign class Texture2D {
+    construct new() { }
+}
+
+foreign class Cubemap {
+    construct new() { }
+}
+
+foreign class Mesh {
+    construct new() { }
+}
 
 foreign class Primitive {
     construct new(i) { }
@@ -11,13 +23,13 @@ foreign class Primitive {
 }
 
 class Graphics {
-    foreign static loadShader(res)
-    foreign static loadTexture(res)
-    foreign static loadCubemap(res)
-    foreign static loadModel(res)
+    foreign static createShader(shader)
+    foreign static createTexture2D(texture)
+    foreign static createCubemap(cubemap)
+    foreign static createMesh(mesh)
 
     foreign static batchBegin()
-    foreign static batchInstance(model, diffuse, pbr, maps, mapsPbr)
+    foreign static batchInstance(model, material)
     foreign static batchDraw(modelId, count)
     foreign static batchEnd()
 

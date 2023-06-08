@@ -15,6 +15,8 @@
 
 using namespace Engine;
 
+static bool s_running = true;
+
 int Application::Run(int argc, char** argv)
 {
 	if (!Initialize())
@@ -94,7 +96,12 @@ void Application::Shutdown()
 
 bool Application::IsRunning()
 {
-	return Window::IsOpen();
+	return s_running && Window::IsOpen();
+}
+
+void Application::Close()
+{
+	s_running = false;
 }
 
 void Application::PollEvents()

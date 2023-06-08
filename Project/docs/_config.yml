@@ -1,0 +1,16 @@
+markdown: kramdown
+remote_theme: just-the-docs/just-the-docs
+title: xs game engine
+description: Documentation for the xs game engine
+baseurl: "/xs" # the subpath of your site, e.g. /blog
+url: "https://bredauniversitygames.github.io" # the base hostname & protocol for your site, e.g. http://example.com
+logo: "img/icon_tiny.webp"
+
+# Aux links for the upper right navigation
+aux_links:
+  "Download":
+    - "https://github.com/BredaUniversityGames/xs/releases"
+  "Contribute":
+    - "https://github.com/BredaUniversityGames/xs"
+
+footer_content: "xs - made with ❤ at Breda University of Applied Sciences"

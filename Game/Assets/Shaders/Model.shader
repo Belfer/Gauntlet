@@ -1,3 +1,21 @@
+#ifdef PARAMS
+{
+    "properties": {
+        "Albedo": { "Color": [0, 0, 0, 0] },
+        "Metallic": { "Float": 1 },
+        "Roughness": { "Float": [0, 0, 0, 0] },
+        "Ao": { "Float": [0, 0, 0, 0] },
+        "AlbedoMap": { "Texture2D": "White" },
+        "NormalMap": { "Texture2D": "Blue" },
+        "EmissionMap": { "Texture2D": "Black" },
+        "MetallicMap": { "Texture2D": "White" },
+        "RoughnessMap": { "Texture2D": "White" },
+        "AoMap": { "Texture2D": "White" },
+    }
+}
+#endif
+
+#ifdef GLSL
 #ifdef VERT_SHADER
 
 layout (location = 0) in vec4 a_position;
@@ -208,7 +226,7 @@ void main()
     I = pow(I, vec3(GAMMA_EXP));
 
     // Final color
-    p_fragcolor = vec4(I, alpha);
+    p_fragcolor = vec4(albedo, alpha);
 }
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs
@@ -306,3 +324,4 @@ vec3 Irradiance(vec3 albedo, float metallic, float roughness, float ao, vec3 F0,
     return I;
 }
 #endif
+#endif // GLSL

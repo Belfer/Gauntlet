@@ -27,7 +27,7 @@
 #if defined EMULATE_GL_ES
 #define GLSL_VERSION "#version 460 core\n#define EMULATE_GL_ES\n"
 #else
-#define GLSL_VERSION "#version 460 core\n"
+#define GLSL_VERSION "#version 460 core\n#define GLSL\n"
 #endif
 
 #elif defined __arm__
@@ -53,32 +53,6 @@
 
 using namespace Engine;
 
-struct Shader
-{
-    Resource<ShaderData> data;
-    u32 id = -1;
-};
-
-struct Texture
-{
-    Resource<TextureData> data;
-    u32 id = -1;
-};
-
-struct Cubemap
-{
-    std::array<Resource<TextureData>, 6> data;
-    u32 id = -1;
-};
-
-struct Light
-{
-    glm::vec4 position = glm::vec4(0, -1, 0, 0);
-    glm::vec4 color = glm::vec4(1, 1, 1, 1);
-    glm::vec4 pad0;
-    glm::vec4 pad1;
-};
-
 struct DrawCtx
 {
     u32 vao = 0; // Vertex array object
@@ -88,8 +62,8 @@ struct DrawCtx
     u32 tbo = 0; // Texture buffer object
     u32 lbo = 0; // Light buffer object
 
-    std::vector<ModelData::Vertex> vertices;
-    std::vector<ModelData::Triangle> triangles;
+    std::vector<Model::Vertex> vertices;
+    std::vector<Model::Triangle> triangles;
 
 #if defined GL_BACKEND && !defined EMULATE_GL_ES
     std::vector<u64> textures;
@@ -145,9 +119,9 @@ struct DrawBatch
 
 struct DrawData
 {
-    glm::mat4 matrix = glm::mat4(1.0f);
+    Mat4 matrix = Mat4::Identity();
 
-    glm::vec4 diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+    Color diffuse = Color(1, 1, 1, 1);
 
     f32 metallic = 0.5f;
     f32 roughness = 0.5f;
@@ -171,11 +145,6 @@ static CubemapCtx cubemap_ctx;
 static DebugCtx debug_ctx;
 
 static DrawBatch batch;
-
-static std::vector<Shader> shaders;
-static std::vector<Texture> textures;
-static std::vector<Cubemap> cubemaps;
-static std::vector<Model> models;
 
 static const char* GetGlSource(GLenum source)
 {
@@ -377,7 +346,7 @@ static void InitializeCtxBuffers()
     for (i32 i = 0; i < 8; i++)
     {
         glEnableVertexAttribArray(i);
-        glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, sizeof(ModelData::Vertex), (GLvoid*)(i * sizeof(glm::vec4)));
+        glVertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, sizeof(Model::Vertex), (GLvoid*)(i * sizeof(Vec4)));
     }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -385,13 +354,13 @@ static void InitializeCtxBuffers()
     for (i32 i = 0; i < 6; i++)
     {
         glEnableVertexAttribArray(8 + i);
-        glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, 32 * sizeof(f32), (GLvoid*)(i * sizeof(glm::vec4)));
+        glVertexAttribPointer(8 + i, 4, GL_FLOAT, GL_FALSE, 32 * sizeof(f32), (GLvoid*)(i * sizeof(Vec4)));
         glVertexAttribDivisor(8 + i, 1);
     }
     for (i32 i = 5; i < 8; i++)
     {
         glEnableVertexAttribArray(8 + i);
-        glVertexAttribIPointer(8 + i, 4, GL_INT, 32 * sizeof(i32), (GLvoid*)(i * sizeof(glm::ivec4)));
+        glVertexAttribIPointer(8 + i, 4, GL_INT, 32 * sizeof(i32), (GLvoid*)(i * sizeof(Vec4i)));
         glVertexAttribDivisor(8 + i, 1);
     }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -461,11 +430,11 @@ static void InitializeCtxBuffers()
 static void UpdateCtxBufferData()
 {
     glBindBuffer(GL_ARRAY_BUFFER, ctx.vbo);
-    glBufferData(GL_ARRAY_BUFFER, ctx.vertices.size() * sizeof(ModelData::Vertex), ctx.vertices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, ctx.vertices.size() * sizeof(Model::Vertex), ctx.vertices.data(), GL_STATIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ctx.ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, ctx.triangles.size() * sizeof(ModelData::Triangle), ctx.triangles.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, ctx.triangles.size() * sizeof(Model::Triangle), ctx.triangles.data(), GL_STATIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
@@ -532,26 +501,6 @@ void Graphics::Reload()
     batch.data.clear();
     batch.cmds.clear();
     UpdateBatchBufferData();
-
-    for (auto& i : shaders)
-    {
-        glDeleteProgram(i.id);
-        if (i.data.IsLoaded()) i.data.Unload();
-    }
-    shaders.clear();
-
-    for (auto& i : textures)
-    {
-        glDeleteTextures(1, &i.id);
-        if (i.data.IsLoaded()) i.data.Unload();
-    }
-    textures.clear();
-
-    for (auto& i : models)
-    {
-        if (i.data.IsLoaded()) i.data.Unload();
-    }
-    models.clear();
 }
 
 void Graphics::Shutdown()
@@ -680,10 +629,10 @@ static bool LinkProgram(GLuint program)
     return status != 0;
 }
 
-static int CreateShader(const std::string& src)
+bool Graphics::CreateShader(Shader& shader)
 {
-    auto vsStr = std::string(GLSL_VERT_SHADER) + src;
-    auto fsStr = std::string(GLSL_FRAG_SHADER) + src;
+    auto vsStr = std::string(GLSL_VERT_SHADER) + shader.GetSource();
+    auto fsStr = std::string(GLSL_FRAG_SHADER) + shader.GetSource();
 
     const char* const vsSrc = vsStr.c_str();
     const char* const fsSrc = fsStr.c_str();
@@ -697,14 +646,14 @@ static int CreateShader(const std::string& src)
     if (!ret)
     {
         Log::Error("Renderer failed to compile vertex shader");
-        return -1;
+        return false;
     }
 
     ret = CompileShader(&frag_shader, GL_FRAGMENT_SHADER, fsSrc);
     if (!ret)
     {
         Log::Error("Renderer failed to compile fragment shader");
-        return -1;
+        return false;
     }
 
     glAttachShader(program, vert_shader);
@@ -716,69 +665,59 @@ static int CreateShader(const std::string& src)
         glDeleteShader(frag_shader);
         glDeleteProgram(program);
         Log::Error("Renderer failed to link shader program");
-        return -1;
+        return false;
     }
 
     glDeleteShader(vert_shader);
     glDeleteShader(frag_shader);
-    return program;
+
+    shader.id = program;
+    return true;
 }
 
-int Graphics::LoadShader(const char* filename)
+template<>
+bool Resource<Shader>::Load(const Resource<Shader>& res, Shader& data)
 {
-    return LoadShaderRes(Resource<ShaderData>(filename));
-}
-
-int Graphics::LoadShaderRes(const Resource<ShaderData>& res)
-{
-    Shader shader;
-    shader.data = res;
-
-    if (!res.Load())
+    if (res.GetStorageType() == ResourceStorage::DISK)
     {
-        Log::Error("Failed to load shader: {}", res.GetFilename());
-        return -1;
+        std::ifstream is(File::GetPath(res.GetFilename()));
+        if (is.fail())
+            return false;
+
+        std::stringstream ss;
+        ss << is.rdbuf();
+        data.SetSource(ss.str());
+
+        // TODO: Parse from file
+        std::vector<ShaderParamInfo> params
+        {
+            ShaderParamInfo { "Albedo", ShaderParamType::COLOR },
+            ShaderParamInfo { "Metallic", ShaderParamType::FLOAT },
+            ShaderParamInfo { "Roughness", ShaderParamType::FLOAT },
+            ShaderParamInfo { "Ao", ShaderParamType::FLOAT },
+            ShaderParamInfo { "AlbedoMap", ShaderParamType::TEXTURE_2D },
+            ShaderParamInfo { "NormalMap", ShaderParamType::TEXTURE_2D },
+            ShaderParamInfo { "EmissionMap", ShaderParamType::TEXTURE_2D },
+            ShaderParamInfo { "MetallicMap", ShaderParamType::TEXTURE_2D },
+            ShaderParamInfo { "RoughnessMap", ShaderParamType::TEXTURE_2D },
+            ShaderParamInfo { "AoMap", ShaderParamType::TEXTURE_2D },
+        };
+        data.SetParams(params);
     }
 
-    const auto& data = res.GetData();
-
-    shader.id = CreateShader(data.source);
-    if (shader.id == -1)
-    {
-        Log::Error("Failed to compile shader: {}", res.GetFilename());
-
-        res.Unload();
-        return -1;
-    }
-
-    res.Unload();
-
-    shaders.emplace_back(shader);
-    return shaders.size() - 1;
+    return true;
 }
 
-#if defined GL_BACKEND && !defined EMULATE_GL_ES
-static i32 GetTextureIdx(int textureId)
+template<>
+bool Resource<Shader>::Unload(const Resource<Shader>& res, Shader& data)
 {
-    ASSERT(textureId >= 0 && textureId < textures.size(), "Invalid texture ID!");
-
-    const auto& texture = textures[textureId];
-    GLuint64 handle = glGetTextureHandleARB(texture.id);
-    if (!glIsTextureHandleResidentARB(handle))
-    {
-        glMakeTextureHandleResidentARB(handle);
-        ctx.textures.emplace_back(handle);
-    }
-    
-    auto it = std::find(ctx.textures.begin(), ctx.textures.end(), handle);
-    ASSERT(it != ctx.textures.end());
-    return it - ctx.textures.begin();
+    return true;
 }
-#endif
 
-int Graphics::LoadTexture(const char* filename)
+template<>
+bool Resource<Shader>::Save(const std::string& filename, const Resource<Shader>& res, const Shader& data)
 {
-    return LoadTextureRes(Resource<TextureData>(filename));
+    return false;
 }
 
 static void GetFormats(i32 channels, GLint& internalFormat, GLenum& format)
@@ -799,22 +738,12 @@ static void GetFormats(i32 channels, GLint& internalFormat, GLenum& format)
     }
 }
 
-int Graphics::LoadTextureRes(const Resource<TextureData>& res)
+bool Graphics::CreateTexture2D(Texture2D& texture)
 {
-    stbi_set_flip_vertically_on_load(true);
-
 #if defined GL_BACKEND && !defined EMULATE_GL_ES
-    Texture texture;
-    texture.data = res;
-
-    if (!res.IsLoaded()) res.Load();
-    ASSERT(res.IsLoaded(), "Failed to load resource!");
-
-    const auto& data = res.GetData();
-
     GLint internalFormat = GL_INVALID_VALUE;
     GLenum format = GL_INVALID_VALUE;
-    GetFormats(data.channels, internalFormat, format);
+    GetFormats(texture.channels, internalFormat, format);
 
     glGenTextures(1, &texture.id);
     glBindTexture(GL_TEXTURE_2D, texture.id);
@@ -823,14 +752,11 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, data.width, data.height, 0, format, GL_UNSIGNED_BYTE, data.pixels.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, texture.width, texture.height, 0, format, GL_UNSIGNED_BYTE, texture.pixels.data());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     glBindTexture(GL_TEXTURE_2D, 0);
-    res.Unload();
-
-    textures.emplace_back(texture);
-    return textures.size() - 1;
+    return true;
 
 #elif defined GLES_BACKEND || defined EMULATE_GL_ES
     // TODO: Use bindless textures if supported, otherwise texture array
@@ -875,8 +801,11 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
     Texture texture;
     texture.data = res;
 
-    if (!res.IsLoaded()) res.Load();
-    ASSERT(res.IsLoaded(), "Failed to load resource!");
+    if (!res.IsLoaded() && !res.Load())
+    {
+        Log::Error("Failed to load texture: {}", res.GetFilename());
+        return -1;
+    }
 
     const auto& data = res.GetData();
     ASSERT(data.channels == 4, "Only RGBA textures can be loaded!");
@@ -904,81 +833,75 @@ int Graphics::LoadTextureRes(const Resource<TextureData>& res)
 #endif
 }
 
-int Graphics::LoadCubemap(const std::array<const char*, 6>& filenames)
+template<>
+bool Resource<Texture2D>::Load(const Resource<Texture2D>& res, Texture2D& data)
 {
-    auto resArray = std::array<Resource<TextureData>, 6>
+    if (res.GetStorageType() == ResourceStorage::DISK)
     {
-        Resource<TextureData>(filenames[0]),
-        Resource<TextureData>(filenames[1]),
-        Resource<TextureData>(filenames[2]),
-        Resource<TextureData>(filenames[3]),
-        Resource<TextureData>(filenames[4]),
-        Resource<TextureData>(filenames[5])
-    };
-    return LoadCubemapRes(resArray);
+        stbi_set_flip_vertically_on_load(true);
+        auto pData = stbi_load(File::GetPath(res.GetFilename()).c_str(), &data.width, &data.height, &data.channels, 4);
+        if (pData == nullptr)
+            return false;
+
+        data.channels = 4;
+
+        data.pixels.resize((i64)data.width * (i64)data.height * 4);
+        memcpy(data.pixels.data(), pData, data.pixels.size());
+        stbi_image_free(pData);
+    }
+
+    return true;
 }
 
-int Graphics::LoadCubemapRes(const std::array<Resource<TextureData>, 6>& resArray)
+template<>
+bool Resource<Texture2D>::Unload(const Resource<Texture2D>& res, Texture2D& data)
 {
-    stbi_set_flip_vertically_on_load(false);
+    return true;
+}
 
-    Cubemap cubemap;
-    cubemap.data = resArray;
+template<>
+bool Resource<Texture2D>::Save(const std::string& filename, const Resource<Texture2D>& res, const Texture2D& data)
+{
+    return false;
+}
 
+bool Graphics::CreateCubemap(Cubemap& cubemap)
+{
     glGenTextures(1, &cubemap.id);
     glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
 
     int i = 0;
-    for (const auto& res : resArray)
+    for (const auto& pixels : cubemap.pixels)
     {
-        if (!res.IsLoaded()) res.Load();
-        ASSERT(res.IsLoaded(), "Failed to load resource!");
-
-        const auto& data = res.GetData();
-
         GLint internalFormat = GL_INVALID_VALUE;
         GLenum format = GL_INVALID_ENUM;
-        GetFormats(data.channels, internalFormat, format);
+        GetFormats(cubemap.channels, internalFormat, format);
 
-        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, internalFormat, data.width, data.height, 0, format, GL_UNSIGNED_BYTE, data.pixels.data());
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (i++), 0, internalFormat, cubemap.width, cubemap.height, 0, format, GL_UNSIGNED_BYTE, pixels.data());
 
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-
-        res.Unload();
-        i++;
     }
 
-    cubemaps.emplace_back(cubemap);
-    return cubemaps.size() - 1;
+    return true;
 }
 
-int Graphics::LoadModel(const char* filename)
+bool Graphics::CreateMesh(Model& model)
 {
-    return LoadModelRes(Resource<ModelData>(filename));
-}
+    model.parts.reserve(model.meshes.size());
 
-int Graphics::LoadModelRes(const Resource<ModelData>& res)
-{
-    Model model;
-    model.data = res;
-
-    if (!res.Load()) return -1;
-    const auto& data = res.GetData();
-    model.parts.reserve(data.meshes.size());
-
-    for (const auto& mesh : data.meshes)
+    for (const auto& mesh : model.meshes)
     {
         std::size_t vidx = ctx.vertices.size();
         ctx.vertices.resize(ctx.vertices.size() + mesh.vertices.size());
-        memcpy(&ctx.vertices[vidx], mesh.vertices.data(), mesh.vertices.size() * sizeof(ModelData::Vertex));
+        memcpy(&ctx.vertices[vidx], mesh.vertices.data(), mesh.vertices.size() * sizeof(Model::Vertex));
 
         std::size_t tidx = ctx.triangles.size();
         ctx.triangles.resize(ctx.triangles.size() + mesh.triangles.size());
-        memcpy(&ctx.triangles[tidx], mesh.triangles.data(), mesh.triangles.size() * sizeof(ModelData::Triangle));
+        memcpy(&ctx.triangles[tidx], mesh.triangles.data(), mesh.triangles.size() * sizeof(Model::Triangle));
 
         Model::Part part;
         part.primCount = (u32)mesh.triangles.size() * 3;
@@ -996,11 +919,353 @@ int Graphics::LoadModelRes(const Resource<ModelData>& res)
     }
 
     UpdateCtxBufferData();
+    return true;
+}
 
-    res.Unload();
+static Mat4 AssimpMat4(const aiMatrix4x4& m)
+{
+    Mat4 mm = Mat4::Identity();
+    for (std::size_t i = 0; i < 4; ++i)
+        for (std::size_t j = 0; j < 4; ++j)
+            mm[i][j] = m[i][j];
+    return mm;
+}
 
-    models.emplace_back(model);
-    return models.size() - 1;
+static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Model& data)
+{
+    for (std::size_t i = 0; i < pNode->mNumChildren; ++i)
+    {
+        auto pChild = pNode->mChildren[i];
+        AssimpLoadNode(pScene, pChild, data);
+    }
+
+    if (pNode->mNumMeshes == 0)
+        return;
+
+    for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
+    {
+        auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];
+        Model::Mesh mesh;
+
+        if (pScene->HasMaterials())
+        {
+            mesh.materialIdx = pMesh->mMaterialIndex;
+        }
+
+        // Extract vertex data
+        mesh.vertices.resize(pMesh->mNumVertices);
+        for (std::size_t v = 0; v < pMesh->mNumVertices; ++v)
+        {
+            auto& vert = mesh.vertices[v];
+
+            const auto& p = pMesh->mVertices[v];
+            vert.position = Vec4(p.x, p.y, p.z, 1.0f);
+
+            if (pMesh->HasNormals())
+            {
+                const auto& n = pMesh->mNormals[v];
+                vert.normal = Vec4(n.x, n.y, n.z, 1.0f);
+            }
+
+            if (pMesh->HasTangentsAndBitangents())
+            {
+                const auto& t = pMesh->mTangents[v];
+                const auto& bt = pMesh->mBitangents[v];
+                vert.tangent = Vec4(t.x, t.y, t.z, 1.0f);
+                vert.bitangent = Vec4(bt.x, bt.y, bt.z, 0.0f);
+            }
+
+            if (pMesh->HasTextureCoords(0))
+            {
+                const auto& tc = pMesh->mTextureCoords[0][v];
+                vert.texcoord0 = Vec2(tc.x, tc.y);
+            }
+
+            if (pMesh->HasVertexColors(0))
+            {
+                const auto& c = pMesh->mColors[0][v];
+                vert.position.w = c.r;
+                vert.normal.w = c.g;
+                vert.tangent.w = c.b;
+                vert.bitangent.w = c.a;
+            }
+        }
+
+        // Extract bone data
+        if (pMesh->HasBones())
+        {
+            for (std::size_t b = 0; b < pMesh->mNumBones; ++b)
+            {
+                const auto pBone = pMesh->mBones[b];
+
+                Model::Bone bone;
+                bone.idx = b;
+                bone.offset = AssimpMat4(pBone->mOffsetMatrix);
+                mesh.armature.bones.insert(std::make_pair(pBone->mName.C_Str(), bone));
+
+                for (std::size_t w = 0; w < pBone->mNumWeights; w++)
+                {
+                    const auto& weight = pBone->mWeights[w];
+                    auto& vert = mesh.vertices[weight.mVertexId];
+
+                    for (std::size_t i = 0; i < 4; ++i)
+                    {
+                        if (vert.bones[i] != -1 && vert.weights[i] > weight.mWeight)
+                            continue;
+
+                        vert.bones[i] = (f32)b;
+                        vert.weights[i] = weight.mWeight;
+                        break;
+                    }
+                }
+            }
+        }
+
+        mesh.triangles.resize(pMesh->mNumFaces);
+        for (std::size_t f = 0; f < pMesh->mNumFaces; ++f)
+        {
+            const auto& face = pMesh->mFaces[f];
+            assert(face.mNumIndices == 3 && "Only triangles are supported!");
+
+            mesh.triangles[f].a = face.mIndices[0];
+            mesh.triangles[f].b = face.mIndices[1];
+            mesh.triangles[f].c = face.mIndices[2];
+            //for (std::size_t i = 0; i < face.mNumIndices; ++i)
+        }
+
+        data.meshes.emplace_back(mesh);
+    }
+}
+
+static void AssimpCalcHierarchy(const aiScene* pScene, std::unordered_map<std::string, Mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
+{
+    /*std::string name = pNode->mName.C_Str();
+
+    const aiAnimation* pAnimation = pScene->mAnimations[0];
+
+    aiMatrix4x4 transform = pNode->mTransformation;
+
+    const aiNodeAnim* pNodeAnim = FindNodeAnim(pAnimation, name);
+
+    if (pNodeAnim)
+    {
+        // Interpolate scaling and generate scaling transformation matrix
+        aiVector3D scale;
+        //CalcInterpolatedScaling(Scaling, AnimationTime, pNodeAnim);
+        //Matrix4f ScalingM;
+        //ScalingM.InitScaleTransform(Scaling.x, Scaling.y, Scaling.z);
+
+        // Interpolate rotation and generate rotation transformation matrix
+        aiQuaternion rotation;
+        //CalcInterpolatedRotation(RotationQ, AnimationTime, pNodeAnim);
+        //Matrix4f RotationM = Matrix4f(RotationQ.GetMatrix());
+
+        // Interpolate translation and generate translation transformation matrix
+        aiVector3D translation;
+        //CalcInterpolatedPosition(Translation, AnimationTime, pNodeAnim);
+        //Matrix4f TranslationM;
+        //TranslationM.InitTranslationTransform(Translation.x, Translation.y, Translation.z);
+
+        // Combine the above transformations
+        //transform = TranslationM * RotationM * ScalingM;
+    }
+
+    aiMatrix4x4 global = parent * transform;
+
+    matrices[name] = m_GlobalInverseTransform * GlobalTransformation * m_BoneInfo[BoneIndex].BoneOffset;
+
+    for (std::size_t i = 0; i < pNode->mNumChildren; i++) {
+        Assimp_CalcHierarchy(pScene, matrices, animTime, pNode->mChildren[i], global);
+    }*/
+}
+
+static bool AssimpLoadTextureResource(const std::string& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<Texture2D>& resource)
+{
+    int numTextures = pMaterial->GetTextureCount(type);
+    if (numTextures == 0)
+        return false;
+
+    aiString textureName;
+    if (pMaterial->Get(AI_MATKEY_TEXTURE(type, 0), textureName) != aiReturn_SUCCESS)
+        return false;
+
+    if (auto texture = pScene->GetEmbeddedTexture(textureName.C_Str()))
+    {
+        resource = Resource<Texture2D>(filename + "/" + textureName.C_Str(), ResourceStorage::MEMORY);
+        Texture2D data;
+
+        stbi_set_flip_vertically_on_load(true);
+        auto pData = stbi_load_from_memory((stbi_uc*)texture->pcData, texture->mWidth * sizeof(aiTexel), &data.width, &data.height, &data.channels, 4);
+        if (pData == nullptr)
+            return false;
+
+        data.channels = 4;
+        data.pixels.resize((i64)data.width * (i64)data.height * 4);
+        memcpy(data.pixels.data(), pData, data.pixels.size());
+        stbi_image_free(pData);
+
+        return resource.Load(&data);
+    }
+
+    resource = Resource<Texture2D>(textureName.C_Str(), ResourceStorage::DISK);
+    return true;
+}
+
+template<>
+bool Resource<Model>::Load(const Resource<Model>& res, Model& data)
+{
+    if (res.GetStorageType() == ResourceStorage::DISK)
+    {
+        // Create an instance of the Importer class
+        Assimp::Importer importer;
+        importer.SetPropertyInteger(AI_CONFIG_PP_SLM_VERTEX_LIMIT, 65536);
+
+        // And have it read the given file with some example postprocessing
+        // Usually - if speed is not the most important aspect for you - you'll
+        // probably to request more postprocessing than we do in this example.
+        const aiScene* pScene = importer.ReadFile(File::GetPath(res.GetFilename()),
+            aiProcess_CalcTangentSpace |
+            aiProcess_Triangulate |
+            aiProcess_JoinIdenticalVertices |
+            aiProcess_GenSmoothNormals |
+            aiProcess_SplitLargeMeshes |
+            //aiProcess_ValidateDataStructure |
+            aiProcess_ImproveCacheLocality |
+            aiProcess_RemoveRedundantMaterials |
+            aiProcess_OptimizeMeshes |
+            //aiProcess_OptimizeGraph |
+            aiProcess_SortByPType);
+
+        // If the import failed, report it
+        if (pScene == nullptr)
+        {
+            Log::Error(importer.GetErrorString());
+            return false;
+        }
+
+        // Extract material data
+        if (pScene->HasMaterials())
+        {
+            data.materials.resize(pScene->mNumMaterials);
+            for (std::size_t i = 0; i < pScene->mNumMaterials; ++i)
+            {
+                const auto pMaterial = pScene->mMaterials[i];
+                auto& material = data.materials[i];
+
+                aiColor3D c(1.f, 1.f, 1.f);
+                if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
+                    material.diffuse = Vec4(c.r, c.g, c.b, 1.0f);
+
+                // Load textures
+                //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
+                //    Log::Warning("Failed to load albedo texture from model: {}", filename);
+                //
+                //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, material.normalMap))
+                //    Log::Warning("Failed to load normal texture from model: {}", filename);
+                //
+                //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, material.metallicMap))
+                //    Log::Warning("Failed to load metallic texture from model: {}", filename);
+                //
+                // TODO: texture name is the same as aiTextureType_METALNESS
+                //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, material.roughnessMap))
+                //    Log::Warning("Failed to load roughness texture from model: {}", filename);
+                //
+                //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, material.aoMap))
+                //    Log::Warning("Failed to load AO texture from model: {}", filename);
+            }
+        }
+
+        if (pScene->HasAnimations())
+        {
+            aiMatrix4x4 rootInvMatrix = pScene->mRootNode->mTransformation;
+            rootInvMatrix = rootInvMatrix.Inverse();
+
+            data.animations.resize(pScene->mNumAnimations);
+            for (std::size_t i = 0; i < pScene->mNumAnimations; ++i)
+            {
+                const auto pAnim = pScene->mAnimations[i];
+                auto& anim = data.animations[i];
+
+                for (std::size_t j = 0; j < pAnim->mNumChannels; ++j)
+                {
+                    const auto pChannel = pAnim->mChannels[j];
+                    std::vector<Mat4> keyframes;
+                    anim.keyframes.insert(std::make_pair(pChannel->mNodeName.C_Str(), keyframes));
+                }
+
+                /*f32 time = 0.f;
+                bool baking = true;
+                while (baking)
+                {
+                    f32 tps = pAnim->mTicksPerSecond != 0 ? pAnim->mTicksPerSecond : 25.0f;
+                    f32 ticks = time * tps;
+                    f32 animTime = glm::mod(ticks, (f32)pAnim->mDuration);
+
+                    std::unordered_map<std::string, glm::mat4> matrices;
+                    Assimp_CalcHierarchy(pScene, matrices, animTime, pScene->mRootNode, pScene->mRootNode->mTransformation);
+
+                    for (const auto& it : matrices)
+                    {
+                        auto it2 = anim.keyframes.find(it.first);
+                        assert(it2 != anim.keyframes.end() && "");
+                        it2->second.emplace_back(it.second);
+                    }
+                }*/
+            }
+        }
+
+        // Now we can access the file's contents.
+        auto pNode = pScene->mRootNode;
+        AssimpLoadNode(pScene, pNode, data);
+    }
+
+    // We're done. Everything will be cleaned up by the importer destructor
+    return true;
+}
+
+template<>
+bool Resource<Model>::Unload(const Resource<Model>& res, Model& data)
+{
+    return true;
+}
+
+template<>
+bool Resource<Model>::Save(const std::string& filename, const Resource<Model>& res, const Model& data)
+{
+    return false;
+}
+
+#include "Engine/Serialize/Graphics.serial.hpp"
+#include <cereal/archives/json.hpp>
+
+template<>
+bool Resource<Material>::Load(const Resource<Material>& res, Material& data)
+{
+    if (res.GetStorageType() == ResourceStorage::DISK)
+    {
+        std::ifstream file(File::GetPath(res.GetFilename()));
+        cereal::JSONInputArchive archive(file);
+        archive(cereal::make_nvp("material", data));
+
+        return true;
+    }
+
+    return true;
+}
+
+template<>
+bool Resource<Material>::Unload(const Resource<Material>& res, Material& data)
+{
+    return true;
+}
+
+template<>
+bool Resource<Material>::Save(const std::string& filename, const Resource<Material>& res, const Material& data)
+{
+    std::ofstream file(File::GetPath(filename));
+    cereal::JSONOutputArchive archive(file);
+    archive(cereal::make_nvp("material", data));
+    return true;
 }
 
 void Graphics::BatchBegin()
@@ -1015,12 +1280,28 @@ void Graphics::BatchBegin()
     
     // TODO: Remove (DEBUGGING)
     Light light;
-    light.position = glm::vec4(0.5f, -2.0f, 1.0f, 0.0f);
-    light.color = glm::vec4(1.0f, 1.0f, 1.0f, 2.0f);
+    light.position = Vec4(0.5f, -2.0f, 1.0f, 0.0f);
+    light.color = Vec4(1.0f, 1.0f, 1.0f, 2.0f);
     ctx.lights.emplace_back(light);
 }
 
-void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4& pbr, const Vec4i& maps, const Vec4i& mapsPbr)
+#if defined GL_BACKEND && !defined EMULATE_GL_ES
+static i32 GetTextureIdx(u32 id)
+{
+    GLuint64 handle = glGetTextureHandleARB(id);
+    if (!glIsTextureHandleResidentARB(handle))
+    {
+        glMakeTextureHandleResidentARB(handle);
+        ctx.textures.emplace_back(handle);
+    }
+
+    auto it = std::find(ctx.textures.begin(), ctx.textures.end(), handle);
+    ASSERT(it != ctx.textures.end());
+    return it - ctx.textures.begin();
+}
+#endif
+
+void Graphics::BatchInstance(const Mat4& matrix, Material& material)
 {
     std::size_t idx = batch.data.size();
     batch.data.resize(batch.data.size() + sizeof(DrawData));
@@ -1028,19 +1309,19 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
     DrawData data;
 
 #if defined GL_BACKEND && !defined EMULATE_GL_ES
-    data.matrix = glm::make_mat4(matrix.data);
-    data.diffuse = glm::make_vec4(diffuse.data);
-    data.metallic = pbr.x;
-    data.roughness = pbr.y;
-    data.ao = pbr.z;
+    data.matrix = matrix;
+    data.diffuse = material.GetColor("Albedo");
+    data.metallic = material.GetFloat("Metallic");
+    data.roughness = material.GetFloat("Roughness");
+    data.ao = material.GetFloat("Ao");
     data.animationFrames = 0;
-    data.albedoMap = GetTextureIdx(maps.x);
-    data.normalMap = GetTextureIdx(maps.y);
-    data.emmisionMap = GetTextureIdx(maps.z);
+    data.albedoMap = GetTextureIdx(material.GetTexture2D("AlbedoMap").GetData().id);
+    data.normalMap = GetTextureIdx(material.GetTexture2D("NormalMap").GetData().id);
+    data.emmisionMap = GetTextureIdx(material.GetTexture2D("EmissionMap").GetData().id);
     data.animationIdx = 0;// GetTextureIdx(maps.w);
-    data.metallicMap = GetTextureIdx(mapsPbr.x);
-    data.roughnessMap = GetTextureIdx(mapsPbr.y);
-    data.aoMap = GetTextureIdx(mapsPbr.z);
+    data.metallicMap = GetTextureIdx(material.GetTexture2D("MetallicMap").GetData().id);
+    data.roughnessMap = GetTextureIdx(material.GetTexture2D("RoughnessMap").GetData().id);
+    data.aoMap = GetTextureIdx(material.GetTexture2D("AoMap").GetData().id);
     data.animationTime = 0;//GetTextureIdx(mapsPbr.w);
 
 #elif defined GLES_BACKEND || defined EMULATE_GL_ES
@@ -1063,11 +1344,8 @@ void Graphics::BatchInstance(const Mat4& matrix, const Vec4& diffuse, const Vec4
     memcpy(&batch.data[idx], &data, sizeof(DrawData));
 }
 
-void Graphics::BatchDraw(int modelId, int count)
+void Graphics::BatchDraw(const Model& model, int count)
 {
-    ASSERT(modelId < models.size(), "Model ID not found!");
-    const auto& model = models[modelId];
-
     for (const auto& part : model.parts)
     {
         DrawCmd cmd;
@@ -1087,7 +1365,7 @@ void Graphics::BatchEnd()
     UpdateBatchBufferData();
 }
 
-void Graphics::DrawBegin(int shaderId)
+void Graphics::DrawBegin(const Shader& shader)
 {
     glEnable(GL_CULL_FACE);
     glCullFace(GL_FRONT);
@@ -1097,8 +1375,7 @@ void Graphics::DrawBegin(int shaderId)
     glDepthMask(GL_TRUE);
     glDepthFunc(GL_LEQUAL);
 
-    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
-    const auto& shader = shaders[shaderId];
+    ASSERT(shader.id != -1, "Shader ID not found!");
     glUseProgram(shader.id);
 }
 
@@ -1127,10 +1404,9 @@ void Graphics::DrawSetMat4(int loc, const Mat4& v)
     glUniformMatrix4fv(loc, 1, GL_FALSE, v.data);
 }
 
-void Graphics::DrawBindTexture(int loc, int i, int id)
+void Graphics::DrawBindTexture2D(int loc, int i, const Texture2D& texture)
 {
-    ASSERT(id < textures.size(), "Texture ID not found!");
-    const auto& texture = textures[id];
+    ASSERT(texture.id != -1, "Texture ID not found!");
 
     // TODO: Research
     //glBindTextureUnit(loc, cubemap.id);
@@ -1140,10 +1416,9 @@ void Graphics::DrawBindTexture(int loc, int i, int id)
     glBindTexture(GL_TEXTURE_2D, texture.id);
 }
 
-void Graphics::DrawBindCubemap(int loc, int i, int id)
+void Graphics::DrawBindCubemap(int loc, int i, const Cubemap& cubemap)
 {
-    ASSERT(id < cubemaps.size(), "Cubemap ID not found!");
-    const auto& cubemap = cubemaps[id];
+    ASSERT(cubemap.id != -1, "Cubemap ID not found!");
 
     // TODO: Research
     //glBindTextureUnit(loc, cubemap.id);
@@ -1187,7 +1462,7 @@ void Graphics::DrawEnd(Primitive p)
     glUseProgram(0);
 }
 
-int Graphics::ConvoluteEnvMap(int shaderId, int cubemapId, int resolution)
+Cubemap Graphics::ConvoluteEnvMap(const Shader& shader, const Cubemap& cubemap, int resolution)
 {
     Cubemap irradianceMap;
     //irradianceMap.data = INVALID; // TODO: We don't set data to a resource
@@ -1214,15 +1489,15 @@ int Graphics::ConvoluteEnvMap(int shaderId, int cubemapId, int resolution)
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, cubemap_ctx.rbo);
     
-    glm::mat4 proj = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
-    glm::mat4 views[] =
+    Mat4 proj = Mat4::Perspective(90.0f, 1.0f, 0.1f, 10.0f);
+    Mat4 views[] =
     {
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(-1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  1.0f,  0.0f), glm::vec3(0.0f,  0.0f,  1.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f,  0.0f), glm::vec3(0.0f,  0.0f, -1.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f,  1.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(1.0f,  0.0f,  0.0f), Vec3(0.0f, -1.0f,  0.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(-1.0f,  0.0f,  0.0f), Vec3(0.0f, -1.0f,  0.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f,  1.0f,  0.0f), Vec3(0.0f,  0.0f,  1.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, -1.0f,  0.0f), Vec3(0.0f,  0.0f, -1.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f,  0.0f,  1.0f), Vec3(0.0f, -1.0f,  0.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f,  0.0f, -1.0f), Vec3(0.0f, -1.0f,  0.0f))
     };
 
     glViewport(0, 0, resolution, resolution); // don't forget to configure the viewport to the capture dimensions.
@@ -1231,18 +1506,16 @@ int Graphics::ConvoluteEnvMap(int shaderId, int cubemapId, int resolution)
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, irradianceMap.id, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        DrawSkybox(shaderId, cubemapId, Mat4::FromValuePtr(glm::value_ptr(views[i])), Mat4::FromValuePtr(glm::value_ptr(proj)));
+        DrawSkybox(shader, cubemap, views[i], proj);
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    cubemaps.emplace_back(irradianceMap);
-    return cubemaps.size() - 1;
+    return irradianceMap;
 }
 
-int Graphics::PrefilterEnvMap(int shaderId, int cubemapId, int resolution)
+Cubemap Graphics::PrefilterEnvMap(const Shader& shader, const Cubemap& cubemap, int resolution)
 {
     Cubemap prefilterMap;
-    //prefilterMap.data = INVALID; // TODO: We don't set data to a resource
 
     glGenTextures(1, &prefilterMap.id);
     glBindTexture(GL_TEXTURE_CUBE_MAP, prefilterMap.id);
@@ -1267,19 +1540,16 @@ int Graphics::PrefilterEnvMap(int shaderId, int cubemapId, int resolution)
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, cubemap_ctx.rbo);
 
-    glm::mat4 proj = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
-    glm::mat4 views[] =
+    Mat4 proj = Mat4::Perspective(90.0f, 1.0f, 0.1f, 10.0f);
+    Mat4 views[] =
     {
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(-1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  1.0f,  0.0f), glm::vec3(0.0f,  0.0f,  1.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f,  0.0f), glm::vec3(0.0f,  0.0f, -1.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f,  1.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
-        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(1.0f,  0.0f,  0.0f), Vec3(0.0f, -1.0f,  0.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(-1.0f,  0.0f,  0.0f), Vec3(0.0f, -1.0f,  0.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f,  1.0f,  0.0f), Vec3(0.0f,  0.0f,  1.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, -1.0f,  0.0f), Vec3(0.0f,  0.0f, -1.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f,  0.0f,  1.0f), Vec3(0.0f, -1.0f,  0.0f)),
+        Mat4::LookAt(Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f,  0.0f, -1.0f), Vec3(0.0f, -1.0f,  0.0f))
     };
-
-    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
-    const auto& shader = shaders[shaderId];
 
     // pbr: run a quasi monte-carlo simulation on the environment lighting to create a prefilter (cube)map.
     // ----------------------------------------------------------------------------------------------------
@@ -1302,18 +1572,17 @@ int Graphics::PrefilterEnvMap(int shaderId, int cubemapId, int resolution)
             
             glUseProgram(shader.id);
             glUniform1f(3, roughness);
-            DrawSkybox(shaderId, cubemapId, Mat4::FromValuePtr(glm::value_ptr(views[i])), Mat4::FromValuePtr(glm::value_ptr(proj)));
+            DrawSkybox(shader, cubemap, views[i], proj);
         }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    cubemaps.emplace_back(prefilterMap);
-    return cubemaps.size() - 1;
+    return prefilterMap;
 }
 
-int Graphics::GenBrdfLut(int shaderId, int resolution)
+Texture2D Graphics::GenBrdfLut(const Shader& shader, int resolution)
 {
-    Texture brdfLUTTexture;
+    Texture2D brdfLUTTexture;
     glGenTextures(1, &brdfLUTTexture.id);
 
     // pre-allocate enough memory for the LUT texture.
@@ -1338,17 +1607,16 @@ int Graphics::GenBrdfLut(int shaderId, int resolution)
 
     glViewport(0, 0, resolution, resolution);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    DrawScreen(shaderId, -1);
+
+    DrawScreen(shader, Texture2D());
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    textures.emplace_back(brdfLUTTexture);
-    return textures.size() - 1;
+    return brdfLUTTexture;
 }
 
-void Graphics::DrawScreen(int shaderId, int textureId)
+void Graphics::DrawScreen(const Shader& shader, const Texture2D& texture)
 {
-    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
-    const auto& shader = shaders[shaderId];
+    ASSERT(shader.id != -1, "Shader ID not found!");
 
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
@@ -1356,11 +1624,8 @@ void Graphics::DrawScreen(int shaderId, int textureId)
     glUseProgram(shader.id);
     glBindVertexArray(screen_ctx.vao);
 
-    if (textureId != -1)
+    if (texture.id != -1)
     {
-        ASSERT(textureId < textures.size(), "Texture ID not found!");
-        const auto& texture = textures[textureId];
-
         glUniform1i(0, 0);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture.id);
@@ -1375,13 +1640,10 @@ void Graphics::DrawScreen(int shaderId, int textureId)
     glUseProgram(0);
 }
 
-void Graphics::DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const Mat4& proj)
+void Graphics::DrawSkybox(const Shader& shader, const Cubemap& cubemap, const Mat4& view, const Mat4& proj)
 {
-    ASSERT(shaderId < shaders.size(), "Shader ID not found!");
-    const auto& shader = shaders[shaderId];
-
-    ASSERT(cubemapId < cubemaps.size(), "Cubemap ID not found!");
-    const auto& cubemap = cubemaps[cubemapId];
+    ASSERT(shader.id != -1, "Shader ID not found!");
+    ASSERT(cubemap.id != -1, "Cubemap ID not found!");
 
     glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
     glDisable(GL_DEPTH_TEST);
@@ -1491,332 +1753,3 @@ void Graphics::DrawSkybox(int shaderId, int cubemapId, const Mat4& view, const M
 //{
 //    s_debugLines.clear();
 //}
-
-template<>
-bool ResourceData<ShaderData>::LoadImpl(const std::string& filename, ShaderData& data)
-{
-    std::ifstream is(File::GetPath(filename));
-    if (is.fail())
-        return false;
-
-    std::stringstream ss;
-    ss << is.rdbuf();
-
-    data.source = ss.str();
-    return true;
-}
-
-template<>
-bool ResourceData<TextureData>::LoadImpl(const std::string& filename, TextureData& data)
-{
-    //stbi_set_flip_vertically_on_load(true);
-    auto pData = stbi_load(File::GetPath(filename).c_str(), &data.width, &data.height, &data.channels, 4);
-    if (pData == nullptr)
-        return false;
-
-    data.channels = 4;
-
-    data.pixels.resize((i64)data.width * (i64)data.height * 4);
-    memcpy(data.pixels.data(), pData, data.pixels.size());
-    stbi_image_free(pData);
-
-    return true;
-}
-
-static glm::mat4 AssimpMat4(const aiMatrix4x4& m)
-{
-    glm::mat4 mm = glm::mat4(1);
-    for (std::size_t i = 0; i < 4; ++i)
-        for (std::size_t j = 0; j < 4; ++j)
-            mm[i][j] = m[i][j];
-    return mm;
-}
-
-static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, ModelData& data)
-{
-    for (std::size_t i = 0; i < pNode->mNumChildren; ++i)
-    {
-        auto pChild = pNode->mChildren[i];
-        AssimpLoadNode(pScene, pChild, data);
-    }
-
-    if (pNode->mNumMeshes == 0)
-        return;
-
-    for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
-    {
-        auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];
-        ModelData::Mesh mesh;
-
-        if (pScene->HasMaterials())
-        {
-            mesh.materialIdx = pMesh->mMaterialIndex;
-        }
-
-        // Extract vertex data
-        mesh.vertices.resize(pMesh->mNumVertices);
-        for (std::size_t v = 0; v < pMesh->mNumVertices; ++v)
-        {
-            auto& vert = mesh.vertices[v];
-
-            const auto& p = pMesh->mVertices[v];
-            vert.position = glm::vec4(p.x, p.y, p.z, 1.0f);
-
-            if (pMesh->HasNormals())
-            {
-                const auto& n = pMesh->mNormals[v];
-                vert.normal = glm::vec4(n.x, n.y, n.z, 1.0f);
-            }
-
-            if (pMesh->HasTangentsAndBitangents())
-            {
-                const auto& t = pMesh->mTangents[v];
-                const auto& bt = pMesh->mBitangents[v];
-                vert.tangent = glm::vec4(t.x, t.y, t.z, 1.0f);
-                vert.bitangent = glm::vec4(bt.x, bt.y, bt.z, 0.0f);
-            }
-
-            if (pMesh->HasTextureCoords(0))
-            {
-                const auto& tc = pMesh->mTextureCoords[0][v];
-                vert.texcoord0 = glm::vec2(tc.x, tc.y);
-            }
-
-            if (pMesh->HasVertexColors(0))
-            {
-                const auto& c = pMesh->mColors[0][v];
-                vert.position.w = c.r;
-                vert.normal.w = c.g;
-                vert.tangent.w = c.b;
-                vert.bitangent.w = c.a;
-            }
-        }
-
-        // Extract bone data
-        if (pMesh->HasBones())
-        {
-            for (std::size_t b = 0; b < pMesh->mNumBones; ++b)
-            {
-                const auto pBone = pMesh->mBones[b];
-
-                ModelData::Bone bone;
-                bone.idx = b;
-                bone.offset = AssimpMat4(pBone->mOffsetMatrix);
-                mesh.armature.bones.insert(std::make_pair(pBone->mName.C_Str(), bone));
-
-                for (std::size_t w = 0; w < pBone->mNumWeights; w++)
-                {
-                    const auto& weight = pBone->mWeights[w];
-                    auto& vert = mesh.vertices[weight.mVertexId];
-
-                    for (std::size_t i = 0; i < 4; ++i)
-                    {
-                        if (vert.bones[i] != -1 && vert.weights[i] > weight.mWeight)
-                            continue;
-
-                        vert.bones[i] = (f32)b;
-                        vert.weights[i] = weight.mWeight;
-                        break;
-                    }
-                }
-            }
-        }
-
-        mesh.triangles.resize(pMesh->mNumFaces);
-        for (std::size_t f = 0; f < pMesh->mNumFaces; ++f)
-        {
-            const auto& face = pMesh->mFaces[f];
-            assert(face.mNumIndices == 3 && "Only triangles are supported!");
-
-            mesh.triangles[f].a = face.mIndices[0];
-            mesh.triangles[f].b = face.mIndices[1];
-            mesh.triangles[f].c = face.mIndices[2];
-            //for (std::size_t i = 0; i < face.mNumIndices; ++i)
-        }
-
-        data.meshes.emplace_back(mesh);
-    }
-}
-
-static void AssimpCalcHierarchy(const aiScene* pScene, std::unordered_map<std::string, glm::mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
-{
-    /*std::string name = pNode->mName.C_Str();
-
-    const aiAnimation* pAnimation = pScene->mAnimations[0];
-
-    aiMatrix4x4 transform = pNode->mTransformation;
-
-    const aiNodeAnim* pNodeAnim = FindNodeAnim(pAnimation, name);
-
-    if (pNodeAnim)
-    {
-        // Interpolate scaling and generate scaling transformation matrix
-        aiVector3D scale;
-        //CalcInterpolatedScaling(Scaling, AnimationTime, pNodeAnim);
-        //Matrix4f ScalingM;
-        //ScalingM.InitScaleTransform(Scaling.x, Scaling.y, Scaling.z);
-
-        // Interpolate rotation and generate rotation transformation matrix
-        aiQuaternion rotation;
-        //CalcInterpolatedRotation(RotationQ, AnimationTime, pNodeAnim);
-        //Matrix4f RotationM = Matrix4f(RotationQ.GetMatrix());
-
-        // Interpolate translation and generate translation transformation matrix
-        aiVector3D translation;
-        //CalcInterpolatedPosition(Translation, AnimationTime, pNodeAnim);
-        //Matrix4f TranslationM;
-        //TranslationM.InitTranslationTransform(Translation.x, Translation.y, Translation.z);
-
-        // Combine the above transformations
-        //transform = TranslationM * RotationM * ScalingM;
-    }
-
-    aiMatrix4x4 global = parent * transform;
-
-    matrices[name] = m_GlobalInverseTransform * GlobalTransformation * m_BoneInfo[BoneIndex].BoneOffset;
-
-    for (std::size_t i = 0; i < pNode->mNumChildren; i++) {
-        Assimp_CalcHierarchy(pScene, matrices, animTime, pNode->mChildren[i], global);
-    }*/
-}
-
-static bool AssimpLoadTextureResource(const std::string& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
-{
-    int numTextures = pMaterial->GetTextureCount(type);
-    if (numTextures == 0)
-        return false;
-
-    aiString textureName;
-    if (pMaterial->Get(AI_MATKEY_TEXTURE(type, 0), textureName) != aiReturn_SUCCESS)
-        return false;
-
-    if (auto texture = pScene->GetEmbeddedTexture(textureName.C_Str()))
-    {
-        resource = Resource<TextureData>(filename + "/" + textureName.C_Str(), ResourceStorage::MEMORY);
-        TextureData data;
-
-        stbi_set_flip_vertically_on_load(true);
-        auto pData = stbi_load_from_memory((stbi_uc*)texture->pcData, texture->mWidth * sizeof(aiTexel), &data.width, &data.height, &data.channels, 4);
-        if (pData == nullptr)
-            return false;
-
-        data.channels = 4;
-        data.pixels.resize((i64)data.width * (i64)data.height * 4);
-        memcpy(data.pixels.data(), pData, data.pixels.size());
-        stbi_image_free(pData);
-
-        return resource.Load(&data);
-    }
-
-    resource = Resource<TextureData>(textureName.C_Str(), ResourceStorage::DISK);
-    return true;
-}
-
-template<>
-bool ResourceData<ModelData>::LoadImpl(const std::string& filename, ModelData& data)
-{
-    // Create an instance of the Importer class
-    Assimp::Importer importer;
-    importer.SetPropertyInteger(AI_CONFIG_PP_SLM_VERTEX_LIMIT, 65536);
-
-    // And have it read the given file with some example postprocessing
-    // Usually - if speed is not the most important aspect for you - you'll
-    // probably to request more postprocessing than we do in this example.
-    const aiScene* pScene = importer.ReadFile(File::GetPath(filename),
-        aiProcess_CalcTangentSpace |
-        aiProcess_Triangulate |
-        aiProcess_JoinIdenticalVertices |
-        aiProcess_GenSmoothNormals |
-        aiProcess_SplitLargeMeshes |
-        //aiProcess_ValidateDataStructure |
-        aiProcess_ImproveCacheLocality |
-        aiProcess_RemoveRedundantMaterials |
-        aiProcess_OptimizeMeshes |
-        //aiProcess_OptimizeGraph |
-        aiProcess_SortByPType);
-
-    // If the import failed, report it
-    if (pScene == nullptr)
-    {
-        Log::Error(importer.GetErrorString());
-        return false;
-    }
-
-    // Extract material data
-    if (pScene->HasMaterials())
-    {
-        data.materials.resize(pScene->mNumMaterials);
-        for (std::size_t i = 0; i < pScene->mNumMaterials; ++i)
-        {
-            const auto pMaterial = pScene->mMaterials[i];
-            auto& material = data.materials[i];
-
-            aiColor3D c(1.f, 1.f, 1.f);
-            if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
-                material.diffuse = glm::vec4(c.r, c.g, c.b, 1.0f);
-
-            // Load textures
-            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
-            //    Log::Warning("Failed to load albedo texture from model: {}", filename);
-            //
-            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, material.normalMap))
-            //    Log::Warning("Failed to load normal texture from model: {}", filename);
-            //
-            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, material.metallicMap))
-            //    Log::Warning("Failed to load metallic texture from model: {}", filename);
-            //
-            // TODO: texture name is the same as aiTextureType_METALNESS
-            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, material.roughnessMap))
-            //    Log::Warning("Failed to load roughness texture from model: {}", filename);
-            //
-            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, material.aoMap))
-            //    Log::Warning("Failed to load AO texture from model: {}", filename);
-        }
-    }
-
-    if (pScene->HasAnimations())
-    {
-        aiMatrix4x4 rootInvMatrix = pScene->mRootNode->mTransformation;
-        rootInvMatrix = rootInvMatrix.Inverse();
-
-        data.animations.resize(pScene->mNumAnimations);
-        for (std::size_t i = 0; i < pScene->mNumAnimations; ++i)
-        {
-            const auto pAnim = pScene->mAnimations[i];
-            auto& anim = data.animations[i];
-
-            for (std::size_t j = 0; j < pAnim->mNumChannels; ++j)
-            {
-                const auto pChannel = pAnim->mChannels[j];
-                std::vector<glm::mat4> keyframes;
-                anim.keyframes.insert(std::make_pair(pChannel->mNodeName.C_Str(), keyframes));
-            }
-
-            /*f32 time = 0.f;
-            bool baking = true;
-            while (baking)
-            {
-                f32 tps = pAnim->mTicksPerSecond != 0 ? pAnim->mTicksPerSecond : 25.0f;
-                f32 ticks = time * tps;
-                f32 animTime = glm::mod(ticks, (f32)pAnim->mDuration);
-
-                std::unordered_map<std::string, glm::mat4> matrices;
-                Assimp_CalcHierarchy(pScene, matrices, animTime, pScene->mRootNode, pScene->mRootNode->mTransformation);
-
-                for (const auto& it : matrices)
-                {
-                    auto it2 = anim.keyframes.find(it.first);
-                    assert(it2 != anim.keyframes.end() && "");
-                    it2->second.emplace_back(it.second);
-                }
-            }*/
-        }
-    }
-
-    // Now we can access the file's contents.
-    auto pNode = pScene->mRootNode;
-    AssimpLoadNode(pScene, pNode, data);
-
-    // We're done. Everything will be cleaned up by the importer destructor
-    return true;
-}

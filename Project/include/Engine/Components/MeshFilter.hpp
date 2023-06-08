@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Engine/Graphics.hpp"
+#include "Engine/Resource.hpp"
 #include <string>
 
 namespace Engine
@@ -7,10 +9,10 @@ namespace Engine
 	class MeshFilter
 	{
 	public:
-		inline int GetMesh() const { return m_mesh; }
-		inline void SetMesh(int mesh) { m_mesh = mesh; }
+		inline const Resource<Model>& GetMesh() const { return m_mesh; }
+		inline void SetMesh(const Resource<Model>& mesh) { m_mesh = mesh; }
 
 	private:
-		int m_mesh = -1;
+		Resource<Model> m_mesh;
 	};
 }
