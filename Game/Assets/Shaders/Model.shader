@@ -226,7 +226,7 @@ void main()
     I = pow(I, vec3(GAMMA_EXP));
 
     // Final color
-    p_fragcolor = vec4(albedo, alpha);
+    p_fragcolor = vec4(I, alpha);
 }
 
 // Based on: // https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/1.2.lighting_textured/1.2.pbr.fs

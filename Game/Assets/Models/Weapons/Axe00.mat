@@ -44,9 +44,9 @@
             {
                 "key": "MetallicMap",
                 "value": {
-                    "hash": 13650634940866850377,
+                    "hash": 5971808322277829928,
                     "valid": true,
-                    "filename": "[assets]/Models/Misc/Textures/Cerberus_M.tga"
+                    "filename": "[assets]/Textures/White.png"
                 }
             },
             {
@@ -60,9 +60,9 @@
             {
                 "key": "NormalMap",
                 "value": {
-                    "hash": 11193857516789253040,
+                    "hash": 8546740133498222081,
                     "valid": true,
-                    "filename": "[assets]/Models/Misc/Textures/Cerberus_N.tga"
+                    "filename": "[assets]/Textures/Blue.png"
                 }
             },
             {
@@ -76,9 +76,9 @@
             {
                 "key": "RoughnessMap",
                 "value": {
-                    "hash": 9644479864816441084,
+                    "hash": 5971808322277829928,
                     "valid": true,
-                    "filename": "[assets]/Models/Misc/Textures/Cerberus_R.tga"
+                    "filename": "[assets]/Textures/White.png"
                 }
             },
             {

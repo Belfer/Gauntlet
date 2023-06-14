@@ -6,6 +6,7 @@
 #include "Editor/SceneView.hpp"
 #include "Editor/InspectorView.hpp"
 #include "Editor/AssetsView.hpp"
+#include "Editor/SettingsView.hpp"
 
 #include "Engine/Window.hpp"
 #include "Engine/Version.hpp"
@@ -28,11 +29,14 @@ using namespace Editor;
 static bool playing = false;
 static bool paused = false;
 static float ui_scale = 1.0f;
+
 static bool show_registry = false;
 static bool show_scene = false;
 static bool show_inspector = false;
 static bool show_profiler = false;
 static bool show_assets = false;
+static bool show_settings = false;
+
 static float ok_timer = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
@@ -197,7 +201,7 @@ void Application::Inspect()
 		{
 			show_inspector = !show_inspector;
 		}
-		Tooltip("Entity");
+		Tooltip("Inspector");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_DATABASE))
@@ -209,6 +213,7 @@ void Application::Inspect()
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_COG))
 		{
+			show_settings = !show_settings;
 		}
 		Tooltip("Settings");
 
@@ -239,6 +244,9 @@ void Application::Inspect()
 		}
 		Tooltip("Theme");
 
+		ImGui::SameLine();
+		ImGui::Separator();
+
 		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_QUESTION_CIRCLE))
@@ -246,43 +254,11 @@ void Application::Inspect()
 			// TODO
 		}
 		Tooltip("About");
+		
 		ImGui::SameLine();
 		ImGui::Text("| Engine v%s |", ENGINE_VERSION_STR);
 		ImGui::PopStyleColor();
 		Tooltip("Version");
-
-		ImGui::SameLine();
-		if (ok_timer > 0.0f) {
-			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 1.0f, 0.1f, 1.0f));
-			if (ImGui::Button(ICON_FA_CHECK_CIRCLE))
-				ok_timer = 0.0f;
-			ImGui::PopStyleColor(1);
-			Tooltip("Reload Complete");
-		}
-
-		ImGui::SameLine();
-		if (Engine::Script::HasError())
-		{
-			paused = true;
-			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.1f, 1.0f));
-			if (ImGui::Button(ICON_FA_TIMES_CIRCLE))
-			{
-				Engine::Script::ClearError();
-				paused = false;
-			}
-			Tooltip("Script Error! Check output.");
-			ImGui::PopStyleColor(1);
-		}
-
-		//if (xs::data::has_chages()) {
-		//	ImGui::SameLine();
-		//	ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
-		//	if (ImGui::Button(ICON_FA_EXCLAMATION_TRIANGLE)) {
-		//		show_registry = true;
-		//	}
-		//	ImGui::PopStyleColor();
-		//	Tooltip("Data has unsaved changes");
-		//}
 
 		ImGui::SameLine();
 		ImGui::Separator();
@@ -316,6 +292,41 @@ void Application::Inspect()
 		ImGui::SameLine();
 		ImGui::Separator();
 
+		ImGui::SameLine();
+		if (ok_timer > 0.0f)
+		{
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 1.0f, 0.1f, 1.0f));
+			if (ImGui::Button(ICON_FA_CHECK_CIRCLE))
+				ok_timer = 0.0f;
+
+			ImGui::PopStyleColor(1);
+			Tooltip("Reload Complete");
+		}
+
+		ImGui::SameLine();
+		if (Engine::Script::HasError())
+		{
+			paused = true;
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.1f, 1.0f));
+			if (ImGui::Button(ICON_FA_TIMES_CIRCLE))
+			{
+				Engine::Script::ClearError();
+				paused = false;
+			}
+			Tooltip("Script Error! Check output.");
+			ImGui::PopStyleColor(1);
+		}
+
+		//if (xs::data::has_chages()) {
+		//	ImGui::SameLine();
+		//	ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
+		//	if (ImGui::Button(ICON_FA_EXCLAMATION_TRIANGLE)) {
+		//		show_registry = true;
+		//	}
+		//	ImGui::PopStyleColor();
+		//	Tooltip("Data has unsaved changes");
+		//}
+
 		ImGui::PopStyleColor();
 		ImGui::End();
 
@@ -344,6 +355,11 @@ void Application::Inspect()
 		if (show_assets)
 		{
 			AssetsView::Inspect(show_assets);
+		}
+
+		if (show_settings)
+		{
+			SettingsView::Inspect(show_settings);
 		}
 	}
 

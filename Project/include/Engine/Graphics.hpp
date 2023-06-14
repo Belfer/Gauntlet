@@ -193,10 +193,23 @@ namespace Engine
 		Vec4 pad0;
 		Vec4 pad1;
 	};
+
+	struct GraphicsSettings
+	{
+		Resource<Shader> screenShader;
+		Resource<Shader> skyboxShader;
+		Resource<Shader> irrConvShader;
+		Resource<Shader> prefilterShader;
+		Resource<Shader> brdfShader;
+
+		Resource<Cubemap> skyboxCubemap;
+	};
 	
 	class Graphics
 	{
 	public:
+		static GraphicsSettings& GetSettings();
+
 		static bool CreateShader(Shader& shader);
 		static bool CreateTexture2D(Texture2D& texture);
 		static bool CreateCubemap(Cubemap& cubemap);

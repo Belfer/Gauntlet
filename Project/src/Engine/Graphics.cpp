@@ -272,11 +272,11 @@ static bool InitializeImGui(GLFWwindow* glfwWindow)
     //std::string fontpath = fileio::get_path("[games]/shared/fonts/FontAwesome5FreeSolid900.otf");
     //io.Fonts->AddFontFromFileTTF(fontpath.c_str(), iconSize * UIScale, &config, icons_ranges);
 
-    //const std::string iniPath = File::GetPath("[save]/imgui.ini");
-    //const char* constStr = iniPath.c_str();
-    //char* str = new char[iniPath.size() + 1];
-    //strcpy(str, constStr);
-    //io.IniFilename = str;
+    const std::string iniPath = File::GetPath("[save]/imgui.ini");
+    const char* constStr = iniPath.c_str();
+    char* str = new char[iniPath.size() + 1];
+    strcpy(str, constStr);
+    io.IniFilename = str;
 
     return true;
 }
@@ -457,6 +457,12 @@ static void UpdateBatchBufferData()
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, ctx.lbo);
     glBufferData(GL_SHADER_STORAGE_BUFFER, ctx.lights.size() * sizeof(Light), ctx.lights.data(), GL_DYNAMIC_DRAW);
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+}
+
+GraphicsSettings& Graphics::GetSettings()
+{
+    static GraphicsSettings settings;
+    return settings;
 }
 
 bool Graphics::Initialize(void* device)

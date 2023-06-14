@@ -92,6 +92,12 @@ static void EditTransform(Transform& cmp)
 	{
 		ImGui::Indent(10);
 
+		auto name = cmp.GetName();
+		ImGui::Text("Name");
+		ImGui::SameLine();
+		if (ImGui::InputText("##Name", &name))
+			cmp.SetName(name);
+
 		//glm::mat4 modelMat = value.GetModel();
 		//glm::vec3 pos, rot, scl;
 
@@ -353,7 +359,7 @@ static void SetLastResource(std::size_t hash, std::size_t type)
 
 void InspectorView::Inspect(bool& show)
 {
-	ImGui::Begin("Entity", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin("Inspector", &show, ImGuiWindowFlags_NoCollapse);
 
 	Handle selected = Selection::GetSelected();
 
@@ -363,7 +369,6 @@ void InspectorView::Inspect(bool& show)
 		if (entity.IsValid())
 		{
 			auto trx = entity.GetComponent<Transform>();
-			ImGui::Text("Entity: %s", trx->GetName().c_str());
 			EditTransform(*trx.Get());
 
 			if (entity.HasComponent<MeshFilter>())

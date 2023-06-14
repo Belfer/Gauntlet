@@ -55,10 +55,10 @@ set (EDITOR_SRCS
 	"src/Editor/Command.cpp"
 	"src/Editor/DataView.cpp"
 	"src/Editor/InspectorView.cpp"
-	
 	"src/Editor/ProfilerView.cpp"
 	"src/Editor/SceneView.cpp"
 	"src/Editor/Selection.cpp"
+	"src/Editor/SettingsView.cpp"
 	"src/Editor/View.cpp"
 )
 
