@@ -338,7 +338,6 @@ bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 	if (hFind == INVALID_HANDLE_VALUE)
 		return false;
 
-	LARGE_INTEGER filesize;
 	do
 	{
 		if (ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)

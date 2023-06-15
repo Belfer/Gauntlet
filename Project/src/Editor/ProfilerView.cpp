@@ -25,7 +25,7 @@ void ProfilerView::Inspect(bool& show)
     s_time += Time::GetDeltaTime();
     if (s_time >= 1.f)
     {
-        s_fps = s_frames / s_time;
+        s_fps = (int)(ceil(s_frames / s_time));
         s_time -= 1.f;
         s_frames = 0;
     }
@@ -48,7 +48,7 @@ void ProfilerView::Inspect(bool& show)
         e.avg /= (float)e.history.size();
     }
     
-    int height = std::max(200, (int)(20 * entries.size()));
+    float height = (float)std::max(200, (int)(20 * entries.size()));
     if (ImPlot::BeginPlot("Profiler", ImVec2(-1, height)))
     {
         ImPlot::SetupAxes("Frame", "Milliseconds");

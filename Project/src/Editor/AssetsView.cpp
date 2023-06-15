@@ -115,7 +115,7 @@ static void InspectDir(Asset* parent, std::size_t& id)
 			| (!isParent ? ImGuiTreeNodeFlags_Leaf : 0)
 			| (isSelected ? ImGuiTreeNodeFlags_Selected : 0);
 
-		ImGui::PushID(id++);
+		ImGui::PushID((int)id++);
 		if (ImGui::TreeNodeEx(node->name.c_str(), flags))
 		{
 			if (ImGui::IsItemClicked() && !node->isDirectory)

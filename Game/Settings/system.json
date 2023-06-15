@@ -214,11 +214,11 @@
         },
         {
             "key": "Width",
-            "value": 1920
+            "value": 2560
         },
         {
             "key": "Height",
-            "value": 1017
+            "value": 1377
         },
         {
             "key": "ScreenShader",
@@ -268,20 +268,20 @@
             "value": 50.0
         },
         {
-            "key": "Player Input Dead Zone",
-            "value": 0.10000000149011612
-        },
-        {
             "key": "Camera Move Speed",
             "value": 50.0
         },
         {
-            "key": "Camera Look Speed",
-            "value": 0.5
+            "key": "Player Input Dead Zone",
+            "value": 0.10000000149011612
         },
         {
             "key": "Camera Input Dead Zone",
             "value": 0.10000000149011612
+        },
+        {
+            "key": "Camera Look Speed",
+            "value": 0.5
         }
     ],
     "value5": [],

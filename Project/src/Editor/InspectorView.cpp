@@ -249,7 +249,7 @@ static void EditMaterial(Material& material)
 		{
 			std::size_t i = 0;
 
-			ImGui::PushID(i++);
+			ImGui::PushID((int)i++);
 			ImGui::TableNextColumn();
 			ImGui::Text("Shader");
 			
@@ -275,7 +275,7 @@ static void EditMaterial(Material& material)
 				const auto& params = shader.GetParams();
 				for (const auto& param : params)
 				{
-					ImGui::PushID(i++);
+					ImGui::PushID((int)i++);
 					ImGui::TableNextColumn();
 					ImGui::Text(param.name.c_str());
 

@@ -274,8 +274,9 @@ static bool InitializeImGui(GLFWwindow* glfwWindow)
 
     const std::string iniPath = File::GetPath("[save]/imgui.ini");
     const char* constStr = iniPath.c_str();
-    char* str = new char[iniPath.size() + 1];
-    strcpy(str, constStr);
+    const std::size_t pathSize = iniPath.size() + 1;
+    char* str = new char[pathSize];
+    strcpy_s(str, pathSize, constStr);
     io.IniFilename = str;
 
     return true;
@@ -536,7 +537,7 @@ void Graphics::Render()
     Window::GetSize(&width, &height);
 
     glViewport(0, 0, width, height);
-    glClearColor(0.1, 0.1, 0.1, 1);
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     // TODO: Find way to track GPU memory on Rpi
@@ -876,14 +877,22 @@ bool Graphics::CreateCubemap(Cubemap& cubemap)
     glGenTextures(1, &cubemap.id);
     glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
 
+    std::array<Resource<Texture2D>, 6> textures
+    {
+        cubemap.rightPx, cubemap.leftNx,
+        cubemap.topPy, cubemap.bottomNy,
+        cubemap.frontPz, cubemap.backNz
+    };
+
     int i = 0;
-    for (const auto& pixels : cubemap.pixels)
+    for (const auto& texture : textures)
     {
         GLint internalFormat = GL_INVALID_VALUE;
         GLenum format = GL_INVALID_ENUM;
         GetFormats(cubemap.channels, internalFormat, format);
 
-        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (i++), 0, internalFormat, cubemap.width, cubemap.height, 0, format, GL_UNSIGNED_BYTE, pixels.data());
+        const auto& data = texture.GetData();
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (i++), 0, internalFormat, cubemap.width, cubemap.height, 0, format, GL_UNSIGNED_BYTE, data.pixels.data());
 
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -893,6 +902,37 @@ bool Graphics::CreateCubemap(Cubemap& cubemap)
     }
 
     return true;
+}
+
+template<>
+bool Resource<Cubemap>::Load(const Resource<Cubemap>& res, Cubemap& data)
+{
+    if (res.GetStorageType() == ResourceStorage::DISK)
+    {
+        if (data.mode == CubemapMode::SIX_SIDED)
+        {
+            data.rightPx.Load();
+            data.leftNx.Load();
+            data.topPy.Load();
+            data.bottomNy.Load();
+            data.frontPz.Load();
+            data.backNz.Load();
+        }
+    }
+
+    return true;
+}
+
+template<>
+bool Resource<Cubemap>::Unload(const Resource<Cubemap>& res, Cubemap& data)
+{
+    return true;
+}
+
+template<>
+bool Resource<Cubemap>::Save(const std::string& filename, const Resource<Cubemap>& res, const Cubemap& data)
+{
+    return false;
 }
 
 bool Graphics::CreateMesh(Model& model)
@@ -931,8 +971,8 @@ bool Graphics::CreateMesh(Model& model)
 static Mat4 AssimpMat4(const aiMatrix4x4& m)
 {
     Mat4 mm = Mat4::Identity();
-    for (std::size_t i = 0; i < 4; ++i)
-        for (std::size_t j = 0; j < 4; ++j)
+    for (u32 i = 0; i < 4; ++i)
+        for (u32 j = 0; j < 4; ++j)
             mm[i][j] = m[i][j];
     return mm;
 }
@@ -1000,7 +1040,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Model& da
         // Extract bone data
         if (pMesh->HasBones())
         {
-            for (std::size_t b = 0; b < pMesh->mNumBones; ++b)
+            for (u32 b = 0; b < pMesh->mNumBones; ++b)
             {
                 const auto pBone = pMesh->mBones[b];
 
@@ -1009,12 +1049,12 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Model& da
                 bone.offset = AssimpMat4(pBone->mOffsetMatrix);
                 mesh.armature.bones.insert(std::make_pair(pBone->mName.C_Str(), bone));
 
-                for (std::size_t w = 0; w < pBone->mNumWeights; w++)
+                for (u32 w = 0; w < pBone->mNumWeights; w++)
                 {
                     const auto& weight = pBone->mWeights[w];
                     auto& vert = mesh.vertices[weight.mVertexId];
 
-                    for (std::size_t i = 0; i < 4; ++i)
+                    for (u32 i = 0; i < 4; ++i)
                     {
                         if (vert.bones[i] != -1 && vert.weights[i] > weight.mWeight)
                             continue;
@@ -1303,7 +1343,7 @@ static i32 GetTextureIdx(u32 id)
 
     auto it = std::find(ctx.textures.begin(), ctx.textures.end(), handle);
     ASSERT(it != ctx.textures.end());
-    return it - ctx.textures.begin();
+    return static_cast<i32>(it - ctx.textures.begin());
 }
 #endif
 
@@ -1441,7 +1481,7 @@ static GLenum GetMode(Primitive p)
     case Primitive::POINTS: return GL_POINTS;
     case Primitive::LINES: return GL_LINES;
     case Primitive::TRIANGLES: return GL_TRIANGLES;
-    default: ASSERT(false, "Mode not supported!");
+    default: ASSERT(false, "Mode not supported!"); return 0;
     }
 }
 

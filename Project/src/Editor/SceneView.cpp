@@ -168,8 +168,8 @@ void SceneView::Update()
         s_cameraView = Mat4::LookAt(s_cameraPos, s_cameraPos + (rot * Vec3::Forward()), Vec3::Up());
     }
 
-    float width = Screen::GetWidth();
-    float height = Screen::GetHeight();
+    float width = (float)Screen::GetWidth();
+    float height = (float)Screen::GetHeight();
     if (height > 0)
     {
         float aspect = width / height;
@@ -214,7 +214,7 @@ void SceneView::Inspect(bool& show)
                 | (!isParent ? ImGuiTreeNodeFlags_Leaf : 0)
                 | (isSelected ? ImGuiTreeNodeFlags_Selected : 0);
 
-            ImGui::PushID(entity.GetId());
+            ImGui::PushID((int)entity.GetId());
             if (ImGui::TreeNodeEx(trx.GetName().c_str(), flags))
             {
                 if (ImGui::IsItemClicked())

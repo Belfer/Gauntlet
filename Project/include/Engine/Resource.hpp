@@ -115,6 +115,21 @@ namespace Engine
 		static bool Save(const std::string& filename, const Resource<TData>& res, const TData& data);
 	};
 
+	struct ResourceLoadingStatus
+	{
+		float percent = 0;
+	};
+
+	class ResourceManager
+	{
+	public:
+		static void Load();
+		static void AsyncLoad();
+
+		static bool IsLoadComplete();
+		static ResourceLoadingStatus GetLoadingStatus();
+	};
+
 	// Resource implementation
 
 	template <typename TData>
@@ -124,7 +139,7 @@ namespace Engine
 	Resource<TData>::Resource(std::size_t hash) : IResource(hash) {}
 
 	template <typename TData>
-	Resource<TData>::Resource(const std::string& filename, ResourceStorage storage = ResourceStorage::DISK)
+	Resource<TData>::Resource(const std::string& filename, ResourceStorage storage)
 		: IResource(MakeHash(filename, storage))
 	{
 		if (!IResource::HasResource(GetHash()))

@@ -230,8 +230,9 @@ namespace Engine
 
     using SigHandle = std::pair<SignalId, SignalId>;
 
-    struct Receiver
+    class Receiver
     {
+    public:
         ~Receiver()
         {
             if (m_sigHandles.size() > 0)
@@ -333,12 +334,12 @@ namespace Engine
     using EntityId = std::size_t;
     constexpr EntityId INVALID_ENTITY_ID = -1;
 
-    struct Entity;
+    class Entity;
 
-    struct IComponentRef;
+    class IComponentRef;
 
     template <typename TCmp>
-    struct ComponentRef;
+    class ComponentRef;
 
     using ComponentMask = std::bitset<ECS_MAX_COMPONENTS>;
 
@@ -429,8 +430,9 @@ namespace Engine
     /// <summary>
     /// The entity struct is a fancy wrapper for an ID.
     /// </summary>
-    struct Entity
+    class Entity
     {
+    public:
         Entity() : m_id(-1) {}
         Entity(std::size_t id)
             : m_id(id)
@@ -510,7 +512,7 @@ namespace Engine
 
     private:
         friend class EntityManager;
-        friend struct IComponentRef;
+        friend class IComponentRef;
 
         template <typename TCmp>
         inline TCmp* GetComponentPtr() const;
@@ -550,14 +552,15 @@ namespace Engine
         inline void Remove() const { m_entity.RemoveComponent<TCmp>(); }
 
     private:
-        friend struct Entity;
+        friend class Entity;
         friend class EntityManager;
 
         Entity m_entity;
     };
 
-    struct IComponentId
+    class IComponentId
     {
+    public:
         static EntityId NextId()
         {
             static EntityId s_nextCmpId = 0;
@@ -566,8 +569,9 @@ namespace Engine
     };
 
     template <typename TCmp>
-    struct ComponentId : public IComponentId
+    class ComponentId : public IComponentId
     {
+    public:
         static const ComponentMask& Mask()
         {
             static const EntityId s_id = NextId();
@@ -707,7 +711,7 @@ namespace Engine
         }
 
     private:
-        friend struct Entity;
+        friend class Entity;
 
         /// <summary>
         /// Check whether a given entity is valid.

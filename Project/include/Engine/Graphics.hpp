@@ -60,13 +60,23 @@ namespace Engine
 		std::vector<unsigned char> pixels;
 	};
 
+	ENUM_STRUCT(CubemapMode, int, SIX_SIDED);
+
 	class Cubemap : public Texture
 	{
 	public:
+		CubemapMode mode = CubemapMode::SIX_SIDED;
+
+		Resource<Texture2D> rightPx;
+		Resource<Texture2D> leftNx;
+		Resource<Texture2D> topPy;
+		Resource<Texture2D> bottomNy;
+		Resource<Texture2D> frontPz;
+		Resource<Texture2D> backNz;
+
 		i32 width = 0;
 		i32 height = 0;
 		i32 channels = 0;
-		std::array<std::vector<unsigned char>, 6> pixels;
 	};
 
 	class Model
@@ -196,13 +206,12 @@ namespace Engine
 
 	struct GraphicsSettings
 	{
+		Resource<Material> skybox;
+
 		Resource<Shader> screenShader;
-		Resource<Shader> skyboxShader;
 		Resource<Shader> irrConvShader;
 		Resource<Shader> prefilterShader;
 		Resource<Shader> brdfShader;
-
-		Resource<Cubemap> skyboxCubemap;
 	};
 	
 	class Graphics

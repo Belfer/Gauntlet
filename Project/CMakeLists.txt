@@ -39,6 +39,7 @@ set (ENGINE_SRCS
 	"src/Engine/Module.cpp"
 	"src/Engine/Physics.cpp"
 	"src/Engine/Profiler.cpp"
+	"src/Engine/Resource.cpp"
 	"src/Engine/Script.cpp"
 	"src/Engine/Thread.cpp"
 	"src/Engine/Time.cpp"
