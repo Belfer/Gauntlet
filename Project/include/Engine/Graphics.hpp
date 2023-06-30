@@ -220,13 +220,15 @@ namespace Engine
 		static GraphicsSettings& GetSettings();
 
 		static bool CreateShader(Shader& shader);
-		static bool CreateTexture2D(Texture2D& texture);
-		static bool CreateCubemap(Cubemap& cubemap);
-		static bool CreateMesh(Model& model);
-
 		//static void DestroyShader(Shader& shader);
+
+		static bool CreateTexture2D(Texture2D& texture);
 		//static void DestroyTexture2D(Texture2D& texture);
+
+		static bool CreateCubemap(Cubemap& cubemap);
 		//static void DestroyCubemap(Cubemap& cubemap);
+
+		static bool CreateMesh(Model& model);
 		//static void DestroyModel(Model& model);
 
 		static void BatchBegin();
@@ -235,13 +237,13 @@ namespace Engine
 		static void BatchEnd();
 
 		static void DrawBegin(const Shader& shader);
-		static void DrawSetFloat(int loc, float v);
-		static void DrawSetVec2(int loc, const Vec2& v);
-		static void DrawSetVec3(int loc, const Vec3& v);
-		static void DrawSetVec4(int loc, const Vec4& v);
-		static void DrawSetMat4(int loc, const Mat4& v);
-		static void DrawBindTexture2D(int i, int loc, const Texture2D& texture);
-		static void DrawBindCubemap(int i, int loc, const Cubemap& cubemap);
+		static void DrawSetFloat(int id, float v);
+		static void DrawSetVec2(int id, const Vec2& v);
+		static void DrawSetVec3(int id, const Vec3& v);
+		static void DrawSetVec4(int id, const Vec4& v);
+		static void DrawSetMat4(int id, const Mat4& v);
+		static void DrawBindTexture2D(int id, int i, const Texture2D& texture);
+		static void DrawBindCubemap(int id, int i, const Cubemap& cubemap);
 		static void DrawEnd(Primitive p);
 
 		static Cubemap ConvoluteEnvMap(const Shader& shader, const Cubemap& cubemap, int resolution);

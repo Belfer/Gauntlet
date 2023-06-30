@@ -15,6 +15,8 @@
 
 namespace Engine
 {
+	// See: https://docs.unity3d.com/ScriptReference/Resources.html
+
 	enum struct ResourceStorage { NONE, DISK, MEMORY };
 
 	struct ResourceInfo

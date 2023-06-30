@@ -1425,51 +1425,51 @@ void Graphics::DrawBegin(const Shader& shader)
     glUseProgram(shader.id);
 }
 
-void Graphics::DrawSetFloat(int loc, float v)
+void Graphics::DrawSetFloat(int id, float v)
 {
-    glUniform1f(loc, v);
+    glUniform1f(id, v);
 }
 
-void Graphics::DrawSetVec2(int loc, const Vec2& v)
+void Graphics::DrawSetVec2(int id, const Vec2& v)
 {
-    glUniform2fv(loc, 1, v.data);
+    glUniform2fv(id, 1, v.data);
 }
 
-void Graphics::DrawSetVec3(int loc, const Vec3& v)
+void Graphics::DrawSetVec3(int id, const Vec3& v)
 {
-    glUniform3fv(loc, 1, v.data);
+    glUniform3fv(id, 1, v.data);
 }
 
-void Graphics::DrawSetVec4(int loc, const Vec4& v)
+void Graphics::DrawSetVec4(int id, const Vec4& v)
 {
-    glUniform4fv(loc, 1, v.data);
+    glUniform4fv(id, 1, v.data);
 }
 
-void Graphics::DrawSetMat4(int loc, const Mat4& v)
+void Graphics::DrawSetMat4(int id, const Mat4& v)
 {
-    glUniformMatrix4fv(loc, 1, GL_FALSE, v.data);
+    glUniformMatrix4fv(id, 1, GL_FALSE, v.data);
 }
 
-void Graphics::DrawBindTexture2D(int loc, int i, const Texture2D& texture)
+void Graphics::DrawBindTexture2D(int id, int i, const Texture2D& texture)
 {
     ASSERT(texture.id != -1, "Texture ID not found!");
 
     // TODO: Research
     //glBindTextureUnit(loc, cubemap.id);
 
-    glUniform1i(loc, i);
+    glUniform1i(id, i);
     glActiveTexture(GL_TEXTURE0 + i);
     glBindTexture(GL_TEXTURE_2D, texture.id);
 }
 
-void Graphics::DrawBindCubemap(int loc, int i, const Cubemap& cubemap)
+void Graphics::DrawBindCubemap(int id, int i, const Cubemap& cubemap)
 {
     ASSERT(cubemap.id != -1, "Cubemap ID not found!");
 
     // TODO: Research
     //glBindTextureUnit(loc, cubemap.id);
 
-    glUniform1i(loc, i);
+    glUniform1i(id, i);
     glActiveTexture(GL_TEXTURE0 + i);
     glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
 }
