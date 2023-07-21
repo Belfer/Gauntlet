@@ -415,23 +415,23 @@ void Script::BindApi()
 {
 	Script::BeginModule("core");
 	{
+		Script::BeginClass("Time");
+		{
+			Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>(true, "time");
+			Script::BindFunction<decltype(&Time::GetDeltaTime), &Time::GetDeltaTime>(true, "deltaTime");
+		}
+		Script::EndClass();
+
 		Script::BeginClass<DataTarget, int>("DataTarget");
 
 		Script::BeginClass("Data");
 		{
-			Script::BindFunction<decltype(&Data::GetBool), &Data::GetBool>(true, "getBool(_,_)");
-			Script::BindFunction<decltype(&Data::GetInt), &Data::GetInt>(true, "getInt(_,_)");
-			Script::BindFunction<decltype(&Data::GetUInt), &Data::GetUInt>(true, "getUInt(_,_)");
-			Script::BindFunction<decltype(&Data::GetFloat), &Data::GetFloat>(true, "getFloat(_,_)");
-			Script::BindFunction<decltype(&Data::GetDouble), &Data::GetDouble>(true, "getDouble(_,_)");
-			Script::BindFunction<decltype(&Data::GetString), &Data::GetString>(true, "getString(_,_)");
-
-			Script::BindFunction<decltype(&Data::GetSetBool), &Data::GetSetBool>(true, "getSetBool(_,_,_)");
-			Script::BindFunction<decltype(&Data::GetSetInt), &Data::GetSetInt>(true, "getSetInt(_,_,_)");
-			Script::BindFunction<decltype(&Data::GetSetUInt), &Data::GetSetUInt>(true, "getSetUInt(_,_,_)");
-			Script::BindFunction<decltype(&Data::GetSetFloat), &Data::GetSetFloat>(true, "getSetFloat(_,_,_)");
-			Script::BindFunction<decltype(&Data::GetSetDouble), &Data::GetSetDouble>(true, "getSetDouble(_,_,_)");
-			Script::BindFunction<decltype(&Data::GetSetString), &Data::GetSetString>(true, "getSetString(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetBool), &Data::GetBool>(true, "getBool(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetInt), &Data::GetInt>(true, "getInt(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetUInt), &Data::GetUInt>(true, "getUInt(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetFloat), &Data::GetFloat>(true, "getFloat(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetDouble), &Data::GetDouble>(true, "getDouble(_,_,_)");
+			Script::BindFunction<decltype(&Data::GetString), &Data::GetString>(true, "getString(_,_,_)");
 
 			Script::BindFunction<decltype(&Data::SetBool), &Data::SetBool>(true, "setBool(_,_,_)");
 			Script::BindFunction<decltype(&Data::SetInt), &Data::SetInt>(true, "setInt(_,_,_)");
@@ -446,13 +446,6 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&Timer::Start), &Timer::Start>(false, "start()");
 			Script::BindFunction<decltype(&Timer::Elapsed), &Timer::Elapsed>(false, "elapsed()");
-		}
-		Script::EndClass();
-
-		Script::BeginClass("Time");
-		{
-			Script::BindFunction<decltype(&Time::GetDeltaTime), &Time::GetDeltaTime>(true, "deltaTime");
-			Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>(true, "time");
 		}
 		Script::EndClass();
 
@@ -793,9 +786,6 @@ void ScriptArg<float>::Set(WrenVM* vm, int slot, float val) { wrenSetSlotDouble(
 
 double ScriptArg<double>::Get(WrenVM* vm, int slot) { return wrenGetSlotDouble(vm, slot); }
 void ScriptArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDouble(vm, slot, val); }
-
-//std::size_t ScriptArg<std::size_t>::Get(WrenVM* vm, int slot) { return static_cast<std::size_t>(wrenGetSlotDouble(vm, slot)); }
-//void ScriptArg<std::size_t>::Set(WrenVM* vm, int slot, std::size_t val) { wrenSetSlotDouble(vm, slot, static_cast<double>(val)); }
 
 const char* ScriptArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
 void ScriptArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }

@@ -130,7 +130,7 @@ void SceneView::Update()
 
     if (Input::GetMouseButton(MouseButton::MOUSE_BUTTON_RIGHT))
     {
-        f32 s = Data::GetSetFloat("Camera Look Speed", 0.5f, DataTarget::GAME);
+        f32 s = Data::GetFloat("Camera Look Speed", 0.5f, DataTarget::GAME);
         s_cameraRot += Vec3(-dy, dx, 0) * s;
 
         Vec3 move = Vec3(Input::GetAxis(GamepadAxis::STICK_LEFT_X), 0, -Input::GetAxis(GamepadAxis::STICK_LEFT_Y));
@@ -151,8 +151,8 @@ void SceneView::Update()
         if (lsq > 1)
             Vec3::Normalize(move);
 
-        f32 speed = Data::GetSetFloat("Camera Move Speed", 50.f, DataTarget::GAME);
-        f32 dz = Data::GetSetFloat("Camera Input Dead Zone", 0.1f, DataTarget::GAME);
+        f32 speed = Data::GetFloat("Camera Move Speed", 50.f, DataTarget::GAME);
+        f32 dz = Data::GetFloat("Camera Input Dead Zone", 0.1f, DataTarget::GAME);
         speed = lsq > dz ? speed : 0;
         move = move * speed * Time::GetDeltaTime();
 

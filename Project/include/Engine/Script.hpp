@@ -124,12 +124,18 @@ namespace Engine
 		static void Set(WrenVM* vm, int slot, bool val);
 	};
 
+	template<> struct ScriptArg<bool&> { static void Set(WrenVM* vm, int slot, bool val) { ScriptArg<bool>::Set(vm, slot, val); } };
+	template<> struct ScriptArg<const bool&> { static void Set(WrenVM* vm, int slot, bool val) { ScriptArg<bool>::Set(vm, slot, val); } };
+
 	template<>
 	struct ScriptArg<int>
 	{
 		static int Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, int val);
 	};
+
+	template<> struct ScriptArg<int&> { static void Set(WrenVM* vm, int slot, int val) { ScriptArg<int>::Set(vm, slot, val); } };
+	template<> struct ScriptArg<const int&> { static void Set(WrenVM* vm, int slot, int val) { ScriptArg<int>::Set(vm, slot, val); } };
 
 	template<>
 	struct ScriptArg<unsigned>
@@ -138,12 +144,18 @@ namespace Engine
 		static void Set(WrenVM* vm, int slot, unsigned val);
 	};
 
+	template<> struct ScriptArg<unsigned&> { static void Set(WrenVM* vm, int slot, unsigned val) { ScriptArg<unsigned>::Set(vm, slot, val); } };
+	template<> struct ScriptArg<const unsigned&> { static void Set(WrenVM* vm, int slot, unsigned val) { ScriptArg<unsigned>::Set(vm, slot, val); } };
+
 	template<>
 	struct ScriptArg<float>
 	{
 		static float Get(WrenVM* vm, int slot);
 		static void Set(WrenVM* vm, int slot, float val);
 	};
+
+	template<> struct ScriptArg<float&> { static void Set(WrenVM* vm, int slot, float val) { ScriptArg<float>::Set(vm, slot, val); } };
+	template<> struct ScriptArg<const float&> { static void Set(WrenVM* vm, int slot, float val) { ScriptArg<float>::Set(vm, slot, val); } };
 
 	template<>
 	struct ScriptArg<double>
@@ -152,12 +164,8 @@ namespace Engine
 		static void Set(WrenVM* vm, int slot, double val);
 	};
 
-	//template<>
-	//struct ScriptArg<std::size_t>
-	//{
-	//	static std::size_t Get(WrenVM* vm, int slot);
-	//	static void Set(WrenVM* vm, int slot, std::size_t val);
-	//};
+	template<> struct ScriptArg<double&> { static void Set(WrenVM* vm, int slot, double val) { ScriptArg<double>::Set(vm, slot, val); } };
+	template<> struct ScriptArg<const double&> { static void Set(WrenVM* vm, int slot, double val) { ScriptArg<double>::Set(vm, slot, val); } };
 
 	template<>
 	struct ScriptArg<const char*>

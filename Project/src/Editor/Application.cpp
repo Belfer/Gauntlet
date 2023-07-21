@@ -273,9 +273,9 @@ void Application::Inspect()
 		Tooltip("Reload");
 
 		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_PLAY))
+		if (ImGui::Button(playing ? ICON_FA_SQUARE : ICON_FA_PLAY))
 			playing = !playing;
-		Tooltip("Play");
+		Tooltip(playing ? "Stop" : "Play");
 
 		ImGui::BeginDisabled(!playing);
 		ImGui::SameLine();

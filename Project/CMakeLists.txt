@@ -61,6 +61,7 @@ set (EDITOR_SRCS
 	"src/Editor/Selection.cpp"
 	"src/Editor/SettingsView.cpp"
 	"src/Editor/View.cpp"
+	"src/Editor/Widgets.cpp"
 )
 
 add_library (Editor STATIC ${EDITOR_SRCS})

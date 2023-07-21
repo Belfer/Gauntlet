@@ -73,9 +73,9 @@ bool Window::Create()
 		return false;
 	}
 
-	const auto& title = Data::GetSetString("Title", "Title", DataTarget::SYSTEM);
-	int width = Data::GetSetInt("Width", 800, DataTarget::SYSTEM);
-	int height = Data::GetSetInt("Height", 600, DataTarget::SYSTEM);
+	const std::string& title = Data::GetString("Title", "Title", DataTarget::SYSTEM);
+	int width = Data::GetInt("Width", 800, DataTarget::SYSTEM);
+	int height = Data::GetInt("Height", 600, DataTarget::SYSTEM);
 
 #ifdef WIN32
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
