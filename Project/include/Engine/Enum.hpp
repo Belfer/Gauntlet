@@ -54,7 +54,7 @@ namespace cereal { class access; }
 #define ENUM_STRUCT(Enum, Type, ...) \
 struct Enum \
 { \
-    enum Value { __VA_ARGS__ }; \
+    enum Value { __VA_ARGS__, COUNT }; \
     Enum() = default; \
     constexpr Enum(Value v) : value(v) { } \
     constexpr Enum(Type v) : value(static_cast<Value>(v)) { } \

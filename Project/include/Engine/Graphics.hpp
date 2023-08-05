@@ -213,10 +213,67 @@ namespace Engine
 		Resource<Shader> prefilterShader;
 		Resource<Shader> brdfShader;
 	};
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
+	enum struct TextureFormat { UNKNOWN, RGBA8_UNORM };
+	enum struct GeomTopology { UNDEFINED, POINTS, LINES, TRIANGLES };
+	enum struct FaceCull { NONE, CW, CCW };
+	
+	enum struct ClearFlags { DEPTH };
+
+	struct Shader2
+	{
+	};
+
+	struct Texture2
+	{};
+
+	struct PipelineInfo
+	{
+		int numRenderTargets = 0;
+		TextureFormat rtFormats[8] = { TextureFormat::UNKNOWN };
+		TextureFormat dsFormat = TextureFormat::UNKNOWN;
+
+		GeomTopology geomTopology = GeomTopology::UNDEFINED;
+		FaceCull faceCull = FaceCull::NONE;
+
+		bool enableDepth = true;
+
+		Shader2 vs;
+		Shader2 ps;
+	};
+
+	enum struct ShaderType { UNKNOWN, VERTEX, PIXEL, GEOMETRY, HULL, /*DOMAIN,*/ COMPUTE };
+
+	struct ShaderInfo
+	{
+		ShaderType shaderType = ShaderType::UNKNOWN;
+		const char* source = nullptr;
+	};
+
+	struct Pipeline
+	{
+	};
+
+	struct DrawAttribs
+	{
+		int numVertices = 0;
+	};
+
 	class Graphics
 	{
 	public:
+		static void CreateShader2(const ShaderInfo& info, Shader2& shader);
+		static void CreatePipeline(const PipelineInfo& info, Pipeline& pipeline);
+
+		static void ClearRenderTarget(const Texture2& rt, const float clearColor[4]);
+		static void ClearDepthStencil(const Texture2& dt, ClearFlags flags, float depth, int stencil);
+
+		static void SetPipeline(const Pipeline& pipeline);
+		static void Draw(const DrawAttribs& attribs);
+
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////
 		static GraphicsSettings& GetSettings();
 
 		static bool CreateShader(Shader& shader);

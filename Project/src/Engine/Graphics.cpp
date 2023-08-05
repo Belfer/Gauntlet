@@ -307,7 +307,7 @@ static bool InitializeOglDebug()
         //glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
         //glDebugMessageCallback(glDebugOutput, nullptr);
         //glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
-        
+
         return true;
     }
 #endif
@@ -592,7 +592,7 @@ static bool CompileShader(GLuint* shader, GLenum type, const GLchar* source)
 
     glCompileShader(*shader);
 
-//#if defined(DEBUG)
+    //#if defined(DEBUG)
     GLint log_length = 0;
     glGetShaderiv(*shader, GL_INFO_LOG_LENGTH, &log_length);
     if (log_length > 1)
@@ -602,7 +602,7 @@ static bool CompileShader(GLuint* shader, GLenum type, const GLchar* source)
         if (log) Log::Error("Program compile log: {}", log);
         free(log);
     }
-//#endif
+    //#endif
 
     glGetShaderiv(*shader, GL_COMPILE_STATUS, &status);
     if (status == 0)
@@ -620,7 +620,7 @@ static bool LinkProgram(GLuint program)
 
     glLinkProgram(program);
 
-//#if defined(DEBUG)
+    //#if defined(DEBUG)
     GLint logLength = 0;
     glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLength);
     if (logLength > 1)
@@ -630,7 +630,7 @@ static bool LinkProgram(GLuint program)
         if (log) Log::Error("Program link log: {}", log);
         free(log);
     }
-//#endif
+    //#endif
 
     glGetProgramiv(program, GL_LINK_STATUS, &status);
     return status != 0;
@@ -1323,7 +1323,7 @@ void Graphics::BatchBegin()
     batch.cmds.clear();
 
     ctx.lights.clear();
-    
+
     // TODO: Remove (DEBUGGING)
     Light light;
     light.position = Vec4(0.5f, -2.0f, 1.0f, 0.0f);
@@ -1416,7 +1416,7 @@ void Graphics::DrawBegin(const Shader& shader)
     glEnable(GL_CULL_FACE);
     glCullFace(GL_FRONT);
     glFrontFace(GL_CW);
-    
+
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
     glDepthFunc(GL_LEQUAL);
@@ -1534,7 +1534,7 @@ Cubemap Graphics::ConvoluteEnvMap(const Shader& shader, const Cubemap& cubemap, 
     glBindRenderbuffer(GL_RENDERBUFFER, cubemap_ctx.rbo);
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, cubemap_ctx.rbo);
-    
+
     Mat4 proj = Mat4::Perspective(90.0f, 1.0f, 0.1f, 10.0f);
     Mat4 views[] =
     {
@@ -1615,7 +1615,7 @@ Cubemap Graphics::PrefilterEnvMap(const Shader& shader, const Cubemap& cubemap, 
         {
             glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, prefilterMap.id, mip);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-            
+
             glUseProgram(shader.id);
             glUniform1f(3, roughness);
             DrawSkybox(shader, cubemap, views[i], proj);
@@ -1638,7 +1638,7 @@ Texture2D Graphics::GenBrdfLut(const Shader& shader, int resolution)
 #elif defined GLES_BACKEND || defined EMULATE_GL_ES
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16F, resolution, resolution, 0, GL_RG, GL_FLOAT, 0);
 #endif
-    
+
     // be sure to set wrapping mode to GL_CLAMP_TO_EDGE
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -1700,11 +1700,11 @@ void Graphics::DrawSkybox(const Shader& shader, const Cubemap& cubemap, const Ma
 
     glUniformMatrix4fv(0, 1, GL_FALSE, view.data);
     glUniformMatrix4fv(1, 1, GL_FALSE, proj.data);
-    
+
     glUniform1i(2, 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap.id);
-    
+
     glDrawArrays(GL_TRIANGLES, 0, 36);
 
     glEnable(GL_DEPTH_TEST);
