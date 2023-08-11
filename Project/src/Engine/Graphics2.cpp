@@ -69,10 +69,22 @@ void Graphics::ClearDepthStencil(const Texture2& dt, ClearFlags flags, float dep
 {
 }
 
+void Graphics::CreateBuffer(const BufferInfo& info, Buffer& buffer)
+{
+}
+
+void Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data, Buffer& buffer)
+{
+}
+
 void Graphics::SetPipeline(const Pipeline& pipeline)
 {
 }
 
 void Graphics::Draw(const DrawAttribs& attribs)
+{
+}
+
+void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
 }
