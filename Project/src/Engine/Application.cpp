@@ -11,27 +11,18 @@
 #include "Engine/Graphics.hpp"
 #include "Engine/Module.hpp"
 #include "Engine/Ecs.hpp"
-#include "Engine/Systems/Renderer.hpp"
+#include "Framework/Systems/Renderer.hpp"
+
+#include <vector>
 
 using namespace Engine;
 
 static bool s_running = true;
 
-int Application::Run(int argc, char** argv)
+static std::vector<Game> s_games; // TODO: Make this a single object (multiple now for debbugging)
+void Application::SetGame(Game game)
 {
-	if (!Initialize())
-		return EXIT_FAILURE;
-
-	while (IsRunning())
-	{
-		PollEvents();
-		Update();
-		Render();
-		Display();
-	}
-
-	Shutdown();
-	return EXIT_SUCCESS;
+	s_games.emplace_back(game);
 }
 
 bool Application::Initialize()
@@ -40,9 +31,16 @@ bool Application::Initialize()
 	File::Initialize();
 	Data::Initialize();
 
+	for (const auto& game : s_games)
+		game.setup();
+
 	Script::CreateVm();
 	Script::BindApi();
 	Module::BindApi();
+
+	for (const auto& game : s_games)
+		game.config();
+
 	Script::Configure();
 
 	if (!Window::Create())
@@ -58,6 +56,9 @@ bool Application::Initialize()
 		Log::Error("Failed to initialize graphics!");
 		return false;
 	}
+
+	for (const auto& game : s_games)
+		game.init();
 
 	Module::Initialize();
 	Script::Initialize();
@@ -77,7 +78,15 @@ void Application::Reload()
 	Script::CreateVm();
 	Script::BindApi();
 	Module::BindApi();
+
+	for (const auto& game : s_games)
+		game.config();
+
 	Script::Configure();
+
+	for (const auto& game : s_games)
+		game.init();
+
 	Script::Initialize();
 }
 
@@ -114,6 +123,9 @@ void Application::PollEvents()
 
 void Application::Update()
 {
+	for (const auto& game : s_games)
+		game.update();
+
 	Script::Update();
 	SystemManager::Update();
 }
@@ -122,6 +134,10 @@ void Application::Render()
 {
 	Graphics::Render();
 	SystemManager::Render();
+
+	for (const auto& game : s_games)
+		game.render();
+
 	Script::Render();
 	Graphics::NewFrame();
 }

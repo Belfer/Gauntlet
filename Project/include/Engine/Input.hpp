@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Enum.hpp"
+#include "Engine/Type.hpp"
 
 namespace Engine
 {
@@ -8,7 +8,7 @@ namespace Engine
 	/// An enum listing all possible gamepad buttons with digital input values.
 	/// This is the same numbering as in GLFW input, so a GLFW-based implementation can use it directly without any further mapping.
 	/// </summary>
-	ENUM_STRUCT(GamepadButton, int,
+	ENUM(GamepadButton, int,
 		BUTTON_SOUTH = 0,
 		BUTTON_EAST = 1,
 		BUTTON_WEST = 2,
@@ -35,7 +35,7 @@ namespace Engine
 	/// An enum listing all possible gamepad axes with analog input values.
 	/// This is the same numbering as in GLFW input, so a GLFW-based implementation can use it directly without any further mapping.
 	/// </summary>
-	ENUM_STRUCT(GamepadAxis, int,
+	ENUM(GamepadAxis, int,
 		/// Represents the horizontal axis of the left gamepad stick, with an analog input value between -1 (left) and 1 (right).
 		STICK_LEFT_X = 0,
 		/// Represents the vertical axis of the left gamepad stick, with an analog input value between -1 (down) and 1 (up).
@@ -50,14 +50,14 @@ namespace Engine
 		TRIGGER_RIGHT = 5
 	);
 
-	ENUM_STRUCT(MouseButton, int,
+	ENUM(MouseButton, int,
 		MOUSE_BUTTON_LEFT = 0,
 		MOUSE_BUTTON_RIGHT = 1,
 		MOUSE_BUTTON_MIDDLE = 2
 	);
 
 	// TODO: add more keys
-	ENUM_STRUCT(Key, int,
+	ENUM(Key, int,
 		RIGHT = 262,
 		LEFT = 263,
 		DOWN = 264,

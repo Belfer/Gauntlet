@@ -4,9 +4,9 @@
 #include "Editor/Selection.hpp"
 
 #include "Engine/Ecs.hpp"
-#include "Engine/Components/Transform.hpp"
-#include "Engine/Components/MeshFilter.hpp"
-#include "Engine/Components/MeshRenderer.hpp"
+#include "Framework/Components/Transform.hpp"
+#include "Framework/Components/MeshFilter.hpp"
+#include "Framework/Components/MeshRenderer.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>

@@ -8,6 +8,8 @@
 #include <cereal/types/unordered_map.hpp>
 #include <fstream>
 
+#define RESET_SAVES
+
 using namespace Engine;
 
 void Data::Initialize()
@@ -39,6 +41,10 @@ void Data::Save(DataTarget target)
 
 void Data::Load(DataTarget target)
 {
+#ifdef RESET_SAVES
+	Data::Save(target);
+#endif
+
 	auto filepath = File::GetPath(GetFilepath(target));
 	std::ifstream ifs(filepath);
 	if (!ifs.is_open())

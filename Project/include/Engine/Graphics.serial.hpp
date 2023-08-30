@@ -2,8 +2,8 @@
 
 #include "Engine/Graphics.hpp"
 
-#include "Engine/Serialize/Math.serial.hpp"
-#include "Engine/Serialize/Resource.serial.hpp"
+#include "Engine/Math.serial.hpp"
+#include "Engine/Resource.serial.hpp"
 
 #include <cereal/cereal.hpp>
 #include <cereal/access.hpp>

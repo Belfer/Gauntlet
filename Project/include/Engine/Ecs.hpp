@@ -3,7 +3,7 @@
 #include "Engine/Guard.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Meta.hpp"
-#include "Engine/TypeId.hpp"
+#include "Engine/Type.hpp"
 
 #include <bitset>
 #include <functional>

@@ -1,21 +1,25 @@
-#include "Editor/Application.hpp"
+#include "Engine/Runtime.hpp"
 #include "Engine/Application.hpp"
-#include "Editor/Application.hpp"
+#include "Engine/Log.hpp"
+#include "Engine/Time.hpp"
+#include "Engine/Data.hpp"
+#include "Engine/Profiler.hpp"
+#include "Engine/File.hpp"
+#include "Engine/Script.hpp"
+#include "Engine/Window.hpp"
+#include "Engine/Version.hpp"
+#include "Engine/Input.hpp"
+#include "Engine/Graphics.hpp"
+#include "Engine/Module.hpp"
+#include "Engine/Ecs.hpp"
+#include "Framework/Systems/Renderer.hpp"
+
 #include "Editor/ProfilerView.hpp"
 #include "Editor/DataView.hpp"
 #include "Editor/SceneView.hpp"
 #include "Editor/InspectorView.hpp"
 #include "Editor/AssetsView.hpp"
 #include "Editor/SettingsView.hpp"
-
-#include "Engine/Window.hpp"
-#include "Engine/Version.hpp"
-#include "Engine/Graphics.hpp"
-#include "Engine/File.hpp"
-#include "Engine/Time.hpp"
-#include "Engine/Script.hpp"
-#include "Engine/Log.hpp"
-#include "Engine/Profiler.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -24,6 +28,7 @@
 
 #include <cstdlib>
 
+using namespace Engine;
 using namespace Editor;
 
 static bool playing = false;
@@ -41,42 +46,47 @@ static float ok_timer = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
 
+static bool IsPaused();
+static void Inspect();
+
 static void EmbraceTheDarkness();
 static void FollowTheLight();
 static void GoGray();
 
-int Editor::Application::Run(int argc, char** argv)
+static void Initialize();
+static void Shutdown();
+
+int Runtime::Launch(int argc, char** argv)
 {
-	if (!Engine::Application::Initialize())
+	if (!Application::Initialize())
 		return EXIT_FAILURE;
 
 	Initialize();
 
-	while (Engine::Application::IsRunning())
+	while (Application::IsRunning())
 	{
-		Engine::Application::PollEvents();
+		Application::PollEvents();
 
 		if (!AssetsView::IsImporting())
 		{
 			if (!IsPaused())
-				Engine::Application::Update();
+				Application::Update();
 		}
 
-		Engine::Application::Render();
+		Application::Render();
 		
 		AssetsView::Import();
 		Inspect();
 
-		Engine::Application::Display();
+		Application::Display();
 	}
 
 	Shutdown();
-	Engine::Application::Shutdown();
-
+	Application::Shutdown();
 	return EXIT_SUCCESS;
 }
 
-void Application::Initialize()
+static void Initialize()
 {
 	ImPlot::CreateContext();
 
@@ -101,7 +111,7 @@ void Application::Initialize()
 	AssetsView::Initialize();
 }
 
-void Application::Shutdown()
+static void Shutdown()
 {
 	ImPlot::DestroyContext();
 }
@@ -116,13 +126,20 @@ static void Tooltip(const char* tooltip)
 	}
 }
 
-void Application::Inspect()
+static bool IsPaused()
+{
+	bool t = paused && !next_frame;
+	next_frame = false;
+	return t;
+}
+
+static void Inspect()
 {
 	ImGui::BeginDisabled(AssetsView::IsImporting());
 
 	//ImGui::ShowDemoWindow();
 	
-	ok_timer -= Engine::Time::GetDeltaTime();
+	ok_timer -= Time::GetDeltaTime();
 
 	ImVec2 mainMenuBarSize;
 	if (ImGui::BeginMainMenuBar())
@@ -137,7 +154,7 @@ void Application::Inspect()
 			ImGui::Separator();
 			if (ImGui::MenuItem("Exit"))
 			{
-				Engine::Application::Close();
+				Application::Close();
 			}
 
 			ImGui::EndMenu();
@@ -160,7 +177,7 @@ void Application::Inspect()
 	//	|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
 	{
 		int width, height;
-		Engine::Window::GetSize(&width, &height);
+		Window::GetSize(&width, &height);
 
 		bool true_that = true;
 
@@ -266,8 +283,8 @@ void Application::Inspect()
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_SYNC_ALT))
 		{
-			Engine::Application::Reload();
-			if (!Engine::Script::HasError())
+			Application::Reload();
+			if (!Script::HasError())
 				ok_timer = 4.0f;
 		}
 		Tooltip("Reload");
@@ -304,13 +321,13 @@ void Application::Inspect()
 		}
 
 		ImGui::SameLine();
-		if (Engine::Script::HasError())
+		if (Script::HasError())
 		{
 			paused = true;
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.1f, 1.0f));
 			if (ImGui::Button(ICON_FA_TIMES_CIRCLE))
 			{
-				Engine::Script::ClearError();
+				Script::ClearError();
 				paused = false;
 			}
 			Tooltip("Script Error! Check output.");
@@ -364,13 +381,6 @@ void Application::Inspect()
 	}
 
 	ImGui::EndDisabled();
-}
-
-bool Application::IsPaused()
-{
-	bool t = paused && !next_frame;
-	next_frame = false;
-	return t;
 }
 
 static void EmbraceTheDarkness()

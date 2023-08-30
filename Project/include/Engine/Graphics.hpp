@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Engine/Math.hpp"
-#include "Engine/Enum.hpp"
+#include "Engine/Type.hpp"
 #include "Engine/Resource.hpp"
 
 #include <cereal/cereal.hpp>
@@ -16,9 +16,130 @@
 
 namespace Engine
 {
-	ENUM_STRUCT(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
+	enum struct TextureFormat { UNKNOWN, RGBA8_UNORM };
+	enum struct GeomTopology { UNDEFINED, POINTS, LINES, TRIANGLES };
+	enum struct FaceCull { NONE, CW, CCW };
+	enum struct ShaderType { UNKNOWN, VERTEX, PIXEL, GEOMETRY, HULL, /*DOMAIN,*/ COMPUTE };
+	enum struct ClearFlags { DEPTH };
+	enum struct ValueType { UNDEFINED, INT8, INT16, INT32, UINT8, UINT16, UINT32, FLOAT16, FLOAT32 };
+	enum struct UsageFlags { STATIC, DEFAULT, DYNAMIC, CPU_ACCESSIBLE };
+	enum struct BindFlags { VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER };
+	enum struct CpuAccessFlags { READ, WRITE };
 
-	ENUM_STRUCT(ShaderParamType, int, FLOAT = 0, VEC4 = 1, COLOR = 2, TEXTURE_2D = 3);
+	struct Shader2 {};
+	struct Texture2 {};
+
+	// http://diligentgraphics.com/doc/struct_diligent_1_1_layout_element.html#ab26b2052508c0af9bc3020a466b95016
+	struct LayoutElement
+	{
+		u32 inputIndex = 0;
+		u32 bufferSlot = 0;
+		u32 numComponents = 0;
+		ValueType valueType = ValueType::FLOAT32;
+		bool isNormalized = false;
+		u32 relativeOffset = 0;
+		u32 instanceDataStepRate = 0;
+	};
+
+	struct ShaderInfo
+	{
+		ShaderType shaderType = ShaderType::UNKNOWN;
+		const char* source = nullptr;
+	};
+
+	struct BufferInfo
+	{
+		u32 bytesSize = 0;
+		BindFlags bindFlags = BindFlags::UNIFORM_BUFFER;
+		UsageFlags usage = UsageFlags::DYNAMIC;
+		CpuAccessFlags cpuAccessFlags = CpuAccessFlags::WRITE;
+	};
+
+	struct BufferData
+	{
+		void* pData = nullptr;
+		u32 dataSize = 0;
+	};
+
+	struct Buffer
+	{
+	};
+
+	struct PipelineInfo
+	{
+		u32 numRenderTargets = 0;
+		TextureFormat rtFormats[8] = { TextureFormat::UNKNOWN };
+		TextureFormat dsFormat = TextureFormat::UNKNOWN;
+
+		GeomTopology geomTopology = GeomTopology::UNDEFINED;
+		FaceCull faceCull = FaceCull::NONE;
+
+		bool enableDepth = true;
+
+		Shader2 vs;
+		Shader2 ps;
+
+		const LayoutElement* layoutElements = nullptr;
+		u32 numElements = 0;
+	};
+
+	struct Pipeline
+	{
+	};
+
+	struct DrawAttribs
+	{
+		u32 numVertices = 0;
+	};
+
+	struct DrawIndexedAttribs
+	{
+		ValueType indexType = ValueType::UINT32;
+		u32 numIndices = 0;
+		//DrawFlag flags = DrawFlags::VERIFY_ALL; // Verify the state of vertex and index buffers
+	};
+
+	class Graphics2
+	{
+	public:
+		// TODO
+		static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
+		static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }
+
+		static Texture2 GetCurrentBackBufferRT() { return Texture2(); }
+		static Texture2 GetDepthBuffer() { return Texture2(); }
+
+		static void CreateShader(const ShaderInfo& info, Shader2& shader);
+		static void CreatePipeline(const PipelineInfo& info, Pipeline& pipeline);
+
+		static void ClearRenderTarget(const Texture2& rt, const f32 clearColor[4]);
+		static void ClearDepthStencil(const Texture2& dt, ClearFlags flags, f32 depth, i32 stencil);
+
+		static void CreateBuffer(const BufferInfo& info, Buffer& buffer);
+		static void CreateBuffer(const BufferInfo& info, const BufferData& data, Buffer& buffer);
+
+		static void SetPipeline(const Pipeline& pipeline);
+
+		static void SetVertexBuffers(i32 i, i32 count, const Buffer* pBuffs, const u64* offset);
+		static void SetIndexBuffer(Buffer buff, i32 i);
+
+		static void Draw(const DrawAttribs& attribs);
+		static void DrawIndexed(const DrawIndexedAttribs& attribs);
+	};
+
+	/// <summary>
+	/// ///////////////////////////////////////////////////////////////////
+	/// </summary>
+	/// <param name=""></param>
+	/// <param name=""></param>
+	/// <param name=""></param>
+	/// <param name=""></param>
+	/// <param name=""></param>
+	/// <param name=""></param>
+
+	ENUM(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
+
+	ENUM(ShaderParamType, int, FLOAT = 0, VEC4 = 1, COLOR = 2, TEXTURE_2D = 3);
 
 	struct ShaderParamInfo
 	{
@@ -60,7 +181,7 @@ namespace Engine
 		std::vector<unsigned char> pixels;
 	};
 
-	ENUM_STRUCT(CubemapMode, int, SIX_SIDED);
+	ENUM(CubemapMode, int, SIX_SIDED);
 
 	class Cubemap : public Texture
 	{
@@ -213,120 +334,10 @@ namespace Engine
 		Resource<Shader> prefilterShader;
 		Resource<Shader> brdfShader;
 	};
-
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	
-	enum struct TextureFormat { UNKNOWN, RGBA8_UNORM };
-	enum struct GeomTopology { UNDEFINED, POINTS, LINES, TRIANGLES };
-	enum struct FaceCull { NONE, CW, CCW };
-	enum struct ShaderType { UNKNOWN, VERTEX, PIXEL, GEOMETRY, HULL, /*DOMAIN,*/ COMPUTE };
-	enum struct ClearFlags { DEPTH };
-	enum struct ValueType { UNDEFINED, INT8, INT16, INT32, UINT8, UINT16, UINT32, FLOAT16, FLOAT32 };
-	enum struct UsageFlags { STATIC, DEFAULT, DYNAMIC, CPU_ACCESSIBLE };
-	enum struct BindFlags { VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER };
-	enum struct CpuAccessFlags { READ, WRITE };
-
-	struct Shader2 {};
-	struct Texture2 {};
-
-	// http://diligentgraphics.com/doc/struct_diligent_1_1_layout_element.html#ab26b2052508c0af9bc3020a466b95016
-	struct LayoutElement
-	{
-		u32 inputIndex = 0;
-		u32 bufferSlot = 0;
-		u32 numComponents = 0;
-		ValueType valueType = ValueType::FLOAT32;
-		bool isNormalized = false;
-		u32 relativeOffset = 0;
-		u32 instanceDataStepRate = 0;
-	};
-
-	struct ShaderInfo
-	{
-		ShaderType shaderType = ShaderType::UNKNOWN;
-		const char* source = nullptr;
-	};
-
-	struct BufferInfo
-	{
-		u32 bytesSize = 0;
-		BindFlags bindFlags = BindFlags::UNIFORM_BUFFER;
-		UsageFlags usage = UsageFlags::DYNAMIC;
-		CpuAccessFlags cpuAccessFlags = CpuAccessFlags::WRITE;
-	};
-
-	struct BufferData
-	{
-		void* pData = nullptr;
-		u32 dataSize = 0;
-	};
-
-	struct Buffer
-	{
-	};
-
-	struct PipelineInfo
-	{
-		u32 numRenderTargets = 0;
-		TextureFormat rtFormats[8] = { TextureFormat::UNKNOWN };
-		TextureFormat dsFormat = TextureFormat::UNKNOWN;
-
-		GeomTopology geomTopology = GeomTopology::UNDEFINED;
-		FaceCull faceCull = FaceCull::NONE;
-
-		bool enableDepth = true;
-
-		Shader2 vs;
-		Shader2 ps;
-
-		const LayoutElement* layoutElements = nullptr;
-		u32 numElements = 0;
-	};
-
-	struct Pipeline
-	{
-	};
-
-	struct DrawAttribs
-	{
-		u32 numVertices = 0;
-	};
-
-	struct DrawIndexedAttribs
-	{
-		ValueType indexType = ValueType::UINT32;
-		u32 numIndices = 0;
-		//DrawFlag flags = DrawFlags::VERIFY_ALL; // Verify the state of vertex and index buffers
-	};
-
 	class Graphics
 	{
 	public:
-		// TODO
-		static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
-		static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }
-
-		static Texture2 GetCurrentBackBufferRT() { return Texture2(); }
-		static Texture2 GetDepthBuffer() { return Texture2(); }
-
-		static void CreateShader2(const ShaderInfo& info, Shader2& shader);
-		static void CreatePipeline(const PipelineInfo& info, Pipeline& pipeline);
-
-		static void ClearRenderTarget(const Texture2& rt, const f32 clearColor[4]);
-		static void ClearDepthStencil(const Texture2& dt, ClearFlags flags, f32 depth, i32 stencil);
-
-		static void CreateBuffer(const BufferInfo& info, Buffer& buffer);
-		static void CreateBuffer(const BufferInfo& info, const BufferData& data, Buffer& buffer);
-
-		static void SetPipeline(const Pipeline& pipeline);
-
-		static void SetVertexBuffers(i32 i, i32 count, const Buffer* pBuffs, const u64* offset);
-		static void SetIndexBuffer(Buffer buff, i32 i);
-
-		static void Draw(const DrawAttribs& attribs);
-		static void DrawIndexed(const DrawIndexedAttribs& attribs);
-
-		//////////////////////////////////////////////////////////////////////////////////////////////////////////
 		static GraphicsSettings& GetSettings();
 
 		static bool CreateShader(Shader& shader);

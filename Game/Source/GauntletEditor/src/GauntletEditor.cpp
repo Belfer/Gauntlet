@@ -9,3 +9,19 @@ void GauntletEditor::Setup()
 {
 	View::Add(&DummyView::Inspect);
 }
+
+void GauntletEditor::Config()
+{
+}
+
+void GauntletEditor::Init()
+{
+}
+
+void GauntletEditor::Update()
+{
+}
+
+void GauntletEditor::Render()
+{
+}

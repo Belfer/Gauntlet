@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/TypeId.hpp"
+#include "Engine/Type.hpp"
 #include "Engine/Guard.hpp"
 
 namespace Engine

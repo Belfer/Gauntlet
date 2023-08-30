@@ -9,23 +9,37 @@
 using namespace Engine;
 using namespace Gauntlet;
 
+namespace Engine
+{
+	CLASS(Example) : std::string
+	{
+		DEFINE(Example)
+	public:
+		static void Test() {}
+	};
+}
+
 class TestCpp
 {
 public:
 	static void Test()
 	{
 		Log::Info("Test");
+
+		Log::Info(TypeInfo<Example>::Info());
 	}
 };
 
 void DummyModule::Initialize()
 {
+#define NGFX_TEST
+#ifdef NGFX_TEST
 	// Setup
 	PipelineInfo pi;
 	
 	pi.numRenderTargets = 1;
-	pi.rtFormats[0] = Graphics::GetColorBufferFormat();
-	pi.dsFormat = Graphics::GetDepthBufferFormat();
+	pi.rtFormats[0] = Graphics2::GetColorBufferFormat();
+	pi.dsFormat = Graphics2::GetDepthBufferFormat();
 
 	pi.geomTopology = GeomTopology::TRIANGLES;
 	pi.faceCull = FaceCull::CCW;
@@ -36,12 +50,12 @@ void DummyModule::Initialize()
 	Shader2 vs;
 	si.shaderType = ShaderType::VERTEX;
 	si.source = nullptr;
-	Graphics::CreateShader2(si, vs);
+	Graphics2::CreateShader(si, vs);
 
 	Shader2 ps;
 	si.shaderType = ShaderType::PIXEL;
 	si.source = nullptr;
-	Graphics::CreateShader2(si, ps);
+	Graphics2::CreateShader(si, ps);
 
 	LayoutElement layoutElems[] =
 	{
@@ -56,7 +70,7 @@ void DummyModule::Initialize()
 	pi.ps = ps;
 
 	Pipeline pipeline;
-	Graphics::CreatePipeline(pi, pipeline);
+	Graphics2::CreatePipeline(pi, pipeline);
 
 	BufferInfo bi;
 	bi.bytesSize = sizeof(Mat4);
@@ -65,7 +79,7 @@ void DummyModule::Initialize()
 	bi.cpuAccessFlags = CpuAccessFlags::WRITE;
 
 	Buffer buffer;
-	Graphics::CreateBuffer(bi, buffer);
+	Graphics2::CreateBuffer(bi, buffer);
 
 	//pipeline.GetStaticVariableByName(ShaderType::VERTEX, "Constants").Set(buffer);
 	
@@ -96,7 +110,7 @@ void DummyModule::Initialize()
 	vdata.dataSize = sizeof(cubeVerts);
 
 	Buffer cubeVertexBuffer;
-	Graphics::CreateBuffer(vBuffInfo, vdata, cubeVertexBuffer);
+	Graphics2::CreateBuffer(vBuffInfo, vdata, cubeVertexBuffer);
 
 	u32 cubeIndices[] =
 	{
@@ -118,32 +132,33 @@ void DummyModule::Initialize()
 	idata.dataSize = sizeof(cubeIndices);
 
 	Buffer cubeIndexBuffer;
-	Graphics::CreateBuffer(iBuffInfo, idata, cubeIndexBuffer);
+	Graphics2::CreateBuffer(iBuffInfo, idata, cubeIndexBuffer);
 
 	// Draw
 	const f32 clearColor[] = { 0.350f, 0.350f, 0.350f, 1.0f };
 
-	Texture2 rt = Graphics::GetCurrentBackBufferRT(); 
-	Texture2 dt = Graphics::GetDepthBuffer();
-	Graphics::ClearRenderTarget(rt, clearColor);
-	Graphics::ClearDepthStencil(dt, ClearFlags::DEPTH, 1.0f, 0);
+	Texture2 rt = Graphics2::GetCurrentBackBufferRT();
+	Texture2 dt = Graphics2::GetDepthBuffer();
+	Graphics2::ClearRenderTarget(rt, clearColor);
+	Graphics2::ClearDepthStencil(dt, ClearFlags::DEPTH, 1.0f, 0);
 
-	MapHelper<float4x4> CBConstants(m_pImmediateContext, m_VSConstants, MAP_WRITE, MAP_FLAG_DISCARD);
-	*CBConstants = m_WorldViewProjMatrix.Transpose();
+	//MapHelper<float4x4> CBConstants(m_pImmediateContext, m_VSConstants, MAP_WRITE, MAP_FLAG_DISCARD);
+	//*CBConstants = m_WorldViewProjMatrix.Transpose();
 
 	const u64 offset = 0;
 	Buffer pBuffs[] = { cubeVertexBuffer };
-	Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);// , RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);
-	Graphics::SetIndexBuffer(cubeIndexBuffer, 0);// , RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	Graphics2::SetVertexBuffers(0, 1, pBuffs, &offset);// , RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);
+	Graphics2::SetIndexBuffer(cubeIndexBuffer, 0);// , RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
-	Graphics::SetPipeline(pipeline);
+	Graphics2::SetPipeline(pipeline);
 
-	//Graphics::CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	//Graphics2::CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
 	DrawIndexedAttribs attribs;
 	attribs.indexType = ValueType::UINT32;
 	attribs.numIndices = 36;
-	Graphics::DrawIndexed(attribs);
+	Graphics2::DrawIndexed(attribs);
+#endif
 
 	Log::Info("Client Initialized");
 }

@@ -5,6 +5,7 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_definitions (ENGINE_PATH="${CMAKE_CURRENT_SOURCE_DIR}")
 
+# TODO: Use Platform.hpp for the future
 if (${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
 	add_compile_definitions (PLATFORM_PC)
 endif ()
@@ -16,6 +17,7 @@ endif ()
 if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
 	add_compile_definitions (BUILD_DEBUG)
 endif ()
+# ---------------------------------------
 
 add_subdirectory (extern)
 
@@ -25,7 +27,6 @@ add_subdirectory (wren)
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (ENGINE_SRCS
-	"src/Engine/Systems/Renderer.cpp"
 	"src/Engine/Application.cpp"
 	"src/Engine/Audio.cpp"
 	"src/Engine/Data.cpp"
@@ -45,14 +46,17 @@ set (ENGINE_SRCS
 	"src/Engine/Thread.cpp"
 	"src/Engine/Time.cpp"
 	"src/Engine/Window.cpp"
+
+	"src/Framework/Systems/Renderer.cpp"
 )
 
-add_library (Engine STATIC ${ENGINE_SRCS})
-target_link_libraries (Engine ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
+set (ENGINE_LIBS ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
+
+add_library (Engine STATIC "src/Engine/Runtime.cpp" ${ENGINE_SRCS})
+target_link_libraries (Engine ${ENGINE_LIBS})
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (EDITOR_SRCS
-	"src/Editor/Application.cpp"
 	"src/Editor/AssetsView.cpp"
 	"src/Editor/Command.cpp"
 	"src/Editor/DataView.cpp"
@@ -65,6 +69,10 @@ set (EDITOR_SRCS
 	"src/Editor/Widgets.cpp"
 )
 
-add_library (Editor STATIC ${EDITOR_SRCS})
-target_link_libraries (Editor Engine implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
+set (EDITOR_LIBS implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
+
+add_library (Editor STATIC "src/Editor/Runtime.cpp" ${EDITOR_SRCS} ${ENGINE_SRCS})
+target_link_libraries (Editor ${EDITOR_LIBS} ${ENGINE_LIBS})
 target_include_directories (Editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+target_compile_definitions (Editor PUBLIC EDITOR_BUILD)

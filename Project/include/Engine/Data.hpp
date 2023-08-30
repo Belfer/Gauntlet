@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Enum.hpp"
+#include "Engine/Type.hpp"
 #include "Engine/Guard.hpp"
 
 #include <string>
@@ -9,14 +9,14 @@
 
 namespace Engine
 {
-	ENUM_STRUCT(DataTarget, int,
+	ENUM(DataTarget, int,
 		NONE = 0,
 		SYSTEM = 1,
 		DEBUG = 2,
 		GAME = 3,
 		PLAYER = 4);
 
-	ENUM_STRUCT(DataType, int,
+	ENUM(DataType, int,
 		NONE = 0,
 		BOOL = 1,
 		INT = 2,
@@ -26,8 +26,8 @@ namespace Engine
 		STRING = 6);
 }
 
-ENUM_STRUCT_HASH(Engine::DataTarget)
-ENUM_STRUCT_HASH(Engine::DataType)
+ENUM_HASH(Engine::DataTarget)
+ENUM_HASH(Engine::DataType)
 
 namespace Engine
 {

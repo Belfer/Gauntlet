@@ -1,3 +1,4 @@
+#include "Engine/Runtime.hpp"
 #include "Engine/Application.hpp"
 #include "GauntletGame.hpp"
 
@@ -6,6 +7,6 @@ using namespace Gauntlet;
 
 int main(int argc, char** argv)
 {
-	GauntletGame::Setup();
-	return Application::Run(argc, argv);
+	Application::SetGame<GauntletGame>();
+	return Runtime::Launch(argc, argv);
 }

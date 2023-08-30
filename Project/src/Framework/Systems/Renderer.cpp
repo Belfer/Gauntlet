@@ -1,12 +1,15 @@
-#include "Engine/Systems/Renderer.hpp"
+#include "Framework/Systems/Renderer.hpp"
+#include "Framework/Components/Transform.hpp"
+#include "Framework/Components/MeshFilter.hpp"
+#include "Framework/Components/MeshRenderer.hpp"
+
 #include "Engine/Data.hpp"
 #include "Engine/Graphics.hpp"
-#include "Engine/Components/Transform.hpp"
-#include "Engine/Components/MeshFilter.hpp"
-#include "Engine/Components/MeshRenderer.hpp"
 
+#ifdef EDITOR_BUILD
 // HIGH TODO: REMOVE THIS!!!
 #include "Editor/SceneView.hpp"
+#endif
 
 using namespace Engine;
 
@@ -38,6 +41,11 @@ static std::unordered_map<Resource<Shader>, DrawList> s_drawLists;
 
 void Renderer::Render()
 {
+#ifdef EDITOR_BUILD
+    auto m = Editor::SceneView::GetCameraViewProj();
+#endif
+
+    /*
     s_drawLists.clear();
     
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
@@ -72,20 +80,26 @@ void Renderer::Render()
             {
                 Graphics::BatchInstance(i.matrix, i.material);
             }
+            }
             Graphics::BatchDraw(it2.first.GetData(), it2.second.size());
         }
         Graphics::BatchEnd();
 
+#ifdef EDITOR_BUILD
         //Graphics::DrawSkybox(Data::GetInt("SkyboxShader", DataTarget::GAME), Data::GetInt("Skybox", DataTarget::GAME), Editor::SceneView::GetCameraView(), Editor::SceneView::GetCameraProj());
+#endif
 
         Graphics::DrawBegin(it.first.GetData());
+#ifdef EDITOR_BUILD
         Graphics::DrawSetMat4(0, Editor::SceneView::GetCameraViewProj());
         Graphics::DrawSetVec3(2, Editor::SceneView::GetCameraPos());
+#endif
         //Graphics::DrawBindCubemap(3, 1, Data::GetInt("SkyboxIrrMap", DataTarget::GAME));
         //Graphics::DrawBindCubemap(4, 2, Data::GetInt("SkyboxPfMap", DataTarget::GAME));
         //Graphics::DrawBindTexture(5, 3, Data::GetInt("BrdfLut", DataTarget::GAME));
         Graphics::DrawEnd(Primitive::TRIANGLES);
     }
+    */
 }
 
 void Renderer::Clean()

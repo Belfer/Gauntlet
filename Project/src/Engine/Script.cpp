@@ -8,10 +8,11 @@
 #include "Engine/File.hpp"
 #include "Engine/Math.hpp"
 #include "Engine/Ecs.hpp"
-#include "Engine/Systems/Renderer.hpp"
-#include "Engine/Components/Transform.hpp"
-#include "Engine/Components/MeshFilter.hpp"
-#include "Engine/Components/MeshRenderer.hpp"
+
+#include "Framework/Systems/Renderer.hpp"
+#include "Framework/Components/Transform.hpp"
+#include "Framework/Components/MeshFilter.hpp"
+#include "Framework/Components/MeshRenderer.hpp"
 
 #include <cstdio>
 #include <cstring>

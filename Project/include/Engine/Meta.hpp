@@ -112,5 +112,18 @@ namespace Engine
 
 		template<typename Dst>
 		Dst implicit_cast(typename identity<Dst>::type t) { return t; }
+
+		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		//https://stackoverflow.com/questions/39816779/check-if-type-is-defined
+		template <typename T, typename D>
+		struct is_defined;
+
+		template <class T>
+		struct is_defined<T, std::enable_if_t<std::is_object<T>::value && !std::is_pointer<T>::value && (sizeof(T) > 0)>> : std::true_type
+		{
+		public:
+			using type = T;
+		};
 	}
 }

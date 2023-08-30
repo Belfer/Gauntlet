@@ -1281,7 +1281,7 @@ bool Resource<Model>::Save(const std::string& filename, const Resource<Model>& r
     return false;
 }
 
-#include "Engine/Serialize/Graphics.serial.hpp"
+#include "Engine/Graphics.serial.hpp"
 #include <cereal/archives/json.hpp>
 
 template<>

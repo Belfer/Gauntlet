@@ -2,7 +2,7 @@
 
 #include "Engine/Meta.hpp"
 #include "Engine/Guard.hpp"
-#include "Engine/TypeId.hpp"
+#include "Engine/Type.hpp"
 #include "Engine/Ecs.hpp"
 #include <string>
 #include <array>
