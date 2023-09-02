@@ -20,10 +20,11 @@ void GauntletGame::Config()
 const char* s_vsSrc =
 "layout (location = 0) in vec3 aPos;\n"
 "layout (location = 1) in vec4 aCol;\n"
+"layout (std140) uniform Constants { mat4 viewProj; };\n"
 "out vec4 oCol;\n"
 "void main()\n"
 "{\n"
-"   gl_Position = vec4(vec3(aPos.x, aPos.y, aPos.z) * 0.5, 1.0);\n"
+"   gl_Position = viewProj * vec4(aPos, 1.0);\n"
 "   oCol = aCol;\n"
 "}\0";
 
@@ -36,6 +37,11 @@ const char* s_psSrc =
 "}\n\0";
 
 static Pipeline s_pipeline;
+static Buffer s_cbuffer;
+
+static Mat4 s_view;
+static Mat4 s_proj;
+
 static Buffer s_cubeVertexBuffer;
 static Buffer s_cubeIndexBuffer;
 
@@ -78,29 +84,31 @@ void GauntletGame::Init()
 
 	Graphics2::CreatePipeline(pipelineInfo, s_pipeline);
 
-	//BufferInfo cbInfo;
-	//cbInfo.bytesSize = sizeof(Mat4);
-	//cbInfo.usage = UsageFlags::DYNAMIC;
-	//cbInfo.bindFlags = BindFlags::UNIFORM_BUFFER;
-	//cbInfo.cpuAccessFlags = CpuAccessFlags::WRITE;
-	//Buffer cbuffer;
-	//Graphics2::CreateBuffer(cbInfo, cbuffer);
-	//s_pipeline.GetStaticVariableByName(ShaderType::VERTEX, "Constants").Set(cbuffer);
+	BufferInfo cbInfo;
+	cbInfo.strideBytes = sizeof(Mat4);
+	cbInfo.usage = UsageFlags::DYNAMIC;
+	cbInfo.bindFlags = BindFlags::UNIFORM_BUFFER;
+	cbInfo.cpuAccessFlags = CpuAccessFlags::WRITE;
+
+	Graphics2::CreateBuffer(cbInfo, s_cbuffer);
+
+	Graphics2::SetStaticVariable(s_pipeline, ShaderType::VERTEX, "Constants", s_cbuffer);
+
 	//ShaderResourceBinding srb;
 	//s_pipeline.CreateShaderResourceBinding(&srb, true);
 
 	struct Vertex { Vec3 pos; Vec4 color; };
 	Vertex cubeVerts[8] =
 	{
-		{ Vec3(-1.0f, -1.0f, -1.0f), Vec4(1.0f, 0.0f, 0.0f, 1.0f)},
-		{ Vec3(-1.0f, +1.0f, -1.0f), Vec4(0.0f, 1.0f, 0.0f, 1.0f)},
-		{ Vec3(+1.0f, +1.0f, -1.0f), Vec4(0.0f, 0.0f, 1.0f, 1.0f)},
-		{ Vec3(+1.0f, -1.0f, -1.0f), Vec4(1.0f, 1.0f, 1.0f, 1.0f)},
+		{ Vec3(-1.0f, -1.0f, -1.0f), Vec4(1.0f, 0.0f, 0.0f, 1.0f) },
+		{ Vec3(-1.0f, +1.0f, -1.0f), Vec4(0.0f, 1.0f, 0.0f, 1.0f) },
+		{ Vec3(+1.0f, +1.0f, -1.0f), Vec4(0.0f, 0.0f, 1.0f, 1.0f) },
+		{ Vec3(+1.0f, -1.0f, -1.0f), Vec4(1.0f, 1.0f, 1.0f, 1.0f) },
 
-		{ Vec3(-1.0f, -1.0f, +1.0f), Vec4(1.0f, 1.0f, 0.0f, 1.0f)},
-		{ Vec3(-1.0f, +1.0f, +1.0f), Vec4(0.0f, 1.0f, 1.0f, 1.0f)},
-		{ Vec3(+1.0f, +1.0f, +1.0f), Vec4(1.0f, 0.0f, 1.0f, 1.0f)},
-		{ Vec3(+1.0f, -1.0f, +1.0f), Vec4(0.2f, 0.2f, 0.2f, 1.0f)},
+		{ Vec3(-1.0f, -1.0f, +1.0f), Vec4(1.0f, 1.0f, 0.0f, 1.0f) },
+		{ Vec3(-1.0f, +1.0f, +1.0f), Vec4(0.0f, 1.0f, 1.0f, 1.0f) },
+		{ Vec3(+1.0f, +1.0f, +1.0f), Vec4(1.0f, 0.0f, 1.0f, 1.0f) },
+		{ Vec3(+1.0f, -1.0f, +1.0f), Vec4(0.2f, 0.2f, 0.2f, 1.0f) },
 	};
 
 	BufferInfo vbInfo;
@@ -137,6 +145,10 @@ void GauntletGame::Init()
 
 void GauntletGame::Update()
 {
+	i32 w, h;
+	Window::GetSize(&w, &h);
+	s_proj = Mat4::Perspective(60, w != 0 ? (f32)w/h : 1, 0.1f, 1000.f);
+	s_view = Mat4::LookAt(Vec3(0, 0, 5), Vec3(0, 0, 0), Vec3::Up());
 }
 
 void GauntletGame::Render()
@@ -152,6 +164,11 @@ void GauntletGame::Render()
 
 	//MapHelper<float4x4> CBConstants(m_pImmediateContext, m_VSConstants, MAP_WRITE, MAP_FLAG_DISCARD);
 	//*CBConstants = m_WorldViewProjMatrix.Transpose();
+	auto viewProj = s_proj * s_view;
+	BufferData vpData;
+	vpData.dataSize = sizeof(Mat4);
+	vpData.pData = viewProj.data;
+	Graphics2::UpdateBuffer(s_cbuffer, vpData);
 
 	const u64 offset = 0;
 	Buffer pBuffs[] = { s_cubeVertexBuffer };

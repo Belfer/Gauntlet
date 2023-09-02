@@ -137,7 +137,9 @@ namespace Engine
 
 		static void CreateBuffer(const BufferInfo& info, Buffer& buffer);
 		static void CreateBuffer(const BufferInfo& info, const BufferData& data, Buffer& buffer);
+		static void UpdateBuffer(const Buffer& buffer, const BufferData& data);
 
+		static void SetStaticVariable(const Pipeline& pipeline, ShaderType shaderType, const char* name, const Buffer& buffer);
 		static void SetPipeline(const Pipeline& pipeline);
 
 		static void SetVertexBuffers(i32 i, i32 count, const Buffer* pBuffs, const u64* offset);
@@ -147,15 +149,9 @@ namespace Engine
 		static void DrawIndexed(const DrawIndexedAttribs& attribs);
 	};
 
-	/// <summary>
-	/// ///////////////////////////////////////////////////////////////////
-	/// </summary>
-	/// <param name=""></param>
-	/// <param name=""></param>
-	/// <param name=""></param>
-	/// <param name=""></param>
-	/// <param name=""></param>
-	/// <param name=""></param>
+
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 	ENUM(Primitive, int, NONE = 0, POINTS = 1, LINES = 2, TRIANGLES = 3);
 

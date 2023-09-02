@@ -51,6 +51,8 @@ struct ShaderImpl
 struct BufferImpl
 {
     GLuint handle = 0;
+    GLenum target = 0;
+    GLenum usage = 0;
     GLsizei stride = 0;
 };
 
@@ -237,23 +239,8 @@ void Graphics2::ClearDepthStencil(const Texture2& dt, ClearFlags flags, float de
     glClear(mask);
 }
 
-void Graphics2::CreateBuffer(const BufferInfo& info, Buffer& buffer)
+static bool GetBufferInfo(const BufferInfo& info, GLenum& target, GLenum& usage)
 {
-    GLuint buffer_handle;
-    glGenBuffers(1, &buffer_handle);
-
-    buffer.id = buffer_handle;
-
-    BufferImpl buffer_impl;
-    buffer_impl.handle = buffer_handle;
-    s_buffers.insert(std::make_pair(buffer_handle, buffer_impl));
-}
-
-void Graphics2::CreateBuffer(const BufferInfo& info, const BufferData& data, Buffer& buffer)
-{
-    GLenum target = 0;
-    GLenum usage = 0;
-
     switch (info.bindFlags)
     {
     case BindFlags::VERTEX_BUFFER:
@@ -270,7 +257,7 @@ void Graphics2::CreateBuffer(const BufferInfo& info, const BufferData& data, Buf
 
     default:
         Log::Error("Bind flag not supported!");
-        return;
+        return false;
     }
 
     switch (info.usage)
@@ -289,8 +276,36 @@ void Graphics2::CreateBuffer(const BufferInfo& info, const BufferData& data, Buf
 
     default:
         Log::Error("Usage flag not supported!");
-        return;
+        return false;
     }
+}
+
+void Graphics2::CreateBuffer(const BufferInfo& info, Buffer& buffer)
+{
+    GLenum target = 0;
+    GLenum usage = 0;
+    if (!GetBufferInfo(info, target, usage))
+        return;
+
+    GLuint buffer_handle;
+    glGenBuffers(1, &buffer_handle);
+
+    buffer.id = buffer_handle;
+
+    BufferImpl buffer_impl;
+    buffer_impl.handle = buffer_handle;
+    buffer_impl.target = target;
+    buffer_impl.usage = usage;
+    buffer_impl.stride = info.strideBytes;
+    s_buffers.insert(std::make_pair(buffer_handle, buffer_impl));
+}
+
+void Graphics2::CreateBuffer(const BufferInfo& info, const BufferData& data, Buffer& buffer)
+{
+    GLenum target = 0;
+    GLenum usage = 0;
+    if (!GetBufferInfo(info, target, usage))
+        return;
 
     GLuint buffer_handle;
     glGenBuffers(1, &buffer_handle);
@@ -303,9 +318,20 @@ void Graphics2::CreateBuffer(const BufferInfo& info, const BufferData& data, Buf
 
     BufferImpl buffer_impl;
     buffer_impl.handle = buffer_handle;
+    buffer_impl.target = target;
+    buffer_impl.usage = usage;
     buffer_impl.stride = info.strideBytes;
 
     s_buffers.insert(std::make_pair(buffer_handle, buffer_impl));
+}
+
+void Graphics2::UpdateBuffer(const Buffer& buffer, const BufferData& data)
+{
+    const auto& buffer_impl = s_buffers[buffer.id];
+
+    glBindBuffer(buffer_impl.target, buffer_impl.handle);
+    glBufferData(buffer_impl.target, data.dataSize, data.pData, buffer_impl.usage);
+    glBindBuffer(buffer_impl.target, 0);
 }
 
 void Graphics2::SetVertexBuffers(i32 i, i32 count, const Buffer* pBuffs, const u64* offset)
@@ -328,6 +354,17 @@ void Graphics2::SetIndexBuffer(Buffer buff, i32 i)
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, s_buffers[buff.id].handle);
 }
 
+void Graphics2::SetStaticVariable(const Pipeline& pipeline, ShaderType shaderType, const char* name, const Buffer& buffer)
+{
+    const auto& pipeline_impl = s_pipelines[pipeline.id];
+    const auto& buffer_impl = s_buffers[buffer.id];
+
+    GLuint index = glGetUniformBlockIndex(pipeline_impl.program, name);
+    glUniformBlockBinding(pipeline_impl.program, index, 0);
+
+    glBindBufferRange(buffer_impl.target, 0, buffer_impl.handle, 0, buffer_impl.stride);
+}
+
 void Graphics2::SetPipeline(const Pipeline& pipeline)
 {
     const auto& pipeline_impl = s_pipelines[pipeline.id];
@@ -342,7 +379,8 @@ void Graphics2::Draw(const DrawAttribs& attribs)
 
 void Graphics2::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
-    glDisable(GL_CULL_FACE);
+    //glDisable(GL_CULL_FACE);
+    glFrontFace(GL_CW);
 
     glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
 }
