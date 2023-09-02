@@ -50,25 +50,7 @@ namespace Engine
 			return TypeImpl<meta::decay_t<TType>>::Id();
 		}
 	};
-
-	template <typename TType>
-	class TypeInfo
-	{
-	public:
-		static TypeId Id()
-		{
-			return TypeImpl<meta::decay_t<TType>>::Id();
-		}
-
-		static const char* Info()
-		{
-			return TType::Info();
-		}
-	};
 }
-
-#define TYPE(Type) \
-	const char TypeName_##Type[] { #Type };
 
 // TODO: Make this solution constexpr and template only.
 	// See: https://stackoverflow.com/questions/7124969/recursive-variadic-template-to-print-out-the-contents-of-a-parameter-pack
@@ -137,6 +119,28 @@ namespace Engine
 namespace std { template <> struct hash<Enum> { inline size_t operator()(const Enum& e) const { return e.value; } }; }
 
 
+// TODO: WIP, DON'T USE!
+namespace Engine
+{
+	template <typename TType>
+	class TypeInfo
+	{
+	public:
+		static TypeId Id()
+		{
+			return TypeImpl<meta::decay_t<TType>>::Id();
+		}
+
+		static const char* Info()
+		{
+			return TType::Info();
+		}
+	};
+}
+
+#define TYPE(Type) \
+	const char TypeName_##Type[] { #Type };
+
 #define CLASS(Class) \
     TYPE(Class) class Class \
 
@@ -146,3 +150,5 @@ namespace std { template <> struct hash<Enum> { inline size_t operator()(const E
 
 #define STRUCT(Struct) \
 	struct Struct
+
+//////////////////////////

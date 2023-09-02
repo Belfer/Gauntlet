@@ -19,15 +19,26 @@ namespace Engine
 	enum struct TextureFormat { UNKNOWN, RGBA8_UNORM };
 	enum struct GeomTopology { UNDEFINED, POINTS, LINES, TRIANGLES };
 	enum struct FaceCull { NONE, CW, CCW };
-	enum struct ShaderType { UNKNOWN, VERTEX, PIXEL, GEOMETRY, HULL, /*DOMAIN,*/ COMPUTE };
-	enum struct ClearFlags { DEPTH };
+	enum struct ShaderType { UNKNOWN, VERTEX, PIXEL, GEOMETRY, COMPUTE };
+	enum struct ClearFlags { NONE, DEPTH, STENCIL };
 	enum struct ValueType { UNDEFINED, INT8, INT16, INT32, UINT8, UINT16, UINT32, FLOAT16, FLOAT32 };
-	enum struct UsageFlags { STATIC, DEFAULT, DYNAMIC, CPU_ACCESSIBLE };
+	enum struct UsageFlags { IMMUTABLE, DEFAULT, DYNAMIC };
 	enum struct BindFlags { VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER };
-	enum struct CpuAccessFlags { READ, WRITE };
+	enum struct CpuAccessFlags { NONE, READ, WRITE };
 
-	struct Shader2 {};
-	struct Texture2 {};
+	struct Shader2
+	{
+	private:
+		friend class Graphics2;
+		u32 id = 0;
+	};
+
+	struct Texture2
+	{
+	private:
+		friend class Graphics2;
+		u32 id = 0;
+	};
 
 	// http://diligentgraphics.com/doc/struct_diligent_1_1_layout_element.html#ab26b2052508c0af9bc3020a466b95016
 	struct LayoutElement
@@ -49,7 +60,7 @@ namespace Engine
 
 	struct BufferInfo
 	{
-		u32 bytesSize = 0;
+		u32 strideBytes = 0;
 		BindFlags bindFlags = BindFlags::UNIFORM_BUFFER;
 		UsageFlags usage = UsageFlags::DYNAMIC;
 		CpuAccessFlags cpuAccessFlags = CpuAccessFlags::WRITE;
@@ -63,6 +74,9 @@ namespace Engine
 
 	struct Buffer
 	{
+	private:
+		friend class Graphics2;
+		u32 id = 0;
 	};
 
 	struct PipelineInfo
@@ -85,6 +99,9 @@ namespace Engine
 
 	struct Pipeline
 	{
+	private:
+		friend class Graphics2;
+		u32 id = 0;
 	};
 
 	struct DrawAttribs
@@ -102,6 +119,9 @@ namespace Engine
 	class Graphics2
 	{
 	public:
+		static void Initialize();
+		static void Shutdown();
+
 		// TODO
 		static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
 		static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }

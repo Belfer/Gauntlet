@@ -1,29 +1,10 @@
 {
     "value0": {
-        "value0": [
-            {
-                "key": "Fullscreen",
-                "value": false
-            }
-        ],
-        "value1": [
-            {
-                "key": "Width",
-                "value": 2560
-            },
-            {
-                "key": "Height",
-                "value": 1377
-            }
-        ],
+        "value0": [],
+        "value1": [],
         "value2": [],
         "value3": [],
         "value4": [],
-        "value5": [
-            {
-                "key": "Title",
-                "value": "Guantlet"
-            }
-        ]
+        "value5": []
     }
 }
