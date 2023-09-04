@@ -48,6 +48,7 @@ set (ENGINE_SRCS
 	"src/Engine/Window.cpp"
 
 	"src/Framework/Systems/Renderer.cpp"
+	"src/Framework/GameObject.cpp"
 )
 
 set (ENGINE_LIBS ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
@@ -60,11 +61,13 @@ set (EDITOR_SRCS
 	"src/Editor/AssetsView.cpp"
 	"src/Editor/Command.cpp"
 	"src/Editor/DataView.cpp"
+	"src/Editor/GameObjectView.cpp"
 	"src/Editor/InspectorView.cpp"
 	"src/Editor/ProfilerView.cpp"
 	"src/Editor/SceneView.cpp"
 	"src/Editor/Selection.cpp"
 	"src/Editor/SettingsView.cpp"
+	"src/Editor/Toolbar.cpp"
 	"src/Editor/View.cpp"
 	"src/Editor/Widgets.cpp"
 )

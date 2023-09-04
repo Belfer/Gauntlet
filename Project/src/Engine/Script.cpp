@@ -13,6 +13,7 @@
 #include "Framework/Components/Transform.hpp"
 #include "Framework/Components/MeshFilter.hpp"
 #include "Framework/Components/MeshRenderer.hpp"
+#include "Framework/GameObject.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -35,7 +36,7 @@ extern "C" {
 #include "physics_wren.h"
 #include "audio_wren.h"
 #include "ecs_wren.h"
-#include "components_wren.h"
+#include "framework_wren.h"
 }
 
 using namespace Engine;
@@ -156,7 +157,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	ENGINE_MODULE(physics);
 	ENGINE_MODULE(audio);
 	ENGINE_MODULE(ecs);
-	ENGINE_MODULE(components);
+	ENGINE_MODULE(framework);
 
 	std::string moduleName = name;
 	if (s_modules.find(moduleName) == s_modules.end())
@@ -174,6 +175,34 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 
 	res.source = s_modules[moduleName].c_str();
 	return res;
+}
+
+static void WrenCompile(WrenVM* vm, const char* name, const char* src)
+{
+	std::string moduleName = name;
+	if (s_modules.find(moduleName) == s_modules.end())
+	{
+		switch (wrenInterpret(vm, name, src))
+		{
+		case WREN_RESULT_COMPILE_ERROR:
+			s_error = true;
+			printf("Compile Error!\n");
+			break;
+
+		case WREN_RESULT_RUNTIME_ERROR:
+			s_error = true;
+			printf("Runtime Error!\n");
+			break;
+
+		case WREN_RESULT_SUCCESS:
+			s_initialized = true;
+			printf("Success!\n");
+			break;
+		}
+
+		std::string moduleSrc = src;
+		s_modules.insert(std::make_pair(moduleName, moduleSrc));
+	}
 }
 
 void Script::CreateVm()
@@ -250,35 +279,22 @@ void Script::DestroyVm()
 	s_modules.clear();
 }
 
-static void Compile(const char* module, const char* src)
-{
-	switch (wrenInterpret(s_vm, module, src))
-	{
-	case WREN_RESULT_COMPILE_ERROR:
-		s_error = true;
-		printf("Compile Error!\n"); break;
-	case WREN_RESULT_RUNTIME_ERROR:
-		s_error = true;
-		printf("Runtime Error!\n"); break;
-	case WREN_RESULT_SUCCESS:
-		s_initialized = true;
-		printf("Success!\n");
-		break;
-	}
-}
-
 void Script::Configure()
 {
-	Compile("core", core_wren_data);
-	Compile("device", device_wren_data);
-	Compile("math", math_wren_data);
-	Compile("graphics", graphics_wren_data);
-	Compile("physics", physics_wren_data);
-	Compile("audio", audio_wren_data);
-	Compile("ecs", ecs_wren_data);
-	Compile("components", components_wren_data);
+	WrenCompile(s_vm, "core", core_wren_data);
+	WrenCompile(s_vm, "device", device_wren_data);
+	WrenCompile(s_vm, "math", math_wren_data);
+	WrenCompile(s_vm, "graphics", graphics_wren_data);
+	WrenCompile(s_vm, "physics", physics_wren_data);
+	WrenCompile(s_vm, "audio", audio_wren_data);
+	WrenCompile(s_vm, "ecs", ecs_wren_data);
+	WrenCompile(s_vm, "framework", framework_wren_data);
 
-	Compile("game", File::ReadTextFile("[assets]/game.wren").c_str());
+	File::FindEach("[assets]", ".wren",
+		[](const auto& path, const auto& name)
+		{
+			WrenCompile(s_vm, name.c_str(), File::ReadTextFile(path).c_str());
+		});
 
 	for (auto& it : s_classRegistry)
 	{
@@ -410,6 +426,24 @@ static void RemoveComponent(WrenVM* vm)
 	ComponentClassWrapper wrapper;
 	GetComponentCallInfo(vm, entity, wrapper);
 	wrapper.removeComponentFn(vm, entity);
+}
+
+static void RegisterGameObject(WrenVM* vm)
+{
+	wrenEnsureSlots(vm, 2);
+	WrenHandle* goClassHandle = wrenGetSlotHandle(vm, 1);
+	ObjClass* goClass = wrenGetClass(vm, goClassHandle->value);
+
+	WrenHandle* newHandle = wrenMakeCallHandle(s_vm, "new()");
+
+	MetaGameObject go;
+	go.name = goClass->name->value;
+	go.constructor = [vm, goClassHandle, newHandle]()
+	{
+		wrenSetSlotHandle(s_vm, 0, goClassHandle);
+		wrenCall(s_vm, newHandle);
+	};
+	GameObject::Register(go);
 }
 
 void Script::BindApi()
@@ -682,8 +716,14 @@ void Script::BindApi()
 	}
 	Script::EndModule();
 
-	Script::BeginModule("components");
+	Script::BeginModule("framework");
 	{
+		Script::BeginClass("GameObject");
+		{
+			Script::BindCFunction(true, "register(_)", RegisterGameObject);
+		}
+		Script::EndClass();
+
 		Script::BeginComponentClass<Transform>("Transform");
 		{
 			Script::BindFunction<decltype(&Transform::GetName), &Transform::GetName>(false, "name");

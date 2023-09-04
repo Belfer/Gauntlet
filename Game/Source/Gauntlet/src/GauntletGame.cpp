@@ -5,6 +5,8 @@
 #include "Engine/Window.hpp"
 #include "Engine/Graphics.hpp"
 
+#include "Framework/GameObject.hpp"
+
 using namespace Engine;
 using namespace Gauntlet;
 
@@ -148,7 +150,7 @@ void GauntletGame::Update()
 	i32 w, h;
 	Window::GetSize(&w, &h);
 	s_proj = Mat4::Perspective(60, w != 0 ? (f32)w/h : 1, 0.1f, 1000.f);
-	s_view = Mat4::LookAt(Vec3(0, 0, 5), Vec3(0, 0, 0), Vec3::Up());
+	s_view = Mat4::LookAt(Vec3(0, 0, -5), Vec3(0, 0, 0), Vec3::Up());
 }
 
 void GauntletGame::Render()

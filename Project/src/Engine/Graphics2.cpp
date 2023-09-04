@@ -380,7 +380,7 @@ void Graphics2::Draw(const DrawAttribs& attribs)
 void Graphics2::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
     //glDisable(GL_CULL_FACE);
-    glFrontFace(GL_CW);
+    //glFrontFace(GL_CW);
 
     glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
 }

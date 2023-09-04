@@ -292,34 +292,6 @@ uint64_t File::LastWrite(const std::string& filename)
 	return 0;
 }
 
-bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
-{
-	std::vector<FileHandle> handles;
-	if (!ListFiles(root, handles))
-		return false;
-
-	for (const auto& handle : handles)
-	{
-		if (handle.IsDirectory())
-		{
-			if (File::Find(root + "/" + handle.GetFilename(), filename, filepath))
-			{
-				return true;
-			}
-		}
-		else
-		{
-			if (handle.GetFilename() == filename)
-			{
-				filepath = root + "/" + filename;
-				return true;
-			}
-		}
-	}
-
-	return false;
-}
-
 bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 {
 #if defined(PLATFORM_PC)
@@ -340,16 +312,22 @@ bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 
 	do
 	{
+		FileHandle fh;
+		fh.filepath = root + "/" + ffd.cFileName;
+		fh.filename = ffd.cFileName;
+
 		if (ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 		{
 			if (strcmp(ffd.cFileName, ".") == 0) continue;
 			if (strcmp(ffd.cFileName, "..") == 0) continue;
 
-			files.emplace_back(FileHandle(ffd.cFileName, true));
+			fh.isDirectory = true;
+			files.emplace_back(fh);
 		}
 		else
 		{
-			files.emplace_back(FileHandle(ffd.cFileName, false));
+			fh.isDirectory = false;
+			files.emplace_back(fh);
 		}
 
 	} while (FindNextFile(hFind, &ffd) != 0);
@@ -372,7 +350,7 @@ bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 		{
 			if (strcmp(ent->d_name, ".") == 0) continue;
 			if (strcmp(ent->d_name, "..") == 0) continue;
-			
+
 			files.emplace_back(FileHandle(ent->d_name, true));
 		}
 		else
@@ -390,4 +368,56 @@ bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 	return false;
 
 #endif
+}
+
+bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
+{
+	std::vector<FileHandle> files;
+	if (!ListFiles(root, files))
+		return false;
+
+	for (const auto& file : files)
+	{
+		if (file.isDirectory)
+		{
+			if (File::Find(file.filepath, filename, filepath))
+			{
+				return true;
+			}
+		}
+		else
+		{
+			if (file.filename == filename)
+			{
+				filepath = file.filepath;
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+void File::FindEach(const std::string& root, const std::string& ext, const FindEachCallback& callback)
+{
+	std::vector<FileHandle> files;
+	if (!ListFiles(root, files))
+		return;
+
+	for (const auto& file : files)
+	{
+		if (file.isDirectory)
+		{
+			FindEach(file.filepath, ext, callback);
+			continue;
+		}
+		
+		std::size_t split = file.filename.find_last_of(".");
+		const auto& fileName = file.filename.substr(0, split);
+		const auto& fileExt = file.filename.substr(split);
+		if (fileExt == ext)
+		{
+			callback(file.filepath, fileName);
+		}
+	}
 }

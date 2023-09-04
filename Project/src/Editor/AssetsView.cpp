@@ -23,18 +23,18 @@ static std::string GetExtension(const std::string& name)
 
 static void CacheDirectory(Asset* parent)
 {
-	std::vector<FileHandle> handles;
-	File::ListFiles(parent->path, handles);
-	for (const auto& handle : handles)
+	std::vector<FileHandle> files;
+	File::ListFiles(parent->path, files);
+	for (const auto& file : files)
 	{
 		Asset* child = new Asset();
-		child->path = parent->path + "/" + handle.GetFilename();
-		child->name = handle.GetFilename();
+		child->path = parent->path + "/" + file.filename;
+		child->name = file.filename;
 		child->extension = GetExtension(child->name);
 		child->parent = parent;
 		parent->children.emplace_back(child);
 
-		if (handle.IsDirectory())
+		if (file.isDirectory)
 		{
 			child->isDirectory = true;
 			CacheDirectory(child);

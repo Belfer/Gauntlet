@@ -2,23 +2,18 @@
 
 #include <string>
 #include <vector>
+#include <functional>
 
 namespace Engine
 {
-	class FileHandle
+	struct FileHandle
 	{
-	public:
-		FileHandle(const std::string& filename, bool isDirectory)
-			: m_filename(filename), m_isDirectory(isDirectory)
-		{}
-
-		inline const std::string& GetFilename() const { return m_filename; }
-		inline bool IsDirectory() const { return m_isDirectory; }
-
-	private:
-		std::string m_filename;
-		bool m_isDirectory = false;
+		std::string filepath;
+		std::string filename;
+		bool isDirectory = false;
 	};
+
+	using FindEachCallback = std::function<void(const std::string& path, const std::string& name)>;
 
 	class File
 	{
@@ -30,13 +25,15 @@ namespace Engine
 		static std::string GetPath(const std::string& filename);
 
 		static bool CreateDirectory(const std::string& path);
-		static bool Find(const std::string& root, const std::string& filename, std::string& filepath);
+
 		static bool ListFiles(const std::string& root, std::vector<FileHandle>& files);
+		static bool Find(const std::string& root, const std::string& filename, std::string& filepath);
+		static void FindEach(const std::string& root, const std::string& ext, const FindEachCallback& callback);
 
 		static std::vector<char> ReadBinaryFile(const std::string& filename);
 		static std::string ReadTextFile(const std::string& filename);
 		static bool WriteTextFile(const std::string& filename, const std::string& text);
-		
+
 	private:
 		friend class Application;
 		static void Initialize();
