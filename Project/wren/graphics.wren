@@ -2,11 +2,7 @@ foreign class Shader {
     construct new() { }
 }
 
-foreign class Texture2D {
-    construct new() { }
-}
-
-foreign class Cubemap {
+foreign class Texture {
     construct new() { }
 }
 
@@ -14,16 +10,16 @@ foreign class Mesh {
     construct new() { }
 }
 
-foreign class Primitive {
+/*foreign class Primitive {
     construct new(i) { }
     static none { Primitive.new(0) }
     static points { Primitive.new(1) }
     static lines { Primitive.new(2) }
     static triangles { Primitive.new(3) }
-}
+}*/
 
 class Graphics {
-    foreign static createShader(shader)
+    /*foreign static createShader(shader)
     foreign static createTexture2D(texture)
     foreign static createCubemap(cubemap)
     foreign static createMesh(mesh)
@@ -48,5 +44,5 @@ class Graphics {
     foreign static genBrdfLut(shaderId, resolution)
 
     foreign static drawScreen(shaderId, textureId)
-    foreign static drawSkybox(shaderId, cubemapId, view, proj)
+    foreign static drawSkybox(shaderId, cubemapId, view, proj)*/
 }

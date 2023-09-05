@@ -33,7 +33,6 @@ set (ENGINE_SRCS
 	"src/Engine/Ecs.cpp"
 	"src/Engine/File.cpp"
 	"src/Engine/Graphics.cpp"
-	"src/Engine/Graphics2.cpp"
 	"src/Engine/Input.cpp"
 	"src/Engine/Log.cpp"
 	"src/Engine/Math.cpp"

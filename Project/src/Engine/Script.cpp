@@ -647,49 +647,49 @@ void Script::BindApi()
 		//}
 		//Script::EndClass();
 
-		Script::BeginClass<Shader>("Shader");
-		Script::EndClass();
+		//Script::BeginClass<Shader>("Shader");
+		//Script::EndClass();
 
-		Script::BeginClass<Texture2D>("Texture2D");
-		Script::EndClass();
+		//Script::BeginClass<Texture2D>("Texture2D");
+		//Script::EndClass();
+		//
+		//Script::BeginClass<Cubemap>("Cubemap");
+		//Script::EndClass();
+		//
+		//Script::BeginClass<Model>("Model");
+		//Script::EndClass();
 
-		Script::BeginClass<Cubemap>("Cubemap");
-		Script::EndClass();
-
-		Script::BeginClass<Model>("Model");
-		Script::EndClass();
-
-		Script::BeginClass<Primitive, int>("Primitive");
-		Script::EndClass();
+		//Script::BeginClass<Primitive, int>("Primitive");
+		//Script::EndClass();
 
 		Script::BeginClass("Graphics");
 		{
-			Script::BindFunction<decltype(&Graphics::CreateShader), &Graphics::CreateShader>(true, "createShader(_)");
-			Script::BindFunction<decltype(&Graphics::CreateTexture2D), &Graphics::CreateTexture2D>(true, "createTexture2D(_)");
-			Script::BindFunction<decltype(&Graphics::CreateCubemap), &Graphics::CreateCubemap>(true, "createCubemap(_)");
-			Script::BindFunction<decltype(&Graphics::CreateMesh), &Graphics::CreateMesh>(true, "createMesh(_)");
-
-			Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
-			Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_)");
-			Script::BindFunction<decltype(&Graphics::BatchDraw), &Graphics::BatchDraw>(true, "batchDraw(_,_)");
-			Script::BindFunction<decltype(&Graphics::BatchEnd), &Graphics::BatchEnd>(true, "batchEnd()");
-			
-			Script::BindFunction<decltype(&Graphics::DrawBegin), &Graphics::DrawBegin>(true, "drawBegin(_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetFloat), &Graphics::DrawSetFloat>(true, "drawSetFloat(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetVec2), &Graphics::DrawSetVec2>(true, "drawSetVec2(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawBindTexture2D), &Graphics::DrawBindTexture2D>(true, "drawBindTexture(_,_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawBindCubemap), &Graphics::DrawBindCubemap>(true, "drawBindCubemap(_,_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
-
-			Script::BindFunction<decltype(&Graphics::ConvoluteEnvMap), &Graphics::ConvoluteEnvMap>(true, "convoluteEnvMap(_,_,_)");
-			Script::BindFunction<decltype(&Graphics::PrefilterEnvMap), &Graphics::PrefilterEnvMap>(true, "prefilterEnvMap(_,_,_)");
-			Script::BindFunction<decltype(&Graphics::GenBrdfLut), &Graphics::GenBrdfLut>(true, "genBrdfLut(_,_)");
-
-			Script::BindFunction<decltype(&Graphics::DrawScreen), &Graphics::DrawScreen>(true, "drawScreen(_,_)");
-			Script::BindFunction<decltype(&Graphics::DrawSkybox), &Graphics::DrawSkybox>(true, "drawSkybox(_,_,_,_)");
+			//Script::BindFunction<decltype(&Graphics::CreateShader), &Graphics::CreateShader>(true, "createShader(_)");
+			//Script::BindFunction<decltype(&Graphics::CreateTexture2D), &Graphics::CreateTexture2D>(true, "createTexture2D(_)");
+			//Script::BindFunction<decltype(&Graphics::CreateCubemap), &Graphics::CreateCubemap>(true, "createCubemap(_)");
+			//Script::BindFunction<decltype(&Graphics::CreateMesh), &Graphics::CreateMesh>(true, "createMesh(_)");
+			//
+			//Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
+			//Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_)");
+			//Script::BindFunction<decltype(&Graphics::BatchDraw), &Graphics::BatchDraw>(true, "batchDraw(_,_)");
+			//Script::BindFunction<decltype(&Graphics::BatchEnd), &Graphics::BatchEnd>(true, "batchEnd()");
+			//
+			//Script::BindFunction<decltype(&Graphics::DrawBegin), &Graphics::DrawBegin>(true, "drawBegin(_)");
+			//Script::BindFunction<decltype(&Graphics::DrawSetFloat), &Graphics::DrawSetFloat>(true, "drawSetFloat(_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawSetVec2), &Graphics::DrawSetVec2>(true, "drawSetVec2(_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawBindTexture2D), &Graphics::DrawBindTexture2D>(true, "drawBindTexture(_,_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawBindCubemap), &Graphics::DrawBindCubemap>(true, "drawBindCubemap(_,_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
+			//
+			//Script::BindFunction<decltype(&Graphics::ConvoluteEnvMap), &Graphics::ConvoluteEnvMap>(true, "convoluteEnvMap(_,_,_)");
+			//Script::BindFunction<decltype(&Graphics::PrefilterEnvMap), &Graphics::PrefilterEnvMap>(true, "prefilterEnvMap(_,_,_)");
+			//Script::BindFunction<decltype(&Graphics::GenBrdfLut), &Graphics::GenBrdfLut>(true, "genBrdfLut(_,_)");
+			//
+			//Script::BindFunction<decltype(&Graphics::DrawScreen), &Graphics::DrawScreen>(true, "drawScreen(_,_)");
+			//Script::BindFunction<decltype(&Graphics::DrawSkybox), &Graphics::DrawSkybox>(true, "drawSkybox(_,_,_,_)");
 		}
 		Script::EndClass();
 	}
@@ -739,17 +739,17 @@ void Script::BindApi()
 
 		Script::BeginComponentClass<MeshFilter>("MeshFilter");
 		{
-			Script::BindFunction<decltype(&MeshFilter::GetMesh), &MeshFilter::GetMesh>(false, "mesh");
-			Script::BindFunction<decltype(&MeshFilter::SetMesh), &MeshFilter::SetMesh>(false, "mesh=(_)");
+			//Script::BindFunction<decltype(&MeshFilter::GetMesh), &MeshFilter::GetMesh>(false, "mesh");
+			//Script::BindFunction<decltype(&MeshFilter::SetMesh), &MeshFilter::SetMesh>(false, "mesh=(_)");
 		}
 		Script::EndClass();
 
 		Script::BeginComponentClass<MeshRenderer>("MeshRenderer");
 		{
-			//Script::BindFunction<decltype(&MeshRenderer::GetMaterials), &MeshRenderer::GetMaterials>(false, "getMaterials()");
-			Script::BindFunction<decltype(&MeshRenderer::AddMaterial), &MeshRenderer::AddMaterial>(false, "addMaterial(_)");
-			Script::BindFunction<decltype(&MeshRenderer::RemoveMaterial), &MeshRenderer::RemoveMaterial>(false, "removeMaterial(_)");
-			Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "setMaterial(_,_)");
+			////Script::BindFunction<decltype(&MeshRenderer::GetMaterials), &MeshRenderer::GetMaterials>(false, "getMaterials()");
+			//Script::BindFunction<decltype(&MeshRenderer::AddMaterial), &MeshRenderer::AddMaterial>(false, "addMaterial(_)");
+			//Script::BindFunction<decltype(&MeshRenderer::RemoveMaterial), &MeshRenderer::RemoveMaterial>(false, "removeMaterial(_)");
+			//Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "setMaterial(_,_)");
 		}
 		Script::EndClass();
 	}

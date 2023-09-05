@@ -6,100 +6,187 @@
 #include "Engine/Data.hpp"
 #include "Engine/Graphics.hpp"
 
-#ifdef EDITOR_BUILD
+using namespace Engine;
+
 // HIGH TODO: REMOVE THIS!!!
+#ifdef EDITOR_BUILD
 #include "Editor/SceneView.hpp"
+using namespace Editor;
 #endif
 
-using namespace Engine;
+const char* s_vsSrc =
+"layout (location = 0) in vec3 aPos;\n"
+"layout (location = 1) in vec4 aCol;\n"
+"layout (std140) uniform Constants { mat4 viewProj; };\n"
+"out vec4 oCol;\n"
+"void main()\n"
+"{\n"
+"   gl_Position = viewProj * vec4(aPos, 1.0);\n"
+"   oCol = aCol;\n"
+"}\0";
+
+const char* s_psSrc =
+"in vec4 oCol;\n"
+"out vec4 FragColor;\n"
+"void main()\n"
+"{\n"
+"   FragColor = oCol;\n"
+"}\n\0";
+
+static Pipeline s_pipeline;
+static BufferHandle s_cbuffer;
+
+static Mat4 s_view;
+static Mat4 s_proj;
+
+static BufferHandle s_cubeVertexBuffer;
+static BufferHandle s_cubeIndexBuffer;
 
 void Renderer::Initialize()
 {
+	// Setup
+	PipelineInfo pipelineInfo;
+
+	pipelineInfo.numRenderTargets = 1;
+	pipelineInfo.rtFormats[0] = Graphics::GetColorBufferFormat();
+	pipelineInfo.dsFormat = Graphics::GetDepthBufferFormat();
+
+	pipelineInfo.geomTopology = GeomTopology::TRIANGLES;
+	pipelineInfo.faceCull = FaceCull::CCW;
+	pipelineInfo.enableDepth = true;
+
+	ShaderInfo shaderInfo;
+
+	ShaderHandle vShader;
+	shaderInfo.shaderType = ShaderType::VERTEX;
+	shaderInfo.source = s_vsSrc;
+	Graphics::CreateShader(shaderInfo, vShader);
+
+	ShaderHandle pShader;
+	shaderInfo.shaderType = ShaderType::PIXEL;
+	shaderInfo.source = s_psSrc;
+	Graphics::CreateShader(shaderInfo, pShader);
+
+	LayoutElement layoutElems[] =
+	{
+		LayoutElement { 0, 0, 3, ValueType::FLOAT32, false },
+		LayoutElement { 1, 0, 4, ValueType::FLOAT32, false }
+	};
+
+	pipelineInfo.layoutElements = layoutElems;
+	pipelineInfo.numElements = 2;
+
+	pipelineInfo.vs = vShader;
+	pipelineInfo.ps = pShader;
+
+	Graphics::CreatePipeline(pipelineInfo, s_pipeline);
+
+	BufferInfo cbInfo;
+	cbInfo.strideBytes = sizeof(Mat4);
+	cbInfo.usage = UsageFlags::DYNAMIC;
+	cbInfo.bindFlags = BindFlags::UNIFORM_BUFFER;
+	cbInfo.cpuAccessFlags = CpuAccessFlags::WRITE;
+
+	Graphics::CreateBuffer(cbInfo, s_cbuffer);
+
+	Graphics::SetStaticVariable(s_pipeline, ShaderType::VERTEX, "Constants", s_cbuffer);
+
+	//ShaderResourceBinding srb;
+	//s_pipeline.CreateShaderResourceBinding(&srb, true);
+
+	struct Vertex { Vec3 pos; Vec4 color; };
+	Vertex cubeVerts[8] =
+	{
+		{ Vec3(-1.0f, -1.0f, -1.0f), Vec4(1.0f, 0.0f, 0.0f, 1.0f) },
+		{ Vec3(-1.0f, +1.0f, -1.0f), Vec4(0.0f, 1.0f, 0.0f, 1.0f) },
+		{ Vec3(+1.0f, +1.0f, -1.0f), Vec4(0.0f, 0.0f, 1.0f, 1.0f) },
+		{ Vec3(+1.0f, -1.0f, -1.0f), Vec4(1.0f, 1.0f, 1.0f, 1.0f) },
+
+		{ Vec3(-1.0f, -1.0f, +1.0f), Vec4(1.0f, 1.0f, 0.0f, 1.0f) },
+		{ Vec3(-1.0f, +1.0f, +1.0f), Vec4(0.0f, 1.0f, 1.0f, 1.0f) },
+		{ Vec3(+1.0f, +1.0f, +1.0f), Vec4(1.0f, 0.0f, 1.0f, 1.0f) },
+		{ Vec3(+1.0f, -1.0f, +1.0f), Vec4(0.2f, 0.2f, 0.2f, 1.0f) },
+	};
+
+	BufferInfo vbInfo;
+	vbInfo.strideBytes = sizeof(Vertex);
+	vbInfo.usage = UsageFlags::IMMUTABLE;
+	vbInfo.bindFlags = BindFlags::VERTEX_BUFFER;
+
+	BufferData vbData;
+	vbData.pData = cubeVerts;
+	vbData.dataSize = sizeof(cubeVerts);
+
+	Graphics::CreateBuffer(vbInfo, vbData, s_cubeVertexBuffer);
+
+	u32 cubeIndices[] =
+	{
+		2,0,1, 2,3,0,
+		4,6,5, 4,7,6,
+		0,7,4, 0,3,7,
+		1,0,4, 1,4,5,
+		1,5,2, 5,6,2,
+		3,6,7, 3,2,6
+	};
+
+	BufferInfo ibInfo;
+	ibInfo.usage = UsageFlags::IMMUTABLE;
+	ibInfo.bindFlags = BindFlags::INDEX_BUFFER;
+
+	BufferData ibData;
+	ibData.pData = cubeIndices;
+	ibData.dataSize = sizeof(cubeIndices);
+
+	Graphics::CreateBuffer(ibInfo, ibData, s_cubeIndexBuffer);
 }
 
 void Renderer::Update()
 {
 }
 
-struct ModelInstance
-{
-    ModelInstance(const Mat4& matrix, Material& material)
-        : matrix(matrix)
-        , material(material)
-    {}
-
-    const Mat4& matrix;
-    Material& material;
-};
-
-struct DrawList
-{
-    std::unordered_map<Resource<Model>, std::vector<ModelInstance>> drawCalls;
-};
-
-static std::unordered_map<Resource<Shader>, DrawList> s_drawLists;
-
 void Renderer::Render()
 {
+	std::vector<Mat4> drawList;
+	EntityManager::ForEach<Transform>(//, MeshFilter, MeshRenderer>(
+		[&](Entity entity, Transform& trx)//, const MeshFilter& mf, const MeshRenderer& mr)
+		{
+			drawList.emplace_back(trx.GetMatrix());
+		});
+
+	const f32 clearColor[] = { 0.350f, 0.350f, 0.350f, 1.0f };
+
+	TextureHandle renderTarget = Graphics::GetCurrentBackBufferRT();
+	TextureHandle depthStencil = Graphics::GetDepthBuffer();
+	Graphics::ClearRenderTarget(renderTarget, clearColor);
+	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
+
+	for (auto& draw : drawList)
+	{
 #ifdef EDITOR_BUILD
-    auto m = Editor::SceneView::GetCameraViewProj();
+		Mat4 viewProj = SceneView::GetCameraViewProj() * draw;
+#else
+		Mat4 viewProj = draw;
 #endif
 
-    /*
-    s_drawLists.clear();
-    
-    EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
-        [&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
-        {
-            const auto& materials = mr.GetMaterials();
-            if (materials.size() == 0) return;
+		Graphics::SetPipeline(s_pipeline);
 
-            const auto& materialRes = materials[0];
-            if (!materialRes.IsLoaded()) return;
-            auto& material = materialRes.GetData();
+		BufferData vpData;
+		vpData.dataSize = sizeof(Mat4);
+		vpData.pData = viewProj.data;
+		Graphics::UpdateBuffer(s_cbuffer, vpData);
 
-            const auto& shaderRes = material.GetShader();
-            if (!shaderRes.IsLoaded()) return;
-            auto& shader = shaderRes.GetData();
+		const u64 offset = 0;
+		BufferHandle pBuffs[] = { s_cubeVertexBuffer };
+		Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
+		Graphics::SetIndexBuffer(s_cubeIndexBuffer, 0);
 
-            const auto& modelRes = mf.GetMesh();            
-            if (!modelRes.IsLoaded()) return;
-            const auto& model = modelRes.GetData();
+		//Graphics::CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
-            auto& drawList = s_drawLists[shaderRes];
-            auto& instances = drawList.drawCalls[modelRes];
-            instances.emplace_back(ModelInstance(trx.GetMatrix(), material));
-        });
-    
-    for (const auto& it : s_drawLists)
-    {
-        Graphics::BatchBegin();
-        for (const auto& it2 : it.second.drawCalls)
-        {
-            for (const auto& i : it2.second)
-            {
-                Graphics::BatchInstance(i.matrix, i.material);
-            }
-            }
-            Graphics::BatchDraw(it2.first.GetData(), it2.second.size());
-        }
-        Graphics::BatchEnd();
-
-#ifdef EDITOR_BUILD
-        //Graphics::DrawSkybox(Data::GetInt("SkyboxShader", DataTarget::GAME), Data::GetInt("Skybox", DataTarget::GAME), Editor::SceneView::GetCameraView(), Editor::SceneView::GetCameraProj());
-#endif
-
-        Graphics::DrawBegin(it.first.GetData());
-#ifdef EDITOR_BUILD
-        Graphics::DrawSetMat4(0, Editor::SceneView::GetCameraViewProj());
-        Graphics::DrawSetVec3(2, Editor::SceneView::GetCameraPos());
-#endif
-        //Graphics::DrawBindCubemap(3, 1, Data::GetInt("SkyboxIrrMap", DataTarget::GAME));
-        //Graphics::DrawBindCubemap(4, 2, Data::GetInt("SkyboxPfMap", DataTarget::GAME));
-        //Graphics::DrawBindTexture(5, 3, Data::GetInt("BrdfLut", DataTarget::GAME));
-        Graphics::DrawEnd(Primitive::TRIANGLES);
-    }
-    */
+		DrawIndexedAttribs attribs;
+		attribs.indexType = ValueType::UINT32;
+		attribs.numIndices = 36;
+		Graphics::DrawIndexed(attribs);
+	}
 }
 
 void Renderer::Clean()

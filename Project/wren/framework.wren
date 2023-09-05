@@ -88,8 +88,8 @@ foreign class Transform {
 foreign class MeshFilter {
     construct new() { }
 
-    foreign mesh
-    foreign mesh=(v)
+    //foreign mesh
+    //foreign mesh=(v)
 
     toString { "%(name)" }
 }
@@ -97,10 +97,10 @@ foreign class MeshFilter {
 foreign class MeshRenderer {
     construct new() { }
     
-    //foreign getMaterials()
-    foreign addMaterial(material)
-    foreign removeMaterial(idx)
-    foreign setMaterial(idx, material)
+    ////foreign getMaterials()
+    //foreign addMaterial(material)
+    //foreign removeMaterial(idx)
+    //foreign setMaterial(idx, material)
 
     toString {}// "%(name) [%(position), %(rotation), %(scale)]" }
 }

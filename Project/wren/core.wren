@@ -68,8 +68,8 @@ foreign class Timer {
     foreign elapsed()
 }
 
-/*foreign class Resource {
+foreign class Resource {
     foreign getData()
 
     foreign static create(type, filename)
-}*/
+}

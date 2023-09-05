@@ -165,18 +165,18 @@ static void EditMeshFilter(MeshFilter& cmp)
 			ImGui::Text("Mesh");
 			
 			ImGui::TableNextColumn();
-			std::string filename = cmp.GetMesh().IsValid() ? cmp.GetMesh().GetFilename() : "";
-			if (ImGui::InputText("##ResourceMesh", &filename))
-			{
-				cmp.SetMesh(Resource<Model>(filename));
-			}
+			//std::string filename = cmp.GetMesh().IsValid() ? cmp.GetMesh().GetFilename() : "";
+			//if (ImGui::InputText("##ResourceMesh", &filename))
+			//{
+			//	//cmp.SetMesh(Resource<Model>(filename));
+			//}
 			ImGui::SameLine();
-			if (ImGui::Button(ICON_FA_FOLDER_OPEN))
-			{
-				const auto& res = cmp.GetMesh();
-				if (!res.IsLoaded()) res.Load();
-				Graphics::CreateMesh(res.GetData());
-			}
+			//if (ImGui::Button(ICON_FA_FOLDER_OPEN))
+			//{
+			//	const auto& res = cmp.GetMesh();
+			//	if (!res.IsLoaded()) res.Load();
+			//	//Graphics::CreateMesh(res.GetData());
+			//}
 
 			ImGui::EndTable();
 		}
@@ -188,7 +188,7 @@ static void EditMeshFilter(MeshFilter& cmp)
 	ImGui::Spacing();
 }
 
-static void EditMaterial(Material& material);
+//static void EditMaterial(Material& material);
 
 static void EditMeshRenderer(MeshRenderer& cmp)
 {
@@ -198,38 +198,38 @@ static void EditMeshRenderer(MeshRenderer& cmp)
 
 		if (ImGui::CollapsingHeader("Materials", ImGuiTreeNodeFlags_DefaultOpen))
 		{
-			if (ImGui::BeginTable("##MaterialsTable", 2, ImGuiTableFlags_SizingStretchProp))
-			{
-				std::size_t i = 0;
-				for (const auto& m : cmp.GetMaterials())
-				{
-					ImGui::TableNextColumn();
-					ImGui::Text("Element %i", i);
-
-					ImGui::TableNextColumn();
-					std::string filename = m.IsValid() ? m.GetFilename() : "";
-					if (ImGui::InputText("##ResourceMesh", &filename))
-					{
-						cmp.SetMaterial(i, Resource<Material>(filename));
-					}
-					ImGui::SameLine();
-					if (ImGui::Button(ICON_FA_FOLDER_OPEN))
-					{
-						const auto& res = cmp.GetMaterial(i);
-						if (!res.IsLoaded()) res.Load();
-						//Graphics::CreateMaterial(res.GetData());
-					}
-
-					i++;
-				}
-				ImGui::EndTable();
-			}
-			
-			if (ImGui::Button("+"))
-				cmp.AddMaterial(Resource<Material>());
-			ImGui::SameLine();
-			if (ImGui::Button("-"))
-				cmp.RemoveMaterial(cmp.GetMaterials().size() - 1);
+			//if (ImGui::BeginTable("##MaterialsTable", 2, ImGuiTableFlags_SizingStretchProp))
+			//{
+			//	std::size_t i = 0;
+			//	for (const auto& m : cmp.GetMaterials())
+			//	{
+			//		ImGui::TableNextColumn();
+			//		ImGui::Text("Element %i", i);
+			//
+			//		ImGui::TableNextColumn();
+			//		std::string filename = m.IsValid() ? m.GetFilename() : "";
+			//		if (ImGui::InputText("##ResourceMesh", &filename))
+			//		{
+			//			//cmp.SetMaterial(i, Resource<Material>(filename));
+			//		}
+			//		ImGui::SameLine();
+			//		if (ImGui::Button(ICON_FA_FOLDER_OPEN))
+			//		{
+			//			const auto& res = cmp.GetMaterial(i);
+			//			if (!res.IsLoaded()) res.Load();
+			//			//Graphics::CreateMaterial(res.GetData());
+			//		}
+			//
+			//		i++;
+			//	}
+			//	ImGui::EndTable();
+			//}
+			//
+			////if (ImGui::Button("+"))
+			////	cmp.AddMaterial(Resource<Material>());
+			//ImGui::SameLine();
+			//if (ImGui::Button("-"))
+			//	cmp.RemoveMaterial(cmp.GetMaterials().size() - 1);
 		}
 
 		ImGui::Unindent(10);
@@ -239,7 +239,7 @@ static void EditMeshRenderer(MeshRenderer& cmp)
 	ImGui::Spacing();
 }
 
-static void EditMaterial(Material& material)
+/*static void EditMaterial(Material& material)
 {
 	if (ImGui::CollapsingHeader("Material", ImGuiTreeNodeFlags_DefaultOpen))
 	{
@@ -336,7 +336,7 @@ static void EditMaterial(Material& material)
 	ImGui::Spacing();
 	ImGui::Separator();
 	ImGui::Spacing();
-}
+}*/
 
 static std::size_t s_lastResourceHash = 0;
 static std::size_t s_lastResourceType = 0;
@@ -345,12 +345,12 @@ static void SetLastResource(std::size_t hash, std::size_t type)
 {
 	if (s_lastResourceHash != 0)
 	{
-		if (s_lastResourceType == Type<Material>::Id())
-		{
-			Resource<Material> res(s_lastResourceHash);
-			res.Save(res.GetFilename());
-			//res.Unload();
-		}
+		//if (s_lastResourceType == Type<Material>::Id())
+		//{
+		//	Resource<Material> res(s_lastResourceHash);
+		//	res.Save(res.GetFilename());
+		//	//res.Unload();
+		//}
 	}
 
 	s_lastResourceHash = hash;
@@ -393,12 +393,12 @@ void InspectorView::Inspect(bool& show)
 
 		if (asset.extension == "mat")
 		{
-			Resource<Material> materialRes(asset.path);
-			if (!materialRes.IsLoaded()) materialRes.Load();
-			EditMaterial(materialRes.GetData());
+			//Resource<Material> materialRes(asset.path);
+			//if (!materialRes.IsLoaded()) materialRes.Load();
+			//EditMaterial(materialRes.GetData());
 
-			hash = materialRes.GetHash();
-			type = materialRes.GetDataType();
+			//hash = materialRes.GetHash();
+			//type = materialRes.GetDataType();
 		}
 
 		if (s_lastResourceHash != hash)

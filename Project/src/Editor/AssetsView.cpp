@@ -167,10 +167,10 @@ void AssetsView::Inspect(bool& show)
 				while (!target->isDirectory)
 					target = target->parent;
 
-				Resource<Material> materialRes(target->path + "/NewMaterial.mat", ResourceStorage::MEMORY);
-				Material material;
-				materialRes.Load(&material);
-				materialRes.Save(materialRes.GetFilename());
+				//Resource<Material> materialRes(target->path + "/NewMaterial.mat", ResourceStorage::MEMORY);
+				//Material material;
+				//materialRes.Load(&material);
+				//materialRes.Save(materialRes.GetFilename());
 			}
 
 			ImGui::EndMenu();

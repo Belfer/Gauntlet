@@ -9,10 +9,10 @@ namespace Engine
 	class MeshFilter
 	{
 	public:
-		inline const Resource<Model>& GetMesh() const { return m_mesh; }
-		inline void SetMesh(const Resource<Model>& mesh) { m_mesh = mesh; }
+		inline const Mesh& GetMesh() const { return m_mesh; }
+		inline void SetMesh(const Mesh& mesh) { m_mesh = mesh; }
 
 	private:
-		Resource<Model> m_mesh;
+		Mesh m_mesh;
 	};
 }
