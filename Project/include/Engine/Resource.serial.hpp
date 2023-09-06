@@ -7,7 +7,7 @@
 
 namespace cereal
 {
-	template<class Archive, typename TData>
+	/*template<class Archive, typename TData>
 	void save(Archive& archive, const Engine::Resource<TData>& data)
 	{
 		archive(cereal::make_nvp("hash", data.GetHash()));
@@ -48,5 +48,5 @@ namespace cereal
 
 			data = Resource<TData>(filename);
 		}
-	}
+	}*/
 }

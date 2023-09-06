@@ -56,6 +56,11 @@ static void Tooltip(const char* tooltip)
 	}
 }
 
+bool Toolbar::IsPlaying()
+{
+	return playing;
+}
+
 bool Toolbar::IsPaused()
 {
 	bool t = paused && !next_frame;

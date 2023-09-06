@@ -4,6 +4,7 @@
 #include "Engine/Guard.hpp"
 #include "Engine/Type.hpp"
 #include "Engine/Ecs.hpp"
+#include "Engine/Resource.hpp"
 #include <string>
 #include <array>
 
@@ -20,6 +21,15 @@ namespace Engine
 		const char* className = nullptr;
 		TypeId typeId = INVALID_TYPEID;
 		WrenHandle* handle = nullptr;
+	};
+
+	struct ResourceClassWrapper
+	{
+		using CreateFn = void(*)(WrenVM*);
+		using GetDataFn = void(*)(WrenVM*, Resource);
+
+		CreateFn createFn = nullptr;
+		GetDataFn getDataFn = nullptr;
 	};
 
 	struct ComponentClassWrapper
@@ -47,6 +57,12 @@ namespace Engine
 		template<typename T, typename... Args>
 		static void BeginClass(const char* className);
 		static void BeginClass(const char* className);
+
+		template<typename T, typename TBase>
+		static void DeclareEnum(const char* className);
+
+		template <typename TData>
+		static void BeginResourceClass(const char* className);
 
 		template <typename TCmp>
 		static void BeginComponentClass(const char* className);
@@ -86,6 +102,7 @@ namespace Engine
 		friend class ScriptInvokeImpl;
 
 		static void RegisterClass(TypeId typeId);
+		static void RegisterResourceClass(TypeId typeId, const ResourceClassWrapper& wrapper);
 		static void RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper);
 		static const ScriptClassInfo& GetClassInfo(TypeId typeId);
 		static void SetClass(WrenVM* vm, int slot, TypeId typeId);
@@ -571,6 +588,35 @@ namespace Engine
 
 		WrenFinalizerFn finalize = &Finalize<T>;
 		RegisterDestructor(finalize);
+	}
+
+	template<typename T, typename TBase>
+	void Script::DeclareEnum(const char* className)
+	{
+		Script::BeginClass<T, TBase>(className);
+		Script::EndClass();
+	}
+
+	template <typename TData>
+	void Script::BeginResourceClass(const char* className)
+	{
+		Script::BeginClass<TData>(className);
+
+		ResourceClassWrapper wrapper;
+		wrapper.createFn = [](WrenVM* vm)
+		{
+			const auto& filename = ScriptArg<const std::string&>::Get(vm, 2);
+			auto res = Resource::Create<TData>(filename);
+			ScriptArg<Resource>::Set(vm, 0, res);
+		};
+
+		wrapper.getDataFn = [](WrenVM* vm, Resource res)
+		{
+			const auto& data = res.GetData<TData>();
+			ScriptArg<const TData&>::Set(vm, 0, data);
+		};
+
+		RegisterResourceClass(Type<TData>::Id(), wrapper);
 	}
 
 	template <typename TCmp>

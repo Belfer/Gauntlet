@@ -1,11 +1,6 @@
-import "meta" for Meta
-
 import "core" for Data, DataTarget
 import "testcpp" for TestCpp
 import "framework" for GameObject
-
-import "player" for Player
-import "enemy" for Enemy
 
 class Game {
     static config() {
@@ -23,8 +18,6 @@ class Game {
         GameObject.init()
 
         TestCpp.test()
-
-        //__player = Player.new()
     }
 
     static update() {

@@ -88,8 +88,8 @@ foreign class Transform {
 foreign class MeshFilter {
     construct new() { }
 
-    //foreign mesh
-    //foreign mesh=(v)
+    foreign mesh
+    foreign mesh=(v)
 
     toString { "%(name)" }
 }

@@ -1,5 +1,7 @@
 foreign class Shader {
     construct new() { }
+
+    foreign source
 }
 
 foreign class Texture {

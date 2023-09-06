@@ -48,7 +48,7 @@ int Runtime::Launch(int argc, char** argv)
 
 		if (!AssetsView::IsImporting())
 		{
-			if (!Toolbar::IsPaused())
+			if (Toolbar::IsPlaying() && !Toolbar::IsPaused())
 				Application::Update();
 		}
 

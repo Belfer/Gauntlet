@@ -136,22 +136,22 @@ static void EditTransform(Transform& cmp)
 	ImGui::Spacing();
 }
 
-template <typename TData>
-static bool EditResource(const char* label, Resource<TData>& res)
-{
-	std::string filename = res.IsValid() ? res.GetFilename() : "";
-	if (ImGui::InputText("##Resource", &filename))
-	{
-		res = Resource<TData>(filename);
-	}
-	ImGui::SameLine();
-	if (ImGui::Button(ICON_FA_FOLDER_OPEN))
-	{
-		if (!res.IsLoaded()) res.Load();
-		return true;
-	}
-	return false;
-}
+//template <typename TData>
+//static bool EditResource(const char* label, Resource<TData>& res)
+//{
+//	std::string filename = res.IsValid() ? res.GetFilename() : "";
+//	if (ImGui::InputText("##Resource", &filename))
+//	{
+//		res = Resource<TData>(filename);
+//	}
+//	ImGui::SameLine();
+//	if (ImGui::Button(ICON_FA_FOLDER_OPEN))
+//	{
+//		if (!res.IsLoaded()) res.Load();
+//		return true;
+//	}
+//	return false;
+//}
 
 static void EditMeshFilter(MeshFilter& cmp)
 {

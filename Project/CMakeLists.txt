@@ -3,8 +3,6 @@ cmake_minimum_required (VERSION 3.1)
 set (CMAKE_CXX_STANDARD 11)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_compile_definitions (ENGINE_PATH="${CMAKE_CURRENT_SOURCE_DIR}")
-
 # TODO: Use Platform.hpp for the future
 if (${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
 	add_compile_definitions (PLATFORM_PC)
@@ -15,7 +13,8 @@ if (${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
 endif ()
 
 if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
-	add_compile_definitions (BUILD_DEBUG)
+	add_compile_definitions (ENGINE_PATH="${CMAKE_CURRENT_SOURCE_DIR}")
+	add_compile_definitions (DEBUG_BUILD)
 endif ()
 # ---------------------------------------
 

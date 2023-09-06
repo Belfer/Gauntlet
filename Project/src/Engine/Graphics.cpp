@@ -673,63 +673,46 @@ void Graphics::EndFrame()
 }
 
 template<>
-bool Resource<Shader>::Load(const Resource<Shader>& res, Shader& data)
+bool ResourceData<Shader>::Load(const std::string& filename, Shader& data)
 {
-    if (res.GetStorageType() == ResourceStorage::DISK)
-    {
-        std::ifstream is(File::GetPath(res.GetFilename()));
-        if (is.fail())
-            return false;
+    std::ifstream is(File::GetPath(filename));
+    if (is.fail())
+        return false;
 
-        std::stringstream ss;
-        ss << is.rdbuf();
-        data.source = ss.str();
-    }
+    std::stringstream ss;
+    ss << is.rdbuf();
+
+    data.SetSource(ss.str());
 
     return true;
 }
 
 template<>
-bool Resource<Shader>::Unload(const Resource<Shader>& res, Shader& data)
-{
-    return true;
-}
-
-template<>
-bool Resource<Shader>::Save(const std::string& filename, const Resource<Shader>& res, const Shader& data)
+bool ResourceData<Shader>::Save(const std::string& filename, const Shader& data)
 {
     return false;
 }
 
 template<>
-bool Resource<Texture>::Load(const Resource<Texture>& res, Texture& data)
+bool ResourceData<Texture>::Load(const std::string& filename, Texture& data)
 {
-    if (res.GetStorageType() == ResourceStorage::DISK)
-    {
-        stbi_set_flip_vertically_on_load(true);
-        auto pData = stbi_load(File::GetPath(res.GetFilename()).c_str(), &data.width, &data.height, &data.channels, 4);
-        if (pData == nullptr)
-            return false;
+    stbi_set_flip_vertically_on_load(true);
+    auto pData = stbi_load(File::GetPath(filename).c_str(), &data.width, &data.height, &data.channels, 4);
+    if (pData == nullptr)
+        return false;
 
-        data.channels = 4;
-        data.depth = 1;
+    data.channels = 4;
+    data.depth = 1;
 
-        data.pixels.resize((i64)data.width * (i64)data.height * 4);
-        memcpy(data.pixels.data(), pData, data.pixels.size());
-        stbi_image_free(pData);
-    }
+    data.pixels.resize((i64)data.width * (i64)data.height * 4);
+    memcpy(data.pixels.data(), pData, data.pixels.size());
+    stbi_image_free(pData);
 
     return true;
 }
 
 template<>
-bool Resource<Texture>::Unload(const Resource<Texture>& res, Texture& data)
-{
-    return true;
-}
-
-template<>
-bool Resource<Texture>::Save(const std::string& filename, const Resource<Texture>& res, const Texture& data)
+bool ResourceData<Texture>::Save(const std::string& filename, const Texture& data)
 {
     return false;
 }
@@ -767,7 +750,6 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
     for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
     {
         auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];
-        Mesh mesh;
 
         //if (pScene->HasMaterials())
         //{
@@ -870,7 +852,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
         }
 
         //data.meshes.emplace_back(mesh);
-        mesh = Mesh(vertices, colors, normals, tangents, uvs, triangles);
+        data = Mesh(vertices, colors, normals, tangents, uvs, triangles);
     }
 }
 
@@ -949,125 +931,116 @@ static void AssimpCalcHierarchy(const aiScene* pScene, std::unordered_map<std::s
 //}
 
 template<>
-bool Resource<Mesh>::Load(const Resource<Mesh>& res, Mesh& data)
+bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
 {
-    if (res.GetStorageType() == ResourceStorage::DISK)
+    // Create an instance of the Importer class
+    Assimp::Importer importer;
+    importer.SetPropertyInteger(AI_CONFIG_PP_SLM_VERTEX_LIMIT, 65536);
+
+    // And have it read the given file with some example postprocessing
+    // Usually - if speed is not the most important aspect for you - you'll
+    // probably to request more postprocessing than we do in this example.
+    const aiScene* pScene = importer.ReadFile(File::GetPath(filename),
+        aiProcess_CalcTangentSpace |
+        aiProcess_Triangulate |
+        aiProcess_JoinIdenticalVertices |
+        aiProcess_GenSmoothNormals |
+        aiProcess_SplitLargeMeshes |
+        //aiProcess_ValidateDataStructure |
+        aiProcess_ImproveCacheLocality |
+        aiProcess_RemoveRedundantMaterials |
+        aiProcess_OptimizeMeshes |
+        //aiProcess_OptimizeGraph |
+        aiProcess_SortByPType);
+
+    // If the import failed, report it
+    if (pScene == nullptr)
     {
-        // Create an instance of the Importer class
-        Assimp::Importer importer;
-        importer.SetPropertyInteger(AI_CONFIG_PP_SLM_VERTEX_LIMIT, 65536);
-
-        // And have it read the given file with some example postprocessing
-        // Usually - if speed is not the most important aspect for you - you'll
-        // probably to request more postprocessing than we do in this example.
-        const aiScene* pScene = importer.ReadFile(File::GetPath(res.GetFilename()),
-            aiProcess_CalcTangentSpace |
-            aiProcess_Triangulate |
-            aiProcess_JoinIdenticalVertices |
-            aiProcess_GenSmoothNormals |
-            aiProcess_SplitLargeMeshes |
-            //aiProcess_ValidateDataStructure |
-            aiProcess_ImproveCacheLocality |
-            aiProcess_RemoveRedundantMaterials |
-            aiProcess_OptimizeMeshes |
-            //aiProcess_OptimizeGraph |
-            aiProcess_SortByPType);
-
-        // If the import failed, report it
-        if (pScene == nullptr)
-        {
-            Log::Error(importer.GetErrorString());
-            return false;
-        }
-
-        // Extract material data
-        //if (pScene->HasMaterials())
-        //{
-        //    data.materials.resize(pScene->mNumMaterials);
-        //    for (std::size_t i = 0; i < pScene->mNumMaterials; ++i)
-        //    {
-        //        const auto pMaterial = pScene->mMaterials[i];
-        //        auto& material = data.materials[i];
-        //
-        //        aiColor3D c(1.f, 1.f, 1.f);
-        //        if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
-        //            material.diffuse = Vec4(c.r, c.g, c.b, 1.0f);
-        //
-        //        // Load textures
-        //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
-        //        //    Log::Warning("Failed to load albedo texture from model: {}", filename);
-        //        //
-        //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, material.normalMap))
-        //        //    Log::Warning("Failed to load normal texture from model: {}", filename);
-        //        //
-        //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, material.metallicMap))
-        //        //    Log::Warning("Failed to load metallic texture from model: {}", filename);
-        //        //
-        //        // TODO: texture name is the same as aiTextureType_METALNESS
-        //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, material.roughnessMap))
-        //        //    Log::Warning("Failed to load roughness texture from model: {}", filename);
-        //        //
-        //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, material.aoMap))
-        //        //    Log::Warning("Failed to load AO texture from model: {}", filename);
-        //    }
-        //}
-
-        //if (pScene->HasAnimations())
-        //{
-        //    aiMatrix4x4 rootInvMatrix = pScene->mRootNode->mTransformation;
-        //    rootInvMatrix = rootInvMatrix.Inverse();
-        //
-        //    data.animations.resize(pScene->mNumAnimations);
-        //    for (std::size_t i = 0; i < pScene->mNumAnimations; ++i)
-        //    {
-        //        const auto pAnim = pScene->mAnimations[i];
-        //        auto& anim = data.animations[i];
-        //
-        //        for (std::size_t j = 0; j < pAnim->mNumChannels; ++j)
-        //        {
-        //            const auto pChannel = pAnim->mChannels[j];
-        //            std::vector<Mat4> keyframes;
-        //            anim.keyframes.insert(std::make_pair(pChannel->mNodeName.C_Str(), keyframes));
-        //        }
-        //
-        //        /*f32 time = 0.f;
-        //        bool baking = true;
-        //        while (baking)
-        //        {
-        //            f32 tps = pAnim->mTicksPerSecond != 0 ? pAnim->mTicksPerSecond : 25.0f;
-        //            f32 ticks = time * tps;
-        //            f32 animTime = glm::mod(ticks, (f32)pAnim->mDuration);
-        //
-        //            std::unordered_map<std::string, glm::mat4> matrices;
-        //            Assimp_CalcHierarchy(pScene, matrices, animTime, pScene->mRootNode, pScene->mRootNode->mTransformation);
-        //
-        //            for (const auto& it : matrices)
-        //            {
-        //                auto it2 = anim.keyframes.find(it.first);
-        //                assert(it2 != anim.keyframes.end() && "");
-        //                it2->second.emplace_back(it.second);
-        //            }
-        //        }*/
-        //    }
-        //}
-
-        // Now we can access the file's contents.
-        auto pNode = pScene->mRootNode;
-        AssimpLoadNode(pScene, pNode, data);
+        Log::Error(importer.GetErrorString());
+        return false;
     }
+
+    // Extract material data
+    //if (pScene->HasMaterials())
+    //{
+    //    data.materials.resize(pScene->mNumMaterials);
+    //    for (std::size_t i = 0; i < pScene->mNumMaterials; ++i)
+    //    {
+    //        const auto pMaterial = pScene->mMaterials[i];
+    //        auto& material = data.materials[i];
+    //
+    //        aiColor3D c(1.f, 1.f, 1.f);
+    //        if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
+    //            material.diffuse = Vec4(c.r, c.g, c.b, 1.0f);
+    //
+    //        // Load textures
+    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
+    //        //    Log::Warning("Failed to load albedo texture from model: {}", filename);
+    //        //
+    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, material.normalMap))
+    //        //    Log::Warning("Failed to load normal texture from model: {}", filename);
+    //        //
+    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, material.metallicMap))
+    //        //    Log::Warning("Failed to load metallic texture from model: {}", filename);
+    //        //
+    //        // TODO: texture name is the same as aiTextureType_METALNESS
+    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, material.roughnessMap))
+    //        //    Log::Warning("Failed to load roughness texture from model: {}", filename);
+    //        //
+    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, material.aoMap))
+    //        //    Log::Warning("Failed to load AO texture from model: {}", filename);
+    //    }
+    //}
+
+    //if (pScene->HasAnimations())
+    //{
+    //    aiMatrix4x4 rootInvMatrix = pScene->mRootNode->mTransformation;
+    //    rootInvMatrix = rootInvMatrix.Inverse();
+    //
+    //    data.animations.resize(pScene->mNumAnimations);
+    //    for (std::size_t i = 0; i < pScene->mNumAnimations; ++i)
+    //    {
+    //        const auto pAnim = pScene->mAnimations[i];
+    //        auto& anim = data.animations[i];
+    //
+    //        for (std::size_t j = 0; j < pAnim->mNumChannels; ++j)
+    //        {
+    //            const auto pChannel = pAnim->mChannels[j];
+    //            std::vector<Mat4> keyframes;
+    //            anim.keyframes.insert(std::make_pair(pChannel->mNodeName.C_Str(), keyframes));
+    //        }
+    //
+    //        /*f32 time = 0.f;
+    //        bool baking = true;
+    //        while (baking)
+    //        {
+    //            f32 tps = pAnim->mTicksPerSecond != 0 ? pAnim->mTicksPerSecond : 25.0f;
+    //            f32 ticks = time * tps;
+    //            f32 animTime = glm::mod(ticks, (f32)pAnim->mDuration);
+    //
+    //            std::unordered_map<std::string, glm::mat4> matrices;
+    //            Assimp_CalcHierarchy(pScene, matrices, animTime, pScene->mRootNode, pScene->mRootNode->mTransformation);
+    //
+    //            for (const auto& it : matrices)
+    //            {
+    //                auto it2 = anim.keyframes.find(it.first);
+    //                assert(it2 != anim.keyframes.end() && "");
+    //                it2->second.emplace_back(it.second);
+    //            }
+    //        }*/
+    //    }
+    //}
+
+    // Now we can access the file's contents.
+    auto pNode = pScene->mRootNode;
+    AssimpLoadNode(pScene, pNode, data);
 
     // We're done. Everything will be cleaned up by the importer destructor
     return true;
 }
 
 template<>
-bool Resource<Mesh>::Unload(const Resource<Mesh>& res, Mesh& data)
-{
-    return true;
-}
-
-template<>
-bool Resource<Mesh>::Save(const std::string& filename, const Resource<Mesh>& res, const Mesh& data)
+bool ResourceData<Mesh>::Save(const std::string& filename, const Mesh& data)
 {
     return false;
 }

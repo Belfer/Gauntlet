@@ -8,6 +8,7 @@ namespace Editor
 		static void Initialize();
 		static void Inspect();
 
+		static bool IsPlaying();
 		static bool IsPaused();
 	};
 }

@@ -1,76 +1,75 @@
-foreign class GamepadButton {
-    construct new(i) { }
-    static south { GamepadButton.new(0) }
-    static east { GamepadButton.new(1) }
-    static west { GamepadButton.new(2) }
-    static north { GamepadButton.new(3) }
-    static shoulderLeft { GamepadButton.new(4) }
-    static shoulderRight { GamepadButton.new(5) }
-    static select { GamepadButton.new(6) }
-    static start { GamepadButton.new(7) }
-    static leftStickPress { GamepadButton.new(9) }
-    static rightStickPress { GamepadButton.new(10) }
-    static dPadUp { GamepadButton.new(11) }
-    static dPadRight { GamepadButton.new(12) }
-    static dPadDown { GamepadButton.new(13) }
-    static dPadLeft { GamepadButton.new(14) }
-}
+import "core" for Enum
 
-foreign class GamepadAxis {
-    construct new(i) { }
-    static leftStickX { GamepadAxis.new(0) }
-    static leftStickY { GamepadAxis.new(1) }
-    static rightStickX { GamepadAxis.new(2) }
-    static rightStickY { GamepadAxis.new(3) }
-    static leftTrigger { GamepadAxis.new(4) }
-    static rightTrigger { GamepadAxis.new(5) }
-}
+var GamepadButton = Enum.decl("GamepadButton", [
+    "south"            , 0,
+    "east"             , 1,
+    "west"             , 2,
+    "north"            , 3,
+    "shoulderLeft"     , 4,
+    "shoulderRight"    , 5,
+    "select"           , 6,
+    "start"            , 7,
+    "leftStickPress"   , 8,
+    "rightStickPress"  , 9,
+    "dPadUp"           , 10,
+    "dPadRight"        , 11,
+    "dPadDown"         , 12,
+    "dPadLeft"         , 13
+])
 
-foreign class MouseButton {
-    construct new(i) { }
-    static left { MouseButton.new(0) }
-    static right { MouseButton.new(1) }
-    static middle { MouseButton.new(2) }
-}
+var GamepadAxis = Enum.decl("GamepadAxis", [
+    "leftStickX"   , 0,
+    "leftStickY"   , 1,
+    "rightStickX"  , 2,
+    "rightStickY"  , 3,
+    "leftTrigger"  , 4,
+    "rightTrigger" , 5
+])
 
-class Key {
-    static right  { 262 }
-    static left   { 263 }
-    static down   { 264 }
-    static up     { 265 }
-    static space  { 32  }
-    static escape { 256 }
-    static enter  { 257 }
+var MouseButton = Enum.decl("MouseButton", [
+    "left"     , 0,
+    "right"    , 1,
+    "middle"   , 2
+])
 
-    static a { 65 }
-    static b { 66 }
-    static c { 67 }
-    static d { 68 }
-    static e { 69 }
-    static f { 70 }
-    static g { 71 }
-    static h { 72 }
-    static i { 73 }
-    static j { 74 }
-    static k { 75 }
-    static l { 76 }
-    static m { 77 }
-    static n { 78 }
-    static o { 79 }
-    static p { 80 }
-    static q { 81 }
-    static r { 82 }
-    static s { 83 }
-    static t { 84 }
-    static u { 85 }
-    static v { 86 }
-    static w { 87 }
-    static x { 88 }
-    static y { 89 }
-    static z { 90 }
+var Key = Enum.decl("Key", [
+    "right"  , 262,
+    "left"   , 263,
+    "down"   , 264,
+    "up"     , 265,
+    "space"  , 32 ,
+    "escape" , 256,
+    "enter"  , 257,
+
+    "a", 65,
+    "b", 66,
+    "c", 67,
+    "d", 68,
+    "e", 69,
+    "f", 70,
+    "g", 71,
+    "h", 72,
+    "i", 73,
+    "j", 74,
+    "k", 75,
+    "l", 76,
+    "m", 77,
+    "n", 78,
+    "o", 79,
+    "p", 80,
+    "q", 81,
+    "r", 82,
+    "s", 83,
+    "t", 84,
+    "u", 85,
+    "v", 86,
+    "w", 87,
+    "x", 88,
+    "y", 89,
+    "z", 90
 
     // TODO: add more keys
-}
+])
 
 class Input {
     foreign static getAxis(axis)

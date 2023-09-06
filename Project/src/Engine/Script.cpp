@@ -28,6 +28,12 @@ extern "C" {
 #include <wren_opt_random.h>
 }
 
+#define WREN_MODULE_SRC(module) wren ## module ## Source()
+
+#ifdef DEBUG_BUILD
+#define ENGINE_MODULE_SRC(module) File::ReadTextFile(ENGINE_PATH"/wren/"#module".wren").c_str()
+
+#else
 extern "C" {
 #include "core_wren.h"
 #include "device_wren.h"
@@ -38,6 +44,9 @@ extern "C" {
 #include "ecs_wren.h"
 #include "framework_wren.h"
 }
+
+#define ENGINE_MODULE_SRC(module) module##_wren_data
+#endif
 
 using namespace Engine;
 
@@ -62,6 +71,7 @@ static std::unordered_map<std::string, std::string> s_modules;
 static std::unordered_map<TypeId, ScriptClassInfo> s_classRegistry;
 static std::unordered_map<Value, TypeId> s_wrenClassTypeMap;
 
+static std::unordered_map<TypeId, ResourceClassWrapper> s_resourceClassWrappers;
 static std::unordered_map<TypeId, ComponentClassWrapper> s_componentClassWrappers;
 
 static std::size_t GetClassHash(const char* moduleName, const char* className)
@@ -78,26 +88,6 @@ static std::size_t GetMethodHash(const char* moduleName, const char* className, 
 		^ s_strHash(className)
 		^ s_strHash(isStatic ? "s" : "")
 		^ s_strHash(signature);
-}
-
-void Script::BeginModule(const char* moduleName)
-{
-	s_moduleName = moduleName;
-}
-
-void Script::EndModule()
-{
-	s_moduleName = nullptr;
-}
-
-void Script::BeginClass(const char* className)
-{
-	s_className = className;
-}
-
-void Script::EndClass()
-{
-	s_className = nullptr;
 }
 
 static WrenForeignMethodFn WrenBindForeignMethod(WrenVM* vm, const char* moduleName, const char* className, bool isStatic, const char* signature)
@@ -140,24 +130,23 @@ static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* modu
 	return methods;
 }
 
-#define WREN_MODULE(module, func) if (strcmp(name, #module) == 0) { res.source = func; return res; }
-#define ENGINE_MODULE(module) if (strcmp(name, #module) == 0) { res.source = module##_wren_data; return res; }
+#define LOAD_MODULE(module, src) if (strcmp(name, #module) == 0) { res.source = src; return res; }
 
 static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 {
 	WrenLoadModuleResult res{};
 
-	WREN_MODULE(meta, wrenMetaSource());
-	WREN_MODULE(random, wrenRandomSource());
+	LOAD_MODULE(meta, WREN_MODULE_SRC(Meta));
+	LOAD_MODULE(meta, WREN_MODULE_SRC(Random));
 
-	ENGINE_MODULE(core);
-	ENGINE_MODULE(device);
-	ENGINE_MODULE(math);
-	ENGINE_MODULE(graphics);
-	ENGINE_MODULE(physics);
-	ENGINE_MODULE(audio);
-	ENGINE_MODULE(ecs);
-	ENGINE_MODULE(framework);
+	LOAD_MODULE(core, ENGINE_MODULE_SRC(core));
+	LOAD_MODULE(device, ENGINE_MODULE_SRC(device));
+	LOAD_MODULE(math, ENGINE_MODULE_SRC(math));
+	LOAD_MODULE(graphics, ENGINE_MODULE_SRC(graphics));
+	LOAD_MODULE(physics, ENGINE_MODULE_SRC(physics));
+	LOAD_MODULE(audio, ENGINE_MODULE_SRC(audio));
+	LOAD_MODULE(ecs, ENGINE_MODULE_SRC(ecs));
+	LOAD_MODULE(framework, ENGINE_MODULE_SRC(framework));
 
 	std::string moduleName = name;
 	if (s_modules.find(moduleName) == s_modules.end())
@@ -281,14 +270,14 @@ void Script::DestroyVm()
 
 void Script::Configure()
 {
-	WrenCompile(s_vm, "core", core_wren_data);
-	WrenCompile(s_vm, "device", device_wren_data);
-	WrenCompile(s_vm, "math", math_wren_data);
-	WrenCompile(s_vm, "graphics", graphics_wren_data);
-	WrenCompile(s_vm, "physics", physics_wren_data);
-	WrenCompile(s_vm, "audio", audio_wren_data);
-	WrenCompile(s_vm, "ecs", ecs_wren_data);
-	WrenCompile(s_vm, "framework", framework_wren_data);
+	WrenCompile(s_vm, "core", ENGINE_MODULE_SRC(core));
+	WrenCompile(s_vm, "device", ENGINE_MODULE_SRC(device));
+	WrenCompile(s_vm, "math", ENGINE_MODULE_SRC(math));
+	WrenCompile(s_vm, "graphics", ENGINE_MODULE_SRC(graphics));
+	WrenCompile(s_vm, "physics", ENGINE_MODULE_SRC(physics));
+	WrenCompile(s_vm, "audio", ENGINE_MODULE_SRC(audio));
+	WrenCompile(s_vm, "ecs", ENGINE_MODULE_SRC(ecs));
+	WrenCompile(s_vm, "framework", ENGINE_MODULE_SRC(framework));
 
 	File::FindEach("[assets]", ".wren",
 		[](const auto& path, const auto& name)
@@ -376,6 +365,76 @@ void Script::ClearError()
 	s_error = false;
 }
 
+void Script::BeginModule(const char* moduleName)
+{
+	s_moduleName = moduleName;
+}
+
+void Script::EndModule()
+{
+	s_moduleName = nullptr;
+}
+
+void Script::BeginClass(const char* className)
+{
+	s_className = className;
+}
+
+void Script::EndClass()
+{
+	s_className = nullptr;
+}
+
+void Script::RegisterResourceClass(TypeId typeId, const ResourceClassWrapper& wrapper)
+{
+	s_resourceClassWrappers.insert(std::make_pair(typeId, wrapper));
+}
+
+static void GetResourceCallInfo(WrenVM* vm, ResourceClassWrapper& wrapper)
+{
+	//wrenEnsureSlots(vm, 3);
+
+	WrenHandle* resClassHandle = wrenGetSlotHandle(vm, 1);
+
+	auto it = s_wrenClassTypeMap.find(resClassHandle->value);
+	ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	const auto& typeId = it->second;
+
+	auto it2 = s_resourceClassWrappers.find(typeId);
+	ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
+	wrapper = it2->second;
+}
+
+static void ResourceCreate(WrenVM* vm)
+{
+	ResourceClassWrapper wrapper;
+	GetResourceCallInfo(vm, wrapper);
+	wrapper.createFn(vm);
+}
+
+static void GetResourceCallInfo(WrenVM* vm, Resource& res, ResourceClassWrapper& wrapper)
+{
+	wrenEnsureSlots(vm, 2);
+	res = ScriptArg<Resource&>::Get(vm, 0);
+	WrenHandle* resClassHandle = wrenGetSlotHandle(vm, 1);
+
+	auto it = s_wrenClassTypeMap.find(resClassHandle->value);
+	ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	const auto& typeId = it->second;
+
+	auto it2 = s_resourceClassWrappers.find(typeId);
+	ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
+	wrapper = it2->second;
+}
+
+static void ResourceGetData(WrenVM* vm)
+{
+	Resource res;
+	ResourceClassWrapper wrapper;
+	GetResourceCallInfo(vm, res, wrapper);
+	wrapper.getDataFn(vm, res);
+}
+
 void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper)
 {
 	s_componentClassWrappers.insert(std::make_pair(typeId, wrapper));
@@ -396,7 +455,7 @@ static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapp
 	wrapper = it2->second;
 }
 
-static void HasComponent(WrenVM* vm)
+static void EntityHasComponent(WrenVM* vm)
 {
 	Entity entity;
 	ComponentClassWrapper wrapper;
@@ -404,7 +463,7 @@ static void HasComponent(WrenVM* vm)
 	wrapper.hasComponentFn(vm, entity);
 }
 
-static void AddComponent(WrenVM* vm)
+static void EntityAddComponent(WrenVM* vm)
 {
 	Entity entity;
 	ComponentClassWrapper wrapper;
@@ -412,7 +471,7 @@ static void AddComponent(WrenVM* vm)
 	wrapper.addComponentFn(vm, entity);
 }
 
-static void GetComponent(WrenVM* vm)
+static void EntityGetComponent(WrenVM* vm)
 {
 	Entity entity;
 	ComponentClassWrapper wrapper;
@@ -420,7 +479,7 @@ static void GetComponent(WrenVM* vm)
 	wrapper.getComponentFn(vm, entity);
 }
 
-static void RemoveComponent(WrenVM* vm)
+static void EntityRemoveComponent(WrenVM* vm)
 {
 	Entity entity;
 	ComponentClassWrapper wrapper;
@@ -457,7 +516,7 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
-		Script::BeginClass<DataTarget, int>("DataTarget");
+		Script::DeclareEnum<DataTarget, int>("DataTarget_");
 
 		Script::BeginClass("Data");
 		{
@@ -491,15 +550,29 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&File::Exists), &File::Exists>(true, "exists(_)");
 		}
 		Script::EndClass();
+
+		Script::BeginClass<Resource>("Resource");
+		{
+			Script::BindCFunction(true, "create(_,_)", ResourceCreate);
+			Script::BindCFunction(false, "getData(_)", ResourceGetData);
+
+			Script::BindFunction<decltype(&Resource::GetHash), &Resource::GetHash>(false, "hash");
+			Script::BindFunction<decltype(&Resource::IsValid), &Resource::IsValid>(false, "isValid");
+			Script::BindFunction<decltype(&Resource::IsLoaded), &Resource::IsLoaded>(false, "isLoaded");
+			//Script::BindFunction<decltype(&Resource::Load), &Resource::Load>(false, "load(_)");
+			//Script::BindFunction<decltype(&Resource::Save), &Resource::Save>(false, "save(_)");
+			Script::BindFunction<decltype(&Resource::Unload), &Resource::Unload>(false, "unload()");
+		}
+		Script::EndClass();
 	}
 	Script::EndModule();
 
 	Script::BeginModule("device");
 	{
-
-		Script::BeginClass<GamepadButton, int>("GamepadButton");
-		Script::BeginClass<GamepadAxis, int>("GamepadAxis");
-		Script::BeginClass<MouseButton, int>("MouseButton");
+		Script::DeclareEnum<GamepadButton, int>("GamepadButton_");
+		Script::DeclareEnum<GamepadAxis, int>("GamepadAxis_");
+		Script::DeclareEnum<MouseButton, int>("MouseButton_");
+		Script::DeclareEnum<Key, int>("Key_");
 
 		Script::BeginClass("Input");
 		{
@@ -635,32 +708,21 @@ void Script::BindApi()
 
 	Script::BeginModule("graphics");
 	{
-		//Script::BeginClass<Resource<ModelData>, const std::string&>("ModelResource");
-		//{
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetFilename), &Resource<ShaderData>::GetFilename>(false, "filename");
-		//	//Script::BindFunction<decltype(&Resource<ShaderData>::GetHash), &Resource<ShaderData>::GetHash>(false, "hash");
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::IsValid), &Resource<ShaderData>::IsValid>(false, "isValid");
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::IsLoaded), &Resource<ShaderData>::IsLoaded>(false, "isLoaded");
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::GetData), &Resource<ShaderData>::GetData>(false, "data");
-		//	//Script::BindFunction<decltype(&Resource<ShaderData>::Load), &Resource<ShaderData>::Load>(false, "load()");
-		//	Script::BindFunction<decltype(&Resource<ShaderData>::Unload), &Resource<ShaderData>::Unload>(false, "unload()");
-		//}
-		//Script::EndClass();
+		Script::BeginResourceClass<Shader>("Shader");
+		{
+			Script::BindFunction<decltype(&Shader::GetSource), &Shader::GetSource>(false, "source");
+		}
+		Script::EndClass();
 
-		//Script::BeginClass<Shader>("Shader");
-		//Script::EndClass();
+		Script::BeginResourceClass<Texture>("Texture");
+		{
+		}
+		Script::EndClass();
 
-		//Script::BeginClass<Texture2D>("Texture2D");
-		//Script::EndClass();
-		//
-		//Script::BeginClass<Cubemap>("Cubemap");
-		//Script::EndClass();
-		//
-		//Script::BeginClass<Model>("Model");
-		//Script::EndClass();
-
-		//Script::BeginClass<Primitive, int>("Primitive");
-		//Script::EndClass();
+		Script::BeginResourceClass<Mesh>("Mesh");
+		{
+		}
+		Script::EndClass();
 
 		Script::BeginClass("Graphics");
 		{
@@ -706,10 +768,10 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Entity::IsValid), &Entity::IsValid>(false, "isValid");
 			//Script::BindFunction<decltype(&Entity::GetComponentMask), &Entity::GetComponentMask>(false, "getComponentMask()");
 			//Script::BindFunction<decltype(&Entity::HasComponents), &Entity::HasComponents>(false, "hasComponents()");
-			Script::BindCFunction(false, "hasComponent(_)", HasComponent);
-			Script::BindCFunction(false, "addComponent(_)", AddComponent);
-			Script::BindCFunction(false, "getComponent(_)", GetComponent);
-			Script::BindCFunction(false, "removeComponent(_)", RemoveComponent);
+			Script::BindCFunction(false, "hasComponent(_)", EntityHasComponent);
+			Script::BindCFunction(false, "addComponent(_)", EntityAddComponent);
+			Script::BindCFunction(false, "getComponent(_)", EntityGetComponent);
+			Script::BindCFunction(false, "removeComponent(_)", EntityRemoveComponent);
 			Script::BindFunction<decltype(&Entity::Destroy), &Entity::Destroy>(false, "destroy()");
 		}
 		Script::EndClass();
@@ -739,8 +801,8 @@ void Script::BindApi()
 
 		Script::BeginComponentClass<MeshFilter>("MeshFilter");
 		{
-			//Script::BindFunction<decltype(&MeshFilter::GetMesh), &MeshFilter::GetMesh>(false, "mesh");
-			//Script::BindFunction<decltype(&MeshFilter::SetMesh), &MeshFilter::SetMesh>(false, "mesh=(_)");
+			Script::BindFunction<decltype(&MeshFilter::GetMesh), &MeshFilter::GetMesh>(false, "mesh");
+			Script::BindFunction<decltype(&MeshFilter::SetMesh), &MeshFilter::SetMesh>(false, "mesh=(_)");
 		}
 		Script::EndClass();
 

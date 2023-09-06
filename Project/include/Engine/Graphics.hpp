@@ -167,10 +167,13 @@ namespace Engine
 	class Shader
 	{
 	public:
-		std::string source;
+		const std::string& GetSource() const { return m_source; }
+		void SetSource(const std::string& src) { m_source = src; }
 
 	private:
-		ShaderHandle shader;
+		std::string m_source;
+
+		ShaderHandle m_shader;
 	};
 
 	class Texture
@@ -217,7 +220,7 @@ namespace Engine
 		{}
 		
 	private:
-		friend class Resource<Mesh>;
+		friend class ResourceData<Mesh>;
 
 		std::vector<Vec3> m_vertices;
 		std::vector<Vec4> m_colors;
