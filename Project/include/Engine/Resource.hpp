@@ -40,11 +40,6 @@ namespace Engine
 			return it->second;
 		}
 
-		static bool IsValid(std::size_t hash)
-		{
-			return hash != -1;
-		}
-
 		static bool IsLoaded(std::size_t hash)
 		{
 			return GetStorage().find(hash) != GetStorage().end();
@@ -110,14 +105,12 @@ namespace Engine
 
 	struct MetaResource
 	{
-		using IsValidFn = bool(*)(std::size_t);
 		using IsLoadedFn = bool(*)(std::size_t);
 		using LoadFn = bool(*)(std::size_t, const std::string&);
 		using LoadDataFn = bool(*)(std::size_t, void*);
 		using SaveFn = bool(*)(std::size_t, const std::string& filename);
 		using UnloadFn = bool(*)(std::size_t);
 
-		IsValidFn isValidFn = nullptr;
 		IsLoadedFn isLoadedFn = nullptr;
 		LoadFn loadFn = nullptr;
 		LoadDataFn loadDataFn = nullptr;
@@ -140,7 +133,6 @@ namespace Engine
 			std::size_t hash = ResourceData<TData>::MakeHash(filename, ResourceStorage::DISK);
 
 			MetaResource meta;
-			meta.isValidFn = ResourceData<TData>::IsValid;
 			meta.isLoadedFn = ResourceData<TData>::IsLoaded;
 			meta.loadFn = ResourceData<TData>::LoadImpl;
 			meta.loadDataFn = ResourceData<TData>::LoadDataImpl;
@@ -153,15 +145,16 @@ namespace Engine
 		}
 
 		template <typename TData>
-		const TData& GetData()
+		const TData& GetData() const
 		{
 			return ResourceData<TData>::GetData(m_hash);
 		}
 
 		//inline TypeId GetDataType() const {}
+		
 		inline std::size_t GetHash() const { return m_hash; }
+		inline bool IsValid() const { return m_hash != -1; }
 
-		inline bool IsValid() const { return m_meta.isValidFn(m_hash); }
 		//inline const std::string& GetFilename() const { return GetResource(m_hash).filename; }
 		//inline ResourceStorage GetStorageType() const { return GetResource(m_hash).storage; }
 

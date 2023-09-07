@@ -8,17 +8,13 @@ foreign class Texture {
     construct new() { }
 }
 
-foreign class Mesh {
+foreign class Material {
     construct new() { }
 }
 
-/*foreign class Primitive {
-    construct new(i) { }
-    static none { Primitive.new(0) }
-    static points { Primitive.new(1) }
-    static lines { Primitive.new(2) }
-    static triangles { Primitive.new(3) }
-}*/
+foreign class Mesh {
+    construct new() { }
+}
 
 class Graphics {
     /*foreign static createShader(shader)

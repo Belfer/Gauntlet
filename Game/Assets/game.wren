@@ -9,11 +9,7 @@ class Game {
         Data.setInt("Height", 600, DataTarget.system)
         Data.setBool("Fullscreen", false, DataTarget.system)
     }
-
-    static checkType(t) {
-        System.print(t)
-    }
-
+    
     static init() {
         GameObject.init()
 

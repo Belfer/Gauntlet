@@ -91,16 +91,20 @@ foreign class MeshFilter {
     foreign mesh
     foreign mesh=(v)
 
-    toString { "%(name)" }
+    toString {}//{ "%(name)" }
 }
 
 foreign class MeshRenderer {
     construct new() { }
     
-    ////foreign getMaterials()
-    //foreign addMaterial(material)
-    //foreign removeMaterial(idx)
-    //foreign setMaterial(idx, material)
+    foreign material
+    foreign material=(v)
 
     toString {}// "%(name) [%(position), %(rotation), %(scale)]" }
+}
+
+foreign class Camera {
+    construct new() { }
+
+    toString {}//{ "%(name)" }
 }

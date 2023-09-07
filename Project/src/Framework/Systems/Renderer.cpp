@@ -39,8 +39,8 @@ static BufferHandle s_cbuffer;
 static Mat4 s_view;
 static Mat4 s_proj;
 
-static BufferHandle s_cubeVertexBuffer;
-static BufferHandle s_cubeIndexBuffer;
+//static BufferHandle s_cubeVertexBuffer;
+//static BufferHandle s_cubeIndexBuffer;
 
 void Renderer::Initialize()
 {
@@ -94,63 +94,74 @@ void Renderer::Initialize()
 	//ShaderResourceBinding srb;
 	//s_pipeline.CreateShaderResourceBinding(&srb, true);
 
-	struct Vertex { Vec3 pos; Vec4 color; };
-	Vertex cubeVerts[8] =
-	{
-		{ Vec3(-1.0f, -1.0f, -1.0f), Vec4(1.0f, 0.0f, 0.0f, 1.0f) },
-		{ Vec3(-1.0f, +1.0f, -1.0f), Vec4(0.0f, 1.0f, 0.0f, 1.0f) },
-		{ Vec3(+1.0f, +1.0f, -1.0f), Vec4(0.0f, 0.0f, 1.0f, 1.0f) },
-		{ Vec3(+1.0f, -1.0f, -1.0f), Vec4(1.0f, 1.0f, 1.0f, 1.0f) },
-
-		{ Vec3(-1.0f, -1.0f, +1.0f), Vec4(1.0f, 1.0f, 0.0f, 1.0f) },
-		{ Vec3(-1.0f, +1.0f, +1.0f), Vec4(0.0f, 1.0f, 1.0f, 1.0f) },
-		{ Vec3(+1.0f, +1.0f, +1.0f), Vec4(1.0f, 0.0f, 1.0f, 1.0f) },
-		{ Vec3(+1.0f, -1.0f, +1.0f), Vec4(0.2f, 0.2f, 0.2f, 1.0f) },
-	};
-
-	BufferInfo vbInfo;
-	vbInfo.strideBytes = sizeof(Vertex);
-	vbInfo.usage = UsageFlags::IMMUTABLE;
-	vbInfo.bindFlags = BindFlags::VERTEX_BUFFER;
-
-	BufferData vbData;
-	vbData.pData = cubeVerts;
-	vbData.dataSize = sizeof(cubeVerts);
-
-	Graphics::CreateBuffer(vbInfo, vbData, s_cubeVertexBuffer);
-
-	u32 cubeIndices[] =
-	{
-		2,0,1, 2,3,0,
-		4,6,5, 4,7,6,
-		0,7,4, 0,3,7,
-		1,0,4, 1,4,5,
-		1,5,2, 5,6,2,
-		3,6,7, 3,2,6
-	};
-
-	BufferInfo ibInfo;
-	ibInfo.usage = UsageFlags::IMMUTABLE;
-	ibInfo.bindFlags = BindFlags::INDEX_BUFFER;
-
-	BufferData ibData;
-	ibData.pData = cubeIndices;
-	ibData.dataSize = sizeof(cubeIndices);
-
-	Graphics::CreateBuffer(ibInfo, ibData, s_cubeIndexBuffer);
+	//struct Vertex { Vec3 pos; Vec4 color; };
+	//Vertex cubeVerts[8] =
+	//{
+	//	{ Vec3(-1.0f, -1.0f, -1.0f), Vec4(1.0f, 0.0f, 0.0f, 1.0f) },
+	//	{ Vec3(-1.0f, +1.0f, -1.0f), Vec4(0.0f, 1.0f, 0.0f, 1.0f) },
+	//	{ Vec3(+1.0f, +1.0f, -1.0f), Vec4(0.0f, 0.0f, 1.0f, 1.0f) },
+	//	{ Vec3(+1.0f, -1.0f, -1.0f), Vec4(1.0f, 1.0f, 1.0f, 1.0f) },
+	//
+	//	{ Vec3(-1.0f, -1.0f, +1.0f), Vec4(1.0f, 1.0f, 0.0f, 1.0f) },
+	//	{ Vec3(-1.0f, +1.0f, +1.0f), Vec4(0.0f, 1.0f, 1.0f, 1.0f) },
+	//	{ Vec3(+1.0f, +1.0f, +1.0f), Vec4(1.0f, 0.0f, 1.0f, 1.0f) },
+	//	{ Vec3(+1.0f, -1.0f, +1.0f), Vec4(0.2f, 0.2f, 0.2f, 1.0f) },
+	//};
+	//
+	//BufferInfo vbInfo;
+	//vbInfo.strideBytes = sizeof(Vertex);
+	//vbInfo.usage = UsageFlags::IMMUTABLE;
+	//vbInfo.bindFlags = BindFlags::VERTEX_BUFFER;
+	//
+	//BufferData vbData;
+	//vbData.pData = cubeVerts;
+	//vbData.dataSize = sizeof(cubeVerts);
+	//
+	//Graphics::CreateBuffer(vbInfo, vbData, s_cubeVertexBuffer);
+	//
+	//u32 cubeIndices[] =
+	//{
+	//	2,0,1, 2,3,0,
+	//	4,6,5, 4,7,6,
+	//	0,7,4, 0,3,7,
+	//	1,0,4, 1,4,5,
+	//	1,5,2, 5,6,2,
+	//	3,6,7, 3,2,6
+	//};
+	//
+	//BufferInfo ibInfo;
+	//ibInfo.usage = UsageFlags::IMMUTABLE;
+	//ibInfo.bindFlags = BindFlags::INDEX_BUFFER;
+	//
+	//BufferData ibData;
+	//ibData.pData = cubeIndices;
+	//ibData.dataSize = sizeof(cubeIndices);
+	//
+	//Graphics::CreateBuffer(ibInfo, ibData, s_cubeIndexBuffer);
 }
 
 void Renderer::Update()
 {
 }
 
+struct DrawCmd
+{
+	Mat4 matrix;
+	Mesh mesh;
+	Material material;
+};
+
 void Renderer::Render()
 {
-	std::vector<Mat4> drawList;
-	EntityManager::ForEach<Transform>(//, MeshFilter, MeshRenderer>(
-		[&](Entity entity, Transform& trx)//, const MeshFilter& mf, const MeshRenderer& mr)
+	std::vector<DrawCmd> drawList;
+	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
+		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
-			drawList.emplace_back(trx.GetMatrix());
+			DrawCmd cmd;
+			cmd.matrix = trx.GetMatrix();
+			cmd.mesh = mf.GetMesh().GetData<Mesh>();
+			//cmd.material = mr.GetMaterial().GetData<Material>();
+			drawList.emplace_back(cmd);
 		});
 
 	const f32 clearColor[] = { 0.350f, 0.350f, 0.350f, 1.0f };
@@ -163,9 +174,9 @@ void Renderer::Render()
 	for (auto& draw : drawList)
 	{
 #ifdef EDITOR_BUILD
-		Mat4 viewProj = SceneView::GetCameraViewProj() * draw;
+		Mat4 viewProj = SceneView::GetCameraViewProj() * draw.matrix;
 #else
-		Mat4 viewProj = draw;
+		Mat4 viewProj = draw.matrix;
 #endif
 
 		Graphics::SetPipeline(s_pipeline);
@@ -175,17 +186,19 @@ void Renderer::Render()
 		vpData.pData = viewProj.data;
 		Graphics::UpdateBuffer(s_cbuffer, vpData);
 
-		const u64 offset = 0;
-		BufferHandle pBuffs[] = { s_cubeVertexBuffer };
-		Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
-		Graphics::SetIndexBuffer(s_cubeIndexBuffer, 0);
-
+		//const u64 offset = 0;
+		//BufferHandle pBuffs[] = { s_cubeVertexBuffer };
+		//Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
+		//Graphics::SetIndexBuffer(s_cubeIndexBuffer, 0);
+		
 		//Graphics::CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 
-		DrawIndexedAttribs attribs;
-		attribs.indexType = ValueType::UINT32;
-		attribs.numIndices = 36;
-		Graphics::DrawIndexed(attribs);
+		//DrawIndexedAttribs attribs;
+		//attribs.indexType = ValueType::UINT32;
+		//attribs.numIndices = 36;
+		//Graphics::DrawIndexed(attribs);
+
+		draw.mesh.Draw();
 	}
 }
 

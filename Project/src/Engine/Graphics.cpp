@@ -717,6 +717,18 @@ bool ResourceData<Texture>::Save(const std::string& filename, const Texture& dat
     return false;
 }
 
+template<>
+bool ResourceData<Material>::Load(const std::string& filename, Material& data)
+{
+    return true;
+}
+
+template<>
+bool ResourceData<Material>::Save(const std::string& filename, const Material& data)
+{
+    return false;
+}
+
 static Mat4 AssimpMat4(const aiMatrix4x4& m)
 {
     Mat4 mm = Mat4::Identity();
@@ -1034,6 +1046,42 @@ bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
     // Now we can access the file's contents.
     auto pNode = pScene->mRootNode;
     AssimpLoadNode(pScene, pNode, data);
+
+    // Create buffers
+
+    struct Vertex { Vec3 pos; Vec4 col; };
+    std::vector<Vertex> vertices;
+    vertices.resize(data.GetVertices().size());
+
+    for (std::size_t i = 0; i < vertices.size(); i++)
+    {
+        auto& v = vertices[i];
+        v.pos = data.GetVertices()[i];
+        v.col = data.GetColors()[i];
+    }
+
+    BufferInfo vbInfo;
+    vbInfo.strideBytes = sizeof(Vertex);
+    vbInfo.usage = UsageFlags::IMMUTABLE;
+    vbInfo.bindFlags = BindFlags::VERTEX_BUFFER;
+
+    BufferData vbData;
+    vbData.pData = vertices.data();
+    vbData.dataSize = vertices.size() * sizeof(Vertex);
+
+    Graphics::CreateBuffer(vbInfo, vbData, data.vbuffers);
+
+    auto indices = data.GetTriangles();
+
+    BufferInfo ibInfo;
+    ibInfo.usage = UsageFlags::IMMUTABLE;
+    ibInfo.bindFlags = BindFlags::INDEX_BUFFER;
+
+    BufferData ibData;
+    ibData.pData = indices.data();
+    ibData.dataSize = indices.size() * sizeof(i32);
+
+    Graphics::CreateBuffer(ibInfo, ibData, data.ibuffer);
 
     // We're done. Everything will be cleaned up by the importer destructor
     return true;

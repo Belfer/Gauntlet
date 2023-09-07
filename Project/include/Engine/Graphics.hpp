@@ -200,11 +200,22 @@ namespace Engine
 	private:
 	};
 
+	class Material
+	{
+	public:
+		inline const Vec4& GetColor() const { return m_color; }
+		inline void SetColor(const Vec4& color) { m_color = color; }
+		
+	private:
+		Resource m_shader;
+
+		Vec4 m_color = Vec4(1, 1, 1, 1);
+	};
+
 	class Mesh
 	{
 	public:
 		Mesh() {}
-
 		Mesh(const std::vector<Vec3>& vertices,
 			const std::vector<Vec4>& colors,
 			const std::vector<Vec3>& normals,
@@ -218,6 +229,37 @@ namespace Engine
 			, m_uvs(uvs)
 			, m_triangles(triangles)
 		{}
+
+		inline const std::vector<Vec3>& GetVertices() const { return m_vertices; }
+		inline void SetColor(const std::vector<Vec3>& vertices) { m_vertices = vertices; }
+
+		inline const std::vector<Vec4>& GetColors() const { return m_colors; }
+		inline void SetColors(const std::vector<Vec4>& colors) { m_colors = colors; }
+
+		inline const std::vector<Vec3>& GetNormals() const { return m_normals; }
+		inline void SetNormals(const std::vector<Vec3>& normals) { m_normals = normals; }
+
+		inline const std::vector<Vec3>& GetTangents() const { return m_tangents; }
+		inline void SetTangents(const std::vector<Vec3>& tangents) { m_tangents = tangents; }
+
+		inline const std::vector<Vec2>& GetUvs() const { return m_uvs; }
+		inline void SetUvs(const std::vector<Vec2>& uvs) { m_uvs = uvs; }
+
+		inline const std::vector<i32>& GetTriangles() const { return m_triangles; }
+		inline void SetTriangles(const std::vector<i32>& triangles) { m_triangles = triangles; }
+
+		inline void Draw()
+		{
+			const u64 offset = 0;
+			BufferHandle pBuffs[] = { vbuffers };
+			Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
+			Graphics::SetIndexBuffer(ibuffer, 0);
+
+			DrawIndexedAttribs attribs;
+			attribs.indexType = ValueType::UINT32;
+			attribs.numIndices = m_triangles.size();
+			Graphics::DrawIndexed(attribs);
+		}
 		
 	private:
 		friend class ResourceData<Mesh>;

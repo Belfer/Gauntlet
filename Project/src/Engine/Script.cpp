@@ -13,6 +13,7 @@
 #include "Framework/Components/Transform.hpp"
 #include "Framework/Components/MeshFilter.hpp"
 #include "Framework/Components/MeshRenderer.hpp"
+#include "Framework/Components/Camera.hpp"
 #include "Framework/GameObject.hpp"
 
 #include <cstdio>
@@ -719,6 +720,11 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
+		Script::BeginResourceClass<Texture>("Material");
+		{
+		}
+		Script::EndClass();
+
 		Script::BeginResourceClass<Mesh>("Mesh");
 		{
 		}
@@ -807,6 +813,13 @@ void Script::BindApi()
 		Script::EndClass();
 
 		Script::BeginComponentClass<MeshRenderer>("MeshRenderer");
+		{
+			Script::BindFunction<decltype(&MeshRenderer::GetMaterial), &MeshRenderer::GetMaterial>(false, "material");
+			Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "material=(_)");
+		}
+		Script::EndClass();
+
+		Script::BeginComponentClass<Camera>("Camera");
 		{
 			////Script::BindFunction<decltype(&MeshRenderer::GetMaterials), &MeshRenderer::GetMaterials>(false, "getMaterials()");
 			//Script::BindFunction<decltype(&MeshRenderer::AddMaterial), &MeshRenderer::AddMaterial>(false, "addMaterial(_)");

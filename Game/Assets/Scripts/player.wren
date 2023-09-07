@@ -2,9 +2,9 @@ import "random" for Random
 import "core" for Time, Resource
 import "math" for Vec3, Quat
 import "graphics" for Shader, Texture, Mesh
-import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
+import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Camera
 
-class CameraBoom is GameObject {
+class ThirdPersonCamera is GameObject {
     construct new() { super() }
 
     target { _target }
@@ -17,7 +17,9 @@ class CameraBoom is GameObject {
         __rnd = Random.new()
 
         _trx = addComponent(Transform)
-        _trx.name = "CameraBoom"
+        _trx.name = "Camera"
+
+        _cam = addComponent(Camera)
     }
 
     update() {
@@ -39,7 +41,11 @@ class Player is GameObject {
         _mf = addComponent(MeshFilter)
         _mf.mesh = Resource.create(Mesh, "[assets]/Environment/Models/player.glb")
 
-        _cam = CameraBoom.new()
+        _mr = addComponent(MeshRenderer)
+        //_mr.material = Resource.create(Material, "[assets]/Environment/Models/player.glb")
+        System.print(_mr.material.isValid)
+
+        _cam = ThirdPersonCamera.new()
         _cam.target = this
     }
 
@@ -48,5 +54,5 @@ class Player is GameObject {
     }
 }
 
-GameObject.register(CameraBoom)
+GameObject.register(ThirdPersonCamera)
 GameObject.register(Player)
