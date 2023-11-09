@@ -5,19 +5,19 @@
 using namespace Editor;
 using namespace Engine;
 
-static Handle s_selected = Handle::Null();
+static Object s_selected = Object::Null();
 
-Handle Selection::GetSelected()
+Object Selection::GetSelected()
 {
 	return s_selected;
 }
 
-void Selection::SetSelected(Handle selected)
+void Selection::SetSelected(Object selected)
 {
 	s_selected = selected;
 }
 
 void Selection::ClearSelection()
 {
-	s_selected = Handle::Null();
+	s_selected = Object::Null();
 }

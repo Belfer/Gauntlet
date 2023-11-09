@@ -1,5 +1,6 @@
 #include "Engine/Application.hpp"
 
+#include "Engine/Memory.hpp"
 #include "Engine/Log.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Data.hpp"
@@ -9,37 +10,35 @@
 #include "Engine/Window.hpp"
 #include "Engine/Input.hpp"
 #include "Engine/Graphics.hpp"
+#include "Engine/Physics.hpp"
 #include "Engine/Module.hpp"
 #include "Engine/Ecs.hpp"
-#include "Framework/Systems/Renderer.hpp"
-
-#include <vector>
 
 using namespace Engine;
 
 static bool s_running = true;
 
-static std::vector<Game> s_games; // TODO: Make this a single object (multiple now for debbugging)
-void Application::SetGame(Game game)
-{
-	s_games.emplace_back(game);
-}
+Application::SetupCallback Application::SetupImpl;
+Application::ConfigureCallback Application::ConfigureImpl;
+Application::InitializeCallback Application::InitializeImpl;
+Application::UpdateCallback Application::UpdateImpl;
+Application::RenderCallback Application::RenderImpl;
 
 bool Application::Initialize()
 {
+	Memory::Initialize();
+
 	Time::Initialize();
 	File::Initialize();
 	Data::Initialize();
 
-	for (const auto& game : s_games)
-		game.setup();
+	SetupImpl();
 
 	Script::CreateVm();
 	Script::BindApi();
 	Module::BindApi();
 
-	for (const auto& game : s_games)
-		game.config();
+	ConfigureImpl();
 
 	Script::Configure();
 
@@ -57,13 +56,12 @@ bool Application::Initialize()
 		return false;
 	}
 
-	for (const auto& game : s_games)
-		game.init();
+	Physics::Initialize();
 
 	Module::Initialize();
 	Script::Initialize();
 
-	SystemManager::AddSystem<Renderer>();
+	InitializeImpl();
 	SystemManager::Initialize();
 
 	return true;
@@ -79,13 +77,11 @@ void Application::Reload()
 	Script::BindApi();
 	Module::BindApi();
 
-	for (const auto& game : s_games)
-		game.config();
+	ConfigureImpl();
 
 	Script::Configure();
 
-	for (const auto& game : s_games)
-		game.init();
+	InitializeImpl();
 
 	Script::Initialize();
 }
@@ -98,9 +94,12 @@ void Application::Shutdown()
 
 	Script::Shutdown();
 	Graphics::Shutdown();
+	Physics::Shutdown();
 	Input::Shutdown(Window::GetDevicePtr());
 	Window::Destroy();
 	Data::Shutdown();
+
+	Memory::Shutdown();
 }
 
 bool Application::IsRunning()
@@ -123,8 +122,7 @@ void Application::PollEvents()
 
 void Application::Update()
 {
-	for (const auto& game : s_games)
-		game.update();
+	UpdateImpl();
 
 	Script::Update();
 	SystemManager::Update();
@@ -135,8 +133,7 @@ void Application::Render()
 	Graphics::Render();
 	SystemManager::Render();
 
-	for (const auto& game : s_games)
-		game.render();
+	RenderImpl();
 
 	Script::Render();
 	Graphics::NewFrame();

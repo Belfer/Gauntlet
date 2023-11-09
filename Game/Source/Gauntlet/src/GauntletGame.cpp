@@ -2,6 +2,8 @@
 #include "DummyModule.hpp"
 #include "Engine/Module.hpp"
 
+#include "Framework/Systems/Renderer.hpp"
+
 using namespace Engine;
 using namespace Gauntlet;
 
@@ -10,12 +12,13 @@ void GauntletGame::Setup()
 	Module::Register(&DummyModule::Initialize, &DummyModule::BindApi, &DummyModule::Reload, &DummyModule::Shutdown);
 }
 
-void GauntletGame::Config()
+void GauntletGame::Configure()
 {
 }
 
-void GauntletGame::Init()
+void GauntletGame::Initialize()
 {
+	SystemManager::AddSystem<Renderer>();
 }
 
 void GauntletGame::Update()

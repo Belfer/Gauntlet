@@ -138,7 +138,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	WrenLoadModuleResult res{};
 
 	LOAD_MODULE(meta, WREN_MODULE_SRC(Meta));
-	LOAD_MODULE(meta, WREN_MODULE_SRC(Random));
+	LOAD_MODULE(random, WREN_MODULE_SRC(Random));
 
 	LOAD_MODULE(core, ENGINE_MODULE_SRC(core));
 	LOAD_MODULE(device, ENGINE_MODULE_SRC(device));

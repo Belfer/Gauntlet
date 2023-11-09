@@ -12,7 +12,6 @@
 #include "Engine/Graphics.hpp"
 #include "Engine/Module.hpp"
 #include "Engine/Ecs.hpp"
-#include "Framework/Systems/Renderer.hpp"
 
 #include "Editor/Toolbar.hpp"
 #include "Editor/ProfilerView.hpp"
@@ -32,15 +31,15 @@
 using namespace Engine;
 using namespace Editor;
 
-static void Initialize();
-static void Shutdown();
+static void InitializeUI();
+static void ShutdownUI();
 
-int Runtime::Launch(int argc, char** argv)
+int Runtime::Run(int argc, char** argv)
 {
 	if (!Application::Initialize())
 		return EXIT_FAILURE;
 
-	Initialize();
+	InitializeUI();
 
 	while (Application::IsRunning())
 	{
@@ -60,12 +59,12 @@ int Runtime::Launch(int argc, char** argv)
 		Application::Display();
 	}
 
-	Shutdown();
+	ShutdownUI();
 	Application::Shutdown();
 	return EXIT_SUCCESS;
 }
 
-static void Initialize()
+static void InitializeUI()
 {
 	ImPlot::CreateContext();
 
@@ -89,7 +88,7 @@ static void Initialize()
 	AssetsView::Initialize();
 }
 
-static void Shutdown()
+static void ShutdownUI()
 {
 	ImPlot::DestroyContext();
 }

@@ -201,7 +201,7 @@ void SceneView::Inspect(bool& show)
     }
 
     std::vector<Entity> deleted;
-    Handle selected = Selection::GetSelected();
+    Object selected = Selection::GetSelected();
 
     EntityManager::ForEach<Transform>(
         [&](const Entity entity, const Transform& trx)
@@ -219,7 +219,7 @@ void SceneView::Inspect(bool& show)
             {
                 if (ImGui::IsItemClicked())
                 {
-                    Selection::SetSelected(Handle::CreateVal<Entity>(entity.GetId()));
+                    Selection::SetSelected(Object::CreateVal<Entity>(entity.GetId()));
                 }
 
                 if (ImGui::BeginPopupContextItem())

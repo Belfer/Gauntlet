@@ -1,4 +1,5 @@
 #include "GauntletEditor.hpp"
+#include "GauntletGame.hpp"
 #include "DummyView.hpp"
 #include "Editor/View.hpp"
 #include "Editor/SceneView.hpp"
@@ -11,23 +12,27 @@ using namespace Gauntlet;
 
 void GauntletEditor::Setup()
 {
+	GauntletGame::Setup();
+
 	View::Add(&DummyView::Inspect);
 }
 
-void GauntletEditor::Config()
+void GauntletEditor::Configure()
 {
+	GauntletGame::Configure();
 }
 
-
-void GauntletEditor::Init()
+void GauntletEditor::Initialize()
 {
-	
+	GauntletGame::Initialize();
 }
 
 void GauntletEditor::Update()
 {
+	GauntletGame::Update();
 }
 
 void GauntletEditor::Render()
 {
+	GauntletGame::Render();
 }

@@ -23,7 +23,7 @@ static std::string GetExtension(const std::string& name)
 
 static void CacheDirectory(Asset* parent)
 {
-	std::vector<FileHandle> files;
+	List<FileHandle> files;
 	File::ListFiles(parent->path, files);
 	for (const auto& file : files)
 	{
@@ -102,7 +102,7 @@ void AssetsView::Import()
 
 static void InspectDir(Asset* parent, std::size_t& id)
 {
-	Handle selected = Selection::GetSelected();
+	Object selected = Selection::GetSelected();
 
 	auto& children = parent->children;
 	for (auto node : children)
@@ -120,7 +120,7 @@ static void InspectDir(Asset* parent, std::size_t& id)
 		{
 			if (ImGui::IsItemClicked() && !node->isDirectory)
 			{
-				Selection::SetSelected(Handle::CreateRef<Asset>(*node));
+				Selection::SetSelected(Object::CreateRef<Asset>(*node));
 			}
 
 			if (node->isDirectory)
@@ -129,7 +129,7 @@ static void InspectDir(Asset* parent, std::size_t& id)
 				{
 					if (ImGui::MenuItem("Create"))
 					{
-						Selection::SetSelected(Handle::CreateRef<Asset>(*node));
+						Selection::SetSelected(Object::CreateRef<Asset>(*node));
 						ImGui::OpenPopup("CreatePopup");
 					}
 
@@ -162,7 +162,7 @@ void AssetsView::Inspect(bool& show)
 		{
 			if (ImGui::MenuItem("New Material"))
 			{
-				Handle selected = Selection::GetSelected();
+				Object selected = Selection::GetSelected();
 				Asset* target = selected.Is<Asset>() ? selected.AsPtr<Asset>() : s_root;
 				while (!target->isDirectory)
 					target = target->parent;

@@ -1,14 +1,14 @@
 #pragma once
 
-#include "Engine/Handle.hpp"
+#include "Engine/Object.hpp"
 
 namespace Editor
 {
 	class Selection
 	{
 	public:
-		static Engine::Handle GetSelected();
-		static void SetSelected(Engine::Handle selected);
+		static Engine::Object GetSelected();
+		static void SetSelected(Engine::Object selected);
 
 		static void ClearSelection();
 	};

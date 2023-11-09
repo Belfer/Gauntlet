@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Engine/Containers/List.hpp"
+
 #include <string>
 #include <vector>
 #include <functional>
@@ -26,7 +28,7 @@ namespace Engine
 
 		static bool CreateDirectory(const std::string& path);
 
-		static bool ListFiles(const std::string& root, std::vector<FileHandle>& files);
+		static bool ListFiles(const std::string& root, List<FileHandle>& files);
 		static bool Find(const std::string& root, const std::string& filename, std::string& filepath);
 		static void FindEach(const std::string& root, const std::string& ext, const FindEachCallback& callback);
 

@@ -361,7 +361,7 @@ void InspectorView::Inspect(bool& show)
 {
 	ImGui::Begin("Inspector", &show, ImGuiWindowFlags_NoCollapse);
 
-	Handle selected = Selection::GetSelected();
+	Object selected = Selection::GetSelected();
 
 	if (selected.Is<Entity>())
 	{

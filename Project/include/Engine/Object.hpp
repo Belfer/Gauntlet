@@ -7,21 +7,21 @@ namespace Engine
 {
 	struct NullHandle {};
 
-	class Handle
+	class Object
 	{
 	public:
-		static Handle Null() { return Handle(Type<NullHandle>::Id(), true, 0); }
+		static Object Null() { return Object(Type<NullHandle>::Id(), true, 0); }
 
 		template <typename T, typename TVal>
-		static Handle CreateVal(TVal payload)
+		static Object CreateVal(TVal payload)
 		{
-			return Handle(Type<T>::Id(), true, static_cast<std::uint64_t>(payload));
+			return Object(Type<T>::Id(), true, static_cast<std::uint64_t>(payload));
 		}
 
 		template <typename T>
-		static Handle CreateRef(const T& payload)
+		static Object CreateRef(const T& payload)
 		{
-			return Handle(Type<T>::Id(), false, static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&payload)));
+			return Object(Type<T>::Id(), false, static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&payload)));
 		}
 
 		template <typename T>
@@ -61,7 +61,7 @@ namespace Engine
 		inline std::uint64_t GetPayload() const { return m_type; }
 
 	private:
-		Handle(TypeId type, bool isVal, std::uint64_t payload)
+		Object(TypeId type, bool isVal, std::uint64_t payload)
 			: m_type(type)
 			, m_isVal(isVal)
 			, m_payload(payload)

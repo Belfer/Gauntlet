@@ -5,7 +5,7 @@
 
 using namespace Engine;
 
-int Runtime::Launch(int argc, char** argv)
+int Runtime::Run(int argc, char** argv)
 {
 	if (!Application::Initialize())
 		return EXIT_FAILURE;

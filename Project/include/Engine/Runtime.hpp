@@ -1,11 +1,20 @@
 #pragma once
 
+#include "Engine/Application.hpp"
+
 namespace Engine
 {
-	// Split engine loop from application (for game vs editor impls)
 	class Runtime
 	{
 	public:
-		static int Launch(int argc, char** argv);
+		template <typename TApp>
+		static int Launch(int argc, char** argv)
+		{
+			Application::Set<TApp>();
+			return Run(argc, argv);
+		}
+
+	private:
+		static int Run(int argc, char** argv);
 	};
 }

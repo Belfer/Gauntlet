@@ -292,7 +292,7 @@ uint64_t File::LastWrite(const std::string& filename)
 	return 0;
 }
 
-bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
+bool File::ListFiles(const std::string& root, List<FileHandle>& files)
 {
 #if defined(PLATFORM_PC)
 
@@ -322,12 +322,12 @@ bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 			if (strcmp(ffd.cFileName, "..") == 0) continue;
 
 			fh.isDirectory = true;
-			files.emplace_back(fh);
+			files.Add(fh);
 		}
 		else
 		{
 			fh.isDirectory = false;
-			files.emplace_back(fh);
+			files.Add(fh);
 		}
 
 	} while (FindNextFile(hFind, &ffd) != 0);
@@ -372,7 +372,7 @@ bool File::ListFiles(const std::string& root, std::vector<FileHandle>& files)
 
 bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
 {
-	std::vector<FileHandle> files;
+	List<FileHandle> files;
 	if (!ListFiles(root, files))
 		return false;
 
@@ -400,7 +400,7 @@ bool File::Find(const std::string& root, const std::string& filename, std::strin
 
 void File::FindEach(const std::string& root, const std::string& ext, const FindEachCallback& callback)
 {
-	std::vector<FileHandle> files;
+	List<FileHandle> files;
 	if (!ListFiles(root, files))
 		return;
 

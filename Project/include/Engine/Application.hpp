@@ -2,36 +2,9 @@
 
 namespace Engine
 {
-	struct Game
-	{
-		using SetupCallback = void(*)();
-		using ConfigCallback = void(*)();
-		using InitCallback = void(*)();
-		using UpdateCallback = void(*)();
-		using RenderCallback = void(*)();
-
-		SetupCallback setup = nullptr;
-		ConfigCallback config = nullptr;
-		InitCallback init = nullptr;
-		UpdateCallback update = nullptr;
-		RenderCallback render = nullptr;
-	};
-
 	class Application
 	{
 	public:
-		template <typename TGame>
-		static void SetGame()
-		{
-			Game game;
-			game.setup = &TGame::Setup;
-			game.config = &TGame::Config;
-			game.init = &TGame::Init;
-			game.update = &TGame::Update;
-			game.render = &TGame::Render;
-			SetGame(game);
-		}
-
 		static bool IsRunning();
 		static void Close();
 
@@ -40,7 +13,27 @@ namespace Engine
 	private:
 		friend class Runtime;
 
-		static void SetGame(Game game);
+		using SetupCallback = void(*)();
+		using ConfigureCallback = void(*)();
+		using InitializeCallback = void(*)();
+		using UpdateCallback = void(*)();
+		using RenderCallback = void(*)();
+
+		static SetupCallback SetupImpl;
+		static ConfigureCallback ConfigureImpl;
+		static InitializeCallback InitializeImpl;
+		static UpdateCallback UpdateImpl;
+		static RenderCallback RenderImpl;
+		
+		template <typename TApp>
+		static void Set()
+		{
+			SetupImpl = &TApp::Setup;
+			ConfigureImpl = &TApp::Configure;
+			InitializeImpl = &TApp::Initialize;
+			UpdateImpl = &TApp::Update;
+			RenderImpl = &TApp::Render;
+		}
 
 		static bool Initialize();
 		static void Shutdown();
