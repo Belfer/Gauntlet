@@ -1,6 +1,6 @@
 #include "Engine/Module.hpp"
 
-#include <vector>
+#include "Engine/Containers/List.hpp"
 
 using namespace Engine;
 
@@ -12,7 +12,7 @@ struct ModuleHandle
 	ModuleShutdownFn Shutdown = nullptr;
 };
 
-static std::vector<ModuleHandle> s_modules;
+static List<ModuleHandle> s_modules;
 
 void Module::Register(ModuleInitializeFn initialize, ModuleReloadFn bindApi, ModuleReloadFn reload, ModuleShutdownFn shutdown)
 {
@@ -22,7 +22,7 @@ void Module::Register(ModuleInitializeFn initialize, ModuleReloadFn bindApi, Mod
 	module.Reload = reload;
 	module.Shutdown = shutdown;
 
-	s_modules.emplace_back(module);
+	s_modules.Add(module);
 }
 
 void Module::Initialize()

@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/List.hpp"
+
 #include <string>
 #include <vector>
 
@@ -7,12 +10,12 @@ namespace Editor
 {
 	struct Asset
 	{
-		std::string path;
-		std::string name;
-		std::string extension;
+		Engine::String path;
+		Engine::String name;
+		Engine::String extension;
 
 		Asset* parent;
-		std::vector<Asset*> children;
+		Engine::List<Asset*> children;
 
 		bool isDirectory = false;
 	};

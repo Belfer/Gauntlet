@@ -2,13 +2,13 @@
 #include "Editor/Widgets.hpp"
 #include "Engine/Data.hpp"
 #include "Engine/File.hpp"
+#include "Engine/Containers/List.hpp"
+#include "Engine/Containers/HashMap.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
 #include <IconsFontAwesome5.h>
-#include <vector>
-#include <unordered_map>
 #include <algorithm>
 
 using namespace Engine;
@@ -17,7 +17,7 @@ using namespace Editor;
 //std::vector<DataMap> history;
 //int historyStackPointer;
 
-std::unordered_map<DataTarget, bool> edited;
+HashMap<DataTarget, bool> edited;
 
 static bool HasChages()
 {
@@ -59,7 +59,7 @@ static void Tooltip(const char* tooltip)
 }
 
 template <typename T>
-static bool InspectStorage(std::unordered_map<std::string, T>& storage)
+static bool InspectStorage(HashMap<String, T>& storage)
 {
 	bool changed = false;
 	for (auto& data : storage)
@@ -83,7 +83,7 @@ static bool InspectDatabase(DataTarget target)
 	changed |= InspectStorage(database.GetStorage<unsigned>());
 	changed |= InspectStorage(database.GetStorage<float>());
 	changed |= InspectStorage(database.GetStorage<double>());
-	changed |= InspectStorage(database.GetStorage<std::string>());
+	changed |= InspectStorage(database.GetStorage<String>());
 	
 	return changed;
 }
@@ -94,7 +94,7 @@ static void Save(DataTarget target)
 	edited[target] = false;
 }
 
-static void InspectTarget(const std::string& type_name, ImGuiTextFilter& filter, DataTarget target)
+static void InspectTarget(const String& type_name, ImGuiTextFilter& filter, DataTarget target)
 {
 	if (edited[target])
 		ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
@@ -182,10 +182,10 @@ void DataView::Inspect(bool& show)
 
 	//ImGui::BeginChild("Child");
 	ImGui::PushItemWidth(80);
-	InspectTarget(std::string(ICON_FA_GAMEPAD) + "  Game", filter, DataTarget::GAME);
-	InspectTarget(std::string(ICON_FA_USER) + "  Player", filter, DataTarget::PLAYER);
-	InspectTarget(std::string(ICON_FA_BUG) + "  Debug", filter, DataTarget::DEBUG);
-	InspectTarget(std::string(ICON_FA_COG) + "  System", filter, DataTarget::SYSTEM);
+	InspectTarget(String(ICON_FA_GAMEPAD) + "  Game", filter, DataTarget::GAME);
+	InspectTarget(String(ICON_FA_USER) + "  Player", filter, DataTarget::PLAYER);
+	InspectTarget(String(ICON_FA_BUG) + "  Debug", filter, DataTarget::DEBUG);
+	InspectTarget(String(ICON_FA_COG) + "  System", filter, DataTarget::SYSTEM);
 	ImGui::PopItemWidth();
 	//ImGui::EndChild();
 

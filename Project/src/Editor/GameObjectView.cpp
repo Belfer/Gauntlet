@@ -10,7 +10,7 @@
 using namespace Engine;
 using namespace Editor;
 
-static std::string s_selected;
+static String s_selected;
 
 void GameObjectView::Inspect(bool& show)
 {

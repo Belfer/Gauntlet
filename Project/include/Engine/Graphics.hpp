@@ -3,16 +3,14 @@
 #include "Engine/Math.hpp"
 #include "Engine/Type.hpp"
 #include "Engine/Resource.hpp"
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/List.hpp"
+#include "Engine/Containers/HashMap.hpp"
 
 #include <cereal/cereal.hpp>
 #include <cereal/access.hpp>
 #include <cereal/types/vector.hpp>
 #include <cereal/types/unordered_map.hpp>
-
-#include <string>
-#include <vector>
-#include <array>
-#include <unordered_map>
 
 namespace Engine
 {
@@ -167,11 +165,11 @@ namespace Engine
 	class Shader
 	{
 	public:
-		const std::string& GetSource() const { return m_source; }
-		void SetSource(const std::string& src) { m_source = src; }
+		const String& GetSource() const { return m_source; }
+		void SetSource(const String& src) { m_source = src; }
 
 	private:
-		std::string m_source;
+		String m_source;
 
 		ShaderHandle m_shader;
 	};
@@ -183,7 +181,7 @@ namespace Engine
 		i32 width = 0;
 		i32 height = 0;
 		i32 depth = 0;
-		std::vector<u8> pixels;
+		List<u8> pixels;
 
 	private:
 		TextureHandle texture;
@@ -216,12 +214,12 @@ namespace Engine
 	{
 	public:
 		Mesh() {}
-		Mesh(const std::vector<Vec3>& vertices,
-			const std::vector<Vec4>& colors,
-			const std::vector<Vec3>& normals,
-			const std::vector<Vec3>& tangents,
-			const std::vector<Vec2>& uvs,
-			const std::vector<i32>& triangles)
+		Mesh(const List<Vec3>& vertices,
+			const List<Vec4>& colors,
+			const List<Vec3>& normals,
+			const List<Vec3>& tangents,
+			const List<Vec2>& uvs,
+			const List<i32>& triangles)
 			: m_vertices(vertices)
 			, m_colors(colors)
 			, m_normals(normals)
@@ -230,23 +228,23 @@ namespace Engine
 			, m_triangles(triangles)
 		{}
 
-		inline const std::vector<Vec3>& GetVertices() const { return m_vertices; }
-		inline void SetColor(const std::vector<Vec3>& vertices) { m_vertices = vertices; }
+		inline const List<Vec3>& GetVertices() const { return m_vertices; }
+		inline void SetColor(const List<Vec3>& vertices) { m_vertices = vertices; }
 
-		inline const std::vector<Vec4>& GetColors() const { return m_colors; }
-		inline void SetColors(const std::vector<Vec4>& colors) { m_colors = colors; }
+		inline const List<Vec4>& GetColors() const { return m_colors; }
+		inline void SetColors(const List<Vec4>& colors) { m_colors = colors; }
 
-		inline const std::vector<Vec3>& GetNormals() const { return m_normals; }
-		inline void SetNormals(const std::vector<Vec3>& normals) { m_normals = normals; }
+		inline const List<Vec3>& GetNormals() const { return m_normals; }
+		inline void SetNormals(const List<Vec3>& normals) { m_normals = normals; }
 
-		inline const std::vector<Vec3>& GetTangents() const { return m_tangents; }
-		inline void SetTangents(const std::vector<Vec3>& tangents) { m_tangents = tangents; }
+		inline const List<Vec3>& GetTangents() const { return m_tangents; }
+		inline void SetTangents(const List<Vec3>& tangents) { m_tangents = tangents; }
 
-		inline const std::vector<Vec2>& GetUvs() const { return m_uvs; }
-		inline void SetUvs(const std::vector<Vec2>& uvs) { m_uvs = uvs; }
+		inline const List<Vec2>& GetUvs() const { return m_uvs; }
+		inline void SetUvs(const List<Vec2>& uvs) { m_uvs = uvs; }
 
-		inline const std::vector<i32>& GetTriangles() const { return m_triangles; }
-		inline void SetTriangles(const std::vector<i32>& triangles) { m_triangles = triangles; }
+		inline const List<i32>& GetTriangles() const { return m_triangles; }
+		inline void SetTriangles(const List<i32>& triangles) { m_triangles = triangles; }
 
 		inline void Draw()
 		{
@@ -257,19 +255,19 @@ namespace Engine
 
 			DrawIndexedAttribs attribs;
 			attribs.indexType = ValueType::UINT32;
-			attribs.numIndices = m_triangles.size();
+			attribs.numIndices = m_triangles.Count();
 			Graphics::DrawIndexed(attribs);
 		}
 		
 	private:
 		friend class ResourceData<Mesh>;
 
-		std::vector<Vec3> m_vertices;
-		std::vector<Vec4> m_colors;
-		std::vector<Vec3> m_normals;
-		std::vector<Vec3> m_tangents;
-		std::vector<Vec2> m_uvs;
-		std::vector<i32> m_triangles;
+		List<Vec3> m_vertices;
+		List<Vec4> m_colors;
+		List<Vec3> m_normals;
+		List<Vec3> m_tangents;
+		List<Vec2> m_uvs;
+		List<i32> m_triangles;
 
 		BufferHandle vbuffers;
 		BufferHandle ibuffer;

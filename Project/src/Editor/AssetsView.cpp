@@ -32,7 +32,7 @@ static void CacheDirectory(Asset* parent)
 		child->name = file.filename;
 		child->extension = GetExtension(child->name);
 		child->parent = parent;
-		parent->children.emplace_back(child);
+		parent->children.Add(child);
 
 		if (file.isDirectory)
 		{

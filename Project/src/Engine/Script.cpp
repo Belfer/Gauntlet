@@ -8,6 +8,9 @@
 #include "Engine/File.hpp"
 #include "Engine/Math.hpp"
 #include "Engine/Ecs.hpp"
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/HashMap.hpp"
+
 
 #include "Framework/Systems/Renderer.hpp"
 #include "Framework/Components/Transform.hpp"
@@ -18,8 +21,6 @@
 
 #include <cstdio>
 #include <cstring>
-#include <string>
-#include <unordered_map>
 #include <functional>
 
 extern "C" {
@@ -64,27 +65,27 @@ static bool s_error = false;
 static const char* s_moduleName = nullptr;
 static const char* s_className = nullptr;
 
-static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignMethods;
-static std::unordered_map<std::size_t, WrenForeignMethodFn> s_foreignConstructors;
-static std::unordered_map<std::size_t, WrenFinalizerFn> s_foreignDestructors;
-static std::unordered_map<std::string, std::string> s_modules;
+static HashMap<std::size_t, WrenForeignMethodFn> s_foreignMethods;
+static HashMap<std::size_t, WrenForeignMethodFn> s_foreignConstructors;
+static HashMap<std::size_t, WrenFinalizerFn> s_foreignDestructors;
+static HashMap<String, String> s_modules;
 
-static std::unordered_map<TypeId, ScriptClassInfo> s_classRegistry;
-static std::unordered_map<Value, TypeId> s_wrenClassTypeMap;
+static HashMap<TypeId, ScriptClassInfo> s_classRegistry;
+static HashMap<Value, TypeId> s_wrenClassTypeMap;
 
-static std::unordered_map<TypeId, ResourceClassWrapper> s_resourceClassWrappers;
-static std::unordered_map<TypeId, ComponentClassWrapper> s_componentClassWrappers;
+static HashMap<TypeId, ResourceClassWrapper> s_resourceClassWrappers;
+static HashMap<TypeId, ComponentClassWrapper> s_componentClassWrappers;
 
 static std::size_t GetClassHash(const char* moduleName, const char* className)
 {
-	static std::hash<std::string> s_strHash;
+	static std::hash<String> s_strHash;
 	return s_strHash(moduleName)
 		^ s_strHash(className);
 }
 
 static std::size_t GetMethodHash(const char* moduleName, const char* className, bool isStatic, const char* signature)
 {
-	static std::hash<std::string> s_strHash;
+	static std::hash<String> s_strHash;
 	return s_strHash(moduleName)
 		^ s_strHash(className)
 		^ s_strHash(isStatic ? "s" : "")
@@ -149,17 +150,17 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	LOAD_MODULE(ecs, ENGINE_MODULE_SRC(ecs));
 	LOAD_MODULE(framework, ENGINE_MODULE_SRC(framework));
 
-	std::string moduleName = name;
+	String moduleName = name;
 	if (s_modules.find(moduleName) == s_modules.end())
 	{
-		std::string filepath;
-		if (!File::Find("[assets]", std::string(name) + ".wren", filepath))
+		String filepath;
+		if (!File::Find("[assets]", String(name) + ".wren", filepath))
 		{
 			Log::Error("Module '{}' can not be found!", name);
 			return res;
 		}
 
-		std::string moduleSrc = File::ReadTextFile(filepath);
+		String moduleSrc = File::ReadTextFile(filepath);
 		s_modules.insert(std::make_pair(moduleName, moduleSrc));
 	}
 
@@ -169,7 +170,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 
 static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 {
-	std::string moduleName = name;
+	String moduleName = name;
 	if (s_modules.find(moduleName) == s_modules.end())
 	{
 		switch (wrenInterpret(vm, name, src))
@@ -190,7 +191,7 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 			break;
 		}
 
-		std::string moduleSrc = src;
+		String moduleSrc = src;
 		s_modules.insert(std::make_pair(moduleName, moduleSrc));
 	}
 }
@@ -906,14 +907,14 @@ void ScriptArg<double>::Set(WrenVM* vm, int slot, double val) { wrenSetSlotDoubl
 const char* ScriptArg<const char*>::Get(WrenVM* vm, int slot) { return wrenGetSlotString(vm, slot); }
 void ScriptArg<const char*>::Set(WrenVM* vm, int slot, const char* val) { wrenSetSlotString(vm, slot, val); }
 
-std::string ScriptArg<std::string>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void ScriptArg<std::string>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+String ScriptArg<String>::Get(WrenVM* vm, int slot) { return String(wrenGetSlotString(vm, slot)); }
+void ScriptArg<String>::Set(WrenVM* vm, int slot, const String& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
-std::string ScriptArg<std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void ScriptArg<std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+String ScriptArg<String&>::Get(WrenVM* vm, int slot) { return String(wrenGetSlotString(vm, slot)); }
+void ScriptArg<String&>::Set(WrenVM* vm, int slot, const String& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
-std::string ScriptArg<const std::string&>::Get(WrenVM* vm, int slot) { return std::string(wrenGetSlotString(vm, slot)); }
-void ScriptArg<const std::string&>::Set(WrenVM* vm, int slot, const std::string& val) { wrenSetSlotString(vm, slot, val.c_str()); }
+String ScriptArg<const String&>::Get(WrenVM* vm, int slot) { return String(wrenGetSlotString(vm, slot)); }
+void ScriptArg<const String&>::Set(WrenVM* vm, int slot, const String& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
 void* ScriptArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
 void* ScriptArg<void*>::Set(WrenVM* vm, int slot, int classSlot, std::size_t size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }

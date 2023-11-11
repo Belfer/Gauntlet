@@ -1,6 +1,8 @@
 #include "Engine/File.hpp"
+
 #include "Engine/Log.hpp"
 #include "Engine/Guard.hpp"
+#include "Engine/Containers/HashMap.hpp"
 
 #if defined(PLATFORM_PC)
 #include <windows.h>
@@ -14,9 +16,11 @@
 #else
 #define WinCreateDirectory  CreateDirectoryA
 #endif // !UNICODE
+
 #elif defined(PLATFORM_LINUX)
 #include <sys/stat.h>
 #include <dirent.h>
+
 #elif defined(PLATFORM_SWITCH)
 #include <nn/fs.h>
 #include <nn/nn_Assert.h>
@@ -29,31 +33,30 @@
 #include <cassert>
 #include <fstream>
 #include <sstream>
-#include <unordered_map>
 
 using namespace Engine;
 
-std::unordered_map<std::string, std::string> s_wildcards;
+HashMap<String, String> s_wildcards;
 
-static std::vector<std::string> StringSplit(const std::string& source, const char* delimiter, bool keep_empty)
+static List<String> StringSplit(const String& source, const char* delimiter, bool keep_empty)
 {
-	std::vector<std::string> results;
+	List<String> results;
 
 	size_t prev = 0;
 	size_t next = 0;
 
-	while ((next = source.find_first_of(delimiter, prev)) != std::string::npos)
+	while ((next = source.find_first_of(delimiter, prev)) != String::npos)
 	{
 		if (keep_empty || (next - prev != 0))
 		{
-			results.push_back(source.substr(prev, next - prev));
+			results.Add(source.substr(prev, next - prev));
 		}
 		prev = next + 1;
 	}
 
 	if (prev < source.size())
 	{
-		results.push_back(source.substr(prev));
+		results.Add(source.substr(prev));
 	}
 
 	return results;
@@ -131,6 +134,7 @@ void File::Initialize()
 		Log::Warning("Not game .ini file, creating default.");
 		File::WriteTextFile("[settings]/.ini", "GameName");
 	}
+
 	auto gameStr = ReadTextFile("[settings]/.ini");
 	if (gameStr.empty())
 	{
@@ -143,11 +147,13 @@ void File::Initialize()
 	char* pValue;
 	size_t len;
 	_dupenv_s(&pValue, &len, "APPDATA");
+
 	if (pValue != nullptr)
 	{
-		std::string save_path = fmt::format("{}/{}/", std::string(pValue), gameStr);
+		String save_path = fmt::format("{}/{}/", String(pValue), gameStr);
 		if (!Exists(save_path))
 			CreateDirectory(save_path);
+
 		AddWildcard("[save]", save_path);
 	}
 
@@ -156,25 +162,28 @@ void File::Initialize()
 #endif
 }
 
-std::vector<char> File::ReadBinaryFile(const std::string& filename)
+List<char> File::ReadBinaryFile(const String& filename)
 {
 	const auto path = GetPath(filename);
 	std::ifstream file(path, std::ios::binary | std::ios::ate);
 	if (!file.is_open())
 	{
 		Log::Error("File {} with full path {} was not found!", filename, path);
-		return std::vector<char>();
+		return List<char>();
 	}
+
 	const std::streamsize size = file.tellg();
 	file.seekg(0, std::ios::beg);
-	std::vector<char> buffer(size);
-	if (file.read(buffer.data(), size))
+	
+	List<char> buffer(size);
+	if (file.read(buffer.Data(), size))
 		return  buffer;
-	assert(false);
-	return std::vector<char>();
+
+	ASSERT(false);
+	return List<char>();
 }
 
-std::string File::ReadTextFile(const std::string& filename)
+String File::ReadTextFile(const String& filename)
 {
 	const auto path = GetPath(filename);
 
@@ -185,21 +194,25 @@ std::string File::ReadTextFile(const std::string& filename)
 	if (!file.is_open())
 	{
 		Log::Error("File {} with full path {} was not found!", filename, path);
-		return std::string();
+		return String();
 	}
+
 	file.seekg(0, std::ios::end);
 	const size_t size = file.tellg();
-	std::string buffer(size, '\0');
+
+	String buffer(size, '\0');
 	file.seekg(0);
 	file.read(&buffer[0], size);
+
 	return buffer;
 }
 
-bool File::WriteTextFile(const std::string& filename, const std::string& text)
+bool File::WriteTextFile(const String& filename, const String& text)
 {
 	auto fullpath = GetPath(filename);
 	std::ofstream ofs;
 	ofs.open(fullpath);
+
 	if (ofs.is_open())
 	{
 		ofs << text;
@@ -209,7 +222,7 @@ bool File::WriteTextFile(const std::string& filename, const std::string& text)
 	return false;
 }
 
-void File::AddWildcard(const std::string& wildcard, const std::string& value)
+void File::AddWildcard(const String& wildcard, const String& value)
 {
 	if (!Exists(value))
 	{
@@ -222,15 +235,15 @@ void File::AddWildcard(const std::string& wildcard, const std::string& value)
 	s_wildcards[wildcard] = value;
 }
 
-static std::string StringReplace(
-	const std::string& subject,
-	const std::string& search,
-	const std::string& replace)
+static String StringReplace(
+	const String& subject,
+	const String& search,
+	const String& replace)
 {
-	std::string result(subject);
+	String result(subject);
 	size_t pos = 0;
 
-	while ((pos = subject.find(search, pos)) != std::string::npos)
+	while ((pos = subject.find(search, pos)) != String::npos)
 	{
 		result.replace(pos, search.length(), replace);
 		pos += search.length();
@@ -239,27 +252,27 @@ static std::string StringReplace(
 	return result;
 }
 
-std::string File::GetPath(const std::string& filename)
+String File::GetPath(const String& filename)
 {
-	std::string filepath = filename;
+	String filepath = filename;
 
 	for (const auto& p : s_wildcards)
 	{
-		if (filepath.find(p.first) != std::string::npos)
+		if (filepath.find(p.first) != String::npos)
 			filepath = StringReplace(filepath, p.first, p.second);
 	}
 
 	return filepath;
 }
 
-bool File::Exists(const std::string& path)
+bool File::Exists(const String& path)
 {
 	const auto filepath = GetPath(path);
 	struct stat info;
 	return (stat(filepath.c_str(), &info) == 0);
 }
 
-bool File::CreateDirectory(const std::string& path)
+bool File::CreateDirectory(const String& path)
 {
 #if defined(PLATFORM_PC)
 #include <windows.h>
@@ -277,7 +290,7 @@ bool File::CreateDirectory(const std::string& path)
 #endif
 }
 
-uint64_t File::LastWrite(const std::string& filename)
+uint64_t File::LastWrite(const String& filename)
 {
 #if (defined(PLATFORM_PC) || defined(PLATFORM_LINUX)) \
 && (defined(BUILD_DEBUG) || defined(BUILD_PROFILE))
@@ -292,11 +305,11 @@ uint64_t File::LastWrite(const std::string& filename)
 	return 0;
 }
 
-bool File::ListFiles(const std::string& root, List<FileHandle>& files)
+bool File::ListFiles(const String& root, List<FileHandle>& files)
 {
 #if defined(PLATFORM_PC)
 
-	std::string rootPath = GetPath(root);
+	String rootPath = GetPath(root);
 
 	if (rootPath.size() > (MAX_PATH - 3))
 		return false;
@@ -337,7 +350,7 @@ bool File::ListFiles(const std::string& root, List<FileHandle>& files)
 
 #elif defined(PLATFORM_LINUX)
 
-	std::string rootPath = GetPath(root);
+	String rootPath = GetPath(root);
 
 	DIR* dir = opendir(rootPath.c_str());
 	if (dir == NULL)
@@ -370,7 +383,7 @@ bool File::ListFiles(const std::string& root, List<FileHandle>& files)
 #endif
 }
 
-bool File::Find(const std::string& root, const std::string& filename, std::string& filepath)
+bool File::Find(const String& root, const String& filename, String& filepath)
 {
 	List<FileHandle> files;
 	if (!ListFiles(root, files))
@@ -398,7 +411,7 @@ bool File::Find(const std::string& root, const std::string& filename, std::strin
 	return false;
 }
 
-void File::FindEach(const std::string& root, const std::string& ext, const FindEachCallback& callback)
+void File::FindEach(const String& root, const String& ext, const FindEachCallback& callback)
 {
 	List<FileHandle> files;
 	if (!ListFiles(root, files))

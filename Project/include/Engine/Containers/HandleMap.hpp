@@ -12,7 +12,9 @@ namespace Engine
 	class HandleMap
 	{
 	public:
-		HandleMap(std::size_t capacity = 100)
+		using SizeType = std::size_t;
+
+		explicit HandleMap(SizeType capacity = 100)
 			: m_indices(capacity)
 			, m_objects(capacity)
 		{

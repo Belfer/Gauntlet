@@ -1,23 +1,23 @@
 #include "Editor/Command.hpp"
 
-#include <vector>
+#include "Engine/Containers/List.hpp"
 
 using namespace Engine;
 
-static std::vector<ICommand*> g_commands;
+static List<ICommand*> g_commands;
 static std::size_t g_current = 0;
 
 ICommand& CommandHistory::Add(ICommand* pCmd)
 {
 	if (CanRedo())
 	{
-		for (std::size_t i = g_current; i < g_commands.size(); i++)
+		for (std::size_t i = g_current; i < g_commands.Count(); i++)
 			delete g_commands[i];
 
-		g_commands.erase(g_commands.begin() + g_current, g_commands.end());
+		g_commands.Remove(g_current, g_commands.Count() - g_current);
 	}
 
-	g_commands.emplace_back(pCmd);
+	g_commands.Add(pCmd);
 	g_current++;
 
 	return *pCmd;
@@ -25,7 +25,7 @@ ICommand& CommandHistory::Add(ICommand* pCmd)
 
 bool CommandHistory::CanRedo()
 {
-	return g_current < g_commands.size();
+	return g_current < g_commands.Count();
 }
 
 bool CommandHistory::CanUndo()

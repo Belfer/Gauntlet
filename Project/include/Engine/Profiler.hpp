@@ -1,8 +1,9 @@
 #pragma once
 
 #include "Engine/Time.hpp"
-#include <string>
-#include <map>
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/HashMap.hpp"
+
 #include <deque>
 
 #ifndef _MSC_VER
@@ -34,10 +35,10 @@ namespace Engine
 	class ProfilerSection
 	{
 	public:
-		ProfilerSection(const std::string& name);
+		ProfilerSection(const String& name);
 		~ProfilerSection();
 	private:
-		std::string m_name;
+		String m_name;
 	};
 
 	struct ProfilerEntry
@@ -52,11 +53,11 @@ namespace Engine
 	class Profiler
 	{
 	public:
-		static void BeginSection(const std::string& name);
-		static void EndSection(const std::string& name);
+		static void BeginSection(const String& name);
+		static void EndSection(const String& name);
 		static void BeginTiming();
 		static float EndTiming();
 
-		static std::map<std::string, ProfilerEntry>& GetEntries();
+		static HashMap<String, ProfilerEntry>& GetEntries();
 	};
 }

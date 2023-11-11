@@ -4,7 +4,7 @@
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-//using namespace Engine;
+using namespace Engine;
 
 static inline float saturate(float f) { return (f < 0.0f) ? 0.0f : (f > 1.0f) ? 1.0f : f; }
 static inline uint32_t f32_to_uint8(float val) { return (uint32_t)(saturate(val) * 255.0f + 0.5f); }
@@ -70,12 +70,12 @@ namespace Editor
 
 		struct InputTextCallback_UserData
 		{
-			std::string* Str;
+			String* Str;
 			ImGuiInputTextCallback  ChainCallback;
 			void* ChainCallbackUserData;
 		};
 
-		bool Edit(const char* label, std::string& val)
+		bool Edit(const char* label, String& val)
 		{
 			ImGui::PushItemWidth(0);
 			bool changed = ImGui::InputText(label, &val);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string>
+#include "Engine/Containers/String.hpp"
 
 namespace Editor
 {
@@ -11,6 +11,6 @@ namespace Editor
 		bool Edit(const char* label, unsigned& val);
 		bool Edit(const char* label, float& val);
 		bool Edit(const char* label, double& val);
-		bool Edit(const char* label, std::string& val);
+		bool Edit(const char* label, Engine::String& val);
 	}
 }

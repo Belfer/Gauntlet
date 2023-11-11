@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Engine/Meta.hpp"
-#include <typeindex>
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/Array.hpp"
 
-#include <array>
-#include <string>
+#include <typeindex>
 
 //#include <cereal/cereal.hpp>
 namespace cereal { class access; }

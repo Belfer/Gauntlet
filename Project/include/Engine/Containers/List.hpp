@@ -12,21 +12,30 @@ namespace Engine
 
 		explicit List(SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
 			: m_alloc(alloc)
-			, m_pData(alloc.NewArray<TVal>(capacity))
-			, m_capacity(capacity)
 			, m_count(0)
+			, m_capacity(capacity)
+			, m_pData(alloc.NewArray<TVal>(capacity))
 		{}
+
+		List(const List& other)
+			: m_alloc(other.m_alloc)
+			, m_count(other.m_count)
+			, m_capacity(other.m_capacity)
+			, m_pData(other.m_alloc.NewArray<TVal>(other.m_capacity))
+		{
+			Memory::Copy(other.m_pData, m_pData, m_capacity);
+		}
 
 		List& operator=(const List& other)
 		{
 			m_alloc.Deallocate(m_pData);
-
 			m_alloc = other.m_alloc;
-			m_capacity = other.m_capacity;
-			m_count = other.m_count;
 
-			m_alloc.NewArray<TVal>(m_capacity);
-			Memory::Copy(other.m_pData, m_pData, other.Capacity());
+			m_count = other.m_count;
+			m_capacity = other.m_capacity;
+
+			m_pData = m_alloc.NewArray<TVal>(m_capacity);
+			Memory::Copy(other.m_pData, m_pData, m_capacity);
 
 			return *this;
 		}
@@ -41,9 +50,23 @@ namespace Engine
 		inline void Add(const TVal& obj)
 		{
 			if (m_count == m_capacity)
-				Resize(m_capacity * 2);
+				Reserve(m_capacity * 2);
 
 			m_pData[m_count++] = obj;
+		}
+
+		inline void Remove(SizeType index, SizeType count = 1)
+		{
+			if (index >= m_count)
+				return;
+
+			SizeType range = std::min(m_count, index + count);
+			for (SizeType i = index; i < range; i++)
+			{
+				TVal* pObj = m_pData + i;
+				pObj->~TVal();
+				m_count--;
+			}
 		}
 
 		inline SizeType Count() const
@@ -73,28 +96,29 @@ namespace Engine
 			return m_pData;
 		}
 
-		inline void Resize(SizeType size)
+		inline void Reserve(SizeType size)
 		{
-			if (size == m_capacity)
+			if (size <= m_capacity)
 				return;
-
-			if (size < m_capacity && size >= m_count)
-			{
-				for (SizeType i = size; i < m_capacity; i++)
-				{
-					TVal* pObj = m_pData + i;
-					pObj->~TVal();
-				}
-
-				m_count = size - 1;
-				return;
-			}
 
 			TVal* pOld = m_pData;
 			m_capacity = size;
 			m_pData = m_alloc.NewArray<TVal>(m_capacity);
 			Memory::Copy(pOld, m_pData, m_count);
 			m_alloc.DeleteArray(pOld);
+		}
+
+		inline void Resize(SizeType size)
+		{
+			if (size > m_capacity)
+				Reserve(size);
+
+			for (SizeType i = m_count; i < size; i++)
+			{
+				TVal* pObj = m_pData + i;
+				pObj = new (pObj) TVal();
+				m_count++;
+			}
 		}
 
 	public:
@@ -150,8 +174,9 @@ namespace Engine
 	private:
 		Allocator& m_alloc;
 
-		TVal* m_pData = nullptr;
-		SizeType m_capacity = 0;
 		SizeType m_count = 0;
+		SizeType m_capacity = 0;
+		
+		TVal* m_pData = nullptr;
 	};
 }

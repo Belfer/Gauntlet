@@ -16,7 +16,7 @@
 using namespace Engine;
 using namespace Editor;
 
-static bool DrawVec3Control(const std::string& name, Vec3& value, bool& hasChanged, float resetVal = 0.0f, float columnWidth = 100.f)
+static bool DrawVec3Control(const String& name, Vec3& value, bool& hasChanged, float resetVal = 0.0f, float columnWidth = 100.f)
 {
 	bool isChanging = false;
 
@@ -139,7 +139,7 @@ static void EditTransform(Transform& cmp)
 //template <typename TData>
 //static bool EditResource(const char* label, Resource<TData>& res)
 //{
-//	std::string filename = res.IsValid() ? res.GetFilename() : "";
+//	String filename = res.IsValid() ? res.GetFilename() : "";
 //	if (ImGui::InputText("##Resource", &filename))
 //	{
 //		res = Resource<TData>(filename);
@@ -165,7 +165,7 @@ static void EditMeshFilter(MeshFilter& cmp)
 			ImGui::Text("Mesh");
 			
 			ImGui::TableNextColumn();
-			//std::string filename = cmp.GetMesh().IsValid() ? cmp.GetMesh().GetFilename() : "";
+			//String filename = cmp.GetMesh().IsValid() ? cmp.GetMesh().GetFilename() : "";
 			//if (ImGui::InputText("##ResourceMesh", &filename))
 			//{
 			//	//cmp.SetMesh(Resource<Model>(filename));
@@ -207,7 +207,7 @@ static void EditMeshRenderer(MeshRenderer& cmp)
 			//		ImGui::Text("Element %i", i);
 			//
 			//		ImGui::TableNextColumn();
-			//		std::string filename = m.IsValid() ? m.GetFilename() : "";
+			//		String filename = m.IsValid() ? m.GetFilename() : "";
 			//		if (ImGui::InputText("##ResourceMesh", &filename))
 			//		{
 			//			//cmp.SetMaterial(i, Resource<Material>(filename));
@@ -254,7 +254,7 @@ static void EditMeshRenderer(MeshRenderer& cmp)
 			ImGui::Text("Shader");
 			
 			ImGui::TableNextColumn();
-			std::string filename = material.GetShader().IsValid() ? material.GetShader().GetFilename() : "";
+			String filename = material.GetShader().IsValid() ? material.GetShader().GetFilename() : "";
 			if (ImGui::InputText("##ResourceShader", &filename))
 			{
 				material.SetShader(Resource<Shader>(filename));
@@ -309,7 +309,7 @@ static void EditMeshRenderer(MeshRenderer& cmp)
 					{
 						ImGui::TableNextColumn();
 						Resource<Texture2D> v = material.GetTexture2D(param.name);
-						std::string filename = v.IsValid() ? v.GetFilename() : "";
+						String filename = v.IsValid() ? v.GetFilename() : "";
 						if (ImGui::InputText("##ResourceTexture2D", &filename))
 						{
 							material.SetTexture2D(param.name, Resource<Texture2D>(filename));

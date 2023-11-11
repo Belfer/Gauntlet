@@ -200,7 +200,7 @@ void SceneView::Inspect(bool& show)
         Selection::ClearSelection();
     }
 
-    std::vector<Entity> deleted;
+    List<Entity> deleted;
     Object selected = Selection::GetSelected();
 
     EntityManager::ForEach<Transform>(
@@ -226,7 +226,7 @@ void SceneView::Inspect(bool& show)
                 {
                     if (ImGui::MenuItem("Delete"))
                     {
-                        deleted.emplace_back(entity);
+                        deleted.Add(entity);
                     }
 
                     ImGui::EndPopup();

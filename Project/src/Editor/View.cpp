@@ -1,7 +1,8 @@
 #include "Editor/View.hpp"
 
-#include <vector>
+#include "Engine/Containers/List.hpp"
 
+using namespace Engine;
 using namespace Editor;
 
 struct InspectorView
@@ -10,7 +11,7 @@ struct InspectorView
 	ViewInspectCallback inspect = nullptr;
 };
 
-static std::vector<InspectorView> s_views;
+static List<InspectorView> s_views;
 
 void View::Inspect()
 {
@@ -24,5 +25,5 @@ void View::Add(ViewInspectCallback inspect)
 {
 	InspectorView view;
 	view.inspect = inspect;
-	s_views.emplace_back(view);
+	s_views.Add(view);
 }

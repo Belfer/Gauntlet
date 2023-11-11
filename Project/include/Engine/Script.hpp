@@ -5,8 +5,8 @@
 #include "Engine/Type.hpp"
 #include "Engine/Ecs.hpp"
 #include "Engine/Resource.hpp"
-#include <string>
-#include <array>
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/Array.hpp"
 
 typedef struct WrenVM WrenVM;
 typedef struct WrenHandle WrenHandle;
@@ -192,24 +192,24 @@ namespace Engine
 	};
 
 	template<>
-	struct ScriptArg<std::string>
+	struct ScriptArg<String>
 	{
-		static std::string Get(WrenVM* vm, int slot);
-		static void Set(WrenVM* vm, int slot, const std::string& val);
+		static String Get(WrenVM* vm, int slot);
+		static void Set(WrenVM* vm, int slot, const String& val);
 	};
 
 	template<>
-	struct ScriptArg<std::string&>
+	struct ScriptArg<String&>
 	{
-		static std::string Get(WrenVM* vm, int slot);
-		static void Set(WrenVM* vm, int slot, const std::string& val);
+		static String Get(WrenVM* vm, int slot);
+		static void Set(WrenVM* vm, int slot, const String& val);
 	};
 
 	template<>
-	struct ScriptArg<const std::string&>
+	struct ScriptArg<const String&>
 	{
-		static std::string Get(WrenVM* vm, int slot);
-		static void Set(WrenVM* vm, int slot, const std::string& val);
+		static String Get(WrenVM* vm, int slot);
+		static void Set(WrenVM* vm, int slot, const String& val);
 	};
 
 	template<>
@@ -333,9 +333,9 @@ namespace Engine
 	template<class T, std::size_t Size>
 	struct ScriptArgArray
 	{
-		static std::array<T, Size> Get(WrenVM* vm, int slot)
+		static Array<T, Size> Get(WrenVM* vm, int slot)
 		{
-			std::array<T, Size> val;
+			Array<T, Size> val;
 			int count = ScriptArg<void*>::GetListCount(vm, slot);
 			ASSERT(Size == count, "List does not match size of array!");
 			for (int i = 0; i < count; i++)
@@ -346,28 +346,28 @@ namespace Engine
 			return val;
 		}
 
-		//static void Set(WrenVM* vm, int slot, const std::array<float, Size>& val)
+		//static void Set(WrenVM* vm, int slot, const Array<float, Size>& val)
 		//{
 		//	new (ScriptArg<void*>::Set(vm, slot, slot, sizeof(ScriptObjPtr<T>))) ScriptObjPtr<T>(val);
 		//}
 	};
 
 	template<class T, std::size_t Size>
-	struct ScriptArg<std::array<T, Size>>
+	struct ScriptArg<Array<T, Size>>
 	{
-		static std::array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
+		static Array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
 	};
 
 	template<class T, std::size_t Size>
-	struct ScriptArg<std::array<T, Size>&>
+	struct ScriptArg<Array<T, Size>&>
 	{
-		static std::array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
+		static Array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
 	};
 
 	template<class T, std::size_t Size>
-	struct ScriptArg<const std::array<T, Size>&>
+	struct ScriptArg<const Array<T, Size>&>
 	{
-		static std::array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
+		static Array<T, Size> Get(WrenVM* vm, int slot) { return ScriptArgArray<T, Size>::Get(vm, slot); }
 	};
 
 	class ScriptInvokeImpl

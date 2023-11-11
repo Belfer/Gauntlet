@@ -1,40 +1,39 @@
 #pragma once
 
 #include "Engine/Containers/List.hpp"
+#include "Engine/Containers/String.hpp"
 
-#include <string>
-#include <vector>
 #include <functional>
 
 namespace Engine
 {
 	struct FileHandle
 	{
-		std::string filepath;
-		std::string filename;
+		String filepath;
+		String filename;
 		bool isDirectory = false;
 	};
 
-	using FindEachCallback = std::function<void(const std::string& path, const std::string& name)>;
+	using FindEachCallback = std::function<void(const String& path, const String& name)>;
 
 	class File
 	{
 	public:
-		static void AddWildcard(const std::string& wildcard, const std::string& value);
+		static void AddWildcard(const String& wildcard, const String& value);
 
-		static bool Exists(const std::string& path);
-		static uint64_t LastWrite(const std::string& filename);
-		static std::string GetPath(const std::string& filename);
+		static bool Exists(const String& path);
+		static uint64_t LastWrite(const String& filename);
+		static String GetPath(const String& filename);
 
-		static bool CreateDirectory(const std::string& path);
+		static bool CreateDirectory(const String& path);
 
-		static bool ListFiles(const std::string& root, List<FileHandle>& files);
-		static bool Find(const std::string& root, const std::string& filename, std::string& filepath);
-		static void FindEach(const std::string& root, const std::string& ext, const FindEachCallback& callback);
+		static bool ListFiles(const String& root, List<FileHandle>& files);
+		static bool Find(const String& root, const String& filename, String& filepath);
+		static void FindEach(const String& root, const String& ext, const FindEachCallback& callback);
 
-		static std::vector<char> ReadBinaryFile(const std::string& filename);
-		static std::string ReadTextFile(const std::string& filename);
-		static bool WriteTextFile(const std::string& filename, const std::string& text);
+		static List<char> ReadBinaryFile(const String& filename);
+		static String ReadTextFile(const String& filename);
+		static bool WriteTextFile(const String& filename, const String& text);
 
 	private:
 		friend class Application;

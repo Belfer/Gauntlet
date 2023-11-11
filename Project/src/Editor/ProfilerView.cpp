@@ -1,9 +1,10 @@
 #include "Editor/ProfilerView.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/Time.hpp"
+#include "Engine/Containers/List.hpp"
+
 #include <imgui.h>
 #include <implot.h>
-#include <vector>
 #include <algorithm>
 
 using namespace Engine;
@@ -58,14 +59,14 @@ void ProfilerView::Inspect(bool& show)
         {
             auto& e = itr.second;
     
-            std::vector<float> vals(
-                e.history.begin(),
-                e.history.end());
+            List<float> vals;//(
+                //e.history.begin(),
+                //e.history.end());
     
             ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
-            ImPlot::PlotShaded(itr.first.c_str(), vals.data(), (int)vals.size());
+            ImPlot::PlotShaded(itr.first.c_str(), vals.Data(), (int)vals.Count());
             ImPlot::PopStyleVar();
-            ImPlot::PlotLine(itr.first.c_str(), vals.data(), (int)vals.size());
+            ImPlot::PlotLine(itr.first.c_str(), vals.Data(), (int)vals.Count());
         }
         ImPlot::EndPlot();
     }

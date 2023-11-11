@@ -1,11 +1,14 @@
 #include "Engine/Data.hpp"
+
 #include "Engine/Log.hpp"
 #include "Engine/Math.hpp"
 #include "Engine/File.hpp"
+
 #include <cereal/cereal.hpp>
 #include <cereal/archives/json.hpp>
 #include <cereal/types/vector.hpp>
 #include <cereal/types/unordered_map.hpp>
+
 #include <fstream>
 
 #define RESET_SAVES
@@ -54,13 +57,13 @@ void Data::Load(DataTarget target)
 	archive(GetDatabase(target));
 }
 
-const std::string& Data::GetFilepath(DataTarget target)
+const String& Data::GetFilepath(DataTarget target)
 {
-	static const std::string no_path = "";
-	static const std::string system_path = "[settings]/system.json";
-	static const std::string debug_path = "[save]/debug.json";
-	static const std::string game_path = "[settings]/game.json";
-	static const std::string player_path = "[save]/player.json";
+	static const String no_path = "";
+	static const String system_path = "[settings]/system.json";
+	static const String debug_path = "[save]/debug.json";
+	static const String game_path = "[settings]/game.json";
+	static const String player_path = "[save]/player.json";
 	
 	switch (target)
 	{

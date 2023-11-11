@@ -3,6 +3,7 @@
 #include "Engine/Guard.hpp"
 #include "Engine/Math.hpp"
 
+#include <new>
 #include <cstddef>
 #include <cstdlib>
 #include <utility>
@@ -158,8 +159,14 @@ namespace Engine
 	class HeapAllocator : public Allocator
 	{
 	public:
+		HeapAllocator();
+		~HeapAllocator();
+
 		void* Allocate(std::size_t size, std::size_t align) override;
 		void Deallocate(void* ptr) override;
 		std::size_t AllocatedSize(void* ptr) override;
+
+	private:
+		std::size_t m_allocated = 0;
 	};
 }

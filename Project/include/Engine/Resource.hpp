@@ -3,15 +3,14 @@
 #include "Engine/Guard.hpp"
 #include "Engine/Log.hpp"
 #include "Engine/Type.hpp"
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/List.hpp"
+#include "Engine/Containers/HashMap.hpp"
 
 #include <cereal/cereal.hpp>
 #include <cereal/access.hpp>
 #include <cereal/types/vector.hpp>
 #include <cereal/types/unordered_map.hpp>
-
-#include <string>
-#include <vector>
-#include <unordered_map>
 
 namespace Engine
 {
@@ -21,15 +20,15 @@ namespace Engine
 	class ResourceData
 	{
 	public:
-		static std::unordered_map<std::size_t, TData>& GetStorage()
+		static HashMap<std::size_t, TData>& GetStorage()
 		{
-			static std::unordered_map<std::size_t, TData> storage;
+			static HashMap<std::size_t, TData> storage;
 			return storage;
 		}
 
-		static std::size_t MakeHash(const std::string& filename, ResourceStorage storage)
+		static std::size_t MakeHash(const String& filename, ResourceStorage storage)
 		{
-			static const std::hash<std::string> s_stringHashFn;
+			static const std::hash<String> s_stringHashFn;
 			return Type<TData>::Id() ^ s_stringHashFn(filename) ^ (std::size_t)storage;
 		}
 
@@ -45,7 +44,7 @@ namespace Engine
 			return GetStorage().find(hash) != GetStorage().end();
 		}
 
-		static bool LoadImpl(std::size_t hash, const std::string& filename)
+		static bool LoadImpl(std::size_t hash, const String& filename)
 		{
 			TData data;
 			auto& storage = GetStorage();
@@ -74,7 +73,7 @@ namespace Engine
 			return true;
 		}
 
-		static bool SaveImpl(std::size_t hash, const std::string& filename)
+		static bool SaveImpl(std::size_t hash, const String& filename)
 		{
 			auto& storage = GetStorage();
 
@@ -99,16 +98,16 @@ namespace Engine
 			return true;
 		}
 
-		static bool Load(const std::string& filename, TData& data);
-		static bool Save(const std::string& filename, const TData& data);
+		static bool Load(const String& filename, TData& data);
+		static bool Save(const String& filename, const TData& data);
 	};
 
 	struct MetaResource
 	{
 		using IsLoadedFn = bool(*)(std::size_t);
-		using LoadFn = bool(*)(std::size_t, const std::string&);
+		using LoadFn = bool(*)(std::size_t, const String&);
 		using LoadDataFn = bool(*)(std::size_t, void*);
-		using SaveFn = bool(*)(std::size_t, const std::string& filename);
+		using SaveFn = bool(*)(std::size_t, const String& filename);
 		using UnloadFn = bool(*)(std::size_t);
 
 		IsLoadedFn isLoadedFn = nullptr;
@@ -128,7 +127,7 @@ namespace Engine
 		{}
 
 		template <typename TData>
-		static Resource Create(const std::string& filename)
+		static Resource Create(const String& filename)
 		{
 			std::size_t hash = ResourceData<TData>::MakeHash(filename, ResourceStorage::DISK);
 
@@ -159,9 +158,9 @@ namespace Engine
 		//inline ResourceStorage GetStorageType() const { return GetResource(m_hash).storage; }
 
 		inline bool IsLoaded() const { return m_meta.isLoadedFn(m_hash); }
-		inline bool Load(const std::string& filename) const { return m_meta.loadFn(m_hash, filename); }
+		inline bool Load(const String& filename) const { return m_meta.loadFn(m_hash, filename); }
 		inline bool LoadData(void* data) const { return m_meta.loadDataFn(m_hash, data); }
-		inline bool Save(const std::string& filename) const { return m_meta.saveFn(m_hash, filename); }
+		inline bool Save(const String& filename) const { return m_meta.saveFn(m_hash, filename); }
 		inline bool Unload() const { return m_meta.unloadFn(m_hash); }
 
 	private:

@@ -1,23 +1,22 @@
 #include "Framework/GameObject.hpp"
 
 #include "Engine/Log.hpp"
-
-#include <unordered_map>
+#include "Engine/Containers/HashMap.hpp"
 
 using namespace Engine;
 
-static std::unordered_map<std::string, MetaGameObject> s_metaGameObjectsMap;
-static std::vector<std::string> s_metaGameObjects;
+static HashMap<String, MetaGameObject> s_metaGameObjectsMap;
+static List<String> s_metaGameObjects;
 
 void GameObject::Register(const MetaGameObject& go)
 {
 	s_metaGameObjectsMap.insert(std::make_pair(go.name, go));
-	s_metaGameObjects.emplace_back(go.name);
+	s_metaGameObjects.Add(go.name);
 
 	Log::Info("Registered game object class: {}", go.name);
 }
 
-const std::vector<std::string>& GameObject::GetMetaGameObjects()
+const List<String>& GameObject::GetMetaGameObjects()
 {
 	return s_metaGameObjects;
 }

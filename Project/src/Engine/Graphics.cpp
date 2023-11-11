@@ -79,9 +79,9 @@ struct PipelineImpl
     GLuint vao = 0;
 };
 
-static std::unordered_map<u32, ShaderImpl> s_shaders;
-static std::unordered_map<u32, BufferImpl> s_buffers;
-static std::unordered_map<u32, PipelineImpl> s_pipelines;
+static HashMap<u32, ShaderImpl> s_shaders;
+static HashMap<u32, BufferImpl> s_buffers;
+static HashMap<u32, PipelineImpl> s_pipelines;
 
 static bool CompileShader(GLuint& shader, GLenum type, const GLchar* source)
 {
@@ -144,7 +144,7 @@ static bool LinkProgram(GLuint program)
 
 void Graphics::CreateShader(const ShaderInfo& info, ShaderHandle& shader)
 {
-    std::string header;
+    String header;
     GLenum shader_type = 0;
 
     switch (info.shaderType)
@@ -466,7 +466,7 @@ static bool InitializeImGui(GLFWwindow* glfwWindow)
     //std::string fontpath = fileio::get_path("[games]/shared/fonts/FontAwesome5FreeSolid900.otf");
     //io.Fonts->AddFontFromFileTTF(fontpath.c_str(), iconSize * UIScale, &config, icons_ranges);
 
-    const std::string iniPath = File::GetPath("[save]/imgui.ini");
+    const String iniPath = File::GetPath("[save]/imgui.ini");
     const char* constStr = iniPath.c_str();
     const std::size_t pathSize = iniPath.size() + 1;
     char* str = new char[pathSize];
@@ -673,7 +673,7 @@ void Graphics::EndFrame()
 }
 
 template<>
-bool ResourceData<Shader>::Load(const std::string& filename, Shader& data)
+bool ResourceData<Shader>::Load(const String& filename, Shader& data)
 {
     std::ifstream is(File::GetPath(filename));
     if (is.fail())
@@ -688,13 +688,13 @@ bool ResourceData<Shader>::Load(const std::string& filename, Shader& data)
 }
 
 template<>
-bool ResourceData<Shader>::Save(const std::string& filename, const Shader& data)
+bool ResourceData<Shader>::Save(const String& filename, const Shader& data)
 {
     return false;
 }
 
 template<>
-bool ResourceData<Texture>::Load(const std::string& filename, Texture& data)
+bool ResourceData<Texture>::Load(const String& filename, Texture& data)
 {
     stbi_set_flip_vertically_on_load(true);
     auto pData = stbi_load(File::GetPath(filename).c_str(), &data.width, &data.height, &data.channels, 4);
@@ -704,27 +704,27 @@ bool ResourceData<Texture>::Load(const std::string& filename, Texture& data)
     data.channels = 4;
     data.depth = 1;
 
-    data.pixels.resize((i64)data.width * (i64)data.height * 4);
-    memcpy(data.pixels.data(), pData, data.pixels.size());
+    data.pixels.Resize((i64)data.width * (i64)data.height * 4);
+    memcpy(data.pixels.Data(), pData, data.pixels.Count());
     stbi_image_free(pData);
 
     return true;
 }
 
 template<>
-bool ResourceData<Texture>::Save(const std::string& filename, const Texture& data)
+bool ResourceData<Texture>::Save(const String& filename, const Texture& data)
 {
     return false;
 }
 
 template<>
-bool ResourceData<Material>::Load(const std::string& filename, Material& data)
+bool ResourceData<Material>::Load(const String& filename, Material& data)
 {
     return true;
 }
 
 template<>
-bool ResourceData<Material>::Save(const std::string& filename, const Material& data)
+bool ResourceData<Material>::Save(const String& filename, const Material& data)
 {
     return false;
 }
@@ -751,13 +751,13 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
 
     ASSERT(pNode->mNumMeshes == 1 && "Only single meshes supported!");
 
-    std::vector<Vec3> vertices;
-    std::vector<Vec4> colors;
-    std::vector<Vec3> normals;
-    std::vector<Vec3> tangents;
-    std::vector<Vec2> uvs;
+    List<Vec3> vertices;
+    List<Vec4> colors;
+    List<Vec3> normals;
+    List<Vec3> tangents;
+    List<Vec2> uvs;
 
-    std::vector<i32> triangles;
+    List<i32> triangles;
 
     for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
     {
@@ -771,11 +771,11 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
         // Extract vertex data
         
         
-        vertices.resize(pMesh->mNumVertices);
-        colors.resize(pMesh->mNumVertices);
-        normals.resize(pMesh->mNumVertices);
-        tangents.resize(pMesh->mNumVertices);
-        uvs.resize(pMesh->mNumVertices);
+        vertices.Resize(pMesh->mNumVertices);
+        colors.Resize(pMesh->mNumVertices);
+        normals.Resize(pMesh->mNumVertices);
+        tangents.Resize(pMesh->mNumVertices);
+        uvs.Resize(pMesh->mNumVertices);
 
         for (std::size_t v = 0; v < pMesh->mNumVertices; ++v)
         {
@@ -850,7 +850,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
         //    }
         //}
 
-        triangles.resize(pMesh->mNumFaces * 3);
+        triangles.Resize(pMesh->mNumFaces * 3);
 
         for (std::size_t f = 0; f < pMesh->mNumFaces; ++f)
         {
@@ -868,7 +868,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
     }
 }
 
-static void AssimpCalcHierarchy(const aiScene* pScene, std::unordered_map<std::string, Mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
+static void AssimpCalcHierarchy(const aiScene* pScene, HashMap<String, Mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
 {
     /*std::string name = pNode->mName.C_Str();
 
@@ -943,7 +943,7 @@ static void AssimpCalcHierarchy(const aiScene* pScene, std::unordered_map<std::s
 //}
 
 template<>
-bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
+bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
 {
     // Create an instance of the Importer class
     Assimp::Importer importer;
@@ -1050,10 +1050,10 @@ bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
     // Create buffers
 
     struct Vertex { Vec3 pos; Vec4 col; };
-    std::vector<Vertex> vertices;
-    vertices.resize(data.GetVertices().size());
+    List<Vertex> vertices;
+    vertices.Resize(data.GetVertices().Count());
 
-    for (std::size_t i = 0; i < vertices.size(); i++)
+    for (std::size_t i = 0; i < vertices.Count(); i++)
     {
         auto& v = vertices[i];
         v.pos = data.GetVertices()[i];
@@ -1066,8 +1066,8 @@ bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
     vbInfo.bindFlags = BindFlags::VERTEX_BUFFER;
 
     BufferData vbData;
-    vbData.pData = vertices.data();
-    vbData.dataSize = vertices.size() * sizeof(Vertex);
+    vbData.pData = vertices.Data();
+    vbData.dataSize = vertices.Count() * sizeof(Vertex);
 
     Graphics::CreateBuffer(vbInfo, vbData, data.vbuffers);
 
@@ -1078,8 +1078,8 @@ bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
     ibInfo.bindFlags = BindFlags::INDEX_BUFFER;
 
     BufferData ibData;
-    ibData.pData = indices.data();
-    ibData.dataSize = indices.size() * sizeof(i32);
+    ibData.pData = indices.Data();
+    ibData.dataSize = indices.Count() * sizeof(i32);
 
     Graphics::CreateBuffer(ibInfo, ibData, data.ibuffer);
 
@@ -1088,7 +1088,7 @@ bool ResourceData<Mesh>::Load(const std::string& filename, Mesh& data)
 }
 
 template<>
-bool ResourceData<Mesh>::Save(const std::string& filename, const Mesh& data)
+bool ResourceData<Mesh>::Save(const String& filename, const Mesh& data)
 {
     return false;
 }

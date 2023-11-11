@@ -1,16 +1,15 @@
 #pragma once
 
 #include "Engine/Math.hpp"
-
-#include <string>
+#include "Engine/Containers/String.hpp"
 
 namespace Engine
 {
 	class Transform
 	{
 	public:
-		inline const std::string& GetName() const { return m_name; }
-		inline void SetName(const std::string& name) { m_name = name; }
+		inline const String& GetName() const { return m_name; }
+		inline void SetName(const String& name) { m_name = name; }
 
 		inline const Vec3& GetPosition() const { return m_position; }
 		inline void SetPosition(const Vec3& pos) { m_position = pos; m_dirty = true; }
@@ -68,7 +67,7 @@ namespace Engine
 	private:
 		bool m_dirty = false;
 
-		std::string m_name = "Name";
+		String m_name = "Name";
 		Vec3 m_position = Vec3(0, 0, 0);
 		Quat m_rotation = Quat::Euler(0, 0, 0);
 		Vec3 m_scale = Vec3(1, 1, 1);

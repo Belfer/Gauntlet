@@ -2,10 +2,10 @@
 
 using namespace Engine;
 
-static std::map<std::string, ProfilerEntry> s_entries;
+static HashMap<String, ProfilerEntry> s_entries;
 static Timer timer;
 
-ProfilerSection::ProfilerSection(const std::string& name) : m_name(name)
+ProfilerSection::ProfilerSection(const String& name) : m_name(name)
 {
     Profiler::BeginSection(m_name);
 }
@@ -15,14 +15,14 @@ ProfilerSection::~ProfilerSection()
     Profiler::EndSection(m_name);
 }
 
-void Profiler::BeginSection(const std::string& name)
+void Profiler::BeginSection(const String& name)
 {
 //#ifdef BUILD_DEBUG
     s_entries[name].start = Clock::now();
 //#endif
 }
 
-void Profiler::EndSection(const std::string& name)
+void Profiler::EndSection(const String& name)
 {
 //#ifdef BUILD_DEBUG
     auto& e = s_entries[name];
@@ -41,7 +41,7 @@ float Profiler::EndTiming()
     return timer.Elapsed();
 }
 
-std::map<std::string, ProfilerEntry>& Profiler::GetEntries()
+HashMap<String, ProfilerEntry>& Profiler::GetEntries()
 {
     return s_entries;
 }

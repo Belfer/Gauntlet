@@ -1,20 +1,50 @@
 #pragma once
 
 #include "Engine/Memory.hpp"
-#include "Engine/Containers/List.hpp"
+
+#include <unordered_map>
 
 namespace Engine
 {
 	template <typename TKey, typename TVal>
+	using HashMap = std::unordered_map<TKey, TVal>;
+
+	/*template <typename TKey, typename TVal>
 	class HashMap
 	{
 	public:
-		explicit HashMap(std::size_t capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
+		using SizeType = std::size_t;
+
+		explicit HashMap(SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
 			: m_alloc(alloc)
-			, m_pData(alloc.NewArray<Pair>(capacity))
-			, m_capacity(capacity)
 			, m_count(0)
+			, m_capacity(capacity)
+			, m_pData(alloc.NewArray<Pair>(capacity))
 		{}
+
+		HashMap(const HashMap& other)
+			: m_alloc(other.m_alloc)
+			, m_count(other.m_count)
+			, m_capacity(other.m_capacity)
+			, m_pData(other.m_alloc.NewArray<TVal>(other.m_capacity))
+		{
+			Memory::Copy(other.m_pData, m_pData, m_capacity);
+		}
+
+		HashMap& operator=(const HashMap& other)
+		{
+			m_alloc.Deallocate(m_pData);
+			m_alloc = other.m_alloc;
+
+			m_count = other.m_count;
+			m_capacity = other.m_capacity;
+			
+			m_pData = m_alloc.NewArray<TVal>(m_capacity);
+			Memory::Copy(other.m_pData, m_pData, m_capacity);
+
+			return *this;
+		}
+
 
 		~HashMap()
 		{
@@ -28,9 +58,9 @@ namespace Engine
 			ASSERT(m_count < m_capacity);
 
 			std::hash<TKey> hashFn;
-			std::size_t hash = hashFn(key);
+			SizeType hash = hashFn(key);
 
-			std::size_t index = hash % m_capacity;
+			SizeType index = hash % m_capacity;
 			while (true)
 			{
 				Pair& pair = *(m_pData + index);
@@ -50,10 +80,10 @@ namespace Engine
 		bool Contains(const TKey& key)
 		{
 			std::hash<TKey> hashFn;
-			std::size_t hash = hashFn(key);
+			SizeType hash = hashFn(key);
 
-			std::size_t index = hash % m_capacity;
-			std::size_t start = index;
+			SizeType index = hash % m_capacity;
+			SizeType start = index;
 			while (true)
 			{
 				Pair& pair = *(m_pData + index);
@@ -72,10 +102,10 @@ namespace Engine
 		TVal& Get(const TKey& key)
 		{
 			std::hash<TKey> hashFn;
-			std::size_t hash = hashFn(key);
+			SizeType hash = hashFn(key);
 
-			std::size_t index = hash % m_capacity;
-			std::size_t start = index;
+			SizeType index = hash % m_capacity;
+			SizeType start = index;
 			while (true)
 			{
 				Pair& pair = *(m_pData + index);
@@ -89,17 +119,69 @@ namespace Engine
 			}
 		}
 
+	public:
+		/*class Iterator
+		{
+		private:
+			TVal* m_ptr;
+
+		public:
+			explicit Iterator()
+				: m_ptr(nullptr)
+			{
+			}
+			explicit Iterator(TVal* ptr)
+				: m_ptr(ptr)
+			{
+			}
+			bool operator==(const Iterator& rhs) const
+			{
+				return m_ptr == rhs.m_ptr;
+			}
+			bool operator!=(const Iterator& rhs) const
+			{
+				return !(*this == rhs);
+			}
+			TVal& operator*() const
+			{
+				return *m_ptr;
+			}
+			Iterator& operator++()
+			{
+				++m_ptr;
+				return *this;
+			}
+			Iterator operator++(int)
+			{
+				Iterator temp(*this);
+				++*this;
+				return temp;
+			}
+		};
+
+		Iterator begin() const
+		{
+			return Iterator(m_pData);
+		}
+
+		Iterator end() const
+		{
+			return Iterator(m_pData + m_count);
+		}
+
 	private:
 		struct Pair
 		{
-			std::size_t hash = 0;
+			SizeType hash = 0;
 			TVal value{};
 		};
 
 		Allocator& m_alloc;
+		
+		SizeType m_count = 0;
+		SizeType m_capacity = 0;
 
 		Pair* m_pData = nullptr;
-		std::size_t m_capacity = 0;
-		std::size_t m_count = 0;
 	};
+	*/
 }

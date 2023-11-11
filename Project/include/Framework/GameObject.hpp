@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Engine/Math.hpp"
+#include "Engine/Containers/String.hpp"
+#include "Engine/Containers/List.hpp"
 
-#include <string>
-#include <vector>
 #include <functional>
 
 namespace Engine
@@ -12,7 +12,7 @@ namespace Engine
 	{
 		using ConstructorCallback = std::function<void()>;
 
-		std::string name;
+		String name;
 		ConstructorCallback constructor;
 	};
 
@@ -21,8 +21,8 @@ namespace Engine
 	public:
 		static void Register(const MetaGameObject& go);
 
-		static const std::vector<std::string>& GetMetaGameObjects();
+		static const List<String>& GetMetaGameObjects();
 
-		static void New(const std::string& name);
+		static void New(const String& name);
 	};
 }
