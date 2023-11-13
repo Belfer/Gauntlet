@@ -3,31 +3,25 @@
 #include "Engine/Containers/String.hpp"
 #include "Engine/Containers/List.hpp"
 
-#include <string>
-#include <vector>
-
-namespace Editor
+struct Asset
 {
-	struct Asset
-	{
-		Engine::String path;
-		Engine::String name;
-		Engine::String extension;
+	String path;
+	String name;
+	String extension;
 
-		Asset* parent;
-		Engine::List<Asset*> children;
+	Asset* parent;
+	List<Asset*> children;
 
-		bool isDirectory = false;
-	};
+	bool isDirectory = false;
+};
 
-	class AssetsView
-	{
-	public:
-		static void Initialize();
+class AssetsView
+{
+public:
+	static void Initialize();
 
-		static bool IsImporting();
-		static void Import();
+	static bool IsImporting();
+	static void Import();
 
-		static void Inspect(bool& show);
-	};
-}
+	static void Inspect(bool& show);
+};

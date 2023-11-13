@@ -2,14 +2,11 @@
 
 #include "Engine/Object.hpp"
 
-namespace Editor
+class Selection
 {
-	class Selection
-	{
-	public:
-		static Engine::Object GetSelected();
-		static void SetSelected(Engine::Object selected);
+public:
+	static Object GetSelected();
+	static void SetSelected(Object selected);
 
-		static void ClearSelection();
-	};
-}
+	static void ClearSelection();
+};

@@ -2,12 +2,9 @@
 
 #include "Engine/Memory.hpp"
 
-namespace Engine
+class Physics
 {
-	class Physics
-	{
-	public:
-		static void Initialize();
-		static void Shutdown();
-	};
-}
+public:
+	static void Initialize();
+	static void Shutdown();
+};

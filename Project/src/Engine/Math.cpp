@@ -14,8 +14,6 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/matrix_decompose.hpp>
 
-using namespace Engine;
-
 //template <typename T>
 //static T FromValuePtr(f32* vptr)
 //{

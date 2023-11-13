@@ -2,8 +2,6 @@
 
 #include "Engine/Containers/List.hpp"
 
-using namespace Engine;
-
 struct ModuleHandle
 {
 	ModuleInitializeFn Initialize = nullptr;

@@ -6,14 +6,11 @@
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace Editor
+namespace ImGui
 {
-	namespace ImGui
+	template <typename TData>
+	bool ResourceInput(Resource<TData>& res)
 	{
-		template <typename TData>
-		bool ResourceInput(Engine::Resource<TData>& res)
-		{
-			return false;
-		}
+		return false;
 	}
 }

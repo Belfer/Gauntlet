@@ -2,16 +2,14 @@
 
 #include "Engine/Containers/List.hpp"
 
-using namespace Engine;
-
 static List<ICommand*> g_commands;
-static std::size_t g_current = 0;
+static SizeType g_current = 0;
 
 ICommand& CommandHistory::Add(ICommand* pCmd)
 {
 	if (CanRedo())
 	{
-		for (std::size_t i = g_current; i < g_commands.Count(); i++)
+		for (SizeType i = g_current; i < g_commands.Count(); i++)
 			delete g_commands[i];
 
 		g_commands.Remove(g_current, g_commands.Count() - g_current);

@@ -50,8 +50,6 @@ extern "C" {
 #define ENGINE_MODULE_SRC(module) module##_wren_data
 #endif
 
-using namespace Engine;
-
 static WrenVM* s_vm;
 static WrenHandle* s_gameClass = nullptr;
 static WrenHandle* s_configMethod = nullptr;

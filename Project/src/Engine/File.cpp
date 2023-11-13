@@ -34,8 +34,6 @@
 #include <fstream>
 #include <sstream>
 
-using namespace Engine;
-
 HashMap<String, String> s_wildcards;
 
 static List<String> StringSplit(const String& source, const char* delimiter, bool keep_empty)

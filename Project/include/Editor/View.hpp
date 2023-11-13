@@ -1,14 +1,11 @@
 #pragma once
 
-namespace Editor
+using ViewInspectCallback = void(*)(bool&);
+
+class View
 {
-	using ViewInspectCallback = void(*)(bool&);
+public:
+	static void Inspect();
 
-	class View
-	{
-	public:
-		static void Inspect();
-
-		static void Add(ViewInspectCallback inspect);
-	};
-}
+	static void Add(ViewInspectCallback inspect);
+};

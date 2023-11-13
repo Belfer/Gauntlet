@@ -4,8 +4,6 @@
 
 #include <GLFW/glfw3.h>
 
-using namespace Engine;
-
 static GLFWgamepadstate gamepad_state;
 static GLFWgamepadstate prev_gamepad_state;
 

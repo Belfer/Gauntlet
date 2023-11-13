@@ -14,8 +14,6 @@
 #include "Engine/Module.hpp"
 #include "Engine/Ecs.hpp"
 
-using namespace Engine;
-
 static bool s_running = true;
 
 Application::SetupCallback Application::SetupImpl;

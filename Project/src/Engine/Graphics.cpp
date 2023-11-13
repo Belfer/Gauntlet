@@ -58,8 +58,6 @@
 
 #define MAX_BOUND_VERTEX_BUFFERS 16
 
-using namespace Engine;
-
 struct ShaderImpl
 {
     GLuint handle = 0;

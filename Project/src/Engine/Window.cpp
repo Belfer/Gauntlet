@@ -6,8 +6,6 @@
 #include <GLFW/glfw3.h>
 #include <stdlib.h>
 
-using namespace Engine;
-
 static GLFWwindow* pWindow = nullptr;
 
 static int screenWidth = 1;

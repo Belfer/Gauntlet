@@ -1,46 +1,43 @@
 #pragma once
 
-namespace Engine
+class Application
 {
-	class Application
-	{
-	public:
-		static bool IsRunning();
-		static void Close();
+public:
+	static bool IsRunning();
+	static void Close();
 
-		static void Reload();
+	static void Reload();
 
-	private:
-		friend class Runtime;
+private:
+	friend class Runtime;
 
-		using SetupCallback = void(*)();
-		using ConfigureCallback = void(*)();
-		using InitializeCallback = void(*)();
-		using UpdateCallback = void(*)();
-		using RenderCallback = void(*)();
+	using SetupCallback = void(*)();
+	using ConfigureCallback = void(*)();
+	using InitializeCallback = void(*)();
+	using UpdateCallback = void(*)();
+	using RenderCallback = void(*)();
 
-		static SetupCallback SetupImpl;
-		static ConfigureCallback ConfigureImpl;
-		static InitializeCallback InitializeImpl;
-		static UpdateCallback UpdateImpl;
-		static RenderCallback RenderImpl;
+	static SetupCallback SetupImpl;
+	static ConfigureCallback ConfigureImpl;
+	static InitializeCallback InitializeImpl;
+	static UpdateCallback UpdateImpl;
+	static RenderCallback RenderImpl;
 		
-		template <typename TApp>
-		static void Set()
-		{
-			SetupImpl = &TApp::Setup;
-			ConfigureImpl = &TApp::Configure;
-			InitializeImpl = &TApp::Initialize;
-			UpdateImpl = &TApp::Update;
-			RenderImpl = &TApp::Render;
-		}
+	template <typename TApp>
+	static void Set()
+	{
+		SetupImpl = &TApp::Setup;
+		ConfigureImpl = &TApp::Configure;
+		InitializeImpl = &TApp::Initialize;
+		UpdateImpl = &TApp::Update;
+		RenderImpl = &TApp::Render;
+	}
 
-		static bool Initialize();
-		static void Shutdown();
+	static bool Initialize();
+	static void Shutdown();
 
-		static void PollEvents();
-		static void Update();
-		static void Render();
-		static void Display();
-	};
-}
+	static void PollEvents();
+	static void Update();
+	static void Render();
+	static void Display();
+};

@@ -4,8 +4,6 @@
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-using namespace Engine;
-
 static inline float saturate(float f) { return (f < 0.0f) ? 0.0f : (f > 1.0f) ? 1.0f : f; }
 static inline uint32_t f32_to_uint8(float val) { return (uint32_t)(saturate(val) * 255.0f + 0.5f); }
 
@@ -29,58 +27,55 @@ static ImVec4 DecodeColor(uint32_t color)
 		((color >> 0) & 0xFF) * s);
 }
 
-namespace Editor
+namespace Widget
 {
-	namespace Widget
+	bool Edit(const char* label, bool& val)
 	{
-		bool Edit(const char* label, bool& val)
-		{
-			bool edited = ImGui::Checkbox(label, &val);
-			return edited;
-		}
+		bool edited = ImGui::Checkbox(label, &val);
+		return edited;
+	}
 
-		bool Edit(const char* label, int& val)
-		{
-			bool edited = ImGui::DragInt(label, &val);
-			return edited;
-			return false;
-		}
+	bool Edit(const char* label, int& val)
+	{
+		bool edited = ImGui::DragInt(label, &val);
+		return edited;
+		return false;
+	}
 
-		bool Edit(const char* label, unsigned& val)
-		{
-			ImVec4 vec = DecodeColor(val);
-			bool edited = ImGui::ColorEdit4(label, &vec.x);
-			val = EncodeColor(vec);
-			return edited;
-		}
+	bool Edit(const char* label, unsigned& val)
+	{
+		ImVec4 vec = DecodeColor(val);
+		bool edited = ImGui::ColorEdit4(label, &vec.x);
+		val = EncodeColor(vec);
+		return edited;
+	}
 
-		bool Edit(const char* label, float& val)
-		{
-			bool edited = ImGui::DragFloat(label, &val, 0.01f);
-			return edited;
-		}
+	bool Edit(const char* label, float& val)
+	{
+		bool edited = ImGui::DragFloat(label, &val, 0.01f);
+		return edited;
+	}
 
-		bool Edit(const char* label, double& val)
-		{
-			float flt = (float)val;
-			bool edited = ImGui::DragFloat(label, &flt, 0.01f);
-			val = flt;
-			return edited;
-		}
+	bool Edit(const char* label, double& val)
+	{
+		float flt = (float)val;
+		bool edited = ImGui::DragFloat(label, &flt, 0.01f);
+		val = flt;
+		return edited;
+	}
 
-		struct InputTextCallback_UserData
-		{
-			String* Str;
-			ImGuiInputTextCallback  ChainCallback;
-			void* ChainCallbackUserData;
-		};
+	struct InputTextCallback_UserData
+	{
+		String* Str;
+		ImGuiInputTextCallback  ChainCallback;
+		void* ChainCallbackUserData;
+	};
 
-		bool Edit(const char* label, String& val)
-		{
-			ImGui::PushItemWidth(0);
-			bool changed = ImGui::InputText(label, &val);
-			ImGui::PopItemWidth();
-			return changed;
-		}
+	bool Edit(const char* label, String& val)
+	{
+		ImGui::PushItemWidth(0);
+		bool changed = ImGui::InputText(label, &val);
+		ImGui::PopItemWidth();
+		return changed;
 	}
 }

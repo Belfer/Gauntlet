@@ -7,9 +7,6 @@
 #include <implot.h>
 #include <algorithm>
 
-using namespace Engine;
-using namespace Editor;
-
 static int s_frames = 0;
 static float s_time = 0;
 static int s_fps = 0;

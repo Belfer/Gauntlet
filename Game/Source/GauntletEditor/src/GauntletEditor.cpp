@@ -6,10 +6,6 @@
 
 #include "Framework/GameObject.hpp"
 
-using namespace Engine;
-using namespace Editor;
-using namespace Gauntlet;
-
 void GauntletEditor::Setup()
 {
 	GauntletGame::Setup();

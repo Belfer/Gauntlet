@@ -2,19 +2,16 @@
 
 #include "Engine/Application.hpp"
 
-namespace Engine
+class Runtime
 {
-	class Runtime
+public:
+	template <typename TApp>
+	static int Launch(int argc, char** argv)
 	{
-	public:
-		template <typename TApp>
-		static int Launch(int argc, char** argv)
-		{
-			Application::Set<TApp>();
-			return Run(argc, argv);
-		}
+		Application::Set<TApp>();
+		return Run(argc, argv);
+	}
 
-	private:
-		static int Run(int argc, char** argv);
-	};
-}
+private:
+	static int Run(int argc, char** argv);
+};

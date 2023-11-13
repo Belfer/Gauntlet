@@ -4,9 +4,6 @@
 
 #include "Framework/Systems/Renderer.hpp"
 
-using namespace Engine;
-using namespace Gauntlet;
-
 void GauntletGame::Setup()
 {
 	Module::Register(&DummyModule::Initialize, &DummyModule::BindApi, &DummyModule::Reload, &DummyModule::Shutdown);

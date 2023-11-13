@@ -28,9 +28,6 @@
 
 #include <cstdlib>
 
-using namespace Engine;
-using namespace Editor;
-
 static void InitializeUI();
 static void ShutdownUI();
 

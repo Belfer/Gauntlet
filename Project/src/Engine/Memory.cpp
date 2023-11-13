@@ -4,9 +4,7 @@
 
 #include <iostream>
 
-using namespace Engine;
-
-void* operator new(std::size_t size)
+void* operator new(SizeType size)
 {
 	if (size == 0)
 		return nullptr;
@@ -36,7 +34,7 @@ Allocator& Memory::DefaultAllocator()
 	return s_defaultAllocator;
 }
 
-void Memory::Copy(void* pOld, void* pNew, std::size_t size)
+void Memory::Copy(void* pOld, void* pNew, SizeType size)
 {
 	std::memcpy(pNew, pOld, size);
 }
@@ -50,35 +48,35 @@ HeapAllocator::~HeapAllocator()
 	//ASSERT(m_allocated == 0);
 }
 
-void* HeapAllocator::Allocate(std::size_t size, std::size_t align)
+void* HeapAllocator::Allocate(SizeType size, SizeType align)
 {
-	std::size_t allocSize = size + sizeof(std::size_t);
+	SizeType allocSize = size + sizeof(SizeType);
 	void* ptr = malloc(allocSize);
 	ASSERT(ptr != nullptr);
 	
 	m_allocated += allocSize;
 
-	auto& header = *(reinterpret_cast<std::size_t*>(ptr));
+	auto& header = *(reinterpret_cast<SizeType*>(ptr));
 	header = size;
 
-	return PtrUtils::Add(ptr, sizeof(std::size_t));
+	return PtrUtils::Add(ptr, sizeof(SizeType));
 }
 
 void HeapAllocator::Deallocate(void* ptr)
 {
 	ASSERT(ptr != nullptr);
 
-	m_allocated -= sizeof(std::size_t) + AllocatedSize(ptr);
+	m_allocated -= sizeof(SizeType) + AllocatedSize(ptr);
 
-	ptr = PtrUtils::Subtract(ptr, sizeof(std::size_t));
+	ptr = PtrUtils::Subtract(ptr, sizeof(SizeType));
 	free(ptr);
 }
 
-std::size_t HeapAllocator::AllocatedSize(void* ptr)
+SizeType HeapAllocator::AllocatedSize(void* ptr)
 {
 	ASSERT(ptr != nullptr);
 	
-	ptr = PtrUtils::Subtract(ptr, sizeof(std::size_t));
-	const auto& header = *(reinterpret_cast<std::size_t*>(ptr));
+	ptr = PtrUtils::Subtract(ptr, sizeof(SizeType));
+	const auto& header = *(reinterpret_cast<SizeType*>(ptr));
 	return header;
 }

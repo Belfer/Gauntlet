@@ -13,9 +13,6 @@
 #include <misc/cpp/imgui_stdlib.h>
 #include <IconsFontAwesome5.h>
 
-using namespace Engine;
-using namespace Editor;
-
 static bool DrawVec3Control(const String& name, Vec3& value, bool& hasChanged, float resetVal = 0.0f, float columnWidth = 100.f)
 {
 	bool isChanging = false;

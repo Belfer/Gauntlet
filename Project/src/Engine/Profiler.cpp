@@ -1,7 +1,5 @@
 #include "Engine/Profiler.hpp"
 
-using namespace Engine;
-
 static HashMap<String, ProfilerEntry> s_entries;
 static Timer timer;
 

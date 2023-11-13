@@ -2,132 +2,129 @@
 
 #include <functional>
 
-namespace Engine
+/// Utility for functions get, set & ptr.
+template<typename TVal>
+using GetFn = std::function<const TVal& (void)>;
+
+template<typename TVal>
+using SetFn = std::function<void(const TVal&)>;
+
+template<typename TVal>
+using PtrFn = std::function<TVal* (void)>;
+
+/// The property class and each specialization utility.
+template<typename TVal, bool Delegate, bool ReadOnly>
+class Property;
+
+template<typename TVal>
+using PropertyGetSet = Property<TVal, false, false>;
+
+template<typename TVal>
+using PropertyDelGetSet = Property<TVal, true, false>;
+
+template<typename TVal>
+using PropertyGet = Property<TVal, false, true>;
+
+template<typename TVal>
+using PropertyDelGet = Property<TVal, true, true>;
+
+/// <summary>
+/// Property get-set.
+/// </summary>
+/// <typeparam name="TVal">Value type.</typeparam>
+template<typename TVal>
+class Property<TVal, false, false>
 {
-    /// Utility for functions get, set & ptr.
-    template<typename TVal>
-    using GetFn = std::function<const TVal& (void)>;
+public:
+    typedef TVal Value;
 
-    template<typename TVal>
-    using SetFn = std::function<void(const TVal&)>;
+    Property(const TVal& val)
+        : m_value(val)
+    {}
 
-    template<typename TVal>
-    using PtrFn = std::function<TVal* (void)>;
+    inline const TVal& Get() const { return m_value; }
+    inline void Set(const TVal& val) { m_value = val; }
+    inline TVal* Ptr() { return &m_value; }
 
-    /// The property class and each specialization utility.
-    template<typename TVal, bool Delegate, bool ReadOnly>
-    class Property;
+private:
+    TVal m_value;
+};
 
-    template<typename TVal>
-    using PropertyGetSet = Property<TVal, false, false>;
+/// <summary>
+/// Property delegate get-set.
+/// </summary>
+/// <typeparam name="TVal">Value type.</typeparam>
+template<typename TVal>
+class Property<TVal, true, false>
+{
+public:
+    typedef TVal Value;
 
-    template<typename TVal>
-    using PropertyDelGetSet = Property<TVal, true, false>;
+    Property(GetFn<TVal> getFn, SetFn<TVal> setFn)
+        : m_getFn(getFn)
+        , m_setFn(setFn)
+    {}
 
-    template<typename TVal>
-    using PropertyGet = Property<TVal, false, true>;
+    Property(GetFn<TVal> getFn, SetFn<TVal> setFn, PtrFn<TVal> ptrFn)
+        : m_getFn(getFn)
+        , m_setFn(setFn)
+        , m_ptrFn(ptrFn)
+    {}
 
-    template<typename TVal>
-    using PropertyDelGet = Property<TVal, true, true>;
+    inline const TVal& Get() const { return m_getFn(); }
+    inline void Set(const TVal& val) { m_setFn(val); }
+    inline TVal* Ptr() { return m_ptrFn(); }
 
-    /// <summary>
-    /// Property get-set.
-    /// </summary>
-    /// <typeparam name="TVal">Value type.</typeparam>
-    template<typename TVal>
-    class Property<TVal, false, false>
-    {
-    public:
-        typedef TVal Value;
+private:
+    GetFn<TVal> m_getFn;
+    SetFn<TVal> m_setFn;
+    PtrFn<TVal> m_ptrFn;
+};
 
-        Property(const TVal& val)
-            : m_value(val)
-        {}
+/// <summary>
+/// Property get.
+/// </summary>
+/// <typeparam name="TVal">Value type.</typeparam>
+template<typename TVal>
+class Property<TVal, false, true>
+{
+public:
+    typedef TVal Value;
 
-        inline const TVal& Get() const { return m_value; }
-        inline void Set(const TVal& val) { m_value = val; }
-        inline TVal* Ptr() { return &m_value; }
+    Property(const TVal& val)
+        : m_value(val)
+    {}
 
-    private:
-        TVal m_value;
-    };
+    inline const TVal& Get() const { return m_value; }
+    inline TVal* Ptr() { return &m_value; }
 
-    /// <summary>
-    /// Property delegate get-set.
-    /// </summary>
-    /// <typeparam name="TVal">Value type.</typeparam>
-    template<typename TVal>
-    class Property<TVal, true, false>
-    {
-    public:
-        typedef TVal Value;
+private:
+    TVal m_value;
+};
 
-        Property(GetFn<TVal> getFn, SetFn<TVal> setFn)
-            : m_getFn(getFn)
-            , m_setFn(setFn)
-        {}
+/// <summary>
+/// Property delegate get.
+/// </summary>
+/// <typeparam name="TVal">Value type.</typeparam>
+template<typename TVal>
+class Property<TVal, true, true>
+{
+public:
+    typedef TVal Value;
 
-        Property(GetFn<TVal> getFn, SetFn<TVal> setFn, PtrFn<TVal> ptrFn)
-            : m_getFn(getFn)
-            , m_setFn(setFn)
-            , m_ptrFn(ptrFn)
-        {}
+    Property(GetFn<TVal> getFn)
+        : m_getFn(getFn)
+    {}
 
-        inline const TVal& Get() const { return m_getFn(); }
-        inline void Set(const TVal& val) { m_setFn(val); }
-        inline TVal* Ptr() { return m_ptrFn(); }
+    Property(GetFn<TVal> getFn, PtrFn<TVal> ptrFn)
+        : m_getFn(getFn)
+        , m_ptrFn(ptrFn)
+    {}
 
-    private:
-        GetFn<TVal> m_getFn;
-        SetFn<TVal> m_setFn;
-        PtrFn<TVal> m_ptrFn;
-    };
+    inline const TVal& Get() const { return m_getFn(); }
+    inline TVal* Ptr() { return m_ptrFn(); }
 
-    /// <summary>
-    /// Property get.
-    /// </summary>
-    /// <typeparam name="TVal">Value type.</typeparam>
-    template<typename TVal>
-    class Property<TVal, false, true>
-    {
-    public:
-        typedef TVal Value;
-
-        Property(const TVal& val)
-            : m_value(val)
-        {}
-
-        inline const TVal& Get() const { return m_value; }
-        inline TVal* Ptr() { return &m_value; }
-
-    private:
-        TVal m_value;
-    };
-
-    /// <summary>
-    /// Property delegate get.
-    /// </summary>
-    /// <typeparam name="TVal">Value type.</typeparam>
-    template<typename TVal>
-    class Property<TVal, true, true>
-    {
-    public:
-        typedef TVal Value;
-
-        Property(GetFn<TVal> getFn)
-            : m_getFn(getFn)
-        {}
-
-        Property(GetFn<TVal> getFn, PtrFn<TVal> ptrFn)
-            : m_getFn(getFn)
-            , m_ptrFn(ptrFn)
-        {}
-
-        inline const TVal& Get() const { return m_getFn(); }
-        inline TVal* Ptr() { return m_ptrFn(); }
-
-    private:
-        GetFn<TVal> m_getFn;
-        PtrFn<TVal> m_ptrFn;
-    };
-}
+private:
+    GetFn<TVal> m_getFn;
+    PtrFn<TVal> m_ptrFn;
+};

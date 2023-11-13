@@ -1,7 +1,5 @@
 #include "Engine/Time.hpp"
 
-using namespace Engine;
-
 static Timer s_timer;
 static float s_time = 0;
 static float s_deltaTime = 0;

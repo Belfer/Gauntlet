@@ -6,12 +6,9 @@
 #include "Engine/Data.hpp"
 #include "Engine/Graphics.hpp"
 
-using namespace Engine;
-
 // HIGH TODO: REMOVE THIS!!!
 #ifdef EDITOR_BUILD
 #include "Editor/SceneView.hpp"
-using namespace Editor;
 #endif
 
 const char* s_vsSrc =

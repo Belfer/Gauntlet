@@ -7,16 +7,13 @@
 //if (expr == false) Log::Print(#__VA_ARGS__); \
 //assert(expr);
 
-namespace Engine
+class NoCopy
 {
-	class NoCopy
-	{
-	protected:
-		NoCopy() = default;
-		~NoCopy() = default;
+protected:
+	NoCopy() = default;
+	~NoCopy() = default;
 
-	private:
-		NoCopy(const NoCopy&) = delete;
-		NoCopy& operator=(const NoCopy&) = delete;
-	};
-}
+private:
+	NoCopy(const NoCopy&) = delete;
+	NoCopy& operator=(const NoCopy&) = delete;
+};

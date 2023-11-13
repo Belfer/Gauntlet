@@ -2,18 +2,15 @@
 
 #include "Engine/Math.hpp"
 
-namespace Editor
+class SceneView
 {
-	class SceneView
-	{
-	public:
-		static void Update();
-		static void Render();
-		static void Inspect(bool& show);
+public:
+	static void Update();
+	static void Render();
+	static void Inspect(bool& show);
 
-		static Engine::Vec3 GetCameraPos();
-		static Engine::Mat4 GetCameraView();
-		static Engine::Mat4 GetCameraProj();
-		static Engine::Mat4 GetCameraViewProj();
-	};
-}
+	static Vec3 GetCameraPos();
+	static Mat4 GetCameraView();
+	static Mat4 GetCameraProj();
+	static Mat4 GetCameraViewProj();
+};

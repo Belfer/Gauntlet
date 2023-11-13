@@ -1,32 +1,29 @@
 #pragma once
 
-namespace Engine
+class Screen
 {
-	class Screen
-	{
-	public:
-		static int GetWidth();
-		static int GetHeight();
+public:
+	static int GetWidth();
+	static int GetHeight();
 
-		static void SetWidth(int width);
-		static void SetHeight(int height);
-	};
+	static void SetWidth(int width);
+	static void SetHeight(int height);
+};
 
-	class Window
-	{
-	public:
-		static void GetSize(int* width, int* height);
+class Window
+{
+public:
+	static void GetSize(int* width, int* height);
 		
-	private:
-		friend class Application;
+private:
+	friend class Application;
 
-		static bool Create();
-		static void Destroy();
+	static bool Create();
+	static void Destroy();
 
-		static void* GetDevicePtr();
+	static void* GetDevicePtr();
 
-		static bool IsOpen();
-		static void PollEvents();
-		static void Display();
-	};
-}
+	static bool IsOpen();
+	static void PollEvents();
+	static void Display();
+};

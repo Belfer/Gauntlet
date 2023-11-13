@@ -6,9 +6,6 @@
 #include "Engine/Window.hpp"
 #include "Engine/Graphics.hpp"
 
-using namespace Engine;
-using namespace Gauntlet;
-
 CLASS(Example) : std::string
 {
 	DEFINE(Example)

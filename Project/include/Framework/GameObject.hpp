@@ -6,23 +6,20 @@
 
 #include <functional>
 
-namespace Engine
+struct MetaGameObject
 {
-	struct MetaGameObject
-	{
-		using ConstructorCallback = std::function<void()>;
+	using ConstructorCallback = std::function<void()>;
 
-		String name;
-		ConstructorCallback constructor;
-	};
+	String name;
+	ConstructorCallback constructor;
+};
 
-	class GameObject
-	{
-	public:
-		static void Register(const MetaGameObject& go);
+class GameObject
+{
+public:
+	static void Register(const MetaGameObject& go);
 
-		static const List<String>& GetMetaGameObjects();
+	static const List<String>& GetMetaGameObjects();
 
-		static void New(const String& name);
-	};
-}
+	static void New(const String& name);
+};

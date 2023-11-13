@@ -13,8 +13,6 @@
 
 #define RESET_SAVES
 
-using namespace Engine;
-
 void Data::Initialize()
 {
 	Load(DataTarget::GAME);

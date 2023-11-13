@@ -2,8 +2,6 @@
 
 #include <imgui.h>
 
-using namespace Gauntlet;
-
 void DummyView::Inspect(bool& show)
 {
 	if (ImGui::BeginMainMenuBar())

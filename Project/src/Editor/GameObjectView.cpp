@@ -7,9 +7,6 @@
 #include <implot.h>
 #include <IconsFontAwesome5.h>
 
-using namespace Engine;
-using namespace Editor;
-
 static String s_selected;
 
 void GameObjectView::Inspect(bool& show)

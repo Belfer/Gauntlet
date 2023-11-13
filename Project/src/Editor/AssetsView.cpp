@@ -8,15 +8,12 @@
 
 #include <imgui.h>
 
-using namespace Engine;
-using namespace Editor;
-
 static bool s_importing = false;
 
 static Asset* s_root;
 static Asset* s_current;
 
-static std::string GetExtension(const std::string& name)
+static String GetExtension(const String& name)
 {
 	return name.substr(name.find_last_of(".") + 1);
 }
@@ -100,7 +97,7 @@ void AssetsView::Import()
 	}
 }
 
-static void InspectDir(Asset* parent, std::size_t& id)
+static void InspectDir(Asset* parent, SizeType& id)
 {
 	Object selected = Selection::GetSelected();
 
@@ -186,7 +183,7 @@ void AssetsView::Inspect(bool& show)
 		Selection::ClearSelection();
 	}
 
-	std::size_t id = 0;
+	SizeType id = 0;
 	InspectDir(s_root, id);
 	
 	auto& io = ImGui::GetIO();

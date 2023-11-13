@@ -3,8 +3,6 @@
 #include "Engine/Log.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-using namespace Engine;
-
 static HashMap<String, MetaGameObject> s_metaGameObjectsMap;
 static List<String> s_metaGameObjects;
 
@@ -21,7 +19,7 @@ const List<String>& GameObject::GetMetaGameObjects()
 	return s_metaGameObjects;
 }
 
-void GameObject::New(const std::string& name)
+void GameObject::New(const String& name)
 {
 	auto it = s_metaGameObjectsMap.find(name);
 	if (it == s_metaGameObjectsMap.end())

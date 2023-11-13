@@ -11,9 +11,6 @@
 #include <IconsFontAwesome5.h>
 #include <algorithm>
 
-using namespace Engine;
-using namespace Editor;
-
 //std::vector<DataMap> history;
 //int historyStackPointer;
 

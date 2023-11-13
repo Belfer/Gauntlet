@@ -1,12 +1,9 @@
 #pragma once
 
-namespace Engine
+class Audio
 {
-	class Audio
-	{
-	public:
-		static int Test();
+public:
+	static int Test();
 
-	private:
-	};
-}
+private:
+};

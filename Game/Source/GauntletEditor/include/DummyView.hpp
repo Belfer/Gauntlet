@@ -1,10 +1,7 @@
 #pragma once
 
-namespace Gauntlet
+class DummyView
 {
-	class DummyView
-	{
-	public:
-		static void Inspect(bool& show);
-	};
-}
+public:
+	static void Inspect(bool& show);
+};

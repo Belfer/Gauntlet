@@ -2,9 +2,6 @@
 
 #include "Engine/Containers/List.hpp"
 
-using namespace Engine;
-using namespace Editor;
-
 struct InspectorView
 {
 	bool show = false;

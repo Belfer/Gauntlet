@@ -13,9 +13,6 @@
 #include <imgui_internal.h>
 #include <ImGuizmo.h>
 
-using namespace Engine;
-using namespace Editor;
-
 static Vec2 s_mousePos;
 static Vec3 s_cameraPos;
 static Vec3 s_cameraRot;

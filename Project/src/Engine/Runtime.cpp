@@ -3,8 +3,6 @@
 
 #include <cstdlib>
 
-using namespace Engine;
-
 int Runtime::Run(int argc, char** argv)
 {
 	if (!Application::Initialize())

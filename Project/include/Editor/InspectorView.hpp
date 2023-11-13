@@ -1,10 +1,7 @@
 #pragma once
 
-namespace Editor
+class InspectorView
 {
-	class InspectorView
-	{
-	public:
-		static void Inspect(bool& show);
-	};
-}
+public:
+	static void Inspect(bool& show);
+};

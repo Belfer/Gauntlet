@@ -23,9 +23,6 @@
 
 #include <cstdlib>
 
-using namespace Engine;
-using namespace Editor;
-
 static bool playing = false;
 static bool paused = false;
 static float ui_scale = 1.0f;

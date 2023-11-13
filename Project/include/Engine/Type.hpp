@@ -9,48 +9,45 @@
 //#include <cereal/cereal.hpp>
 namespace cereal { class access; }
 
-namespace Engine
+using TypeId = std::size_t;
+TypeId constexpr INVALID_TYPEID = -1;
+
+class IType
 {
-	using TypeId = std::size_t;
-	TypeId constexpr INVALID_TYPEID = -1;
+private:
+	template <typename T>
+	friend class TypeImpl;
 
-	class IType
+	static TypeId RegisterId()
 	{
-	private:
-		template <typename T>
-		friend class TypeImpl;
+		static TypeId id = 0u;
+		return id++;
+	}
+};
 
-		static TypeId RegisterId()
-		{
-			static TypeId id = 0u;
-			return id++;
-		}
-	};
+template <typename TType>
+class TypeImpl
+{
+private:
+	template <typename T>
+	friend class Type;
 
-	template <typename TType>
-	class TypeImpl
+	static TypeId Id()
 	{
-	private:
-		template <typename T>
-		friend class Type;
+		static const TypeId id = IType::RegisterId();
+		return id;
+	}
+};
 
-		static TypeId Id()
-		{
-			static const TypeId id = IType::RegisterId();
-			return id;
-		}
-	};
-
-	template <typename TType>
-	class Type
+template <typename TType>
+class Type
+{
+public:
+	static TypeId Id()
 	{
-	public:
-		static TypeId Id()
-		{
-			return TypeImpl<meta::decay_t<TType>>::Id();
-		}
-	};
-}
+		return TypeImpl<meta::decay_t<TType>>::Id();
+	}
+};
 
 // TODO: Make this solution constexpr and template only.
 	// See: https://stackoverflow.com/questions/7124969/recursive-variadic-template-to-print-out-the-contents-of-a-parameter-pack
@@ -120,23 +117,20 @@ namespace std { template <> struct hash<Enum> { inline size_t operator()(const E
 
 
 // TODO: WIP, DON'T USE!
-namespace Engine
+template <typename TType>
+class TypeInfo
 {
-	template <typename TType>
-	class TypeInfo
+public:
+	static TypeId Id()
 	{
-	public:
-		static TypeId Id()
-		{
-			return TypeImpl<meta::decay_t<TType>>::Id();
-		}
+		return TypeImpl<meta::decay_t<TType>>::Id();
+	}
 
-		static const char* Info()
-		{
-			return TType::Info();
-		}
-	};
-}
+	static const char* Info()
+	{
+		return TType::Info();
+	}
+};
 
 #define TYPE(Type) \
 	const char TypeName_##Type[] { #Type };
