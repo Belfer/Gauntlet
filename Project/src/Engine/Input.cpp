@@ -97,7 +97,7 @@ float Input::GetAxis(GamepadAxis axis)
 	if (!gamepad_connected) return 0.0;
 
 	int axis_id = int(axis);
-	ASSERT(axis_id >= 0 && axis_id <= GLFW_GAMEPAD_AXIS_LAST, "");
+	ENGINE_ASSERT(axis_id >= 0 && axis_id <= GLFW_GAMEPAD_AXIS_LAST, "");
 	return static_cast<float>(gamepad_state.axes[axis_id]);
 }
 
@@ -106,7 +106,7 @@ bool Input::GetButton(GamepadButton button)
 	if (!gamepad_connected) return false;
 
 	int button_id = int(button);
-	ASSERT(button_id >= 0 && button_id <= GLFW_GAMEPAD_BUTTON_LAST, "");
+	ENGINE_ASSERT(button_id >= 0 && button_id <= GLFW_GAMEPAD_BUTTON_LAST, "");
 	return static_cast<bool>(gamepad_state.buttons[button_id]);
 }
 
@@ -115,7 +115,7 @@ bool Input::GetButtonOnce(GamepadButton button)
 	if (!gamepad_connected) return false;
 
 	int button_id = int(button);
-	ASSERT(button_id >= 0 && button_id <= GLFW_GAMEPAD_BUTTON_LAST, "");
+	ENGINE_ASSERT(button_id >= 0 && button_id <= GLFW_GAMEPAD_BUTTON_LAST, "");
 	return
 		!static_cast<bool>(prev_gamepad_state.buttons[button_id]) &&
 		static_cast<bool>(gamepad_state.buttons[button_id]);

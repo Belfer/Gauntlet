@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assert.h>
-#define ASSERT(expr, ...) assert(expr)
+#define ENGINE_ASSERT(expr, ...) assert(expr)
 
 //#define ASSERT(expr, ...) \
 //if (expr == false) Log::Print(#__VA_ARGS__); \

@@ -45,14 +45,14 @@ HeapAllocator::HeapAllocator()
 
 HeapAllocator::~HeapAllocator()
 {
-	//ASSERT(m_allocated == 0);
+	//ENGINE_ASSERT(m_allocated == 0);
 }
 
 void* HeapAllocator::Allocate(SizeType size, SizeType align)
 {
 	SizeType allocSize = size + sizeof(SizeType);
 	void* ptr = malloc(allocSize);
-	ASSERT(ptr != nullptr);
+	ENGINE_ASSERT(ptr != nullptr);
 	
 	m_allocated += allocSize;
 
@@ -64,7 +64,7 @@ void* HeapAllocator::Allocate(SizeType size, SizeType align)
 
 void HeapAllocator::Deallocate(void* ptr)
 {
-	ASSERT(ptr != nullptr);
+	ENGINE_ASSERT(ptr != nullptr);
 
 	m_allocated -= sizeof(SizeType) + AllocatedSize(ptr);
 
@@ -74,7 +74,7 @@ void HeapAllocator::Deallocate(void* ptr)
 
 SizeType HeapAllocator::AllocatedSize(void* ptr)
 {
-	ASSERT(ptr != nullptr);
+	ENGINE_ASSERT(ptr != nullptr);
 	
 	ptr = PtrUtils::Subtract(ptr, sizeof(SizeType));
 	const auto& header = *(reinterpret_cast<SizeType*>(ptr));

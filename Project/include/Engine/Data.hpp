@@ -94,7 +94,7 @@ public:
 	{
 		auto& database = GetDatabase(target);
 		auto& storage = database.GetStorage<T>();
-		auto it = storage.find(name);
+		auto it = storage.Find(name);
 		if (it == storage.end())
 		{
 			//DataRecord record;
@@ -104,10 +104,10 @@ public:
 			//record.active = false;
 			//GetRecords().emplace_back(record);
 
-			storage.insert(std::make_pair(name, value));
+			storage.Insert(name, value);
 			return Get<T>(name, value, target);
 		}
-		return it->second;
+		return it->value;
 	}
 
 	template <typename T>
@@ -115,7 +115,7 @@ public:
 	{
 		auto& database = GetDatabase(target);
 		auto& storage = database.GetStorage<T>();
-		auto it = storage.find(name);
+		auto it = storage.Find(name);
 		if (it == storage.end())
 		{
 			//DataRecord record;
@@ -125,14 +125,15 @@ public:
 			//record.active = false;
 			//GetRecords().emplace_back(record);
 
-			storage.insert(std::make_pair(name, value));
+			storage.Insert(name, value);
 			return Get<T>(name, value, target);
 		}
 
-		it->second = value;
-		return it->second;
+		it->value = value;
+		return it->value;
 	}
 
+	// TODO: Don't use String, use StringView
 	static bool& GetBool(const String& name, bool value, DataTarget target) { return Get<bool>(name, value, target); }
 	static int& GetInt(const String& name, int value, DataTarget target) { return Get<int>(name, value, target); }
 	static unsigned& GetUInt(const String& name, unsigned value, DataTarget target) { return Get<unsigned>(name, value, target); }

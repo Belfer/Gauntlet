@@ -31,27 +31,27 @@ public:
 	template <typename T, typename TVal>
 	inline T AsVal() const
 	{
-		ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
-		ASSERT(Is<T>(), "Casting to different type!");
-		ASSERT(m_isVal, "Casting to value when payload is ref!");
+		ENGINE_ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
+		ENGINE_ASSERT(Is<T>(), "Casting to different type!");
+		ENGINE_ASSERT(m_isVal, "Casting to value when payload is ref!");
 		return T(static_cast<TVal>(m_payload));
 	}
 
 	template <typename T>
 	inline const T& AsRef() const
 	{
-		ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
-		ASSERT(Is<T>(), "Casting to different type!");
-		ASSERT(!m_isVal, "Casting to ref when payload is value!");
+		ENGINE_ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
+		ENGINE_ASSERT(Is<T>(), "Casting to different type!");
+		ENGINE_ASSERT(!m_isVal, "Casting to ref when payload is value!");
 		return *reinterpret_cast<T*>(static_cast<std::uintptr_t>(m_payload));
 	}
 
 	template <typename T>
 	inline T* AsPtr() const
 	{
-		ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
-		ASSERT(Is<T>(), "Casting to different type!");
-		ASSERT(!m_isVal, "Casting to ptr when payload is value!");
+		ENGINE_ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
+		ENGINE_ASSERT(Is<T>(), "Casting to different type!");
+		ENGINE_ASSERT(!m_isVal, "Casting to ptr when payload is value!");
 		return reinterpret_cast<T*>(static_cast<std::uintptr_t>(m_payload));
 	}
 

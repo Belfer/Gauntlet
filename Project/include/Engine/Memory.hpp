@@ -70,14 +70,14 @@ class PtrUtils
 public:
 	static std::ptrdiff_t AlignForward(uintptr_t address, u8 alignment)
 	{
-		ASSERT(alignment >= 1);
-		ASSERT(alignment <= 128);
-		ASSERT((alignment & (alignment - 1)) == 0); // Must be pwr of 2!
+		ENGINE_ASSERT(alignment >= 1);
+		ENGINE_ASSERT(alignment <= 128);
+		ENGINE_ASSERT((alignment & (alignment - 1)) == 0); // Must be pwr of 2!
 
 		// u8 mask = (alignment-1);
 		// uptr misalignment = (address & mask);
 		std::ptrdiff_t adjustment = alignment - (address & (alignment - 1));
-		ASSERT(adjustment < 256);
+		ENGINE_ASSERT(adjustment < 256);
 		return adjustment;
 	}
 

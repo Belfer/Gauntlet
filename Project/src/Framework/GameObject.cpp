@@ -8,7 +8,7 @@ static List<String> s_metaGameObjects;
 
 void GameObject::Register(const MetaGameObject& go)
 {
-	s_metaGameObjectsMap.insert(std::make_pair(go.name, go));
+	s_metaGameObjectsMap.Insert(go.name, go);
 	s_metaGameObjects.Add(go.name);
 
 	Log::Info("Registered game object class: {}", go.name);
@@ -21,8 +21,8 @@ const List<String>& GameObject::GetMetaGameObjects()
 
 void GameObject::New(const String& name)
 {
-	auto it = s_metaGameObjectsMap.find(name);
+	auto it = s_metaGameObjectsMap.Find(name);
 	if (it == s_metaGameObjectsMap.end())
 		return;
-	it->second.constructor();
+	it->value.constructor();
 }

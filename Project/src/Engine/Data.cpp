@@ -3,11 +3,10 @@
 #include "Engine/Log.hpp"
 #include "Engine/Math.hpp"
 #include "Engine/File.hpp"
+//#include "Engine/Containers/HashMap.serial.hpp"
 
-#include <cereal/cereal.hpp>
-#include <cereal/archives/json.hpp>
-#include <cereal/types/vector.hpp>
-#include <cereal/types/unordered_map.hpp>
+//#include <cereal/cereal.hpp>
+//#include <cereal/archives/json.hpp>
 
 #include <fstream>
 
@@ -31,28 +30,28 @@ void Data::Shutdown()
 
 void Data::Save(DataTarget target)
 {
-	auto filepath = File::GetPath(GetFilepath(target));
-	std::ofstream ofs(filepath);
-	if (!ofs.is_open())
-		return;
-
-	cereal::JSONOutputArchive archive(ofs);
-	archive(GetDatabase(target));
+	//auto filepath = File::GetPath(GetFilepath(target));
+	//std::ofstream ofs(filepath);
+	//if (!ofs.is_open())
+	//	return;
+	//
+	//cereal::JSONOutputArchive archive(ofs);
+	//archive(GetDatabase(target));
 }
 
 void Data::Load(DataTarget target)
 {
-#ifdef RESET_SAVES
-	Data::Save(target);
-#endif
-
-	auto filepath = File::GetPath(GetFilepath(target));
-	std::ifstream ifs(filepath);
-	if (!ifs.is_open())
-		return;
-
-	cereal::JSONInputArchive archive(ifs);
-	archive(GetDatabase(target));
+//#ifdef RESET_SAVES
+//	Data::Save(target);
+//#endif
+//
+//	auto filepath = File::GetPath(GetFilepath(target));
+//	std::ifstream ifs(filepath);
+//	if (!ifs.is_open())
+//		return;
+//
+//	cereal::JSONInputArchive archive(ifs);
+//	archive(GetDatabase(target));
 }
 
 const String& Data::GetFilepath(DataTarget target)

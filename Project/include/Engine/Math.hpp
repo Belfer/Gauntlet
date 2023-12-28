@@ -11,6 +11,21 @@ using i64 = long long;
 
 using f32 = float;
 
+namespace Math
+{
+	template <typename T>
+	static T Max(const T& a, const T& b)
+	{
+		return (a > b) ? a : b;
+	}
+
+	template <typename T>
+	static T Min(const T& a, const T& b)
+	{
+		return (a < b) ? a : b;
+	}
+}
+
 struct Vec2
 {
 	Vec2() : data{ 0, 0 } {}

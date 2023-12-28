@@ -69,7 +69,7 @@ static HashMap<std::size_t, WrenFinalizerFn> s_foreignDestructors;
 static HashMap<String, String> s_modules;
 
 static HashMap<TypeId, ScriptClassInfo> s_classRegistry;
-static HashMap<Value, TypeId> s_wrenClassTypeMap;
+static HashMap<uint32_t, TypeId> s_wrenClassTypeMap;
 
 static HashMap<TypeId, ResourceClassWrapper> s_resourceClassWrappers;
 static HashMap<TypeId, ComponentClassWrapper> s_componentClassWrappers;
@@ -98,10 +98,10 @@ static WrenForeignMethodFn WrenBindForeignMethod(WrenVM* vm, const char* moduleN
 		return nullptr;
 
 	const std::size_t hash = GetMethodHash(moduleName, className, isStatic, signature);
-	const auto it = s_foreignMethods.find(hash);
+	const auto it = s_foreignMethods.Find(hash);
 	if (it == s_foreignMethods.end())
 		return nullptr;
-	return it->second;
+	return it->value;
 }
 
 static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* moduleName, const char* className)
@@ -117,14 +117,14 @@ static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* modu
 
 	const std::size_t hash = GetClassHash(moduleName, className);
 	{
-		const auto it = s_foreignConstructors.find(hash);
+		const auto it = s_foreignConstructors.Find(hash);
 		if (it != s_foreignConstructors.end())
-			methods.allocate = it->second;
+			methods.allocate = it->value;
 	}
 	{
-		const auto it = s_foreignDestructors.find(hash);
+		const auto it = s_foreignDestructors.Find(hash);
 		if (it != s_foreignDestructors.end())
-			methods.finalize = it->second;
+			methods.finalize = it->value;
 	}
 
 	return methods;
@@ -149,7 +149,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 	LOAD_MODULE(framework, ENGINE_MODULE_SRC(framework));
 
 	String moduleName = name;
-	if (s_modules.find(moduleName) == s_modules.end())
+	if (s_modules.Find(moduleName) == s_modules.end())
 	{
 		String filepath;
 		if (!File::Find("[assets]", String(name) + ".wren", filepath))
@@ -159,7 +159,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 		}
 
 		String moduleSrc = File::ReadTextFile(filepath);
-		s_modules.insert(std::make_pair(moduleName, moduleSrc));
+		s_modules.Insert(moduleName, moduleSrc);
 	}
 
 	res.source = s_modules[moduleName].c_str();
@@ -169,7 +169,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 {
 	String moduleName = name;
-	if (s_modules.find(moduleName) == s_modules.end())
+	if (s_modules.Find(moduleName) == s_modules.end())
 	{
 		switch (wrenInterpret(vm, name, src))
 		{
@@ -190,7 +190,7 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 		}
 
 		String moduleSrc = src;
-		s_modules.insert(std::make_pair(moduleName, moduleSrc));
+		s_modules.Insert(moduleName, moduleSrc);
 	}
 }
 
@@ -262,10 +262,10 @@ void Script::DestroyVm()
 		s_vm = nullptr;
 	}
 
-	s_foreignMethods.clear();
-	s_foreignConstructors.clear();
-	s_foreignDestructors.clear();
-	s_modules.clear();
+	s_foreignMethods.Clear();
+	s_foreignConstructors.Clear();
+	s_foreignDestructors.Clear();
+	s_modules.Clear();
 }
 
 void Script::Configure()
@@ -287,13 +287,14 @@ void Script::Configure()
 
 	for (auto& it : s_classRegistry)
 	{
-		auto& info = it.second;
+		auto& info = it.value;
 
 		wrenEnsureSlots(s_vm, 1);
 		wrenGetVariable(s_vm, info.moduleName, info.className, 0);
 		info.handle = wrenGetSlotHandle(s_vm, 0);
+		auto objClass = wrenGetClass(s_vm, info.handle->value);
 
-		s_wrenClassTypeMap.insert(std::make_pair(info.handle->value, info.typeId));
+		s_wrenClassTypeMap.Insert(objClass->name->hash, info.typeId);
 	}
 
 	if (s_initialized && !s_error)
@@ -387,22 +388,21 @@ void Script::EndClass()
 
 void Script::RegisterResourceClass(TypeId typeId, const ResourceClassWrapper& wrapper)
 {
-	s_resourceClassWrappers.insert(std::make_pair(typeId, wrapper));
+	s_resourceClassWrappers.Insert(typeId, wrapper);
 }
 
 static void GetResourceCallInfo(WrenVM* vm, ResourceClassWrapper& wrapper)
 {
-	//wrenEnsureSlots(vm, 3);
+	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
+	ObjClass* objClass = wrenGetClass(vm, handle->value);
 
-	WrenHandle* resClassHandle = wrenGetSlotHandle(vm, 1);
+	auto it = s_wrenClassTypeMap.Find(objClass->name->hash);
+	ENGINE_ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	const auto& typeId = it->value;
 
-	auto it = s_wrenClassTypeMap.find(resClassHandle->value);
-	ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
-	const auto& typeId = it->second;
-
-	auto it2 = s_resourceClassWrappers.find(typeId);
-	ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
-	wrapper = it2->second;
+	auto it2 = s_resourceClassWrappers.Find(typeId);
+	ENGINE_ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
+	wrapper = it2->value;
 }
 
 static void ResourceCreate(WrenVM* vm)
@@ -416,15 +416,17 @@ static void GetResourceCallInfo(WrenVM* vm, Resource& res, ResourceClassWrapper&
 {
 	wrenEnsureSlots(vm, 2);
 	res = ScriptArg<Resource&>::Get(vm, 0);
-	WrenHandle* resClassHandle = wrenGetSlotHandle(vm, 1);
 
-	auto it = s_wrenClassTypeMap.find(resClassHandle->value);
-	ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
-	const auto& typeId = it->second;
+	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
+	ObjClass* objClass = wrenGetClass(vm, handle->value);
 
-	auto it2 = s_resourceClassWrappers.find(typeId);
-	ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
-	wrapper = it2->second;
+	auto it = s_wrenClassTypeMap.Find(objClass->name->hash);
+	ENGINE_ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	const auto& typeId = it->value;
+
+	auto it2 = s_resourceClassWrappers.Find(typeId);
+	ENGINE_ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
+	wrapper = it2->value;
 }
 
 static void ResourceGetData(WrenVM* vm)
@@ -437,22 +439,24 @@ static void ResourceGetData(WrenVM* vm)
 
 void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper)
 {
-	s_componentClassWrappers.insert(std::make_pair(typeId, wrapper));
+	s_componentClassWrappers.Insert(typeId, wrapper);
 }
 
 static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapper& wrapper)
 {
 	wrenEnsureSlots(vm, 2);
 	entity = ScriptArg<Entity&>::Get(vm, 0);
-	WrenHandle* cmpClassHandle = wrenGetSlotHandle(vm, 1);
 
-	auto it = s_wrenClassTypeMap.find(cmpClassHandle->value);
-	ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
-	const auto& typeId = it->second;
+	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
+	ObjClass* objClass = wrenGetClass(vm, handle->value);
 
-	auto it2 = s_componentClassWrappers.find(typeId);
-	ASSERT(it2 != s_componentClassWrappers.end(), "Component is not registered!");
-	wrapper = it2->second;
+	auto it = s_wrenClassTypeMap.Find(objClass->name->hash);
+	ENGINE_ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	const auto& typeId = it->value;
+
+	auto it2 = s_componentClassWrappers.Find(typeId);
+	ENGINE_ASSERT(it2 != s_componentClassWrappers.end(), "Component is not registered!");
+	wrapper = it2->value;
 }
 
 static void EntityHasComponent(WrenVM* vm)
@@ -516,7 +520,13 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
-		Script::DeclareEnum<DataTarget, int>("DataTarget_");
+		Script::BeginClass<DataTarget, int>("DataTarget");
+		Script::BindEnumVal<DataTarget, int, DataTarget::NONE>("none");
+		Script::BindEnumVal<DataTarget, int, DataTarget::SYSTEM>("system");
+		Script::BindEnumVal<DataTarget, int, DataTarget::DEBUG>("debug");
+		Script::BindEnumVal<DataTarget, int, DataTarget::GAME>("game");
+		Script::BindEnumVal<DataTarget, int, DataTarget::PLAYER>("player");
+		Script::EndClass();
 
 		Script::BeginClass("Data");
 		{
@@ -569,10 +579,10 @@ void Script::BindApi()
 
 	Script::BeginModule("device");
 	{
-		Script::DeclareEnum<GamepadButton, int>("GamepadButton_");
-		Script::DeclareEnum<GamepadAxis, int>("GamepadAxis_");
-		Script::DeclareEnum<MouseButton, int>("MouseButton_");
-		Script::DeclareEnum<Key, int>("Key_");
+		//Script::DeclareEnum<GamepadButton, int>("GamepadButton_");
+		//Script::DeclareEnum<GamepadAxis, int>("GamepadAxis_");
+		//Script::DeclareEnum<MouseButton, int>("MouseButton_");
+		//Script::DeclareEnum<Key, int>("Key_");
 
 		Script::BeginClass("Input");
 		{
@@ -719,7 +729,7 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
-		Script::BeginResourceClass<Texture>("Material");
+		Script::BeginResourceClass<Material>("Material");
 		{
 		}
 		Script::EndClass();
@@ -832,22 +842,22 @@ void Script::BindApi()
 
 void Script::RegisterClass(TypeId typeId)
 {
-	if (s_classRegistry.find(typeId) == s_classRegistry.end())
+	if (s_classRegistry.Find(typeId) == s_classRegistry.end())
 	{
 		ScriptClassInfo info;
 		info.moduleName = s_moduleName;
 		info.className = s_className;
 		info.typeId = typeId;
 
-		s_classRegistry.insert(std::make_pair(typeId, info));
+		s_classRegistry.Insert(typeId, info);
 	}
 }
 
 const ScriptClassInfo& Script::GetClassInfo(TypeId typeId)
 {
-	auto it = s_classRegistry.find(typeId);
-	ASSERT(it != s_classRegistry.end(), "Class is not registered!");
-	return it->second;
+	auto it = s_classRegistry.Find(typeId);
+	ENGINE_ASSERT(it != s_classRegistry.end(), "Class is not registered!");
+	return it->value;
 }
 
 void Script::SetClass(WrenVM* vm, int slot, TypeId typeId)
@@ -859,7 +869,7 @@ void Script::SetClass(WrenVM* vm, int slot, TypeId typeId)
 
 	// TODO: Test this
 	//auto it = s_classRegistry.find(typeId);
-	//ASSERT(it != s_classRegistry.end(), "Class is not registered!");
+	//ENGINE_ASSERT(it != s_classRegistry.end(), "Class is not registered!");
 	//const auto& info = it->second;
 	//wrenSetSlotHandle(vm, slot, info.handle);
 }
@@ -867,19 +877,19 @@ void Script::SetClass(WrenVM* vm, int slot, TypeId typeId)
 void Script::RegisterConstructor(std::size_t arity, const char* signature, WrenForeignMethodFn func)
 {
 	const std::size_t hash = GetClassHash(s_moduleName, s_className);
-	s_foreignConstructors.insert(std::make_pair(hash, func));
+	s_foreignConstructors.Insert(hash, func);
 }
 
 void Script::RegisterDestructor(WrenFinalizerFn func)
 {
 	const std::size_t hash = GetClassHash(s_moduleName, s_className);
-	s_foreignDestructors.insert(std::make_pair(hash, func));
+	s_foreignDestructors.Insert(hash, func);
 }
 
 void Script::RegisterFunction(bool isStatic, const char* signature, WrenForeignMethodFn func)
 {
 	const std::size_t hash = GetMethodHash(s_moduleName, s_className, isStatic, signature);
-	s_foreignMethods.insert(std::make_pair(hash, func));
+	s_foreignMethods.Insert(hash, func);
 }
 
 void Script::EnsureSlots(WrenVM* vm, int numSlots)

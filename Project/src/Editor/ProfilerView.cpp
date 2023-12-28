@@ -1,4 +1,6 @@
 #include "Editor/ProfilerView.hpp"
+
+#include "Engine/Math.hpp"
 #include "Engine/Profiler.hpp"
 #include "Engine/Time.hpp"
 #include "Engine/Containers/List.hpp"
@@ -33,7 +35,7 @@ void ProfilerView::Inspect(bool& show)
 
     for (auto& itr : entries)
     {
-        auto& e = itr.second;
+        auto& e = itr.value;
         float duration = (float)((double)e.accum.count() / 1000000.0);
         if (e.history.size() > 100)
             e.history.pop_front();
@@ -46,7 +48,7 @@ void ProfilerView::Inspect(bool& show)
         e.avg /= (float)e.history.size();
     }
     
-    float height = (float)std::max(200, (int)(20 * entries.size()));
+    float height = (float)Math::Max(200, (int)(20 * entries.Count()));
     if (ImPlot::BeginPlot("Profiler", ImVec2(-1, height)))
     {
         ImPlot::SetupAxes("Frame", "Milliseconds");
@@ -54,25 +56,25 @@ void ProfilerView::Inspect(bool& show)
         ImPlot::SetupLegend(ImPlotLocation_NorthWest, ImPlotLegendFlags_Outside);
         for (auto& itr : entries)
         {
-            auto& e = itr.second;
+            auto& e = itr.value;
     
             List<float> vals;//(
                 //e.history.begin(),
                 //e.history.end());
     
             ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
-            ImPlot::PlotShaded(itr.first.c_str(), vals.Data(), (int)vals.Count());
+            ImPlot::PlotShaded(itr.key.c_str(), vals.Data(), (int)vals.Count());
             ImPlot::PopStyleVar();
-            ImPlot::PlotLine(itr.first.c_str(), vals.Data(), (int)vals.Count());
+            ImPlot::PlotLine(itr.key.c_str(), vals.Data(), (int)vals.Count());
         }
         ImPlot::EndPlot();
     }
     
     for (auto& itr : entries)
-        ImGui::LabelText(itr.first.c_str(), "%f ms", itr.second.avg);
+        ImGui::LabelText(itr.key.c_str(), "%f ms", itr.value.avg);
 
     ImGui::End();
 
     for (auto& itr : entries)
-        itr.second.accum = {};
+        itr.value.accum = {};
 }

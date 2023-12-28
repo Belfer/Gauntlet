@@ -1,5 +1,5 @@
 import "core" for Enum
-
+/*
 var GamepadButton = Enum.decl("GamepadButton", [
     "south"            , 0,
     "east"             , 1,
@@ -70,7 +70,7 @@ var Key = Enum.decl("Key", [
 
     // TODO: add more keys
 ])
-
+*/
 class Input {
     foreign static getAxis(axis)
     foreign static getButton(button)

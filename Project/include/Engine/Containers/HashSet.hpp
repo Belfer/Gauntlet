@@ -29,7 +29,7 @@ public:
 
 	void Insert(const TVal& val)
 	{
-		ASSERT(m_count < m_capacity);
+		ENGINE_ASSERT(m_count < m_capacity);
 
 		std::hash<TVal> hashFn;
 		SizeType hash = hashFn(val);

@@ -150,7 +150,14 @@ struct DrawCmd
 
 void Renderer::Render()
 {
-	std::vector<DrawCmd> drawList;
+	const f32 clearColor[] = { 0.350f, 0.350f, 0.350f, 1.0f };
+
+	TextureHandle renderTarget = Graphics::GetCurrentBackBufferRT();
+	TextureHandle depthStencil = Graphics::GetDepthBuffer();
+	Graphics::ClearRenderTarget(renderTarget, clearColor);
+	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
+
+	/*std::vector<DrawCmd> drawList;
 	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
 		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
@@ -160,13 +167,6 @@ void Renderer::Render()
 			//cmd.material = mr.GetMaterial().GetData<Material>();
 			drawList.emplace_back(cmd);
 		});
-
-	const f32 clearColor[] = { 0.350f, 0.350f, 0.350f, 1.0f };
-
-	TextureHandle renderTarget = Graphics::GetCurrentBackBufferRT();
-	TextureHandle depthStencil = Graphics::GetDepthBuffer();
-	Graphics::ClearRenderTarget(renderTarget, clearColor);
-	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
 
 	for (auto& draw : drawList)
 	{
@@ -196,7 +196,7 @@ void Renderer::Render()
 		//Graphics::DrawIndexed(attribs);
 
 		draw.mesh.Draw();
-	}
+	}*/
 }
 
 void Renderer::Clean()

@@ -18,81 +18,81 @@ template <typename TData>
 class ResourceData
 {
 public:
-	static HashMap<std::size_t, TData>& GetStorage()
+	static HashMap<SizeType, TData>& GetStorage()
 	{
-		static HashMap<std::size_t, TData> storage;
+		static HashMap<SizeType, TData> storage;
 		return storage;
 	}
 
-	static std::size_t MakeHash(const String& filename, ResourceStorage storage)
+	static SizeType MakeHash(const String& filename, ResourceStorage storage)
 	{
 		static const std::hash<String> s_stringHashFn;
-		return Type<TData>::Id() ^ s_stringHashFn(filename) ^ (std::size_t)storage;
+		return Type<TData>::Id() ^ s_stringHashFn(filename) ^ (SizeType)storage;
 	}
 
-	static const TData& GetData(std::size_t hash)
+	static const TData& GetData(SizeType hash)
 	{
-		auto it = GetStorage().find(hash);
-		ASSERT(it != GetStorage().end());
-		return it->second;
+		auto it = GetStorage().Find(hash);
+		ENGINE_ASSERT(it != GetStorage().end());
+		return it->value;
 	}
 
-	static bool IsLoaded(std::size_t hash)
+	static bool IsLoaded(SizeType hash)
 	{
-		return GetStorage().find(hash) != GetStorage().end();
+		return GetStorage().Contains(hash);
 	}
 
-	static bool LoadImpl(std::size_t hash, const String& filename)
+	static bool LoadImpl(SizeType hash, const String& filename)
 	{
 		TData data;
 		auto& storage = GetStorage();
 
-		auto it = storage.find(hash);
+		auto it = storage.Find(hash);
 		if (it != storage.end())
 			return true;
 
 		if (!Load(filename, data))
 			return false;
 
-		storage.insert(std::make_pair(hash, data));
+		storage.Insert(hash, data);
 		return true;
 	}
 
-	static bool LoadDataImpl(std::size_t hash, void* pData)
+	static bool LoadDataImpl(SizeType hash, void* pData)
 	{
 		const TData& data = *reinterpret_cast<TData*>(pData);
 		auto& storage = GetStorage();
 
-		auto it = storage.find(hash);
+		auto it = storage.Find(hash);
 		if (it != storage.end())
 			return true;
 
-		storage.insert(std::make_pair(hash, data));
+		storage.Insert(hash, data);
 		return true;
 	}
 
-	static bool SaveImpl(std::size_t hash, const String& filename)
+	static bool SaveImpl(SizeType hash, const String& filename)
 	{
 		auto& storage = GetStorage();
 
-		auto it = storage.find(hash);
-		ASSERT(it != storage.end(), "Data for resource not found!");
+		auto it = storage.Find(hash);
+		ENGINE_ASSERT(it != storage.end(), "Data for resource not found!");
 
-		if (!Save(filename, it->second))
+		if (!Save(filename, it->value))
 			return false;
 
 		return true;
 	}
 
-	static bool UnloadImpl(std::size_t hash)
+	static bool UnloadImpl(SizeType hash)
 	{
 		auto& storage = GetStorage();
 
-		auto it = storage.find(hash);
+		auto it = storage.Find(hash);
 		if (it == storage.end())
 			return false;
 
-		storage.erase(it);
+		storage.Remove(it);
 		return true;
 	}
 
@@ -102,11 +102,11 @@ public:
 
 struct MetaResource
 {
-	using IsLoadedFn = bool(*)(std::size_t);
-	using LoadFn = bool(*)(std::size_t, const String&);
-	using LoadDataFn = bool(*)(std::size_t, void*);
-	using SaveFn = bool(*)(std::size_t, const String& filename);
-	using UnloadFn = bool(*)(std::size_t);
+	using IsLoadedFn = bool(*)(SizeType);
+	using LoadFn = bool(*)(SizeType, const String&);
+	using LoadDataFn = bool(*)(SizeType, void*);
+	using SaveFn = bool(*)(SizeType, const String& filename);
+	using UnloadFn = bool(*)(SizeType);
 
 	IsLoadedFn isLoadedFn = nullptr;
 	LoadFn loadFn = nullptr;
@@ -119,7 +119,7 @@ class Resource
 {
 public:
 	Resource() {}
-	Resource(std::size_t hash, const MetaResource& meta)
+	Resource(SizeType hash, const MetaResource& meta)
 		: m_hash(hash)
 		, m_meta(meta)
 	{}
@@ -127,7 +127,7 @@ public:
 	template <typename TData>
 	static Resource Create(const String& filename)
 	{
-		std::size_t hash = ResourceData<TData>::MakeHash(filename, ResourceStorage::DISK);
+		SizeType hash = ResourceData<TData>::MakeHash(filename, ResourceStorage::DISK);
 
 		MetaResource meta;
 		meta.isLoadedFn = ResourceData<TData>::IsLoaded;
@@ -149,10 +149,10 @@ public:
 
 	//inline TypeId GetDataType() const {}
 		
-	inline std::size_t GetHash() const { return m_hash; }
+	inline SizeType GetHash() const { return m_hash; }
 	inline bool IsValid() const { return m_hash != -1; }
 
-	//inline const std::string& GetFilename() const { return GetResource(m_hash).filename; }
+	//inline const String& GetFilename() const { return GetResource(m_hash).filename; }
 	//inline ResourceStorage GetStorageType() const { return GetResource(m_hash).storage; }
 
 	inline bool IsLoaded() const { return m_meta.isLoadedFn(m_hash); }
@@ -162,7 +162,7 @@ public:
 	inline bool Unload() const { return m_meta.unloadFn(m_hash); }
 
 private:
-	std::size_t m_hash = -1;
+	SizeType m_hash = -1;
 	MetaResource m_meta;
 };
 

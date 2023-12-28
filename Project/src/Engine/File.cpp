@@ -177,7 +177,7 @@ List<char> File::ReadBinaryFile(const String& filename)
 	if (file.read(buffer.Data(), size))
 		return  buffer;
 
-	ASSERT(false);
+	ENGINE_ASSERT(false);
 	return List<char>();
 }
 
@@ -227,7 +227,7 @@ void File::AddWildcard(const String& wildcard, const String& value)
 		if (!CreateDirectory(value))
 		{
 			Log::Error("Failed to create directory!");
-			ASSERT(false, "Create directory failed!");
+			ENGINE_ASSERT(false, "Create directory failed!");
 		}
 	}
 	s_wildcards[wildcard] = value;
@@ -256,8 +256,8 @@ String File::GetPath(const String& filename)
 
 	for (const auto& p : s_wildcards)
 	{
-		if (filepath.find(p.first) != String::npos)
-			filepath = StringReplace(filepath, p.first, p.second);
+		if (filepath.find(p.key) != String::npos)
+			filepath = StringReplace(filepath, p.key, p.value);
 	}
 
 	return filepath;
@@ -282,9 +282,9 @@ bool File::CreateDirectory(const String& path)
 	}
 	return ret;
 #elif defined(PLATFORM_LINUX)
-	ASSERT(false, "Create directory not supported!");
+	ENGINE_ASSERT(false, "Create directory not supported!");
 #else
-	ASSERT(false, "Create directory not supported!");
+	ENGINE_ASSERT(false, "Create directory not supported!");
 #endif
 }
 
@@ -375,7 +375,7 @@ bool File::ListFiles(const String& root, List<FileHandle>& files)
 
 #else
 
-	ASSERT(false, "Find file not supported!");
+	ENGINE_ASSERT(false, "Find file not supported!");
 	return false;
 
 #endif

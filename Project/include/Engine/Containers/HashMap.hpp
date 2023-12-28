@@ -2,29 +2,37 @@
 
 #include "Engine/Memory.hpp"
 
-#include <unordered_map>
+template <typename TKey, typename TVal>
+struct HashMapPair
+{
+	SizeType hash = 0;
+
+	TKey key{};
+	TVal value{};
+};
 
 template <typename TKey, typename TVal>
-using HashMap = std::unordered_map<TKey, TVal>;
-
-/*template <typename TKey, typename TVal>
 class HashMap
 {
 public:
-	using SizeType = std::size_t;
+	//using hasher = _Hasher;
+	using key_type = TKey;
+	using value_type = TVal;
+	//using key_equal = _Keyeq;
 
+public:
 	explicit HashMap(SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
 		: m_alloc(alloc)
 		, m_count(0)
 		, m_capacity(capacity)
-		, m_pData(alloc.NewArray<Pair>(capacity))
+		, m_pData(alloc.NewArray<HashMapPair<TKey, TVal>>(capacity))
 	{}
 
 	HashMap(const HashMap& other)
 		: m_alloc(other.m_alloc)
 		, m_count(other.m_count)
 		, m_capacity(other.m_capacity)
-		, m_pData(other.m_alloc.NewArray<TVal>(other.m_capacity))
+		, m_pData(other.m_alloc.NewArray<HashMapPair<TKey, TVal>>(other.m_capacity))
 	{
 		Memory::Copy(other.m_pData, m_pData, m_capacity);
 	}
@@ -36,13 +44,13 @@ public:
 
 		m_count = other.m_count;
 		m_capacity = other.m_capacity;
-			
-		m_pData = m_alloc.NewArray<TVal>(m_capacity);
+		
+		// TODO: Copy data or reference the same memory?
+		m_pData = m_alloc.NewArray<HashMapPair<TKey, TVal>>(m_capacity);
 		Memory::Copy(other.m_pData, m_pData, m_capacity);
 
 		return *this;
 	}
-
 
 	~HashMap()
 	{
@@ -51,105 +59,62 @@ public:
 		m_count = 0;
 	}
 
-	void Insert(const TKey& key, const TVal& val)
-	{
-		ASSERT(m_count < m_capacity);
-
-		std::hash<TKey> hashFn;
-		SizeType hash = hashFn(key);
-
-		SizeType index = hash % m_capacity;
-		while (true)
-		{
-			Pair& pair = *(m_pData + index);
-			if (pair.hash == 0)
-			{
-				pair.hash = hash;
-				pair.value = val;
-
-				m_count++;
-				return;
-			}
-
-			index = (index + 1) % m_capacity;
-		}
-	}
-
-	bool Contains(const TKey& key)
-	{
-		std::hash<TKey> hashFn;
-		SizeType hash = hashFn(key);
-
-		SizeType index = hash % m_capacity;
-		SizeType start = index;
-		while (true)
-		{
-			Pair& pair = *(m_pData + index);
-			if (pair.hash == 0)
-				return false;
-				
-			if (pair.hash == hash)
-				return true;
-
-			index = (index + 1) % m_capacity;
-			if (index == start)
-				return false;
-		}
-	}
-
-	TVal& Get(const TKey& key)
-	{
-		std::hash<TKey> hashFn;
-		SizeType hash = hashFn(key);
-
-		SizeType index = hash % m_capacity;
-		SizeType start = index;
-		while (true)
-		{
-			Pair& pair = *(m_pData + index);
-			ASSERT(pair.hash != 0);
-
-			if (pair.hash == hash)
-				return pair.value;
-
-			index = (index + 1) % m_capacity;
-			ASSERT(index != start);
-		}
-	}
-
 public:
-	/*class Iterator
+	class Iterator
 	{
 	private:
-		TVal* m_ptr;
+		const HashMap<TKey, TVal>* m_pMap;
+		SizeType m_current;
 
 	public:
 		explicit Iterator()
-			: m_ptr(nullptr)
+			: m_pMap(nullptr)
+			, m_current(0)
 		{
 		}
-		explicit Iterator(TVal* ptr)
-			: m_ptr(ptr)
+
+		explicit Iterator(const HashMap<TKey, TVal>* pMap, SizeType index)
+			: m_pMap(pMap)
+			, m_current(index)
 		{
+			while (m_current < m_pMap->m_capacity && m_pMap->At(m_current)->hash == 0)
+			{
+				++m_current;
+			}
 		}
-		bool operator==(const Iterator& rhs) const
+
+		inline bool operator==(const Iterator& rhs) const
 		{
-			return m_ptr == rhs.m_ptr;
+			return m_pMap == rhs.m_pMap && m_current == rhs.m_current;
 		}
-		bool operator!=(const Iterator& rhs) const
+
+		inline bool operator!=(const Iterator& rhs) const
 		{
 			return !(*this == rhs);
 		}
-		TVal& operator*() const
+
+		inline HashMapPair<TKey, TVal>& operator*() const
 		{
-			return *m_ptr;
+			return *m_pMap->At(m_current);
 		}
-		Iterator& operator++()
+
+		inline HashMapPair<TKey, TVal>* operator->() const
 		{
-			++m_ptr;
+			return m_pMap->At(m_current);
+		}
+
+		inline Iterator& operator++()
+		{
+			++m_current;
+			while (m_current < m_pMap->m_capacity && m_pMap->At(m_current)->hash == 0)
+			{
+				++m_current;
+			}
+
 			return *this;
 		}
-		Iterator operator++(int)
+
+		inline Iterator operator++(int)
 		{
 			Iterator temp(*this);
 			++*this;
@@ -157,28 +122,169 @@ public:
 		}
 	};
 
-	Iterator begin() const
+	inline Iterator begin() const
 	{
-		return Iterator(m_pData);
+		return Iterator(this, 0);
 	}
 
-	Iterator end() const
+	inline Iterator end() const
 	{
-		return Iterator(m_pData + m_count);
+		return Iterator(this, m_capacity);
+	}
+
+public:
+	inline Iterator Find(const TKey& key)
+	{
+		SizeType hash = HashFn(key);
+		SizeType index = hash % m_capacity;
+		SizeType start = index;
+		while (true)
+		{
+			const auto& pair = *At(index);
+			if (pair.hash == 0)
+				return end();
+
+			if (pair.hash == hash)
+				return Iterator(this, index);
+
+			index = (index + 1) % m_capacity;
+			if (index == start)
+				return end();
+		}
+	}
+
+	inline Iterator Insert(const TKey& key, const TVal& val)
+	{
+		if (m_count >= m_capacity)
+		{
+			Reserve(m_capacity + m_capacity);
+		}
+
+		SizeType hash = HashFn(key);
+		SizeType index = hash % m_capacity;
+		while (At(index)->hash != 0)
+		{
+			auto curr = At(index);
+			ENGINE_ASSERT(curr->hash != hash);
+			index = (index + 1) % m_capacity;
+		}
+		
+		auto& pair = *At(index);
+		pair.hash = hash;
+		pair.key = key;
+		pair.value = val;
+
+		m_count++;
+		return Iterator(this, index);
+	}
+
+	inline void Remove(Iterator it)
+	{
+		ENGINE_ASSERT(it != end());
+
+		it->hash = 0;
+		(&it->key)->~TKey();
+		(&it->value)->~TVal();
+
+		m_count--;
+	}
+
+	inline bool Contains(const TKey& key)
+	{
+		return Find(key) != end();
+	}
+
+	inline TVal& Get(const TKey& key)
+	{
+		auto& it = Find(key);
+		ENGINE_ASSERT(it != end());
+		return it->value;
+	}
+
+	inline void Reserve(SizeType newCapacity)
+	{
+		if (newCapacity <= m_capacity)
+			return;
+
+		auto pNew = m_alloc.NewArray<HashMapPair<TKey, TVal>>(newCapacity);
+		for (SizeType i = 0; i < m_capacity; ++i)
+		{
+			auto pair = m_pData[i];
+			if (pair.hash == 0)
+				continue;
+
+			pair.hash = HashFn(pair.key);
+			SizeType index = pair.hash % newCapacity;
+			while (pNew[index].hash != 0)
+			{
+				index = (index + 1) % newCapacity;
+			}
+
+			pNew[index] = pair;
+		}
+
+		m_alloc.DeleteArray(m_pData);
+		m_pData = pNew;
+		m_capacity = newCapacity;
+	}
+
+	inline void Clear()
+	{
+		for (auto it = begin(); it != end(); it++)
+		{
+			Remove(it);
+		}
+	}
+
+	inline TVal& operator[](const TKey& key)
+	{
+		auto it = Find(key);
+		if (it == end())
+		{
+			it = Insert(key, TVal{});
+			return (*it).value;
+		}
+		return Get(key);
+	}
+
+	inline const TVal& operator[](const TKey& key) const
+	{
+		return Get(key);
+	}
+
+	inline SizeType Count() const
+	{
+		return m_count;
+	}
+
+	inline SizeType Capacity() const
+	{
+		return m_capacity;
+	}
+
+	inline HashMapPair<TKey, TVal>* Data()
+	{
+		return m_pData;
 	}
 
 private:
-	struct Pair
+	inline SizeType HashFn(const TKey& key)
 	{
-		SizeType hash = 0;
-		TVal value{};
-	};
+		static std::hash<TKey> hashFn;
+		return hashFn(key);
+	}
 
+	inline HashMapPair<TKey, TVal>* At(const SizeType& index) const
+	{
+		ENGINE_ASSERT(index < m_capacity);
+		return m_pData + index;
+	}
+
+private:
 	Allocator& m_alloc;
 		
 	SizeType m_count = 0;
 	SizeType m_capacity = 0;
 
-	Pair* m_pData = nullptr;
+	HashMapPair<TKey, TVal>* m_pData = nullptr;
 };
-*/

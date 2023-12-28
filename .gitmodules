@@ -53,3 +53,6 @@
 [submodule "Project/extern/free-fonts"]
 	path = Project/extern/free-fonts
 	url = https://github.com/jenskutilek/free-fonts.git
+[submodule "Project/extern/googletest"]
+	path = Project/extern/googletest
+	url = https://github.com/google/googletest.git

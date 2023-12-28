@@ -1,5 +1,9 @@
 cmake_minimum_required (VERSION 3.1)
 
+# GoogleTest
+set (gtest_force_shared_crt ON)
+add_subdirectory (googletest)
+
 # Ctti lib
 add_subdirectory (ctti)
 

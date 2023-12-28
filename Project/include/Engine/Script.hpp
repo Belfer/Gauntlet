@@ -52,12 +52,16 @@ public:
 	static void BeginModule(const char* moduleName);
 	static void EndModule();
 
-	template<typename T, typename... Args>
+	template <typename T, typename... Args>
 	static void BeginClass(const char* className);
 	static void BeginClass(const char* className);
 
-	template<typename T, typename TBase>
-	static void DeclareEnum(const char* className);
+	// TODO: Find a better way to bind enums (requires a proper c++ backend for enums!)
+	//template <typename T, typename TBase>
+	//static void BeginEnumClass(const char* className);
+
+	template <typename T, typename U, const U Val>
+	static void BindEnumVal(const char* signature);
 
 	template <typename TData>
 	static void BeginResourceClass(const char* className);
@@ -335,7 +339,7 @@ struct ScriptArgArray
 	{
 		Array<T, Size> val;
 		int count = ScriptArg<void*>::GetListCount(vm, slot);
-		ASSERT(Size == count, "List does not match size of array!");
+		ENGINE_ASSERT(Size == count, "List does not match size of array!");
 		for (int i = 0; i < count; i++)
 		{
 			ScriptArg<void*>::GetListElement(vm, slot, i, 0);
@@ -552,6 +556,18 @@ private:
 	}
 };
 
+template<typename T, typename U, const U Val>
+class ScriptEnumVal
+{
+private:
+	friend class Script;
+
+	static void Get(WrenVM* vm)
+	{
+		ScriptArg<T>::Set(vm, 0, T(Val));
+	}
+};
+
 template<typename T, typename... Args, std::size_t... index>
 void Script::Construct(WrenVM* vm, void* memory, meta::index_sequence<index...>)
 {
@@ -588,11 +604,17 @@ void Script::BeginClass(const char* className)
 	RegisterDestructor(finalize);
 }
 
-template<typename T, typename TBase>
-void Script::DeclareEnum(const char* className)
+//template<typename T, typename TBase>
+//void Script::DeclareEnum(const char* className)
+//{
+//	Script::BeginClass<T, TBase>(className);
+//	Script::EndClass();
+//}
+
+template <typename T, typename U, const U Val>
+void Script::BindEnumVal(const char* signature)
 {
-	Script::BeginClass<T, TBase>(className);
-	Script::EndClass();
+	RegisterFunction(true, signature, ScriptEnumVal<T, U, Val>::Get);
 }
 
 template <typename TData>

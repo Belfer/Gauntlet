@@ -61,7 +61,7 @@ static bool InspectStorage(HashMap<String, T>& storage)
 	bool changed = false;
 	for (auto& data : storage)
 	{
-		if (Widget::Edit(data.first.c_str(), data.second))
+		if (Widget::Edit(data.key.c_str(), data.value))
 		{
 			// TODO: Notify change
 			changed = true;

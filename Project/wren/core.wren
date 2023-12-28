@@ -32,13 +32,22 @@ class Time {
     foreign static deltaTime
 }
 
-var DataTarget = Enum.decl("DataTarget", [
+/*var DataTarget = Enum.decl("DataTarget", [
     "none"      , 0,
     "system"    , 1,
     "debug"     , 2,
     "game"      , 3,
     "player"    , 4
-])
+])*/
+
+foreign class DataTarget {
+    construct new(i) {}
+    foreign static none
+    foreign static system
+    foreign static debug
+    foreign static game
+    foreign static player
+}
 
 class Data {
     static getBool(name, value) { getBool(name, value, DataTarget.game) }

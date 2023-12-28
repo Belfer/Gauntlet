@@ -43,12 +43,80 @@ public:
 		m_count = 0;
 	}
 
+public:
+	class Iterator
+	{
+	private:
+		TVal* m_ptr;
+
+	public:
+		explicit Iterator()
+			: m_ptr(nullptr)
+		{
+		}
+		explicit Iterator(TVal* ptr)
+			: m_ptr(ptr)
+		{
+		}
+
+		inline bool operator==(const Iterator& rhs) const
+		{
+			return m_ptr == rhs.m_ptr;
+		}
+
+		inline bool operator!=(const Iterator& rhs) const
+		{
+			return !(*this == rhs);
+		}
+
+		inline TVal& operator*() const
+		{
+			return *m_ptr;
+		}
+
+		inline Iterator& operator++()
+		{
+			++m_ptr;
+			return *this;
+		}
+
+		inline Iterator operator++(int)
+		{
+			Iterator temp(*this);
+			++*this;
+			return temp;
+		}
+	};
+
+	inline Iterator begin() const
+	{
+		return Iterator(m_pData);
+	}
+
+	inline Iterator end() const
+	{
+		return Iterator(m_pData + m_count);
+	}
+
+public:
 	inline void Add(const TVal& obj)
 	{
 		if (m_count == m_capacity)
 			Reserve(m_capacity * 2);
 
 		m_pData[m_count++] = obj;
+	}
+
+	inline TVal& Get(SizeType index)
+	{
+		ENGINE_ASSERT(index < m_count);
+		return *(m_pData + index);
+	}
+
+	inline const TVal& Get(SizeType index) const
+	{
+		ENGINE_ASSERT(index < m_count);
+		return *(m_pData + index);
 	}
 
 	inline void Remove(SizeType index, SizeType count = 1)
@@ -63,33 +131,6 @@ public:
 			pObj->~TVal();
 			m_count--;
 		}
-	}
-
-	inline SizeType Count() const
-	{
-		return m_count;
-	}
-
-	inline SizeType Capacity() const
-	{
-		return m_capacity;
-	}
-
-	inline TVal& operator[](SizeType index)
-	{
-		ASSERT(index < m_count);
-		return *(m_pData + index);
-	}
-
-	inline const TVal& operator[](SizeType index) const
-	{
-		ASSERT(index < m_count);
-		return *(m_pData + index);
-	}
-
-	inline TVal* Data()
-	{
-		return m_pData;
 	}
 
 	inline void Reserve(SizeType size)
@@ -117,54 +158,41 @@ public:
 		}
 	}
 
-public:
-	class Iterator
+	inline void Clear()
 	{
-	private:
-		TVal* m_ptr;
+		for (auto it : *this)
+		{
+			it->hash = 0;
+			(&it->key)->~TKey();
+			(&it->value)->~TVal();
+		}
 
-	public:
-		explicit Iterator()
-			: m_ptr(nullptr)
-		{
-		}
-		explicit Iterator(TVal* ptr)
-			: m_ptr(ptr)
-		{
-		}
-		bool operator==(const Iterator& rhs) const
-		{
-			return m_ptr == rhs.m_ptr;
-		}
-		bool operator!=(const Iterator& rhs) const
-		{
-			return !(*this == rhs);
-		}
-		TVal& operator*() const
-		{
-			return *m_ptr;
-		}
-		Iterator& operator++()
-		{
-			++m_ptr;
-			return *this;
-		}
-		Iterator operator++(int)
-		{
-			Iterator temp(*this);
-			++*this;
-			return temp;
-		}
-	};
-
-	Iterator begin() const
-	{
-		return Iterator(m_pData);
+		m_count = 0;
 	}
 
-	Iterator end() const
+	inline TVal& operator[](SizeType index)
 	{
-		return Iterator(m_pData + m_count);
+		return Get(index);
+	}
+
+	inline const TVal& operator[](SizeType index) const
+	{
+		return Get(index);
+	}
+
+	inline SizeType Count() const
+	{
+		return m_count;
+	}
+
+	inline SizeType Capacity() const
+	{
+		return m_capacity;
+	}
+
+	inline TVal* Data()
+	{
+		return m_pData;
 	}
 
 private:

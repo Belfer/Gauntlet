@@ -176,7 +176,7 @@ void Graphics::CreateShader(const ShaderInfo& info, ShaderHandle& shader)
 
     ShaderImpl shader_impl;
     shader_impl.handle = shader_handle;
-    s_shaders.insert(std::make_pair(shader_handle, shader_impl));
+    s_shaders.Insert(shader_handle, shader_impl);
 }
 
 static GLenum GetValueType(ValueType vt)
@@ -231,7 +231,7 @@ void Graphics::CreatePipeline(const PipelineInfo& info, Pipeline& pipeline)
     PipelineImpl pipeline_impl;
     pipeline_impl.program = program_handle;
     pipeline_impl.vao = vao_handle;
-    s_pipelines.insert(std::make_pair(program_handle, pipeline_impl));
+    s_pipelines.Insert(program_handle, pipeline_impl);
 }
 
 void Graphics::ClearRenderTarget(const TextureHandle& rt, const float clearColor[4])
@@ -304,7 +304,7 @@ void Graphics::CreateBuffer(const BufferInfo& info, BufferHandle& buffer)
     buffer_impl.target = target;
     buffer_impl.usage = usage;
     buffer_impl.stride = info.strideBytes;
-    s_buffers.insert(std::make_pair(buffer_handle, buffer_impl));
+    s_buffers.Insert(buffer_handle, buffer_impl);
 }
 
 void Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data, BufferHandle& buffer)
@@ -329,7 +329,7 @@ void Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data, Buff
     buffer_impl.usage = usage;
     buffer_impl.stride = info.strideBytes;
 
-    s_buffers.insert(std::make_pair(buffer_handle, buffer_impl));
+    s_buffers.Insert(buffer_handle, buffer_impl);
 }
 
 void Graphics::UpdateBuffer(const BufferHandle& buffer, const BufferData& data)
@@ -461,12 +461,12 @@ static bool InitializeImGui(GLFWwindow* glfwWindow)
     //config.OversampleH = 8;
     //config.OversampleV = 8;
 
-    //std::string fontpath = fileio::get_path("[games]/shared/fonts/FontAwesome5FreeSolid900.otf");
+    //String fontpath = fileio::get_path("[games]/shared/fonts/FontAwesome5FreeSolid900.otf");
     //io.Fonts->AddFontFromFileTTF(fontpath.c_str(), iconSize * UIScale, &config, icons_ranges);
 
     const String iniPath = File::GetPath("[save]/imgui.ini");
     const char* constStr = iniPath.c_str();
-    const std::size_t pathSize = iniPath.size() + 1;
+    const SizeType pathSize = iniPath.size() + 1;
     char* str = new char[pathSize];
     strcpy_s(str, pathSize, constStr);
     io.IniFilename = str;
@@ -738,7 +738,7 @@ static Mat4 AssimpMat4(const aiMatrix4x4& m)
 
 static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& data)
 {
-    for (std::size_t i = 0; i < pNode->mNumChildren; ++i)
+    for (SizeType i = 0; i < pNode->mNumChildren; ++i)
     {
         auto pChild = pNode->mChildren[i];
         AssimpLoadNode(pScene, pChild, data);
@@ -747,7 +747,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
     if (pNode->mNumMeshes == 0)
         return;
 
-    ASSERT(pNode->mNumMeshes == 1 && "Only single meshes supported!");
+    ENGINE_ASSERT(pNode->mNumMeshes == 1 && "Only single meshes supported!");
 
     List<Vec3> vertices;
     List<Vec4> colors;
@@ -757,7 +757,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
 
     List<i32> triangles;
 
-    for (std::size_t m = 0; m < pNode->mNumMeshes; ++m)
+    for (SizeType m = 0; m < pNode->mNumMeshes; ++m)
     {
         auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];
 
@@ -775,7 +775,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
         tangents.Resize(pMesh->mNumVertices);
         uvs.Resize(pMesh->mNumVertices);
 
-        for (std::size_t v = 0; v < pMesh->mNumVertices; ++v)
+        for (SizeType v = 0; v < pMesh->mNumVertices; ++v)
         {
             auto& vert = vertices[v];
 
@@ -850,12 +850,12 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
 
         triangles.Resize(pMesh->mNumFaces * 3);
 
-        for (std::size_t f = 0; f < pMesh->mNumFaces; ++f)
+        for (SizeType f = 0; f < pMesh->mNumFaces; ++f)
         {
             const auto& face = pMesh->mFaces[f];
-            ASSERT(face.mNumIndices == 3 && "Only triangles are supported!");
+            ENGINE_ASSERT(face.mNumIndices == 3 && "Only triangles are supported!");
 
-            std::size_t idx = f * 3;
+            SizeType idx = f * 3;
             triangles[idx + 0] = face.mIndices[0];
             triangles[idx + 1] = face.mIndices[1];
             triangles[idx + 2] = face.mIndices[2];
@@ -868,7 +868,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
 
 static void AssimpCalcHierarchy(const aiScene* pScene, HashMap<String, Mat4>& matrices, f32 animTime, aiNode* pNode, const aiMatrix4x4& parent)
 {
-    /*std::string name = pNode->mName.C_Str();
+    /*String name = pNode->mName.C_Str();
 
     const aiAnimation* pAnimation = pScene->mAnimations[0];
 
@@ -903,12 +903,12 @@ static void AssimpCalcHierarchy(const aiScene* pScene, HashMap<String, Mat4>& ma
 
     matrices[name] = m_GlobalInverseTransform * GlobalTransformation * m_BoneInfo[BoneIndex].BoneOffset;
 
-    for (std::size_t i = 0; i < pNode->mNumChildren; i++) {
+    for (SizeType i = 0; i < pNode->mNumChildren; i++) {
         Assimp_CalcHierarchy(pScene, matrices, animTime, pNode->mChildren[i], global);
     }*/
 }
 
-//static bool AssimpLoadTextureResource(const std::string& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
+//static bool AssimpLoadTextureResource(const String& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
 //{
 //    int numTextures = pMaterial->GetTextureCount(type);
 //    if (numTextures == 0)
@@ -974,7 +974,7 @@ bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
     //if (pScene->HasMaterials())
     //{
     //    data.materials.resize(pScene->mNumMaterials);
-    //    for (std::size_t i = 0; i < pScene->mNumMaterials; ++i)
+    //    for (SizeType i = 0; i < pScene->mNumMaterials; ++i)
     //    {
     //        const auto pMaterial = pScene->mMaterials[i];
     //        auto& material = data.materials[i];
@@ -1008,12 +1008,12 @@ bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
     //    rootInvMatrix = rootInvMatrix.Inverse();
     //
     //    data.animations.resize(pScene->mNumAnimations);
-    //    for (std::size_t i = 0; i < pScene->mNumAnimations; ++i)
+    //    for (SizeType i = 0; i < pScene->mNumAnimations; ++i)
     //    {
     //        const auto pAnim = pScene->mAnimations[i];
     //        auto& anim = data.animations[i];
     //
-    //        for (std::size_t j = 0; j < pAnim->mNumChannels; ++j)
+    //        for (SizeType j = 0; j < pAnim->mNumChannels; ++j)
     //        {
     //            const auto pChannel = pAnim->mChannels[j];
     //            std::vector<Mat4> keyframes;
@@ -1028,7 +1028,7 @@ bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
     //            f32 ticks = time * tps;
     //            f32 animTime = glm::mod(ticks, (f32)pAnim->mDuration);
     //
-    //            std::unordered_map<std::string, glm::mat4> matrices;
+    //            std::unordered_map<String, glm::mat4> matrices;
     //            Assimp_CalcHierarchy(pScene, matrices, animTime, pScene->mRootNode, pScene->mRootNode->mTransformation);
     //
     //            for (const auto& it : matrices)
@@ -1051,7 +1051,7 @@ bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
     List<Vertex> vertices;
     vertices.Resize(data.GetVertices().Count());
 
-    for (std::size_t i = 0; i < vertices.Count(); i++)
+    for (SizeType i = 0; i < vertices.Count(); i++)
     {
         auto& v = vertices[i];
         v.pos = data.GetVertices()[i];

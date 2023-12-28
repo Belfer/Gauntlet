@@ -73,23 +73,23 @@ public:
 
     inline TData& New(std::size_t idx)
     {
-        ASSERT(m_used[idx] == false, "New called on used index!");
+        ENGINE_ASSERT(m_used[idx] == false, "New called on used index!");
         m_used[idx] = true;
         return Get(idx);
     }
 
     inline TData& Get(std::size_t idx)
     {
-        ASSERT(idx < GetSize(), "Index out of bounds!");
-        ASSERT(IsUsed(idx), "Index is not used!");
+        ENGINE_ASSERT(idx < GetSize(), "Index out of bounds!");
+        ENGINE_ASSERT(IsUsed(idx), "Index is not used!");
 
         return m_data[idx];
     }
 
     inline const TData& Get(std::size_t idx) const
     {
-        ASSERT(idx < GetSize(), "Index out of bounds!");
-        ASSERT(IsUsed(idx), "Index is not used!");
+        ENGINE_ASSERT(idx < GetSize(), "Index out of bounds!");
+        ENGINE_ASSERT(IsUsed(idx), "Index is not used!");
 
         return m_data[idx];
     }
@@ -108,8 +108,8 @@ public:
 
     inline TData& Set(std::size_t idx)
     {
-        ASSERT(idx < GetSize(), "Index out of bounds!");
-        ASSERT(IsUsed(idx), "Setting data to unused index!");
+        ENGINE_ASSERT(idx < GetSize(), "Index out of bounds!");
+        ENGINE_ASSERT(IsUsed(idx), "Setting data to unused index!");
 
         return m_data[idx];
     }
@@ -122,8 +122,8 @@ public:
 
     inline void Set(std::size_t idx, const TData& data)
     {
-        ASSERT(idx < GetSize(), "Index out of bounds!");
-        ASSERT(IsUsed(idx), "Setting data to unused index!");
+        ENGINE_ASSERT(idx < GetSize(), "Index out of bounds!");
+        ENGINE_ASSERT(IsUsed(idx), "Setting data to unused index!");
 
         m_data[idx] = data;
     }
@@ -140,8 +140,8 @@ public:
 
     virtual inline void Remove(std::size_t idx) override
     {
-        ASSERT(idx < GetSize(), "Index out of bounds!");
-        ASSERT(IsUsed(idx), "Index is not used!");
+        ENGINE_ASSERT(idx < GetSize(), "Index out of bounds!");
+        ENGINE_ASSERT(IsUsed(idx), "Index is not used!");
 
         m_used[idx] = false;
 
@@ -573,7 +573,7 @@ public:
     static const ComponentMask& Mask()
     {
         static const EntityId s_id = NextId();
-        ASSERT(s_id < ECS_MAX_COMPONENTS);
+        ENGINE_ASSERT(s_id < ECS_MAX_COMPONENTS);
 
         static const ComponentMask s_mask((EntityId)1 << s_id);
         return s_mask;
@@ -730,7 +730,7 @@ private:
     template <typename TCmp>
     static bool HasComponent(const Entity& entity)
     {
-        ASSERT(IsValid(entity));
+        ENGINE_ASSERT(IsValid(entity));
 
         // Get component masks
         const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
@@ -749,8 +749,8 @@ private:
     template <typename TCmp>
     static void AddComponent(const Entity& entity)
     {
-        ASSERT(IsValid(entity));
-        ASSERT(!HasComponent<TCmp>(entity));
+        ENGINE_ASSERT(IsValid(entity));
+        ENGINE_ASSERT(!HasComponent<TCmp>(entity));
 
         // Update entity component mask
         const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
@@ -802,8 +802,8 @@ private:
     template <typename TCmp>
     static TCmp& GetComponent(const Entity& entity)
     {
-        ASSERT(IsValid(entity));
-        ASSERT(HasComponent<TCmp>(entity));
+        ENGINE_ASSERT(IsValid(entity));
+        ENGINE_ASSERT(HasComponent<TCmp>(entity));
 
         // Get component masks
         const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
@@ -825,7 +825,7 @@ private:
             }
         }
 
-        ASSERT(false && "Critical error!");
+        ENGINE_ASSERT(false && "Critical error!");
         throw;
     }
 
@@ -837,8 +837,8 @@ private:
     template <typename TCmp>
     static void RemoveComponent(const Entity& entity)
     {
-        ASSERT(IsValid(entity));
-        ASSERT(HasComponent<TCmp>(entity));
+        ENGINE_ASSERT(IsValid(entity));
+        ENGINE_ASSERT(HasComponent<TCmp>(entity));
 
         const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
 
@@ -869,7 +869,7 @@ private:
             }
         }
 
-        ASSERT(false && "Critical error!");
+        ENGINE_ASSERT(false && "Critical error!");
     }
 
     /// <summary>
@@ -878,7 +878,7 @@ private:
     /// <param name="entity">Entity to destroy.</param>
     static void Destroy(Entity& entity)
     {
-        ASSERT(IsValid(entity));
+        ENGINE_ASSERT(IsValid(entity));
 
         ComponentMask& entityMask = GetComponentMask(entity);
 
@@ -928,18 +928,18 @@ private:
     /// <returns>Entity mask reference.</returns>
     static ComponentMask& GetComponentMask(const Entity& entity)
     {
-        ASSERT(IsValid(entity));
+        ENGINE_ASSERT(IsValid(entity));
         auto it = GetCmpMaskMap().find(entity.GetId());
-        ASSERT(it != GetCmpMaskMap().end());
+        ENGINE_ASSERT(it != GetCmpMaskMap().end());
 
         return it->second;
     }
 
     static Pool<ComponentHandle>& GetComponentHandles(const Entity& entity)
     {
-        ASSERT(IsValid(entity));
+        ENGINE_ASSERT(IsValid(entity));
         auto it = GetCmpHandles().find(entity.GetId());
-        ASSERT(it != GetCmpHandles().end());
+        ENGINE_ASSERT(it != GetCmpHandles().end());
 
         return it->second;
     }
@@ -1158,7 +1158,7 @@ public:
     static TSys& GetSystem()
     {
         std::size_t id = Type<TSys>::Id();
-        ASSERT(GetSystemsMap().find(id) != GetSystemsMap().end());
+        ENGINE_ASSERT(GetSystemsMap().find(id) != GetSystemsMap().end());
 
         return *static_cast<TSys*>(GetSystemsMap()[id]);
     }

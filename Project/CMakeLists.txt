@@ -77,3 +77,13 @@ target_link_libraries (Editor ${EDITOR_LIBS} ${ENGINE_LIBS})
 target_include_directories (Editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 target_compile_definitions (Editor PUBLIC EDITOR_BUILD)
+
+if (MSVC)
+	target_compile_options(Engine PUBLIC "/ZI")
+	target_link_options(Engine PUBLIC "/INCREMENTAL")
+
+	target_compile_options(Editor PUBLIC "/ZI")
+	target_link_options(Editor PUBLIC "/INCREMENTAL")
+endif ()
+
+#add_subdirectory (tests)
