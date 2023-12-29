@@ -1,47 +1,13 @@
 import "meta" for Meta
 
-class Enum {
-    // Creates a class for the Enum (with an underscore after the name to avoid duplicate definition)
-    // and returns a reference to it.
-    static decl(name, members) {
-        if (name.type != String || name == "") Fiber.abort("Name must be a non-empty string.")
-        if (members.isEmpty) Fiber.abort("An enum must have at least one member.")
-
-        name = name +  "_"
-        var s = "foreign class %(name) {\n"
-        s = s + "  construct new(i) {}\n"
-
-        var i = 0
-        while (i != members.count) {
-            var m = members[i]
-            i = i + 1
-            var v = members[i]
-            i = i + 1
-            s = s + "  static %(m) { %(name).new(%(v)) }\n"
-        }
-        var mems = members.map { |m| "\"%(m)\"" }.join(", ")
-        s = s + "  static members { [%(mems)] }\n"
-        s = s + "}\nreturn %(name)"
-
-        return Meta.compile(s).call()
-    }
-}
-
 class Time {
     foreign static time
     foreign static deltaTime
 }
 
-/*var DataTarget = Enum.decl("DataTarget", [
-    "none"      , 0,
-    "system"    , 1,
-    "debug"     , 2,
-    "game"      , 3,
-    "player"    , 4
-])*/
-
 foreign class DataTarget {
     construct new(i) {}
+    
     foreign static none
     foreign static system
     foreign static debug

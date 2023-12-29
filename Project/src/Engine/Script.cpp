@@ -11,7 +11,6 @@
 #include "Engine/Containers/String.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-
 #include "Framework/Systems/Renderer.hpp"
 #include "Framework/Components/Transform.hpp"
 #include "Framework/Components/MeshFilter.hpp"
@@ -50,6 +49,7 @@ extern "C" {
 #define ENGINE_MODULE_SRC(module) module##_wren_data
 #endif
 
+// Wren VM state handles
 static WrenVM* s_vm;
 static WrenHandle* s_gameClass = nullptr;
 static WrenHandle* s_configMethod = nullptr;
@@ -60,28 +60,34 @@ static WrenHandle* s_renderMethod = nullptr;
 static bool s_initialized = false;
 static bool s_error = false;
 
+// Wren binding context state
 static const char* s_moduleName = nullptr;
 static const char* s_className = nullptr;
 
-static HashMap<std::size_t, WrenForeignMethodFn> s_foreignMethods;
-static HashMap<std::size_t, WrenForeignMethodFn> s_foreignConstructors;
-static HashMap<std::size_t, WrenFinalizerFn> s_foreignDestructors;
-static HashMap<String, String> s_modules;
+// Wren storage for module code sources
+static HashMap<String, String> s_wrenModulesSource;
 
-static HashMap<TypeId, ScriptClassInfo> s_classRegistry;
-static HashMap<uint32_t, TypeId> s_wrenClassTypeMap;
+// Reflection mappings utility
+static HashMap<SizeType, WrenForeignMethodFn> s_foreignMethods;
+static HashMap<SizeType, WrenForeignMethodFn> s_foreignConstructors;
+static HashMap<SizeType, WrenFinalizerFn> s_foreignDestructors;
 
+static HashMap<TypeId, ScriptClassInfo> s_foreignClassRegistry;
+static HashMap<u32, TypeId> s_wrenTypeIdMap;
+
+// Extra mappings for specialized template classes
 static HashMap<TypeId, ResourceClassWrapper> s_resourceClassWrappers;
 static HashMap<TypeId, ComponentClassWrapper> s_componentClassWrappers;
 
-static std::size_t GetClassHash(const char* moduleName, const char* className)
+// Helper functions and Wren callbacks
+static SizeType GetClassHash(const char* moduleName, const char* className)
 {
 	static std::hash<String> s_strHash;
 	return s_strHash(moduleName)
 		^ s_strHash(className);
 }
 
-static std::size_t GetMethodHash(const char* moduleName, const char* className, bool isStatic, const char* signature)
+static SizeType GetMethodHash(const char* moduleName, const char* className, bool isStatic, const char* signature)
 {
 	static std::hash<String> s_strHash;
 	return s_strHash(moduleName)
@@ -97,59 +103,65 @@ static WrenForeignMethodFn WrenBindForeignMethod(WrenVM* vm, const char* moduleN
 	if (std::strcmp(moduleName, "meta") == 0)
 		return nullptr;
 
-	const std::size_t hash = GetMethodHash(moduleName, className, isStatic, signature);
+	const SizeType hash = GetMethodHash(moduleName, className, isStatic, signature);
 	const auto it = s_foreignMethods.Find(hash);
 	if (it == s_foreignMethods.end())
 		return nullptr;
 	return it->value;
 }
 
+static WrenForeignMethodFn WrenAllocate(const SizeType classHash)
+{
+	const auto it = s_foreignConstructors.Find(classHash);
+	if (it != s_foreignConstructors.end())
+		return it->value;
+	return nullptr;
+}
+
+static WrenFinalizerFn WrenFinalizer(const SizeType classHash)
+{
+	const auto it = s_foreignDestructors.Find(classHash);
+	if (it != s_foreignDestructors.end())
+		return it->value;
+	return nullptr;
+}
+
 static WrenForeignClassMethods WrenBindForeignClass(WrenVM* vm, const char* moduleName, const char* className)
 {
-	if (std::strcmp(moduleName, "random") == 0)
-		return WrenForeignClassMethods { nullptr, nullptr };
-	if (std::strcmp(moduleName, "meta") == 0)
-		return WrenForeignClassMethods{ nullptr, nullptr };
-
-	WrenForeignClassMethods methods;
+	WrenForeignClassMethods methods{};
 	methods.allocate = nullptr;
 	methods.finalize = nullptr;
 
-	const std::size_t hash = GetClassHash(moduleName, className);
-	{
-		const auto it = s_foreignConstructors.Find(hash);
-		if (it != s_foreignConstructors.end())
-			methods.allocate = it->value;
-	}
-	{
-		const auto it = s_foreignDestructors.Find(hash);
-		if (it != s_foreignDestructors.end())
-			methods.finalize = it->value;
-	}
+	if (std::strcmp(moduleName, "random") == 0) return methods;
+	if (std::strcmp(moduleName, "meta") == 0) return methods;
+
+	const SizeType classHash = GetClassHash(moduleName, className);
+	methods.allocate = WrenAllocate(classHash);
+	methods.finalize = WrenFinalizer(classHash);
 
 	return methods;
 }
 
-#define LOAD_MODULE(module, src) if (strcmp(name, #module) == 0) { res.source = src; return res; }
+#define LOAD_WREN_MODULE(module, src) if (strcmp(name, #module) == 0) { res.source = src; return res; }
 
 static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 {
 	WrenLoadModuleResult res{};
 
-	LOAD_MODULE(meta, WREN_MODULE_SRC(Meta));
-	LOAD_MODULE(random, WREN_MODULE_SRC(Random));
+	LOAD_WREN_MODULE(meta, WREN_MODULE_SRC(Meta));
+	LOAD_WREN_MODULE(random, WREN_MODULE_SRC(Random));
 
-	LOAD_MODULE(core, ENGINE_MODULE_SRC(core));
-	LOAD_MODULE(device, ENGINE_MODULE_SRC(device));
-	LOAD_MODULE(math, ENGINE_MODULE_SRC(math));
-	LOAD_MODULE(graphics, ENGINE_MODULE_SRC(graphics));
-	LOAD_MODULE(physics, ENGINE_MODULE_SRC(physics));
-	LOAD_MODULE(audio, ENGINE_MODULE_SRC(audio));
-	LOAD_MODULE(ecs, ENGINE_MODULE_SRC(ecs));
-	LOAD_MODULE(framework, ENGINE_MODULE_SRC(framework));
+	LOAD_WREN_MODULE(core, ENGINE_MODULE_SRC(core));
+	LOAD_WREN_MODULE(device, ENGINE_MODULE_SRC(device));
+	LOAD_WREN_MODULE(math, ENGINE_MODULE_SRC(math));
+	LOAD_WREN_MODULE(graphics, ENGINE_MODULE_SRC(graphics));
+	LOAD_WREN_MODULE(physics, ENGINE_MODULE_SRC(physics));
+	LOAD_WREN_MODULE(audio, ENGINE_MODULE_SRC(audio));
+	LOAD_WREN_MODULE(ecs, ENGINE_MODULE_SRC(ecs));
+	LOAD_WREN_MODULE(framework, ENGINE_MODULE_SRC(framework));
 
 	String moduleName = name;
-	if (s_modules.Find(moduleName) == s_modules.end())
+	if (s_wrenModulesSource.Find(moduleName) == s_wrenModulesSource.end())
 	{
 		String filepath;
 		if (!File::Find("[assets]", String(name) + ".wren", filepath))
@@ -159,39 +171,31 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 		}
 
 		String moduleSrc = File::ReadTextFile(filepath);
-		s_modules.Insert(moduleName, moduleSrc);
+		s_wrenModulesSource.Insert(moduleName, moduleSrc);
 	}
 
-	res.source = s_modules[moduleName].c_str();
+	res.source = s_wrenModulesSource[moduleName].c_str();
 	return res;
 }
 
-static void WrenCompile(WrenVM* vm, const char* name, const char* src)
+static void WrenWrite(WrenVM* vm, const char* text)
 {
-	String moduleName = name;
-	if (s_modules.Find(moduleName) == s_modules.end())
+	printf("%s", text);
+}
+
+static void WrenError(WrenVM* vm, WrenErrorType errorType, const char* module, const int line, const char* msg)
+{
+	switch (errorType)
 	{
-		switch (wrenInterpret(vm, name, src))
-		{
-		case WREN_RESULT_COMPILE_ERROR:
-			s_error = true;
-			printf("Compile Error!\n");
-			break;
-
-		case WREN_RESULT_RUNTIME_ERROR:
-			s_error = true;
-			printf("Runtime Error!\n");
-			break;
-
-		case WREN_RESULT_SUCCESS:
-			s_initialized = true;
-			printf("Success!\n");
-			break;
-		}
-
-		String moduleSrc = src;
-		s_modules.Insert(moduleName, moduleSrc);
+	case WREN_ERROR_COMPILE:
+		printf("[%s line %d] [Error] %s\n", module, line, msg); break;
+	case WREN_ERROR_STACK_TRACE:
+		printf("[%s line %d] in %s\n", module, line, msg); break;
+	case WREN_ERROR_RUNTIME:
+		printf("[Runtime Error] %s\n", msg); break;
 	}
+
+	s_error = true;
 }
 
 void Script::CreateVm()
@@ -201,24 +205,8 @@ void Script::CreateVm()
 
 	WrenConfiguration config;
 	wrenInitConfiguration(&config);
-	config.writeFn = [](WrenVM* vm, const char* text)
-	{
-		printf("%s", text);
-	};
-	config.errorFn = [](WrenVM* vm, WrenErrorType errorType, const char* module, const int line, const char* msg)
-	{
-		switch (errorType)
-		{
-		case WREN_ERROR_COMPILE:
-			printf("[%s line %d] [Error] %s\n", module, line, msg); break;
-		case WREN_ERROR_STACK_TRACE:
-			printf("[%s line %d] in %s\n", module, line, msg); break;
-		case WREN_ERROR_RUNTIME:
-			printf("[Runtime Error] %s\n", msg); break;
-		}
-
-		s_error = true;
-	};
+	config.writeFn = WrenWrite;
+	config.errorFn = WrenError;
 	config.bindForeignClassFn = WrenBindForeignClass;
 	config.bindForeignMethodFn = WrenBindForeignMethod;
 	config.bindForeignClassFn = WrenBindForeignClass;
@@ -265,7 +253,35 @@ void Script::DestroyVm()
 	s_foreignMethods.Clear();
 	s_foreignConstructors.Clear();
 	s_foreignDestructors.Clear();
-	s_modules.Clear();
+	s_wrenModulesSource.Clear();
+}
+
+static void WrenCompile(WrenVM* vm, const char* name, const char* src)
+{
+	String moduleName = name;
+	if (s_wrenModulesSource.Find(moduleName) == s_wrenModulesSource.end())
+	{
+		switch (wrenInterpret(vm, name, src))
+		{
+		case WREN_RESULT_COMPILE_ERROR:
+			s_error = true;
+			printf("Compile Error!\n");
+			break;
+
+		case WREN_RESULT_RUNTIME_ERROR:
+			s_error = true;
+			printf("Runtime Error!\n");
+			break;
+
+		case WREN_RESULT_SUCCESS:
+			s_initialized = true;
+			printf("Success!\n");
+			break;
+		}
+
+		String moduleSrc = src;
+		s_wrenModulesSource.Insert(moduleName, moduleSrc);
+	}
 }
 
 void Script::Configure()
@@ -285,7 +301,7 @@ void Script::Configure()
 			WrenCompile(s_vm, name.c_str(), File::ReadTextFile(path).c_str());
 		});
 
-	for (auto& it : s_classRegistry)
+	for (auto& it : s_foreignClassRegistry)
 	{
 		auto& info = it.value;
 
@@ -294,7 +310,7 @@ void Script::Configure()
 		info.handle = wrenGetSlotHandle(s_vm, 0);
 		auto objClass = wrenGetClass(s_vm, info.handle->value);
 
-		s_wrenClassTypeMap.Insert(objClass->name->hash, info.typeId);
+		s_wrenTypeIdMap.Insert(objClass->name->hash, info.typeId);
 	}
 
 	if (s_initialized && !s_error)
@@ -396,8 +412,8 @@ static void GetResourceCallInfo(WrenVM* vm, ResourceClassWrapper& wrapper)
 	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
 	ObjClass* objClass = wrenGetClass(vm, handle->value);
 
-	auto it = s_wrenClassTypeMap.Find(objClass->name->hash);
-	ENGINE_ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	auto it = s_wrenTypeIdMap.Find(objClass->name->hash);
+	ENGINE_ASSERT(it != s_wrenTypeIdMap.end(), "Class is not registered!");
 	const auto& typeId = it->value;
 
 	auto it2 = s_resourceClassWrappers.Find(typeId);
@@ -420,8 +436,8 @@ static void GetResourceCallInfo(WrenVM* vm, Resource& res, ResourceClassWrapper&
 	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
 	ObjClass* objClass = wrenGetClass(vm, handle->value);
 
-	auto it = s_wrenClassTypeMap.Find(objClass->name->hash);
-	ENGINE_ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	auto it = s_wrenTypeIdMap.Find(objClass->name->hash);
+	ENGINE_ASSERT(it != s_wrenTypeIdMap.end(), "Class is not registered!");
 	const auto& typeId = it->value;
 
 	auto it2 = s_resourceClassWrappers.Find(typeId);
@@ -450,8 +466,8 @@ static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapp
 	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
 	ObjClass* objClass = wrenGetClass(vm, handle->value);
 
-	auto it = s_wrenClassTypeMap.Find(objClass->name->hash);
-	ENGINE_ASSERT(it != s_wrenClassTypeMap.end(), "Class is not registered!");
+	auto it = s_wrenTypeIdMap.Find(objClass->name->hash);
+	ENGINE_ASSERT(it != s_wrenTypeIdMap.end(), "Class is not registered!");
 	const auto& typeId = it->value;
 
 	auto it2 = s_componentClassWrappers.Find(typeId);
@@ -521,11 +537,13 @@ void Script::BindApi()
 		Script::EndClass();
 
 		Script::BeginClass<DataTarget, int>("DataTarget");
-		Script::BindEnumVal<DataTarget, int, DataTarget::NONE>("none");
-		Script::BindEnumVal<DataTarget, int, DataTarget::SYSTEM>("system");
-		Script::BindEnumVal<DataTarget, int, DataTarget::DEBUG>("debug");
-		Script::BindEnumVal<DataTarget, int, DataTarget::GAME>("game");
-		Script::BindEnumVal<DataTarget, int, DataTarget::PLAYER>("player");
+		{
+			Script::BindEnumVal<DataTarget, int, DataTarget::NONE>("none");
+			Script::BindEnumVal<DataTarget, int, DataTarget::SYSTEM>("system");
+			Script::BindEnumVal<DataTarget, int, DataTarget::DEBUG>("debug");
+			Script::BindEnumVal<DataTarget, int, DataTarget::GAME>("game");
+			Script::BindEnumVal<DataTarget, int, DataTarget::PLAYER>("player");
+		}
 		Script::EndClass();
 
 		Script::BeginClass("Data");
@@ -579,10 +597,82 @@ void Script::BindApi()
 
 	Script::BeginModule("device");
 	{
-		//Script::DeclareEnum<GamepadButton, int>("GamepadButton_");
-		//Script::DeclareEnum<GamepadAxis, int>("GamepadAxis_");
-		//Script::DeclareEnum<MouseButton, int>("MouseButton_");
-		//Script::DeclareEnum<Key, int>("Key_");
+		Script::BeginClass<GamepadButton, int>("GamepadButton");
+		{
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::BUTTON_SOUTH>("south");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::BUTTON_EAST>("east");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::BUTTON_WEST>("west");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::BUTTON_NORTH>("north");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::SHOULDER_LEFT>("shoulderLeft");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::SHOULDER_RIGHT>("shoulderRight");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::BUTTON_SELECT>("select");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::BUTTON_START>("start");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::STICK_LEFT>("leftStickPress");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::STICK_RIGHT>("rightStickPress");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::DPAD_UP>("dPadUp");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::DPAD_RIGHT>("dPadRight");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::DPAD_DOWN>("dPadDown");
+			Script::BindEnumVal<GamepadButton, int, GamepadButton::DPAD_LEFT>("dPadLeft");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<GamepadAxis, int>("GamepadAxis");
+		{
+			Script::BindEnumVal<GamepadAxis, int, GamepadAxis::STICK_LEFT_X>("leftStickX");
+			Script::BindEnumVal<GamepadAxis, int, GamepadAxis::STICK_LEFT_Y>("leftStickY");
+			Script::BindEnumVal<GamepadAxis, int, GamepadAxis::STICK_RIGHT_X>("rightStickX");
+			Script::BindEnumVal<GamepadAxis, int, GamepadAxis::STICK_RIGHT_Y>("rightStickY");
+			Script::BindEnumVal<GamepadAxis, int, GamepadAxis::TRIGGER_LEFT>("leftTrigger");
+			Script::BindEnumVal<GamepadAxis, int, GamepadAxis::TRIGGER_RIGHT>("rightTrigger");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<MouseButton, int>("MouseButton");
+		{
+			Script::BindEnumVal<MouseButton, int, MouseButton::MOUSE_BUTTON_LEFT>("left");
+			Script::BindEnumVal<MouseButton, int, MouseButton::MOUSE_BUTTON_RIGHT>("right");
+			Script::BindEnumVal<MouseButton, int, MouseButton::MOUSE_BUTTON_MIDDLE>("middle");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<Key, int>("Key");
+		{
+			Script::BindEnumVal<Key, int, Key::RIGHT>("right");
+			Script::BindEnumVal<Key, int, Key::LEFT>("left");
+			Script::BindEnumVal<Key, int, Key::DOWN>("down");
+			Script::BindEnumVal<Key, int, Key::UP>("up");
+			Script::BindEnumVal<Key, int, Key::SPACE>("space");
+			Script::BindEnumVal<Key, int, Key::ESCAPE>("escape");
+			Script::BindEnumVal<Key, int, Key::ENTER>("enter");
+
+			Script::BindEnumVal<Key, int, Key::A>("a");
+			Script::BindEnumVal<Key, int, Key::B>("b");
+			Script::BindEnumVal<Key, int, Key::C>("c");
+			Script::BindEnumVal<Key, int, Key::D>("d");
+			Script::BindEnumVal<Key, int, Key::E>("e");
+			Script::BindEnumVal<Key, int, Key::F>("f");
+			Script::BindEnumVal<Key, int, Key::G>("g");
+			Script::BindEnumVal<Key, int, Key::H>("h");
+			Script::BindEnumVal<Key, int, Key::I>("i");
+			Script::BindEnumVal<Key, int, Key::J>("j");
+			Script::BindEnumVal<Key, int, Key::K>("k");
+			Script::BindEnumVal<Key, int, Key::L>("l");
+			Script::BindEnumVal<Key, int, Key::M>("m");
+			Script::BindEnumVal<Key, int, Key::N>("n");
+			Script::BindEnumVal<Key, int, Key::O>("o");
+			Script::BindEnumVal<Key, int, Key::P>("p");
+			Script::BindEnumVal<Key, int, Key::Q>("q");
+			Script::BindEnumVal<Key, int, Key::R>("r");
+			Script::BindEnumVal<Key, int, Key::S>("s");
+			Script::BindEnumVal<Key, int, Key::T>("t");
+			Script::BindEnumVal<Key, int, Key::U>("u");
+			Script::BindEnumVal<Key, int, Key::V>("v");
+			Script::BindEnumVal<Key, int, Key::W>("w");
+			Script::BindEnumVal<Key, int, Key::X>("x");
+			Script::BindEnumVal<Key, int, Key::Y>("y");
+			Script::BindEnumVal<Key, int, Key::Z>("z");
+		}
+		Script::EndClass();
 
 		Script::BeginClass("Input");
 		{
@@ -842,21 +932,21 @@ void Script::BindApi()
 
 void Script::RegisterClass(TypeId typeId)
 {
-	if (s_classRegistry.Find(typeId) == s_classRegistry.end())
+	if (s_foreignClassRegistry.Find(typeId) == s_foreignClassRegistry.end())
 	{
 		ScriptClassInfo info;
 		info.moduleName = s_moduleName;
 		info.className = s_className;
 		info.typeId = typeId;
 
-		s_classRegistry.Insert(typeId, info);
+		s_foreignClassRegistry.Insert(typeId, info);
 	}
 }
 
 const ScriptClassInfo& Script::GetClassInfo(TypeId typeId)
 {
-	auto it = s_classRegistry.Find(typeId);
-	ENGINE_ASSERT(it != s_classRegistry.end(), "Class is not registered!");
+	auto it = s_foreignClassRegistry.Find(typeId);
+	ENGINE_ASSERT(it != s_foreignClassRegistry.end(), "Class is not registered!");
 	return it->value;
 }
 
@@ -868,27 +958,27 @@ void Script::SetClass(WrenVM* vm, int slot, TypeId typeId)
 	wrenGetVariable(vm, info.moduleName, info.className, slot);
 
 	// TODO: Test this
-	//auto it = s_classRegistry.find(typeId);
-	//ENGINE_ASSERT(it != s_classRegistry.end(), "Class is not registered!");
+	//auto it = s_foreignClassRegistry.find(typeId);
+	//ENGINE_ASSERT(it != s_foreignClassRegistry.end(), "Class is not registered!");
 	//const auto& info = it->second;
 	//wrenSetSlotHandle(vm, slot, info.handle);
 }
 
-void Script::RegisterConstructor(std::size_t arity, const char* signature, WrenForeignMethodFn func)
+void Script::RegisterConstructor(SizeType arity, const char* signature, WrenForeignMethodFn func)
 {
-	const std::size_t hash = GetClassHash(s_moduleName, s_className);
+	const SizeType hash = GetClassHash(s_moduleName, s_className);
 	s_foreignConstructors.Insert(hash, func);
 }
 
 void Script::RegisterDestructor(WrenFinalizerFn func)
 {
-	const std::size_t hash = GetClassHash(s_moduleName, s_className);
+	const SizeType hash = GetClassHash(s_moduleName, s_className);
 	s_foreignDestructors.Insert(hash, func);
 }
 
 void Script::RegisterFunction(bool isStatic, const char* signature, WrenForeignMethodFn func)
 {
-	const std::size_t hash = GetMethodHash(s_moduleName, s_className, isStatic, signature);
+	const SizeType hash = GetMethodHash(s_moduleName, s_className, isStatic, signature);
 	s_foreignMethods.Insert(hash, func);
 }
 
@@ -925,6 +1015,6 @@ String ScriptArg<const String&>::Get(WrenVM* vm, int slot) { return String(wrenG
 void ScriptArg<const String&>::Set(WrenVM* vm, int slot, const String& val) { wrenSetSlotString(vm, slot, val.c_str()); }
 
 void* ScriptArg<void*>::Get(WrenVM* vm, int slot) { return wrenGetSlotForeign(vm, slot); }
-void* ScriptArg<void*>::Set(WrenVM* vm, int slot, int classSlot, std::size_t size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }
+void* ScriptArg<void*>::Set(WrenVM* vm, int slot, int classSlot, SizeType size) { return wrenSetSlotNewForeign(vm, slot, classSlot, size); }
 int ScriptArg<void*>::GetListCount(WrenVM* vm, int slot) { return wrenGetListCount(vm, slot); }
 void ScriptArg<void*>::GetListElement(WrenVM* vm, int listSlot, int index, int elementSlot) { wrenGetListElement(vm, listSlot, index, elementSlot); }

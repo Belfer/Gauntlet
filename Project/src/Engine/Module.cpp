@@ -10,7 +10,7 @@ struct ModuleHandle
 	ModuleShutdownFn Shutdown = nullptr;
 };
 
-static List<ModuleHandle> s_modules;
+static List<ModuleHandle> s_wrenModulesSource;
 
 void Module::Register(ModuleInitializeFn initialize, ModuleReloadFn bindApi, ModuleReloadFn reload, ModuleShutdownFn shutdown)
 {
@@ -20,33 +20,33 @@ void Module::Register(ModuleInitializeFn initialize, ModuleReloadFn bindApi, Mod
 	module.Reload = reload;
 	module.Shutdown = shutdown;
 
-	s_modules.Add(module);
+	s_wrenModulesSource.Add(module);
 }
 
 void Module::Initialize()
 {
-	for (auto& module : s_modules)
+	for (auto& module : s_wrenModulesSource)
 		if (module.Initialize)
 			module.Initialize();
 }
 
 void Module::BindApi()
 {
-	for (auto& module : s_modules)
+	for (auto& module : s_wrenModulesSource)
 		if (module.BindApi)
 			module.BindApi();
 }
 
 void Module::Reload()
 {
-	for (auto& module : s_modules)
+	for (auto& module : s_wrenModulesSource)
 		if (module.Reload)
 			module.Reload();
 }
 
 void Module::Shutdown()
 {
-	for (auto& module : s_modules)
+	for (auto& module : s_wrenModulesSource)
 		if (module.Shutdown)
 			module.Shutdown();
 }

@@ -56,13 +56,6 @@ public:
 	static void BeginClass(const char* className);
 	static void BeginClass(const char* className);
 
-	// TODO: Find a better way to bind enums (requires a proper c++ backend for enums!)
-	//template <typename T, typename TBase>
-	//static void BeginEnumClass(const char* className);
-
-	template <typename T, typename U, const U Val>
-	static void BindEnumVal(const char* signature);
-
 	template <typename TData>
 	static void BeginResourceClass(const char* className);
 
@@ -81,6 +74,9 @@ public:
 
 	template<typename T, typename U, U T::* Field>
 	static void BindSetter(const char* signature);
+
+	template <typename T, typename U, const U Val>
+	static void BindEnumVal(const char* signature);
 
 private:
 	friend class Application;
@@ -604,19 +600,6 @@ void Script::BeginClass(const char* className)
 	RegisterDestructor(finalize);
 }
 
-//template<typename T, typename TBase>
-//void Script::DeclareEnum(const char* className)
-//{
-//	Script::BeginClass<T, TBase>(className);
-//	Script::EndClass();
-//}
-
-template <typename T, typename U, const U Val>
-void Script::BindEnumVal(const char* signature)
-{
-	RegisterFunction(true, signature, ScriptEnumVal<T, U, Val>::Get);
-}
-
 template <typename TData>
 void Script::BeginResourceClass(const char* className)
 {
@@ -692,4 +675,10 @@ template<typename T, typename U, U T::* Field>
 void Script::BindSetter(const char* signature)
 {
 	RegisterFunction(false, signature, ScriptProperty<T, U, Field>::Set);
+}
+
+template <typename T, typename U, const U Val>
+void Script::BindEnumVal(const char* signature)
+{
+	RegisterFunction(true, signature, ScriptEnumVal<T, U, Val>::Get);
 }

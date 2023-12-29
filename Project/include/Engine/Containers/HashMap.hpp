@@ -165,7 +165,7 @@ public:
 		while (At(index)->hash != 0)
 		{
 			auto curr = At(index);
-			ENGINE_ASSERT(curr->hash != hash);
+			ENGINE_ASSERT(curr->hash != hash, "Entry with the same hash exists in map!");
 			index = (index + 1) % m_capacity;
 		}
 		

@@ -1,76 +1,82 @@
-import "core" for Enum
-/*
-var GamepadButton = Enum.decl("GamepadButton", [
-    "south"            , 0,
-    "east"             , 1,
-    "west"             , 2,
-    "north"            , 3,
-    "shoulderLeft"     , 4,
-    "shoulderRight"    , 5,
-    "select"           , 6,
-    "start"            , 7,
-    "leftStickPress"   , 8,
-    "rightStickPress"  , 9,
-    "dPadUp"           , 10,
-    "dPadRight"        , 11,
-    "dPadDown"         , 12,
-    "dPadLeft"         , 13
-])
+foreign class GamepadButton {
+    construct new(i) {}
 
-var GamepadAxis = Enum.decl("GamepadAxis", [
-    "leftStickX"   , 0,
-    "leftStickY"   , 1,
-    "rightStickX"  , 2,
-    "rightStickY"  , 3,
-    "leftTrigger"  , 4,
-    "rightTrigger" , 5
-])
+    foreign static south
+    foreign static east
+    foreign static west
+    foreign static north
+    foreign static shoulderLeft
+    foreign static shoulderRight
+    foreign static select
+    foreign static start
+    foreign static leftStickPress
+    foreign static rightStickPress
+    foreign static dPadUp
+    foreign static dPadRight
+    foreign static dPadDown
+    foreign static dPadLeft
+}
 
-var MouseButton = Enum.decl("MouseButton", [
-    "left"     , 0,
-    "right"    , 1,
-    "middle"   , 2
-])
+foreign class GamepadAxis {
+    construct new(i) {}
 
-var Key = Enum.decl("Key", [
-    "right"  , 262,
-    "left"   , 263,
-    "down"   , 264,
-    "up"     , 265,
-    "space"  , 32 ,
-    "escape" , 256,
-    "enter"  , 257,
+    foreign static leftStickX
+    foreign static leftStickY
+    foreign static rightStickX
+    foreign static rightStickY
+    foreign static leftTrigger
+    foreign static rightTrigger
+}
 
-    "a", 65,
-    "b", 66,
-    "c", 67,
-    "d", 68,
-    "e", 69,
-    "f", 70,
-    "g", 71,
-    "h", 72,
-    "i", 73,
-    "j", 74,
-    "k", 75,
-    "l", 76,
-    "m", 77,
-    "n", 78,
-    "o", 79,
-    "p", 80,
-    "q", 81,
-    "r", 82,
-    "s", 83,
-    "t", 84,
-    "u", 85,
-    "v", 86,
-    "w", 87,
-    "x", 88,
-    "y", 89,
-    "z", 90
+foreign class MouseButton {
+    construct new(i) {}
+
+    foreign static left
+    foreign static right
+    foreign static middle
+}
+
+foreign class Key {
+    construct new(i) {}
+
+    foreign static right
+    foreign static left
+    foreign static down
+    foreign static up
+    foreign static space
+    foreign static escape
+    foreign static enter
+
+    foreign static a
+    foreign static b
+    foreign static c
+    foreign static d
+    foreign static e
+    foreign static f
+    foreign static g
+    foreign static h
+    foreign static i
+    foreign static j
+    foreign static k
+    foreign static l
+    foreign static m
+    foreign static n
+    foreign static o
+    foreign static p
+    foreign static q
+    foreign static r
+    foreign static s
+    foreign static t
+    foreign static u
+    foreign static v
+    foreign static w
+    foreign static x
+    foreign static y
+    foreign static z
 
     // TODO: add more keys
-])
-*/
+}
+
 class Input {
     foreign static getAxis(axis)
     foreign static getButton(button)
