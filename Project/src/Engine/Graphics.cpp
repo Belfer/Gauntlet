@@ -757,6 +757,7 @@ static void AssimpLoadNode(const aiScene* pScene, const aiNode* pNode, Mesh& dat
 
     List<i32> triangles;
 
+    ENGINE_ASSERT(pNode->mNumMeshes == 1, "Too many meshes!");
     for (SizeType m = 0; m < pNode->mNumMeshes; ++m)
     {
         auto pMesh = pScene->mMeshes[pNode->mMeshes[m]];

@@ -19,7 +19,7 @@ public:
 		, m_capacity(other.m_capacity)
 		, m_pData(other.m_alloc.NewArray<TVal>(other.m_capacity))
 	{
-		Memory::Copy(other.m_pData, m_pData, m_capacity);
+		Memory::Copy(other.m_pData, m_pData, m_capacity * sizeof(TVal));
 	}
 
 	List& operator=(const List& other)
@@ -31,7 +31,7 @@ public:
 		m_capacity = other.m_capacity;
 
 		m_pData = m_alloc.NewArray<TVal>(m_capacity);
-		Memory::Copy(other.m_pData, m_pData, m_capacity);
+		Memory::Copy(other.m_pData, m_pData, m_capacity * sizeof(TVal));
 
 		return *this;
 	}
@@ -141,7 +141,7 @@ public:
 		TVal* pOld = m_pData;
 		m_capacity = size;
 		m_pData = m_alloc.NewArray<TVal>(m_capacity);
-		Memory::Copy(pOld, m_pData, m_count);
+		Memory::Copy(pOld, m_pData, m_count * sizeof(TVal));
 		m_alloc.DeleteArray(pOld);
 	}
 

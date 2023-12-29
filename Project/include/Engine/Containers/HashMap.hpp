@@ -34,7 +34,7 @@ public:
 		, m_capacity(other.m_capacity)
 		, m_pData(other.m_alloc.NewArray<HashMapPair<TKey, TVal>>(other.m_capacity))
 	{
-		Memory::Copy(other.m_pData, m_pData, m_capacity);
+		Memory::Copy(other.m_pData, m_pData, m_capacity * sizeof(HashMapPair<TKey, TVal>));
 	}
 
 	HashMap& operator=(const HashMap& other)
@@ -47,7 +47,7 @@ public:
 		
 		// TODO: Copy data or reference the same memory?
 		m_pData = m_alloc.NewArray<HashMapPair<TKey, TVal>>(m_capacity);
-		Memory::Copy(other.m_pData, m_pData, m_capacity);
+		Memory::Copy(other.m_pData, m_pData, m_capacity * sizeof(HashMapPair<TKey, TVal>));
 
 		return *this;
 	}

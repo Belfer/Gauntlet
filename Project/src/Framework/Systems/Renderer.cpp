@@ -157,7 +157,7 @@ void Renderer::Render()
 	Graphics::ClearRenderTarget(renderTarget, clearColor);
 	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
 
-	/*std::vector<DrawCmd> drawList;
+	std::vector<DrawCmd> drawList;
 	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
 		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
@@ -196,7 +196,7 @@ void Renderer::Render()
 		//Graphics::DrawIndexed(attribs);
 
 		draw.mesh.Draw();
-	}*/
+	}
 }
 
 void Renderer::Clean()
