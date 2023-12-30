@@ -21,6 +21,7 @@ public:
 	//using key_equal = _Keyeq;
 
 public:
+	// Constructor
 	explicit HashMap(SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
 		: m_alloc(alloc)
 		, m_count(0)
@@ -28,35 +29,79 @@ public:
 		, m_pData(alloc.NewArray<HashMapPair<TKey, TVal>>(capacity))
 	{}
 
+	// Destructor
+	~HashMap()
+	{
+		m_alloc.DeleteArray(m_pData);
+		m_pData = nullptr;
+		m_capacity = 0;
+		m_count = 0;
+	}
+
+	// Move constructor
+	HashMap(HashMap&& other) noexcept
+		: m_alloc(other.m_alloc)
+		, m_count(other.m_count)
+		, m_capacity(other.m_capacity)
+		, m_pData(other.m_pData)
+	{
+		other.m_count = 0;
+		other.m_capacity = 0;
+		other.m_pData = nullptr;
+	}
+
+	// Copy constructor
 	HashMap(const HashMap& other)
 		: m_alloc(other.m_alloc)
 		, m_count(other.m_count)
 		, m_capacity(other.m_capacity)
 		, m_pData(other.m_alloc.NewArray<HashMapPair<TKey, TVal>>(other.m_capacity))
 	{
-		Memory::Copy(other.m_pData, m_pData, m_capacity * sizeof(HashMapPair<TKey, TVal>));
+		for (SizeType i = 0; i < m_count; ++i)
+		{
+			m_pData[i] = other.m_pData[i];
+		}
 	}
 
+	// Move assignment operator
+	HashMap& operator=(HashMap&& other) noexcept
+	{
+		if (this == &other)
+			return *this;
+
+		m_alloc.DeleteArray(m_pData);
+		m_alloc = other.m_alloc;
+
+		m_count = other.m_count;
+		m_capacity = other.m_capacity;
+		m_pData = other.m_pData;
+
+		other.m_count = 0;
+		other.m_capacity = 0;
+		other.m_pData = nullptr;
+
+		return *this;
+	}
+
+	// Copy assignment operator
 	HashMap& operator=(const HashMap& other)
 	{
-		m_alloc.Deallocate(m_pData);
+		if (this == &other)
+			return *this;
+
+		m_alloc.DeleteArray(m_pData);
 		m_alloc = other.m_alloc;
 
 		m_count = other.m_count;
 		m_capacity = other.m_capacity;
 		
-		// TODO: Copy data or reference the same memory?
 		m_pData = m_alloc.NewArray<HashMapPair<TKey, TVal>>(m_capacity);
-		Memory::Copy(other.m_pData, m_pData, m_capacity * sizeof(HashMapPair<TKey, TVal>));
+		for (SizeType i = 0; i < m_count; ++i)
+		{
+			m_pData[i] = other.m_pData[i];
+		}
 
 		return *this;
-	}
-
-	~HashMap()
-	{
-		m_alloc.DeleteArray(m_pData);
-		m_capacity = 0;
-		m_count = 0;
 	}
 
 public:

@@ -226,6 +226,10 @@ public:
 		, m_triangles(triangles)
 	{}
 
+	~Mesh()
+	{
+	}
+
 	inline const List<Vec3>& GetVertices() const { return m_vertices; }
 	inline void SetColor(const List<Vec3>& vertices) { m_vertices = vertices; }
 

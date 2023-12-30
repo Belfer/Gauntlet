@@ -23,7 +23,7 @@
 
 #include <cstdlib>
 
-static bool playing = false;
+static bool playing = true;
 static bool paused = false;
 static float ui_scale = 1.0f;
 

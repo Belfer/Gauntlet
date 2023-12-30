@@ -38,7 +38,14 @@ public:
 	template <typename TObj>
 	TObj* NewArray(SizeType count)
 	{
-		void* pMem = Allocate(count * sizeof(TObj), alignof(TObj));
+		const SizeType allocSize = sizeof(SizeType) + sizeof(TObj) * count;
+		void* pMem = Allocate(allocSize, alignof(TObj));
+		
+		auto& arraySize = *(reinterpret_cast<SizeType*>(pMem));
+		arraySize = count;
+		
+		pMem = PtrUtils::Add(pMem, sizeof(SizeType));
+
 		TObj* pObj = new (pMem) TObj[count];
 		return pObj;
 	}
@@ -48,8 +55,13 @@ public:
 	{
 		if (pObj != nullptr)
 		{
-			//delete[] pObj;
-			Deallocate(pObj);
+			void* pMem = PtrUtils::Subtract(pObj, sizeof(SizeType));
+			
+			auto& arraySize = *(reinterpret_cast<SizeType*>(pMem));
+			for (SizeType i = 0; i < arraySize; ++i)
+				(pObj + i)->~TObj();
+
+			Deallocate(pMem);
 		}
 	}
 };

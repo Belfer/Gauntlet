@@ -157,7 +157,7 @@ void Renderer::Render()
 	Graphics::ClearRenderTarget(renderTarget, clearColor);
 	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
 
-	std::vector<DrawCmd> drawList;
+	List<DrawCmd> drawList;
 	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
 		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
@@ -165,7 +165,7 @@ void Renderer::Render()
 			cmd.matrix = trx.GetMatrix();
 			cmd.mesh = mf.GetMesh().GetData<Mesh>();
 			//cmd.material = mr.GetMaterial().GetData<Material>();
-			drawList.emplace_back(cmd);
+			drawList.Add(cmd);
 		});
 
 	for (auto& draw : drawList)
