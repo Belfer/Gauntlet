@@ -64,7 +64,7 @@ struct BufferInfo
 
 struct BufferData
 {
-	void* pData = nullptr;
+	const void* pData = nullptr;
 	u32 dataSize = 0;
 };
 
@@ -201,8 +201,16 @@ class Material
 public:
 	inline const Vec4& GetColor() const { return m_color; }
 	inline void SetColor(const Vec4& color) { m_color = color; }
+
+	void CreatePipeline();
+	void Bind(const Mat4& viewProj) const;
 		
 private:
+	friend class ResourceData<Material>;
+
+	Pipeline m_pipeline;
+	BufferHandle m_cbuffer;
+
 	Resource m_shader;
 
 	Vec4 m_color = Vec4(1, 1, 1, 1);
@@ -217,7 +225,7 @@ public:
 		const List<Vec3>& normals,
 		const List<Vec3>& tangents,
 		const List<Vec2>& uvs,
-		const List<i32>& triangles)
+		const List<u32>& triangles)
 		: m_vertices(vertices)
 		, m_colors(colors)
 		, m_normals(normals)
@@ -245,21 +253,20 @@ public:
 	inline const List<Vec2>& GetUvs() const { return m_uvs; }
 	inline void SetUvs(const List<Vec2>& uvs) { m_uvs = uvs; }
 
-	inline const List<i32>& GetTriangles() const { return m_triangles; }
-	inline void SetTriangles(const List<i32>& triangles) { m_triangles = triangles; }
+	inline const List<u32>& GetTriangles() const { return m_triangles; }
+	inline void SetTriangles(const List<u32>& triangles) { m_triangles = triangles; }
 
-	inline void Draw()
+	void Submit();
+	void Draw() const;
+
+	struct Vertex
 	{
-		const u64 offset = 0;
-		BufferHandle pBuffs[] = { vbuffers };
-		Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
-		Graphics::SetIndexBuffer(ibuffer, 0);
-
-		DrawIndexedAttribs attribs;
-		attribs.indexType = ValueType::UINT32;
-		attribs.numIndices = m_triangles.Count();
-		Graphics::DrawIndexed(attribs);
-	}
+		Vec3 position;
+		Vec4 color;
+		Vec3 normal;
+		Vec3 tangent;
+		Vec2 uv;
+	};
 		
 private:
 	friend class ResourceData<Mesh>;
@@ -269,7 +276,7 @@ private:
 	List<Vec3> m_normals;
 	List<Vec3> m_tangents;
 	List<Vec2> m_uvs;
-	List<i32> m_triangles;
+	List<u32> m_triangles;
 
 	BufferHandle vbuffers;
 	BufferHandle ibuffer;

@@ -1,7 +1,7 @@
 import "random" for Random
 import "core" for Time, Resource
 import "math" for Vec3, Quat
-import "graphics" for Shader, Texture, Mesh
+import "graphics" for Shader, Material, Texture, Mesh
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Camera
 
 class ThirdPersonCamera is GameObject {
@@ -39,10 +39,10 @@ class Player is GameObject {
         _trx.name = "Player"
 
         _mf = addComponent(MeshFilter)
-        _mf.mesh = Resource.create(Mesh, "[assets]/Environment/Models/player.glb")
+        _mf.mesh = Resource.create(Mesh, "[assets]/Environment/Models/DamagedHelmet.glb")
 
         _mr = addComponent(MeshRenderer)
-        //_mr.material = Resource.create(Material, "[assets]/Environment/Models/player.glb")
+        _mr.material = Resource.create(Material, "[assets]/Environment/Models/player.glb")
         System.print(_mr.material.isValid)
 
         _cam = ThirdPersonCamera.new()

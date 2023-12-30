@@ -2,6 +2,8 @@ import "core" for Data, DataTarget
 import "testcpp" for TestCpp
 import "framework" for GameObject
 
+import "player" for Player
+
 class Game {
     static config() {
         Data.setString("Title", "Guantlet", DataTarget.system)
@@ -12,8 +14,9 @@ class Game {
     
     static init() {
         GameObject.init()
-
         TestCpp.test()
+
+        Player.new()
     }
 
     static update() {

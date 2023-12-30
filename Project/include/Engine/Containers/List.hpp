@@ -206,11 +206,10 @@ public:
 
 	inline void Clear()
 	{
-		for (auto it : *this)
+		for (SizeType i = 0; i < m_count; ++i)
 		{
-			it->hash = 0;
-			(&it->key)->~TKey();
-			(&it->value)->~TVal();
+			auto ptr = m_pData + i;
+			ptr->~TVal();
 		}
 
 		m_count = 0;
