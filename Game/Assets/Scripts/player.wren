@@ -43,7 +43,6 @@ class Player is GameObject {
 
         _mr = addComponent(MeshRenderer)
         _mr.material = Resource.create(Material, "[assets]/Environment/Models/player.glb")
-        System.print(_mr.material.isValid)
 
         _cam = ThirdPersonCamera.new()
         _cam.target = this

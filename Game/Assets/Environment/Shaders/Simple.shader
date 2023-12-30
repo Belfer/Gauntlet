@@ -45,7 +45,7 @@ void main()
 
     vec3 col = ambient + diffuse * lDotN;
     
-    FragColor = vec4(col, 1);
-    FragColor = vec4(io.Normal, 1);
+    FragColor = vec4(io.Uv, 0, 1);
+    //FragColor = vec4(io.Normal, 1);
 }
 #endif

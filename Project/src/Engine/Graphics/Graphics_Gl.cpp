@@ -179,6 +179,19 @@ static GLenum GetValueType(ValueType vt)
     }
 }
 
+static u32 GetValueSize(ValueType vt)
+{
+    switch (vt)
+    {
+    case ValueType::FLOAT32: return sizeof(float);
+        break;
+
+    default:
+        Log::Error("Value type not supported!");
+        return 0;
+    }
+}
+
 void Graphics::CreatePipeline(const PipelineInfo& info, Pipeline& pipeline)
 {
     const auto& vert_shader = s_shaders[info.vs.id];
@@ -202,13 +215,21 @@ void Graphics::CreatePipeline(const PipelineInfo& info, Pipeline& pipeline)
     glGenVertexArrays(1, &vao_handle);
     glBindVertexArray(vao_handle);
 
+    u32 relativeOffset = 0;
     for (i32 i = 0; i < info.numElements; i++)
     {
         const auto& elem = info.layoutElements[i];
 
+        if (elem.relativeOffset > 0)
+        {
+            relativeOffset = elem.relativeOffset;
+        }
+
         glEnableVertexAttribArray(elem.inputIndex);
-        glVertexAttribFormat(elem.inputIndex, elem.numComponents, GetValueType(elem.valueType), elem.isNormalized, elem.relativeOffset);
+        glVertexAttribFormat(elem.inputIndex, elem.numComponents, GetValueType(elem.valueType), elem.isNormalized, relativeOffset);
         glVertexAttribBinding(elem.inputIndex, elem.bufferSlot);
+
+        relativeOffset += elem.numComponents * GetValueSize(elem.valueType);
     }
 
     glBindVertexArray(0);
