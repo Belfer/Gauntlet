@@ -26,3 +26,9 @@ void GameObject::New(const String& name)
 		return;
 	it->value.constructor();
 }
+
+void GameObject::Clear()
+{
+	s_metaGameObjectsMap.Clear();
+	s_metaGameObjects.Clear();
+}

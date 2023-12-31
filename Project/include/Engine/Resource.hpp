@@ -137,8 +137,23 @@ public:
 		meta.unloadFn = ResourceData<TData>::UnloadImpl;
 
 		auto res = Resource(hash, meta);
+
+		auto& resources = GetResources();
+		resources.Add(res);
+
 		res.Load(filename);
 		return res;
+	}
+
+	static void Clear()
+	{
+		auto& resources = GetResources();
+		for (auto& it : resources)
+		{
+			it.m_meta.unloadFn(it.GetHash());
+		}
+
+		resources.Clear();
 	}
 
 	template <typename TData>
@@ -160,6 +175,13 @@ public:
 	inline bool LoadData(void* data) const { return m_meta.loadDataFn(m_hash, data); }
 	inline bool Save(const String& filename) const { return m_meta.saveFn(m_hash, filename); }
 	inline bool Unload() const { return m_meta.unloadFn(m_hash); }
+
+private:
+	static List<Resource>& GetResources()
+	{
+		static List<Resource> s_resources;
+		return s_resources;
+	}
 
 private:
 	SizeType m_hash = -1;

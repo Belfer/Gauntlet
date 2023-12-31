@@ -250,10 +250,19 @@ void Script::DestroyVm()
 		s_vm = nullptr;
 	}
 
+	s_wrenModulesSource.Clear();
+	
 	s_foreignMethods.Clear();
 	s_foreignConstructors.Clear();
 	s_foreignDestructors.Clear();
-	s_wrenModulesSource.Clear();
+
+	s_foreignClassRegistry.Clear();
+	s_wrenTypeIdMap.Clear();
+
+	s_resourceClassWrappers.Clear();
+	s_componentClassWrappers.Clear();
+
+	GameObject::Clear();
 }
 
 static void WrenCompile(WrenVM* vm, const char* name, const char* src)

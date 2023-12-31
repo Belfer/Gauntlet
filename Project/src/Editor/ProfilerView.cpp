@@ -58,9 +58,9 @@ void ProfilerView::Inspect(bool& show)
         {
             auto& e = itr.value;
     
-            List<float> vals;//(
-                //e.history.begin(),
-                //e.history.end());
+            List<float> vals(e.history.size());
+            for (const auto& it : e.history)
+                vals.Add(it);
     
             ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
             ImPlot::PlotShaded(itr.key.c_str(), vals.Data(), (int)vals.Count());

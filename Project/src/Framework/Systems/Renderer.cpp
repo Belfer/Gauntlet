@@ -5,6 +5,7 @@
 
 #include "Engine/Data.hpp"
 #include "Engine/Graphics.hpp"
+#include "Engine/Profiler.hpp"
 
 // HIGH TODO: REMOVE THIS!!!
 #ifdef EDITOR_BUILD
@@ -14,6 +15,8 @@
 static Mat4 s_view;
 static Mat4 s_proj;
 
+// TODO: Move draw commands to the graphics lib and make it efficient
+// This system should only use the fast pipeline of drawing aka. fill draw commands and dispatch
 struct DrawCmd
 {
 	Mat4 matrix;
@@ -44,12 +47,10 @@ void Renderer::Render()
 	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
 		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
-			s_drawList.Add(DrawCmd
-				{
-					trx.GetMatrix(),
-					mf.GetMesh().GetData<Mesh>(),
-					mr.GetMaterial().GetData<Material>()
-				});
+			const auto& matrix = trx.GetMatrix();
+			const auto& mesh = mf.GetMesh().GetData<Mesh>();
+			const auto& material = mr.GetMaterial().GetData<Material>();
+			s_drawList.Add(DrawCmd { matrix, mesh, material });
 		});
 
 	for (const auto& draw : s_drawList)

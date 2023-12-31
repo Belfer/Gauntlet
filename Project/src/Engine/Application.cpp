@@ -30,13 +30,13 @@ bool Application::Initialize()
 	File::Initialize();
 	Data::Initialize();
 
-	SetupImpl();
+	Setup_();
 
 	Script::CreateVm();
 	Script::BindApi();
 	Module::BindApi();
 
-	ConfigureImpl();
+	Configure_();
 
 	Script::Configure();
 
@@ -59,7 +59,7 @@ bool Application::Initialize()
 	Module::Initialize();
 	Script::Initialize();
 
-	InitializeImpl();
+	Initialize_();
 	SystemManager::Initialize();
 
 	return true;
@@ -67,19 +67,24 @@ bool Application::Initialize()
 
 void Application::Reload()
 {
+	EntityManager::DestroyAll();
+	SystemManager::Clear();
+
 	Graphics::Reload();
 	Module::Reload();
+
+	Resource::Clear();
 
 	Script::DestroyVm();
 	Script::CreateVm();
 	Script::BindApi();
 	Module::BindApi();
 
-	ConfigureImpl();
+	Configure_();
 
 	Script::Configure();
 
-	InitializeImpl();
+	Initialize_();
 
 	Script::Initialize();
 }
@@ -112,6 +117,8 @@ void Application::Close()
 
 void Application::PollEvents()
 {
+	PROFILE_FUNCTION();
+
 	Script::CollectGarbage();
 	Time::Update();
 	Window::PollEvents();
@@ -120,7 +127,7 @@ void Application::PollEvents()
 
 void Application::Update()
 {
-	UpdateImpl();
+	Update_();
 
 	Script::Update();
 	SystemManager::Update();
@@ -131,7 +138,7 @@ void Application::Render()
 	Graphics::Render();
 	SystemManager::Render();
 
-	RenderImpl();
+	Render_();
 
 	Script::Render();
 	Graphics::NewFrame();
@@ -141,4 +148,34 @@ void Application::Display()
 {
 	Graphics::EndFrame();
 	Window::Display();
+}
+
+void Application::Setup_()
+{
+	//PROFILE_FUNCTION();
+	SetupImpl();
+}
+
+void Application::Configure_()
+{
+	//PROFILE_FUNCTION();
+	ConfigureImpl();
+}
+
+void Application::Initialize_()
+{
+	//PROFILE_FUNCTION();
+	InitializeImpl();
+}
+
+void Application::Update_()
+{
+	PROFILE_FUNCTION();
+	UpdateImpl();
+}
+
+void Application::Render_()
+{
+	PROFILE_FUNCTION();
+	RenderImpl();
 }

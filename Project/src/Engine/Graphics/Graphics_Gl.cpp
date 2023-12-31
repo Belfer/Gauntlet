@@ -183,7 +183,7 @@ static u32 GetValueSize(ValueType vt)
 {
     switch (vt)
     {
-    case ValueType::FLOAT32: return sizeof(float);
+    case ValueType::FLOAT32: return sizeof(f32);
         break;
 
     default:
@@ -620,6 +620,25 @@ bool Graphics::Initialize(void* device)
 
 void Graphics::Reload()
 {
+    for (const auto& it : s_shaders)
+    {
+        glDeleteShader(it.value.handle);
+    }
+
+    for (const auto& it : s_buffers)
+    {
+        glDeleteBuffers(1, &it.value.handle);
+    }
+
+    for (const auto& it : s_pipelines)
+    {
+        glDeleteProgram(it.value.program);
+        glDeleteVertexArrays(1, &it.value.vao);
+    }
+
+    s_shaders.Clear();
+    s_buffers.Clear();
+    s_pipelines.Clear();
 }
 
 void Graphics::Shutdown()

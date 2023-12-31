@@ -27,11 +27,8 @@ return result;
 #define __COMPACT_PRETTY_FUNCTION__ __FUNCTION__
 #endif
 
-//#define PROFILE_FUNCTION() ProfilerSection s_sect(__COMPACT_PRETTY_FUNCTION__);
-//#define PROFILE_SECTION(id) ProfilerSection s_sect(id);
-
-#define PROFILE_FUNCTION()
-#define PROFILE_SECTION(id)
+#define PROFILE_FUNCTION() ProfilerSection s_sect(__COMPACT_PRETTY_FUNCTION__);
+#define PROFILE_SECTION(id) ProfilerSection s_sect(id);
 
 class ProfilerSection
 {

@@ -4,6 +4,10 @@
 #include "Engine/Time.hpp"
 #include "Engine/Meta.hpp"
 #include "Engine/Type.hpp"
+#include "Engine/Memory.hpp"
+#include "Engine/Profiler.hpp"
+#include "Engine/Containers/List.hpp"
+#include "Engine/Containers/HashMap.hpp"
 
 #include <bitset>
 #include <functional>
@@ -697,12 +701,14 @@ public:
     static void ForEach(typename meta::identity<ForEachCallback<TCmps...>>::type callback)
     {
         const ComponentMask& cmpMask = GetComponentMask<TCmps...>();
-        for (std::size_t i = 0; i < GetEntities().GetSize(); i++)
+
+        auto& entities = GetEntities();
+        for (SizeType i = 0; i < entities.GetSize(); i++)
         {
-            if (!GetEntities().IsUsed(i))
+            if (!entities.IsUsed(i))
                 continue;
 
-            auto& entity = GetEntities().Get(i);
+            auto& entity = entities.Get(i);
             if (HasMask(GetComponentMask(entity), cmpMask))
                 Unpack<TCmps...>(entity, callback);
         }
@@ -1124,6 +1130,8 @@ public:
 
     static void Update()
     {
+        PROFILE_FUNCTION();
+
         for (auto& sys : GetSystems())
         {
             sys->Update();
@@ -1132,6 +1140,8 @@ public:
 
     static void Render()
     {
+        PROFILE_FUNCTION();
+
         for (auto& sys : GetSystems())
         {
             sys->Render();
@@ -1150,17 +1160,19 @@ public:
     static void AddSystem(TArgs&&... args)
     {
         auto sys = new TSys(std::forward<TArgs>(args)...);
-        GetSystems().emplace_back(sys);
-        GetSystemsMap().insert(std::make_pair(Type<TSys>::Id(), sys));
+        GetSystems().Add(sys);
+        GetSystemsMap().Insert(Type<TSys>::Id(), sys);
     }
 
     template <typename TSys>
     static TSys& GetSystem()
     {
-        std::size_t id = Type<TSys>::Id();
-        ENGINE_ASSERT(GetSystemsMap().find(id) != GetSystemsMap().end());
+        auto& systemsMap = GetSystemsMap();
 
-        return *static_cast<TSys*>(GetSystemsMap()[id]);
+        SizeType id = Type<TSys>::Id();
+        ENGINE_ASSERT(systemsMap.Find(id) != systemsMap.end());
+
+        return *static_cast<TSys*>(systemsMap[id]);
     }
 
     template <typename TSys>
@@ -1169,16 +1181,25 @@ public:
         // TODO
     }
 
-private:
-    static std::vector<System*>& GetSystems()
+    static void Clear()
     {
-        static std::vector<System*> s_systems;
+        auto& systems = GetSystems();
+        auto& systemsMap = GetSystemsMap();
+
+        systems.Clear();
+        systemsMap.Clear();
+    }
+
+private:
+    static List<System*>& GetSystems()
+    {
+        static List<System*> s_systems;
         return s_systems;
     }
 
-    static std::unordered_map<std::size_t, System*>& GetSystemsMap()
+    static HashMap<SizeType, System*>& GetSystemsMap()
     {
-        static std::unordered_map<std::size_t, System*> s_systemsMap;
+        static HashMap<SizeType, System*> s_systemsMap;
         return s_systemsMap;
     }
 };

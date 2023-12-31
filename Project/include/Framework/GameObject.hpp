@@ -22,4 +22,6 @@ public:
 	static const List<String>& GetMetaGameObjects();
 
 	static void New(const String& name);
+
+	static void Clear();
 };

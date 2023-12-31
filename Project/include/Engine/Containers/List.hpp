@@ -148,7 +148,7 @@ public:
 	inline void Add(const TVal& obj)
 	{
 		if (m_count == m_capacity)
-			Reserve(m_capacity * 2);
+			Reserve(m_capacity + m_capacity);
 
 		m_pData[m_count++] = obj;
 	}

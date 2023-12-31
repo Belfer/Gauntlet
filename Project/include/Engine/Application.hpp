@@ -40,4 +40,11 @@ private:
 	static void Update();
 	static void Render();
 	static void Display();
+
+	// Wrappers for callbacks
+	static void Setup_();
+	static void Configure_();
+	static void Initialize_();
+	static void Update_();
+	static void Render_();
 };

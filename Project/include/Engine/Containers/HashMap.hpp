@@ -275,9 +275,15 @@ public:
 
 	inline void Clear()
 	{
-		for (auto it = begin(); it != end(); it++)
+		for (SizeType i = 0; i < m_capacity; ++i)
 		{
-			Remove(it);
+			auto pair = m_pData + i;
+			if (pair->hash == 0)
+				continue;
+
+			pair->hash = 0;
+			(&pair->key)->~TKey();
+			(&pair->value)->~TVal();
 		}
 	}
 
