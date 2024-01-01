@@ -9,10 +9,12 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-#include <bitset>
-#include <functional>
+// TODO: Replace these with custom containers
 #include <vector>
 #include <unordered_map>
+
+#include <bitset>
+#include <functional>
 #include <memory>
 #include <algorithm>
 

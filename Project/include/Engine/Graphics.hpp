@@ -112,15 +112,9 @@ struct DrawIndexedAttribs
 	//DrawFlag flags = DrawFlags::VERIFY_ALL; // Verify the state of vertex and index buffers
 };
 
-struct GraphicsSettings
-{
-};
-	
 class Graphics
 {
 public:
-	static GraphicsSettings& GetSettings();
-
 	// TODO
 	static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
 	static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }
@@ -203,7 +197,7 @@ public:
 	inline void SetColor(const Vec4& color) { m_color = color; }
 
 	void CreatePipeline();
-	void Bind(const Mat4& viewProj) const;
+	void Bind(const Mat4& viewProj, const Mat4& model) const;
 		
 private:
 	friend class ResourceData<Material>;

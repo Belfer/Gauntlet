@@ -24,9 +24,8 @@ class ThirdPersonCamera is GameObject {
 
     update() {
         if (_target) {
-            var t = Time.time
-            var f = Quat.euler(t.sin * 180, t.cos * 180, t.sin * 180) * Vec3.forward
-            _trx.position = _targetTrx.position + f * 5
+            _trx.rotation = _targetTrx.rotation * Quat.euler(-90, 0, 0)
+            _trx.position = _targetTrx.position + _trx.rotation * Vec3.back * 5
         }
     }
 }
@@ -46,10 +45,13 @@ class Player is GameObject {
 
         _cam = ThirdPersonCamera.new()
         _cam.target = this
+
+        _time = 0
     }
 
     update() {
-        _trx.position = _trx.position + Vec3.forward * Time.deltaTime
+        _time = _time + Time.deltaTime * 50
+        _trx.rotation = Quat.euler(90, _time, 0)
     }
 }
 

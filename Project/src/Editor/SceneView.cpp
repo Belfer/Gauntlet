@@ -14,8 +14,8 @@
 #include <ImGuizmo.h>
 
 static Vec2 s_mousePos;
-static Vec3 s_cameraPos;
-static Vec3 s_cameraRot;
+static Vec3 s_cameraPos = Vec3(1, 1, -3);
+static Vec3 s_cameraRot = Vec3(20, -2, 0);
 static Mat4 s_cameraView;
 static Mat4 s_cameraProj;
 static Mat4 s_cameraViewProj;

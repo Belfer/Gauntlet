@@ -79,13 +79,15 @@ void Material::CreatePipeline()
     //s_pipeline.CreateShaderResourceBinding(&srb, true);
 }
 
-void Material::Bind(const Mat4& viewProj) const
+void Material::Bind(const Mat4& viewProj, const Mat4& model) const
 {
     Graphics::SetPipeline(m_pipeline);
 
+    Mat4 data[] = { viewProj, model };
+
     BufferData vpData;
-    vpData.dataSize = sizeof(Mat4);
-    vpData.pData = viewProj.data;
+    vpData.dataSize = sizeof(Mat4) * 2;
+    vpData.pData = data;
     Graphics::UpdateBuffer(m_cbuffer, vpData);
 }
 

@@ -36,7 +36,7 @@ void Renderer::Update()
 
 void Renderer::Render()
 {
-	const f32 clearColor[] = { 0.350f, 0.350f, 0.350f, 1.0f };
+	const f32 clearColor[] = { 0.1f, 0.1f, 0.1f, 1.0f };
 
 	TextureHandle renderTarget = Graphics::GetCurrentBackBufferRT();
 	TextureHandle depthStencil = Graphics::GetDepthBuffer();
@@ -56,12 +56,12 @@ void Renderer::Render()
 	for (const auto& draw : s_drawList)
 	{
 #ifdef EDITOR_BUILD
-		Mat4 viewProj = SceneView::GetCameraViewProj() * draw.matrix;
+		Mat4 viewProj = SceneView::GetCameraViewProj();
 #else
-		Mat4 viewProj = draw.matrix;
+		Mat4 viewProj = Mat4::Identity();
 #endif
 
-		draw.material.Bind(viewProj);
+		draw.material.Bind(viewProj, draw.matrix);
 		draw.mesh.Draw();
 	}
 }

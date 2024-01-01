@@ -582,12 +582,6 @@ static void PrintGlInfo()
     }
 }
 
-GraphicsSettings& Graphics::GetSettings()
-{
-    static GraphicsSettings settings;
-    return settings;
-}
-
 bool Graphics::Initialize(void* device)
 {
     GLFWwindow* glfwWindow = (GLFWwindow*)device;
