@@ -20,11 +20,16 @@ static Mat4 s_proj;
 struct DrawCmd
 {
 	Mat4 matrix;
-	const Mesh* mesh;
-	const Material* material;
+
+	Handle vbuffers = INVALID_HANDLE;
+	Handle ibuffer = INVALID_HANDLE;
+	u32 numIndices = 0;
+
+	Handle pipeline = INVALID_HANDLE;
+	Handle cbuffer = INVALID_HANDLE;
 };
 
-static List<DrawCmd> s_drawList;
+static List<DrawCmd> s_drawCmdList;
 
 void Renderer::Initialize()
 {
@@ -38,12 +43,12 @@ void Renderer::Render()
 {
 	const f32 clearColor[] = { 0.1f, 0.1f, 0.1f, 1.0f };
 
-	TextureHandle renderTarget = Graphics::GetCurrentBackBufferRT();
-	TextureHandle depthStencil = Graphics::GetDepthBuffer();
+	Handle renderTarget = Graphics::GetCurrentBackBufferRT();
+	Handle depthStencil = Graphics::GetDepthBuffer();
 	Graphics::ClearRenderTarget(renderTarget, clearColor);
 	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
 	
-	s_drawList.Clear();
+	s_drawCmdList.Clear();
 	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
 		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
@@ -54,10 +59,19 @@ void Renderer::Render()
 			const auto& matrix = trx.GetMatrix();
 			const auto& mesh = mf.GetMesh().GetData<Mesh>();
 			const auto& material = mr.GetMaterial().GetData<Material>();
-			s_drawList.Add(DrawCmd { matrix, &mesh, &material });
+
+			DrawCmd cmd;
+			cmd.matrix = matrix;
+			cmd.vbuffers = mesh.GetVertexBuffers();
+			cmd.ibuffer = mesh.GetIndexBuffer();
+			cmd.numIndices = mesh.GetTriangles().Count();
+			cmd.pipeline = material.GetPipeline();
+			cmd.cbuffer = material.GetConstantBuffer();
+
+			s_drawCmdList.Add(cmd);
 		});
 
-	for (const auto& draw : s_drawList)
+	for (const auto& cmd : s_drawCmdList)
 	{
 #ifdef EDITOR_BUILD
 		Mat4 viewProj = SceneView::GetCameraViewProj();
@@ -65,8 +79,26 @@ void Renderer::Render()
 		Mat4 viewProj = Mat4::Identity();
 #endif
 
-		draw.material->Bind(viewProj, draw.matrix);
-		draw.mesh->Draw();
+		Graphics::SetPipeline(cmd.pipeline);
+
+		Mat4 data[] = { viewProj, cmd.matrix };
+
+		BufferData vpData;
+		vpData.dataSize = sizeof(Mat4) * 2;
+		vpData.pData = data;
+		Graphics::UpdateBuffer(cmd.cbuffer, vpData);
+
+		const u64 offset = 0;
+		Handle pBuffs[] = { cmd.vbuffers };
+		Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
+		Graphics::SetIndexBuffer(cmd.ibuffer, 0);
+
+		//Graphics::CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+
+		DrawIndexedAttribs attribs;
+		attribs.indexType = ValueType::UINT32;
+		attribs.numIndices = cmd.numIndices;
+		Graphics::DrawIndexed(attribs);
 	}
 }
 

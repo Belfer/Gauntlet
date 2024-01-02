@@ -1,25 +1,88 @@
-foreign class Shader {
-    construct new() { }
-
-    foreign source
+foreign class TextureFormat {
+    construct new(i) {}
+    
+    foreign static unknown
+    foreign static rgba8_unorm
 }
 
-foreign class Texture {
-    construct new() { }
+foreign class GeomTopology {
+    construct new(i) {}
+    
+    foreign static undefined
+    foreign static points
+    foreign static lines
+    foreign static triangles
 }
 
-foreign class Material {
-    construct new() { }
+foreign class FaceCull {
+    construct new(i) {}
+    
+    foreign static none
+    foreign static cw
+    foreign static ccw
 }
 
-foreign class Mesh {
-    construct new() { }
+foreign class ShaderType {
+    construct new(i) {}
+    
+    foreign static none
+    foreign static vertex
+    foreign static pixel
+    foreign static geometry
+    foreign static compute
+}
+
+foreign class ClearFlags {
+    construct new(i) {}
+    
+    foreign static none
+    foreign static depth
+    foreign static stencil
+}
+
+foreign class ValueType {
+    construct new(i) {}
+    
+    foreign static undefined
+    foreign static int8
+    foreign static int16
+    foreign static int32
+    foreign static uint8
+    foreign static uint16
+    foreign static uint32
+    foreign static float16
+    foreign static float32
+}
+
+foreign class UsageFlags {
+    construct new(i) {}
+    
+    foreign static immutable
+    foreign static default
+    foreign static dynamic
+}
+
+foreign class BindFlags {
+    construct new(i) {}
+    
+    foreign static vertex
+    foreign static index
+    foreign static uniform
+}
+
+foreign class CpuAccessFlags {
+    construct new(i) {}
+    
+    foreign static none
+    foreign static read
+    foreign static write
 }
 
 class Graphics {
-    /*foreign static createShader(shader)
-    foreign static createTexture2D(texture)
-    foreign static createCubemap(cubemap)
+    foreign static getColorBufferFormat()
+    foreign static getDepthBufferFormat()
+    
+    /*foreign static createCubemap(cubemap)
     foreign static createMesh(mesh)
 
     foreign static batchBegin()
@@ -43,4 +106,22 @@ class Graphics {
 
     foreign static drawScreen(shaderId, textureId)
     foreign static drawSkybox(shaderId, cubemapId, view, proj)*/
+}
+
+foreign class Shader {
+    construct new() { }
+
+    foreign source
+}
+
+foreign class Texture {
+    construct new() { }
+}
+
+foreign class Material {
+    construct new() { }
+}
+
+foreign class Mesh {
+    construct new() { }
 }

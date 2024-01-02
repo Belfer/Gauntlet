@@ -31,15 +31,15 @@ void Material::CreatePipeline()
 
     ShaderInfo shaderInfo;
 
-    ShaderHandle vShader;
+    Handle vShader;
     shaderInfo.shaderType = ShaderType::VERTEX;
     shaderInfo.source = shaderSrc;
-    Graphics::CreateShader(shaderInfo, vShader);
+    vShader = Graphics::CreateShader(shaderInfo);
 
-    ShaderHandle pShader;
+    Handle pShader;
     shaderInfo.shaderType = ShaderType::PIXEL;
     shaderInfo.source = shaderSrc;
-    Graphics::CreateShader(shaderInfo, pShader);
+    pShader = Graphics::CreateShader(shaderInfo);
 
     LayoutElement layoutElems[] =
     {
@@ -56,7 +56,7 @@ void Material::CreatePipeline()
     pipelineInfo.vs = vShader;
     pipelineInfo.ps = pShader;
 
-    Graphics::CreatePipeline(pipelineInfo, m_pipeline);
+    m_pipeline = Graphics::CreatePipeline(pipelineInfo);
 
     BufferInfo cbInfo;
     cbInfo.strideBytes = sizeof(Mat4);
@@ -64,24 +64,12 @@ void Material::CreatePipeline()
     cbInfo.bindFlags = BindFlags::UNIFORM_BUFFER;
     cbInfo.cpuAccessFlags = CpuAccessFlags::WRITE;
 
-    Graphics::CreateBuffer(cbInfo, m_cbuffer);
+    m_cbuffer = Graphics::CreateBuffer(cbInfo);
 
     Graphics::SetStaticVariable(m_pipeline, ShaderType::VERTEX, "Constants", m_cbuffer);
 
     //ShaderResourceBinding srb;
     //s_pipeline.CreateShaderResourceBinding(&srb, true);
-}
-
-void Material::Bind(const Mat4& viewProj, const Mat4& model) const
-{
-    Graphics::SetPipeline(m_pipeline);
-
-    Mat4 data[] = { viewProj, model };
-
-    BufferData vpData;
-    vpData.dataSize = sizeof(Mat4) * 2;
-    vpData.pData = data;
-    Graphics::UpdateBuffer(m_cbuffer, vpData);
 }
 
 void Mesh::Submit()
@@ -108,7 +96,7 @@ void Mesh::Submit()
     vbData.pData = vertices.Data();
     vbData.dataSize = vertices.Count() * sizeof(Vertex);
 
-    Graphics::CreateBuffer(vbInfo, vbData, vbuffers);
+    vbuffers = Graphics::CreateBuffer(vbInfo, vbData);
 
     BufferInfo ibInfo;
     ibInfo.usage = UsageFlags::IMMUTABLE;
@@ -118,22 +106,7 @@ void Mesh::Submit()
     ibData.pData = m_triangles.Data();
     ibData.dataSize = m_triangles.Count() * sizeof(i32);
 
-    Graphics::CreateBuffer(ibInfo, ibData, ibuffer);
-}
-
-void Mesh::Draw() const
-{
-    const u64 offset = 0;
-    BufferHandle pBuffs[] = { vbuffers };
-    Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
-    Graphics::SetIndexBuffer(ibuffer, 0);
-
-    //Graphics::CommitShaderResources(srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
-
-    DrawIndexedAttribs attribs;
-    attribs.indexType = ValueType::UINT32;
-    attribs.numIndices = m_triangles.Count();
-    Graphics::DrawIndexed(attribs);
+    ibuffer = Graphics::CreateBuffer(ibInfo, ibData);
 }
 
 template<>
@@ -160,13 +133,21 @@ bool ResourceData<Shader>::Save(const String& filename, const Shader& data)
 template<>
 bool ResourceData<Texture>::Load(const String& filename, Texture& data)
 {
-    return false;
+    std::ifstream is(File::GetPath(filename), std::ios::binary);
+    cereal::PortableBinaryInputArchive archive(is);
+    archive(data);
+
+    return true;
 }
 
 template<>
 bool ResourceData<Texture>::Save(const String& filename, const Texture& data)
 {
-    return false;
+    std::ofstream os(File::GetPath(filename), std::ios::binary);
+    cereal::PortableBinaryOutputArchive archive(os);
+    archive(data);
+
+    return true;
 }
 
 template<>

@@ -235,37 +235,24 @@ static void AssimpCalcHierarchy(const aiScene* pScene, HashMap<String, Mat4>& ma
     }*/
 }
 
-//static bool AssimpLoadTextureResource(const String& filename, const aiScene* pScene, const aiMaterial* pMaterial, aiTextureType type, Resource<TextureData>& resource)
-//{
-//    int numTextures = pMaterial->GetTextureCount(type);
-//    if (numTextures == 0)
-//        return false;
-//
-//    aiString textureName;
-//    if (pMaterial->Get(AI_MATKEY_TEXTURE(type, 0), textureName) != aiReturn_SUCCESS)
-//        return false;
-//
-//    if (auto texture = pScene->GetEmbeddedTexture(textureName.C_Str()))
-//    {
-//        resource = Resource<TextureData>(filename + "/" + textureName.C_Str(), ResourceStorage::MEMORY);
-//        TextureData data;
-//
-//        stbi_set_flip_vertically_on_load(true);
-//        auto pData = stbi_load_from_memory((stbi_uc*)texture->pcData, texture->mWidth * sizeof(aiTexel), &data.width, &data.height, &data.channels, 4);
-//        if (pData == nullptr)
-//            return false;
-//
-//        data.channels = 4;
-//        data.pixels.resize((i64)data.width * (i64)data.height * 4);
-//        memcpy(data.pixels.data(), pData, data.pixels.size());
-//        stbi_image_free(pData);
-//
-//        return resource.Load(&data);
-//    }
-//
-//    resource = Resource<TextureData>(textureName.C_Str(), ResourceStorage::DISK);
-//    return true;
-//}
+static bool AssimpLoadTexture(const aiTexture* pTexture, ModelData& data)
+{
+    Texture tex;
+
+    stbi_set_flip_vertically_on_load(true);
+    auto pData = stbi_load_from_memory((stbi_uc*)pTexture->pcData, pTexture->mWidth * sizeof(aiTexel), &tex.width, &tex.height, &tex.channels, 4);
+    if (pData == nullptr)
+        return false;
+
+    tex.channels = 4;
+    tex.pixels.Resize((i64)tex.width * (i64)tex.height * 4);
+    memcpy(tex.pixels.Data(), pData, tex.pixels.Count());
+    stbi_image_free(pData);
+
+    data.textures.Add(tex);
+
+    return true;
+}
 
 bool AssetImporter::ImportModel(const String& filename)
 {
@@ -296,37 +283,53 @@ bool AssetImporter::ImportModel(const String& filename)
         return false;
     }
 
+    ModelData data;
+
+    if (pScene->HasTextures())
+    {
+        for (SizeType i = 0; i < pScene->mNumTextures; ++i)
+        {
+            const auto pTexture = pScene->mTextures[i];
+            AssimpLoadTexture(pTexture, data);
+        }
+    }
+
     // Extract material data
-    //if (pScene->HasMaterials())
-    //{
-    //    data.materials.resize(pScene->mNumMaterials);
-    //    for (SizeType i = 0; i < pScene->mNumMaterials; ++i)
-    //    {
-    //        const auto pMaterial = pScene->mMaterials[i];
-    //        auto& material = data.materials[i];
-    //
-    //        aiColor3D c(1.f, 1.f, 1.f);
-    //        if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
-    //            material.diffuse = Vec4(c.r, c.g, c.b, 1.0f);
-    //
-    //        // Load textures
-    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, material.albedoMap))
-    //        //    Log::Warning("Failed to load albedo texture from model: {}", filename);
-    //        //
-    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, material.normalMap))
-    //        //    Log::Warning("Failed to load normal texture from model: {}", filename);
-    //        //
-    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, material.metallicMap))
-    //        //    Log::Warning("Failed to load metallic texture from model: {}", filename);
-    //        //
-    //        // TODO: texture name is the same as aiTextureType_METALNESS
-    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, material.roughnessMap))
-    //        //    Log::Warning("Failed to load roughness texture from model: {}", filename);
-    //        //
-    //        //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, material.aoMap))
-    //        //    Log::Warning("Failed to load AO texture from model: {}", filename);
-    //    }
-    //}
+    if (pScene->HasMaterials())
+    {
+        //data.materials.resize(pScene->mNumMaterials);
+        for (SizeType i = 0; i < pScene->mNumMaterials; ++i)
+        {
+            const auto pMaterial = pScene->mMaterials[i];
+            
+            for (SizeType j = 0; j < pMaterial->mNumProperties; ++j)
+            {
+                const auto pProperty = pMaterial->mProperties[j];
+                pProperty->mType;
+            }
+    
+            //aiColor3D c(1.f, 1.f, 1.f);
+            //if (pMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, c) == aiReturn_SUCCESS)
+            //    material.diffuse = Vec4(c.r, c.g, c.b, 1.0f);
+    
+            // Load textures
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE, data))
+            //    Log::Warning("Failed to load albedo texture from model: {}", filename);
+            //
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_NORMALS, data))
+            //    Log::Warning("Failed to load normal texture from model: {}", filename);
+            //
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_METALNESS, data))
+            //    Log::Warning("Failed to load metallic texture from model: {}", filename);
+            //
+            //// TODO: texture name is the same as aiTextureType_METALNESS
+            ////if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_DIFFUSE_ROUGHNESS, data))
+            ////    Log::Warning("Failed to load roughness texture from model: {}", filename);
+            //
+            //if (!AssimpLoadTextureResource(filename, pScene, pMaterial, aiTextureType_AMBIENT_OCCLUSION, data))
+            //    Log::Warning("Failed to load AO texture from model: {}", filename);
+        }
+    }
 
     //if (pScene->HasAnimations())
     //{
@@ -370,13 +373,18 @@ bool AssetImporter::ImportModel(const String& filename)
     // Now we can access the file's contents.
     auto pNode = pScene->mRootNode;
 
-    ModelData data;
     AssimpLoadNode(pScene, pNode, data);
 
     for (SizeType i = 0; i < data.meshes.Count(); ++i)
     {
         String name = File::RemoveExt(filename) + "." + std::to_string(i) + ".mesh";
         auto res = ImportResource(name, data.meshes[i]);
+    }
+
+    for (SizeType i = 0; i < data.textures.Count(); ++i)
+    {
+        String name = File::RemoveExt(filename) + "." + std::to_string(i) + ".texture";
+        auto res = ImportResource(name, data.textures[i]);
     }
 
     // We're done. Everything will be cleaned up by the importer destructor

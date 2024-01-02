@@ -3,6 +3,9 @@
 #include "Engine/Type.hpp"
 #include "Engine/Guard.hpp"
 
+using Handle = u64;
+constexpr Handle INVALID_HANDLE = -1;
+
 struct NullHandle {};
 
 class Object

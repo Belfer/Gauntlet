@@ -53,7 +53,7 @@ set (ENGINE_SRCS
 	"src/Framework/GameObject.cpp"
 )
 
-set (ENGINE_LIBS ctti cereal fmt stb glm PortAudio glad glfw wren imgui assimp box2d bullet3 file_embed)
+set (ENGINE_LIBS ctti cereal fmt glm PortAudio glad glfw wren imgui box2d bullet3 file_embed)
 
 add_library (Engine STATIC "src/Engine/Runtime.cpp" ${ENGINE_SRCS})
 target_link_libraries (Engine ${ENGINE_LIBS})
@@ -75,7 +75,7 @@ set (EDITOR_SRCS
 	"src/Editor/Widgets.cpp"
 )
 
-set (EDITOR_LIBS implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
+set (EDITOR_LIBS stb assimp implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
 
 add_library (Editor STATIC "src/Editor/Runtime.cpp" ${EDITOR_SRCS} ${ENGINE_SRCS})
 target_link_libraries (Editor ${EDITOR_LIBS} ${ENGINE_LIBS})

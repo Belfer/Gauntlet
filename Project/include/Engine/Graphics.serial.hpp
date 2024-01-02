@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/Serial.hpp"
 #include "Engine/Graphics.hpp"
 
 #include "Engine/Math.serial.hpp"
@@ -9,8 +10,6 @@
 
 #include <cereal/cereal.hpp>
 #include <cereal/access.hpp>
-//#include <cereal/types/vector.hpp>
-//#include <cereal/types/unordered_map.hpp>
 
 //class MaterialSerial
 //{
@@ -36,31 +35,38 @@
 //	}
 //};
 
-#define TEST_SERIALIZE_SAVE(name, type) std::vector<type> name;\
-name.resize(data.m_##name.Count());\
-for (SizeType i = 0; i < data.m_##name.Count(); ++i)\
-	name[i] = data.m_##name[i];\
-ar(cereal::make_nvp(#name, name));
+template <>
+class Serial<Texture>
+{
+public:
+	template <class Archive>
+	static void Save(Archive& ar, const Texture& data)
+	{
+		ar(cereal::make_nvp("channels", data.channels));
+		ar(cereal::make_nvp("width", data.width));
+		ar(cereal::make_nvp("height", data.height));
+		ar(cereal::make_nvp("depth", data.depth));
+		ar(cereal::make_nvp("pixels", data.pixels));
+	}
+	
+	template <class Archive>
+	static void Load(Archive& ar, Texture& data)
+	{
+		ar(cereal::make_nvp("channels", data.channels));
+		ar(cereal::make_nvp("width", data.width));
+		ar(cereal::make_nvp("height", data.height));
+		ar(cereal::make_nvp("depth", data.depth));
+		ar(cereal::make_nvp("pixels", data.pixels));
+	}
+};
 
-#define TEST_SERIALIZE_LOAD(name, type) std::vector<type> name;\
-ar(cereal::make_nvp(#name, name));\
-data.m_##name.Resize(name.size());\
-for (SizeType i = 0; i < name.size(); ++i)\
-	data.m_##name[i] = name[i];
-
-class MeshSerial
+template <>
+class Serial<Mesh>
 {
 public:
 	template <class Archive>
 	static void Save(Archive& ar, const Mesh& data)
 	{
-		//TEST_SERIALIZE_SAVE(vertices, Vec3);
-		//TEST_SERIALIZE_SAVE(colors, Vec4);
-		//TEST_SERIALIZE_SAVE(normals, Vec3);
-		//TEST_SERIALIZE_SAVE(tangents, Vec3);
-		//TEST_SERIALIZE_SAVE(uvs, Vec2);
-		//TEST_SERIALIZE_SAVE(triangles, i32);
-
 		ar(cereal::make_nvp("vertices", data.m_vertices));
 		ar(cereal::make_nvp("colors", data.m_colors));
 		ar(cereal::make_nvp("normals", data.m_normals));
@@ -72,13 +78,6 @@ public:
 	template <class Archive>
 	static void Load(Archive& ar, Mesh& data)
 	{
-		//TEST_SERIALIZE_LOAD(vertices, Vec3);
-		//TEST_SERIALIZE_LOAD(colors, Vec4);
-		//TEST_SERIALIZE_LOAD(normals, Vec3);
-		//TEST_SERIALIZE_LOAD(tangents, Vec3);
-		//TEST_SERIALIZE_LOAD(uvs, Vec2);
-		//TEST_SERIALIZE_LOAD(triangles, i32);
-
 		ar(cereal::make_nvp("vertices", data.m_vertices));
 		ar(cereal::make_nvp("colors", data.m_colors));
 		ar(cereal::make_nvp("normals", data.m_normals));
@@ -103,14 +102,26 @@ namespace cereal
 	//}
 
 	template<class Archive>
+	void save(Archive& ar, const Texture& data)
+	{
+		Serial<Texture>::Save(ar, data);
+	}
+
+	template<class Archive>
+	void load(Archive& ar, Texture& data)
+	{
+		Serial<Texture>::Load(ar, data);
+	}
+
+	template<class Archive>
 	void save(Archive& ar, const Mesh& data)
 	{
-		MeshSerial::Save(ar, data);
+		Serial<Mesh>::Save(ar, data);
 	}
 	
 	template<class Archive>
 	void load(Archive& ar, Mesh& data)
 	{
-		MeshSerial::Load(ar, data);
+		Serial<Mesh>::Load(ar, data);
 	}
 }

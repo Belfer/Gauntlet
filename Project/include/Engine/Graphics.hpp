@@ -2,34 +2,22 @@
 
 #include "Engine/Math.hpp"
 #include "Engine/Type.hpp"
+#include "Engine/Serial.hpp"
 #include "Engine/Resource.hpp"
+#include "Engine/Object.hpp"
 #include "Engine/Containers/String.hpp"
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-enum struct TextureFormat { UNKNOWN, RGBA8_UNORM };
-enum struct GeomTopology { UNDEFINED, POINTS, LINES, TRIANGLES };
-enum struct FaceCull { NONE, CW, CCW };
-enum struct ShaderType { UNKNOWN, VERTEX, PIXEL, GEOMETRY, COMPUTE };
-enum struct ClearFlags { NONE, DEPTH, STENCIL };
-enum struct ValueType { UNDEFINED, INT8, INT16, INT32, UINT8, UINT16, UINT32, FLOAT16, FLOAT32 };
-enum struct UsageFlags { IMMUTABLE, DEFAULT, DYNAMIC };
-enum struct BindFlags { VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER };
-enum struct CpuAccessFlags { NONE, READ, WRITE };
-
-struct ShaderHandle
-{
-private:
-	friend class Graphics;
-	u32 id = 0;
-};
-
-struct TextureHandle
-{
-private:
-	friend class Graphics;
-	u32 id = 0;
-};
+ENUM(TextureFormat, int, UNKNOWN, RGBA8_UNORM);
+ENUM(GeomTopology, int, UNDEFINED, POINTS, LINES, TRIANGLES);
+ENUM(FaceCull, int,  NONE, CW, CCW);
+ENUM(ShaderType, int, UNKNOWN, VERTEX, PIXEL, GEOMETRY, COMPUTE);
+ENUM(ClearFlags, int, NONE, DEPTH, STENCIL);
+ENUM(ValueType, int, UNDEFINED, INT8, INT16, INT32, UINT8, UINT16, UINT32, FLOAT16, FLOAT32);
+ENUM(UsageFlags, int, IMMUTABLE, DEFAULT, DYNAMIC);
+ENUM(BindFlags, int, VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER);
+ENUM(CpuAccessFlags, int, NONE, READ, WRITE);
 
 // http://diligentgraphics.com/doc/struct_diligent_1_1_layout_element.html#ab26b2052508c0af9bc3020a466b95016
 struct LayoutElement
@@ -63,13 +51,6 @@ struct BufferData
 	u32 dataSize = 0;
 };
 
-struct BufferHandle
-{
-private:
-	friend class Graphics;
-	u32 id = 0;
-};
-
 struct PipelineInfo
 {
 	u32 numRenderTargets = 0;
@@ -81,18 +62,11 @@ struct PipelineInfo
 
 	bool enableDepth = true;
 
-	ShaderHandle vs;
-	ShaderHandle ps;
+	Handle vs;
+	Handle ps;
 
 	const LayoutElement* layoutElements = nullptr;
 	u32 numElements = 0;
-};
-
-struct Pipeline
-{
-private:
-	friend class Graphics;
-	u32 id = 0;
 };
 
 struct DrawAttribs
@@ -114,24 +88,24 @@ public:
 	static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
 	static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }
 
-	static TextureHandle GetCurrentBackBufferRT() { return TextureHandle(); }
-	static TextureHandle GetDepthBuffer() { return TextureHandle(); }
+	static Handle GetCurrentBackBufferRT() { return 0; }
+	static Handle GetDepthBuffer() { return 0; }
 
-	static void CreateShader(const ShaderInfo& info, ShaderHandle& shader);
-	static void CreatePipeline(const PipelineInfo& info, Pipeline& pipeline);
+	static Handle CreateShader(const ShaderInfo& info);
+	static Handle CreatePipeline(const PipelineInfo& info);
 
-	static void ClearRenderTarget(const TextureHandle& rt, const f32 clearColor[4]);
-	static void ClearDepthStencil(const TextureHandle& dt, ClearFlags flags, f32 depth, i32 stencil);
+	static void ClearRenderTarget(const Handle rt, const f32 clearColor[4]);
+	static void ClearDepthStencil(const Handle dt, ClearFlags flags, f32 depth, i32 stencil);
 
-	static void CreateBuffer(const BufferInfo& info, BufferHandle& buffer);
-	static void CreateBuffer(const BufferInfo& info, const BufferData& data, BufferHandle& buffer);
-	static void UpdateBuffer(const BufferHandle& buffer, const BufferData& data);
+	static Handle CreateBuffer(const BufferInfo& info);
+	static Handle CreateBuffer(const BufferInfo& info, const BufferData& data);
+	static void UpdateBuffer(const Handle buffer, const BufferData& data);
 
-	static void SetStaticVariable(const Pipeline& pipeline, ShaderType shaderType, const char* name, const BufferHandle& buffer);
-	static void SetPipeline(const Pipeline& pipeline);
+	static void SetStaticVariable(const Handle pipeline, ShaderType shaderType, const char* name, const Handle buffer);
+	static void SetPipeline(const Handle pipeline);
 
-	static void SetVertexBuffers(i32 i, i32 count, const BufferHandle* pBuffs, const u64* offset);
-	static void SetIndexBuffer(BufferHandle buff, i32 i);
+	static void SetVertexBuffers(i32 i, i32 count, const Handle* pBuffers, const u64* offset);
+	static void SetIndexBuffer(const Handle buffer, i32 i);
 
 	static void Draw(const DrawAttribs& attribs);
 	static void DrawIndexed(const DrawIndexedAttribs& attribs);
@@ -158,7 +132,7 @@ public:
 private:
 	String m_source;
 
-	ShaderHandle m_shader;
+	Handle m_shader;
 };
 
 class Texture
@@ -171,7 +145,10 @@ public:
 	List<u8> pixels;
 
 private:
-	TextureHandle texture;
+	friend class Serial<Texture>;
+	friend class ResourceData<Texture>;
+
+	Handle texture;
 };
 
 class Light
@@ -191,14 +168,16 @@ public:
 	inline const Vec4& GetColor() const { return m_color; }
 	inline void SetColor(const Vec4& color) { m_color = color; }
 
+	inline Handle GetPipeline() const { return m_pipeline; }
+	inline Handle GetConstantBuffer() const { return m_cbuffer; }
+
 	void CreatePipeline();
-	void Bind(const Mat4& viewProj, const Mat4& model) const;
 		
 private:
 	friend class ResourceData<Material>;
 
-	Pipeline m_pipeline;
-	BufferHandle m_cbuffer;
+	Handle m_pipeline;
+	Handle m_cbuffer;
 
 	Resource m_shader;
 
@@ -245,8 +224,10 @@ public:
 	inline const List<u32>& GetTriangles() const { return m_triangles; }
 	inline void SetTriangles(const List<u32>& triangles) { m_triangles = triangles; }
 
+	inline Handle GetVertexBuffers() const { return vbuffers; }
+	inline Handle GetIndexBuffer() const { return ibuffer; }
+
 	void Submit();
-	void Draw() const;
 
 	struct Vertex
 	{
@@ -258,7 +239,7 @@ public:
 	};
 		
 private:
-	friend class MeshSerial;
+	friend class Serial<Mesh>;
 	friend class ResourceData<Mesh>;
 
 	List<Vec3> m_vertices;
@@ -268,6 +249,6 @@ private:
 	List<Vec2> m_uvs;
 	List<u32> m_triangles;
 
-	BufferHandle vbuffers;
-	BufferHandle ibuffer;
+	Handle vbuffers;
+	Handle ibuffer;
 };

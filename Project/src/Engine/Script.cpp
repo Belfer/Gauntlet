@@ -817,31 +817,91 @@ void Script::BindApi()
 
 	Script::BeginModule("graphics");
 	{
-		Script::BeginResourceClass<Shader>("Shader");
+		Script::BeginClass<TextureFormat, int>("TextureFormat");
 		{
-			Script::BindFunction<decltype(&Shader::GetSource), &Shader::GetSource>(false, "source");
+			Script::BindEnumVal<TextureFormat, int, TextureFormat::UNKNOWN>("unknown");
+			Script::BindEnumVal<TextureFormat, int, TextureFormat::RGBA8_UNORM>("rgba8_unorm");
 		}
 		Script::EndClass();
 
-		Script::BeginResourceClass<Texture>("Texture");
+		Script::BeginClass<GeomTopology, int>("GeomTopology");
 		{
+			Script::BindEnumVal<GeomTopology, int, GeomTopology::UNDEFINED>("undefined");
+			Script::BindEnumVal<GeomTopology, int, GeomTopology::POINTS>("points");
+			Script::BindEnumVal<GeomTopology, int, GeomTopology::LINES>("lines");
+			Script::BindEnumVal<GeomTopology, int, GeomTopology::TRIANGLES>("triangles");
 		}
 		Script::EndClass();
 
-		Script::BeginResourceClass<Material>("Material");
+		Script::BeginClass<FaceCull, int>("FaceCull");
 		{
+			Script::BindEnumVal<FaceCull, int, FaceCull::NONE>("none");
+			Script::BindEnumVal<FaceCull, int, FaceCull::CW>("cw");
+			Script::BindEnumVal<FaceCull, int, FaceCull::CCW>("ccw");
 		}
 		Script::EndClass();
 
-		Script::BeginResourceClass<Mesh>("Mesh");
+		Script::BeginClass<ShaderType, int>("ShaderType");
 		{
+			Script::BindEnumVal<ShaderType, int, ShaderType::UNKNOWN>("none");
+			Script::BindEnumVal<ShaderType, int, ShaderType::VERTEX>("vertex");
+			Script::BindEnumVal<ShaderType, int, ShaderType::PIXEL>("pixel");
+			Script::BindEnumVal<ShaderType, int, ShaderType::GEOMETRY>("geometry");
+			Script::BindEnumVal<ShaderType, int, ShaderType::COMPUTE>("compute");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<ClearFlags, int>("ClearFlags");
+		{
+			Script::BindEnumVal<ClearFlags, int, ClearFlags::NONE>("none");
+			Script::BindEnumVal<ClearFlags, int, ClearFlags::DEPTH>("depth");
+			Script::BindEnumVal<ClearFlags, int, ClearFlags::STENCIL>("stencil");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<ValueType, int>("ValueType");
+		{
+			Script::BindEnumVal<ValueType, int, ValueType::UNDEFINED>("undefined");
+			Script::BindEnumVal<ValueType, int, ValueType::INT8>("int8");
+			Script::BindEnumVal<ValueType, int, ValueType::INT16>("int16");
+			Script::BindEnumVal<ValueType, int, ValueType::INT32>("int32");
+			Script::BindEnumVal<ValueType, int, ValueType::UINT8>("uint8");
+			Script::BindEnumVal<ValueType, int, ValueType::UINT16>("uint16");
+			Script::BindEnumVal<ValueType, int, ValueType::UINT32>("uint32");
+			Script::BindEnumVal<ValueType, int, ValueType::FLOAT16>("float16");
+			Script::BindEnumVal<ValueType, int, ValueType::FLOAT32>("float32");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<UsageFlags, int>("UsageFlags");
+		{
+			Script::BindEnumVal<UsageFlags, int, UsageFlags::IMMUTABLE>("immutable");
+			Script::BindEnumVal<UsageFlags, int, UsageFlags::DEFAULT>("default");
+			Script::BindEnumVal<UsageFlags, int, UsageFlags::DYNAMIC>("dynamic");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<BindFlags, int>("BindFlags");
+		{
+			Script::BindEnumVal<BindFlags, int, BindFlags::VERTEX_BUFFER>("vertex");
+			Script::BindEnumVal<BindFlags, int, BindFlags::INDEX_BUFFER>("index");
+			Script::BindEnumVal<BindFlags, int, BindFlags::UNIFORM_BUFFER>("uniform");
+		}
+		Script::EndClass();
+
+		Script::BeginClass<CpuAccessFlags, int>("CpuAccessFlags");
+		{
+			Script::BindEnumVal<CpuAccessFlags, int, CpuAccessFlags::NONE>("none");
+			Script::BindEnumVal<CpuAccessFlags, int, CpuAccessFlags::READ>("read");
+			Script::BindEnumVal<CpuAccessFlags, int, CpuAccessFlags::WRITE>("write");
 		}
 		Script::EndClass();
 
 		Script::BeginClass("Graphics");
 		{
-			//Script::BindFunction<decltype(&Graphics::CreateShader), &Graphics::CreateShader>(true, "createShader(_)");
-			//Script::BindFunction<decltype(&Graphics::CreateTexture2D), &Graphics::CreateTexture2D>(true, "createTexture2D(_)");
+			Script::BindFunction<decltype(&Graphics::GetColorBufferFormat), &Graphics::GetColorBufferFormat>(true, "getColorBufferFormat()");
+			Script::BindFunction<decltype(&Graphics::GetDepthBufferFormat), &Graphics::GetDepthBufferFormat>(true, "getDepthBufferFormat()");
+
 			//Script::BindFunction<decltype(&Graphics::CreateCubemap), &Graphics::CreateCubemap>(true, "createCubemap(_)");
 			//Script::BindFunction<decltype(&Graphics::CreateMesh), &Graphics::CreateMesh>(true, "createMesh(_)");
 			//
@@ -866,6 +926,27 @@ void Script::BindApi()
 			//
 			//Script::BindFunction<decltype(&Graphics::DrawScreen), &Graphics::DrawScreen>(true, "drawScreen(_,_)");
 			//Script::BindFunction<decltype(&Graphics::DrawSkybox), &Graphics::DrawSkybox>(true, "drawSkybox(_,_,_,_)");
+		}
+		Script::EndClass();
+
+		Script::BeginResourceClass<Shader>("Shader");
+		{
+			Script::BindFunction<decltype(&Shader::GetSource), &Shader::GetSource>(false, "source");
+		}
+		Script::EndClass();
+
+		Script::BeginResourceClass<Texture>("Texture");
+		{
+		}
+		Script::EndClass();
+
+		Script::BeginResourceClass<Material>("Material");
+		{
+		}
+		Script::EndClass();
+
+		Script::BeginResourceClass<Mesh>("Mesh");
+		{
 		}
 		Script::EndClass();
 	}
