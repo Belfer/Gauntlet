@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Memory.hpp"
+#include "Engine/Hash.hpp"
 
 template <typename TKey, typename TVal>
 struct HashMapPair
@@ -15,6 +16,7 @@ template <typename TKey, typename TVal>
 class HashMap
 {
 public:
+	// TODO: Follow stl conventions for compatibility
 	//using hasher = _Hasher;
 	using key_type = TKey;
 	using value_type = TVal;
@@ -321,7 +323,7 @@ public:
 private:
 	inline SizeType HashFn(const TKey& key)
 	{
-		static std::hash<TKey> hashFn;
+		static Hash<TKey> hashFn;
 		return hashFn(key);
 	}
 

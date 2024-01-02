@@ -7,11 +7,6 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-#include <cereal/cereal.hpp>
-#include <cereal/access.hpp>
-#include <cereal/types/vector.hpp>
-#include <cereal/types/unordered_map.hpp>
-
 enum struct ResourceStorage { NONE, DISK, MEMORY };
 
 template <typename TData>
@@ -26,7 +21,7 @@ public:
 
 	static SizeType MakeHash(const String& filename, ResourceStorage storage)
 	{
-		static const std::hash<String> s_stringHashFn;
+		static const Hash<String> s_stringHashFn;
 		return Type<TData>::Id() ^ s_stringHashFn(filename) ^ (SizeType)storage;
 	}
 
@@ -35,6 +30,12 @@ public:
 		auto it = GetStorage().Find(hash);
 		ENGINE_ASSERT(it != GetStorage().end());
 		return it->value;
+	}
+
+	static void SetData(SizeType hash, const TData& data)
+	{
+		auto& storage = GetStorage();
+		storage[hash] = data;
 	}
 
 	static bool IsLoaded(SizeType hash)
@@ -113,6 +114,19 @@ struct MetaResource
 	LoadDataFn loadDataFn = nullptr;
 	SaveFn saveFn = nullptr;
 	UnloadFn unloadFn = nullptr;
+
+	template <typename TData>
+	static MetaResource Create()
+	{
+		MetaResource meta;
+		meta.isLoadedFn = ResourceData<TData>::IsLoaded;
+		meta.loadFn = ResourceData<TData>::LoadImpl;
+		meta.loadDataFn = ResourceData<TData>::LoadDataImpl;
+		meta.saveFn = ResourceData<TData>::SaveImpl;
+		meta.unloadFn = ResourceData<TData>::UnloadImpl;
+
+		return meta;
+	}
 };
 
 class Resource
@@ -128,20 +142,24 @@ public:
 	static Resource Create(const String& filename)
 	{
 		SizeType hash = ResourceData<TData>::MakeHash(filename, ResourceStorage::DISK);
-
-		MetaResource meta;
-		meta.isLoadedFn = ResourceData<TData>::IsLoaded;
-		meta.loadFn = ResourceData<TData>::LoadImpl;
-		meta.loadDataFn = ResourceData<TData>::LoadDataImpl;
-		meta.saveFn = ResourceData<TData>::SaveImpl;
-		meta.unloadFn = ResourceData<TData>::UnloadImpl;
-
-		auto res = Resource(hash, meta);
+		auto res = Resource(hash, MetaResource::Create<TData>());
 
 		auto& resources = GetResources();
 		resources.Add(res);
 
 		res.Load(filename);
+		return res;
+	}
+
+	template <typename TData>
+	static Resource Create(SizeType hash, const TData& data)
+	{
+		auto res = Resource(hash, MetaResource::Create<TData>());
+
+		auto& resources = GetResources();
+		resources.Add(res);
+
+		res.SetData(data);
 		return res;
 	}
 
@@ -162,6 +180,12 @@ public:
 		return ResourceData<TData>::GetData(m_hash);
 	}
 
+	template <typename TData>
+	void SetData(const TData& data) const
+	{
+		return ResourceData<TData>::SetData(m_hash, data);
+	}
+
 	//inline TypeId GetDataType() const {}
 		
 	inline SizeType GetHash() const { return m_hash; }
@@ -170,11 +194,35 @@ public:
 	//inline const String& GetFilename() const { return GetResource(m_hash).filename; }
 	//inline ResourceStorage GetStorageType() const { return GetResource(m_hash).storage; }
 
-	inline bool IsLoaded() const { return m_meta.isLoadedFn(m_hash); }
-	inline bool Load(const String& filename) const { return m_meta.loadFn(m_hash, filename); }
-	inline bool LoadData(void* data) const { return m_meta.loadDataFn(m_hash, data); }
-	inline bool Save(const String& filename) const { return m_meta.saveFn(m_hash, filename); }
-	inline bool Unload() const { return m_meta.unloadFn(m_hash); }
+	inline bool IsLoaded() const
+	{
+		return m_meta.isLoadedFn &&
+			m_meta.isLoadedFn(m_hash);
+	}
+
+	inline bool Load(const String& filename) const
+	{
+		return m_meta.loadFn &&
+			m_meta.loadFn(m_hash, filename);
+	}
+
+	inline bool LoadData(void* data) const
+	{
+		return m_meta.loadDataFn &&
+			m_meta.loadDataFn(m_hash, data);
+	}
+
+	inline bool Save(const String& filename) const
+	{
+		return m_meta.saveFn &&
+			m_meta.saveFn(m_hash, filename);
+	}
+
+	inline bool Unload() const
+	{
+		return m_meta.unloadFn &&
+			m_meta.unloadFn(m_hash);
+	}
 
 private:
 	static List<Resource>& GetResources()
@@ -188,14 +236,11 @@ private:
 	MetaResource m_meta;
 };
 
-namespace std
+template <>
+struct Hash<Resource>
 {
-	template <>
-	struct hash<Resource>
+	inline SizeType operator()(const Resource& res) const
 	{
-		size_t operator()(const Resource& x) const
-		{
-			return x.GetHash();
-		}
-	};
-}
+		return res.GetHash();
+	}
+};

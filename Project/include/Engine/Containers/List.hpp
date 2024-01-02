@@ -6,6 +6,10 @@ template <typename TVal>
 class List
 {
 public:
+	// TODO: Follow stl conventions for compatibility
+	//using type = TVal;
+
+public:
 	// Constructor
 	explicit List(SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
 		: m_alloc(alloc)
@@ -236,6 +240,11 @@ public:
 	}
 
 	inline TVal* Data()
+	{
+		return m_pData;
+	}
+
+	inline const TVal* Data() const
 	{
 		return m_pData;
 	}

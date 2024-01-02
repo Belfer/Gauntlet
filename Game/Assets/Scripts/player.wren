@@ -38,10 +38,10 @@ class Player is GameObject {
         _trx.name = "Player"
 
         _mf = addComponent(MeshFilter)
-        _mf.mesh = Resource.create(Mesh, "[assets]/Environment/Models/DamagedHelmet.glb")
+        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/Player.0.mesh")
 
         _mr = addComponent(MeshRenderer)
-        _mr.material = Resource.create(Material, "[assets]/Environment/Models/player.glb")
+        _mr.material = Resource.create(Material, "[assets]/Environment/Models/DamagedHelmet.0.material")
 
         _cam = ThirdPersonCamera.new()
         _cam.target = this

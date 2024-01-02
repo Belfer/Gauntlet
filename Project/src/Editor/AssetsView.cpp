@@ -1,5 +1,6 @@
 #include "Editor/AssetsView.hpp"
 #include "Editor/Selection.hpp"
+#include "Editor/AssetImporter.hpp"
 
 #include "Engine/File.hpp"
 #include "Engine/Time.hpp"
@@ -8,15 +9,12 @@
 
 #include <imgui.h>
 
-static bool s_importing = false;
-
 static Asset* s_root;
 static Asset* s_current;
 
-static String GetExtension(const String& name)
-{
-	return name.substr(name.find_last_of(".") + 1);
-}
+static bool s_importing = false;
+static List<String> s_importList;
+static int s_currentImport = 0;
 
 static void CacheDirectory(Asset* parent)
 {
@@ -27,9 +25,14 @@ static void CacheDirectory(Asset* parent)
 		Asset* child = new Asset();
 		child->path = parent->path + "/" + file.filename;
 		child->name = file.filename;
-		child->extension = GetExtension(child->name);
+		child->extension = File::GetExt(child->name);
 		child->parent = parent;
 		parent->children.Add(child);
+
+		if (child->extension == "glb")
+		{
+			s_importList.Add(child->path);
+		}
 
 		if (file.isDirectory)
 		{
@@ -51,7 +54,7 @@ void AssetsView::Initialize()
 	CacheDirectory(s_root);
 	s_current = s_root;
 
-	s_importing = true;
+	s_importing = s_importList.Count() > 0;
 }
 
 bool AssetsView::IsImporting()
@@ -59,19 +62,24 @@ bool AssetsView::IsImporting()
 	return s_importing;
 }
 
-static float timer = 0;
-static bool popup = false;
-
 void AssetsView::Import()
 {
 	if (!s_importing)
 		return;
 
-	timer += Time::GetDeltaTime();
-	if (timer >= 1)
+	float progress = (float)(s_currentImport + 1) / (s_importList.Count() + 1);
+	if (s_currentImport >= s_importList.Count())
 	{
-		popup = false;
 		s_importing = false;
+	}
+
+	if (s_importing)
+	{
+		const auto& current = s_importList[s_currentImport++];
+		if (!AssetImporter::ImportModel(current))
+		{
+			ENGINE_ASSERT(false, "Failed to import asset!");
+		}
 	}
 
 	auto& io = ImGui::GetIO();
@@ -79,19 +87,20 @@ void AssetsView::Import()
 	ImVec2 center = ImVec2(size.x * 0.5f, size.y * 0.5f); //ImGui::GetMainViewport()->GetCenter();
 	ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 	ImGui::SetNextWindowSize(ImVec2(size.x * 0.25f, size.y * 0.1f));
-	
-	if (!popup)
+
+	static bool s_popup = false;
+	if (!s_popup)
 	{
-		popup = true;
+		s_popup = true;
 		ImGui::OpenPopup("Importing");
 	}
-
+	
 	if (ImGui::BeginPopupModal("Importing", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		if (!s_importing)
 			ImGui::CloseCurrentPopup();
 
-		ImGui::ProgressBar(timer * 0.1f);
+		ImGui::ProgressBar(progress);
 
 		ImGui::EndPopup();
 	}

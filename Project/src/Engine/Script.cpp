@@ -274,17 +274,17 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 		{
 		case WREN_RESULT_COMPILE_ERROR:
 			s_error = true;
-			printf("Compile Error!\n");
+			Log::Error("Wren compilation error on module: {}", moduleName);
 			break;
 
 		case WREN_RESULT_RUNTIME_ERROR:
 			s_error = true;
-			printf("Runtime Error!\n");
+			Log::Error("Wren runtime error on module: {}", moduleName);
 			break;
 
 		case WREN_RESULT_SUCCESS:
 			s_initialized = true;
-			printf("Success!\n");
+			Log::Info("Wren successfully compiled module: {}", moduleName);
 			break;
 		}
 

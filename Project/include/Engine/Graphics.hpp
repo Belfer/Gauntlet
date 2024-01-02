@@ -7,11 +7,6 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-#include <cereal/cereal.hpp>
-#include <cereal/access.hpp>
-#include <cereal/types/vector.hpp>
-#include <cereal/types/unordered_map.hpp>
-
 enum struct TextureFormat { UNKNOWN, RGBA8_UNORM };
 enum struct GeomTopology { UNDEFINED, POINTS, LINES, TRIANGLES };
 enum struct FaceCull { NONE, CW, CCW };
@@ -263,6 +258,7 @@ public:
 	};
 		
 private:
+	friend class MeshSerial;
 	friend class ResourceData<Mesh>;
 
 	List<Vec3> m_vertices;

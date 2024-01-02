@@ -47,6 +47,10 @@ void Renderer::Render()
 	EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
 		[&](Entity entity, Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
 		{
+			if (!mf.GetMesh().IsLoaded() ||
+				!mr.GetMaterial().IsLoaded())
+				return;
+
 			const auto& matrix = trx.GetMatrix();
 			const auto& mesh = mf.GetMesh().GetData<Mesh>();
 			const auto& material = mr.GetMaterial().GetData<Material>();

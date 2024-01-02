@@ -4,6 +4,7 @@
 
 #include <cereal/cereal.hpp>
 
+// Based on: <cereal/types/unordered_map.hpp>
 namespace cereal
 {
     template <class Archive, template <typename...> class Map, typename... Args, typename = typename Map<Args...>::value_type>

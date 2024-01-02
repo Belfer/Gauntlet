@@ -23,6 +23,9 @@ public:
 	static uint64_t LastWrite(const String& filename);
 	static String GetPath(const String& filename);
 
+	static String GetExt(const String& filename);
+	static String RemoveExt(const String& filename);
+
 	static bool CreateDirectory(const String& path);
 
 	static bool ListFiles(const String& root, List<FileHandle>& files);

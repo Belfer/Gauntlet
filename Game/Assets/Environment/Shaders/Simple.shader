@@ -44,14 +44,13 @@ void main()
     vec3 lightDir = normalize(vec3(-2, -3, 1));
     float lDotN = dot(-lightDir, io.Normal);
 
-    vec3 ambient = vec3(0.3, 0.3, 0.3);
+    vec3 ambient = vec3(0.1, 0.1, 0.1);
     vec3 diffuse = vec3(0.9, 0.9, 0.9);
 
-    vec3 col = ambient * max(0, -lDotN);
+    vec3 col = ambient;
     col += diffuse * max(0, lDotN);
+    col += diffuse * max(0,-lDotN) * 0.5;
     
     FragColor = vec4(col, 1);
-    //FragColor = vec4(io.Normal, 1);
-    //FragColor = vec4(io.Normal, 1);
 }
 #endif

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Meta.hpp"
+#include "Engine/Hash.hpp"
 #include "Engine/Containers/String.hpp"
 #include "Engine/Containers/Array.hpp"
 
@@ -108,12 +109,12 @@ public:
         constexpr bool operator ==(Value rhs) const { return value == rhs; } \
         constexpr bool operator !=(Value rhs) const { return value != rhs; } \
         private: Value value; \
-        friend struct std::hash<Enum>; \
+        friend class Hash<Enum>; \
         friend class cereal::access; template<class Archive> void serialize(Archive& archive) { archive(value); } \
     }
 
 #define ENUM_HASH(Enum) \
-namespace std { template <> struct hash<Enum> { inline size_t operator()(const Enum& e) const { return e.value; } }; }
+template <> struct Hash<Enum> { inline SizeType operator()(const Enum& e) const { return e.value; } };
 
 
 // TODO: WIP, DON'T USE!

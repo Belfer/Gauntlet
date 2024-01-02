@@ -65,7 +65,6 @@ void File::Initialize()
 #if defined(PLATFORM_PC) || defined(PLATFORM_LINUX)
 	AddWildcard("[game]", GAME_PATH);
 	AddWildcard("[assets]", GAME_PATH"/Assets");
-	AddWildcard("[cache]", GAME_PATH"/Cache");
 	AddWildcard("[settings]", GAME_PATH"/Settings");
 	AddWildcard("[source]", GAME_PATH"/Source");
 
@@ -261,6 +260,16 @@ String File::GetPath(const String& filename)
 	}
 
 	return filepath;
+}
+
+String File::GetExt(const String& filename)
+{
+	return filename.substr(filename.find_last_of(".") + 1);
+}
+
+String File::RemoveExt(const String& filename)
+{
+	return filename.substr(0, filename.find_last_of("."));
 }
 
 bool File::Exists(const String& path)

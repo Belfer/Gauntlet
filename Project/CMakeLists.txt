@@ -60,6 +60,7 @@ target_link_libraries (Engine ${ENGINE_LIBS})
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (EDITOR_SRCS
+	"src/Editor/AssetImporter.cpp"
 	"src/Editor/AssetsView.cpp"
 	"src/Editor/Command.cpp"
 	"src/Editor/DataView.cpp"

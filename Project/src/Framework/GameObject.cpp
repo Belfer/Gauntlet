@@ -11,7 +11,7 @@ void GameObject::Register(const MetaGameObject& go)
 	s_metaGameObjectsMap.Insert(go.name, go);
 	s_metaGameObjects.Add(go.name);
 
-	Log::Info("Registered game object class: {}", go.name);
+	//Log::Info("Registered GameObject class: {}", go.name);
 }
 
 const List<String>& GameObject::GetMetaGameObjects()
