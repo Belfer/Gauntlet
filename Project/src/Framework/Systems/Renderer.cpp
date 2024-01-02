@@ -20,8 +20,8 @@ static Mat4 s_proj;
 struct DrawCmd
 {
 	Mat4 matrix;
-	Mesh mesh;
-	Material material;
+	const Mesh* mesh;
+	const Material* material;
 };
 
 static List<DrawCmd> s_drawList;
@@ -54,7 +54,7 @@ void Renderer::Render()
 			const auto& matrix = trx.GetMatrix();
 			const auto& mesh = mf.GetMesh().GetData<Mesh>();
 			const auto& material = mr.GetMaterial().GetData<Material>();
-			s_drawList.Add(DrawCmd { matrix, mesh, material });
+			s_drawList.Add(DrawCmd { matrix, &mesh, &material });
 		});
 
 	for (const auto& draw : s_drawList)
@@ -65,8 +65,8 @@ void Renderer::Render()
 		Mat4 viewProj = Mat4::Identity();
 #endif
 
-		draw.material.Bind(viewProj, draw.matrix);
-		draw.mesh.Draw();
+		draw.material->Bind(viewProj, draw.matrix);
+		draw.mesh->Draw();
 	}
 }
 

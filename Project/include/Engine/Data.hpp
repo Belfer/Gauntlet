@@ -10,9 +10,10 @@
 ENUM(DataTarget, int,
 	NONE = 0,
 	SYSTEM = 1,
-	DEBUG = 2,
-	GAME = 3,
-	PLAYER = 4);
+	GAME = 2,
+	EDITOR = 3,
+	PLAYER = 4,
+	DEBUG = 5);
 
 ENUM(DataType, int,
 	NONE = 0,

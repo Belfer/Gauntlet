@@ -32,7 +32,7 @@ static bool show_scene = true;
 static bool show_inspector = true;
 static bool show_profiler = false;
 static bool show_assets = true;
-static bool show_settings = false;
+//static bool show_settings = false;
 static bool show_gameobjects = true;
 
 static float ok_timer = 0.0f;
@@ -134,12 +134,12 @@ void Toolbar::Inspect()
 		ImGuiStyle& style = ImGui::GetStyle();
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
 
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_COG))
-		{
-			show_settings = !show_settings;
-		}
-		Tooltip("Settings");
+		//ImGui::SameLine();
+		//if (ImGui::Button(ICON_FA_COG))
+		//{
+		//	show_settings = !show_settings;
+		//}
+		//Tooltip("Settings");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_DATABASE))
@@ -147,7 +147,7 @@ void Toolbar::Inspect()
 			show_registry = !show_registry;
 		}
 		Tooltip("Data");
-
+		
 		ImGui::SameLine();
 		ImGui::Separator();
 
@@ -158,11 +158,11 @@ void Toolbar::Inspect()
 		}
 		Tooltip("Profiler");
 
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_BUG))
-		{
-		}
-		Tooltip("Debug");
+		//ImGui::SameLine();
+		//if (ImGui::Button(ICON_FA_BUG))
+		//{
+		//}
+		//Tooltip("Debug");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_ADJUST))
@@ -327,10 +327,10 @@ void Toolbar::Inspect()
 			GameObjectView::Inspect(show_gameobjects);
 		}
 
-		if (show_settings)
-		{
-			SettingsView::Inspect(show_settings);
-		}
+		//if (show_settings)
+		//{
+		//	SettingsView::Inspect(show_settings);
+		//}
 	}
 
 	ImGui::EndDisabled();

@@ -38,7 +38,7 @@ class Player is GameObject {
         _trx.name = "Player"
 
         _mf = addComponent(MeshFilter)
-        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/Player.0.mesh")
+        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/DamagedHelmet.0.mesh")
 
         _mr = addComponent(MeshRenderer)
         _mr.material = Resource.create(Material, "[assets]/Environment/Models/DamagedHelmet.0.material")
