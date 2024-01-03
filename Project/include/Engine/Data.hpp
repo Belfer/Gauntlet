@@ -7,13 +7,24 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
+#ifdef EDITOR_BUILD
 ENUM(DataTarget, int,
 	NONE = 0,
 	SYSTEM = 1,
 	GAME = 2,
-	EDITOR = 3,
-	PLAYER = 4,
-	DEBUG = 5);
+	PLAYER = 3,
+	DEBUG = 4,
+	EDITOR = 5
+	);
+#else
+ENUM(DataTarget, int,
+	NONE = 0,
+	SYSTEM = 1,
+	GAME = 2,
+	PLAYER = 3,
+	DEBUG = 4
+);
+#endif
 
 ENUM(DataType, int,
 	NONE = 0,

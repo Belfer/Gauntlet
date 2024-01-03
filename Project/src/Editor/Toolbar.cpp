@@ -134,36 +134,6 @@ void Toolbar::Inspect()
 		ImGuiStyle& style = ImGui::GetStyle();
 		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
 
-		//ImGui::SameLine();
-		//if (ImGui::Button(ICON_FA_COG))
-		//{
-		//	show_settings = !show_settings;
-		//}
-		//Tooltip("Settings");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_DATABASE))
-		{
-			show_registry = !show_registry;
-		}
-		Tooltip("Data");
-		
-		ImGui::SameLine();
-		ImGui::Separator();
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_CHART_PIE))
-		{
-			show_profiler = !show_profiler;
-		}
-		Tooltip("Profiler");
-
-		//ImGui::SameLine();
-		//if (ImGui::Button(ICON_FA_BUG))
-		//{
-		//}
-		//Tooltip("Debug");
-
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_ADJUST))
 		{
@@ -180,16 +150,48 @@ void Toolbar::Inspect()
 
 		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
 		ImGui::SameLine();
+
+		ImGui::Text("| Engine v%s |", ENGINE_VERSION_STR);
+		Tooltip("Version");
+		ImGui::SameLine();
+
 		if (ImGui::Button(ICON_FA_QUESTION_CIRCLE))
 		{
 			// TODO
 		}
 		Tooltip("About");
 
-		ImGui::SameLine();
-		ImGui::Text("| Engine v%s |", ENGINE_VERSION_STR);
 		ImGui::PopStyleColor();
-		Tooltip("Version");
+
+		ImGui::SameLine();
+		ImGui::Separator();
+
+		//ImGui::SameLine();
+		//if (ImGui::Button(ICON_FA_COG))
+		//{
+		//	show_settings = !show_settings;
+		//}
+		//Tooltip("Settings");
+
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_DATABASE))
+		{
+			show_registry = !show_registry;
+		}
+		Tooltip("Data");
+		
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_CHART_PIE))
+		{
+			show_profiler = !show_profiler;
+		}
+		Tooltip("Profiler");
+
+		//ImGui::SameLine();
+		//if (ImGui::Button(ICON_FA_BUG))
+		//{
+		//}
+		//Tooltip("Debug");
 
 		ImGui::SameLine();
 		ImGui::Separator();

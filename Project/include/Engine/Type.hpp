@@ -3,28 +3,11 @@
 #include "Engine/Meta.hpp"
 #include "Engine/Hash.hpp"
 #include "Engine/Containers/String.hpp"
-#include "Engine/Containers/Array.hpp"
 
-#include <typeindex>
+#include <wnaabi/type_info.hpp>
 
-//#include <cereal/cereal.hpp>
-namespace cereal { class access; }
-
-using TypeId = std::size_t;
-TypeId constexpr INVALID_TYPEID = -1;
-
-class IType
-{
-private:
-	template <typename T>
-	friend class TypeImpl;
-
-	static TypeId RegisterId()
-	{
-		static TypeId id = 0u;
-		return id++;
-	}
-};
+using TypeId = SizeType;
+constexpr TypeId INVALID_TYPEID = -1;
 
 template <typename TType>
 class TypeImpl
@@ -35,8 +18,14 @@ private:
 
 	static TypeId Id()
 	{
-		static const TypeId id = IType::RegisterId();
+		static Hash<String> hashFn;
+		static const TypeId id = hashFn(ClassName());
 		return id;
+	}
+
+	static String ClassName()
+	{
+		return wnaabi::type_info<TType>::name_tokens(wnaabi::runtime_visitors::stringify_t{}).str;
 	}
 };
 
@@ -48,7 +37,19 @@ public:
 	{
 		return TypeImpl<meta::decay_t<TType>>::Id();
 	}
+
+	static String ClassName()
+	{
+		return TypeImpl<meta::decay_t<TType>>::ClassName();
+	}
 };
+
+// Enum -----------------------------------------------
+
+#include "Engine/Containers/Array.hpp"
+
+//#include <cereal/cereal.hpp>
+namespace cereal { class access; }
 
 // TODO: Make this solution constexpr and template only.
 	// See: https://stackoverflow.com/questions/7124969/recursive-variadic-template-to-print-out-the-contents-of-a-parameter-pack

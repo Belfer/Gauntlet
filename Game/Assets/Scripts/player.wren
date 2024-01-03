@@ -1,5 +1,6 @@
 import "random" for Random
 import "core" for Time, Resource
+import "device" for Screen
 import "math" for Vec3, Quat
 import "graphics" for Shader, Material, Texture, Mesh
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Camera
@@ -23,6 +24,8 @@ class ThirdPersonCamera is GameObject {
     }
 
     update() {
+        _cam.aspect = Screen.width / Screen.height
+
         if (_target) {
             _trx.rotation = _targetTrx.rotation * Quat.euler(-90, 0, 0)
             _trx.position = _targetTrx.position + _trx.rotation * Vec3.back * 5

@@ -67,21 +67,21 @@ struct Vec3
 
 	void Set(f32 x, f32 y, f32 z);
 
-	Vec3 Plus(const Vec3& rhs);
-	inline Vec3 operator+(const Vec3& rhs) { return Plus(rhs); }
+	Vec3 Plus(const Vec3& rhs) const;
+	inline Vec3 operator+(const Vec3& rhs) const { return Plus(rhs); }
 	inline Vec3& operator+=(const Vec3& rhs) { *this = *this + rhs; return *this; }
 
-	Vec3 Negate();
-	inline Vec3 operator-() { return Negate(); }
+	Vec3 Negate() const;
+	inline Vec3 operator-() const { return Negate(); }
 
-	Vec3 Minus(const Vec3& rhs);
-	inline Vec3 operator-(const Vec3& rhs) { return Minus(rhs); }
+	Vec3 Minus(const Vec3& rhs) const;
+	inline Vec3 operator-(const Vec3& rhs) const { return Minus(rhs); }
 
-	Vec3 Mul(f32 rhs);
-	inline Vec3 operator*(f32 rhs) { return Mul(rhs); }
+	Vec3 Mul(f32 rhs) const;
+	inline Vec3 operator*(f32 rhs) const { return Mul(rhs); }
 
-	Vec3 Div(f32 rhs);
-	inline Vec3 operator/(f32 rhs) { return Div(rhs); }
+	Vec3 Div(f32 rhs) const;
+	inline Vec3 operator/(f32 rhs) const { return Div(rhs); }
 
 	static Vec3 Right() { return Vec3(1, 0, 0); }
 	static Vec3 Up() { return Vec3(0, 1, 0); }
@@ -169,12 +169,13 @@ struct Quat
 	//f32 At(i32 i);
 	inline f32& operator[](i32 i) { return data[i]; }
 
-	Quat MulQuat(Quat rhs);
-	Vec3 MulVec3(Vec3 rhs);
-	inline Quat operator*(Quat rhs) { return MulQuat(rhs); }
-	inline Vec3 operator*(Vec3 rhs) { return MulVec3(rhs); }
+	Quat MulQuat(Quat rhs) const;
+	Vec3 MulVec3(Vec3 rhs) const;
+	inline Quat operator*(Quat rhs) const { return MulQuat(rhs); }
+	inline Vec3 operator*(Vec3 rhs) const { return MulVec3(rhs); }
 
 	Vec3 EulerAngles() const;
+	Quat Inverse() const;
 
 	static Quat Euler(f32 x, f32 y, f32 z);
 
@@ -206,6 +207,8 @@ struct Mat4
 
 	Mat4 Mul(const Mat4& rhs);
 	inline Mat4 operator*(const Mat4& rhs) { return Mul(rhs); }
+
+	Mat4 Inverse() const;
 
 	static Mat4 Identity();
 	static Mat4 Zero();

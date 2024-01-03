@@ -53,3 +53,6 @@
 [submodule "Project/extern/googletest"]
 	path = Project/extern/googletest
 	url = https://github.com/google/googletest.git
+[submodule "Project/extern/wnaabi"]
+	path = Project/extern/wnaabi
+	url = https://github.com/bkietz/wnaabi.git

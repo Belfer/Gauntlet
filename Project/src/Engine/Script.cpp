@@ -13,9 +13,9 @@
 
 #include "Framework/Systems/Renderer.hpp"
 #include "Framework/Components/Transform.hpp"
+#include "Framework/Components/Camera.hpp"
 #include "Framework/Components/MeshFilter.hpp"
 #include "Framework/Components/MeshRenderer.hpp"
-#include "Framework/Components/Camera.hpp"
 #include "Framework/GameObject.hpp"
 
 #include <cstdio>
@@ -994,6 +994,19 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
+		Script::BeginComponentClass<Camera>("Camera");
+		{
+			Script::BindFunction<decltype(&Camera::GetFov), &Camera::GetFov>(false, "fov");
+			Script::BindFunction<decltype(&Camera::SetFov), &Camera::SetFov>(false, "fov=(_)");
+			Script::BindFunction<decltype(&Camera::GetAspect), &Camera::GetAspect>(false, "aspect");
+			Script::BindFunction<decltype(&Camera::SetAspect), &Camera::SetAspect>(false, "aspect=(_)");
+			Script::BindFunction<decltype(&Camera::GetZNear), &Camera::GetZNear>(false, "near");
+			Script::BindFunction<decltype(&Camera::SetZNear), &Camera::SetZNear>(false, "near=(_)");
+			Script::BindFunction<decltype(&Camera::GetZFar), &Camera::GetZFar>(false, "far");
+			Script::BindFunction<decltype(&Camera::SetZFar), &Camera::SetZFar>(false, "far=(_)");
+		}
+		Script::EndClass();
+
 		Script::BeginComponentClass<MeshFilter>("MeshFilter");
 		{
 			Script::BindFunction<decltype(&MeshFilter::GetMesh), &MeshFilter::GetMesh>(false, "mesh");
@@ -1005,15 +1018,6 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&MeshRenderer::GetMaterial), &MeshRenderer::GetMaterial>(false, "material");
 			Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "material=(_)");
-		}
-		Script::EndClass();
-
-		Script::BeginComponentClass<Camera>("Camera");
-		{
-			////Script::BindFunction<decltype(&MeshRenderer::GetMaterials), &MeshRenderer::GetMaterials>(false, "getMaterials()");
-			//Script::BindFunction<decltype(&MeshRenderer::AddMaterial), &MeshRenderer::AddMaterial>(false, "addMaterial(_)");
-			//Script::BindFunction<decltype(&MeshRenderer::RemoveMaterial), &MeshRenderer::RemoveMaterial>(false, "removeMaterial(_)");
-			//Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "setMaterial(_,_)");
 		}
 		Script::EndClass();
 	}

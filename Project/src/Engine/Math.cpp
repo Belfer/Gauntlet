@@ -59,30 +59,30 @@ void Vec3::Set(f32 x, f32 y, f32 z)
 	data[0] = x; data[1] = y; data[2] = z;
 }
 
-Vec3 Vec3::Plus(const Vec3& rhs)
+Vec3 Vec3::Plus(const Vec3& rhs) const
 {
 	glm::vec3 v = glm::make_vec3(data) + glm::make_vec3(rhs.data);
 	return Vec3(v.x, v.y, v.z);
 }
 
-Vec3 Vec3::Negate()
+Vec3 Vec3::Negate() const
 {
 	return Vec3(-x, -y, -z);
 }
 
-Vec3 Vec3::Minus(const Vec3& rhs)
+Vec3 Vec3::Minus(const Vec3& rhs) const
 {
 	glm::vec3 v = glm::make_vec3(data) - glm::make_vec3(rhs.data);
 	return Vec3(v.x, v.y, v.z);
 }
 
-Vec3 Vec3::Mul(f32 rhs)
+Vec3 Vec3::Mul(f32 rhs) const
 {
 	glm::vec3 v = glm::make_vec3(data) * rhs;
 	return Vec3(v.x, v.y, v.z);
 }
 
-Vec3 Vec3::Div(f32 rhs)
+Vec3 Vec3::Div(f32 rhs) const
 {
 	glm::vec3 v = glm::make_vec3(data) / rhs;
 	return Vec3(v.x, v.y, v.z);
@@ -125,7 +125,7 @@ Vec4i Vec4i::FromValuePtr(i32* vptr)
 	return v;
 }
 
-Quat Quat::MulQuat(Quat rhs)
+Quat Quat::MulQuat(Quat rhs) const
 {
 	glm::quat l = glm::make_quat(data);
 	glm::quat r = glm::make_quat(rhs.data);
@@ -133,7 +133,7 @@ Quat Quat::MulQuat(Quat rhs)
 	return Quat::FromValuePtr(glm::value_ptr(q));
 }
 
-Vec3 Quat::MulVec3(Vec3 rhs)
+Vec3 Quat::MulVec3(Vec3 rhs) const
 {
 	glm::quat l = glm::make_quat(data);
 	glm::vec3 r = glm::make_vec3(rhs.data);
@@ -146,6 +146,13 @@ Vec3 Quat::EulerAngles() const
 	glm::quat q = glm::make_quat(data);
 	glm::vec3 e = glm::degrees(glm::eulerAngles(q));
 	return Vec3::FromValuePtr(glm::value_ptr(e));
+}
+
+Quat Quat::Inverse() const
+{
+	glm::quat q = glm::make_quat(data);
+	glm::quat iq = glm::inverse(q);
+	return Quat::FromValuePtr(glm::value_ptr(iq));
 }
 
 Quat Quat::Euler(f32 x, f32 y, f32 z)
@@ -167,6 +174,13 @@ Mat4 Mat4::Mul(const Mat4& rhs)
 	glm::mat4 r = glm::make_mat4(rhs.data);
 	glm::mat4 m = l * r;
 	return Mat4::FromValuePtr(glm::value_ptr(m));
+}
+
+Mat4 Mat4::Inverse() const
+{
+	glm::mat4 m = glm::make_mat4(data);
+	glm::mat4 im = glm::inverse(m);
+	return Mat4::FromValuePtr(glm::value_ptr(im));
 }
 
 Mat4 Mat4::Identity()

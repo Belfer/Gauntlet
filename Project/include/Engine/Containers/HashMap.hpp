@@ -3,10 +3,19 @@
 #include "Engine/Memory.hpp"
 #include "Engine/Hash.hpp"
 
+constexpr SizeType HASHMAP_MAX_ITER_CAPACITY = 1000;
+constexpr SizeType HASHMAP_MAX_ITER_COUNT_DIV = 1;
+constexpr SizeType HASHMAP_MAX_ITER_COLLS_DIV = 2;
+constexpr SizeType HASHMAP_MAX_COUNT_DIV = 2;
+constexpr SizeType HASHMAP_MAX_COLLS_DIV = 4;
+constexpr SizeType HASHMAP_CAPACITY_INCREMENT_FN(SizeType capacity) { return capacity + capacity; }
+
+constexpr SizeType HASHMAP_INVALID_HASH = 0;
+
 template <typename TKey, typename TVal>
 struct HashMapPair
 {
-	SizeType hash = 0;
+	SizeType hash = HASHMAP_INVALID_HASH;
 
 	TKey key{};
 	TVal value{};
@@ -16,11 +25,8 @@ template <typename TKey, typename TVal>
 class HashMap
 {
 public:
-	// TODO: Follow stl conventions for compatibility
-	//using hasher = _Hasher;
 	using key_type = TKey;
 	using value_type = TVal;
-	//using key_equal = _Keyeq;
 
 public:
 	// Constructor
@@ -67,7 +73,7 @@ public:
 	{
 		for (SizeType i = 0; i < m_capacity; ++i)
 		{
-			if (other.m_pData[i].hash == 0)
+			if (other.m_pData[i].hash == HASHMAP_INVALID_HASH)
 				continue;
 
 			m_pData[i] = other.m_pData[i];
@@ -112,7 +118,7 @@ public:
 		m_pData = m_alloc.NewArray<HashMapPair<TKey, TVal>>(m_capacity);
 		for (SizeType i = 0; i < m_capacity; ++i)
 		{
-			if (other.m_pData[i].hash == 0)
+			if (other.m_pData[i].hash == HASHMAP_INVALID_HASH)
 				continue;
 
 			m_pData[i] = other.m_pData[i];
@@ -139,7 +145,8 @@ public:
 			: m_pMap(pMap)
 			, m_current(index)
 		{
-			while (m_current < m_pMap->m_capacity && m_pMap->At(m_current)->hash == 0)
+			while (m_current < m_pMap->m_capacity &&
+				m_pMap->At(m_current)->hash == HASHMAP_INVALID_HASH)
 			{
 				++m_current;
 			}
@@ -168,7 +175,8 @@ public:
 		inline Iterator& operator++()
 		{
 			++m_current;
-			while (m_current < m_pMap->m_capacity && m_pMap->At(m_current)->hash == 0)
+			while (m_current < m_pMap->m_capacity &&
+				m_pMap->At(m_current)->hash == HASHMAP_INVALID_HASH)
 			{
 				++m_current;
 			}
@@ -203,7 +211,7 @@ public:
 		while (true)
 		{
 			const auto& pair = *At(index);
-			if (pair.hash == 0)
+			if (pair.hash == HASHMAP_INVALID_HASH)
 				return end();
 
 			if (pair.hash == hash)
@@ -218,32 +226,32 @@ public:
 	inline Iterator Insert(const TKey& key, const TVal& val)
 	{
 		// As long as capacity is under iterable size
-		if (m_capacity <= 1000)
+		if (m_capacity <= HASHMAP_MAX_ITER_CAPACITY)
 		{
-			if (m_count >= m_capacity ||			// We double the capacity if count is full
-				m_collisions >= m_capacity / 2)		// Or if collisions is at half capacity
+			if (m_count >= m_capacity / HASHMAP_MAX_ITER_COUNT_DIV ||			// We increment the capacity if count is HASHMAP_MAX_ITER_COUNT_DIV full
+				m_collisions >= m_capacity / HASHMAP_MAX_ITER_COLLS_DIV)		// Or if collisions is at HASHMAP_MAX_ITER_COLLS_DIV capacity
 			{
-				Reserve(m_capacity + m_capacity);
+				Reserve(HASHMAP_CAPACITY_INCREMENT_FN(m_capacity));
 			}
 		}
 		// Otherwise we need to mitigate many iterations
 		else
 		{
-			if (m_count >= m_capacity / 2 ||		// We double the capacity if count is half full
-				m_collisions >= m_capacity / 4)		// Or if collisions is at quarter of capacity
+			if (m_count >= m_capacity / HASHMAP_MAX_COUNT_DIV ||		// We increment the capacity if count is HASHMAP_MAX_COUNT_DIV full
+				m_collisions >= m_capacity / HASHMAP_MAX_COLLS_DIV)		// Or if collisions is at HASHMAP_MAX_COLLS_DIV of capacity
 			{
-				Reserve(m_capacity + m_capacity);
+				Reserve(HASHMAP_CAPACITY_INCREMENT_FN(m_capacity));
 			}
 		}
 
 		SizeType hash = HashFn(key);
 		SizeType index = hash % m_capacity;
-		while (At(index)->hash != 0)
+		while (At(index)->hash != HASHMAP_INVALID_HASH)
 		{
 			auto curr = At(index);
 			ENGINE_ASSERT(curr->hash != hash, "Entry with the same hash exists in map!");
-			index = (index + 1) % m_capacity;
 
+			index = (index + 1) % m_capacity;
 			m_collisions++;
 		}
 		
@@ -260,7 +268,7 @@ public:
 	{
 		ENGINE_ASSERT(it != end());
 
-		it->hash = 0;
+		it->hash = HASHMAP_INVALID_HASH;
 		(&it->key)->~TKey();
 		(&it->value)->~TVal();
 
@@ -290,12 +298,12 @@ public:
 		for (SizeType i = 0; i < m_capacity; ++i)
 		{
 			auto pair = m_pData[i];
-			if (pair.hash == 0)
+			if (pair.hash == HASHMAP_INVALID_HASH)
 				continue;
 
 			pair.hash = HashFn(pair.key);
 			SizeType index = pair.hash % newCapacity;
-			while (pNew[index].hash != 0)
+			while (pNew[index].hash != HASHMAP_INVALID_HASH)
 			{
 				index = (index + 1) % newCapacity;
 				m_collisions++;
@@ -314,10 +322,10 @@ public:
 		for (SizeType i = 0; i < m_capacity; ++i)
 		{
 			auto pair = m_pData + i;
-			if (pair->hash == 0)
+			if (pair->hash == HASHMAP_INVALID_HASH)
 				continue;
 
-			pair->hash = 0;
+			pair->hash = HASHMAP_INVALID_HASH;
 			(&pair->key)->~TKey();
 			(&pair->value)->~TVal();
 		}

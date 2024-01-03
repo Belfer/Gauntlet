@@ -7,6 +7,11 @@ add_subdirectory (googletest)
 # Ctti lib
 add_subdirectory (ctti)
 
+# Wnaabi lib
+#add_subdirectory (wnaabi)
+add_library (wnaabi INTERFACE)
+set_property(TARGET wnaabi APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/wnaabi/include)
+
 # Cereal lib
 set (BUILD_DOC OFF)
 set (BUILD_SANDBOX OFF)

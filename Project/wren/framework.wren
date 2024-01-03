@@ -85,6 +85,24 @@ foreign class Transform {
     toString { "%(name) [%(position), %(rotation), %(scale)]" }
 }
 
+foreign class Camera {
+    construct new() { }
+
+    foreign fov
+    foreign fov=(v)
+
+    foreign aspect
+    foreign aspect=(v)
+
+    foreign near
+    foreign near=(v)
+
+    foreign far
+    foreign far=(v)
+
+    toString { "[%(fov), %(aspect), %(near), %(far)]" }
+}
+
 foreign class MeshFilter {
     construct new() { }
 
@@ -101,10 +119,4 @@ foreign class MeshRenderer {
     foreign material=(v)
 
     toString {}// "%(name) [%(position), %(rotation), %(scale)]" }
-}
-
-foreign class Camera {
-    construct new() { }
-
-    toString {}//{ "%(name)" }
 }

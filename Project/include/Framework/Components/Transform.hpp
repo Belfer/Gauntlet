@@ -26,17 +26,24 @@ public:
 		m_dirty = true;
 	}
 
-	inline const Mat4& GetMatrix() { Update(); return m_matrix; }
+	inline const Mat4& GetMatrix() const { return m_matrix; }
 	inline void SetMatrix(const Mat4& matrix)
 	{
 		m_matrix = matrix;
+		m_invMatrix = m_matrix.Inverse();
+
 		Mat4::Decompose(m_matrix, m_position, m_rotation, m_scale);
 	}
 
+	inline const Mat4& GetInvMatrix() const { return m_invMatrix; }
+
 	inline void Update()
 	{
-		if (!m_dirty) return;
+		if (!m_dirty)
+			return;
+
 		m_matrix = Mat4::TRS(m_position, m_rotation, m_scale);
+		m_invMatrix = m_matrix.Inverse();
 	}
 
 	//inline const Vec3& GetPosition() const { return m_position; }
@@ -63,7 +70,7 @@ public:
 	//}
 
 private:
-	bool m_dirty = false;
+	bool m_dirty = true;
 
 	String m_name = "Name";
 	Vec3 m_position = Vec3(0, 0, 0);
