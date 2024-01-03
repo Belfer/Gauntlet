@@ -25,9 +25,6 @@
 [submodule "Project/extern/wren"]
 	path = Project/extern/wren
 	url = https://github.com/wren-lang/wren.git
-[submodule "Project/extern/wrenpp"]
-	path = Project/extern/wrenpp
-	url = https://github.com/Nelarius/wrenpp.git
 [submodule "Project/extern/imgui"]
 	path = Project/extern/imgui
 	url = https://github.com/ocornut/imgui.git
