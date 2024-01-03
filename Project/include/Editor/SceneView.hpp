@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Math.hpp"
+#include "Engine/Core/Math.hpp"
 
 class SceneView
 {

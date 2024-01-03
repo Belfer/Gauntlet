@@ -1,18 +1,20 @@
 #include "Engine/Application.hpp"
 
-#include "Engine/Memory.hpp"
-#include "Engine/Log.hpp"
-#include "Engine/Time.hpp"
-#include "Engine/Data.hpp"
-#include "Engine/Profiler.hpp"
-#include "Engine/File.hpp"
-#include "Engine/Script.hpp"
-#include "Engine/Window.hpp"
-#include "Engine/Input.hpp"
-#include "Engine/Graphics.hpp"
-#include "Engine/Physics.hpp"
-#include "Engine/Module.hpp"
-#include "Engine/Ecs.hpp"
+#include "Engine/Core/Memory.hpp"
+#include "Engine/Core/Log.hpp"
+#include "Engine/Core/Time.hpp"
+#include "Engine/Core/Data.hpp"
+#include "Engine/Core/Profiler.hpp"
+#include "Engine/Core/File.hpp"
+#include "Engine/Core/Input.hpp"
+#include "Engine/Core/Module.hpp"
+#include "Engine/Core/Ecs.hpp"
+
+#include "Engine/Modules/Window.hpp"
+#include "Engine/Modules/Graphics.hpp"
+#include "Engine/Modules/Physics.hpp"
+#include "Engine/Modules/Script.hpp"
+#include "Engine/Modules/GameObject.hpp"
 
 static bool s_running = true;
 
@@ -73,6 +75,9 @@ void Application::Reload()
 	Graphics::Reload();
 	Module::Reload();
 
+	GameObject::Shutdown();
+	GameObject::Initialize();
+
 	Resource::Clear();
 
 	Script::DestroyVm();
@@ -129,6 +134,7 @@ void Application::Update()
 {
 	Update_();
 
+	Scene::Update();
 	Script::Update();
 	SystemManager::Update();
 }

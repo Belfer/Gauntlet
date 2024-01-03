@@ -1,10 +1,11 @@
 #include "GauntletEditor.hpp"
 #include "GauntletGame.hpp"
 #include "DummyView.hpp"
+
 #include "Editor/View.hpp"
 #include "Editor/SceneView.hpp"
 
-#include "Framework/GameObject.hpp"
+#include "Engine/Modules/GameObject.hpp"
 
 void GauntletEditor::Setup()
 {

@@ -2,10 +2,11 @@
 #include "Editor/Selection.hpp"
 #include "Editor/AssetImporter.hpp"
 
-#include "Engine/File.hpp"
-#include "Engine/Time.hpp"
-#include "Engine/Resource.hpp"
-#include "Engine/Graphics.hpp"
+#include "Engine/Core/File.hpp"
+#include "Engine/Core/Time.hpp"
+#include "Engine/Core/Resource.hpp"
+
+#include "Engine/Modules/Graphics.hpp"
 
 #include <imgui.h>
 

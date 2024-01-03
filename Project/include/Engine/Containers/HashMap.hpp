@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Engine/Memory.hpp"
-#include "Engine/Hash.hpp"
+#include "Engine/Core/Memory.hpp"
+#include "Engine/Core/Hash.hpp"
 
 constexpr SizeType HASHMAP_MAX_ITER_CAPACITY = 1000;
 constexpr SizeType HASHMAP_MAX_ITER_COUNT_DIV = 1;

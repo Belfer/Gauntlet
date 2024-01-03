@@ -1,10 +1,10 @@
 #include "DummyModule.hpp"
 
-#include "Engine/Log.hpp"
-#include "Engine/Script.hpp"
+#include "Engine/Core/Log.hpp"
 
-#include "Engine/Window.hpp"
-#include "Engine/Graphics.hpp"
+#include "Engine/Modules/Window.hpp"
+#include "Engine/Modules/Graphics.hpp"
+#include "Engine/Modules/Script.hpp"
 
 CLASS(Example) : std::string
 {

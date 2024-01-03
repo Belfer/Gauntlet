@@ -1,6 +1,6 @@
 #include "Editor/GameObjectView.hpp"
 
-#include "Framework/GameObject.hpp"
+#include "Engine/Modules/GameObject.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -11,7 +11,7 @@ static String s_selected;
 
 void GameObjectView::Inspect(bool& show)
 {
-	const auto& gos = GameObject::GetMetaGameObjects();
+	const auto& gos = GameObject::GetClasses();
 	ImGui::Begin("GameObjects");
 
 	if (ImGui::BeginListBox("##GameObjectsListBox"))

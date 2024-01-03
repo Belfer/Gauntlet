@@ -1,6 +1,7 @@
 #include "Editor/Selection.hpp"
-#include "Engine/Ecs.hpp"
-#include "Engine/Resource.hpp"
+
+#include "Engine/Core/Ecs.hpp"
+#include "Engine/Core/Resource.hpp"
 
 static Object s_selected = Object::Null();
 

@@ -4,12 +4,10 @@ class GameObject {
     construct new() {
         _entity = Entity.create()
 
-        //_deleted = false
-        //_name = ""
-        //_tag = 0
-
-        _initialized = false
-        __addQueue.add(this)
+        //_initialized = false
+        //__addQueue.add(this)
+        
+        GameObject.add(this, _entity)
     }
 
     isValid { _entity.isValid }
@@ -19,17 +17,21 @@ class GameObject {
     addComponent(cmp) { _entity.addComponent(cmp) }
     getComponent(cmp) { _entity.getComponent(cmp) }
     removeComponent(cmp) { _entity.removeComponent(cmp) }
-    destroy() { _entity.destroy() }
+    destroy() {
+        GameObject.remove(this, _entity)
+    }
 
     start() {}
     update() {}
 
-    initialized_ { _initialized }
-    initialized_=(i) { _initialized = i }
+    //initialized_ { _initialized }
+    //initialized_=(i) { _initialized = i }
 
     foreign static register(type)
+    foreign static add(obj, entity)
+    foreign static remove(obj, entity)
 
-    static init() {
+    /*static init() {
         __gameObjs = []
         __addQueue = []
     }
@@ -47,24 +49,24 @@ class GameObject {
             }
             o.update()
         }
+        
+        //var i = 0
+        //while(i < __gameObjs.count) {
+        //    var o = __gameObjs[i]
+        //    if(o.deleted) {
+        //        for(c in e.components) {
+        //            c.finalize()
+        //        }
+        //        __gameObjs.removeAt(i)
+        //    } else {
+        //        i = i + 1
+        //    }
+        //}
 
-        /*var i = 0
-        while(i < __gameObjs.count) {
-            var o = __gameObjs[i]
-            if(o.deleted) {
-                for(c in e.components) {
-                    c.finalize()
-                }
-                __gameObjs.removeAt(i)
-            } else {
-                i = i + 1
-            }
-        }
-
-        for (o in __gameObjs) {
-            o.removeDeletedComponents_()
-        }*/
-    }
+        //for (o in __gameObjs) {
+        //    o.removeDeletedComponents_()
+        //}
+    }*/
 }
 
 foreign class Transform {

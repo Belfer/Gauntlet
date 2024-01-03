@@ -28,29 +28,32 @@ add_subdirectory (wren)
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set (ENGINE_SRCS
+	"src/Engine/Core/Data.cpp"
+	"src/Engine/Core/Ecs.cpp"
+	"src/Engine/Core/File.cpp"
+	"src/Engine/Core/Input.cpp"
+	"src/Engine/Core/Log.cpp"
+	"src/Engine/Core/Math.cpp"
+	"src/Engine/Core/Memory.cpp"
+	"src/Engine/Core/Module.cpp"
+	"src/Engine/Core/Profiler.cpp"
+	"src/Engine/Core/Resource.cpp"
+	"src/Engine/Core/Thread.cpp"
+	"src/Engine/Core/Time.cpp"
+
+	"src/Engine/Modules/Audio.cpp"
+	"src/Engine/Modules/GameObject.cpp"
+	"src/Engine/Modules/Graphics.cpp"
+	"src/Engine/Modules/Physics.cpp"
+	"src/Engine/Modules/Script.cpp"
+	"src/Engine/Modules/Window.cpp"
+
+	"src/Engine/Modules/Graphics/Graphics_Gl.cpp"
+	"src/Engine/Modules/Graphics/Graphics_Vk.cpp"
+
 	"src/Engine/Application.cpp"
-	"src/Engine/Audio.cpp"
-	"src/Engine/Data.cpp"
-	"src/Engine/Ecs.cpp"
-	"src/Engine/File.cpp"
-	"src/Engine/Graphics.cpp"
-	"src/Engine/Graphics/Graphics_Gl.cpp"
-	"src/Engine/Graphics/Graphics_Vk.cpp"
-	"src/Engine/Input.cpp"
-	"src/Engine/Log.cpp"
-	"src/Engine/Math.cpp"
-	"src/Engine/Memory.cpp"
-	"src/Engine/Module.cpp"
-	"src/Engine/Physics.cpp"
-	"src/Engine/Profiler.cpp"
-	"src/Engine/Resource.cpp"
-	"src/Engine/Script.cpp"
-	"src/Engine/Thread.cpp"
-	"src/Engine/Time.cpp"
-	"src/Engine/Window.cpp"
 
 	"src/Framework/Systems/Renderer.cpp"
-	"src/Framework/GameObject.cpp"
 )
 
 set (ENGINE_LIBS ctti wnaabi cereal fmt glm PortAudio glad glfw wren imgui box2d bullet3 file_embed)

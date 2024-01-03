@@ -6,7 +6,14 @@ import "graphics" for Shader, Material, Texture, Mesh
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Camera
 
 class ThirdPersonCamera is GameObject {
-    construct new() { super() }
+    construct new() {
+        super()
+
+        _trx = addComponent(Transform)
+        _trx.name = "Camera"
+
+        _cam = addComponent(Camera)
+    }
 
     target { _target }
     target=(v) {
@@ -16,11 +23,6 @@ class ThirdPersonCamera is GameObject {
 
     start() {
         __rnd = Random.new()
-
-        _trx = addComponent(Transform)
-        _trx.name = "Camera"
-
-        _cam = addComponent(Camera)
     }
 
     update() {
@@ -34,20 +36,22 @@ class ThirdPersonCamera is GameObject {
 }
 
 class Player is GameObject {
-    construct new() { super() }
+    construct new() {
+        super()
 
-    start() {
         _trx = addComponent(Transform)
         _trx.name = "Player"
 
         _mf = addComponent(MeshFilter)
-        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/DamagedHelmet.0.mesh")
-
         _mr = addComponent(MeshRenderer)
-        _mr.material = Resource.create(Material, "[assets]/Environment/Models/DamagedHelmet.0.material")
+    }
 
+    start() {
         _cam = ThirdPersonCamera.new()
         _cam.target = this
+
+        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/DamagedHelmet.0.mesh")
+        _mr.material = Resource.create(Material, "[assets]/Environment/Models/DamagedHelmet.0.material")
 
         _time = 0
     }

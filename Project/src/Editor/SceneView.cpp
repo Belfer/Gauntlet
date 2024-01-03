@@ -1,11 +1,13 @@
 #include "Editor/SceneView.hpp"
 #include "Editor/Selection.hpp"
 
-#include "Engine/Input.hpp"
-#include "Engine/Ecs.hpp"
-#include "Engine/Time.hpp"
-#include "Engine/Data.hpp"
-#include "Engine/Window.hpp"
+#include "Engine/Core/Input.hpp"
+#include "Engine/Core/Ecs.hpp"
+#include "Engine/Core/Time.hpp"
+#include "Engine/Core/Data.hpp"
+
+#include "Engine/Modules/Window.hpp"
+
 #include "Framework/Components/Transform.hpp"
 
 #include <imgui.h>

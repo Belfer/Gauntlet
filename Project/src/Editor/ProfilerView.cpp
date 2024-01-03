@@ -1,8 +1,8 @@
 #include "Editor/ProfilerView.hpp"
 
-#include "Engine/Math.hpp"
-#include "Engine/Profiler.hpp"
-#include "Engine/Time.hpp"
+#include "Engine/Core/Math.hpp"
+#include "Engine/Core/Profiler.hpp"
+#include "Engine/Core/Time.hpp"
 #include "Engine/Containers/List.hpp"
 
 #include <imgui.h>

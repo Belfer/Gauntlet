@@ -13,14 +13,12 @@ class Game {
     }
     
     static init() {
-        GameObject.init()
         TestCpp.test()
 
-        Player.new()
+        //Player.new()
     }
 
     static update() {
-        GameObject.update()
     }
 
     static render() {

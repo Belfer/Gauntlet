@@ -1,7 +1,7 @@
 #include "Editor/AssetImporter.hpp"
 
-#include "Engine/File.hpp"
-#include "Engine/Graphics.hpp"
+#include "Engine/Core/File.hpp"
+#include "Engine/Modules/Graphics.hpp"
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 

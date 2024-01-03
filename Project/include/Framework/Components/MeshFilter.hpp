@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Resource.hpp"
+#include "Engine/Core/Resource.hpp"
 
 class MeshFilter
 {

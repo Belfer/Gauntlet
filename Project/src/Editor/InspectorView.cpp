@@ -3,7 +3,7 @@
 #include "Editor/AssetsView.hpp"
 #include "Editor/Selection.hpp"
 
-#include "Engine/Ecs.hpp"
+#include "Engine/Core/Ecs.hpp"
 #include "Framework/Components/Transform.hpp"
 #include "Framework/Components/MeshFilter.hpp"
 #include "Framework/Components/MeshRenderer.hpp"

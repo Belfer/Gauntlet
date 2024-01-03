@@ -4,9 +4,10 @@
 #include "Framework/Components/MeshFilter.hpp"
 #include "Framework/Components/MeshRenderer.hpp"
 
-#include "Engine/Data.hpp"
-#include "Engine/Graphics.hpp"
-#include "Engine/Profiler.hpp"
+#include "Engine/Core/Data.hpp"
+#include "Engine/Core/Profiler.hpp"
+
+#include "Engine/Modules/Graphics.hpp"
 
 // HIGH TODO: REMOVE THIS!!!
 #ifdef EDITOR_BUILD

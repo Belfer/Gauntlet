@@ -1,6 +1,6 @@
 #include "GauntletGame.hpp"
 #include "DummyModule.hpp"
-#include "Engine/Module.hpp"
+#include "Engine/Core/Module.hpp"
 
 #include "Framework/Systems/Renderer.hpp"
 

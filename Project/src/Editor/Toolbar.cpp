@@ -1,12 +1,11 @@
 #include "Editor/Toolbar.hpp"
 
-#include "Engine/Time.hpp"
 #include "Engine/Application.hpp"
-#include "Engine/Window.hpp"
-#include "Engine/Version.hpp"
-#include "Engine/Script.hpp"
-
-#include "Framework/GameObject.hpp"
+#include "Engine/Core/Time.hpp"
+#include "Engine/Core/Version.hpp"
+#include "Engine/Modules/Window.hpp"
+#include "Engine/Modules/Script.hpp"
+#include "Engine/Modules/GameObject.hpp"
 
 #include "Editor/ProfilerView.hpp"
 #include "Editor/DataView.hpp"
@@ -70,6 +69,13 @@ void Toolbar::Initialize()
 	GoGray();
 }
 
+static void Reload()
+{
+	Application::Reload();
+	if (!Script::HasError())
+		ok_timer = 4.0f;
+}
+
 void Toolbar::Inspect()
 {
 	ImGui::BeginDisabled(AssetsView::IsImporting());
@@ -86,8 +92,14 @@ void Toolbar::Inspect()
 		if (ImGui::BeginMenu("File"))
 		{
 			if (ImGui::MenuItem("New", "CTRL+N")) {}
-			if (ImGui::MenuItem("Open", "CTRL+O")) {}  // Disabled item
-			if (ImGui::MenuItem("Save", "CTRL+S")) {}
+			if (ImGui::MenuItem("Open", "CTRL+O"))
+			{
+				Scene::Load("[assets]/main.scene");
+			}
+			if (ImGui::MenuItem("Save", "CTRL+S"))
+			{
+				Scene::Save("[assets]/main.scene");
+			}
 			ImGui::Separator();
 			if (ImGui::MenuItem("Exit"))
 			{
@@ -213,9 +225,6 @@ void Toolbar::Inspect()
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_IMAGES))
 		{
-			//render::reload_resources();
-			//next_frame = true;
-
 			show_assets = !show_assets;
 		}
 		Tooltip("Assets");
@@ -233,15 +242,17 @@ void Toolbar::Inspect()
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_SYNC_ALT))
 		{
-			Application::Reload();
-			if (!Script::HasError())
-				ok_timer = 4.0f;
+			Reload();
 		}
 		Tooltip("Reload");
 
 		ImGui::SameLine();
 		if (ImGui::Button(playing ? ICON_FA_SQUARE : ICON_FA_PLAY))
+		{
 			playing = !playing;
+			if (!playing)
+				Reload();
+		}
 		Tooltip(playing ? "Stop" : "Play");
 
 		ImGui::BeginDisabled(!playing);

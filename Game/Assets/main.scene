@@ -1,0 +1,10 @@
+{
+    "value0": [
+        {
+            "className": "Player"
+        },
+        {
+            "className": "ThirdPersonCamera"
+        }
+    ]
+}
