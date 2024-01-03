@@ -55,6 +55,7 @@ public:
 
 private:
 	friend class Serial<GameObject>;
+	friend class Scene;
 
 	String m_className;
 

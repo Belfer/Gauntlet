@@ -528,7 +528,10 @@ static void RegisterGameObject(WrenVM* vm)
 
 	WrenHandle* newHandle = wrenMakeCallHandle(vm, "new()");
 
-	GameObject::Register(goClass->name->value,
+	String name = goClass->name->value;
+	name = name.substr(0, name.find(" "));
+
+	GameObject::Register(name,
 		[vm, goClassHandle, newHandle]()
 		{
 			wrenSetSlotHandle(vm, 0, goClassHandle);
@@ -547,7 +550,7 @@ static void AddGameObject(WrenVM* vm)
 
 	Entity entity = ScriptArg<Entity>::Get(vm, 2);
 
-	Scene::Add(GameObject(goClass->name->value, entity,
+	Scene::Add(GameObject(String(goClass->name->value), entity,
 		[vm, objHandle, startHandle]()
 		{
 			wrenSetSlotHandle(vm, 0, objHandle);

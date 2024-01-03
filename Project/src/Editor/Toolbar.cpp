@@ -22,7 +22,7 @@
 
 #include <cstdlib>
 
-static bool playing = true;
+static bool playing = false;
 static bool paused = false;
 static float ui_scale = 1.0f;
 
@@ -67,6 +67,7 @@ bool Toolbar::IsPaused()
 void Toolbar::Initialize()
 {
 	GoGray();
+	Scene::Load("[assets]/main.scene");
 }
 
 static void Reload()
@@ -251,7 +252,14 @@ void Toolbar::Inspect()
 		{
 			playing = !playing;
 			if (!playing)
+			{
 				Reload();
+				Scene::Load("[assets]/main.scene");
+			}
+			else
+			{
+				Scene::Save("[assets]/main.scene");
+			}
 		}
 		Tooltip(playing ? "Stop" : "Play");
 

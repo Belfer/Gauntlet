@@ -17,7 +17,6 @@ static HashMap<String, GameObject::ConstructorCallback> s_constructorsMap;
 static List<String> s_gameObjectClasses;
 
 static List<GameObject> s_addQueue;
-static List<GameObject> s_removeQueue;
 static List<GameObject> s_gameObjects;
 
 void GameObject::Initialize()
@@ -28,6 +27,8 @@ void GameObject::Shutdown()
 {
 	s_constructorsMap.Clear();
 	s_gameObjectClasses.Clear();
+
+	s_addQueue.Clear();
 	s_gameObjects.Clear();
 }
 
@@ -55,27 +56,52 @@ void GameObject::New(const String& name)
 void Scene::Load(const String& filename)
 {
 	std::ifstream is(File::GetPath(filename));
-	cereal::JSONInputArchive archive(is);
+	cereal::JSONInputArchive ar(is);
 
-	archive(s_gameObjects);
+	SizeType count;
+	ar(count);
+
+	for (SizeType i = 0; i < count; ++i)
+	{
+		String className;
+		ar(className);
+
+		GameObject::New(className);
+		auto& go = s_gameObjects[i];
+	}
 }
 
 void Scene::Save(const String& filename)
 {
 	std::ofstream os(File::GetPath(filename));
-	cereal::JSONOutputArchive archive(os);
+	cereal::JSONOutputArchive ar(os);
 
-	archive(s_gameObjects);
+	ar(s_gameObjects.Count());
+
+	for (SizeType i = 0; i < s_gameObjects.Count(); ++i)
+	{
+		const auto& go = s_gameObjects[i];
+		ar(go.m_className);
+	}
 }
 
 void Scene::Add(const GameObject& gameObject)
 {
 	s_addQueue.Add(gameObject);
+	s_gameObjects.Add(gameObject);
 }
 
 void Scene::Remove(const GameObject& gameObject)
 {
-	s_removeQueue.Add(gameObject);
+	// TODO: Implement this
+
+	// TODO: Remove
+	//for (SizeType i = 0; i < s_gameObjects.Count(); ++i)
+	//{
+	//	if (s_gameObjects[i].GetEntity() == gameObject.GetEntity())
+	//		s_gameObjects.Remove(i);
+	//	return;
+	//}
 }
 
 const List<GameObject>& Scene::GetGameObjects()
@@ -91,19 +117,10 @@ void Scene::Update()
 	for (const auto& go : addQueue)
 	{
 		go.Start();
-		s_gameObjects.Add(go);
 	}
 
 	for (const auto& go : s_gameObjects)
 	{
 		go.Update();
 	}
-
-	// TODO: Remove
-	//for (SizeType i = 0; i < s_gameObjects.Count(); ++i)
-	//{
-	//	if (s_gameObjects[i].GetEntity() == gameObject.GetEntity())
-	//		s_gameObjects.Remove(i);
-	//	return;
-	//}
 }

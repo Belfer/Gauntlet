@@ -41,17 +41,18 @@ class Player is GameObject {
 
         _trx = addComponent(Transform)
         _trx.name = "Player"
+        _trx.rotation = Quat.euler(90, 0, 0)
 
         _mf = addComponent(MeshFilter)
         _mr = addComponent(MeshRenderer)
+
+        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/DamagedHelmet.0.mesh")
+        _mr.material = Resource.create(Material, "[assets]/Environment/Models/DamagedHelmet.0.material")
     }
 
     start() {
         _cam = ThirdPersonCamera.new()
         _cam.target = this
-
-        _mf.mesh = Resource.create(Mesh, "[assets]//Environment/Models/DamagedHelmet.0.mesh")
-        _mr.material = Resource.create(Material, "[assets]/Environment/Models/DamagedHelmet.0.material")
 
         _time = 0
     }
