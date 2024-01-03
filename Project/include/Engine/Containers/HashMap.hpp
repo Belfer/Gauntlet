@@ -28,16 +28,19 @@ public:
 		: m_alloc(alloc)
 		, m_count(0)
 		, m_capacity(capacity)
+		, m_collisions(0)
 		, m_pData(alloc.NewArray<HashMapPair<TKey, TVal>>(capacity))
 	{}
 
 	// Destructor
 	~HashMap()
 	{
+		m_count = 0;
+		m_capacity = 0;
+		m_collisions = 0;
+
 		m_alloc.DeleteArray(m_pData);
 		m_pData = nullptr;
-		m_capacity = 0;
-		m_count = 0;
 	}
 
 	// Move constructor
@@ -45,10 +48,12 @@ public:
 		: m_alloc(other.m_alloc)
 		, m_count(other.m_count)
 		, m_capacity(other.m_capacity)
+		, m_collisions(other.m_collisions)
 		, m_pData(other.m_pData)
 	{
 		other.m_count = 0;
 		other.m_capacity = 0;
+		other.m_collisions = 0;
 		other.m_pData = nullptr;
 	}
 
@@ -57,10 +62,14 @@ public:
 		: m_alloc(other.m_alloc)
 		, m_count(other.m_count)
 		, m_capacity(other.m_capacity)
+		, m_collisions(other.m_collisions)
 		, m_pData(other.m_alloc.NewArray<HashMapPair<TKey, TVal>>(other.m_capacity))
 	{
-		for (SizeType i = 0; i < m_count; ++i)
+		for (SizeType i = 0; i < m_capacity; ++i)
 		{
+			if (other.m_pData[i].hash == 0)
+				continue;
+
 			m_pData[i] = other.m_pData[i];
 		}
 	}
@@ -76,10 +85,12 @@ public:
 
 		m_count = other.m_count;
 		m_capacity = other.m_capacity;
+		m_collisions = other.m_collisions;
 		m_pData = other.m_pData;
 
 		other.m_count = 0;
 		other.m_capacity = 0;
+		other.m_collisions = 0;
 		other.m_pData = nullptr;
 
 		return *this;
@@ -96,10 +107,14 @@ public:
 
 		m_count = other.m_count;
 		m_capacity = other.m_capacity;
+		m_collisions = other.m_collisions;
 		
 		m_pData = m_alloc.NewArray<HashMapPair<TKey, TVal>>(m_capacity);
-		for (SizeType i = 0; i < m_count; ++i)
+		for (SizeType i = 0; i < m_capacity; ++i)
 		{
+			if (other.m_pData[i].hash == 0)
+				continue;
+
 			m_pData[i] = other.m_pData[i];
 		}
 
@@ -202,9 +217,23 @@ public:
 
 	inline Iterator Insert(const TKey& key, const TVal& val)
 	{
-		if (m_count >= m_capacity)
+		// As long as capacity is under iterable size
+		if (m_capacity <= 1000)
 		{
-			Reserve(m_capacity + m_capacity);
+			if (m_count >= m_capacity ||			// We double the capacity if count is full
+				m_collisions >= m_capacity / 2)		// Or if collisions is at half capacity
+			{
+				Reserve(m_capacity + m_capacity);
+			}
+		}
+		// Otherwise we need to mitigate many iterations
+		else
+		{
+			if (m_count >= m_capacity / 2 ||		// We double the capacity if count is half full
+				m_collisions >= m_capacity / 4)		// Or if collisions is at quarter of capacity
+			{
+				Reserve(m_capacity + m_capacity);
+			}
 		}
 
 		SizeType hash = HashFn(key);
@@ -214,6 +243,8 @@ public:
 			auto curr = At(index);
 			ENGINE_ASSERT(curr->hash != hash, "Entry with the same hash exists in map!");
 			index = (index + 1) % m_capacity;
+
+			m_collisions++;
 		}
 		
 		auto& pair = *At(index);
@@ -253,6 +284,8 @@ public:
 		if (newCapacity <= m_capacity)
 			return;
 
+		m_collisions = 0;
+
 		auto pNew = m_alloc.NewArray<HashMapPair<TKey, TVal>>(newCapacity);
 		for (SizeType i = 0; i < m_capacity; ++i)
 		{
@@ -265,6 +298,7 @@ public:
 			while (pNew[index].hash != 0)
 			{
 				index = (index + 1) % newCapacity;
+				m_collisions++;
 			}
 
 			pNew[index] = pair;
@@ -295,9 +329,9 @@ public:
 		if (it == end())
 		{
 			it = Insert(key, TVal{});
-			return (*it).value;
+			return it->value;
 		}
-		return Get(key);
+		return it->value;
 	}
 
 	inline const TVal& operator[](const TKey& key) const
@@ -338,6 +372,8 @@ private:
 		
 	SizeType m_count = 0;
 	SizeType m_capacity = 0;
+
+	SizeType m_collisions = 0;
 
 	HashMapPair<TKey, TVal>* m_pData = nullptr;
 };
