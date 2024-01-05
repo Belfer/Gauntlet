@@ -68,6 +68,7 @@ set (EDITOR_SRCS
 	"src/Editor/Command.cpp"
 	"src/Editor/DataView.cpp"
 	"src/Editor/GameObjectView.cpp"
+	"src/Editor/ConsoleView.cpp"
 	"src/Editor/InspectorView.cpp"
 	"src/Editor/ProfilerView.cpp"
 	"src/Editor/SceneView.cpp"

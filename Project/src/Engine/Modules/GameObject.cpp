@@ -67,7 +67,12 @@ void Scene::Load(const String& filename)
 		ar(className);
 
 		GameObject::New(className);
-		auto& go = s_gameObjects[i];
+		
+		// TODO: The following works because GameObject::New will have a callback to add a new item to the list.
+		// However, this is highly dependant on all things working correctly which isn't reliable, so a better
+		// solution must be found.
+		
+		//auto& go = s_gameObjects[i];
 	}
 }
 

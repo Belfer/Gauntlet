@@ -14,6 +14,7 @@
 #include "Editor/AssetsView.hpp"
 #include "Editor/SettingsView.hpp"
 #include "Editor/GameObjectView.hpp"
+#include "Editor/ConsoleView.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -26,13 +27,14 @@ static bool playing = false;
 static bool paused = false;
 static float ui_scale = 1.0f;
 
-static bool show_registry = false;
+static bool show_gameobjects = true;
 static bool show_scene = true;
 static bool show_inspector = true;
-static bool show_profiler = false;
 static bool show_assets = true;
+static bool show_console = true;
+static bool show_data = false;
+static bool show_profiler = false;
 //static bool show_settings = false;
-static bool show_gameobjects = true;
 
 static float ok_timer = 0.0f;
 static bool theme = false;
@@ -123,7 +125,7 @@ void Toolbar::Inspect()
 		ImGui::EndMainMenuBar();
 	}
 
-	//if (Script::HasError() || show_registry || show_profiler || show_scene || show_entity || show_assets
+	//if (Script::HasError() || show_data || show_profiler || show_scene || show_entity || show_assets
 	//	|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
 	{
 		int width, height;
@@ -133,11 +135,8 @@ void Toolbar::Inspect()
 
 		ImGui::SetNextWindowViewport(ImGui::GetMainViewport()->ID);
 		ImGui::Begin("##ApplicationToolbar", &true_that,
-			ImGuiWindowFlags_NoScrollbar |
-			ImGuiWindowFlags_NoTitleBar |
-			ImGuiWindowFlags_NoResize |
+			ImGuiWindowFlags_NoDecoration |
 			ImGuiWindowFlags_NoMove |
-			ImGuiWindowFlags_NoCollapse |
 			ImGuiWindowFlags_NoSavedSettings |
 			ImGuiWindowFlags_NoScrollWithMouse |
 			ImGuiWindowFlags_NoDocking);
@@ -179,20 +178,13 @@ void Toolbar::Inspect()
 		ImGui::SameLine();
 		ImGui::Separator();
 
-		//ImGui::SameLine();
-		//if (ImGui::Button(ICON_FA_COG))
-		//{
-		//	show_settings = !show_settings;
-		//}
-		//Tooltip("Settings");
-
 		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_DATABASE))
+		if (ImGui::Button(ICON_FA_BUG))
 		{
-			show_registry = !show_registry;
+			//show_settings = !show_settings;
 		}
-		Tooltip("Data");
-		
+		Tooltip("Debug");
+
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_CHART_PIE))
 		{
@@ -200,11 +192,19 @@ void Toolbar::Inspect()
 		}
 		Tooltip("Profiler");
 
-		//ImGui::SameLine();
-		//if (ImGui::Button(ICON_FA_BUG))
-		//{
-		//}
-		//Tooltip("Debug");
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_DATABASE)) //ICON_FA_COG
+		{
+			show_data = !show_data;
+		}
+		Tooltip("Data");
+		
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_TERMINAL))
+		{
+			show_console = !show_console;
+		}
+		Tooltip("Console");
 
 		ImGui::SameLine();
 		ImGui::Separator();
@@ -248,11 +248,14 @@ void Toolbar::Inspect()
 		Tooltip("Reload");
 
 		ImGui::SameLine();
-		if (ImGui::Button(playing ? ICON_FA_SQUARE : ICON_FA_PLAY))
+		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[playing ? ImGuiCol_ButtonHovered : ImGuiCol_Button]);
+		if (ImGui::Button(ICON_FA_PLAY))//playing ? ICON_FA_SQUARE : ICON_FA_PLAY))
 		{
 			playing = !playing;
 			if (!playing)
 			{
+				paused = false;
+
 				Reload();
 				Scene::Load("[assets]/main.scene");
 			}
@@ -261,19 +264,24 @@ void Toolbar::Inspect()
 				Scene::Save("[assets]/main.scene");
 			}
 		}
-		Tooltip(playing ? "Stop" : "Play");
+		ImGui::PopStyleColor();
+		Tooltip("Play");// playing ? "Stop" : "Play");
 
-		ImGui::BeginDisabled(!playing);
+		//ImGui::BeginDisabled(!playing);
 		ImGui::SameLine();
+		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[paused ? ImGuiCol_ButtonHovered : ImGuiCol_Button]);
 		if (ImGui::Button(ICON_FA_PAUSE))
+		{
 			paused = !paused;
+		}
+		ImGui::PopStyleColor();
 		Tooltip("Pause");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_FAST_FORWARD))
 			next_frame = true;
 		Tooltip("Next Frame");
-		ImGui::EndDisabled();
+		//ImGui::EndDisabled();
 
 		ImGui::SameLine();
 		ImGui::Separator();
@@ -307,7 +315,7 @@ void Toolbar::Inspect()
 		//	ImGui::SameLine();
 		//	ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
 		//	if (ImGui::Button(ICON_FA_EXCLAMATION_TRIANGLE)) {
-		//		show_registry = true;
+		//		show_data = true;
 		//	}
 		//	ImGui::PopStyleColor();
 		//	Tooltip("Data has unsaved changes");
@@ -316,9 +324,9 @@ void Toolbar::Inspect()
 		ImGui::PopStyleColor();
 		ImGui::End();
 
-		if (show_registry)
+		if (show_data)
 		{
-			DataView::Inspect(show_registry);
+			DataView::Inspect(show_data);
 		}
 
 		if (show_profiler)
@@ -346,6 +354,11 @@ void Toolbar::Inspect()
 		if (show_gameobjects)
 		{
 			GameObjectView::Inspect(show_gameobjects);
+		}
+
+		if (show_console)
+		{
+			ConsoleView::Inspect(show_console);
 		}
 
 		//if (show_settings)

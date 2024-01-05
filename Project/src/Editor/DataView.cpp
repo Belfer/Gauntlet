@@ -149,7 +149,7 @@ void DataView::Inspect(bool& show)
 	//	history.push_back(state);
 	//}
 
-	ImGui::Begin(u8"\U0000f1c0  Data", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_DATABASE"  Data", &show, ImGuiWindowFlags_NoCollapse);
 
 	ImGui::BeginDisabled();// !(historyStackPointer < history.size() - 1));
 	if (ImGui::Button(ICON_FA_UNDO))
@@ -179,11 +179,11 @@ void DataView::Inspect(bool& show)
 
 	//ImGui::BeginChild("Child");
 	ImGui::PushItemWidth(80);
-	InspectTarget(String(ICON_FA_COG) + "  System", filter, DataTarget::SYSTEM);
-	InspectTarget(String(ICON_FA_GAMEPAD) + "  Game", filter, DataTarget::GAME);
-	InspectTarget(String(ICON_FA_CODE) + "  Editor", filter, DataTarget::EDITOR);
-	InspectTarget(String(ICON_FA_USER) + "  Player", filter, DataTarget::PLAYER);
-	InspectTarget(String(ICON_FA_BUG) + "  Debug", filter, DataTarget::DEBUG);
+	InspectTarget(ICON_FA_COG"  System", filter, DataTarget::SYSTEM);
+	InspectTarget(ICON_FA_GAMEPAD"  Game", filter, DataTarget::GAME);
+	InspectTarget(ICON_FA_CODE"  Editor", filter, DataTarget::EDITOR);
+	InspectTarget(ICON_FA_USER"  Player", filter, DataTarget::PLAYER);
+	InspectTarget(ICON_FA_BUG"  Debug", filter, DataTarget::DEBUG);
 	ImGui::PopItemWidth();
 	//ImGui::EndChild();
 

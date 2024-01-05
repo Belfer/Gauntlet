@@ -183,16 +183,21 @@ public:
 		}
 	}
 
-	inline void Reserve(SizeType size)
+	inline void Reserve(SizeType newCapacity)
 	{
-		if (size <= m_capacity)
+		if (newCapacity <= m_capacity)
 			return;
 
-		TVal* pOld = m_pData;
-		m_capacity = size;
-		m_pData = m_alloc.NewArray<TVal>(m_capacity);
-		Memory::Copy(pOld, m_pData, m_count * sizeof(TVal));
-		m_alloc.DeleteArray(pOld);
+		auto pNew = m_alloc.NewArray<TVal>(newCapacity);
+		for (SizeType i = 0; i < m_capacity; ++i)
+		{
+			auto val = m_pData[i];
+			pNew[i] = val;
+		}
+
+		m_alloc.DeleteArray(m_pData);
+		m_pData = pNew;
+		m_capacity = newCapacity;
 	}
 
 	inline void Resize(SizeType size)

@@ -188,6 +188,8 @@ void AssetsView::Inspect(bool& show)
 
 	ImGui::Begin("Assets", &show, ImGuiWindowFlags_NoCollapse);
 	
+	ImGui::BeginChild("left pane", ImVec2(150, 0), true);
+
 	if (ImGui::IsItemClicked())
 	{
 		Selection::ClearSelection();
@@ -209,6 +211,14 @@ void AssetsView::Inspect(bool& show)
 
 		ImGui::EndPopup();
 	}
+
+	ImGui::EndChild();
+
+	ImGui::SameLine();
+
+	ImGui::BeginGroup();
+	// TODO: Files goes here
+	ImGui::EndGroup();
 
 	ImGui::End();
 }

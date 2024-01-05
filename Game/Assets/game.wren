@@ -1,8 +1,5 @@
 import "core" for Data, DataTarget
 import "testcpp" for TestCpp
-import "framework" for GameObject
-
-import "player" for Player
 
 class Game {
     static config() {

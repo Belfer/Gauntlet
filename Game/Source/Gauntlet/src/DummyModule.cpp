@@ -27,7 +27,7 @@ public:
 
 void DummyModule::Initialize()
 {
-	Log::Info("Client Initialized");
+	Log::Info("DummyModule Initialized");
 }
 
 void DummyModule::BindApi()

@@ -194,11 +194,11 @@ static void WrenError(WrenVM* vm, WrenErrorType errorType, const char* module, c
 	switch (errorType)
 	{
 	case WREN_ERROR_COMPILE:
-		printf("[%s line %d] [Error] %s\n", module, line, msg); break;
+		Log::Error("[{} line {}] {}", module, line, msg); break;
 	case WREN_ERROR_STACK_TRACE:
-		printf("[%s line %d] in %s\n", module, line, msg); break;
+		Log::Error("[{} line {}] in {}", module, line, msg); break;
 	case WREN_ERROR_RUNTIME:
-		printf("[Runtime Error] %s\n", msg); break;
+		Log::Error("[Runtime] {}", msg); break;
 	}
 
 	s_error = true;
@@ -278,17 +278,17 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 		{
 		case WREN_RESULT_COMPILE_ERROR:
 			s_error = true;
-			Log::Error("Wren compilation error on module: {}", moduleName);
+			//Log::Error("Wren compilation error on module: {}", moduleName);
 			break;
 
 		case WREN_RESULT_RUNTIME_ERROR:
 			s_error = true;
-			Log::Error("Wren runtime error on module: {}", moduleName);
+			//Log::Error("Wren runtime error on module: {}", moduleName);
 			break;
 
 		case WREN_RESULT_SUCCESS:
 			s_initialized = true;
-			Log::Info("Wren successfully compiled module: {}", moduleName);
+			//Log::Info("Wren successfully compiled module: {}", moduleName);
 			break;
 		}
 

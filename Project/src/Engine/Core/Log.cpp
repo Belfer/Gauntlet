@@ -1,37 +1,43 @@
 #include "Engine/Core/Log.hpp"
 
-#ifdef BUILD_DEBUG
+//#ifdef BUILD_DEBUG
 #define LOG_LEVEL_OUTPUT 4
-#else
-#define LOG_LEVEL_OUTPUT 3
-#endif
+//#else
+//#define LOG_LEVEL_OUTPUT 3
+//#endif
 
-void Log::PrintImpl(LogLevel level, const std::string& message)
+void Log::PrintImpl(LogLevel level, const String& message)
 {
+	LogEntry entry;
+	entry.level = level;
+
 	switch (level)
 	{
 #if LOG_LEVEL_OUTPUT > 3
 	case LogLevel::DEBUG:
-		fmt::print("[DEBUG] " + message);
+		entry.message = "[DEBUG] " + message;
 		break;
 #endif
 
 #if LOG_LEVEL_OUTPUT > 2
 	case LogLevel::INFO:
-		fmt::print("[INFO] " + message);
+		entry.message = "[INFO] " + message;
 		break;
 #endif
 
 #if LOG_LEVEL_OUTPUT > 1
 	case LogLevel::WARNING:
-		fmt::print("[WARNING] " + message);
+		entry.message = "[WARNING] " + message;
 		break;
 #endif
 
 #if LOG_LEVEL_OUTPUT > 0
 	case LogLevel::ERROR:
-		fmt::print("[ERROR] " + message);
+		entry.message = "[ERROR] " + message;
 		break;
 #endif
 	}
+
+	//fmt::print(entry.message);
+	GetLogStorage().Add(entry);
 }
