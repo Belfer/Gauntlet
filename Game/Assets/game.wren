@@ -11,8 +11,6 @@ class Game {
     
     static init() {
         TestCpp.test()
-
-        //Player.new()
     }
 
     static update() {

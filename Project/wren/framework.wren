@@ -1,72 +1,30 @@
 import "ecs" for Entity
 
+foreign class GameObjectBase {
+    construct new(go) {}
+    foreign entity
+}
+
 class GameObject {
     construct new() {
-        _entity = Entity.create()
-
-        //_initialized = false
-        //__addQueue.add(this)
-        
-        GameObject.add(this, _entity)
+        _base = GameObjectBase.new(this)
     }
 
-    isValid { _entity.isValid }
-    // getComponentMask()
-    // hasComponents()
-    hasComponent(cmp) { _entity.hasComponent(cmp) }
-    addComponent(cmp) { _entity.addComponent(cmp) }
-    getComponent(cmp) { _entity.getComponent(cmp) }
-    removeComponent(cmp) { _entity.removeComponent(cmp) }
-    destroy() {
-        GameObject.remove(this, _entity)
-    }
+    base { _base }
 
+    isValid { _base.entity.isValid }
+    //getComponentMask()
+    //hasComponents()
+    hasComponent(cmp) { _base.entity.hasComponent(cmp) }
+    addComponent(cmp) { _base.entity.addComponent(cmp) }
+    getComponent(cmp) { _base.entity.getComponent(cmp) }
+    removeComponent(cmp) { _base.entity.removeComponent(cmp) }
+    //destroy() { _base.entity.isValid }
+    
     start() {}
     update() {}
 
-    //initialized_ { _initialized }
-    //initialized_=(i) { _initialized = i }
-
     foreign static register(type)
-    foreign static add(obj, entity)
-    foreign static remove(obj, entity)
-
-    /*static init() {
-        __gameObjs = []
-        __addQueue = []
-    }
-
-    static update() {
-        for(a in __addQueue) {
-            __gameObjs.add(a)
-        }
-        __addQueue.clear()
-
-        for (o in __gameObjs) {
-            if(!o.initialized_) {
-                o.start()
-                o.initialized_ = true
-            }
-            o.update()
-        }
-        
-        //var i = 0
-        //while(i < __gameObjs.count) {
-        //    var o = __gameObjs[i]
-        //    if(o.deleted) {
-        //        for(c in e.components) {
-        //            c.finalize()
-        //        }
-        //        __gameObjs.removeAt(i)
-        //    } else {
-        //        i = i + 1
-        //    }
-        //}
-
-        //for (o in __gameObjs) {
-        //    o.removeDeletedComponents_()
-        //}
-    }*/
 }
 
 foreign class Transform {

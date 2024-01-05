@@ -8,60 +8,53 @@
 
 #include <functional>
 
-class GameObject
+class GameObjectBase
 {
 public:
-	using ConstructorCallback = std::function<void()>;
 	using StartCallback = std::function<void()>;
 	using UpdateCallback = std::function<void()>;
 
-public:
-	static void Initialize();
-	static void Shutdown();
+	GameObjectBase(const String& className, Entity entity,
+		StartCallback startFn,
+		UpdateCallback updateFn);
 
-	static void Register(const String& name, ConstructorCallback constructor);
-	static const List<String>& GetClasses();
-
-	static void New(const String& name);
-
-public:
-	GameObject()
-		: m_className("Invalid")
-		, m_entity(Entity::Invalid())
-		, m_start(nullptr)
-		, m_update(nullptr)
-	{}
-
-	GameObject(const String& className, Entity entity, StartCallback start, UpdateCallback update)
-		: m_className(className)
-		, m_entity(entity)
-		, m_start(start)
-		, m_update(update)
-	{}
-
+	inline const String& GetClassName() const { return m_className; }
 	inline Entity GetEntity() const { return m_entity; }
 
 	inline void Start() const
 	{
-		ENGINE_ASSERT(m_start, "Start callback is null!");
-		m_start();
+		ENGINE_ASSERT(m_startFn, "Start callback is null!");
+		m_startFn();
 	}
 
 	inline void Update() const
 	{
-		ENGINE_ASSERT(m_update, "Update callback is null!");
-		m_update();
+		ENGINE_ASSERT(m_updateFn, "Update callback is null!");
+		m_updateFn();
 	}
 
 private:
-	friend class Serial<GameObject>;
-	friend class Scene;
-
 	String m_className;
-
 	Entity m_entity;
-	StartCallback m_start;
-	UpdateCallback m_update;
+
+	StartCallback m_startFn;
+	UpdateCallback m_updateFn;
+};
+
+class GameObject
+{
+public:
+	using ConstructCallback = std::function<GameObjectBase*()>;
+
+	static void Initialize();
+	static void Shutdown();
+
+	static void Register(const String& className, ConstructCallback construct);
+	static const List<String>& GetClasses();
+
+	static GameObjectBase* New(const String& name);
+
+	static const List<GameObjectBase*>& GetGameObjects();
 };
 
 class Scene
@@ -69,11 +62,6 @@ class Scene
 public:
 	static void Load(const String& filename);
 	static void Save(const String& filename);
-
-	static void Add(const GameObject& gameObject);
-	static void Remove(const GameObject& gameObject);
-
-	static const List<GameObject>& GetGameObjects();
 
 	static void Update();
 };

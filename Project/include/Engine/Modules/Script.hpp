@@ -54,6 +54,10 @@ public:
 
 	template <typename T, typename... Args>
 	static void BeginClass(const char* className);
+
+	template <typename T>
+	static void BeginClass(const char* className, WrenForeignMethodFn allocate, WrenFinalizerFn finalize);
+
 	static void BeginClass(const char* className);
 
 	template <typename TData>
@@ -597,6 +601,15 @@ void Script::BeginClass(const char* className)
 	RegisterConstructor(0, "", allocate);
 
 	WrenFinalizerFn finalize = &Finalize<T>;
+	RegisterDestructor(finalize);
+}
+
+template<typename T>
+void Script::BeginClass(const char* className, WrenForeignMethodFn allocate, WrenFinalizerFn finalize)
+{
+	BeginClass(className);
+	RegisterClass(Type<T>::Id());
+	RegisterConstructor(0, "", allocate);
 	RegisterDestructor(finalize);
 }
 

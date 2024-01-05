@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/Core/Serial.hpp"
 #include "Engine/Core/Math.hpp"
 #include "Engine/Containers/String.hpp"
 
@@ -70,6 +71,8 @@ public:
 	//}
 
 private:
+	friend class Serial<Transform>;
+
 	bool m_dirty = true;
 
 	String m_name = "Name";

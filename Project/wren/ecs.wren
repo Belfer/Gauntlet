@@ -1,7 +1,10 @@
 foreign class Entity {
     construct new() { }
 
-    foreign static create()
+    // This commented as they should never be allowed to be called
+    // from wren, this functionality is wrapped around GameObjectBase.
+    //foreign static create()
+
     foreign static invalid
 
     //foreign id

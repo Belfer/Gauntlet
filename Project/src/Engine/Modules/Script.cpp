@@ -63,6 +63,12 @@ static WrenHandle* s_initMethod = nullptr;
 static WrenHandle* s_updateMethod = nullptr;
 static WrenHandle* s_renderMethod = nullptr;
 
+static WrenHandle* s_goNewMethod = nullptr;
+static WrenHandle* s_goSetupMethod = nullptr;
+static WrenHandle* s_goStartMethod = nullptr;
+static WrenHandle* s_goUpdateMethod = nullptr;
+static WrenHandle* s_goBaseMember = nullptr;
+
 static bool s_initialized = false;
 static bool s_error = false;
 
@@ -332,10 +338,18 @@ void Script::Configure()
 		wrenGetVariable(s_vm, "game", "Game", 0);
 		s_gameClass = wrenGetSlotHandle(s_vm, 0);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
+
 		s_configMethod = wrenMakeCallHandle(s_vm, "config()");
 		s_initMethod = wrenMakeCallHandle(s_vm, "init()");
 		s_updateMethod = wrenMakeCallHandle(s_vm, "update()");
 		s_renderMethod = wrenMakeCallHandle(s_vm, "render()");
+
+		s_goNewMethod = wrenMakeCallHandle(s_vm, "new()");
+		s_goSetupMethod = wrenMakeCallHandle(s_vm, "setup(_)");
+		s_goStartMethod = wrenMakeCallHandle(s_vm, "start()");
+		s_goUpdateMethod = wrenMakeCallHandle(s_vm, "update()");
+		s_goBaseMember = wrenMakeCallHandle(s_vm, "base");
+
 		wrenCall(s_vm, s_configMethod);
 	}
 }
@@ -520,52 +534,56 @@ static void EntityRemoveComponent(WrenVM* vm)
 	wrapper.removeComponentFn(vm, entity);
 }
 
-static void RegisterGameObject(WrenVM* vm)
+static void GameObjectBaseConstruct(WrenVM* vm)
 {
-	wrenEnsureSlots(vm, 2);
-	WrenHandle* goClassHandle = wrenGetSlotHandle(vm, 1);
-	ObjClass* goClass = wrenGetClass(vm, goClassHandle->value);
+	WrenHandle* objHandle = wrenGetSlotHandle(vm, 1);
+	ObjClass* classObj = wrenGetClass(vm, objHandle->value);
 
-	WrenHandle* newHandle = wrenMakeCallHandle(vm, "new()");
+	String className = classObj->name->value;
 
-	String name = goClass->name->value;
-	name = name.substr(0, name.find(" "));
+	void* memory = ScriptArg<void*>::Set(vm, 0, 0, sizeof(ScriptObjVal<GameObjectBase>));
+	ScriptObjVal<GameObjectBase>* obj = new (memory) ScriptObjVal<GameObjectBase>{};
 
-	GameObject::Register(name,
-		[vm, goClassHandle, newHandle]()
+	new (obj->Ptr()) GameObjectBase(className, EntityManager::CreateEntity(),
+		[vm, objHandle]()
 		{
-			wrenSetSlotHandle(vm, 0, goClassHandle);
-			wrenCall(vm, newHandle);
+			wrenSetSlotHandle(vm, 0, objHandle);
+			wrenCall(vm, s_goStartMethod);
+		},
+		[vm, objHandle]()
+		{
+			wrenSetSlotHandle(vm, 0, objHandle);
+			wrenCall(vm, s_goUpdateMethod);
 		});
 }
 
-static void AddGameObject(WrenVM* vm)
+static void GameObjectBaseFinalize(void* data)
 {
-	wrenEnsureSlots(vm, 2);
-	WrenHandle* objHandle = wrenGetSlotHandle(vm, 1);
-	ObjClass* goClass = wrenGetClass(vm, objHandle->value);
-
-	WrenHandle* startHandle = wrenMakeCallHandle(vm, "start()");
-	WrenHandle* updateHandle = wrenMakeCallHandle(vm, "update()");
-
-	Entity entity = ScriptArg<Entity>::Get(vm, 2);
-
-	Scene::Add(GameObject(String(goClass->name->value), entity,
-		[vm, objHandle, startHandle]()
-		{
-			wrenSetSlotHandle(vm, 0, objHandle);
-			wrenCall(vm, startHandle);
-		},
-		[vm, objHandle, updateHandle]()
-		{
-			wrenSetSlotHandle(vm, 0, objHandle);
-			wrenCall(vm, updateHandle);
-		}));
+	ScriptObj* obj = static_cast<ScriptObj*>(data);
+	obj->~ScriptObj();
 }
 
-static void RemoveGameObject(WrenVM* vm)
+static void RegisterGameObject(WrenVM* vm)
 {
-	// TODO: Implement this
+	WrenHandle* classHandle = wrenGetSlotHandle(vm, 1);
+	ObjClass* classObj = wrenGetClass(vm, classHandle->value);
+
+	String className = classObj->name->value;
+	className = className.substr(0, className.find(" "));
+
+	GameObject::Register(className,
+		[vm, className, classHandle]()
+		{
+			wrenSetSlotHandle(vm, 0, classHandle);
+			wrenCall(vm, s_goNewMethod);
+
+			WrenHandle* objHandle = wrenGetSlotHandle(vm, 0);
+
+			wrenSetSlotHandle(vm, 0, objHandle);
+			wrenCall(vm, s_goBaseMember);
+
+			return ScriptArg<GameObjectBase*>::Get(vm, 0);
+		});
 }
 
 void Script::BindApi()
@@ -988,9 +1006,13 @@ void Script::BindApi()
 
 	Script::BeginModule("ecs");
 	{
+		// Disable constructor from wren
 		Script::BeginClass<Entity>("Entity");
 		{
-			Script::BindFunction<decltype(&EntityManager::CreateEntity), &EntityManager::CreateEntity>(true, "create()");
+			// This commented as they should never be allowed to be called
+			// from wren, this functionality is wrapped around GameObjectBase.
+			//Script::BindFunction<decltype(&EntityManager::CreateEntity), &EntityManager::CreateEntity>(true, "create()");
+			
 			Script::BindFunction<decltype(&Entity::Invalid), &Entity::Invalid>(true, "invalid");
 
 			//Script::BindFunction<decltype(&Entity::GetId), &Entity::GetId>(false, "id");
@@ -1009,11 +1031,15 @@ void Script::BindApi()
 
 	Script::BeginModule("framework");
 	{
+		Script::BeginClass<GameObjectBase>("GameObjectBase", GameObjectBaseConstruct, GameObjectBaseFinalize);
+		{
+			Script::BindFunction<decltype(&GameObjectBase::GetEntity), &GameObjectBase::GetEntity>(false, "entity");
+		}
+		Script::EndClass();
+
 		Script::BeginClass("GameObject");
 		{
 			Script::BindCFunction(true, "register(_)", RegisterGameObject);
-			Script::BindCFunction(true, "add(_,_)", AddGameObject);
-			Script::BindCFunction(true, "remove(_,_)", RemoveGameObject);
 		}
 		Script::EndClass();
 

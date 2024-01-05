@@ -8,21 +8,21 @@
 #include "Engine/Containers/List.serial.hpp"
 #include "Engine/Containers/HashMap.serial.hpp"
 
-template <>
-class Serial<GameObject>
-{
-public:
-	template <class Archive>
-	static void Save(Archive& ar, const GameObject& data)
-	{
-		ar(cereal::make_nvp("className", data.m_className));
-	}
-
-	template <class Archive>
-	static void Load(Archive& ar, GameObject& data)
-	{
-		ar(cereal::make_nvp("className", data.m_className));
-	}
-};
-
-DECLARE_SERIAL(GameObject)
+//template <>
+//class Serial<GameObject>
+//{
+//public:
+//	template <class Archive>
+//	static void Save(Archive& ar, const GameObject& data)
+//	{
+//		ar(cereal::make_nvp("className", data.m_className));
+//	}
+//
+//	template <class Archive>
+//	static void Load(Archive& ar, GameObject& data)
+//	{
+//		ar(cereal::make_nvp("className", data.m_className));
+//	}
+//};
+//
+//DECLARE_SERIAL(GameObject)

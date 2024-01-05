@@ -97,6 +97,7 @@ void Toolbar::Inspect()
 			if (ImGui::MenuItem("New", "CTRL+N")) {}
 			if (ImGui::MenuItem("Open", "CTRL+O"))
 			{
+				Reload();
 				Scene::Load("[assets]/main.scene");
 			}
 			if (ImGui::MenuItem("Save", "CTRL+S"))

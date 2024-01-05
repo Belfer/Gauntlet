@@ -143,6 +143,9 @@ bool ResourceData<Texture>::Load(const String& filename, Texture& data)
 template<>
 bool ResourceData<Texture>::Save(const String& filename, const Texture& data)
 {
+    // TODO: Use astc compression: https://developer.nvidia.com/astc-texture-compression-for-game-assets
+    // Possibly using this lib: https://github.com/ARM-software/astc-encoder
+
     std::ofstream os(File::GetPath(filename), std::ios::binary);
     cereal::PortableBinaryOutputArchive archive(os);
     archive(data);
@@ -180,6 +183,8 @@ bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
 template<>
 bool ResourceData<Mesh>::Save(const String& filename, const Mesh& data)
 {
+    // TODO: Use some sort of compression (research needs to be done)
+
     std::ofstream os(File::GetPath(filename), std::ios::binary);
     cereal::PortableBinaryOutputArchive archive(os);
     archive(data);
