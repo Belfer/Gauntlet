@@ -15,20 +15,24 @@ public:
 	using UpdateCallback = std::function<void()>;
 
 	GameObjectBase(const String& className, Entity entity,
-		StartCallback startFn,
-		UpdateCallback updateFn);
+		StartCallback startFn, UpdateCallback updateFn);
 
 	inline const String& GetClassName() const { return m_className; }
 	inline Entity GetEntity() const { return m_entity; }
 
-	inline void Start() const
+	inline void Start()
 	{
 		ENGINE_ASSERT(m_startFn, "Start callback is null!");
 		m_startFn();
+
+		m_started = true;
 	}
 
-	inline void Update() const
+	inline void Update()
 	{
+		if (!m_started)
+			Start();
+
 		ENGINE_ASSERT(m_updateFn, "Update callback is null!");
 		m_updateFn();
 	}
@@ -37,6 +41,7 @@ private:
 	String m_className;
 	Entity m_entity;
 
+	bool m_started = false;
 	StartCallback m_startFn;
 	UpdateCallback m_updateFn;
 };

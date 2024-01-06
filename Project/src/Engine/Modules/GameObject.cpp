@@ -19,18 +19,15 @@
 static HashMap<String, GameObject::ConstructCallback> s_constructMap;
 static List<String> s_gameObjectClasses;
 
-static List<GameObjectBase*> s_addQueue;
 static List<GameObjectBase*> s_gameObjects;
 
 GameObjectBase::GameObjectBase(const String& className, Entity entity,
-	StartCallback startFn,
-	UpdateCallback updateFn)
+	StartCallback startFn, UpdateCallback updateFn)
 	: m_className(className)
 	, m_entity(entity)
 	, m_startFn(startFn)
 	, m_updateFn(updateFn)
 {
-	s_addQueue.Add(this);
 	s_gameObjects.Add(this);
 }
 
@@ -43,7 +40,6 @@ void GameObject::Shutdown()
 	s_constructMap.Clear();
 	s_gameObjectClasses.Clear();
 
-	s_addQueue.Clear();
 	s_gameObjects.Clear();
 }
 
@@ -142,16 +138,6 @@ void Scene::Save(const String& filename)
 
 void Scene::Update()
 {
-	auto addQueue = s_addQueue;
-	s_addQueue.Clear();
-
-	for (const auto& go : addQueue)
-	{
-		go->Start();
-	}
-
 	for (const auto& go : s_gameObjects)
-	{
 		go->Update();
-	}
 }
