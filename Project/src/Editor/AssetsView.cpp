@@ -9,6 +9,7 @@
 #include "Engine/Modules/Graphics.hpp"
 
 #include <imgui.h>
+#include <IconsFontAwesome5.h>
 
 static Asset* s_root;
 static Asset* s_current;
@@ -186,7 +187,7 @@ void AssetsView::Inspect(bool& show)
 		ImGui::EndMainMenuBar();
 	}
 
-	ImGui::Begin("Assets", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_IMAGES"  Assets", &show, ImGuiWindowFlags_NoCollapse);
 	
 	ImGui::BeginChild("left pane", ImVec2(150, 0), true);
 

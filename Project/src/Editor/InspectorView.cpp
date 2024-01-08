@@ -356,7 +356,7 @@ static void SetLastResource(std::size_t hash, std::size_t type)
 
 void InspectorView::Inspect(bool& show)
 {
-	ImGui::Begin("Inspector", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_EDIT"  Inspector", &show, ImGuiWindowFlags_NoCollapse);
 
 	Object selected = Selection::GetSelected();
 

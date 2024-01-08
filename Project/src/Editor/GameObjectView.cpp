@@ -12,7 +12,7 @@ static String s_selected;
 void GameObjectView::Inspect(bool& show)
 {
 	const auto& gos = GameObject::GetClasses();
-	ImGui::Begin("GameObjects");
+	ImGui::Begin(ICON_FA_ID_BADGE"  GameObjects");
 
 	if (ImGui::BeginListBox("##GameObjectsListBox"))
 	{

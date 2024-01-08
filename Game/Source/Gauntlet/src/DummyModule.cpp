@@ -18,10 +18,9 @@ class TestCpp
 public:
 	static void Test()
 	{
-		Log::Info("Test");
-
-		Log::Info(TypeInfo<Example>::Info());
-		Log::Info(TypeName_Example);
+		//Log::Info("Test");
+		//Log::Info(TypeInfo<Example>::Info());
+		//Log::Info(TypeName_Example);
 	}
 };
 

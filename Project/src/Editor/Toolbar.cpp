@@ -74,6 +74,10 @@ void Toolbar::Initialize()
 
 static void Reload()
 {
+	playing = false;
+	paused = false;
+	next_frame = false;
+
 	Application::Reload();
 	if (!Script::HasError())
 		ok_timer = 4.0f;

@@ -7,6 +7,8 @@
 
 #include <imgui.h>
 #include <implot.h>
+#include <IconsFontAwesome5.h>
+
 #include <algorithm>
 
 static int s_frames = 0;
@@ -17,7 +19,7 @@ static int s_frame = 0;
 
 void ProfilerView::Inspect(bool& show)
 {
-    ImGui::Begin("Profiler", &show, ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin(ICON_FA_CHART_PIE"  Profiler", &show, ImGuiWindowFlags_NoCollapse);
 
     // TODO: Fix moving frame number
     //s_frame++;

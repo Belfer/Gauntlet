@@ -14,6 +14,7 @@
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
 #include <ImGuizmo.h>
+#include <IconsFontAwesome5.h>
 
 static Vec2 s_mousePos;
 static Vec3 s_cameraPos = Vec3(1, 1, -3);
@@ -192,7 +193,7 @@ void SceneView::Render()
 
 void SceneView::Inspect(bool& show)
 {
-	ImGui::Begin("Scene", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_LIST"  Scene", &show, ImGuiWindowFlags_NoCollapse);
 
     if (ImGui::IsItemClicked())
     {

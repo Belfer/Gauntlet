@@ -19,8 +19,6 @@ public:
 		ar(cereal::make_nvp("position", data.m_position));
 		ar(cereal::make_nvp("rotation", data.m_rotation));
 		ar(cereal::make_nvp("scale", data.m_scale));
-		ar(cereal::make_nvp("matrix", data.m_matrix));
-		ar(cereal::make_nvp("invMatrix", data.m_invMatrix));
 	}
 
 	template <class Archive>
@@ -30,8 +28,6 @@ public:
 		ar(cereal::make_nvp("position", data.m_position));
 		ar(cereal::make_nvp("rotation", data.m_rotation));
 		ar(cereal::make_nvp("scale", data.m_scale));
-		ar(cereal::make_nvp("matrix", data.m_matrix));
-		ar(cereal::make_nvp("invMatrix", data.m_invMatrix));
 
 		data.Update();
 	}
