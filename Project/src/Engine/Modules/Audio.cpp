@@ -104,7 +104,7 @@ int Audio::Test()
         &data);
     if (err != paNoError) goto error;
 
-    sprintf(data.message, "No Message");
+    sprintf_s(data.message, "No Message");
     err = Pa_SetStreamFinishedCallback(stream, &StreamFinished);
     if (err != paNoError) goto error;
 

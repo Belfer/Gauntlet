@@ -110,7 +110,7 @@ namespace cereal { class access; }
         constexpr bool operator ==(Value rhs) const { return value == rhs; } \
         constexpr bool operator !=(Value rhs) const { return value != rhs; } \
         private: Value value; \
-        friend class Hash<Enum>; \
+        friend struct Hash<Enum>; \
         friend class cereal::access; template<class Archive> void serialize(Archive& archive) { archive(value); } \
     }
 

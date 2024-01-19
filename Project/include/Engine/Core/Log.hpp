@@ -10,7 +10,7 @@ enum struct LogLevel { DEBUG, INFO, WARNING, ERROR };
 
 struct LogEntry
 {
-	LogLevel level;
+	LogLevel level = LogLevel::INFO;
 	String message;
 };
 

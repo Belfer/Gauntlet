@@ -94,7 +94,7 @@ void Mesh::Submit()
 
     BufferData vbData;
     vbData.pData = vertices.Data();
-    vbData.dataSize = vertices.Count() * sizeof(Vertex);
+    vbData.dataSize = static_cast<u32>(vertices.Count() * sizeof(Vertex));
 
     vbuffers = Graphics::CreateBuffer(vbInfo, vbData);
 
@@ -104,7 +104,7 @@ void Mesh::Submit()
 
     BufferData ibData;
     ibData.pData = m_triangles.Data();
-    ibData.dataSize = m_triangles.Count() * sizeof(i32);
+    ibData.dataSize = static_cast<u32>(m_triangles.Count() * sizeof(i32));
 
     ibuffer = Graphics::CreateBuffer(ibInfo, ibData);
 }

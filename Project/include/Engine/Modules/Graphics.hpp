@@ -132,7 +132,7 @@ public:
 private:
 	String m_source;
 
-	Handle m_shader;
+	Handle m_shader = INVALID_HANDLE;
 };
 
 class Texture
@@ -148,7 +148,7 @@ private:
 	friend class Serial<Texture>;
 	friend class ResourceData<Texture>;
 
-	Handle texture;
+	Handle texture = INVALID_HANDLE;
 };
 
 class Light
@@ -176,8 +176,8 @@ public:
 private:
 	friend class ResourceData<Material>;
 
-	Handle m_pipeline;
-	Handle m_cbuffer;
+	Handle m_pipeline = INVALID_HANDLE;
+	Handle m_cbuffer = INVALID_HANDLE;
 
 	Resource m_shader;
 
@@ -249,6 +249,6 @@ private:
 	List<Vec2> m_uvs;
 	List<u32> m_triangles;
 
-	Handle vbuffers;
-	Handle ibuffer;
+	Handle vbuffers = INVALID_HANDLE;
+	Handle ibuffer = INVALID_HANDLE;
 };

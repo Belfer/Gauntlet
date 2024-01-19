@@ -216,7 +216,7 @@ Handle Graphics::CreatePipeline(const PipelineInfo& info)
     glBindVertexArray(vao_handle);
 
     u32 relativeOffset = 0;
-    for (i32 i = 0; i < info.numElements; i++)
+    for (u32 i = 0; i < info.numElements; i++)
     {
         const auto& elem = info.layoutElements[i];
 
@@ -293,6 +293,8 @@ static bool GetBufferInfo(const BufferInfo& info, GLenum& target, GLenum& usage)
         Log::Error("Usage flag not supported!");
         return false;
     }
+
+    return true;
 }
 
 Handle Graphics::CreateBuffer(const BufferInfo& info)

@@ -86,7 +86,7 @@ void Renderer::Render()
 			cmd.matrix = matrix;
 			cmd.vbuffers = mesh.GetVertexBuffers();
 			cmd.ibuffer = mesh.GetIndexBuffer();
-			cmd.numIndices = mesh.GetTriangles().Count();
+			cmd.numIndices = static_cast<u32>(mesh.GetTriangles().Count());
 			cmd.pipeline = material.GetPipeline();
 			cmd.cbuffer = material.GetConstantBuffer();
 
