@@ -31,12 +31,12 @@ void Material::CreatePipeline()
 
     ShaderInfo shaderInfo;
 
-    Handle vShader;
+    GraphicsHandle vShader;
     shaderInfo.shaderType = ShaderType::VERTEX;
     shaderInfo.source = shaderSrc;
     vShader = Graphics::CreateShader(shaderInfo);
 
-    Handle pShader;
+    GraphicsHandle pShader;
     shaderInfo.shaderType = ShaderType::PIXEL;
     shaderInfo.source = shaderSrc;
     pShader = Graphics::CreateShader(shaderInfo);

@@ -6,6 +6,8 @@
 #include "Engine/Modules/Graphics.hpp"
 #include "Engine/Modules/Script.hpp"
 
+#include "Engine/Core/Object.hpp"
+
 CLASS(Example) : std::string
 {
 	DEFINE(Example)
@@ -24,9 +26,25 @@ public:
 	}
 };
 
+struct Foo
+{
+};
+
+struct Bar
+{
+	Bar(int i) : a(i) {}
+	int a;
+};
+
 void DummyModule::Initialize()
 {
 	Log::Info("DummyModule Initialized");
+
+	auto fooObj = Object<Foo>();
+	auto& foo = *fooObj;
+
+	auto barObj = Object<Bar>(0);
+	auto& bar = *barObj;
 }
 
 void DummyModule::BindApi()

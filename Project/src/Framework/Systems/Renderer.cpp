@@ -27,12 +27,12 @@ struct DrawCmd
 {
 	Mat4 matrix;
 
-	Handle vbuffers = INVALID_HANDLE;
-	Handle ibuffer = INVALID_HANDLE;
+	GraphicsHandle vbuffers = INVALID_GRAPHICS_HANDLE;
+	GraphicsHandle ibuffer = INVALID_GRAPHICS_HANDLE;
 	u32 numIndices = 0;
 
-	Handle pipeline = INVALID_HANDLE;
-	Handle cbuffer = INVALID_HANDLE;
+	GraphicsHandle pipeline = INVALID_GRAPHICS_HANDLE;
+	GraphicsHandle cbuffer = INVALID_GRAPHICS_HANDLE;
 };
 
 static List<DrawView> s_drawViewList;
@@ -131,8 +131,8 @@ void Renderer::Render()
 	{
 		const f32 clearColor[] = { 0.1f, 0.1f, 0.1f, 1.0f };
 
-		Handle renderTarget = Graphics::GetCurrentBackBufferRT();
-		Handle depthStencil = Graphics::GetDepthBuffer();
+		GraphicsHandle renderTarget = Graphics::GetCurrentBackBufferRT();
+		GraphicsHandle depthStencil = Graphics::GetDepthBuffer();
 		Graphics::ClearRenderTarget(renderTarget, clearColor);
 		Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
 
@@ -149,7 +149,7 @@ void Renderer::Render()
 			Graphics::UpdateBuffer(cmd.cbuffer, vpData);
 
 			const u64 offset = 0;
-			Handle pBuffs[] = { cmd.vbuffers };
+			GraphicsHandle pBuffs[] = { cmd.vbuffers };
 			Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
 			Graphics::SetIndexBuffer(cmd.ibuffer, 0);
 

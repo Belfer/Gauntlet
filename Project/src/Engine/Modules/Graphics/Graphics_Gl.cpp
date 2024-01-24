@@ -64,9 +64,9 @@ struct PipelineImpl
     GLuint vao = 0;
 };
 
-static HashMap<Handle, ShaderImpl> s_shaders;
-static HashMap<Handle, BufferImpl> s_buffers;
-static HashMap<Handle, PipelineImpl> s_pipelines;
+static HashMap<GraphicsHandle, ShaderImpl> s_shaders;
+static HashMap<GraphicsHandle, BufferImpl> s_buffers;
+static HashMap<GraphicsHandle, PipelineImpl> s_pipelines;
 
 static bool CompileShader(GLuint& shader, GLenum type, const GLchar* source)
 {
@@ -127,7 +127,7 @@ static bool LinkProgram(GLuint program)
     return status != 0;
 }
 
-Handle Graphics::CreateShader(const ShaderInfo& info)
+GraphicsHandle Graphics::CreateShader(const ShaderInfo& info)
 {
     String header;
     GLenum shader_type = 0;
@@ -145,7 +145,7 @@ Handle Graphics::CreateShader(const ShaderInfo& info)
 
     default:
         Log::Error("Shader type not supported!");
-        return INVALID_HANDLE;
+        return INVALID_GRAPHICS_HANDLE;
     }
 
     auto src = header + info.source;
@@ -156,7 +156,7 @@ Handle Graphics::CreateShader(const ShaderInfo& info)
     if (!ret)
     {
         Log::Error("Renderer failed to compile shader!");
-        return INVALID_HANDLE;
+        return INVALID_GRAPHICS_HANDLE;
     }
 
     ShaderImpl shader_impl;
@@ -192,7 +192,7 @@ static u32 GetValueSize(ValueType vt)
     }
 }
 
-Handle Graphics::CreatePipeline(const PipelineInfo& info)
+GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
 {
     const auto& vert_shader = s_shaders[info.vs];
     const auto& pixel_shader = s_shaders[info.ps];
@@ -207,7 +207,7 @@ Handle Graphics::CreatePipeline(const PipelineInfo& info)
         glDeleteProgram(program_handle);
 
         Log::Error("Renderer failed to link shader program!");
-        return INVALID_HANDLE;
+        return INVALID_GRAPHICS_HANDLE;
     }
 
     GLuint vao_handle;
@@ -242,13 +242,13 @@ Handle Graphics::CreatePipeline(const PipelineInfo& info)
     return program_handle;
 }
 
-void Graphics::ClearRenderTarget(const Handle rt, const float clearColor[4])
+void Graphics::ClearRenderTarget(const GraphicsHandle rt, const float clearColor[4])
 {
     glClearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void Graphics::ClearDepthStencil(const Handle dt, ClearFlags flags, float depth, int stencil)
+void Graphics::ClearDepthStencil(const GraphicsHandle dt, ClearFlags flags, float depth, int stencil)
 {
     GLbitfield mask = GL_DEPTH_BUFFER_BIT;
     glClear(mask);
@@ -297,12 +297,12 @@ static bool GetBufferInfo(const BufferInfo& info, GLenum& target, GLenum& usage)
     return true;
 }
 
-Handle Graphics::CreateBuffer(const BufferInfo& info)
+GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info)
 {
     GLenum target = 0;
     GLenum usage = 0;
     if (!GetBufferInfo(info, target, usage))
-        return INVALID_HANDLE;
+        return INVALID_GRAPHICS_HANDLE;
 
     GLuint buffer_handle;
     glGenBuffers(1, &buffer_handle);
@@ -317,12 +317,12 @@ Handle Graphics::CreateBuffer(const BufferInfo& info)
     return buffer_handle;
 }
 
-Handle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data)
+GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data)
 {
     GLenum target = 0;
     GLenum usage = 0;
     if (!GetBufferInfo(info, target, usage))
-        return INVALID_HANDLE;
+        return INVALID_GRAPHICS_HANDLE;
 
     GLuint buffer_handle;
     glGenBuffers(1, &buffer_handle);
@@ -342,7 +342,7 @@ Handle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data)
     return buffer_handle;
 }
 
-void Graphics::UpdateBuffer(const Handle buffer, const BufferData& data)
+void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)
 {
     const auto& buffer_impl = s_buffers[buffer];
 
@@ -351,7 +351,7 @@ void Graphics::UpdateBuffer(const Handle buffer, const BufferData& data)
     glBindBuffer(buffer_impl.target, 0);
 }
 
-void Graphics::SetVertexBuffers(i32 i, i32 count, const Handle* pBuffers, const u64* offset)
+void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
 {
     static GLuint s_tmp_buffers[MAX_BOUND_VERTEX_BUFFERS];
     static GLintptr s_tmp_offset[MAX_BOUND_VERTEX_BUFFERS];
@@ -366,12 +366,12 @@ void Graphics::SetVertexBuffers(i32 i, i32 count, const Handle* pBuffers, const 
     glBindVertexBuffers(i, count, s_tmp_buffers, s_tmp_offset, s_tmp_strides);
 }
 
-void Graphics::SetIndexBuffer(const Handle buffer, i32 i)
+void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
 {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, s_buffers[buffer].handle);
 }
 
-void Graphics::SetStaticVariable(const Handle pipeline, ShaderType shaderType, const char* name, const Handle buffer)
+void Graphics::SetStaticVariable(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer)
 {
     const auto& pipeline_impl = s_pipelines[pipeline];
     const auto& buffer_impl = s_buffers[buffer];
@@ -382,7 +382,7 @@ void Graphics::SetStaticVariable(const Handle pipeline, ShaderType shaderType, c
     glBindBufferRange(buffer_impl.target, 0, buffer_impl.handle, 0, buffer_impl.stride);
 }
 
-void Graphics::SetPipeline(const Handle pipeline)
+void Graphics::SetPipeline(const GraphicsHandle pipeline)
 {
     const auto& pipeline_impl = s_pipelines[pipeline];
 

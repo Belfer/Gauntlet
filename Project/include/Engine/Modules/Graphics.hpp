@@ -9,6 +9,9 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
+using GraphicsHandle = u64;
+constexpr GraphicsHandle INVALID_GRAPHICS_HANDLE = -1;
+
 ENUM(TextureFormat, int, UNKNOWN, RGBA8_UNORM);
 ENUM(GeomTopology, int, UNDEFINED, POINTS, LINES, TRIANGLES);
 ENUM(FaceCull, int,  NONE, CW, CCW);
@@ -62,8 +65,8 @@ struct PipelineInfo
 
 	bool enableDepth = true;
 
-	Handle vs;
-	Handle ps;
+	GraphicsHandle vs;
+	GraphicsHandle ps;
 
 	const LayoutElement* layoutElements = nullptr;
 	u32 numElements = 0;
@@ -88,24 +91,24 @@ public:
 	static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
 	static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }
 
-	static Handle GetCurrentBackBufferRT() { return 0; }
-	static Handle GetDepthBuffer() { return 0; }
+	static GraphicsHandle GetCurrentBackBufferRT() { return 0; }
+	static GraphicsHandle GetDepthBuffer() { return 0; }
 
-	static Handle CreateShader(const ShaderInfo& info);
-	static Handle CreatePipeline(const PipelineInfo& info);
+	static GraphicsHandle CreateShader(const ShaderInfo& info);
+	static GraphicsHandle CreatePipeline(const PipelineInfo& info);
 
-	static void ClearRenderTarget(const Handle rt, const f32 clearColor[4]);
-	static void ClearDepthStencil(const Handle dt, ClearFlags flags, f32 depth, i32 stencil);
+	static void ClearRenderTarget(const GraphicsHandle rt, const f32 clearColor[4]);
+	static void ClearDepthStencil(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil);
 
-	static Handle CreateBuffer(const BufferInfo& info);
-	static Handle CreateBuffer(const BufferInfo& info, const BufferData& data);
-	static void UpdateBuffer(const Handle buffer, const BufferData& data);
+	static GraphicsHandle CreateBuffer(const BufferInfo& info);
+	static GraphicsHandle CreateBuffer(const BufferInfo& info, const BufferData& data);
+	static void UpdateBuffer(const GraphicsHandle buffer, const BufferData& data);
 
-	static void SetStaticVariable(const Handle pipeline, ShaderType shaderType, const char* name, const Handle buffer);
-	static void SetPipeline(const Handle pipeline);
+	static void SetStaticVariable(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer);
+	static void SetPipeline(const GraphicsHandle pipeline);
 
-	static void SetVertexBuffers(i32 i, i32 count, const Handle* pBuffers, const u64* offset);
-	static void SetIndexBuffer(const Handle buffer, i32 i);
+	static void SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset);
+	static void SetIndexBuffer(const GraphicsHandle buffer, i32 i);
 
 	static void Draw(const DrawAttribs& attribs);
 	static void DrawIndexed(const DrawIndexedAttribs& attribs);
@@ -132,7 +135,7 @@ public:
 private:
 	String m_source;
 
-	Handle m_shader = INVALID_HANDLE;
+	GraphicsHandle m_shader = INVALID_GRAPHICS_HANDLE;
 };
 
 class Texture
@@ -148,7 +151,7 @@ private:
 	friend class Serial<Texture>;
 	friend class ResourceData<Texture>;
 
-	Handle texture = INVALID_HANDLE;
+	GraphicsHandle texture = INVALID_GRAPHICS_HANDLE;
 };
 
 class Light
@@ -168,16 +171,16 @@ public:
 	inline const Vec4& GetColor() const { return m_color; }
 	inline void SetColor(const Vec4& color) { m_color = color; }
 
-	inline Handle GetPipeline() const { return m_pipeline; }
-	inline Handle GetConstantBuffer() const { return m_cbuffer; }
+	inline GraphicsHandle GetPipeline() const { return m_pipeline; }
+	inline GraphicsHandle GetConstantBuffer() const { return m_cbuffer; }
 
 	void CreatePipeline();
 		
 private:
 	friend class ResourceData<Material>;
 
-	Handle m_pipeline = INVALID_HANDLE;
-	Handle m_cbuffer = INVALID_HANDLE;
+	GraphicsHandle m_pipeline = INVALID_GRAPHICS_HANDLE;
+	GraphicsHandle m_cbuffer = INVALID_GRAPHICS_HANDLE;
 
 	Resource m_shader;
 
@@ -224,8 +227,8 @@ public:
 	inline const List<u32>& GetTriangles() const { return m_triangles; }
 	inline void SetTriangles(const List<u32>& triangles) { m_triangles = triangles; }
 
-	inline Handle GetVertexBuffers() const { return vbuffers; }
-	inline Handle GetIndexBuffer() const { return ibuffer; }
+	inline GraphicsHandle GetVertexBuffers() const { return vbuffers; }
+	inline GraphicsHandle GetIndexBuffer() const { return ibuffer; }
 
 	void Submit();
 
@@ -249,6 +252,6 @@ private:
 	List<Vec2> m_uvs;
 	List<u32> m_triangles;
 
-	Handle vbuffers = INVALID_HANDLE;
-	Handle ibuffer = INVALID_HANDLE;
+	GraphicsHandle vbuffers = INVALID_GRAPHICS_HANDLE;
+	GraphicsHandle ibuffer = INVALID_GRAPHICS_HANDLE;
 };

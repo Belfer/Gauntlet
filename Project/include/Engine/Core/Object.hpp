@@ -2,73 +2,95 @@
 
 #include "Engine/Core/Type.hpp"
 #include "Engine/Core/Guard.hpp"
+#include "Engine/Containers/HashMap.hpp"
 
-using Handle = u64;
-constexpr Handle INVALID_HANDLE = -1;
+#include <utility>
 
-struct NullHandle {};
+using ObjectHandle = u64;
 
-class Object
+template <typename T>
+class Object;
+
+class IObject
 {
 public:
-	static Object Null() { return Object(Type<NullHandle>::Id(), true, 0); }
+	inline TypeId GetTypeId() const { return m_typeId; }
+	inline ObjectHandle GetHandle() const { return m_handle; }
 
-	template <typename T, typename TVal>
-	static Object CreateVal(TVal payload)
-	{
-		return Object(Type<T>::Id(), true, static_cast<std::uint64_t>(payload));
-	}
+	//template <typename T>
+	//inline Object<T> As() const { return Object<T>(*this); }
 
-	template <typename T>
-	static Object CreateRef(const T& payload)
-	{
-		return Object(Type<T>::Id(), false, static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&payload)));
-	}
-
-	template <typename T>
-	inline bool Is() const
-	{
-		return m_type == Type<T>::Id();
-	}
-
-	template <typename T, typename TVal>
-	inline T AsVal() const
-	{
-		ENGINE_ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
-		ENGINE_ASSERT(Is<T>(), "Casting to different type!");
-		ENGINE_ASSERT(m_isVal, "Casting to value when payload is ref!");
-		return T(static_cast<TVal>(m_payload));
-	}
-
-	template <typename T>
-	inline const T& AsRef() const
-	{
-		ENGINE_ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
-		ENGINE_ASSERT(Is<T>(), "Casting to different type!");
-		ENGINE_ASSERT(!m_isVal, "Casting to ref when payload is value!");
-		return *reinterpret_cast<T*>(static_cast<std::uintptr_t>(m_payload));
-	}
-
-	template <typename T>
-	inline T* AsPtr() const
-	{
-		ENGINE_ASSERT(!Is<NullHandle>(), "Cannot cast to null handle!");
-		ENGINE_ASSERT(Is<T>(), "Casting to different type!");
-		ENGINE_ASSERT(!m_isVal, "Casting to ptr when payload is value!");
-		return reinterpret_cast<T*>(static_cast<std::uintptr_t>(m_payload));
-	}
-
-	inline TypeId GetType() const { return m_type; }
-	inline std::uint64_t GetPayload() const { return m_type; }
-
-private:
-	Object(TypeId type, bool isVal, std::uint64_t payload)
-		: m_type(type)
-		, m_isVal(isVal)
-		, m_payload(payload)
+protected:
+	IObject(TypeId typeId, ObjectHandle handle)
+		: m_typeId(typeId)
+		, m_handle(handle)
 	{}
 
-	TypeId m_type;
-	bool m_isVal;
-	std::uint64_t m_payload;
+	TypeId m_typeId;
+	ObjectHandle m_handle;
+
+private:
+	template <typename T>
+	friend class Object;
+
+	template <typename T, typename... Args>
+	static ObjectHandle New(Args&&... args)
+	{
+		static ObjectHandle counter = 1;
+
+		auto& map = GetMap();
+		
+		ObjectHandle handle = counter++;
+		T* obj = new T(std::forward<Args>(args)...);
+		map.Insert(handle, obj);
+		
+		return handle;
+	}
+
+	template <typename T>
+	static void Delete(ObjectHandle handle)
+	{
+
+	}
+
+	static void* Get(ObjectHandle handle)
+	{
+		auto& map = GetMap();
+		return map[handle];
+	}
+
+	static HashMap<ObjectHandle, void*>& GetMap()
+	{
+		static HashMap<ObjectHandle, void*> map;
+		return map;
+	}
+};
+
+template <typename T>
+class Object : public IObject
+{
+public:
+	template <typename... Args>
+	Object(Args&&... args)
+		: IObject(Type<T>::Id(), IObject::New<T, Args...>(std::forward<Args>(args)...))
+	{}
+
+	Object(const IObject& obj)
+		: IObject(obj.GetTypeId(), obj.GetHandle())
+	{
+		ENGINE_ASSERT(obj.GetTypeId() == Type<T>::Id());
+	}
+
+	~Object() { IObject::Delete<T>(m_handle); }
+
+	inline T* operator->() const { return Get(); }
+	inline T& operator*() const { return *Get(); }
+
+	//inline const T* operator->() const { return Get(); }
+	//inline const T& operator*() const { return *Get(); }
+
+private:
+	inline T* Get() const { return static_cast<T*>(IObject::Get(m_handle)); }
+
+	ObjectHandle m_handle = 0;
 };
