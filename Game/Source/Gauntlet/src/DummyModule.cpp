@@ -32,19 +32,24 @@ struct Foo
 
 struct Bar
 {
-	Bar(int i) : a(i) {}
+	Bar(int i, int j) : a(i), b(j) {}
 	int a;
+	int b;
 };
 
 void DummyModule::Initialize()
 {
 	Log::Info("DummyModule Initialized");
 
-	auto fooObj = Object<Foo>();
-	auto& foo = *fooObj;
+	ObjectRef obj(Type<Bar>::Id(), 0);
 
-	auto barObj = Object<Bar>(0);
-	auto& bar = *barObj;
+	//auto fooObj = Object<Bar>(obj);
+	//auto& foo = *fooObj;
+
+	auto bar = Object<Bar>(10, 20);
+	//auto& bar = *barObj;
+
+	Log::Info("A: {}", bar->a);
 }
 
 void DummyModule::BindApi()

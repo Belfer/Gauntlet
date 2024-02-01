@@ -8,52 +8,57 @@
 
 using ObjectHandle = u64;
 
-template <typename T>
-class Object;
-
-class IObject
+class ObjectRef
 {
 public:
-	inline TypeId GetTypeId() const { return m_typeId; }
-	inline ObjectHandle GetHandle() const { return m_handle; }
-
-	//template <typename T>
-	//inline Object<T> As() const { return Object<T>(*this); }
-
-protected:
-	IObject(TypeId typeId, ObjectHandle handle)
+	ObjectRef(TypeId typeId, ObjectHandle handle)
 		: m_typeId(typeId)
 		, m_handle(handle)
 	{}
 
-	TypeId m_typeId;
-	ObjectHandle m_handle;
+	virtual ~ObjectRef() {}
+
+	inline TypeId GetTypeId() const { return m_typeId; }
+	inline ObjectHandle GetHandle() const { return m_handle; }
 
 private:
 	template <typename T>
 	friend class Object;
 
+	static ObjectHandle GetNewHandle()
+	{
+		static ObjectHandle counter = 0;
+		return ++counter;
+	}
+
 	template <typename T, typename... Args>
 	static ObjectHandle New(Args&&... args)
 	{
-		static ObjectHandle counter = 1;
-
-		auto& map = GetMap();
+		ObjectHandle handle = GetNewHandle();
+		auto ptr = new T(std::forward<Args>(args)...);
 		
-		ObjectHandle handle = counter++;
-		T* obj = new T(std::forward<Args>(args)...);
-		map.Insert(handle, obj);
+		auto& map = GetMap();
+		map.Insert(handle, ptr);
 		
 		return handle;
 	}
-
+	
 	template <typename T>
 	static void Delete(ObjectHandle handle)
 	{
+		auto& map = GetMap();
+		auto it = map.Find(handle);
 
+		if (it != map.end() && it->value)
+		{
+			auto ptr = it->value;
+			delete static_cast<T*>(ptr);
+			
+			map.Remove(it);
+		}
 	}
-
-	static void* Get(ObjectHandle handle)
+	
+	static void* GetPtr(ObjectHandle handle)
 	{
 		auto& map = GetMap();
 		return map[handle];
@@ -64,33 +69,75 @@ private:
 		static HashMap<ObjectHandle, void*> map;
 		return map;
 	}
+
+	TypeId m_typeId;
+	ObjectHandle m_handle;
 };
 
 template <typename T>
-class Object : public IObject
+class Object : public ObjectRef
 {
 public:
 	template <typename... Args>
 	Object(Args&&... args)
-		: IObject(Type<T>::Id(), IObject::New<T, Args...>(std::forward<Args>(args)...))
+		: ObjectRef(
+			Type<T>::Id(),
+			ObjectRef::New<T, Args...>(std::forward<Args>(args)...))
 	{}
-
-	Object(const IObject& obj)
-		: IObject(obj.GetTypeId(), obj.GetHandle())
+	
+	~Object()
 	{
-		ENGINE_ASSERT(obj.GetTypeId() == Type<T>::Id());
+		ObjectRef::Delete<T>(m_handle);
 	}
 
-	~Object() { IObject::Delete<T>(m_handle); }
+	// TODO: Implement rule of 5 properly
 
-	inline T* operator->() const { return Get(); }
-	inline T& operator*() const { return *Get(); }
+	// Move constructor
+	Object(Object&& other)
+		: ObjectRef(
+			other.m_typeId,
+			other.m_handle)
+	{
+	}
 
-	//inline const T* operator->() const { return Get(); }
-	//inline const T& operator*() const { return *Get(); }
+	// Copy constructor
+	Object(const Object& other)
+		: ObjectRef(
+			other.m_typeId,
+			other.m_handle)
+	{
+	}
+
+	//Object(const ObjectRef& obj)
+	//	: ObjectRef(obj.GetTypeId(), obj.GetHandle())
+	//{
+	//	ENGINE_ASSERT(obj.GetTypeId() == Type<T>::Id());
+	//}
+	
+	// Move assignment operator
+	Object& operator=(Object&& other)
+	{
+		return *this;
+	}
+
+	// Copy assignment operator
+	Object& operator=(const Object& other)
+	{
+		return *this;
+	}
+
+	template <typename... Args>
+	static Object<T> New(Args&&... args)
+	{
+		return Object(ObjectRef(Type<T>::Id(), ObjectRef::New<T, Args...>(std::forward<Args>(args)...)));
+	}
+
+	inline T* operator->() { return Get(); }
+	inline T& operator*() { return *Get(); }
+
+	inline const T* operator->() const { return Get(); }
+	inline const T& operator*() const { return *Get(); }
 
 private:
-	inline T* Get() const { return static_cast<T*>(IObject::Get(m_handle)); }
-
-	ObjectHandle m_handle = 0;
+	inline T* Get() const { return static_cast<T*>(ObjectRef::GetPtr(m_handle)); }
 };

@@ -38,6 +38,9 @@ void Log::PrintImpl(LogLevel level, const String& message)
 #endif
 	}
 
-	//fmt::print(entry.message);
 	GetLogStorage().Add(entry);
+
+#ifndef EDITOR_BUILD
+	fmt::print(entry.message);
+#endif
 }
