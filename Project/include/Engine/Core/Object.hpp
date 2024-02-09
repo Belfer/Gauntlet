@@ -2,7 +2,6 @@
 
 #include "Engine/Core/Type.hpp"
 #include "Engine/Core/Guard.hpp"
-#include "Engine/Containers/HashMap.hpp"
 
 #include <utility>
 
@@ -25,20 +24,11 @@ private:
 	template <typename T>
 	friend class Object;
 
-	static ObjectHandle GetNewHandle()
-	{
-		static ObjectHandle counter = 0;
-		return ++counter;
-	}
-
 	template <typename T, typename... Args>
 	static ObjectHandle New(Args&&... args)
 	{
-		ObjectHandle handle = GetNewHandle();
-		auto ptr = new T(std::forward<Args>(args)...);
-		
-		auto& map = GetMap();
-		map.Insert(handle, ptr);
+		ObjectHandle handle = NewObj(Type<T>::Id(), sizeof(T), alignof(T));
+		auto ptr = new (GetObj(handle)) T(std::forward<Args>(args)...);
 		
 		return handle;
 	}
@@ -46,29 +36,23 @@ private:
 	template <typename T>
 	static void Delete(ObjectHandle handle)
 	{
-		auto& map = GetMap();
-		auto it = map.Find(handle);
+		auto ptr = Get<T>(handle);
 
-		if (it != map.end() && it->value)
-		{
-			auto ptr = it->value;
-			delete static_cast<T*>(ptr);
-			
-			map.Remove(it);
-		}
+		if (ptr != nullptr)
+			delete ptr;
+
+		DeleteObj(handle);
+	}
+
+	template <typename T>
+	static T* Get(ObjectHandle handle)
+	{
+		return static_cast<T*>(GetObj(handle));
 	}
 	
-	static void* GetPtr(ObjectHandle handle)
-	{
-		auto& map = GetMap();
-		return map[handle];
-	}
-
-	static HashMap<ObjectHandle, void*>& GetMap()
-	{
-		static HashMap<ObjectHandle, void*> map;
-		return map;
-	}
+	static ObjectHandle NewObj(TypeId typeId, SizeType size, SizeType align);
+	static void DeleteObj(ObjectHandle handle);
+	static void* GetObj(ObjectHandle handle);
 
 	TypeId m_typeId;
 	ObjectHandle m_handle;
@@ -108,11 +92,11 @@ public:
 	{
 	}
 
-	//Object(const ObjectRef& obj)
-	//	: ObjectRef(obj.GetTypeId(), obj.GetHandle())
-	//{
-	//	ENGINE_ASSERT(obj.GetTypeId() == Type<T>::Id());
-	//}
+	Object(const ObjectRef& other)
+		: ObjectRef(obj.GetTypeId(), obj.GetHandle())
+	{
+		ENGINE_ASSERT(obj.GetTypeId() == Type<T>::Id());
+	}
 	
 	// Move assignment operator
 	Object& operator=(Object&& other)
@@ -132,12 +116,12 @@ public:
 		return Object(ObjectRef(Type<T>::Id(), ObjectRef::New<T, Args...>(std::forward<Args>(args)...)));
 	}
 
-	inline T* operator->() { return Get(); }
-	inline T& operator*() { return *Get(); }
+	inline T* operator->() { return ObjectRef::Get<T>(m_handle); }
+	inline T& operator*() { return *ObjectRef::Get<T>(m_handle); }
 
-	inline const T* operator->() const { return Get(); }
-	inline const T& operator*() const { return *Get(); }
+	inline const T* operator->() const { return ObjectRef::Get<T>(m_handle); }
+	inline const T& operator*() const { return *ObjectRef::Get<T>(m_handle); }
 
-private:
-	inline T* Get() const { return static_cast<T*>(ObjectRef::GetPtr(m_handle)); }
+	inline T* Ptr() { return ObjectRef::Get<T>(m_handle); }
+	inline const T* Ptr() const { return ObjectRef::Get<T>(m_handle); }
 };

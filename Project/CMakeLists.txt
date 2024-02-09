@@ -36,6 +36,7 @@ set (ENGINE_SRCS
 	"src/Engine/Core/Math.cpp"
 	"src/Engine/Core/Memory.cpp"
 	"src/Engine/Core/Module.cpp"
+	"src/Engine/Core/Object.cpp"
 	"src/Engine/Core/Profiler.cpp"
 	"src/Engine/Core/Resource.cpp"
 	"src/Engine/Core/Thread.cpp"

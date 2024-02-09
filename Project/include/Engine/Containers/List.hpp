@@ -174,6 +174,8 @@ public:
 		if (index >= m_count)
 			return;
 
+		// HIGH TODO: THIS IS WRONG
+		// It implies deletion occurs at the end of the list!
 		SizeType range = std::min(m_count, index + count);
 		for (SizeType i = index; i < range; i++)
 		{
