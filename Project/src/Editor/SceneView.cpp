@@ -201,13 +201,13 @@ void SceneView::Inspect(bool& show)
     }
 
     List<Entity> deleted;
-    Object selected = Selection::GetSelected();
+    ObjectRef selected = Selection::GetSelected();
 
     EntityManager::ForEach<Transform>(
         [&](const Entity entity, const Transform& trx)
         {
             bool isParent = false; // TODO
-            bool isSelected = selected.Is<Entity>() ? entity == selected.AsVal<Entity, EntityId>() : false;
+            bool isSelected = selected.Is<Entity>() ? entity == *selected.As<Entity>() : false;
 
             ImGuiTreeNodeFlags flags =
                 ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanFullWidth
@@ -219,7 +219,7 @@ void SceneView::Inspect(bool& show)
             {
                 if (ImGui::IsItemClicked())
                 {
-                    Selection::SetSelected(Object::CreateVal<Entity>(entity.GetId()));
+                    Selection::SetSelected(Object<Entity>(entity.GetId()));
                 }
 
                 if (ImGui::BeginPopupContextItem())
@@ -245,7 +245,7 @@ void SceneView::Inspect(bool& show)
     // Use transform gizmo if selected
     if (selected.Is<Entity>())
     {
-        Entity entity = selected.AsVal<Entity, EntityId>();
+        Entity entity = *selected.As<Entity>();
         if (entity.IsValid())
         {
             auto& trx = entity.GetComponent<Transform>();

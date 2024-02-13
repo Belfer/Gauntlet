@@ -110,13 +110,13 @@ void AssetsView::Import()
 
 static void InspectDir(Asset* parent, SizeType& id)
 {
-	Object selected = Selection::GetSelected();
+	ObjectRef selected = Selection::GetSelected();
 
 	auto& children = parent->children;
 	for (auto node : children)
 	{
 		bool isParent = node->isDirectory;
-		bool isSelected = selected.Is<Asset>() ? node->path == selected.AsRef<Asset>().path : false;
+		bool isSelected = selected.Is<Asset>() ? node->path == selected.As<Asset>()->path : false;
 
 		ImGuiTreeNodeFlags flags =
 			ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanFullWidth
@@ -128,7 +128,7 @@ static void InspectDir(Asset* parent, SizeType& id)
 		{
 			if (ImGui::IsItemClicked() && !node->isDirectory)
 			{
-				Selection::SetSelected(Object::CreateRef<Asset>(*node));
+				Selection::SetSelected(Object<Asset>(*node));
 			}
 
 			if (node->isDirectory)
@@ -137,7 +137,7 @@ static void InspectDir(Asset* parent, SizeType& id)
 				{
 					if (ImGui::MenuItem("Create"))
 					{
-						Selection::SetSelected(Object::CreateRef<Asset>(*node));
+						Selection::SetSelected(Object<Asset>(*node));
 						ImGui::OpenPopup("CreatePopup");
 					}
 
@@ -170,10 +170,10 @@ void AssetsView::Inspect(bool& show)
 		{
 			if (ImGui::MenuItem("New Material"))
 			{
-				Object selected = Selection::GetSelected();
-				Asset* target = selected.Is<Asset>() ? selected.AsPtr<Asset>() : s_root;
-				while (!target->isDirectory)
-					target = target->parent;
+				ObjectRef selected = Selection::GetSelected();
+				Asset& target = selected.Is<Asset>() ? *selected.As<Asset>() : *s_root;
+				while (!target.isDirectory)
+					target = *target.parent;
 
 				//Resource<Material> materialRes(target->path + "/NewMaterial.mat", ResourceStorage::MEMORY);
 				//Material material;

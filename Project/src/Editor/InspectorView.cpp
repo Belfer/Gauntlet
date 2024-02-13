@@ -358,11 +358,11 @@ void InspectorView::Inspect(bool& show)
 {
 	ImGui::Begin(ICON_FA_EDIT"  Inspector", &show, ImGuiWindowFlags_NoCollapse);
 
-	Object selected = Selection::GetSelected();
+	ObjectRef selected = Selection::GetSelected();
 
 	if (selected.Is<Entity>())
 	{
-		Entity entity = selected.AsVal<Entity, EntityId>();
+		Entity entity = *selected.As<Entity>();
 		if (entity.IsValid())
 		{
 			auto trx = entity.GetComponent<Transform>();
@@ -384,7 +384,7 @@ void InspectorView::Inspect(bool& show)
 
 	if (selected.Is<Asset>())
 	{
-		const Asset& asset = selected.AsRef<Asset>();
+		const Asset& asset = *selected.As<Asset>();
 		std::size_t hash = 0;
 		std::size_t type = 0;
 

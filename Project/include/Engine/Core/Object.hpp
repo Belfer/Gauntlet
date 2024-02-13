@@ -6,19 +6,69 @@
 #include <utility>
 
 using ObjectHandle = u64;
+constexpr ObjectHandle INVALID_OBJECT_HANDLE = 0;
+
+template <typename T>
+class Object;
 
 class ObjectRef
 {
 public:
-	ObjectRef(TypeId typeId, ObjectHandle handle)
-		: m_typeId(typeId)
-		, m_handle(handle)
+	static ObjectRef Invalid() { return ObjectRef(INVALID_OBJECT_HANDLE); }
+
+	ObjectRef(ObjectHandle handle)
+		: m_handle(handle)
 	{}
 
 	virtual ~ObjectRef() {}
 
-	inline TypeId GetTypeId() const { return m_typeId; }
-	inline ObjectHandle GetHandle() const { return m_handle; }
+	// Move constructor
+	ObjectRef(ObjectRef&& other) noexcept
+		: m_handle(other.m_handle)
+	{
+		other.m_handle = INVALID_OBJECT_HANDLE;
+	}
+
+	// Copy constructor
+	ObjectRef(const ObjectRef& other)
+		: m_handle(other.m_handle)
+	{
+		GetObjRefCount(m_handle)++;
+	}
+
+	// Move assignment operator
+	ObjectRef& operator=(ObjectRef&& other) noexcept
+	{
+		m_handle = other.m_handle;
+		other.m_handle = INVALID_OBJECT_HANDLE;
+		return *this;
+	}
+
+	// Copy assignment operator
+	ObjectRef& operator=(const ObjectRef& other)
+	{
+		if (m_handle != INVALID_OBJECT_HANDLE)
+		{
+			GetObjRefCount(m_handle)--;
+		}
+
+		if (m_handle != other.m_handle)
+		{
+			m_handle = other.m_handle;
+			GetObjRefCount(m_handle)++;
+		}
+		
+		return *this;
+	}
+
+	inline const ObjectHandle GetHandle() const { return m_handle; }
+	inline const TypeId GetTypeId() const { return GetObjTypeId(m_handle); }
+
+	template <typename T>
+	inline bool Is() const { GetTypeId() == Type<T>::Id(); }
+
+	template <typename T>
+	inline Object<T> As() const { return Object<T>(*this); }
 
 private:
 	template <typename T>
@@ -54,7 +104,10 @@ private:
 	static void DeleteObj(ObjectHandle handle);
 	static void* GetObj(ObjectHandle handle);
 
-	TypeId m_typeId;
+	static SizeType& GetObjRefCount(ObjectHandle handle);
+	static const TypeId GetObjTypeId(ObjectHandle handle);
+
+private:
 	ObjectHandle m_handle;
 };
 
@@ -63,65 +116,31 @@ class Object : public ObjectRef
 {
 public:
 	template <typename... Args>
-	Object(Args&&... args)
-		: ObjectRef(
-			Type<T>::Id(),
-			ObjectRef::New<T, Args...>(std::forward<Args>(args)...))
+	explicit Object(Args&&... args)
+		: ObjectRef(New<T, Args...>(std::forward<Args>(args)...))
 	{}
-	
+
 	~Object()
 	{
-		ObjectRef::Delete<T>(m_handle);
+		auto refCount = --GetObjRefCount(m_handle);
+		if (refCount == 0)
+		{
+			Delete<T>(m_handle);
+		}
 	}
 
-	// TODO: Implement rule of 5 properly
-
-	// Move constructor
-	Object(Object&& other)
-		: ObjectRef(
-			other.m_typeId,
-			other.m_handle)
-	{
-	}
-
-	// Copy constructor
-	Object(const Object& other)
-		: ObjectRef(
-			other.m_typeId,
-			other.m_handle)
-	{
-	}
-
-	Object(const ObjectRef& other)
-		: ObjectRef(obj.GetTypeId(), obj.GetHandle())
-	{
-		ENGINE_ASSERT(obj.GetTypeId() == Type<T>::Id());
-	}
+	Object(Object&& other) = default;
+	Object(const Object& other) = default;
 	
-	// Move assignment operator
-	Object& operator=(Object&& other)
-	{
-		return *this;
-	}
+	Object& operator=(Object&& other) = default;
+	Object& operator=(const Object& other) = default;
 
-	// Copy assignment operator
-	Object& operator=(const Object& other)
-	{
-		return *this;
-	}
+	inline T* operator->() { return Get<T>(m_handle); }
+	inline T& operator*() { return *Get<T>(m_handle); }
 
-	template <typename... Args>
-	static Object<T> New(Args&&... args)
-	{
-		return Object(ObjectRef(Type<T>::Id(), ObjectRef::New<T, Args...>(std::forward<Args>(args)...)));
-	}
+	inline const T* operator->() const { return Get<T>(m_handle); }
+	inline const T& operator*() const { return *Get<T>(m_handle); }
 
-	inline T* operator->() { return ObjectRef::Get<T>(m_handle); }
-	inline T& operator*() { return *ObjectRef::Get<T>(m_handle); }
-
-	inline const T* operator->() const { return ObjectRef::Get<T>(m_handle); }
-	inline const T& operator*() const { return *ObjectRef::Get<T>(m_handle); }
-
-	inline T* Ptr() { return ObjectRef::Get<T>(m_handle); }
-	inline const T* Ptr() const { return ObjectRef::Get<T>(m_handle); }
+	inline T* Ptr() { return Get<T>(m_handle); }
+	inline const T* Ptr() const { return Get<T>(m_handle); }
 };

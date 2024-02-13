@@ -96,8 +96,8 @@ void Renderer::Render()
 #ifdef EDITOR_BUILD
 	const f32 clearColor[] = { 0.1f, 0.1f, 0.1f, 1.0f };
 
-	Handle renderTarget = Graphics::GetCurrentBackBufferRT();
-	Handle depthStencil = Graphics::GetDepthBuffer();
+	GraphicsHandle renderTarget = Graphics::GetCurrentBackBufferRT();
+	GraphicsHandle depthStencil = Graphics::GetDepthBuffer();
 	Graphics::ClearRenderTarget(renderTarget, clearColor);
 	Graphics::ClearDepthStencil(depthStencil, ClearFlags::DEPTH, 1.0f, 0);
 
@@ -115,7 +115,7 @@ void Renderer::Render()
 		Graphics::UpdateBuffer(cmd.cbuffer, vpData);
 
 		const u64 offset = 0;
-		Handle pBuffs[] = { cmd.vbuffers };
+		GraphicsHandle pBuffs[] = { cmd.vbuffers };
 		Graphics::SetVertexBuffers(0, 1, pBuffs, &offset);
 		Graphics::SetIndexBuffer(cmd.ibuffer, 0);
 

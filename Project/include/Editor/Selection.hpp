@@ -5,8 +5,8 @@
 class Selection
 {
 public:
-	static Object GetSelected();
-	static void SetSelected(Object selected);
+	static ObjectRef GetSelected();
+	static void SetSelected(ObjectRef selected);
 
 	static void ClearSelection();
 };

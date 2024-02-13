@@ -3,19 +3,19 @@
 #include "Engine/Core/Ecs.hpp"
 #include "Engine/Core/Resource.hpp"
 
-static Object s_selected = Object::Null();
+static ObjectRef s_selected = ObjectRef::Invalid();
 
-Object Selection::GetSelected()
+ObjectRef Selection::GetSelected()
 {
 	return s_selected;
 }
 
-void Selection::SetSelected(Object selected)
+void Selection::SetSelected(ObjectRef selected)
 {
 	s_selected = selected;
 }
 
 void Selection::ClearSelection()
 {
-	s_selected = Object::Null();
+	s_selected = ObjectRef::Invalid();
 }
