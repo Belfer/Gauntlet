@@ -5,6 +5,17 @@
 
 #include <utility>
 
+// Goal for ObjectRef and Object<T> is to serve as complete wrappers for pointers and types.
+// They are similar to what smart pointers provide with the addition of an indirection layer between
+// the pointer (where the memory resides) and an abstract interface (ObjectRef) which can be passed around without a type.
+// Both these classes are ref counted and will free the memory once all references are deleted.
+
+// Points for improvements:
+// - Unit testing.
+// - Optimizations (see: http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html).
+// - Integration with memory allocators (to control where memory resides).
+// - Unique ownership (akin to unique_ptr)
+
 using ObjectHandle = u64;
 constexpr ObjectHandle INVALID_OBJECT_HANDLE = 0;
 

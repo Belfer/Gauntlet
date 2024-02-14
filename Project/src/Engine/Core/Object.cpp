@@ -3,8 +3,6 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
-// See: http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html
-
 struct ObjectInfo
 {
 	void* pStorage = nullptr;
