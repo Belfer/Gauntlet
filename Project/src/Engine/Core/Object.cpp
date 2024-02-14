@@ -56,3 +56,10 @@ SizeType& ObjectRef::GetObjRefCount(ObjectHandle handle)
 	ENGINE_ASSERT(it != s_objects.end());
 	return it->value.refCount;
 }
+
+const TypeId ObjectRef::GetObjTypeId(ObjectHandle handle)
+{
+	auto it = s_objects.Find(handle);
+	ENGINE_ASSERT(it != s_objects.end());
+	return it->value.typeId;
+}

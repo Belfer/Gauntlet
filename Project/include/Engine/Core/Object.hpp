@@ -16,7 +16,7 @@ class ObjectRef
 public:
 	static ObjectRef Invalid() { return ObjectRef(INVALID_OBJECT_HANDLE); }
 
-	ObjectRef(ObjectHandle handle)
+	explicit ObjectRef(ObjectHandle handle)
 		: m_handle(handle)
 	{}
 
@@ -33,7 +33,10 @@ public:
 	ObjectRef(const ObjectRef& other)
 		: m_handle(other.m_handle)
 	{
-		GetObjRefCount(m_handle)++;
+		if (m_handle != INVALID_OBJECT_HANDLE)
+		{
+			GetObjRefCount(m_handle)++;
+		}
 	}
 
 	// Move assignment operator
@@ -65,40 +68,23 @@ public:
 	inline const TypeId GetTypeId() const { return GetObjTypeId(m_handle); }
 
 	template <typename T>
-	inline bool Is() const { GetTypeId() == Type<T>::Id(); }
+	inline bool Is() const;
 
 	template <typename T>
-	inline Object<T> As() const { return Object<T>(*this); }
+	inline Object<T> As() const;
 
 private:
 	template <typename T>
 	friend class Object;
 
 	template <typename T, typename... Args>
-	static ObjectHandle New(Args&&... args)
-	{
-		ObjectHandle handle = NewObj(Type<T>::Id(), sizeof(T), alignof(T));
-		auto ptr = new (GetObj(handle)) T(std::forward<Args>(args)...);
-		
-		return handle;
-	}
+	static ObjectHandle New(Args&&... args);
 	
 	template <typename T>
-	static void Delete(ObjectHandle handle)
-	{
-		auto ptr = Get<T>(handle);
-
-		if (ptr != nullptr)
-			delete ptr;
-
-		DeleteObj(handle);
-	}
+	static void Delete(ObjectHandle handle);
 
 	template <typename T>
-	static T* Get(ObjectHandle handle)
-	{
-		return static_cast<T*>(GetObj(handle));
-	}
+	static T* Get(ObjectHandle handle);
 	
 	static ObjectHandle NewObj(TypeId typeId, SizeType size, SizeType align);
 	static void DeleteObj(ObjectHandle handle);
@@ -122,12 +108,18 @@ public:
 
 	~Object()
 	{
-		auto refCount = --GetObjRefCount(m_handle);
-		if (refCount == 0)
+		if (m_handle != INVALID_OBJECT_HANDLE)
 		{
-			Delete<T>(m_handle);
+			auto refCount = --GetObjRefCount(m_handle);
+			if (refCount == 0)
+			{
+				Delete<T>(m_handle);
+			}
 		}
 	}
+
+	Object(ObjectRef&& other) noexcept : ObjectRef(other) {}
+	Object(const ObjectRef& other) : ObjectRef(other) {}
 
 	Object(Object&& other) = default;
 	Object(const Object& other) = default;
@@ -144,3 +136,44 @@ public:
 	inline T* Ptr() { return Get<T>(m_handle); }
 	inline const T* Ptr() const { return Get<T>(m_handle); }
 };
+
+template <typename T>
+inline bool ObjectRef::Is() const
+{
+	if (m_handle == INVALID_OBJECT_HANDLE)
+		return false;
+
+	return GetTypeId() == Type<T>::Id();
+}
+
+template <typename T>
+inline Object<T> ObjectRef::As() const
+{
+	return Object<T>(*this);
+}
+
+template <typename T, typename... Args>
+ObjectHandle ObjectRef::New(Args&&... args)
+{
+	ObjectHandle handle = NewObj(Type<T>::Id(), sizeof(T), alignof(T));
+	auto ptr = new (GetObj(handle)) T(std::forward<Args>(args)...);
+
+	return handle;
+}
+
+template <typename T>
+void ObjectRef::Delete(ObjectHandle handle)
+{
+	auto ptr = Get<T>(handle);
+
+	if (ptr != nullptr)
+		delete ptr;
+
+	DeleteObj(handle);
+}
+
+template <typename T>
+T* ObjectRef::Get(ObjectHandle handle)
+{
+	return static_cast<T*>(GetObj(handle));
+}
