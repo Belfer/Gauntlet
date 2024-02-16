@@ -55,7 +55,8 @@ static void glfw_window_size_callback(GLFWwindow* window, int width, int height)
 	Screen::SetHeight(height);
 }
 
-bool Window::Create()
+#ifdef GRAPHICS_GL_BACKEND
+static bool CreateGlWindow()
 {
 #ifdef __arm__
 	if (putenv((char*)"DISPLAY=:0"))
@@ -136,6 +137,96 @@ bool Window::Create()
 
 	return true;
 }
+#endif
+
+#ifdef GRAPHICS_VK_BACKEND
+static bool CreateVkWindow()
+{
+	glfwSetErrorCallback(glfw_error_callback);
+	if (!glfwInit())
+	{
+		Log::Error("Failed to initialize GLFW!");
+		return false;
+	}
+
+	const std::string& title = Data::GetString("Title", "Title", DataTarget::SYSTEM);
+	int width = Data::GetInt("Width", 800, DataTarget::SYSTEM);
+	int height = Data::GetInt("Height", 600, DataTarget::SYSTEM);
+
+#ifdef WIN32
+//	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+//	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+//	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
+//	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+//	glfwWindowHint(GLFW_SAMPLES, 8);
+//
+//#ifdef BUILD_DEBUG
+//	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+//#else
+//	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, false);
+//#endif
+
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+
+	glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
+
+	pWindow = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
+#endif
+
+#ifdef __arm__
+//	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+//	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+//	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+//	//glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+//	//glfwWindowHint(GLFW_SAMPLES, 2);
+//
+//#ifdef BUILD_DEBUG
+//	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+//#else
+//	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, false);
+//#endif
+
+	GLFWmonitor* pMonitor = glfwGetPrimaryMonitor();
+	const GLFWvidmode* pMode = glfwGetVideoMode(pMonitor);
+
+	glfwWindowHint(GLFW_RED_BITS, pMode->redBits);
+	glfwWindowHint(GLFW_GREEN_BITS, pMode->greenBits);
+	glfwWindowHint(GLFW_BLUE_BITS, pMode->blueBits);
+	glfwWindowHint(GLFW_REFRESH_RATE, pMode->refreshRate);
+
+	pWindow = glfwCreateWindow(pMode->width, pMode->height, "Gauntlet", pMonitor, NULL);
+#endif
+
+	if (pWindow == NULL)
+	{
+		Log::Error("Failed to create GLFW window!");
+		glfwTerminate();
+		return false;
+	}
+
+	glfwGetWindowSize(pWindow, &width, &height);
+	Screen::SetWidth(width);
+	Screen::SetHeight(height);
+
+	glfwSetWindowSizeCallback(pWindow, glfw_window_size_callback);
+
+#ifdef GRAPHICS_GL_BACKEND
+	glfwMakeContextCurrent(pWindow);
+	glfwSwapInterval(1);
+#endif
+
+	return true;
+}
+#endif
+
+bool Window::Create()
+{
+#if defined GRAPHICS_GL_BACKEND
+	return CreateGlWindow();
+#elif defined GRAPHICS_VK_BACKEND
+	return CreateVkWindow();
+#endif
+}
 
 void Window::Destroy()
 {
@@ -160,5 +251,8 @@ void Window::PollEvents()
 void Window::Display()
 {
 	PROFILE_FUNCTION();
+
+#ifdef GRAPHICS_GL_BACKEND
 	glfwSwapBuffers(pWindow);
+#endif
 }
