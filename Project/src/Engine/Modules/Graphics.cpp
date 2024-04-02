@@ -13,6 +13,24 @@
 #include <fstream>
 #include <sstream>
 
+bool Graphics::Initialize(void* device)
+{
+    return InitializeBackend(device);
+}
+
+void Graphics::Shutdown()
+{
+    ShutdownBackend();
+}
+
+void Graphics::Reload()
+{
+}
+
+void Graphics::Render()
+{
+}
+
 void Material::CreatePipeline()
 {
     const auto& shader = m_shader.GetData<Shader>();

@@ -6,6 +6,8 @@
 #include <utility>
 
 // Goal for ObjectRef and Object<T> is to serve as complete wrappers for pointers and types.
+// Basically every time you allocate memory on the heap in engine, it should (nearly) always return an Object.
+
 // They are similar to what smart pointers provide with the addition of an indirection layer between
 // the pointer (where the memory resides) and an abstract interface (ObjectRef) which can be passed around without a type.
 // Both these classes are ref counted and will free the memory once all references are deleted.
@@ -15,6 +17,23 @@
 // - Optimizations (see: http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html).
 // - Integration with memory allocators (to control where memory resides).
 // - Unique ownership (akin to unique_ptr)
+
+// Extra ideas, since the Object wrapper is meant to be a complete solution to raw pointers, the u64 value can be
+// interpreted in a few ways:
+// - A raw pointer, when performance is critical and the overhead of a lookup is high (should be used with caution)
+// - An ID, simply put the value represents an number ID (with a few less bits for the "type" mask)
+// - A handle, similar to bitsquid post a handle is used in conjunction with a container.
+// - A virtual address, this is the generic case aka a pointer replacement current idea is 32 bits are used as an allocation ID
+//   the other 32 bits are used as an byte offset. This interpretation can only be used with engine allocators, each allocator's
+//   Allocate function returns an "AllocInfo" type, which includes the allocation ID. This ID can be reused when the more memory
+//   needs to be allocated but the u64 value needs to remain the same, the global memory manager will keep track where the alloc
+//   ID points in memory so no dangling pointers will exist.
+// 
+// It's very possible the last interpretation can replace all instances of raw pointers at the cost of a lookup, however,
+// it does work as a complete replacement.
+
+// Another thing to consider is being able to dereference the Object so the raw address can be passed around when access to the
+// memory is very frequent, maybe a wrapper that can hold the raw pointer and halt any destruction from the parent Object?
 
 using ObjectHandle = u64;
 constexpr ObjectHandle INVALID_OBJECT_HANDLE = 0;

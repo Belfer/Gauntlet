@@ -247,7 +247,7 @@ static void PrintGlInfo()
     }
 }
 
-bool Graphics::Initialize(void* device)
+bool Graphics::InitializeBackend(void* device)
 {
     GLFWwindow* glfwWindow = (GLFWwindow*)device;
 
@@ -300,7 +300,7 @@ void Graphics::Reload()
     s_pipelines.Clear();
 }
 
-void Graphics::Shutdown()
+void Graphics::ShutdownBackend()
 {
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();

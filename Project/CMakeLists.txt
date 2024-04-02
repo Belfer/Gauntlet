@@ -3,6 +3,7 @@ cmake_minimum_required (VERSION 3.1)
 set (CMAKE_CXX_STANDARD 11)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
+add_compile_definitions (WINDOW_GLFW_BACKEND)
 add_compile_definitions (GRAPHICS_VK_BACKEND)
 
 # TODO: Use Platform.hpp for the future
@@ -48,9 +49,12 @@ set (ENGINE_SRCS
 	"src/Engine/Modules/Physics.cpp"
 	"src/Engine/Modules/Script.cpp"
 	"src/Engine/Modules/Window.cpp"
+	"src/Engine/Modules/ImGui.cpp"
 
 	"src/Engine/Modules/Graphics/Graphics_Gl.cpp"
 	"src/Engine/Modules/Graphics/Graphics_Vk.cpp"
+
+	"src/Engine/Modules/Window/Window_Glfw.cpp"
 
 	"src/Engine/Application.cpp"
 

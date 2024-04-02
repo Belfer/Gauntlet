@@ -116,14 +116,18 @@ public:
 private:
 	friend class Application;
 
+	// Common
 	static bool Initialize(void* device);
-	static void Reload();
 	static void Shutdown();
 
+	static void Reload();
+	
+	static void SwapBuffers();
 	static void Render();
 
-	static void NewFrame();
-	static void EndFrame();
+	// API backend
+	static bool InitializeBackend(void* device);
+	static void ShutdownBackend();
 };
 
 class Shader

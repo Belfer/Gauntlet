@@ -15,6 +15,7 @@
 #include "Engine/Modules/Physics.hpp"
 #include "Engine/Modules/Script.hpp"
 #include "Engine/Modules/GameObject.hpp"
+#include "Engine/Modules/ImGui.hpp"
 
 static bool s_running = true;
 
@@ -53,6 +54,12 @@ bool Application::Initialize()
 	if (!Graphics::Initialize(Window::GetDevicePtr()))
 	{
 		Log::Error("Failed to initialize graphics!");
+		return false;
+	}
+
+	if (!ImGuiImpl::Initialize())
+	{
+		Log::Error("Failed to initialize ImGui!");
 		return false;
 	}
 
@@ -101,6 +108,7 @@ void Application::Shutdown()
 	Module::Shutdown();
 
 	Script::Shutdown();
+	ImGuiImpl::Shutdown();
 	Graphics::Shutdown();
 	Physics::Shutdown();
 	Input::Shutdown(Window::GetDevicePtr());
@@ -147,12 +155,14 @@ void Application::Render()
 	Render_();
 
 	Script::Render();
-	Graphics::NewFrame();
+	ImGuiImpl::NewFrame();
 }
 
 void Application::Display()
 {
-	Graphics::EndFrame();
+	ImGuiImpl::EndFrame();
+
+	Graphics::SwapBuffers();
 	Window::Display();
 }
 

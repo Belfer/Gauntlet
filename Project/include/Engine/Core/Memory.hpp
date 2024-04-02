@@ -75,6 +75,45 @@ public:
 	static Allocator& DefaultAllocator();
 
 	static void Copy(void* pOld, void* pNew, SizeType size);
+
+	static void* Allocate(SizeType size, SizeType align)
+	{
+		return DefaultAllocator().Allocate(size, align);
+	}
+
+	static void Deallocate(void* ptr)
+	{
+		DefaultAllocator().Deallocate(ptr);
+	}
+
+	static SizeType AllocatedSize(void* ptr)
+	{
+		return DefaultAllocator().AllocatedSize(ptr);
+	}
+
+	template <typename TObj, typename... Args>
+	TObj* New(Args&&... args)
+	{
+		return DefaultAllocator().New(std::forward(args)...);
+	}
+
+	template <typename TObj>
+	static void Delete(TObj* pObj)
+	{
+		DefaultAllocator().Delete(pObj);
+	}
+
+	template <typename TObj>
+	static TObj* NewArray(SizeType count)
+	{
+		return DefaultAllocator().NewArray(count);
+	}
+
+	template <typename TObj>
+	static void DeleteArray(TObj* pObj)
+	{
+		DefaultAllocator().DeleteArray(pObj);
+	}
 };
 
 class PtrUtils
