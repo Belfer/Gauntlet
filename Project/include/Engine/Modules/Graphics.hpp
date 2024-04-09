@@ -57,16 +57,16 @@ struct BufferData
 struct PipelineInfo
 {
 	u32 numRenderTargets = 0;
-	TextureFormat rtFormats[8] = { TextureFormat::UNKNOWN };
-	TextureFormat dsFormat = TextureFormat::UNKNOWN;
+	TextureFormat renderTargetFormats[8] = { TextureFormat::UNKNOWN };
+	TextureFormat depthStencilFormat = TextureFormat::UNKNOWN;
 
 	GeomTopology geomTopology = GeomTopology::UNDEFINED;
 	FaceCull faceCull = FaceCull::NONE;
 
-	bool enableDepth = true;
+	bool depthEnabled = true;
 
-	GraphicsHandle vs;
-	GraphicsHandle ps;
+	GraphicsHandle vertShader;
+	GraphicsHandle pixelShader;
 
 	const LayoutElement* layoutElements = nullptr;
 	u32 numElements = 0;
@@ -87,12 +87,11 @@ struct DrawIndexedAttribs
 class Graphics
 {
 public:
-	// TODO
-	static TextureFormat GetColorBufferFormat() { return TextureFormat::UNKNOWN; }
-	static TextureFormat GetDepthBufferFormat() { return TextureFormat::UNKNOWN; }
+	static TextureFormat GetColorBufferFormat();
+	static TextureFormat GetDepthBufferFormat();
 
-	static GraphicsHandle GetCurrentBackBufferRT() { return 0; }
-	static GraphicsHandle GetDepthBuffer() { return 0; }
+	static GraphicsHandle GetCurrentBackBufferRT();
+	static GraphicsHandle GetDepthBuffer();
 
 	static GraphicsHandle CreateShader(const ShaderInfo& info);
 	static GraphicsHandle CreatePipeline(const PipelineInfo& info);
@@ -116,7 +115,8 @@ public:
 private:
 	friend class Application;
 
-	// Common
+	static Graphics& GetBackend();
+
 	static bool Initialize(void* device);
 	static void Shutdown();
 
@@ -125,137 +125,37 @@ private:
 	static void SwapBuffers();
 	static void Render();
 
-	// API backend
-	static bool InitializeBackend(void* device);
-	static void ShutdownBackend();
-};
-
-class Shader
-{
-public:
-	const String& GetSource() const { return m_source; }
-	void SetSource(const String& src) { m_source = src; }
-
 private:
-	String m_source;
+	virtual bool Initialize_Impl(void* device) = 0;
+	virtual void Shutdown_Impl() = 0;
 
-	GraphicsHandle m_shader = INVALID_GRAPHICS_HANDLE;
-};
+	virtual void Reload_Impl() = 0;
 
-class Texture
-{
-public:
-	i32 channels = 0;
-	i32 width = 0;
-	i32 height = 0;
-	i32 depth = 0;
-	List<u8> pixels;
+	virtual void SwapBuffers_Impl() = 0;
+	virtual void Render_Impl() = 0;
 
-private:
-	friend class Serial<Texture>;
-	friend class ResourceData<Texture>;
+	virtual TextureFormat GetColorBufferFormat_Impl() = 0;
+	virtual TextureFormat GetDepthBufferFormat_Impl() = 0;
 
-	GraphicsHandle texture = INVALID_GRAPHICS_HANDLE;
-};
+	virtual GraphicsHandle GetCurrentBackBufferRT_Impl() = 0;
+	virtual GraphicsHandle GetDepthBuffer_Impl() = 0;
 
-class Light
-{
-public:
-	Vec4 position = Vec4(0, -1, 0, 0);
-	Vec4 color = Vec4(1, 1, 1, 1);
-	Vec4 pad0;
-	Vec4 pad1;
+	virtual GraphicsHandle CreateShader_Impl(const ShaderInfo& info) = 0;
+	virtual GraphicsHandle CreatePipeline_Impl(const PipelineInfo& info) = 0;
 
-private:
-};
+	virtual void ClearRenderTarget_Impl(const GraphicsHandle rt, const f32 clearColor[4]) = 0;
+	virtual void ClearDepthStencil_Impl(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil) = 0;
 
-class Material
-{
-public:
-	inline const Vec4& GetColor() const { return m_color; }
-	inline void SetColor(const Vec4& color) { m_color = color; }
+	virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info) = 0;
+	virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info, const BufferData& data) = 0;
+	virtual void UpdateBuffer_Impl(const GraphicsHandle buffer, const BufferData& data) = 0;
 
-	inline GraphicsHandle GetPipeline() const { return m_pipeline; }
-	inline GraphicsHandle GetConstantBuffer() const { return m_cbuffer; }
+	virtual void SetStaticVariable_Impl(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer) = 0;
+	virtual void SetPipeline_Impl(const GraphicsHandle pipeline) = 0;
 
-	void CreatePipeline();
-		
-private:
-	friend class ResourceData<Material>;
+	virtual void SetVertexBuffers_Impl(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset) = 0;
+	virtual void SetIndexBuffer_Impl(const GraphicsHandle buffer, i32 i) = 0;
 
-	GraphicsHandle m_pipeline = INVALID_GRAPHICS_HANDLE;
-	GraphicsHandle m_cbuffer = INVALID_GRAPHICS_HANDLE;
-
-	Resource m_shader;
-
-	Vec4 m_color = Vec4(1, 1, 1, 1);
-};
-
-class Mesh
-{
-public:
-	Mesh() {}
-	Mesh(const List<Vec3>& vertices,
-		const List<Vec4>& colors,
-		const List<Vec3>& normals,
-		const List<Vec3>& tangents,
-		const List<Vec2>& uvs,
-		const List<u32>& triangles)
-		: m_vertices(vertices)
-		, m_colors(colors)
-		, m_normals(normals)
-		, m_tangents(tangents)
-		, m_uvs(uvs)
-		, m_triangles(triangles)
-	{}
-
-	~Mesh()
-	{
-	}
-
-	inline const List<Vec3>& GetVertices() const { return m_vertices; }
-	inline void SetColor(const List<Vec3>& vertices) { m_vertices = vertices; }
-
-	inline const List<Vec4>& GetColors() const { return m_colors; }
-	inline void SetColors(const List<Vec4>& colors) { m_colors = colors; }
-
-	inline const List<Vec3>& GetNormals() const { return m_normals; }
-	inline void SetNormals(const List<Vec3>& normals) { m_normals = normals; }
-
-	inline const List<Vec3>& GetTangents() const { return m_tangents; }
-	inline void SetTangents(const List<Vec3>& tangents) { m_tangents = tangents; }
-
-	inline const List<Vec2>& GetUvs() const { return m_uvs; }
-	inline void SetUvs(const List<Vec2>& uvs) { m_uvs = uvs; }
-
-	inline const List<u32>& GetTriangles() const { return m_triangles; }
-	inline void SetTriangles(const List<u32>& triangles) { m_triangles = triangles; }
-
-	inline GraphicsHandle GetVertexBuffers() const { return vbuffers; }
-	inline GraphicsHandle GetIndexBuffer() const { return ibuffer; }
-
-	void Submit();
-
-	struct Vertex
-	{
-		Vec3 position;
-		Vec4 color;
-		Vec3 normal;
-		Vec3 tangent;
-		Vec2 uv;
-	};
-		
-private:
-	friend class Serial<Mesh>;
-	friend class ResourceData<Mesh>;
-
-	List<Vec3> m_vertices;
-	List<Vec4> m_colors;
-	List<Vec3> m_normals;
-	List<Vec3> m_tangents;
-	List<Vec2> m_uvs;
-	List<u32> m_triangles;
-
-	GraphicsHandle vbuffers = INVALID_GRAPHICS_HANDLE;
-	GraphicsHandle ibuffer = INVALID_GRAPHICS_HANDLE;
+	virtual void Draw_Impl(const DrawAttribs& attribs) = 0;
+	virtual void DrawIndexed_Impl(const DrawIndexedAttribs& attribs) = 0;
 };

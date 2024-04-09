@@ -1,5 +1,3 @@
-cmake_minimum_required (VERSION 3.1)
-
 # GoogleTest
 set (gtest_force_shared_crt ON)
 add_subdirectory (googletest)
@@ -39,6 +37,14 @@ add_subdirectory (glad)
 
 # Vulkan
 find_package(Vulkan REQUIRED)
+add_library(vulkan INTERFACE)
+target_link_libraries(vulkan INTERFACE Vulkan::Vulkan)# Vulkan::glslang Vulkan::glslang-spirv)
+
+# Glslang
+#set (ENABLE_OPT OFF)
+#set (BUILD_EXTERNAL OFF)
+#set (BUILD_SHARED_LIBS OFF)
+add_subdirectory (glslang)
 
 # GLFW lib
 add_subdirectory (glfw)
@@ -58,10 +64,8 @@ add_library (wren STATIC
 target_include_directories (wren PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/wren/src/include ${CMAKE_CURRENT_SOURCE_DIR}/wren/src/optional ${CMAKE_CURRENT_SOURCE_DIR}/wren/src/vm)
 
 # ImGui lib
-set (imgui_src "imgui/imgui.cpp" "imgui/imgui_demo.cpp" "imgui/imgui_draw.cpp" "imgui/imgui_tables.cpp" "imgui/imgui_widgets.cpp" "imgui/misc/cpp/imgui_stdlib.cpp" "imgui/backends/imgui_impl_opengl3.cpp" "imgui/backends/imgui_impl_glfw.cpp")
-set (imgui_src ${imgui_src} "imgui/backends/imgui_impl_vulkan.cpp")
+set (imgui_src "imgui/imgui.cpp" "imgui/imgui_demo.cpp" "imgui/imgui_draw.cpp" "imgui/imgui_tables.cpp" "imgui/imgui_widgets.cpp" "imgui/misc/cpp/imgui_stdlib.cpp")
 add_library (imgui STATIC ${imgui_src})
-target_link_libraries (imgui glfw Vulkan::Vulkan)
 target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
 # ImPlot lib

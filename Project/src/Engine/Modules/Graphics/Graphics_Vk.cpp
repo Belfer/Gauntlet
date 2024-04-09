@@ -1,3 +1,4 @@
+#ifdef GRAPHICS_VK_BACKEND
 #include "Engine/Modules/Graphics.hpp"
 
 #include "Engine/Core/File.hpp"
@@ -5,8 +6,6 @@
 #include "Engine/Core/Memory.hpp"
 
 #include "Engine/Modules/Window.hpp"
-
-#ifdef GRAPHICS_VK_BACKEND
 
 #ifdef WINDOW_GLFW_BACKEND
 #define GLFW_INCLUDE_NONE
@@ -21,15 +20,229 @@
 
 #define ARRAYSIZE(_ARR)          ((uint32_t)(sizeof(_ARR) / sizeof(*(_ARR))))
 
+#include <glslang/Include/glslang_c_interface.h>
+// Required for use of glslang_default_resource
+#include <glslang/Public/resource_limits_c.h>
+#include <glslang/Public/ResourceLimits.h>
+
+typedef struct SpirVBinary
+{
+    uint32_t* words; // SPIR-V words
+    int size; // number of words in SPIR-V binary
+} SpirVBinary;
+
+static const TBuiltInResource DefaultTBuiltInResource =
+{
+    /* .MaxLights = */ 32,
+    /* .MaxClipPlanes = */ 6,
+    /* .MaxTextureUnits = */ 32,
+    /* .MaxTextureCoords = */ 32,
+    /* .MaxVertexAttribs = */ 64,
+    /* .MaxVertexUniformComponents = */ 4096,
+    /* .MaxVaryingFloats = */ 64,
+    /* .MaxVertexTextureImageUnits = */ 32,
+    /* .MaxCombinedTextureImageUnits = */ 80,
+    /* .MaxTextureImageUnits = */ 32,
+    /* .MaxFragmentUniformComponents = */ 4096,
+    /* .MaxDrawBuffers = */ 32,
+    /* .MaxVertexUniformVectors = */ 128,
+    /* .MaxVaryingVectors = */ 8,
+    /* .MaxFragmentUniformVectors = */ 16,
+    /* .MaxVertexOutputVectors = */ 16,
+    /* .MaxFragmentInputVectors = */ 15,
+    /* .MinProgramTexelOffset = */ -8,
+    /* .MaxProgramTexelOffset = */ 7,
+    /* .MaxClipDistances = */ 8,
+    /* .MaxComputeWorkGroupCountX = */ 65535,
+    /* .MaxComputeWorkGroupCountY = */ 65535,
+    /* .MaxComputeWorkGroupCountZ = */ 65535,
+    /* .MaxComputeWorkGroupSizeX = */ 1024,
+    /* .MaxComputeWorkGroupSizeY = */ 1024,
+    /* .MaxComputeWorkGroupSizeZ = */ 64,
+    /* .MaxComputeUniformComponents = */ 1024,
+    /* .MaxComputeTextureImageUnits = */ 16,
+    /* .MaxComputeImageUniforms = */ 8,
+    /* .MaxComputeAtomicCounters = */ 8,
+    /* .MaxComputeAtomicCounterBuffers = */ 1,
+    /* .MaxVaryingComponents = */ 60,
+    /* .MaxVertexOutputComponents = */ 64,
+    /* .MaxGeometryInputComponents = */ 64,
+    /* .MaxGeometryOutputComponents = */ 128,
+    /* .MaxFragmentInputComponents = */ 128,
+    /* .MaxImageUnits = */ 8,
+    /* .MaxCombinedImageUnitsAndFragmentOutputs = */ 8,
+    /* .MaxCombinedShaderOutputResources = */ 8,
+    /* .MaxImageSamples = */ 0,
+    /* .MaxVertexImageUniforms = */ 0,
+    /* .MaxTessControlImageUniforms = */ 0,
+    /* .MaxTessEvaluationImageUniforms = */ 0,
+    /* .MaxGeometryImageUniforms = */ 0,
+    /* .MaxFragmentImageUniforms = */ 8,
+    /* .MaxCombinedImageUniforms = */ 8,
+    /* .MaxGeometryTextureImageUnits = */ 16,
+    /* .MaxGeometryOutputVertices = */ 256,
+    /* .MaxGeometryTotalOutputComponents = */ 1024,
+    /* .MaxGeometryUniformComponents = */ 1024,
+    /* .MaxGeometryVaryingComponents = */ 64,
+    /* .MaxTessControlInputComponents = */ 128,
+    /* .MaxTessControlOutputComponents = */ 128,
+    /* .MaxTessControlTextureImageUnits = */ 16,
+    /* .MaxTessControlUniformComponents = */ 1024,
+    /* .MaxTessControlTotalOutputComponents = */ 4096,
+    /* .MaxTessEvaluationInputComponents = */ 128,
+    /* .MaxTessEvaluationOutputComponents = */ 128,
+    /* .MaxTessEvaluationTextureImageUnits = */ 16,
+    /* .MaxTessEvaluationUniformComponents = */ 1024,
+    /* .MaxTessPatchComponents = */ 120,
+    /* .MaxPatchVertices = */ 32,
+    /* .MaxTessGenLevel = */ 64,
+    /* .MaxViewports = */ 16,
+    /* .MaxVertexAtomicCounters = */ 0,
+    /* .MaxTessControlAtomicCounters = */ 0,
+    /* .MaxTessEvaluationAtomicCounters = */ 0,
+    /* .MaxGeometryAtomicCounters = */ 0,
+    /* .MaxFragmentAtomicCounters = */ 8,
+    /* .MaxCombinedAtomicCounters = */ 8,
+    /* .MaxAtomicCounterBindings = */ 1,
+    /* .MaxVertexAtomicCounterBuffers = */ 0,
+    /* .MaxTessControlAtomicCounterBuffers = */ 0,
+    /* .MaxTessEvaluationAtomicCounterBuffers = */ 0,
+    /* .MaxGeometryAtomicCounterBuffers = */ 0,
+    /* .MaxFragmentAtomicCounterBuffers = */ 1,
+    /* .MaxCombinedAtomicCounterBuffers = */ 1,
+    /* .MaxAtomicCounterBufferSize = */ 16384,
+    /* .MaxTransformFeedbackBuffers = */ 4,
+    /* .MaxTransformFeedbackInterleavedComponents = */ 64,
+    /* .MaxCullDistances = */ 8,
+    /* .MaxCombinedClipAndCullDistances = */ 8,
+    /* .MaxSamples = */ 4,
+    /* .maxMeshOutputVerticesNV = */ 256,
+    /* .maxMeshOutputPrimitivesNV = */ 512,
+    /* .maxMeshWorkGroupSizeX_NV = */ 32,
+    /* .maxMeshWorkGroupSizeY_NV = */ 1,
+    /* .maxMeshWorkGroupSizeZ_NV = */ 1,
+    /* .maxTaskWorkGroupSizeX_NV = */ 32,
+    /* .maxTaskWorkGroupSizeY_NV = */ 1,
+    /* .maxTaskWorkGroupSizeZ_NV = */ 1,
+    /* .maxMeshViewCountNV = */ 4,
+    /* .maxMeshOutputVerticesEXT = */ 256,
+    /* .maxMeshOutputPrimitivesEXT = */ 256,
+    /* .maxMeshWorkGroupSizeX_EXT = */ 128,
+    /* .maxMeshWorkGroupSizeY_EXT = */ 128,
+    /* .maxMeshWorkGroupSizeZ_EXT = */ 128,
+    /* .maxTaskWorkGroupSizeX_EXT = */ 128,
+    /* .maxTaskWorkGroupSizeY_EXT = */ 128,
+    /* .maxTaskWorkGroupSizeZ_EXT = */ 128,
+    /* .maxMeshViewCountEXT = */ 4,
+    /* .maxDualSourceDrawBuffersEXT = */ 1,
+
+    /* .limits = */
+    {
+        /* .nonInductiveForLoops = */ 1,
+        /* .whileLoops = */ 1,
+        /* .doWhileLoops = */ 1,
+        /* .generalUniformIndexing = */ 1,
+        /* .generalAttributeMatrixVectorIndexing = */ 1,
+        /* .generalVaryingIndexing = */ 1,
+        /* .generalSamplerIndexing = */ 1,
+        /* .generalVariableIndexing = */ 1,
+        /* .generalConstantMatrixVectorIndexing = */ 1,
+    }
+};
+
+static SpirVBinary compileShaderToSPIRV_Vulkan(glslang_stage_t stage, const char* shaderSource, const char* fileName)
+{
+    glslang_input_t input{};
+    input.language = GLSLANG_SOURCE_GLSL;
+    input.stage = stage;
+    input.client = GLSLANG_CLIENT_VULKAN;
+    input.client_version = GLSLANG_TARGET_VULKAN_1_0; //GLSLANG_TARGET_VULKAN_1_2;
+    input.target_language = GLSLANG_TARGET_SPV;
+    input.target_language_version = GLSLANG_TARGET_SPV_1_0; //GLSLANG_TARGET_SPV_1_5;
+    input.code = shaderSource;
+    input.default_version = 100;
+    input.default_profile = GLSLANG_CORE_PROFILE;
+    input.force_default_version_and_profile = false;
+    input.forward_compatible = false;
+    input.messages = GLSLANG_MSG_DEFAULT_BIT;
+    input.resource = reinterpret_cast<const glslang_resource_t*>(&DefaultTBuiltInResource);// glslang_default_resource();
+
+    glslang_shader_t* shader = glslang_shader_create(&input);
+
+    SpirVBinary bin{};
+    bin.words = NULL;
+    bin.size = 0;
+    
+    if (!glslang_shader_preprocess(shader, &input))
+    {
+        printf("GLSL preprocessing failed %s\n", fileName);
+        printf("%s\n", glslang_shader_get_info_log(shader));
+        printf("%s\n", glslang_shader_get_info_debug_log(shader));
+        printf("%s\n", input.code);
+        glslang_shader_delete(shader);
+        return bin;
+    }
+    
+    if (!glslang_shader_parse(shader, &input))
+    {
+        printf("GLSL parsing failed %s\n", fileName);
+        printf("%s\n", glslang_shader_get_info_log(shader));
+        printf("%s\n", glslang_shader_get_info_debug_log(shader));
+        printf("%s\n", glslang_shader_get_preprocessed_code(shader));
+        glslang_shader_delete(shader);
+        return bin;
+    }
+    
+    glslang_program_t* program = glslang_program_create();
+    glslang_program_add_shader(program, shader);
+    
+    if (!glslang_program_link(program, GLSLANG_MSG_SPV_RULES_BIT | GLSLANG_MSG_VULKAN_RULES_BIT))
+    {
+        printf("GLSL linking failed %s\n", fileName);
+        printf("%s\n", glslang_program_get_info_log(program));
+        printf("%s\n", glslang_program_get_info_debug_log(program));
+        glslang_program_delete(program);
+        glslang_shader_delete(shader);
+        return bin;
+    }
+    
+    glslang_program_SPIRV_generate(program, stage);
+    
+    bin.size = glslang_program_SPIRV_get_size(program);
+    bin.words = (u32*)malloc(bin.size * sizeof(uint32_t));
+    glslang_program_SPIRV_get(program, bin.words);
+    
+    const char* spirv_messages = glslang_program_SPIRV_get_messages(program);
+    if (spirv_messages)
+        printf("(%s) %s\b", fileName, spirv_messages);
+    
+    glslang_program_delete(program);
+    glslang_shader_delete(shader);
+
+    return bin;
+}
+
+static void check_vk_result(VkResult err)
+{
+    if (err == 0)
+        return;
+    fprintf(stderr, "[vulkan] Error: VkResult = %d\n", err);
+    if (err < 0)
+        abort();
+}
+
+#define VK_CHECK(x) { VkResult err = x; check_vk_result(err); }
+
 struct Frame
 {
-    VkDevice                    device = VK_NULL_HANDLE;
-    VkFence                     queueSubmitFence = VK_NULL_HANDLE;
-    VkCommandPool               primaryCommandPool = VK_NULL_HANDLE;
-    VkCommandBuffer             primaryCommandBuffer = VK_NULL_HANDLE;
-    VkSemaphore                 swapchainAcquireSemaphore = VK_NULL_HANDLE;
-    VkSemaphore                 swapchainReleaseSemaphore = VK_NULL_HANDLE;
-    int32_t                     queueIndex;
+    VkFence                     queueFence = VK_NULL_HANDLE;
+    VkCommandPool               commandPool = VK_NULL_HANDLE;
+    VkCommandBuffer             commandBuffer = VK_NULL_HANDLE;
+    VkSemaphore                 acquireSemaphore = VK_NULL_HANDLE;
+    VkSemaphore                 releaseSemaphore = VK_NULL_HANDLE;
+    VkImage                     image = VK_NULL_HANDLE;
+    VkImageView                 imageView = VK_NULL_HANDLE;
+    VkFramebuffer               framebuffer = VK_NULL_HANDLE;
 };
 
 struct Context
@@ -38,21 +251,18 @@ struct Context
     VkPhysicalDevice            physicalDevice = VK_NULL_HANDLE;
     VkDevice                    device = VK_NULL_HANDLE;
     VkQueue                     queue = VK_NULL_HANDLE;
-    VkSurfaceKHR                surface = VK_NULL_HANDLE;
+    VkAllocationCallbacks*      allocator = NULL;
+    VkDescriptorPool            descriptorPool = VK_NULL_HANDLE;
 
+    VkSurfaceKHR                surface = VK_NULL_HANDLE;
     VkSwapchainKHR              swapchain = VK_NULL_HANDLE;
-    uint32_t                    width = 0;
-    uint32_t                    height = 0;
+    u32                         width = 0;
+    u32                         height = 0;
     VkFormat                    format = VK_FORMAT_UNDEFINED;
 
-    std::vector<VkImageView>    imageViews;
-    std::vector<VkFramebuffer>  framebuffers;
-
-    int32_t                     graphicsQueueIndex = -1;
+    i32                         graphicsQueueIndex = -1;
 
     VkRenderPass                renderPass = VK_NULL_HANDLE;
-    VkPipeline                  pipeline = VK_NULL_HANDLE;
-    VkPipelineLayout            pipelineLayout = VK_NULL_HANDLE;
 
     std::vector<VkSemaphore>    recycledSemaphores;
     std::vector<Frame>          frames;
@@ -60,7 +270,25 @@ struct Context
     VkDebugReportCallbackEXT    debugCallback = VK_NULL_HANDLE;
 };
 
+struct ShaderImpl
+{
+    VkShaderModule              shaderModule = VK_NULL_HANDLE;
+};
+
+struct BufferImpl
+{
+};
+
+struct PipelineImpl
+{
+    VkPipeline                  pipeline = VK_NULL_HANDLE;
+    VkPipelineLayout            pipelineLayout = VK_NULL_HANDLE;
+};
+
 static Context g_ctx;
+static HashMap<GraphicsHandle, ShaderImpl> g_shaders;
+static HashMap<GraphicsHandle, BufferImpl> g_buffers;
+static HashMap<GraphicsHandle, PipelineImpl> g_pipelines;
 
 #if defined(GRAPHICS_VK_DEBUG_REPORT) || defined(GRAPHICS_VK_VALIDATION_LAYERS)
 static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT type,
@@ -109,8 +337,7 @@ static void InitializeInstance(uint32_t extensionsCount, const char** extensions
         create_info.ppEnabledExtensionNames = extensions_ext;
 
         // Create Vulkan Instance
-        VkResult err = vkCreateInstance(&create_info, nullptr /*g_ctx.allocator*/, &g_ctx.instance);
-        //check_vk_result(err);
+        VK_CHECK(vkCreateInstance(&create_info, g_ctx.allocator, &g_ctx.instance));
         free(extensions_ext);
 
         // Get the function pointer (required for any extensions)
@@ -122,13 +349,11 @@ static void InitializeInstance(uint32_t extensionsCount, const char** extensions
         debug_report_ci.flags = VK_DEBUG_REPORT_ERROR_BIT_EXT | VK_DEBUG_REPORT_WARNING_BIT_EXT | VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT;
         debug_report_ci.pfnCallback = DebugCallback;
         debug_report_ci.pUserData = NULL;
-        err = vkCreateDebugReportCallbackEXT(g_ctx.instance, &debug_report_ci, nullptr /*g_ctx.allocator*/, &g_ctx.debugCallback);
-        //check_vk_result(err);
+        VK_CHECK(vkCreateDebugReportCallbackEXT(g_ctx.instance, &debug_report_ci, g_ctx.allocator, &g_ctx.debugCallback));
 #else
 
         // Create Vulkan Instance without any debug feature
-        VkResult err = vkCreateInstance(&create_info, g_Allocator, &g_Instance);
-        //check_vk_result(err);
+        VK_CHECK(vkCreateInstance(&create_info, g_Allocator, &g_Instance));
         //IM_UNUSED(g_DebugReport);
 #endif
     }
@@ -139,14 +364,12 @@ static void InitializeDevice()
     // Select GPU
     {
         uint32_t gpuCount;
-        VkResult err = vkEnumeratePhysicalDevices(g_ctx.instance, &gpuCount, NULL);
-        //check_vk_result(err);
+        VK_CHECK(vkEnumeratePhysicalDevices(g_ctx.instance, &gpuCount, NULL));
         ENGINE_ASSERT(gpuCount > 0);
 
         VkPhysicalDevice* gpus = (VkPhysicalDevice*)malloc(sizeof(VkPhysicalDevice) * gpuCount);
-        err = vkEnumeratePhysicalDevices(g_ctx.instance, &gpuCount, gpus);
-        //check_vk_result(err);
-
+        VK_CHECK(vkEnumeratePhysicalDevices(g_ctx.instance, &gpuCount, gpus));
+        
         // If a number >1 of GPUs got reported, find discrete GPU if present, or use first one available.
         // This covers most common cases (multi-gpu/integrated+dedicated graphics).
         // TODO: Handling more complicated setups (multiple dedicated GPUs) is not implemented.
@@ -211,57 +434,78 @@ static void InitializeDevice()
         create_info.pQueueCreateInfos = &queueInfo;
         create_info.enabledExtensionCount = deviceExtensionCount;
         create_info.ppEnabledExtensionNames = deviceExtensions;
-        VkResult err = vkCreateDevice(g_ctx.physicalDevice, &create_info, nullptr /*g_ctx.allocator*/, &g_ctx.device);
-        //check_vk_result(err);
+        VK_CHECK(vkCreateDevice(g_ctx.physicalDevice, &create_info, g_ctx.allocator, &g_ctx.device));
         vkGetDeviceQueue(g_ctx.device, g_ctx.graphicsQueueIndex, 0, &g_ctx.queue);
     }
 
     // Create Descriptor Pool
-    //{
-    //    VkDescriptorPoolSize pool_sizes[] =
-    //    {
-    //        { VK_DESCRIPTOR_TYPE_SAMPLER, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 1000 },
-    //        { VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 1000 }
-    //    };
-    //    VkDescriptorPoolCreateInfo pool_info = {};
-    //    pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    //    pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    //    pool_info.maxSets = 1000 * ARRAYSIZE(pool_sizes);
-    //    pool_info.poolSizeCount = (uint32_t)ARRAYSIZE(pool_sizes);
-    //    pool_info.pPoolSizes = pool_sizes;
-    //    VkResult err = vkCreateDescriptorPool(g_ctx.device, &pool_info, g_ctx.allocator, &g_ctx.descriptorPool);
-    //    //check_vk_result(err);
-    //}
+    {
+        VkDescriptorPoolSize pool_sizes[] =
+        {
+            { VK_DESCRIPTOR_TYPE_SAMPLER, 1000 },
+            { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000 },
+            { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000 },
+            { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1000 },
+            { VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER, 1000 },
+            { VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER, 1000 },
+            { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1000 },
+            { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000 },
+            { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1000 },
+            { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 1000 },
+            { VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 1000 }
+        };
+        VkDescriptorPoolCreateInfo pool_info = {};
+        pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+        pool_info.maxSets = 1000 * ARRAYSIZE(pool_sizes);
+        pool_info.poolSizeCount = (uint32_t)ARRAYSIZE(pool_sizes);
+        pool_info.pPoolSizes = pool_sizes;
+        VK_CHECK(vkCreateDescriptorPool(g_ctx.device, &pool_info, g_ctx.allocator, &g_ctx.descriptorPool));
+    }
 }
 
 static void InitializeFrame(Frame& frame)
 {
     VkFenceCreateInfo fenceInfo{ VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-    VkResult err = vkCreateFence(g_ctx.device, &fenceInfo, nullptr, &frame.queueSubmitFence);
+    VK_CHECK(vkCreateFence(g_ctx.device, &fenceInfo, g_ctx.allocator, &frame.queueFence));
 
     VkCommandPoolCreateInfo cmdPoolInfo{ VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
     cmdPoolInfo.flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
     cmdPoolInfo.queueFamilyIndex = g_ctx.graphicsQueueIndex;
-    err = vkCreateCommandPool(g_ctx.device, &cmdPoolInfo, nullptr, &frame.primaryCommandPool);
+    VK_CHECK(vkCreateCommandPool(g_ctx.device, &cmdPoolInfo, g_ctx.allocator, &frame.commandPool));
 
     VkCommandBufferAllocateInfo cmdBuffInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
-    cmdBuffInfo.commandPool = frame.primaryCommandPool;
+    cmdBuffInfo.commandPool = frame.commandPool;
     cmdBuffInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
     cmdBuffInfo.commandBufferCount = 1;
-    err = vkAllocateCommandBuffers(g_ctx.device, &cmdBuffInfo, &frame.primaryCommandBuffer);
+    VK_CHECK(vkAllocateCommandBuffers(g_ctx.device, &cmdBuffInfo, &frame.commandBuffer));
 
-    frame.device = g_ctx.device;
-    frame.queueIndex = g_ctx.graphicsQueueIndex;
+    // Create an image view which we can render into.
+    VkImageViewCreateInfo viewInfo{ VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = g_ctx.format;
+    viewInfo.image = frame.image;
+    viewInfo.subresourceRange.levelCount = 1;
+    viewInfo.subresourceRange.layerCount = 1;
+    viewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    viewInfo.components.r = VK_COMPONENT_SWIZZLE_R;
+    viewInfo.components.g = VK_COMPONENT_SWIZZLE_G;
+    viewInfo.components.b = VK_COMPONENT_SWIZZLE_B;
+    viewInfo.components.a = VK_COMPONENT_SWIZZLE_A;
+
+    VK_CHECK(vkCreateImageView(g_ctx.device, &viewInfo, g_ctx.allocator, &frame.imageView));
+
+    // Build the framebuffer.
+    VkFramebufferCreateInfo fbInfo{ VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO };
+    fbInfo.renderPass = g_ctx.renderPass;
+    fbInfo.attachmentCount = 1;
+    fbInfo.pAttachments = &frame.imageView;
+    fbInfo.width = g_ctx.width;
+    fbInfo.height = g_ctx.height;
+    fbInfo.layers = 1;
+
+    VK_CHECK(vkCreateFramebuffer(g_ctx.device, &fbInfo, g_ctx.allocator, &frame.framebuffer));
 }
 
 static VkSurfaceFormatKHR SelectSurfaceFormat()
@@ -392,7 +636,7 @@ static void InitializeSwapchain(uint32_t width, uint32_t height)
     VkSwapchainKHR oldSwapchain = g_ctx.swapchain;
 
     VkSurfaceCapabilitiesKHR surfaceProperties;
-    VkResult err = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(g_ctx.physicalDevice, g_ctx.surface, &surfaceProperties);
+    VK_CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(g_ctx.physicalDevice, g_ctx.surface, &surfaceProperties));
 
     VkSurfaceFormatKHR surfaceFormat = SelectSurfaceFormat();
 
@@ -424,7 +668,7 @@ static void InitializeSwapchain(uint32_t width, uint32_t height)
     info.clipped = VK_TRUE;
     info.oldSwapchain = oldSwapchain;
 
-    err = vkCreateSwapchainKHR(g_ctx.device, &info, nullptr, &g_ctx.swapchain);
+    VK_CHECK(vkCreateSwapchainKHR(g_ctx.device, &info, g_ctx.allocator, &g_ctx.swapchain));
 
     if (oldSwapchain != VK_NULL_HANDLE)
     {
@@ -451,12 +695,73 @@ static void InitializeSwapchain(uint32_t width, uint32_t height)
     g_ctx.height = swapchainSize.height;
     g_ctx.format = surfaceFormat.format;
 
+    // Create render pass
+    {
+        VkAttachmentDescription attachment = { 0 };
+        // Backbuffer format.
+        attachment.format = g_ctx.format;
+        // Not multisampled.
+        attachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        // When starting the frame, we want tiles to be cleared.
+        attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        // When ending the frame, we want tiles to be written out.
+        attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        // Don't care about stencil since we're not using it.
+        attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+
+        // The image layout will be undefined when the render pass begins.
+        attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        // After the render pass is complete, we will transition to PRESENT_SRC_KHR layout.
+        attachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+        // We have one subpass. This subpass has one color attachment.
+        // While executing this subpass, the attachment will be in attachment optimal layout.
+        VkAttachmentReference colorRef = { 0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL };
+
+        // We will end up with two transitions.
+        // The first one happens right before we start subpass #0, where
+        // UNDEFINED is transitioned into COLOR_ATTACHMENT_OPTIMAL.
+        // The final layout in the render pass attachment states PRESENT_SRC_KHR, so we
+        // will get a final transition from COLOR_ATTACHMENT_OPTIMAL to PRESENT_SRC_KHR.
+        VkSubpassDescription subpass = { 0 };
+        subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+        subpass.colorAttachmentCount = 1;
+        subpass.pColorAttachments = &colorRef;
+
+        // Create a dependency to external events.
+        // We need to wait for the WSI semaphore to signal.
+        // Only pipeline stages which depend on COLOR_ATTACHMENT_OUTPUT_BIT will
+        // actually wait for the semaphore, so we must also wait for that pipeline stage.
+        VkSubpassDependency dependency = { 0 };
+        dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+        dependency.dstSubpass = 0;
+        dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+
+        // Since we changed the image layout, we need to make the memory visible to
+        // color attachment to modify.
+        dependency.srcAccessMask = 0;
+        dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
+        // Finally, create the renderpass.
+        VkRenderPassCreateInfo rpInfo = { VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO };
+        rpInfo.attachmentCount = 1;
+        rpInfo.pAttachments = &attachment;
+        rpInfo.subpassCount = 1;
+        rpInfo.pSubpasses = &subpass;
+        rpInfo.dependencyCount = 1;
+        rpInfo.pDependencies = &dependency;
+
+        VK_CHECK(vkCreateRenderPass(g_ctx.device, &rpInfo, g_ctx.allocator, &g_ctx.renderPass));
+    }
+
     uint32_t imageCount;
-    err = vkGetSwapchainImagesKHR(g_ctx.device, g_ctx.swapchain, &imageCount, nullptr);
+    VK_CHECK(vkGetSwapchainImagesKHR(g_ctx.device, g_ctx.swapchain, &imageCount, nullptr));
 
     /// The swapchain images.
     std::vector<VkImage> swapchainImages(imageCount);
-    err = vkGetSwapchainImagesKHR(g_ctx.device, g_ctx.swapchain, &imageCount, swapchainImages.data());
+    VK_CHECK(vkGetSwapchainImagesKHR(g_ctx.device, g_ctx.swapchain, &imageCount, swapchainImages.data()));
 
     // Initialize per-frame resources.
     // Every swapchain image has its own command pool and fence manager.
@@ -466,365 +771,103 @@ static void InitializeSwapchain(uint32_t width, uint32_t height)
 
     for (size_t i = 0; i < imageCount; i++)
     {
-        InitializeFrame(g_ctx.frames[i]);
-    }
+        Frame& frame = g_ctx.frames[i];
+        frame.image = swapchainImages[i];
 
-    for (size_t i = 0; i < imageCount; i++)
-    {
-        // Create an image view which we can render into.
-        VkImageViewCreateInfo viewInfo{ VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
-        viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-        viewInfo.format = g_ctx.format;
-        viewInfo.image = swapchainImages[i];
-        viewInfo.subresourceRange.levelCount = 1;
-        viewInfo.subresourceRange.layerCount = 1;
-        viewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        viewInfo.components.r = VK_COMPONENT_SWIZZLE_R;
-        viewInfo.components.g = VK_COMPONENT_SWIZZLE_G;
-        viewInfo.components.b = VK_COMPONENT_SWIZZLE_B;
-        viewInfo.components.a = VK_COMPONENT_SWIZZLE_A;
-
-        VkImageView image_view;
-        err = vkCreateImageView(g_ctx.device, &viewInfo, nullptr, &image_view);
-
-        g_ctx.imageViews.push_back(image_view);
+        InitializeFrame(frame);
     }
 }
 
-static void InitializeFramebuffers()
-{
-    // Create framebuffer for each swapchain image view
-    for (auto& imageView : g_ctx.imageViews)
-    {
-        // Build the framebuffer.
-        VkFramebufferCreateInfo fb_info{ VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO };
-        fb_info.renderPass = g_ctx.renderPass;
-        fb_info.attachmentCount = 1;
-        fb_info.pAttachments = &imageView;
-        fb_info.width = g_ctx.width;
-        fb_info.height = g_ctx.height;
-        fb_info.layers = 1;
-
-        VkFramebuffer framebuffer;
-        VkResult err =vkCreateFramebuffer(g_ctx.device, &fb_info, nullptr, &framebuffer);
-
-        g_ctx.framebuffers.push_back(framebuffer);
-    }
-}
-
-static void InitializeRenderPass()
-{
-    VkAttachmentDescription attachment = { 0 };
-    // Backbuffer format.
-    attachment.format = g_ctx.format;
-    // Not multisampled.
-    attachment.samples = VK_SAMPLE_COUNT_1_BIT;
-    // When starting the frame, we want tiles to be cleared.
-    attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-    // When ending the frame, we want tiles to be written out.
-    attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-    // Don't care about stencil since we're not using it.
-    attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-    attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-
-    // The image layout will be undefined when the render pass begins.
-    attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    // After the render pass is complete, we will transition to PRESENT_SRC_KHR layout.
-    attachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-
-    // We have one subpass. This subpass has one color attachment.
-    // While executing this subpass, the attachment will be in attachment optimal layout.
-    VkAttachmentReference colorRef = { 0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL };
-
-    // We will end up with two transitions.
-    // The first one happens right before we start subpass #0, where
-    // UNDEFINED is transitioned into COLOR_ATTACHMENT_OPTIMAL.
-    // The final layout in the render pass attachment states PRESENT_SRC_KHR, so we
-    // will get a final transition from COLOR_ATTACHMENT_OPTIMAL to PRESENT_SRC_KHR.
-    VkSubpassDescription subpass = { 0 };
-    subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-    subpass.colorAttachmentCount = 1;
-    subpass.pColorAttachments = &colorRef;
-
-    // Create a dependency to external events.
-    // We need to wait for the WSI semaphore to signal.
-    // Only pipeline stages which depend on COLOR_ATTACHMENT_OUTPUT_BIT will
-    // actually wait for the semaphore, so we must also wait for that pipeline stage.
-    VkSubpassDependency dependency = { 0 };
-    dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
-    dependency.dstSubpass = 0;
-    dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-
-    // Since we changed the image layout, we need to make the memory visible to
-    // color attachment to modify.
-    dependency.srcAccessMask = 0;
-    dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-
-    // Finally, create the renderpass.
-    VkRenderPassCreateInfo rpInfo = { VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO };
-    rpInfo.attachmentCount = 1;
-    rpInfo.pAttachments = &attachment;
-    rpInfo.subpassCount = 1;
-    rpInfo.pSubpasses = &subpass;
-    rpInfo.dependencyCount = 1;
-    rpInfo.pDependencies = &dependency;
-
-    VkResult err = vkCreateRenderPass(g_ctx.device, &rpInfo, nullptr, &g_ctx.renderPass);
-}
-
-static void InitializePipeline()
-{
-//    // Create a blank pipeline layout.
-//    // We are not binding any resources to the pipeline in this first sample.
-//    VkPipelineLayoutCreateInfo layout_info{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
-//    VK_CHECK(vkCreatePipelineLayout(context.device, &layout_info, nullptr, &context.pipeline_layout));
-//
-//    VkPipelineVertexInputStateCreateInfo vertex_input{ VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
-//
-//    // Specify we will use triangle lists to draw geometry.
-//    VkPipelineInputAssemblyStateCreateInfo input_assembly{ VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO };
-//    input_assembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-//
-//    // Specify rasterization state.
-//    VkPipelineRasterizationStateCreateInfo raster{ VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
-//    raster.cullMode = VK_CULL_MODE_BACK_BIT;
-//    raster.frontFace = VK_FRONT_FACE_CLOCKWISE;
-//    raster.lineWidth = 1.0f;
-//
-//    // Our attachment will write to all color channels, but no blending is enabled.
-//    VkPipelineColorBlendAttachmentState blend_attachment{};
-//    blend_attachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-//
-//    VkPipelineColorBlendStateCreateInfo blend{ VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO };
-//    blend.attachmentCount = 1;
-//    blend.pAttachments = &blend_attachment;
-//
-//    // We will have one viewport and scissor box.
-//    VkPipelineViewportStateCreateInfo viewport{ VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO };
-//    viewport.viewportCount = 1;
-//    viewport.scissorCount = 1;
-//
-//    // Disable all depth testing.
-//    VkPipelineDepthStencilStateCreateInfo depth_stencil{ VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO };
-//
-//    // No multisampling.
-//    VkPipelineMultisampleStateCreateInfo multisample{ VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO };
-//    multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
-//
-//    // Specify that these states will be dynamic, i.e. not part of pipeline state object.
-//    std::array<VkDynamicState, 2> dynamics{ VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
-//
-//    VkPipelineDynamicStateCreateInfo dynamic{ VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO };
-//    dynamic.pDynamicStates = dynamics.data();
-//    dynamic.dynamicStateCount = vkb::to_u32(dynamics.size());
-//
-//    // Load our SPIR-V shaders.
-//    std::array<VkPipelineShaderStageCreateInfo, 2> shader_stages{};
-//
-//    // Vertex stage of the pipeline
-//    shader_stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-//    shader_stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
-//    shader_stages[0].module = load_shader_module(context, "triangle.vert");
-//    shader_stages[0].pName = "main";
-//
-//    // Fragment stage of the pipeline
-//    shader_stages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-//    shader_stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-//    shader_stages[1].module = load_shader_module(context, "triangle.frag");
-//    shader_stages[1].pName = "main";
-//
-//    VkGraphicsPipelineCreateInfo pipe{ VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
-//    pipe.stageCount = vkb::to_u32(shader_stages.size());
-//    pipe.pStages = shader_stages.data();
-//    pipe.pVertexInputState = &vertex_input;
-//    pipe.pInputAssemblyState = &input_assembly;
-//    pipe.pRasterizationState = &raster;
-//    pipe.pColorBlendState = &blend;
-//    pipe.pMultisampleState = &multisample;
-//    pipe.pViewportState = &viewport;
-//    pipe.pDepthStencilState = &depth_stencil;
-//    pipe.pDynamicState = &dynamic;
-//
-//    // We need to specify the pipeline layout and the render pass description up front as well.
-//    pipe.renderPass = context.render_pass;
-//    pipe.layout = context.pipeline_layout;
-//
-//    VK_CHECK(vkCreateGraphicsPipelines(context.device, VK_NULL_HANDLE, 1, &pipe, nullptr, &context.pipeline));
-//
-//    // Pipeline is baked, we can delete the shader modules now.
-//    vkDestroyShaderModule(context.device, shader_stages[0].module, nullptr);
-//    vkDestroyShaderModule(context.device, shader_stages[1].module, nullptr);
-}
-
-bool Graphics::InitializeBackend(void* device)
-{
-#ifdef WINDOW_GLFW_BACKEND
-    GLFWwindow* glfwWindow = (GLFWwindow*)device;
-
-    uint32_t extensionsCount = 0;
-    const char** extensions = glfwGetRequiredInstanceExtensions(&extensionsCount);
-
-    InitializeInstance(extensionsCount, extensions);
-
-    VkResult err = glfwCreateWindowSurface(g_ctx.instance, glfwWindow, nullptr /*g_ctx.allocator*/, &g_ctx.surface);
-    //check_vk_result(err);
-#else
-
-    Log::Error("`Window backend not supported!");
-    return false;
-#endif
-
-    int w, h;
-    Window::GetSize(&w, &h);
-
-    InitializeDevice();
-    InitializeSwapchain(w, h);
-    InitializeRenderPass();
-    InitializeFramebuffers();
-
-    InitializePipeline();
-    
-    return true;
-}
-
-static void ShutdownFramebuffers()
+static void ShutdownFrames()
 {
     // Wait until device is idle before teardown.
     vkQueueWaitIdle(g_ctx.queue);
 
-    for (auto& framebuffer : g_ctx.framebuffers)
-    {
-        vkDestroyFramebuffer(g_ctx.device, framebuffer, nullptr);
-    }
-
-    g_ctx.framebuffers.clear();
-}
-
-static void ShutdownFrame(Frame& frame)
-{
-    if (frame.queueSubmitFence != VK_NULL_HANDLE)
-    {
-        vkDestroyFence(g_ctx.device, frame.queueSubmitFence, nullptr);
-        frame.queueSubmitFence = VK_NULL_HANDLE;
-    }
-
-    if (frame.primaryCommandBuffer != VK_NULL_HANDLE)
-    {
-        vkFreeCommandBuffers(g_ctx.device, frame.primaryCommandPool, 1, &frame.primaryCommandBuffer);
-        frame.primaryCommandBuffer = VK_NULL_HANDLE;
-    }
-
-    if (frame.primaryCommandPool != VK_NULL_HANDLE)
-    {
-        vkDestroyCommandPool(g_ctx.device, frame.primaryCommandPool, nullptr);
-        frame.primaryCommandPool = VK_NULL_HANDLE;
-    }
-
-    if (frame.swapchainAcquireSemaphore != VK_NULL_HANDLE)
-    {
-        vkDestroySemaphore(g_ctx.device, frame.swapchainAcquireSemaphore, nullptr);
-        frame.swapchainAcquireSemaphore = VK_NULL_HANDLE;
-    }
-
-    if (frame.swapchainReleaseSemaphore != VK_NULL_HANDLE)
-    {
-        vkDestroySemaphore(g_ctx.device, frame.swapchainReleaseSemaphore, nullptr);
-        frame.swapchainReleaseSemaphore = VK_NULL_HANDLE;
-    }
-
-    frame.device = VK_NULL_HANDLE;
-    frame.queueIndex = -1;
-}
-
-void Graphics::ShutdownBackend()
-{
-    // Don't release anything until the GPU is completely idle.
-    vkDeviceWaitIdle(g_ctx.device);
-
-    ShutdownFramebuffers();
-
     for (auto& frame : g_ctx.frames)
     {
-        ShutdownFrame(frame);
+        if (frame.framebuffer != VK_NULL_HANDLE)
+        {
+            vkDestroyFramebuffer(g_ctx.device, frame.framebuffer, g_ctx.allocator);
+            frame.framebuffer = VK_NULL_HANDLE;
+        }
+
+        if (frame.queueFence != VK_NULL_HANDLE)
+        {
+            vkDestroyFence(g_ctx.device, frame.queueFence, g_ctx.allocator);
+            frame.queueFence = VK_NULL_HANDLE;
+        }
+
+        if (frame.commandBuffer != VK_NULL_HANDLE)
+        {
+            vkFreeCommandBuffers(g_ctx.device, frame.commandPool, 1, &frame.commandBuffer);
+            frame.commandBuffer = VK_NULL_HANDLE;
+        }
+
+        if (frame.commandPool != VK_NULL_HANDLE)
+        {
+            vkDestroyCommandPool(g_ctx.device, frame.commandPool, g_ctx.allocator);
+            frame.commandPool = VK_NULL_HANDLE;
+        }
+
+        if (frame.acquireSemaphore != VK_NULL_HANDLE)
+        {
+            vkDestroySemaphore(g_ctx.device, frame.acquireSemaphore, g_ctx.allocator);
+            frame.acquireSemaphore = VK_NULL_HANDLE;
+        }
+
+        if (frame.releaseSemaphore != VK_NULL_HANDLE)
+        {
+            vkDestroySemaphore(g_ctx.device, frame.releaseSemaphore, g_ctx.allocator);
+            frame.releaseSemaphore = VK_NULL_HANDLE;
+        }
+
+        if (frame.imageView != VK_NULL_HANDLE)
+        {
+            vkDestroyImageView(g_ctx.device, frame.imageView, g_ctx.allocator);
+            frame.imageView = VK_NULL_HANDLE;
+        }
     }
 
     g_ctx.frames.clear();
+}
 
-    for (auto semaphore : g_ctx.recycledSemaphores)
+static void ShutdownPipelines()
+{
+    for (auto& entry : g_pipelines)
     {
-        vkDestroySemaphore(g_ctx.device, semaphore, nullptr);
-    }
+        auto& pipeline = entry.value;
 
-    if (g_ctx.pipeline != VK_NULL_HANDLE)
-    {
-        vkDestroyPipeline(g_ctx.device, g_ctx.pipeline, nullptr);
-    }
+        if (pipeline.pipeline != VK_NULL_HANDLE)
+        {
+            vkDestroyPipeline(g_ctx.device, pipeline.pipeline, g_ctx.allocator);
+        }
 
-    if (g_ctx.pipelineLayout != VK_NULL_HANDLE)
-    {
-        vkDestroyPipelineLayout(g_ctx.device, g_ctx.pipelineLayout, nullptr);
+        if (pipeline.pipelineLayout != VK_NULL_HANDLE)
+        {
+            vkDestroyPipelineLayout(g_ctx.device, pipeline.pipelineLayout, g_ctx.allocator);
+        }
     }
-
-    if (g_ctx.renderPass != VK_NULL_HANDLE)
-    {
-        vkDestroyRenderPass(g_ctx.device, g_ctx.renderPass, nullptr);
-    }
-
-    for (VkImageView imageView : g_ctx.imageViews)
-    {
-        vkDestroyImageView(g_ctx.device, imageView, nullptr);
-    }
-
-    if (g_ctx.swapchain != VK_NULL_HANDLE)
-    {
-        vkDestroySwapchainKHR(g_ctx.device, g_ctx.swapchain, nullptr);
-        g_ctx.swapchain = VK_NULL_HANDLE;
-    }
-
-    if (g_ctx.surface != VK_NULL_HANDLE)
-    {
-        vkDestroySurfaceKHR(g_ctx.instance, g_ctx.surface, nullptr);
-        g_ctx.surface = VK_NULL_HANDLE;
-    }
-
-    if (g_ctx.device != VK_NULL_HANDLE)
-    {
-        vkDestroyDevice(g_ctx.device, nullptr);
-        g_ctx.device = VK_NULL_HANDLE;
-    }
-
-#ifdef GRAPHICS_VK_DEBUG_REPORT
-    if (g_ctx.debugCallback != VK_NULL_HANDLE)
-    {
-        auto vkDestroyDebugReportCallbackEXT = (PFN_vkDestroyDebugReportCallbackEXT)vkGetInstanceProcAddr(g_ctx.instance, "vkDestroyDebugReportCallbackEXT");
-        ENGINE_ASSERT(vkDestroyDebugReportCallbackEXT != NULL);
-
-        vkDestroyDebugReportCallbackEXT(g_ctx.instance, g_ctx.debugCallback, nullptr);
-        g_ctx.debugCallback = VK_NULL_HANDLE;
-    }
-#endif
 }
 
 static VkResult AcquireNextImage(uint32_t* image)
 {
-    VkSemaphore acquire_semaphore;
+    VkSemaphore acquireSemaphore;
     if (g_ctx.recycledSemaphores.empty())
     {
         VkSemaphoreCreateInfo info = { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
-        VkResult err = vkCreateSemaphore(g_ctx.device, &info, nullptr, &acquire_semaphore);
+        VK_CHECK(vkCreateSemaphore(g_ctx.device, &info, g_ctx.allocator, &acquireSemaphore));
     }
     else
     {
-        acquire_semaphore = g_ctx.recycledSemaphores.back();
+        acquireSemaphore = g_ctx.recycledSemaphores.back();
         g_ctx.recycledSemaphores.pop_back();
     }
 
-    VkResult res = vkAcquireNextImageKHR(g_ctx.device, g_ctx.swapchain, UINT64_MAX, acquire_semaphore, VK_NULL_HANDLE, image);
+    VkResult res = vkAcquireNextImageKHR(g_ctx.device, g_ctx.swapchain, UINT64_MAX, acquireSemaphore, VK_NULL_HANDLE, image);
 
     if (res != VK_SUCCESS)
     {
-        g_ctx.recycledSemaphores.push_back(acquire_semaphore);
+        g_ctx.recycledSemaphores.push_back(acquireSemaphore);
         return res;
     }
 
@@ -836,26 +879,26 @@ static VkResult AcquireNextImage(uint32_t* image)
     // waiting for all GPU work to complete before this returns.
     // Normally, this doesn't really block at all,
     // since we're waiting for old frames to have been completed, but just in case.
-    if (g_ctx.frames[*image].queueSubmitFence != VK_NULL_HANDLE)
+    if (g_ctx.frames[*image].queueFence != VK_NULL_HANDLE)
     {
-        vkWaitForFences(g_ctx.device, 1, &g_ctx.frames[*image].queueSubmitFence, true, UINT64_MAX);
-        vkResetFences(g_ctx.device, 1, &g_ctx.frames[*image].queueSubmitFence);
+        vkWaitForFences(g_ctx.device, 1, &g_ctx.frames[*image].queueFence, true, UINT64_MAX);
+        vkResetFences(g_ctx.device, 1, &g_ctx.frames[*image].queueFence);
     }
 
-    if (g_ctx.frames[*image].primaryCommandPool != VK_NULL_HANDLE)
+    if (g_ctx.frames[*image].commandPool != VK_NULL_HANDLE)
     {
-        vkResetCommandPool(g_ctx.device, g_ctx.frames[*image].primaryCommandPool, 0);
+        vkResetCommandPool(g_ctx.device, g_ctx.frames[*image].commandPool, 0);
     }
 
     // Recycle the old semaphore back into the semaphore manager.
-    VkSemaphore old_semaphore = g_ctx.frames[*image].swapchainAcquireSemaphore;
+    VkSemaphore old_semaphore = g_ctx.frames[*image].acquireSemaphore;
 
     if (old_semaphore != VK_NULL_HANDLE)
     {
         g_ctx.recycledSemaphores.push_back(old_semaphore);
     }
 
-    g_ctx.frames[*image].swapchainAcquireSemaphore = acquire_semaphore;
+    g_ctx.frames[*image].acquireSemaphore = acquireSemaphore;
 
     return VK_SUCCESS;
 }
@@ -867,7 +910,7 @@ static VkResult PresentImage(uint32_t index)
     present.pSwapchains = &g_ctx.swapchain;
     present.pImageIndices = &index;
     present.waitSemaphoreCount = 1;
-    present.pWaitSemaphores = &g_ctx.frames[index].swapchainReleaseSemaphore;
+    present.pWaitSemaphores = &g_ctx.frames[index].releaseSemaphore;
     // Present swapchain image
     return vkQueuePresentKHR(g_ctx.queue, &present);
 }
@@ -875,20 +918,20 @@ static VkResult PresentImage(uint32_t index)
 static void DemoRender(uint32_t index)
 {
     // Render to this framebuffer.
-    VkFramebuffer framebuffer = g_ctx.framebuffers[index];
+    VkFramebuffer framebuffer = g_ctx.frames[index].framebuffer;
 
     // Allocate or re-use a primary command buffer.
-    VkCommandBuffer cmd = g_ctx.frames[index].primaryCommandBuffer;
+    VkCommandBuffer cmd = g_ctx.frames[index].commandBuffer;
 
     // We will only submit this once before it's recycled.
-    VkCommandBufferBeginInfo begin_info{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
-    begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    VkCommandBufferBeginInfo beginInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     // Begin command recording
-    vkBeginCommandBuffer(cmd, &begin_info);
+    vkBeginCommandBuffer(cmd, &beginInfo);
 
     // Set clear color values.
-    VkClearValue clear_value;
-    clear_value.color = { {1.01f, 0.01f, 0.033f, 1.0f} };
+    VkClearValue clearValues;
+    clearValues.color = { {1.01f, 0.01f, 0.033f, 1.0f} };
 
     // Begin the render pass.
     VkRenderPassBeginInfo rp_begin{ VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
@@ -897,7 +940,7 @@ static void DemoRender(uint32_t index)
     rp_begin.renderArea.extent.width = g_ctx.width;
     rp_begin.renderArea.extent.height = g_ctx.height;
     rp_begin.clearValueCount = 1;
-    rp_begin.pClearValues = &clear_value;
+    rp_begin.pClearValues = &clearValues;
     // We will add draw commands in the same command buffer.
     vkCmdBeginRenderPass(cmd, &rp_begin, VK_SUBPASS_CONTENTS_INLINE);
 
@@ -916,41 +959,184 @@ static void DemoRender(uint32_t index)
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
     // Bind the graphics pipeline.
-    //vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, g_ctx.pipeline);
+//    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, g_ctx.pipeline);
 
     // Draw three vertices with one instance.
-    //vkCmdDraw(cmd, 3, 1, 0, 0);
+//    vkCmdDraw(cmd, 3, 1, 0, 0);
 
     // Complete render pass.
     vkCmdEndRenderPass(cmd);
 
     // Complete the command buffer.
-    VkResult err = vkEndCommandBuffer(cmd);
+    VK_CHECK(vkEndCommandBuffer(cmd));
 
     // Submit it to the queue with a release semaphore.
-    if (g_ctx.frames[index].swapchainReleaseSemaphore == VK_NULL_HANDLE)
+    if (g_ctx.frames[index].releaseSemaphore == VK_NULL_HANDLE)
     {
         VkSemaphoreCreateInfo semaphore_info{ VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
-        err = vkCreateSemaphore(g_ctx.device, &semaphore_info, nullptr,
-            &g_ctx.frames[index].swapchainReleaseSemaphore);
+        VK_CHECK(vkCreateSemaphore(g_ctx.device, &semaphore_info, g_ctx.allocator, &g_ctx.frames[index].releaseSemaphore));
     }
 
-    VkPipelineStageFlags wait_stage{ VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
+    VkPipelineStageFlags waitStage{ VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
 
     VkSubmitInfo info{ VK_STRUCTURE_TYPE_SUBMIT_INFO };
     info.commandBufferCount = 1;
     info.pCommandBuffers = &cmd;
     info.waitSemaphoreCount = 1;
-    info.pWaitSemaphores = &g_ctx.frames[index].swapchainAcquireSemaphore;
-    info.pWaitDstStageMask = &wait_stage;
+    info.pWaitSemaphores = &g_ctx.frames[index].acquireSemaphore;
+    info.pWaitDstStageMask = &waitStage;
     info.signalSemaphoreCount = 1;
-    info.pSignalSemaphores = &g_ctx.frames[index].swapchainReleaseSemaphore;
+    info.pSignalSemaphores = &g_ctx.frames[index].releaseSemaphore;
 
     // Submit command buffer to graphics queue
-    err = vkQueueSubmit(g_ctx.queue, 1, &info, g_ctx.frames[index].queueSubmitFence);
+    VK_CHECK(vkQueueSubmit(g_ctx.queue, 1, &info, g_ctx.frames[index].queueFence));
 }
 
-void Graphics::SwapBuffers()
+// -----------------------------------------------------
+// Graphics Vulkan Backend Implementation
+// -----------------------------------------------------
+
+class Graphics_Vk final : public Graphics
+{
+private:
+    virtual bool Initialize_Impl(void* device) override;
+    virtual void Shutdown_Impl() override;
+
+    virtual void Reload_Impl() override;
+
+    virtual void SwapBuffers_Impl() override;
+    virtual void Render_Impl() override;
+
+    virtual TextureFormat GetColorBufferFormat_Impl() override;
+    virtual TextureFormat GetDepthBufferFormat_Impl() override;
+
+    virtual GraphicsHandle GetCurrentBackBufferRT_Impl() override;
+    virtual GraphicsHandle GetDepthBuffer_Impl() override;
+
+    virtual GraphicsHandle CreateShader_Impl(const ShaderInfo& info) override;
+    virtual GraphicsHandle CreatePipeline_Impl(const PipelineInfo& info) override;
+
+    virtual void ClearRenderTarget_Impl(const GraphicsHandle rt, const f32 clearColor[4]) override;
+    virtual void ClearDepthStencil_Impl(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil) override;
+
+    virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info) override;
+    virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info, const BufferData& data) override;
+    virtual void UpdateBuffer_Impl(const GraphicsHandle buffer, const BufferData& data) override;
+
+    virtual void SetStaticVariable_Impl(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer) override;
+    virtual void SetPipeline_Impl(const GraphicsHandle pipeline) override;
+
+    virtual void SetVertexBuffers_Impl(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset) override;
+    virtual void SetIndexBuffer_Impl(const GraphicsHandle buffer, i32 i) override;
+
+    virtual void Draw_Impl(const DrawAttribs& attribs) override;
+    virtual void DrawIndexed_Impl(const DrawIndexedAttribs& attribs) override;
+};
+
+Graphics& Graphics::GetBackend()
+{
+    static Graphics_Vk g_backend;
+    return g_backend;
+}
+
+bool Graphics_Vk::Initialize_Impl(void* device)
+{
+#ifdef WINDOW_GLFW_BACKEND
+    GLFWwindow* glfwWindow = (GLFWwindow*)device;
+
+    uint32_t extensionsCount = 0;
+    const char** extensions = glfwGetRequiredInstanceExtensions(&extensionsCount);
+
+    InitializeInstance(extensionsCount, extensions);
+
+    VK_CHECK(glfwCreateWindowSurface(g_ctx.instance, glfwWindow, g_ctx.allocator, &g_ctx.surface));
+#else
+
+    Log::Error("`Window backend not supported!");
+    return false;
+#endif
+
+    int w, h;
+    Window::GetSize(&w, &h);
+
+    InitializeDevice();
+    InitializeSwapchain(w, h);
+
+    int ret = glslang_initialize_process();
+    // TODO: Check for proper glslang init
+
+    return true;
+}
+
+void Graphics_Vk::Shutdown_Impl()
+{
+    glslang_finalize_process();
+
+    // Don't release anything until the GPU is completely idle.
+    vkDeviceWaitIdle(g_ctx.device);
+    
+    ShutdownFrames();
+    
+    for (auto semaphore : g_ctx.recycledSemaphores)
+    {
+        vkDestroySemaphore(g_ctx.device, semaphore, g_ctx.allocator);
+    }
+
+    ShutdownPipelines();
+
+    if (g_ctx.renderPass != VK_NULL_HANDLE)
+    {
+        vkDestroyRenderPass(g_ctx.device, g_ctx.renderPass, g_ctx.allocator);
+    }
+
+    if (g_ctx.swapchain != VK_NULL_HANDLE)
+    {
+        vkDestroySwapchainKHR(g_ctx.device, g_ctx.swapchain, g_ctx.allocator);
+        g_ctx.swapchain = VK_NULL_HANDLE;
+    }
+
+    if (g_ctx.surface != VK_NULL_HANDLE)
+    {
+        vkDestroySurfaceKHR(g_ctx.instance, g_ctx.surface, g_ctx.allocator);
+        g_ctx.surface = VK_NULL_HANDLE;
+    }
+
+    if (g_ctx.descriptorPool != VK_NULL_HANDLE)
+    {
+        vkDestroyDescriptorPool(g_ctx.device, g_ctx.descriptorPool, g_ctx.allocator);
+        g_ctx.descriptorPool = VK_NULL_HANDLE;
+    }
+
+#ifdef GRAPHICS_VK_DEBUG_REPORT
+    if (g_ctx.debugCallback != VK_NULL_HANDLE)
+    {
+        auto vkDestroyDebugReportCallbackEXT = (PFN_vkDestroyDebugReportCallbackEXT)vkGetInstanceProcAddr(g_ctx.instance, "vkDestroyDebugReportCallbackEXT");
+        ENGINE_ASSERT(vkDestroyDebugReportCallbackEXT != NULL);
+
+        vkDestroyDebugReportCallbackEXT(g_ctx.instance, g_ctx.debugCallback, g_ctx.allocator);
+        g_ctx.debugCallback = VK_NULL_HANDLE;
+    }
+#endif
+
+    if (g_ctx.device != VK_NULL_HANDLE)
+    {
+        vkDestroyDevice(g_ctx.device, g_ctx.allocator);
+        g_ctx.device = VK_NULL_HANDLE;
+    }
+
+    if (g_ctx.instance != VK_NULL_HANDLE)
+    {
+        vkDestroyInstance(g_ctx.instance, g_ctx.allocator);
+        g_ctx.instance = VK_NULL_HANDLE;
+    }
+}
+
+void Graphics_Vk::Reload_Impl()
+{
+    // TODO: No implementation
+}
+
+void Graphics_Vk::SwapBuffers_Impl()
 {
     uint32_t index;
     auto res = AcquireNextImage(&index);
@@ -984,59 +1170,293 @@ void Graphics::SwapBuffers()
     //}
 }
 
-GraphicsHandle Graphics::CreateShader(const ShaderInfo& info)
+void Graphics_Vk::Render_Impl()
+{
+    // TODO: No implementation
+}
+
+TextureFormat Graphics_Vk::GetColorBufferFormat_Impl()
+{
+    return TextureFormat::UNKNOWN;
+}
+
+TextureFormat Graphics_Vk::GetDepthBufferFormat_Impl()
+{
+    return TextureFormat::UNKNOWN;
+}
+
+GraphicsHandle Graphics_Vk::GetCurrentBackBufferRT_Impl()
+{
+    return 0;
+}
+
+GraphicsHandle Graphics_Vk::GetDepthBuffer_Impl()
+{
+    return 0;
+}
+
+GraphicsHandle Graphics_Vk::CreateShader_Impl(const ShaderInfo& info)
+{
+    ShaderImpl shaderImpl;
+
+    SpirVBinary spirv{};
+    switch (info.shaderType)
+    {
+    case ShaderType::VERTEX:
+        spirv = compileShaderToSPIRV_Vulkan(GLSLANG_STAGE_VERTEX, info.source, "filename");
+        break;
+    
+    case ShaderType::PIXEL:
+        spirv = compileShaderToSPIRV_Vulkan(GLSLANG_STAGE_FRAGMENT, info.source, "filename");
+        break;
+    
+    default: ENGINE_ASSERT(false);
+    }
+
+    VkShaderModuleCreateInfo vert_info{ VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
+    vert_info.codeSize = spirv.size * sizeof(u32);
+    vert_info.pCode = spirv.words;
+    VK_CHECK(vkCreateShaderModule(g_ctx.device, &vert_info, g_ctx.allocator, &shaderImpl.shaderModule));
+
+    //vkDestroyShaderModule(g_ctx.device, shaderStages[1].module, nullptr);
+
+    // Store into global map
+    static GraphicsHandle g_shaderHandleCounter = 0;
+    GraphicsHandle shaderHandle = g_shaderHandleCounter++;
+    g_shaders.Insert(shaderHandle, shaderImpl);
+    return shaderHandle;
+}
+
+static VkFormat GetFormat(ValueType type, u32 num, bool normalize)
+{
+    switch (type)
+    {
+
+    case ValueType::FLOAT32:
+        switch (num)
+        {
+        case 1: return normalize ? VK_FORMAT_R32_SFLOAT : VK_FORMAT_R32_SFLOAT;
+        case 2: return normalize ? VK_FORMAT_R32G32_SFLOAT : VK_FORMAT_R32G32_SFLOAT;
+        case 3: return normalize ? VK_FORMAT_R32G32B32_SFLOAT : VK_FORMAT_R32G32B32_SFLOAT;
+        case 4: return normalize ? VK_FORMAT_R32G32B32A32_SFLOAT : VK_FORMAT_R32G32B32A32_SFLOAT;
+        default: ENGINE_ASSERT(false);
+        }
+
+    case ValueType::UINT8:
+        switch (num)
+        {
+        case 1: return normalize ? VK_FORMAT_R8_UNORM : VK_FORMAT_R8_UNORM;
+        case 2: return normalize ? VK_FORMAT_R8G8_UNORM : VK_FORMAT_R8G8_UNORM;
+        case 3: return normalize ? VK_FORMAT_R8G8B8_UNORM : VK_FORMAT_R8G8B8_UNORM;
+        case 4: return normalize ? VK_FORMAT_R8G8B8A8_UNORM : VK_FORMAT_R8G8B8A8_UNORM;
+        default: ENGINE_ASSERT(false);
+        }
+
+    default: ENGINE_ASSERT(false);
+    }
+}
+
+static u32 GetValueSize(ValueType vt)
+{
+    switch (vt)
+    {
+    case ValueType::FLOAT32: return sizeof(f32);
+        break;
+
+    case ValueType::UINT8: return sizeof(u8);
+        break;
+
+    default:
+        Log::Error("Value type not supported!");
+        return 0;
+    }
+}
+
+static VkPrimitiveTopology GetTopology(GeomTopology topology)
+{
+    switch (topology)
+    {
+    case GeomTopology::POINTS:
+        return VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
+
+    case GeomTopology::LINES:
+        return VK_PRIMITIVE_TOPOLOGY_LINE_LIST;
+
+    case GeomTopology::TRIANGLES:
+        return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+
+    default: ENGINE_ASSERT(false);
+    }
+}
+
+GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
+{
+    PipelineImpl pipelineImpl;
+
+    // Create a blank pipeline layout.
+    // We are not binding any resources to the pipeline in this first sample.
+    VkPipelineLayoutCreateInfo layoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
+    VK_CHECK(vkCreatePipelineLayout(g_ctx.device, &layoutInfo, nullptr, &pipelineImpl.pipelineLayout));
+    
+    std::vector<VkVertexInputAttributeDescription> attributeDesc;
+    attributeDesc.resize(info.numElements);
+
+    u32 relativeOffset = 0;
+    for (u32 i = 0; i < info.numElements; i++)
+    {
+        const auto& elem = info.layoutElements[i];
+        if (elem.relativeOffset > 0)
+            relativeOffset = elem.relativeOffset;
+
+        attributeDesc[i].location = elem.inputIndex;
+        attributeDesc[i].binding = elem.bufferSlot;
+        attributeDesc[i].format = GetFormat(elem.valueType, elem.numComponents, elem.isNormalized);
+        attributeDesc[i].offset = relativeOffset;
+
+        relativeOffset += elem.numComponents * GetValueSize(elem.valueType);
+    }
+
+    VkVertexInputBindingDescription bindingDesc[1] = {};
+    bindingDesc[0].binding = 0;
+    bindingDesc[0].stride = relativeOffset;
+    bindingDesc[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+    VkPipelineVertexInputStateCreateInfo vertexInput{ VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
+    vertexInput.vertexBindingDescriptionCount = 1;
+    vertexInput.pVertexBindingDescriptions = bindingDesc;
+    vertexInput.vertexAttributeDescriptionCount = attributeDesc.size();
+    vertexInput.pVertexAttributeDescriptions = attributeDesc.data();
+
+    // Specify we will use triangle lists to draw geometry.
+    VkPipelineInputAssemblyStateCreateInfo inputAssembly{ VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO };
+    inputAssembly.topology = GetTopology(info.geomTopology);
+
+    // Specify rasterization state.
+    VkPipelineRasterizationStateCreateInfo raster{ VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
+    raster.polygonMode = VK_POLYGON_MODE_FILL;
+    raster.cullMode = VK_CULL_MODE_BACK_BIT; //VK_CULL_MODE_NONE
+    raster.frontFace = VK_FRONT_FACE_CLOCKWISE; //VK_FRONT_FACE_COUNTER_CLOCKWISE
+    raster.lineWidth = 1.0f;
+
+    // Our attachment will write to all color channels, but no blending is enabled.
+    VkPipelineColorBlendAttachmentState blendAttachment{};
+    blendAttachment.blendEnable = VK_TRUE;
+    blendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+    blendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    blendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
+    blendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+    blendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    blendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
+    blendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    
+    VkPipelineColorBlendStateCreateInfo blend{ VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO };
+    blend.attachmentCount = 1;
+    blend.pAttachments = &blendAttachment;
+
+    // We will have one viewport and scissor box.
+    VkPipelineViewportStateCreateInfo viewport{ VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO };
+    viewport.viewportCount = 1;
+    viewport.scissorCount = 1;
+
+    // Disable all depth testing.
+    VkPipelineDepthStencilStateCreateInfo depthStencil{ VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO };
+
+    // No multisampling.
+    VkPipelineMultisampleStateCreateInfo multisample{ VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO };
+    multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+
+    // Specify that these states will be dynamic, i.e. not part of pipeline state object.
+    std::array<VkDynamicState, 2> dynamics{ VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+
+    VkPipelineDynamicStateCreateInfo dynamic{ VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO };
+    dynamic.dynamicStateCount = dynamics.size();
+    dynamic.pDynamicStates = dynamics.data();
+
+    // Load our SPIR-V shaders.
+    std::array<VkPipelineShaderStageCreateInfo, 2> shaderStages{};
+
+    // Vertex stage of the pipeline
+    shaderStages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    shaderStages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    shaderStages[0].module = g_shaders[info.vertShader].shaderModule;
+    shaderStages[0].pName = "main";
+
+    // Fragment stage of the pipeline
+    shaderStages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    shaderStages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    shaderStages[1].module = g_shaders[info.pixelShader].shaderModule;
+    shaderStages[1].pName = "main";
+
+    VkGraphicsPipelineCreateInfo pipe{ VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
+    //info.flags = bd->PipelineCreateFlags;
+    pipe.stageCount = shaderStages.size();
+    pipe.pStages = shaderStages.data();
+    pipe.pVertexInputState = &vertexInput;
+    pipe.pInputAssemblyState = &inputAssembly;
+    pipe.pRasterizationState = &raster;
+    pipe.pColorBlendState = &blend;
+    pipe.pMultisampleState = &multisample;
+    pipe.pViewportState = &viewport;
+    pipe.pDepthStencilState = &depthStencil;
+    pipe.pDynamicState = &dynamic;
+
+    // We need to specify the pipeline layout and the render pass description up front as well.
+    pipe.renderPass = g_ctx.renderPass;
+    pipe.layout = pipelineImpl.pipelineLayout;
+    //info.subpass = subpass;
+
+    VK_CHECK(vkCreateGraphicsPipelines(g_ctx.device, VK_NULL_HANDLE, 1, &pipe, nullptr, &pipelineImpl.pipeline));
+    
+    // Store into global map
+    static GraphicsHandle g_pipelineHandleCounter = 0;
+    GraphicsHandle pipelineHandle = g_pipelineHandleCounter++;
+    g_pipelines.Insert(pipelineHandle, pipelineImpl);
+    return pipelineHandle;
+}
+
+void Graphics_Vk::ClearRenderTarget_Impl(const GraphicsHandle rt, const f32 clearColor[4])
+{
+}
+
+void Graphics_Vk::ClearDepthStencil_Impl(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil)
+{
+}
+
+GraphicsHandle Graphics_Vk::CreateBuffer_Impl(const BufferInfo& info)
 {
     return INVALID_GRAPHICS_HANDLE;
 }
 
-GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
+GraphicsHandle Graphics_Vk::CreateBuffer_Impl(const BufferInfo& info, const BufferData& data)
 {
     return INVALID_GRAPHICS_HANDLE;
 }
 
-void Graphics::ClearRenderTarget(const GraphicsHandle rt, const f32 clearColor[4])
+void Graphics_Vk::UpdateBuffer_Impl(const GraphicsHandle buffer, const BufferData& data)
 {
 }
 
-void Graphics::ClearDepthStencil(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil)
+void Graphics_Vk::SetStaticVariable_Impl(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer)
 {
 }
 
-GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info)
-{
-    return INVALID_GRAPHICS_HANDLE;
-}
-
-GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data)
-{
-    return INVALID_GRAPHICS_HANDLE;
-}
-
-void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)
+void Graphics_Vk::SetPipeline_Impl(const GraphicsHandle pipeline)
 {
 }
 
-void Graphics::SetStaticVariable(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer)
+void Graphics_Vk::SetVertexBuffers_Impl(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
 {
 }
 
-void Graphics::SetPipeline(const GraphicsHandle pipeline)
+void Graphics_Vk::SetIndexBuffer_Impl(const GraphicsHandle buffer, i32 i)
 {
 }
 
-void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
+void Graphics_Vk::Draw_Impl(const DrawAttribs& attribs)
 {
 }
 
-void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
-{
-}
-
-void Graphics::Draw(const DrawAttribs& attribs)
-{
-}
-
-void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
+void Graphics_Vk::DrawIndexed_Impl(const DrawIndexedAttribs& attribs)
 {
 }
 

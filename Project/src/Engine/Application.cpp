@@ -57,7 +57,7 @@ bool Application::Initialize()
 		return false;
 	}
 
-	if (!ImGuiImpl::Initialize())
+	if (!ImGuiImpl::Initialize(Window::GetDevicePtr()))
 	{
 		Log::Error("Failed to initialize ImGui!");
 		return false;

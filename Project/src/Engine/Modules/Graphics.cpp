@@ -5,207 +5,134 @@
 #include "Engine/Core/File.hpp"
 #include "Engine/Core/Profiler.hpp"
 
-#include "Engine/Modules/Graphics.serial.hpp"
-
-#include <cereal/archives/json.hpp>
-#include <cereal/archives/portable_binary.hpp>
-#include <cstring>
-#include <fstream>
-#include <sstream>
-
 bool Graphics::Initialize(void* device)
 {
-    return InitializeBackend(device);
+    auto& backend = GetBackend();
+    return backend.Initialize_Impl(device);
 }
 
 void Graphics::Shutdown()
 {
-    ShutdownBackend();
+    auto& backend = GetBackend();
+    backend.Shutdown_Impl();
 }
 
 void Graphics::Reload()
 {
+    auto& backend = GetBackend();
+    backend.Reload_Impl();
+}
+
+void Graphics::SwapBuffers()
+{
+    auto& backend = GetBackend();
+    backend.SwapBuffers_Impl();
 }
 
 void Graphics::Render()
 {
+    auto& backend = GetBackend();
+    backend.Render_Impl();
 }
 
-void Material::CreatePipeline()
+TextureFormat Graphics::GetColorBufferFormat()
 {
-    const auto& shader = m_shader.GetData<Shader>();
-    const char* shaderSrc = shader.GetSource().c_str();
-
-    // Setup
-    PipelineInfo pipelineInfo;
-
-    pipelineInfo.numRenderTargets = 1;
-    pipelineInfo.rtFormats[0] = Graphics::GetColorBufferFormat();
-    pipelineInfo.dsFormat = Graphics::GetDepthBufferFormat();
-
-    pipelineInfo.geomTopology = GeomTopology::TRIANGLES;
-    pipelineInfo.faceCull = FaceCull::CCW;
-    pipelineInfo.enableDepth = true;
-
-    ShaderInfo shaderInfo;
-
-    GraphicsHandle vShader;
-    shaderInfo.shaderType = ShaderType::VERTEX;
-    shaderInfo.source = shaderSrc;
-    vShader = Graphics::CreateShader(shaderInfo);
-
-    GraphicsHandle pShader;
-    shaderInfo.shaderType = ShaderType::PIXEL;
-    shaderInfo.source = shaderSrc;
-    pShader = Graphics::CreateShader(shaderInfo);
-
-    LayoutElement layoutElems[] =
-    {
-        LayoutElement { 0, 0, 3, ValueType::FLOAT32, false },
-        LayoutElement { 1, 0, 4, ValueType::FLOAT32, false },
-        LayoutElement { 2, 0, 3, ValueType::FLOAT32, false },
-        LayoutElement { 3, 0, 3, ValueType::FLOAT32, false },
-        LayoutElement { 4, 0, 2, ValueType::FLOAT32, false }
-    };
-
-    pipelineInfo.layoutElements = layoutElems;
-    pipelineInfo.numElements = 5;
-
-    pipelineInfo.vs = vShader;
-    pipelineInfo.ps = pShader;
-
-    m_pipeline = Graphics::CreatePipeline(pipelineInfo);
-
-    BufferInfo cbInfo;
-    cbInfo.strideBytes = sizeof(Mat4);
-    cbInfo.usage = UsageFlags::DYNAMIC;
-    cbInfo.bindFlags = BindFlags::UNIFORM_BUFFER;
-    cbInfo.cpuAccessFlags = CpuAccessFlags::WRITE;
-
-    m_cbuffer = Graphics::CreateBuffer(cbInfo);
-
-    Graphics::SetStaticVariable(m_pipeline, ShaderType::VERTEX, "Constants", m_cbuffer);
-
-    //ShaderResourceBinding srb;
-    //s_pipeline.CreateShaderResourceBinding(&srb, true);
+    auto& backend = GetBackend();
+    return backend.GetColorBufferFormat_Impl();
 }
 
-void Mesh::Submit()
+TextureFormat Graphics::GetDepthBufferFormat()
 {
-    List<Vertex> vertices;
-    vertices.Resize(m_vertices.Count());
-
-    for (SizeType i = 0; i < vertices.Count(); i++)
-    {
-        auto& v = vertices[i];
-        v.position = m_vertices[i];
-        v.color = m_colors[i];
-        v.normal = m_normals[i];
-        v.tangent = m_tangents[i];
-        v.uv = m_uvs[i];
-    }
-
-    BufferInfo vbInfo;
-    vbInfo.strideBytes = sizeof(Vertex);
-    vbInfo.usage = UsageFlags::IMMUTABLE;
-    vbInfo.bindFlags = BindFlags::VERTEX_BUFFER;
-
-    BufferData vbData;
-    vbData.pData = vertices.Data();
-    vbData.dataSize = static_cast<u32>(vertices.Count() * sizeof(Vertex));
-
-    vbuffers = Graphics::CreateBuffer(vbInfo, vbData);
-
-    BufferInfo ibInfo;
-    ibInfo.usage = UsageFlags::IMMUTABLE;
-    ibInfo.bindFlags = BindFlags::INDEX_BUFFER;
-
-    BufferData ibData;
-    ibData.pData = m_triangles.Data();
-    ibData.dataSize = static_cast<u32>(m_triangles.Count() * sizeof(i32));
-
-    ibuffer = Graphics::CreateBuffer(ibInfo, ibData);
+    auto& backend = GetBackend();
+    return backend.GetDepthBufferFormat_Impl();
 }
 
-template<>
-bool ResourceData<Shader>::Load(const String& filename, Shader& data)
+GraphicsHandle Graphics::GetCurrentBackBufferRT()
 {
-    std::ifstream is(File::GetPath(filename));
-    if (is.fail())
-        return false;
-
-    std::stringstream ss;
-    ss << is.rdbuf();
-
-    data.SetSource(ss.str());
-
-    return true;
+    auto& backend = GetBackend();
+    return backend.GetCurrentBackBufferRT_Impl();
 }
 
-template<>
-bool ResourceData<Shader>::Save(const String& filename, const Shader& data)
+GraphicsHandle Graphics::GetDepthBuffer()
 {
-    return false;
+    auto& backend = GetBackend();
+    return backend.GetDepthBuffer_Impl();
 }
 
-template<>
-bool ResourceData<Texture>::Load(const String& filename, Texture& data)
+GraphicsHandle Graphics::CreateShader(const ShaderInfo& info)
 {
-    std::ifstream is(File::GetPath(filename), std::ios::binary);
-    cereal::PortableBinaryInputArchive archive(is);
-    archive(data);
-
-    return true;
+    auto& backend = GetBackend();
+    return GetBackend().CreateShader_Impl(info);
 }
 
-template<>
-bool ResourceData<Texture>::Save(const String& filename, const Texture& data)
+GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
 {
-    // TODO: Use astc compression: https://developer.nvidia.com/astc-texture-compression-for-game-assets
-    // Possibly using this lib: https://github.com/ARM-software/astc-encoder
-
-    std::ofstream os(File::GetPath(filename), std::ios::binary);
-    cereal::PortableBinaryOutputArchive archive(os);
-    archive(data);
-
-    return true;
+    auto& backend = GetBackend();
+    return backend.CreatePipeline_Impl(info);
 }
 
-template<>
-bool ResourceData<Material>::Load(const String& filename, Material& data)
+void Graphics::ClearRenderTarget(const GraphicsHandle rt, const f32 clearColor[4])
 {
-    data.m_shader = Resource::Create<Shader>("[assets]/Environment/Shaders/Simple.shader");
-    data.CreatePipeline();
-
-    return true;
+    auto& backend = GetBackend();
+    backend.ClearRenderTarget_Impl(rt, clearColor);
 }
 
-template<>
-bool ResourceData<Material>::Save(const String& filename, const Material& data)
+void Graphics::ClearDepthStencil(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil)
 {
-    return false;
+    auto& backend = GetBackend();
+    backend.ClearDepthStencil_Impl(dt, flags, depth, stencil);
 }
 
-template<>
-bool ResourceData<Mesh>::Load(const String& filename, Mesh& data)
+GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info)
 {
-    std::ifstream is(File::GetPath(filename), std::ios::binary);
-    cereal::PortableBinaryInputArchive archive(is);
-    archive(data);
-    
-    data.Submit();
-
-    return true;
+    auto& backend = GetBackend();
+    return backend.CreateBuffer_Impl(info);
 }
 
-template<>
-bool ResourceData<Mesh>::Save(const String& filename, const Mesh& data)
+GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data)
 {
-    // TODO: Use some sort of compression (research needs to be done)
+    auto& backend = GetBackend();
+    return backend.CreateBuffer_Impl(info, data);
+}
 
-    std::ofstream os(File::GetPath(filename), std::ios::binary);
-    cereal::PortableBinaryOutputArchive archive(os);
-    archive(data);
+void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)
+{
+    auto& backend = GetBackend();
+    backend.UpdateBuffer_Impl(buffer, data);
+}
 
-    return true;
+void Graphics::SetStaticVariable(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer)
+{
+    auto& backend = GetBackend();
+    backend.SetStaticVariable_Impl(pipeline, shaderType, name, buffer);
+}
+
+void Graphics::SetPipeline(const GraphicsHandle pipeline)
+{
+    auto& backend = GetBackend();
+    backend.SetPipeline_Impl(pipeline);
+}
+
+void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
+{
+    auto& backend = GetBackend();
+    backend.SetVertexBuffers_Impl(i, count, pBuffers, offset);
+}
+
+void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
+{
+    auto& backend = GetBackend();
+    backend.SetIndexBuffer_Impl(buffer, i);
+}
+
+void Graphics::Draw(const DrawAttribs& attribs)
+{
+    auto& backend = GetBackend();
+    backend.Draw_Impl(attribs);
+}
+
+void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
+{
+    auto& backend = GetBackend();
+    backend.DrawIndexed_Impl(attribs);
 }

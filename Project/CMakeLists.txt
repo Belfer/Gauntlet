@@ -1,8 +1,3 @@
-cmake_minimum_required (VERSION 3.1)
-
-set (CMAKE_CXX_STANDARD 11)
-set (CMAKE_CXX_STANDARD_REQUIRED ON)
-
 add_compile_definitions (WINDOW_GLFW_BACKEND)
 add_compile_definitions (GRAPHICS_VK_BACKEND)
 
@@ -61,7 +56,7 @@ set (ENGINE_SRCS
 	"src/Framework/Systems/Renderer.cpp"
 )
 
-set (ENGINE_LIBS ctti wnaabi cereal fmt glm PortAudio glad glfw wren imgui box2d bullet3 file_embed)
+set (ENGINE_LIBS ctti wnaabi cereal fmt glm PortAudio vulkan glslang SPIRV glad glfw wren imgui box2d bullet3 file_embed)
 
 add_library (Engine STATIC "src/Engine/Runtime.cpp" ${ENGINE_SRCS})
 target_link_libraries (Engine ${ENGINE_LIBS})

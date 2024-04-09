@@ -56,3 +56,6 @@
 [submodule "Project/extern/wnaabi"]
 	path = Project/extern/wnaabi
 	url = https://github.com/bkietz/wnaabi.git
+[submodule "Project/extern/glslang"]
+	path = Project/extern/glslang
+	url = https://github.com/KhronosGroup/glslang.git
