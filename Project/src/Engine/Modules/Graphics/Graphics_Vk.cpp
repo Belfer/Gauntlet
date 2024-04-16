@@ -279,15 +279,28 @@ struct BufferImpl
 {
 };
 
+struct TextureImpl
+{
+    VkImage                     image = VK_NULL_HANDLE;
+    VkDeviceMemory              memory = VK_NULL_HANDLE;
+    VkImageView                 view = VK_NULL_HANDLE;
+    VkDescriptorSet             descriptorSet = VK_NULL_HANDLE;
+};
+
 struct PipelineImpl
 {
     VkPipeline                  pipeline = VK_NULL_HANDLE;
     VkPipelineLayout            pipelineLayout = VK_NULL_HANDLE;
+
+    // Tmp?
+    std::vector<VkSampler>      samplers;
+    VkDescriptorSetLayout       descriptorSetLayout = VK_NULL_HANDLE;
 };
 
 static Context g_ctx;
 static HashMap<GraphicsHandle, ShaderImpl> g_shaders;
 static HashMap<GraphicsHandle, BufferImpl> g_buffers;
+static HashMap<GraphicsHandle, TextureImpl> g_textures;
 static HashMap<GraphicsHandle, PipelineImpl> g_pipelines;
 
 #if defined(GRAPHICS_VK_DEBUG_REPORT) || defined(GRAPHICS_VK_VALIDATION_LAYERS)
@@ -996,50 +1009,7 @@ static void DemoRender(uint32_t index)
 // Graphics Vulkan Backend Implementation
 // -----------------------------------------------------
 
-class Graphics_Vk final : public Graphics
-{
-private:
-    virtual bool Initialize_Impl(void* device) override;
-    virtual void Shutdown_Impl() override;
-
-    virtual void Reload_Impl() override;
-
-    virtual void SwapBuffers_Impl() override;
-    virtual void Render_Impl() override;
-
-    virtual TextureFormat GetColorBufferFormat_Impl() override;
-    virtual TextureFormat GetDepthBufferFormat_Impl() override;
-
-    virtual GraphicsHandle GetCurrentBackBufferRT_Impl() override;
-    virtual GraphicsHandle GetDepthBuffer_Impl() override;
-
-    virtual GraphicsHandle CreateShader_Impl(const ShaderInfo& info) override;
-    virtual GraphicsHandle CreatePipeline_Impl(const PipelineInfo& info) override;
-
-    virtual void ClearRenderTarget_Impl(const GraphicsHandle rt, const f32 clearColor[4]) override;
-    virtual void ClearDepthStencil_Impl(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil) override;
-
-    virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info) override;
-    virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info, const BufferData& data) override;
-    virtual void UpdateBuffer_Impl(const GraphicsHandle buffer, const BufferData& data) override;
-
-    virtual void SetStaticVariable_Impl(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer) override;
-    virtual void SetPipeline_Impl(const GraphicsHandle pipeline) override;
-
-    virtual void SetVertexBuffers_Impl(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset) override;
-    virtual void SetIndexBuffer_Impl(const GraphicsHandle buffer, i32 i) override;
-
-    virtual void Draw_Impl(const DrawAttribs& attribs) override;
-    virtual void DrawIndexed_Impl(const DrawIndexedAttribs& attribs) override;
-};
-
-Graphics& Graphics::GetBackend()
-{
-    static Graphics_Vk g_backend;
-    return g_backend;
-}
-
-bool Graphics_Vk::Initialize_Impl(void* device)
+bool Graphics::Initialize(void* device)
 {
 #ifdef WINDOW_GLFW_BACKEND
     GLFWwindow* glfwWindow = (GLFWwindow*)device;
@@ -1068,8 +1038,22 @@ bool Graphics_Vk::Initialize_Impl(void* device)
     return true;
 }
 
-void Graphics_Vk::Shutdown_Impl()
+static void DestroyShader(GraphicsHandle shader);
+static void DestroyPipeline(GraphicsHandle pipeline);
+
+void Graphics::Shutdown()
 {
+    // Clean up shader resources
+    for (const auto& entry : g_shaders)
+        DestroyShader(entry.key);
+    g_shaders.Clear();
+
+    // Clean up pipeline resources
+    for (const auto& entry : g_pipelines)
+        DestroyPipeline(entry.key);
+    g_pipelines.Clear();
+
+    // Terminate glslang processes
     glslang_finalize_process();
 
     // Don't release anything until the GPU is completely idle.
@@ -1131,12 +1115,12 @@ void Graphics_Vk::Shutdown_Impl()
     }
 }
 
-void Graphics_Vk::Reload_Impl()
+void Graphics::Reload()
 {
     // TODO: No implementation
 }
 
-void Graphics_Vk::SwapBuffers_Impl()
+void Graphics::SwapBuffers()
 {
     uint32_t index;
     auto res = AcquireNextImage(&index);
@@ -1170,32 +1154,32 @@ void Graphics_Vk::SwapBuffers_Impl()
     //}
 }
 
-void Graphics_Vk::Render_Impl()
+void Graphics::Render()
 {
     // TODO: No implementation
 }
 
-TextureFormat Graphics_Vk::GetColorBufferFormat_Impl()
+TextureFormat Graphics::GetColorBufferFormat()
 {
     return TextureFormat::UNKNOWN;
 }
 
-TextureFormat Graphics_Vk::GetDepthBufferFormat_Impl()
+TextureFormat Graphics::GetDepthBufferFormat()
 {
     return TextureFormat::UNKNOWN;
 }
 
-GraphicsHandle Graphics_Vk::GetCurrentBackBufferRT_Impl()
+GraphicsHandle Graphics::GetCurrentBackBufferRT()
 {
     return 0;
 }
 
-GraphicsHandle Graphics_Vk::GetDepthBuffer_Impl()
+GraphicsHandle Graphics::GetDepthBuffer()
 {
     return 0;
 }
 
-GraphicsHandle Graphics_Vk::CreateShader_Impl(const ShaderInfo& info)
+GraphicsHandle Graphics::CreateShader(const ShaderInfo& info)
 {
     ShaderImpl shaderImpl;
 
@@ -1218,13 +1202,17 @@ GraphicsHandle Graphics_Vk::CreateShader_Impl(const ShaderInfo& info)
     vert_info.pCode = spirv.words;
     VK_CHECK(vkCreateShaderModule(g_ctx.device, &vert_info, g_ctx.allocator, &shaderImpl.shaderModule));
 
-    //vkDestroyShaderModule(g_ctx.device, shaderStages[1].module, nullptr);
-
     // Store into global map
     static GraphicsHandle g_shaderHandleCounter = 0;
     GraphicsHandle shaderHandle = g_shaderHandleCounter++;
     g_shaders.Insert(shaderHandle, shaderImpl);
     return shaderHandle;
+}
+
+static void DestroyShader(GraphicsHandle shader)
+{
+    const auto& impl = g_shaders[shader];
+    vkDestroyShaderModule(g_ctx.device, impl.shaderModule, g_ctx.allocator);
 }
 
 static VkFormat GetFormat(ValueType type, u32 num, bool normalize)
@@ -1289,14 +1277,72 @@ static VkPrimitiveTopology GetTopology(GeomTopology topology)
     }
 }
 
-GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
+static VkShaderStageFlags GetShaderStage(ShaderType shaderType)
+{
+    switch (shaderType)
+    {
+    case ShaderType::VERTEX:
+        return VK_SHADER_STAGE_VERTEX_BIT;
+
+    default: ENGINE_ASSERT(false);
+    }
+}
+
+GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
 {
     PipelineImpl pipelineImpl;
 
-    // Create a blank pipeline layout.
-    // We are not binding any resources to the pipeline in this first sample.
-    VkPipelineLayoutCreateInfo layoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
-    VK_CHECK(vkCreatePipelineLayout(g_ctx.device, &layoutInfo, nullptr, &pipelineImpl.pipelineLayout));
+    pipelineImpl.samplers.resize(info.numImmutableSamplers);
+
+    std::vector<VkDescriptorSetLayoutBinding> layoutBindings;
+    layoutBindings.resize(info.numImmutableSamplers);
+
+    for (u32 i = 0; i < info.numImmutableSamplers; i++)
+    {
+        const auto& sampler = info.immutableSamplers[i];
+
+        VkSamplerCreateInfo samplerInfo{ VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO };
+        samplerInfo.magFilter = VK_FILTER_LINEAR;// sampler.samplerInfo.magFilter;
+        samplerInfo.minFilter = VK_FILTER_LINEAR;// sampler.samplerInfo.minFilter;
+        samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;// sampler.samplerInfo.mipmapMode;
+        samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;// sampler.samplerInfo.addressModeU;
+        samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;// sampler.samplerInfo.addressModeV;
+        samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;// sampler.samplerInfo.addressModeW;
+        samplerInfo.minLod = -1000;// sampler.samplerInfo.minLod;
+        samplerInfo.maxLod = 1000;// sampler.samplerInfo.maxLod;
+        samplerInfo.maxAnisotropy = 1.0f;// sampler.samplerInfo.maxAnisotropy;
+        VK_CHECK(vkCreateSampler(g_ctx.device, &samplerInfo, g_ctx.allocator, &pipelineImpl.samplers[i]));
+
+        layoutBindings[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        layoutBindings[i].descriptorCount = 1;
+        layoutBindings[i].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+        layoutBindings[i].pImmutableSamplers = &pipelineImpl.samplers[i];
+    }
+
+    VkDescriptorSetLayoutCreateInfo descLayoutInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO };
+    descLayoutInfo.bindingCount = layoutBindings.size();
+    descLayoutInfo.pBindings = layoutBindings.data();
+    VK_CHECK(vkCreateDescriptorSetLayout(g_ctx.device, &descLayoutInfo, g_ctx.allocator, &pipelineImpl.descriptorSetLayout));
+
+    std::vector<VkPushConstantRange> pushConstants;
+    pushConstants.resize(info.numConstants);
+
+    for (u32 i = 0; i < info.numConstants; i++)
+    {
+        const auto& constant = info.constants[i];
+        pushConstants[i].stageFlags = GetShaderStage(constant.shaderType);
+        pushConstants[i].offset = constant.offset;
+        pushConstants[i].size = constant.size;
+    }
+
+    VkDescriptorSetLayout setLayouts[1] = { pipelineImpl.descriptorSetLayout };
+
+    VkPipelineLayoutCreateInfo pipeLayoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
+    pipeLayoutInfo.setLayoutCount = 1;
+    pipeLayoutInfo.pSetLayouts = setLayouts;
+    pipeLayoutInfo.pushConstantRangeCount = pushConstants.size();
+    pipeLayoutInfo.pPushConstantRanges = pushConstants.data();
+    VK_CHECK(vkCreatePipelineLayout(g_ctx.device, &pipeLayoutInfo, nullptr, &pipelineImpl.pipelineLayout));
     
     std::vector<VkVertexInputAttributeDescription> attributeDesc;
     attributeDesc.resize(info.numElements);
@@ -1316,14 +1362,14 @@ GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
         relativeOffset += elem.numComponents * GetValueSize(elem.valueType);
     }
 
-    VkVertexInputBindingDescription bindingDesc[1] = {};
-    bindingDesc[0].binding = 0;
-    bindingDesc[0].stride = relativeOffset;
-    bindingDesc[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+    VkVertexInputBindingDescription vertBinding[1] = {};
+    vertBinding[0].binding = 0;
+    vertBinding[0].stride = relativeOffset;
+    vertBinding[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 
     VkPipelineVertexInputStateCreateInfo vertexInput{ VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
     vertexInput.vertexBindingDescriptionCount = 1;
-    vertexInput.pVertexBindingDescriptions = bindingDesc;
+    vertexInput.pVertexBindingDescriptions = vertBinding;
     vertexInput.vertexAttributeDescriptionCount = attributeDesc.size();
     vertexInput.pVertexAttributeDescriptions = attributeDesc.data();
 
@@ -1334,8 +1380,8 @@ GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
     // Specify rasterization state.
     VkPipelineRasterizationStateCreateInfo raster{ VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
     raster.polygonMode = VK_POLYGON_MODE_FILL;
-    raster.cullMode = VK_CULL_MODE_BACK_BIT; //VK_CULL_MODE_NONE
-    raster.frontFace = VK_FRONT_FACE_CLOCKWISE; //VK_FRONT_FACE_COUNTER_CLOCKWISE
+    raster.cullMode = VK_CULL_MODE_NONE;// VK_CULL_MODE_BACK_BIT;
+    raster.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;// VK_FRONT_FACE_CLOCKWISE;
     raster.lineWidth = 1.0f;
 
     // Our attachment will write to all color channels, but no blending is enabled.
@@ -1388,7 +1434,7 @@ GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
     shaderStages[1].pName = "main";
 
     VkGraphicsPipelineCreateInfo pipe{ VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
-    //info.flags = bd->PipelineCreateFlags;
+    pipe.flags = VkPipelineCreateFlags{};// bd->PipelineCreateFlags;
     pipe.stageCount = shaderStages.size();
     pipe.pStages = shaderStages.data();
     pipe.pVertexInputState = &vertexInput;
@@ -1403,7 +1449,7 @@ GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
     // We need to specify the pipeline layout and the render pass description up front as well.
     pipe.renderPass = g_ctx.renderPass;
     pipe.layout = pipelineImpl.pipelineLayout;
-    //info.subpass = subpass;
+    pipe.subpass = 0;// subpass;
 
     VK_CHECK(vkCreateGraphicsPipelines(g_ctx.device, VK_NULL_HANDLE, 1, &pipe, nullptr, &pipelineImpl.pipeline));
     
@@ -1414,49 +1460,189 @@ GraphicsHandle Graphics_Vk::CreatePipeline_Impl(const PipelineInfo& info)
     return pipelineHandle;
 }
 
-void Graphics_Vk::ClearRenderTarget_Impl(const GraphicsHandle rt, const f32 clearColor[4])
+static void DestroyPipeline(GraphicsHandle pipeline)
+{
+    const auto& impl = g_pipelines[pipeline];
+
+    for (auto sampler : impl.samplers)
+        vkDestroySampler(g_ctx.device, sampler, g_ctx.allocator);
+
+    vkDestroyDescriptorSetLayout(g_ctx.device, impl.descriptorSetLayout, g_ctx.allocator);
+    vkDestroyPipelineLayout(g_ctx.device, impl.pipelineLayout, g_ctx.allocator);
+    vkDestroyPipeline(g_ctx.device, impl.pipeline, g_ctx.allocator);
+}
+
+void Graphics::ClearRenderTarget(const GraphicsHandle rt, const f32 clearColor[4])
 {
 }
 
-void Graphics_Vk::ClearDepthStencil_Impl(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil)
+void Graphics::ClearDepthStencil(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil)
 {
 }
 
-GraphicsHandle Graphics_Vk::CreateBuffer_Impl(const BufferInfo& info)
+GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info)
 {
     return INVALID_GRAPHICS_HANDLE;
 }
 
-GraphicsHandle Graphics_Vk::CreateBuffer_Impl(const BufferInfo& info, const BufferData& data)
+GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& data)
 {
     return INVALID_GRAPHICS_HANDLE;
 }
 
-void Graphics_Vk::UpdateBuffer_Impl(const GraphicsHandle buffer, const BufferData& data)
+void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)
 {
 }
 
-void Graphics_Vk::SetStaticVariable_Impl(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer)
+static u32 GetMemoryType(VkMemoryPropertyFlags properties, u32 typeBits)
+{
+    VkPhysicalDeviceMemoryProperties prop;
+    vkGetPhysicalDeviceMemoryProperties(g_ctx.physicalDevice, &prop);
+    for (uint32_t i = 0; i < prop.memoryTypeCount; i++)
+        if ((prop.memoryTypes[i].propertyFlags & properties) == properties && typeBits & (1 << i))
+            return i;
+    return 0xFFFFFFFF; // Unable to find memoryType
+}
+
+GraphicsHandle Graphics::CreateTexture(const TextureInfo& info, const BufferData& data)
+{
+    TextureImpl impl;
+
+    //unsigned char* pixels;
+    //int width, height;
+    //io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
+    //size_t upload_size = width * height * 4 * sizeof(char);
+
+    // Create the Image:
+    {
+        VkImageCreateInfo imgInfo{ VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
+        imgInfo.imageType = VK_IMAGE_TYPE_2D;
+        imgInfo.format = VK_FORMAT_R8G8B8A8_UNORM;
+        imgInfo.extent.width = info.width;
+        imgInfo.extent.height = info.height;
+        imgInfo.extent.depth = 1;
+        imgInfo.mipLevels = 1;
+        imgInfo.arrayLayers = 1;
+        imgInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+        imgInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+        imgInfo.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        imgInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        imgInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        VK_CHECK(vkCreateImage(g_ctx.device, &imgInfo, g_ctx.allocator, &impl.image));
+        VkMemoryRequirements req;
+        vkGetImageMemoryRequirements(g_ctx.device, impl.image, &req);
+        VkMemoryAllocateInfo allocInfo{ VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+        allocInfo.allocationSize = req.size;
+        allocInfo.memoryTypeIndex = GetMemoryType(VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, req.memoryTypeBits);
+        VK_CHECK(vkAllocateMemory(g_ctx.device, &allocInfo, g_ctx.allocator, &impl.memory));
+        VK_CHECK(vkBindImageMemory(g_ctx.device, impl.image, impl.memory, 0));
+    }
+
+    // Create the Image View:
+    {
+        VkImageViewCreateInfo viewInfo{ VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
+        viewInfo.image = impl.image;
+        viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        viewInfo.format = VK_FORMAT_R8G8B8A8_UNORM;
+        viewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        viewInfo.subresourceRange.levelCount = 1;
+        viewInfo.subresourceRange.layerCount = 1;
+        VK_CHECK(vkCreateImageView(g_ctx.device, &viewInfo, g_ctx.allocator, &impl.view));
+    }
+
+    // Create the Descriptor Set:
+    impl.descriptorSet = (VkDescriptorSet)ImGui_ImplVulkan_AddTexture(bd->FontSampler, bd->FontView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+    // Create the Upload Buffer:
+    {
+        VkBufferCreateInfo bufferInfo{ VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+        bufferInfo.size = data.dataSize;
+        bufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        VK_CHECK(vkCreateBuffer(g_ctx.device, &bufferInfo, g_ctx.allocator, &g_ctx.uploadBuffer));
+        VkMemoryRequirements req;
+        vkGetBufferMemoryRequirements(g_ctx.device, g_ctx.uploadBuffer, &req);
+        bd->BufferMemoryAlignment = (bd->BufferMemoryAlignment > req.alignment) ? bd->BufferMemoryAlignment : req.alignment;
+        VkMemoryAllocateInfo allocInfo{ VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+        allocInfo.allocationSize = req.size;
+        allocInfo.memoryTypeIndex = GetMemoryType(VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, req.memoryTypeBits);
+        VK_CHECK(vkAllocateMemory(g_ctx.device, &allocInfo, g_ctx.allocator, &g_ctx.uploadBufferMemory));
+        VK_CHECK(vkBindBufferMemory(g_ctx.device, g_ctx.uploadBuffer, g_ctx.uploadBufferMemory, 0));
+    }
+
+    // Upload to Buffer:
+    {
+        char* map = nullptr;
+        VK_CHECK(vkMapMemory(g_ctx.device, bd->UploadBufferMemory, 0, data.dataSize, 0, (void**)(&map)));
+        memcpy(map, data.pData, data.dataSize);
+        VkMappedMemoryRange range[1] = {};
+        range[0].sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+        range[0].memory = g_ctx.uploadBufferMemory;
+        range[0].size = data.dataSize;
+        VK_CHECK(vkFlushMappedMemoryRanges(g_ctx.device, 1, range));
+        vkUnmapMemory(g_ctx.device, g_ctx.uploadBufferMemory);
+    }
+
+    // Copy to Image:
+    {
+        VkImageMemoryBarrier copy_barrier[1] = {};
+        copy_barrier[0].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        copy_barrier[0].dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        copy_barrier[0].oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        copy_barrier[0].newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        copy_barrier[0].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        copy_barrier[0].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        copy_barrier[0].image = bd->FontImage;
+        copy_barrier[0].subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        copy_barrier[0].subresourceRange.levelCount = 1;
+        copy_barrier[0].subresourceRange.layerCount = 1;
+        vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_HOST_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1, copy_barrier);
+
+        VkBufferImageCopy region = {};
+        region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        region.imageSubresource.layerCount = 1;
+        region.imageExtent.width = width;
+        region.imageExtent.height = height;
+        region.imageExtent.depth = 1;
+        vkCmdCopyBufferToImage(command_buffer, bd->UploadBuffer, bd->FontImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
+
+        VkImageMemoryBarrier use_barrier[1] = {};
+        use_barrier[0].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        use_barrier[0].srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        use_barrier[0].dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+        use_barrier[0].oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        use_barrier[0].newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        use_barrier[0].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        use_barrier[0].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        use_barrier[0].image = bd->FontImage;
+        use_barrier[0].subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        use_barrier[0].subresourceRange.levelCount = 1;
+        use_barrier[0].subresourceRange.layerCount = 1;
+        vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, nullptr, 0, nullptr, 1, use_barrier);
+    }
+}
+
+void Graphics::SetStaticVariable(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer)
 {
 }
 
-void Graphics_Vk::SetPipeline_Impl(const GraphicsHandle pipeline)
+void Graphics::SetPipeline(const GraphicsHandle pipeline)
 {
 }
 
-void Graphics_Vk::SetVertexBuffers_Impl(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
+void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
 {
 }
 
-void Graphics_Vk::SetIndexBuffer_Impl(const GraphicsHandle buffer, i32 i)
+void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
 {
 }
 
-void Graphics_Vk::Draw_Impl(const DrawAttribs& attribs)
+void Graphics::Draw(const DrawAttribs& attribs)
 {
 }
 
-void Graphics_Vk::DrawIndexed_Impl(const DrawIndexedAttribs& attribs)
+void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
 }
 

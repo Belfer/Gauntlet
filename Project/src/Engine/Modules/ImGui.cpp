@@ -8,6 +8,7 @@
 // -----------------------------------------------------
 // ---------- ImGui Window Implementation --------------
 // -----------------------------------------------------
+// TODO: Remove glfw dependency, Window.hpp should provide an interface complete enough
 
 #include "Engine/Modules/Window.hpp"
 
@@ -1144,6 +1145,7 @@ static void ImGuiImpl_WindowNewFrame()
 struct ImGuiImpl_GraphicsData
 {
     GraphicsHandle                Pipeline = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle                FontTexture = INVALID_GRAPHICS_HANDLE;
 
     //ImGui_ImplVulkan_InitInfo   VulkanInitInfo;
     //VkRenderPass                RenderPass;
@@ -1174,31 +1176,6 @@ struct ImGuiImpl_GraphicsData
     //    BufferMemoryAlignment = 256;
     //}
 };
-
-//static const char* imgui_impl_vshader =
-//"#version 450 core\n"
-//"layout(location = 0) in vec2 aPos;\n"
-//"layout(location = 1) in vec2 aUV;\n"
-//"layout(location = 2) in vec4 aColor;\n"
-//"layout(push_constant) uniform uPushConstant { vec2 uScale; vec2 uTranslate; } pc;\n"
-//"out gl_PerVertex{ vec4 gl_Position; };\n"
-//"layout(location = 0) out struct { vec4 Color; vec2 UV; } Out;\n"
-//"void main()\n"
-//"{\n"
-//"    Out.Color = aColor;\n"
-//"    Out.UV = aUV;\n"
-//"    gl_Position = vec4(aPos * pc.uScale + pc.uTranslate, 0, 1);\n"
-//"}";
-//
-//static const char* imgui_impl_pshader =
-//"#version 450 core\n"
-//"layout(location = 0) out vec4 fColor;\n"
-//"layout(set=0, binding=0) uniform sampler2D sTexture;\n"
-//"layout(location = 0) in struct { vec4 Color; vec2 UV; } In;\n"
-//"void main()\n"
-//"{\n"
-//"    fColor = In.Color * texture(sTexture, In.UV.st);\n"
-//"}";
 
 static const char* imgui_impl_vshader =
 "#version 450 core\n"
@@ -1232,59 +1209,9 @@ static ImGuiImpl_GraphicsData* ImGuiImpl_GraphicsGetBackendData()
 
 static bool ImGuiImpl_GraphicsCreateDeviceObjects()
 {
+    ImGuiIO& io = ImGui::GetIO();
     ImGuiImpl_GraphicsData* bd = ImGuiImpl_GraphicsGetBackendData();
 
-    //if (!bd->FontSampler)
-    //{
-    //    VkSamplerCreateInfo info = {};
-    //    info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-    //    info.magFilter = VK_FILTER_LINEAR;
-    //    info.minFilter = VK_FILTER_LINEAR;
-    //    info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-    //    info.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    //    info.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    //    info.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    //    info.minLod = -1000;
-    //    info.maxLod = 1000;
-    //    info.maxAnisotropy = 1.0f;
-    //    err = vkCreateSampler(v->Device, &info, v->Allocator, &bd->FontSampler);
-    //    check_vk_result(err);
-    //}
-    //
-    //if (!bd->DescriptorSetLayout)
-    //{
-    //    VkSampler sampler[1] = { bd->FontSampler };
-    //    VkDescriptorSetLayoutBinding binding[1] = {};
-    //    binding[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    //    binding[0].descriptorCount = 1;
-    //    binding[0].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
-    //    binding[0].pImmutableSamplers = sampler;
-    //    VkDescriptorSetLayoutCreateInfo info = {};
-    //    info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-    //    info.bindingCount = 1;
-    //    info.pBindings = binding;
-    //    err = vkCreateDescriptorSetLayout(v->Device, &info, v->Allocator, &bd->DescriptorSetLayout);
-    //    check_vk_result(err);
-    //}
-    //
-    //if (!bd->PipelineLayout)
-    //{
-    //    // Constants: we are using 'vec2 offset' and 'vec2 scale' instead of a full 3d projection matrix
-    //    VkPushConstantRange push_constants[1] = {};
-    //    push_constants[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
-    //    push_constants[0].offset = sizeof(float) * 0;
-    //    push_constants[0].size = sizeof(float) * 4;
-    //    VkDescriptorSetLayout set_layout[1] = { bd->DescriptorSetLayout };
-    //    VkPipelineLayoutCreateInfo layout_info = {};
-    //    layout_info.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    //    layout_info.setLayoutCount = 1;
-    //    layout_info.pSetLayouts = set_layout;
-    //    layout_info.pushConstantRangeCount = 1;
-    //    layout_info.pPushConstantRanges = push_constants;
-    //    err = vkCreatePipelineLayout(v->Device, &layout_info, v->Allocator, &bd->PipelineLayout);
-    //    check_vk_result(err);
-    //}
-    
     if (bd->Pipeline == INVALID_GRAPHICS_HANDLE)
     {
         PipelineInfo pipelineInfo;
@@ -1303,11 +1230,33 @@ static bool ImGuiImpl_GraphicsCreateDeviceObjects()
         shaderInfo.shaderType = ShaderType::VERTEX;
         shaderInfo.source = imgui_impl_vshader;
         vShader = Graphics::CreateShader(shaderInfo);
+        pipelineInfo.vertShader = vShader;
 
         GraphicsHandle pShader;
         shaderInfo.shaderType = ShaderType::PIXEL;
         shaderInfo.source = imgui_impl_pshader;
         pShader = Graphics::CreateShader(shaderInfo);
+        pipelineInfo.pixelShader = pShader;
+
+        PipelineConstant constants[] =
+        {
+            PipelineConstant{ ShaderType::VERTEX, sizeof(float) * 0, sizeof(float) * 4 }
+        };
+        pipelineInfo.constants = constants;
+        pipelineInfo.numConstants = 1;
+
+        SamplerInfo samplerLinearClamp
+        {
+            //FILTER_TYPE_LINEAR, FILTER_TYPE_LINEAR, FILTER_TYPE_LINEAR,
+            //TEXTURE_ADDRESS_CLAMP, TEXTURE_ADDRESS_CLAMP, TEXTURE_ADDRESS_CLAMP
+        };
+
+        ImmutableSampler immutableSamplers[] =
+        {
+            ImmutableSampler { ShaderType::PIXEL, "sTexture", samplerLinearClamp }
+        };
+        pipelineInfo.immutableSamplers = immutableSamplers;
+        pipelineInfo.numImmutableSamplers = 1;
 
         LayoutElement layoutElems[] =
         {
@@ -1315,12 +1264,8 @@ static bool ImGuiImpl_GraphicsCreateDeviceObjects()
             LayoutElement { 1, 0, 2, ValueType::FLOAT32, false },
             LayoutElement { 2, 0, 4, ValueType::UINT8, true }
         };
-
         pipelineInfo.layoutElements = layoutElems;
         pipelineInfo.numElements = 3;
-
-        pipelineInfo.vertShader = vShader;
-        pipelineInfo.pixelShader = pShader;
 
         bd->Pipeline = Graphics::CreatePipeline(pipelineInfo);
 
@@ -1336,6 +1281,22 @@ static bool ImGuiImpl_GraphicsCreateDeviceObjects()
         //
         ////ShaderResourceBinding srb;
         ////s_pipeline.CreateShaderResourceBinding(&srb, true);
+    }
+
+    if (bd->FontTexture == INVALID_GRAPHICS_HANDLE)
+    {
+        unsigned char* pixels;
+        int width, height;
+        io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
+
+        BufferData data;
+        data.pData = pixels;
+        data.dataSize = width * height * 4 * sizeof(char);
+
+        TextureInfo info;
+        info.width = width;
+        info.height = height;
+        bd->FontTexture = Graphics::CreateTexture(info, data);
     }
 
     return true;

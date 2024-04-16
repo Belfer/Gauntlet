@@ -9,6 +9,7 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
+// TODO: Should the handle idea be abandoned in favour of Object<T>?
 using GraphicsHandle = u64;
 constexpr GraphicsHandle INVALID_GRAPHICS_HANDLE = -1;
 
@@ -21,18 +22,6 @@ ENUM(ValueType, int, UNDEFINED, INT8, INT16, INT32, UINT8, UINT16, UINT32, FLOAT
 ENUM(UsageFlags, int, IMMUTABLE, DEFAULT, DYNAMIC);
 ENUM(BindFlags, int, VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER);
 ENUM(CpuAccessFlags, int, NONE, READ, WRITE);
-
-// http://diligentgraphics.com/doc/struct_diligent_1_1_layout_element.html#ab26b2052508c0af9bc3020a466b95016
-struct LayoutElement
-{
-	u32 inputIndex = 0;
-	u32 bufferSlot = 0;
-	u32 numComponents = 0;
-	ValueType valueType = ValueType::FLOAT32;
-	bool isNormalized = false;
-	u32 relativeOffset = 0;
-	u32 instanceDataStepRate = 0;
-};
 
 struct ShaderInfo
 {
@@ -48,10 +37,46 @@ struct BufferInfo
 	CpuAccessFlags cpuAccessFlags = CpuAccessFlags::WRITE;
 };
 
+struct TextureInfo
+{
+	u32 width = 0;
+	u32 height = 0;
+};
+
 struct BufferData
 {
 	const void* pData = nullptr;
 	u32 dataSize = 0;
+};
+
+// http://diligentgraphics.com/doc/struct_diligent_1_1_layout_element.html#ab26b2052508c0af9bc3020a466b95016
+struct LayoutElement
+{
+	u32 inputIndex = 0;
+	u32 bufferSlot = 0;
+	u32 numComponents = 0;
+	ValueType valueType = ValueType::FLOAT32;
+	bool isNormalized = false;
+	u32 relativeOffset = 0;
+	u32 instanceDataStepRate = 0;
+};
+
+struct PipelineConstant
+{
+	ShaderType shaderType = ShaderType::UNKNOWN;
+	u32 offset = 0;
+	u32 size = 0;
+};
+
+struct SamplerInfo
+{
+};
+
+struct ImmutableSampler
+{
+	ShaderType shaderType = ShaderType::UNKNOWN;
+	const char* name = nullptr;
+	SamplerInfo samplerInfo{};
 };
 
 struct PipelineInfo
@@ -67,6 +92,12 @@ struct PipelineInfo
 
 	GraphicsHandle vertShader;
 	GraphicsHandle pixelShader;
+	
+	const PipelineConstant* constants = nullptr;
+	u32 numConstants = 0;
+
+	const ImmutableSampler* immutableSamplers = nullptr;
+	u32 numImmutableSamplers = 0;
 
 	const LayoutElement* layoutElements = nullptr;
 	u32 numElements = 0;
@@ -103,6 +134,8 @@ public:
 	static GraphicsHandle CreateBuffer(const BufferInfo& info, const BufferData& data);
 	static void UpdateBuffer(const GraphicsHandle buffer, const BufferData& data);
 
+	static GraphicsHandle CreateTexture(const TextureInfo& info, const BufferData& data);
+
 	static void SetStaticVariable(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer);
 	static void SetPipeline(const GraphicsHandle pipeline);
 
@@ -124,38 +157,4 @@ private:
 	
 	static void SwapBuffers();
 	static void Render();
-
-private:
-	virtual bool Initialize_Impl(void* device) = 0;
-	virtual void Shutdown_Impl() = 0;
-
-	virtual void Reload_Impl() = 0;
-
-	virtual void SwapBuffers_Impl() = 0;
-	virtual void Render_Impl() = 0;
-
-	virtual TextureFormat GetColorBufferFormat_Impl() = 0;
-	virtual TextureFormat GetDepthBufferFormat_Impl() = 0;
-
-	virtual GraphicsHandle GetCurrentBackBufferRT_Impl() = 0;
-	virtual GraphicsHandle GetDepthBuffer_Impl() = 0;
-
-	virtual GraphicsHandle CreateShader_Impl(const ShaderInfo& info) = 0;
-	virtual GraphicsHandle CreatePipeline_Impl(const PipelineInfo& info) = 0;
-
-	virtual void ClearRenderTarget_Impl(const GraphicsHandle rt, const f32 clearColor[4]) = 0;
-	virtual void ClearDepthStencil_Impl(const GraphicsHandle dt, ClearFlags flags, f32 depth, i32 stencil) = 0;
-
-	virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info) = 0;
-	virtual GraphicsHandle CreateBuffer_Impl(const BufferInfo& info, const BufferData& data) = 0;
-	virtual void UpdateBuffer_Impl(const GraphicsHandle buffer, const BufferData& data) = 0;
-
-	virtual void SetStaticVariable_Impl(const GraphicsHandle pipeline, ShaderType shaderType, const char* name, const GraphicsHandle buffer) = 0;
-	virtual void SetPipeline_Impl(const GraphicsHandle pipeline) = 0;
-
-	virtual void SetVertexBuffers_Impl(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset) = 0;
-	virtual void SetIndexBuffer_Impl(const GraphicsHandle buffer, i32 i) = 0;
-
-	virtual void Draw_Impl(const DrawAttribs& attribs) = 0;
-	virtual void DrawIndexed_Impl(const DrawIndexedAttribs& attribs) = 0;
 };
