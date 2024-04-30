@@ -11,12 +11,17 @@ public:
 
 public:
 	// Constructor
-	explicit List(SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
+	explicit List(SizeType count = 0, SizeType capacity = 100, Allocator& alloc = Memory::DefaultAllocator())
 		: m_alloc(alloc)
-		, m_count(0)
+		, m_count(count)
 		, m_capacity(capacity)
 		, m_pData(alloc.NewArray<TVal>(capacity))
-	{}
+	{
+		for (SizeType i = 0; i < m_count; ++i)
+		{
+			new (&m_pData[i]) TVal();
+		}
+	}
 
 	// Destructor
 	~List()
@@ -169,21 +174,23 @@ public:
 		return *(m_pData + index);
 	}
 
-	inline void Remove(SizeType index, SizeType count = 1)
-	{
-		if (index >= m_count)
-			return;
-
-		// HIGH TODO: THIS IS WRONG
-		// It implies deletion occurs at the end of the list!
-		SizeType range = std::min(m_count, index + count);
-		for (SizeType i = index; i < range; i++)
-		{
-			TVal* pObj = m_pData + i;
-			pObj->~TVal();
-			m_count--;
-		}
-	}
+	// Note: Commeting this out for now as I don't want to deal with the HIGH TODO
+	//inline void Remove(SizeType index, SizeType count = 1)
+	//{
+	//	if (index >= m_count)
+	//		return;
+	//
+	//	// HIGH TODO: THIS IS WRONG
+	//	// It assumes deletion occurs at the end of the list!
+	//	// It doesn't re-organize data back if deletion occurs in the middle
+	//	SizeType range = std::min(m_count, index + count);
+	//	for (SizeType i = index; i < range; i++)
+	//	{
+	//		TVal* pObj = m_pData + i;
+	//		pObj->~TVal();
+	//		m_count--;
+	//	}
+	//}
 
 	inline void Reserve(SizeType newCapacity)
 	{

@@ -3,6 +3,8 @@
 #include <cereal/cereal.hpp>
 #include <cereal/access.hpp>
 
+// TODO: This needs to completely wrap cereal, ideally we find a more flexible API that what cereal's templated stuff provides.
+
 template <typename T>
 class Serial;
 

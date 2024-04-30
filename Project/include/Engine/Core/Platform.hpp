@@ -1,4 +1,5 @@
 // See: https://gist.github.com/Redchards/99e56a22bafd1646b21d
+// TODO: This needs to be reviewed, I just copy pasted from the gist above however it's not utilized in practice.
 #pragma once
 
 #define GCC_COMPILER     1

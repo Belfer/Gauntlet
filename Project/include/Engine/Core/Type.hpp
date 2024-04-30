@@ -96,6 +96,9 @@ namespace cereal { class access; }
 	//    friend class cereal::access; template<class Archive> void serialize(Archive& archive) { archive(value); } \
 	//}
 
+
+// TODO: ENUM should take the name and then the enum args as parameters, e.g.
+// ENUM(MyEnum, { A = 0, B = 1, C = 2 });
 #define ENUM(Enum, Type, ...) \
     struct Enum \
     { \

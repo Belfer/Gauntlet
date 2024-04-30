@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Engine/Core/Guard.hpp"
-#include "Engine/Core/Math.hpp"
+#include "Engine/Core/Bits.hpp"
+#include "Engine/Core/Macros.hpp"
 
 #include <new>
 #include <cstddef>

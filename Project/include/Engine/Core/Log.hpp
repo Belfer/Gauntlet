@@ -6,6 +6,8 @@
 
 #include <fmt/core.h>
 
+// TODO: Templates and FMT is a bit messy, honestly a custom solution wouldn't even be that bad at this point.
+
 enum struct LogLevel { DEBUG, INFO, WARNING, ERROR };
 
 struct LogEntry

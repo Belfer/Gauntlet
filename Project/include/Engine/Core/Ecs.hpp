@@ -1,5 +1,9 @@
 #pragma once
 
+// TODO: Review this ECS implementation, it's basic but it worked in previous versions.
+// However, it's old and needs a lot of improvements, especially on the memory management side.
+
+#include "Engine/Core/Macros.hpp"
 #include "Engine/Core/Guard.hpp"
 #include "Engine/Core/Time.hpp"
 #include "Engine/Core/Meta.hpp"

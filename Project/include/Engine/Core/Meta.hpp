@@ -1,5 +1,8 @@
 #pragma once
 
+// TODO: Re-organize this, it's meant to be a extension of any meta-programming missing from c++11
+// Would be nice to not depend on the std library however.
+
 #include <cstddef>
 #include <type_traits>
 #include <tuple>

@@ -5,6 +5,14 @@
 
 #include <functional>
 
+// TODO: Clean up the whole file handle way of working with files
+// Would also be nice to implement a watch system to detect changes and re-load them.
+// The above may tie in with the resource system.
+// Idea: FileHandle may act as a wrapper around a file and a resource which depends on a file can check if it needs reloading.
+// Since resources and objects are the go-to way of accesing data in this engine it would never require user code to get the latest data.
+// Although changes would still need some sort of chain of events to update any creation made with them 
+// (e.g. shaders, textures, etc on the graphics).
+
 struct FileHandle
 {
 	String filepath;

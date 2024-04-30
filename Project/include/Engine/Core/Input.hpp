@@ -2,6 +2,8 @@
 
 #include "Engine/Core/Type.hpp"
 
+// TODO: Review this code, needs it's own backend cpp file for GLFW, and similar/merged logic to the Window module
+
 /// <summary>
 /// An enum listing all possible gamepad buttons with digital input values.
 /// This is the same numbering as in GLFW input, so a GLFW-based implementation can use it directly without any further mapping.

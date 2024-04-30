@@ -7,6 +7,12 @@
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
 
+// TODO: This whole things needs to be redone, it was taken from Bojan's xs project
+// but it needs to be reworked whilst keeping the original intent of functionality.
+// Aka, a central data storage for various kinds of settings.
+// Note: If the serialization library can handle any abstract type then this may take advantage of that by not having to specify 
+// a hashmap for every supported type. Possibly a generic abstract table?
+
 #ifdef EDITOR_BUILD
 ENUM(DataTarget, int,
 	NONE = 0,

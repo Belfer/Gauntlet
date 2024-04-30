@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Engine/Core/Bits.hpp"
 #include "Engine/Containers/String.hpp"
 
 template <typename T>
@@ -7,17 +8,17 @@ struct Hash;
 
 namespace HashFunctions
 {
-	static SizeType FNV1a(const uint8_t* data, SizeType size)
+	static SizeType FNV1a(const u8* data, SizeType size)
 	{
 		// 32 bit params
 		// uint32_t constexpr fnv_prime = 16777619U;
 		// uint32_t constexpr fnv_offset_basis = 2166136261U;
 
 		// 64 bit params
-		uint64_t constexpr fnv_prime = 1099511628211ULL;
-		uint64_t constexpr fnv_offset_basis = 14695981039346656037ULL;
+		u64 constexpr fnv_prime = 1099511628211ULL;
+		u64 constexpr fnv_offset_basis = 14695981039346656037ULL;
 
-		uint64_t hash = fnv_offset_basis;
+		u64 hash = fnv_offset_basis;
 
 		for (SizeType i = 0; i < size; ++i)
 		{
@@ -29,56 +30,19 @@ namespace HashFunctions
 	}
 }
 
-template <>
-struct Hash<int>
-{
-	inline SizeType operator()(const int& v) const
-	{
-		return HashFunctions::FNV1a(reinterpret_cast<const uint8_t*>(&v), sizeof(int));
-	}
-};
+#define DECLARE_PRIMITIVE_HASH(Type, HashFn) template <> struct Hash<Type> { inline SizeType operator()(const Type& v) const { return HashFn(reinterpret_cast<const u8*>(&v), sizeof(Type));} };
 
-template <>
-struct Hash<unsigned int>
-{
-	inline SizeType operator()(const unsigned int& v) const
-	{
-		return HashFunctions::FNV1a(reinterpret_cast<const uint8_t*>(&v), sizeof(unsigned int));
-	}
-};
-
-template <>
-struct Hash<float>
-{
-	inline SizeType operator()(const float& v) const
-	{
-		return HashFunctions::FNV1a(reinterpret_cast<const uint8_t*>(&v), sizeof(float));
-	}
-};
-
-template <>
-struct Hash<double>
-{
-	inline SizeType operator()(const double& v) const
-	{
-		return HashFunctions::FNV1a(reinterpret_cast<const uint8_t*>(&v), sizeof(double));
-	}
-};
-
-template <>
-struct Hash<SizeType>
-{
-	inline SizeType operator()(const SizeType& v) const
-	{
-		return HashFunctions::FNV1a(reinterpret_cast<const uint8_t*>(&v), sizeof(SizeType));
-	}
-};
+DECLARE_PRIMITIVE_HASH(i32, HashFunctions::FNV1a);
+DECLARE_PRIMITIVE_HASH(u32, HashFunctions::FNV1a);
+DECLARE_PRIMITIVE_HASH(f32, HashFunctions::FNV1a);
+DECLARE_PRIMITIVE_HASH(f64, HashFunctions::FNV1a);
+DECLARE_PRIMITIVE_HASH(SizeType, HashFunctions::FNV1a);
 
 template <>
 struct Hash<String>
 {
 	inline SizeType operator()(const String& v) const
 	{
-		return HashFunctions::FNV1a(reinterpret_cast<const uint8_t*>(v.data()), v.size());
+		return HashFunctions::FNV1a(reinterpret_cast<const u8*>(v.data()), v.size());
 	}
 };
