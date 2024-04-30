@@ -155,6 +155,6 @@ private:
 
 	static void Reload();
 	
-	static void SwapBuffers();
-	static void Render();
+	static void NewFrame();
+	static void EndFrame();
 };

@@ -5,6 +5,8 @@
 
 #include <imgui.h>
 
+#define IMGUI_CUSTOM_IMPL
+#ifdef IMGUI_CUSTOM_IMPL
 // -----------------------------------------------------
 // ---------- ImGui Window Implementation --------------
 // -----------------------------------------------------
@@ -1548,10 +1550,16 @@ static void ImGuiImpl_FrameRender(int w, int h, ImDrawData* drawData)
     //    check_vk_result(err);
     //}
 }
+#endif // IMGUI_CUSTOM_IMPL
 
 // -----------------------------------------------------
 // --------------- ImGui Implementation ----------------
 // -----------------------------------------------------
+
+#ifndef IMGUI_CUSTOM_IMPL
+#include "backends/imgui_impl_glfw.h"
+#include "backends/imgui_impl_vulkan.h"
+#endif
 
 bool ImGuiImpl::Initialize(void* pWindow)
 {
@@ -1578,6 +1586,7 @@ bool ImGuiImpl::Initialize(void* pWindow)
         style.Colors[ImGuiCol_WindowBg].w = 1.0f;
     }
     
+#ifdef IMGUI_CUSTOM_IMPL
     // Initialize window
     if (!ImGuiImpl_InitializeWindow(pWindow))
     {
@@ -1589,12 +1598,31 @@ bool ImGuiImpl::Initialize(void* pWindow)
     {
         Log::Error("Failed to initialize ImGui graphics!");
     }
+#else
+    // Setup Platform/Renderer backends
+    ImGui_ImplGlfw_InitForVulkan((GLFWwindow*)pWindow, true);
+    ImGui_ImplVulkan_InitInfo init_info = {};
+    //init_info.Instance = g_Instance;
+    //init_info.PhysicalDevice = g_PhysicalDevice;
+    //init_info.Device = g_Device;
+    //init_info.QueueFamily = g_QueueFamily;
+    //init_info.Queue = g_Queue;
+    //init_info.PipelineCache = g_PipelineCache;
+    //init_info.DescriptorPool = g_DescriptorPool;
+    //init_info.Subpass = 0;
+    //init_info.MinImageCount = g_MinImageCount;
+    //init_info.ImageCount = wd->ImageCount;
+    //init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    //init_info.Allocator = g_Allocator;
+    //init_info.CheckVkResultFn = check_vk_result;
+    ImGui_ImplVulkan_Init(&init_info, wd->RenderPass);
+#endif
 
-    float xs = 0, ys = 0;
-    glfwGetWindowContentScale((GLFWwindow*)pWindow, &xs, &ys);
-    const float uiScale = (xs + ys) / 2.0f;
-    const float fontSize = 14.0f;
-    const float iconSize = 12.0f;
+    //float xs = 0, ys = 0;
+    //glfwGetWindowContentScale((GLFWwindow*)pWindow, &xs, &ys);
+    //const float uiScale = (xs + ys) / 2.0f;
+    //const float fontSize = 14.0f;
+    //const float iconSize = 12.0f;
     
     //ImFontConfig config;
     //config.OversampleH = 8;

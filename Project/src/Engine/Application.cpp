@@ -57,11 +57,11 @@ bool Application::Initialize()
 		return false;
 	}
 
-	if (!ImGuiImpl::Initialize(Window::GetDevicePtr()))
-	{
-		Log::Error("Failed to initialize ImGui!");
-		return false;
-	}
+	//if (!ImGuiImpl::Initialize(Window::GetDevicePtr()))
+	//{
+	//	Log::Error("Failed to initialize ImGui!");
+	//	return false;
+	//}
 
 	Physics::Initialize();
 
@@ -108,7 +108,7 @@ void Application::Shutdown()
 	Module::Shutdown();
 
 	Script::Shutdown();
-	ImGuiImpl::Shutdown();
+	//ImGuiImpl::Shutdown();
 	Graphics::Shutdown();
 	Physics::Shutdown();
 	Input::Shutdown(Window::GetDevicePtr());
@@ -149,20 +149,20 @@ void Application::Update()
 
 void Application::Render()
 {
-	Graphics::Render();
+	Graphics::NewFrame();
 	SystemManager::Render();
 
 	Render_();
 
 	Script::Render();
-	ImGuiImpl::NewFrame();
+	//ImGuiImpl::NewFrame();
 }
 
 void Application::Display()
 {
-	ImGuiImpl::EndFrame();
+	//ImGuiImpl::EndFrame();
 
-	Graphics::SwapBuffers();
+	Graphics::EndFrame();
 	Window::Display();
 }
 

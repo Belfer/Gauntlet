@@ -5,7 +5,8 @@
 #include "Engine/Core/File.hpp"
 #include "Engine/Core/Profiler.hpp"
 
-bool Graphics::Initialize(void* device)
+// TODO: Should the backend be implemented like this?
+/*bool Graphics::Initialize(void* device)
 {
     auto& backend = GetBackend();
     return backend.Initialize_Impl(device);
@@ -135,4 +136,4 @@ void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
     auto& backend = GetBackend();
     backend.DrawIndexed_Impl(attribs);
-}
+}*/
