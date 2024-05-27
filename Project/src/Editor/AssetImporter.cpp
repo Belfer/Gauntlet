@@ -4,6 +4,7 @@
 #include "Engine/Modules/Graphics.hpp"
 #include "Engine/Containers/List.hpp"
 #include "Engine/Containers/HashMap.hpp"
+#include "Framework/Systems/Renderer.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_RESIZE_IMPLEMENTATION

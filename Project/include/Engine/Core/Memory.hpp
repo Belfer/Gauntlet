@@ -8,8 +8,6 @@
 #include <cstdlib>
 #include <utility>
 
-using SizeType = std::size_t;
-
 class Allocator
 {
 public:

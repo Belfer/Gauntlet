@@ -178,7 +178,6 @@ void Renderer::Clean()
 {
 }
 
-
 void Material::CreatePipeline()
 {
     const auto& shader = m_shader.GetData<Shader>();

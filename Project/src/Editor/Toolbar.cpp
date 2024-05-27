@@ -69,7 +69,6 @@ bool Toolbar::IsPaused()
 void Toolbar::Initialize()
 {
 	GoGray();
-	Scene::Load("[assets]/main.scene");
 }
 
 static void Reload()

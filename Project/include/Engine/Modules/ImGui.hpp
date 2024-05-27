@@ -3,7 +3,7 @@
 class ImGuiImpl
 {
 public:
-	static bool Initialize(void* pWindow);
+	static bool Initialize(void* device);
 	static void Shutdown();
 
 	static void NewFrame();

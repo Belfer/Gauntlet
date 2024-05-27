@@ -16,8 +16,6 @@ static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
 
 void ConsoleView::Inspect(bool& show)
 {
-	ImGui::ShowDemoWindow();
-
 	//ImGui::Begin(ICON_FA_TERMINAL"  Console", &show, ImGuiWindowFlags_NoCollapse);
 	//ImGui::BeginListBox("##ConsoleLog");
 	//for (const auto& entry : Log::GetLogs())

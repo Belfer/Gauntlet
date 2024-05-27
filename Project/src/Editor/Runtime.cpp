@@ -73,15 +73,15 @@ static void InitializeUI()
 	const float fontSize = 14.0f;
 	const float iconSize = 12.0f;
 
-	//ImFontConfig config;
-	//config.OversampleH = 8;
-	//config.OversampleV = 8;
-	//io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS, fontSize * uiScale, &config);
-	//static const ImWchar icons_ranges[] = { 0xf000, 0xf3ff, 0 }; // will not be copied by AddFont* so keep in scope.
-	//config.MergeMode = true;
-	//config.OversampleH = 8;
-	//config.OversampleV = 8;
-	//io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &config, icons_ranges);
+	ImFontConfig config;
+	config.OversampleH = 8;
+	config.OversampleV = 8;
+	io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS, fontSize * uiScale, &config);
+	static const ImWchar icons_ranges[] = { 0xf000, 0xf3ff, 0 }; // will not be copied by AddFont* so keep in scope.
+	config.MergeMode = true;
+	config.OversampleH = 8;
+	config.OversampleV = 8;
+	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &config, icons_ranges);
 
 	Toolbar::Initialize();
 	AssetsView::Initialize();

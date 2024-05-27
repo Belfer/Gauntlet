@@ -174,23 +174,25 @@ public:
 		return *(m_pData + index);
 	}
 
-	// Note: Commeting this out for now as I don't want to deal with the HIGH TODO
-	//inline void Remove(SizeType index, SizeType count = 1)
-	//{
-	//	if (index >= m_count)
-	//		return;
-	//
-	//	// HIGH TODO: THIS IS WRONG
-	//	// It assumes deletion occurs at the end of the list!
-	//	// It doesn't re-organize data back if deletion occurs in the middle
-	//	SizeType range = std::min(m_count, index + count);
-	//	for (SizeType i = index; i < range; i++)
-	//	{
-	//		TVal* pObj = m_pData + i;
-	//		pObj->~TVal();
-	//		m_count--;
-	//	}
-	//}
+	inline void Remove(SizeType index, SizeType count = 1)
+	{
+		if (index >= m_count)
+			return;
+		
+		if ((index + count) > m_count)
+			count = m_count - index;
+
+		for (SizeType i = index; i < index + count; ++i)
+		{
+			TVal* pObj = m_pData + i;
+			pObj->~TVal();
+		}
+
+		for (SizeType i = index; i < m_count - count; ++i)
+		{
+			m_pData[i] = m_pData[i + count];
+		}
+	}
 
 	inline void Reserve(SizeType newCapacity)
 	{
@@ -268,6 +270,6 @@ private:
 
 	SizeType m_count = 0;
 	SizeType m_capacity = 0;
-		
+	
 	TVal* m_pData = nullptr;
 };
