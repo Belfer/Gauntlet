@@ -37,7 +37,7 @@
 	url = https://github.com/PortAudio/portaudio.git
 [submodule "Project/extern/assimp"]
 	path = Project/extern/assimp
-	url = git@github.com:assimp/assimp.git
+	url = https://github.com/assimp/assimp.git
 [submodule "Project/extern/Font-Awesome"]
 	path = Project/extern/Font-Awesome
 	url = https://github.com/FortAwesome/Font-Awesome.git
