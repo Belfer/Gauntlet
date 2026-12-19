@@ -1,34 +1,50 @@
 # Gauntlet
 
-A remake of the arcade game [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)) with 3D graphics inspired on [Gauntlet Slayer Edition](https://store.steampowered.com/app/258970/Gauntlet_Slayer_Edition/).
+A 3D dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), built on **bx**, my own C++ engine with an integrated editor.
 
-The point of this remake is to develop an engine with similar capabilities and support for the Raspberry Pi 4.
+![Gameplay](docs/media/gameplay.gif)
 
+![Editor](docs/media/editor.jpg)
 
+## Highlights
 
-## How to build
+- **Custom engine (bx):** ECS, resource system, OpenGL renderer, Bullet physics, PortAudio audio and Wren scripting.
+- **Editor:** dockable panels, scene view with picking and transform gizmos, inspector, asset browser, console and profiler. Press F5 to enter play mode.
+- **Gameplay in script:** player, enemies, items and the third-person camera are Wren scripts you can reload from the editor.
+- **Lighting:** flickering torch lights (the nearest four per object), a cool ambient fill, distance fog, ACES tonemapping and a vignette.
 
-This project supports building and cross-compiling with the latest Visual Studio versions (2019+) with the [CMake plugin](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio?view=msvc-170) installed.
+## Controls
 
-Launch Visual Studio and open a new CMake project by navigating to *"File->Open->CMake"* and opening the main CMakeLists.txt.
+| Editor | |
+|---|---|
+| Right mouse + WASD / QE | Fly camera |
+| Mouse wheel (while flying) | Camera speed |
+| Shift | Move faster |
+| W / E / R | Move / rotate / scale gizmo |
+| F5 | Play / stop |
 
-Alternatively, you can right click on the root folder which has this file and in the drop box menu select *"Open with Visual Studio"*
+| Game | |
+|---|---|
+| WASD | Move |
+| Left mouse | Attack |
+| Right mouse | Block |
+| Shift + F1 | Release the mouse |
 
-After opening Visual Studio will start generating the cache, once it completes without errors there should be five configurations to pick from:
+## Build (Windows)
 
-- Win64-Editor-(Config)-MSVC
-- Win64-Game-(Config)-MSVC
+Requires Visual Studio 2022 and CMake 3.22+.
 
-Where (Config) is either Debug, Release, or Shipping. Editor configurations will include the editor and should not be used for shipping builds.
+```sh
+git clone --recursive <repo-url>
+cmake -S . -B out/editor -G "Visual Studio 17 2022" -A x64 -DBX_BUILD_EDITOR=ON
+cmake --build out/editor --config Release --target Gauntlet
+out/editor/Release/Gauntlet.exe
+```
 
-There should also be two targets called *"Gauntlet.exe"* and *"Gauntlet.exe (Install) (bin\)Guantlet.exe"*, which are the game runtimes, the latter used to package the project.
+Leave out `-DBX_BUILD_EDITOR=ON` to build the standalone game. You can also open the folder in Visual Studio and pick a `Win64-Editor-*` or `Win64-Game-*` configuration.
 
+## Notes
 
-
-### For RPi/Linux (WIP)
-
-When switching to the ARM based platform rsync will need to copy all the assets and source files over, this might take a while so if the connection times-out try deleting the cache and re-generating it.
-
-If you want audio on the raspberry pi you will need to [get the ALSA dev packages](http://www.portaudio.com/docs/v19-doxydocs/compile_linux.html) with:
-
-`sudo apt-get install libasound-dev`
+- `extern/bx` holds the version of bx that shipped with Gauntlet v0.1.1. Its third-party libraries are submodules pinned to the exact commits used in that release.
+- Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
+- Linux/Raspberry Pi builds are a work in progress (`cmake-config.sh`, `cmake-build.sh`). Audio there needs `libasound-dev`.
