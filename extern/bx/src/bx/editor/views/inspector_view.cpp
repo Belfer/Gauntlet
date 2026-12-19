@@ -635,7 +635,7 @@ static bool DrawVec3Control(const String& name, Vec3& value, bool& hasChanged, f
 	float lineHeight = GImGui->Font->FontSize + GImGui->Style.FramePadding.y * 2.0f;
 	ImVec2 buttonSize(lineHeight + 3.0f, lineHeight);
 
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1, 0, 0, 1));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.78f, 0.22f, 0.22f, 1.0f)); // muted axis colour
 	if (ImGui::Button("X", buttonSize))
 	{
 		value.x = resetVal;
@@ -648,7 +648,7 @@ static bool DrawVec3Control(const String& name, Vec3& value, bool& hasChanged, f
 	ImGui::PopItemWidth();
 	ImGui::SameLine();
 
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 1, 0, 1));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.36f, 0.62f, 0.24f, 1.0f)); // muted axis colour
 	if (ImGui::Button("Y", buttonSize))
 	{
 		value.y = resetVal;
@@ -664,7 +664,7 @@ static bool DrawVec3Control(const String& name, Vec3& value, bool& hasChanged, f
 	ImGui::SameLine();
 
 
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 1, 1));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.24f, 0.42f, 0.80f, 1.0f)); // muted axis colour
 	if (ImGui::Button("Z", buttonSize))
 	{
 		value.z = resetVal;
@@ -926,6 +926,10 @@ void InspectorView::Present(bool& show)
 		{
 			Selection::ClearSelection();
 		}
+	}
+	else
+	{
+		ImGui::TextDisabled("Select an object to inspect it.");
 	}
 
 	ImGui::End();

@@ -34,65 +34,73 @@ bool TransformGizmo::Edit(f32 rect[4], const Camera& camera, Transform& trx, boo
                 currentGizmoOperation = ImGuizmo::SCALE;
         }
 
-        ImGui::BeginChild("##GizmoControls", ImVec2(200, 200), true);
+        // Compact toolbar over the top-left of the scene view.
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10.0f);
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.05f, 0.05f, 0.06f, 0.80f));
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6.0f, 6.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.0f, 4.0f));
+        ImGui::BeginChild("##GizmoControls", ImVec2(0, 0),
+            ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding);
 
-        if (ImGui::RadioButton("Translate", currentGizmoOperation == ImGuizmo::TRANSLATE))
+        auto toggleButton = [](const char* label, const char* tooltip, bool active) -> bool
+        {
+            if (active)
+                ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+            const bool pressed = ImGui::Button(label);
+            if (active)
+                ImGui::PopStyleColor();
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+                ImGui::SetTooltip("%s", tooltip);
+            return pressed;
+        };
+
+        if (toggleButton(ICON_FA_ARROWS_ALT, "Move (W)", currentGizmoOperation == ImGuizmo::TRANSLATE))
             currentGizmoOperation = ImGuizmo::TRANSLATE;
         ImGui::SameLine();
-        if (ImGui::RadioButton("Rotate", currentGizmoOperation == ImGuizmo::ROTATE))
+        if (toggleButton(ICON_FA_SYNC_ALT, "Rotate (E)", currentGizmoOperation == ImGuizmo::ROTATE))
             currentGizmoOperation = ImGuizmo::ROTATE;
         ImGui::SameLine();
-        if (ImGui::RadioButton("Scale", currentGizmoOperation == ImGuizmo::SCALE))
+        if (toggleButton(ICON_FA_EXPAND_ALT, "Scale (R)", currentGizmoOperation == ImGuizmo::SCALE))
             currentGizmoOperation = ImGuizmo::SCALE;
-
-        if (ImGui::RadioButton("Universal", currentGizmoOperation == ImGuizmo::UNIVERSAL))
+        ImGui::SameLine();
+        if (toggleButton(ICON_FA_VECTOR_SQUARE, "All", currentGizmoOperation == ImGuizmo::UNIVERSAL))
             currentGizmoOperation = ImGuizmo::UNIVERSAL;
-
-        float matrixTranslation[3], matrixRotation[3], matrixScale[3];
-        ImGuizmo::DecomposeMatrixToComponents(matrix.data, matrixTranslation, matrixRotation, matrixScale);
-        ImGui::InputFloat3("Tr", matrixTranslation);
-        ImGui::InputFloat3("Rt", matrixRotation);
-        ImGui::InputFloat3("Sc", matrixScale);
-        ImGuizmo::RecomposeMatrixFromComponents(matrixTranslation, matrixRotation, matrixScale, matrix.data);
 
         if (currentGizmoOperation != ImGuizmo::SCALE)
         {
-            if (ImGui::RadioButton("Local", currentGizmoMode == ImGuizmo::LOCAL))
-                currentGizmoMode = ImGuizmo::LOCAL;
-            ImGui::SameLine();
-            if (ImGui::RadioButton("World", currentGizmoMode == ImGuizmo::WORLD))
-                currentGizmoMode = ImGuizmo::WORLD;
+            ImGui::SameLine(0.0f, 12.0f);
+            const bool local = currentGizmoMode == ImGuizmo::LOCAL;
+            if (toggleButton(local ? ICON_FA_CUBE " Local" : ICON_FA_GLOBE " World", "Toggle local / world space", false))
+                currentGizmoMode = local ? ImGuizmo::WORLD : ImGuizmo::LOCAL;
         }
 
-        //if (ImGui::IsKeyPressed(ImGuiKey_S))
-        //    useSnap = !useSnap;
+        ImGui::SameLine(0.0f, 12.0f);
+        if (toggleButton(ICON_FA_MAGNET, "Snap", useSnap))
+            useSnap = !useSnap;
 
-        ImGui::Checkbox("##UseSnap", &useSnap);
-        ImGui::SameLine();
-
-        switch (currentGizmoOperation)
+        if (useSnap)
         {
-        case ImGuizmo::TRANSLATE:
-            ImGui::InputFloat3("Unit Snap", &unitSnap[0]);
-            break;
-        case ImGuizmo::ROTATE:
-            ImGui::InputFloat("Angle Snap", &angleSnap);
-            break;
-        case ImGuizmo::SCALE:
-            ImGui::InputFloat("Scale Snap", &scaleSnap);
-            break;
-        }
-        ImGui::Checkbox("Bound Sizing", &boundSizing);
-        if (boundSizing)
-        {
-            ImGui::PushID(3);
-            ImGui::Checkbox("##BoundSizing", &boundSizingSnap);
             ImGui::SameLine();
-            ImGui::InputFloat3("Snap", boundsSnap);
-            ImGui::PopID();
+            ImGui::SetNextItemWidth(56.0f);
+            switch (currentGizmoOperation)
+            {
+            case ImGuizmo::ROTATE:
+                ImGui::DragFloat("##Snap", &angleSnap, 1.0f, 1.0f, 90.0f, "%.0f deg");
+                break;
+            case ImGuizmo::SCALE:
+                ImGui::DragFloat("##Snap", &scaleSnap, 0.01f, 0.01f, 10.0f, "%.2f");
+                break;
+            default:
+                if (ImGui::DragFloat("##Snap", &unitSnap[0], 0.05f, 0.05f, 100.0f, "%.2f"))
+                    unitSnap[1] = unitSnap[2] = unitSnap[0];
+                break;
+            }
         }
 
         ImGui::EndChild();
+        ImGui::PopStyleVar(3);
+        ImGui::PopStyleColor();
     }
 
     ImGuizmo::SetOrthographic(false);

@@ -17,6 +17,8 @@
 #include <exception>
 #include <stdexcept>
 
+#include <cstdlib>
+
 static List<String> g_gameObjectClasses;
 static HashMap<String, GameObjectMetaData> g_gameObjectMetaDataMap;
 
@@ -190,6 +192,7 @@ GameObjectBase& GameObject::Find(Scene& scene, EntityId entityId)
 		if (gameObj->GetEntity().GetId() == entityId)
 			return *gameObj;
 	BX_FAIL("No game object found for entity ID!");
+	std::abort(); // BX_FAIL compiles out in release; never return a dangling reference
 }
 
 GameObjectBase& GameObject::Duplicate(const GameObjectBase& gameObj)

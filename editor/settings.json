@@ -19,7 +19,7 @@
             },
             {
                 "key": "Toolbar Show Profiler",
-                "value": true
+                "value": false
             },
             {
                 "key": "Toolbar Show Console",
@@ -39,23 +39,23 @@
         "value3": [
             {
                 "key": "Scene View Cam Pos X",
-                "value": 3.896960973739624
+                "value": 6.0
             },
             {
                 "key": "Scene View Cam Rot Y",
-                "value": -18717.0
+                "value": 18.0
             },
             {
                 "key": "Scene View Cam Pos Y",
-                "value": 12.144746780395508
+                "value": 19.0
             },
             {
                 "key": "Scene View Cam Rot X",
-                "value": 31.0
+                "value": 38.0
             },
             {
                 "key": "Scene View Cam Pos Z",
-                "value": -13.169108390808106
+                "value": -24.0
             },
             {
                 "key": "Scene View Cam Rot Z",
