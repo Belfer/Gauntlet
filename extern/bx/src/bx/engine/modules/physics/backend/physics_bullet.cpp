@@ -88,12 +88,13 @@ static btTransform ConvertMat4(const Mat4& trx)
     return btTransform(ConvertQuat(r), ConvertVec3(p));
 }
 
-static u32 ConvertColor(const btVector3& color)
+static u32 ConvertColor(const btVector3& color, f32 alpha = 1.0f)
 {
-    u8 r = static_cast<u8>(color.getX() * 255);
-    u8 g = static_cast<u8>(color.getY() * 255);
-    u8 b = static_cast<u8>(color.getZ() * 255);
-    return 0xFF000000 | ((r << 16) | (g << 8) | b);
+    u32 r = static_cast<u8>(color.getX() * 255);
+    u32 g = static_cast<u8>(color.getY() * 255);
+    u32 b = static_cast<u8>(color.getZ() * 255);
+    u32 a = static_cast<u8>(alpha * 255);
+    return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
 static void PackID(btCollisionObject* obj, u64 value)
@@ -121,7 +122,7 @@ public:
         if (!g_debugDrawEnabled)
             return;
 
-        Graphics::DebugLine(ConvertVec3(from), ConvertVec3(to), ConvertColor(color));
+        Graphics::DebugLine(ConvertVec3(from), ConvertVec3(to), ConvertColor(color, 0.55f));
     }
 
     virtual void drawContactPoint(const btVector3& pointOnB, const btVector3& normalOnB, btScalar distance, int lifeTime, const btVector3& color) override
@@ -218,7 +219,34 @@ void Physics::SetDebugDraw(bool enabled)
 
 void Physics::DebugDraw()
 {
-    g_dynamicsWorld->debugDrawWorld();
+    if (!g_debugDrawEnabled)
+        return;
+
+    // Colour each collider by what kind of body it is instead of Bullet's activation
+    // state, which paints almost everything white.
+    const btVector3 staticColor(0.35f, 0.85f, 0.45f);
+    const btVector3 characterColor(0.30f, 0.80f, 1.00f);
+    const btVector3 dynamicColor(1.00f, 0.60f, 0.20f);
+    const btVector3 triggerColor(0.85f, 0.40f, 0.95f);
+
+    const auto& objects = g_dynamicsWorld->getCollisionObjectArray();
+    for (int i = 0; i < objects.size(); ++i)
+    {
+        const btCollisionObject* obj = objects[i];
+        const int flags = obj->getCollisionFlags();
+
+        // Only rigid bodies with mass move; plain collision objects are level geometry.
+        const btRigidBody* body = btRigidBody::upcast(obj);
+        const bool dynamic = body && body->getInvMass() > 0.0f;
+
+        btVector3 color = dynamic ? dynamicColor : staticColor;
+        if (flags & btCollisionObject::CF_CHARACTER_OBJECT)
+            color = characterColor;
+        else if (flags & btCollisionObject::CF_NO_CONTACT_RESPONSE)
+            color = triggerColor;
+
+        g_dynamicsWorld->debugDrawObject(obj->getWorldTransform(), obj->getCollisionShape(), color);
+    }
 }
 
 CastHitResult Physics::RayCast(const Vec3& origin, const Vec3& direction, f32 distance, CollisionFlags group, CollisionFlags mask)

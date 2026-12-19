@@ -237,7 +237,7 @@ static bool InitializeDebugDraw()
     glEnableVertexArrayAttrib(g_debugVao, 0);
     glVertexArrayAttribBinding(g_debugVao, 0, 0);
 
-    glVertexArrayAttribFormat(g_debugVao, 1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vec3));
+    glVertexArrayAttribFormat(g_debugVao, 1, GL_BGRA, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vec3)); // colors are packed 0xAARRGGBB
     glEnableVertexArrayAttrib(g_debugVao, 1);
     glVertexArrayAttribBinding(g_debugVao, 1, 0);
 
@@ -1000,8 +1000,13 @@ void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, 
 {
     glNamedBufferData(g_debugVbo, vertices.size() * sizeof(DebugVertex), vertices.data(), GL_DYNAMIC_DRAW);
     
-    glDisable(GL_DEPTH_TEST);
-    //glEnable(GL_DEPTH_TEST);
+    // Lines are depth tested against the scene (so walls hide what is behind them),
+    // but don't write depth, and are alpha blended so dense wireframes stay readable.
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_FALSE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     glUseProgram(g_debugShader);
     glProgramUniformMatrix4fv(g_debugShader, glGetUniformLocation(g_debugShader, "ViewProjMtx"), 1, GL_FALSE, (GLfloat*)&viewProj);
@@ -1012,4 +1017,7 @@ void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, 
 
     glUseProgram(0);
     glBindVertexArray(0);
+
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
 }

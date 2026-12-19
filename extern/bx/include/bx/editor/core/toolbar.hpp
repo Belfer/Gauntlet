@@ -1,5 +1,7 @@
 #pragma once
 
+struct ImFont;
+
 class Toolbar
 {
 public:
@@ -12,4 +14,7 @@ public:
 	static bool IsPlaying();
 	static bool IsPaused();
 	static bool ConsumeNextFrame();
+
+	// Icon-only font rasterized at a large size, for crisp asset thumbnails.
+	static ImFont* GetLargeIconFont();
 };

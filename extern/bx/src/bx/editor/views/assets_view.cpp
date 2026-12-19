@@ -3,6 +3,7 @@
 #include "bx/Editor/core/assets.hpp"
 #include "bx/Editor/core/selection.hpp"
 #include "bx/Editor/core/asset_importer.hpp"
+#include "bx/editor/core/toolbar.hpp"
 
 #include <bx/engine/core/File.hpp>
 #include <bx/engine/core/Time.hpp>
@@ -196,7 +197,23 @@ static const char* GetAssetIcon(bool isDirectory, const String& extension)
 	}
 }
 
-static void ShowAssetIcon(f32 iconScale, f32 cellSize, TreeNodeId id, const Asset& asset)
+// Tints each asset type so the grid can be scanned by colour as well as by shape.
+static ImVec4 GetAssetIconColor(bool isDirectory, const String& extension)
+{
+	if (isDirectory)						return ImVec4(0.95f, 0.70f, 0.32f, 1.0f); // amber
+	if (extension == "scene")				return ImVec4(0.98f, 0.55f, 0.25f, 1.0f);
+	if (extension == "gameobject")			return ImVec4(0.45f, 0.75f, 0.98f, 1.0f);
+	if (extension == "wren")				return ImVec4(0.55f, 0.85f, 0.50f, 1.0f);
+	if (extension == "shader")				return ImVec4(0.75f, 0.60f, 0.98f, 1.0f);
+	if (extension == "mesh")				return ImVec4(0.50f, 0.80f, 0.85f, 1.0f);
+	if (extension == "material")			return ImVec4(0.95f, 0.55f, 0.70f, 1.0f);
+	if (extension == "texture" || extension == "png") return ImVec4(0.85f, 0.80f, 0.45f, 1.0f);
+	if (extension == "skeleton" || extension == "animation") return ImVec4(0.85f, 0.85f, 0.80f, 1.0f);
+	if (extension == "wav" || extension == "ogg" || extension == "audio") return ImVec4(0.40f, 0.85f, 0.75f, 1.0f);
+	return ImVec4(0.60f, 0.62f, 0.66f, 1.0f);
+}
+
+static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 {
 	ObjectRef selected = Selection::GetSelected();
 
@@ -215,18 +232,23 @@ static void ShowAssetIcon(f32 iconScale, f32 cellSize, TreeNodeId id, const Asse
 		}
 	}
 
-	if (isSelected)
-		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.26f, 0.59f, 0.98f, 1.00f)); // Light blue color
-
-	ImGui::SetWindowFontScale(iconScale);
-	if (ImGui::Button(GetAssetIcon(asset.isDirectory, asset.extension), ImVec2(cellSize, cellSize)))
+	// Flat tiles: no background until hovered, accent tint when selected.
+	const ImGuiStyle& style = ImGui::GetStyle();
+	ImGui::PushStyleColor(ImGuiCol_Button, isSelected ? style.Colors[ImGuiCol_HeaderActive] : ImVec4(0, 0, 0, 0));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, style.Colors[ImGuiCol_HeaderHovered]);
+	ImGui::PushStyleColor(ImGuiCol_Text, GetAssetIconColor(asset.isDirectory, asset.extension));
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 6.0f);
+	ImGui::PushFont(Toolbar::GetLargeIconFont());
+	if (ImGui::Button(GetAssetIcon(asset.isDirectory, asset.extension), ImVec2(cellSize, cellSize * 0.8f)))
 	{
 		if (!asset.isDirectory)
 			Selection::SetSelected(Object<TreeNodeId>(id));
 		else
 			g_selectedFolder = id;
 	}
-	ImGui::SetWindowFontScale(1.0f);
+	ImGui::PopFont();
+	ImGui::PopStyleVar();
+	ImGui::PopStyleColor(3);
 
 	if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 	{
@@ -283,12 +305,9 @@ static void ShowAssetIcon(f32 iconScale, f32 cellSize, TreeNodeId id, const Asse
 		}
 	}
 
-	if (isSelected)
-		ImGui::PopStyleColor();
-
 }
 
-static void ShowAssetLabel(TreeNodeId id, const Asset& asset)
+static void ShowAssetLabel(f32 cellSize, TreeNodeId id, const Asset& asset)
 {
 	if (g_fileEditNode == id)
 	{
@@ -316,8 +335,17 @@ static void ShowAssetLabel(TreeNodeId id, const Asset& asset)
 	}
 	else
 	{
-		// Show file name text
-		ImGui::TextWrapped(asset.name.c_str());
+		// Show the file name on one centred line, shortened with an ellipsis when too long.
+		String label = asset.name;
+		if (ImGui::CalcTextSize(label.c_str()).x > cellSize)
+		{
+			while (label.size() > 1 && ImGui::CalcTextSize((label + "...").c_str()).x > cellSize)
+				label.pop_back();
+			label += "...";
+		}
+		const f32 labelWidth = ImGui::CalcTextSize(label.c_str()).x;
+		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (cellSize - labelWidth) * 0.5f);
+		ImGui::TextUnformatted(label.c_str());
 
 		// Show tooltip of full path when hovering with delay
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
@@ -342,9 +370,8 @@ static void ShowGridList(const ImGuiTextFilter& filter)
 		return;
 
 	const float cellPadding = 10.0f;
-	const float cellSize = 100.0f;
+	const float cellSize = 88.0f;
 	const int columns = (int)((ImGui::GetContentRegionAvail().x + cellPadding) / (cellSize + cellPadding));
-	const float iconScale = 5.0f;
 
 	TreeNodeId deleteFile = INVALID_TREENODE_ID;
 
@@ -368,8 +395,8 @@ static void ShowGridList(const ImGuiTextFilter& filter)
 
 			ImGui::BeginGroup();
 
-			ShowAssetIcon(iconScale, cellSize, childId, child.data);
-			ShowAssetLabel(childId, child.data);
+			ShowAssetIcon(cellSize, childId, child.data);
+			ShowAssetLabel(cellSize, childId, child.data);
 			
 			ImGui::EndGroup();
 			ImGui::NextColumn();

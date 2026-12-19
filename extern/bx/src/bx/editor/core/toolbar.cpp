@@ -44,6 +44,7 @@ static bool show_profiler = false;
 static float ok_timer = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
+static ImFont* g_largeIconFont = nullptr;
 
 static void StyleLight();
 static void StyleDark();
@@ -146,7 +147,18 @@ void Toolbar::Initialize()
 	config.OversampleV = 8;
 	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &config, icons_ranges);
 
+	// Large icons are rasterized at their display size instead of scaling the small font up.
+	ImFontConfig largeConfig;
+	largeConfig.OversampleH = 2;
+	largeConfig.OversampleV = 2;
+	g_largeIconFont = io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, 44.0f * uiScale, &largeConfig, icons_ranges);
+
 	InspectorView::Initialize();
+}
+
+ImFont* Toolbar::GetLargeIconFont()
+{
+	return g_largeIconFont ? g_largeIconFont : ImGui::GetFont();
 }
 
 void Toolbar::Shutdown()

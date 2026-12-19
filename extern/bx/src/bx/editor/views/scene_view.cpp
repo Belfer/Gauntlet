@@ -480,6 +480,45 @@ static void LoadGameObject(const char* path)
     }
 }
 
+static void ShowOverlayBar()
+{
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.05f, 0.05f, 0.06f, 0.80f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6.0f, 6.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.0f, 4.0f));
+    ImGui::BeginChild("##SceneOverlay", ImVec2(0, 0),
+        ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding);
+
+    // Scene name without the "[assets]/" prefix and extension.
+    String scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
+    const SizeType slash = scene.find_last_of("\\/");
+    if (slash != String::npos)
+        scene = scene.substr(slash + 1);
+    const SizeType dot = scene.find_last_of('.');
+    if (dot != String::npos)
+        scene = scene.substr(0, dot);
+
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextDisabled(ICON_FA_MAP " %s", scene.c_str());
+
+    ImGui::SameLine(0.0f, 10.0f);
+    if (g_physicsDebugDraw)
+        ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+    if (ImGui::Button(ICON_FA_DRAW_POLYGON))
+    {
+        g_physicsDebugDraw = !g_physicsDebugDraw;
+        Physics::SetDebugDraw(g_physicsDebugDraw);
+    }
+    if (g_physicsDebugDraw)
+        ImGui::PopStyleColor();
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+        ImGui::SetTooltip("Show physics colliders");
+
+    ImGui::EndChild();
+    ImGui::PopStyleVar(3);
+    ImGui::PopStyleColor();
+}
+
 void SceneView::Present(bool& show)
 {
     ObjectRef selected = Selection::GetSelected();
@@ -509,14 +548,11 @@ void SceneView::Present(bool& show)
     ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_renderTarget), contentRegionAvail, ImVec2(0, 1), ImVec2(1, 0));
     ImGui::SetCursorScreenPos(gizmoPos);
 
-    // Overlay: scene name and debug toggle in the top-left corner.
-    const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
+    // Overlay bar in the top-left corner: scene name and view toggles. The transform
+    // gizmo draws its own bar right after this one, on the same row.
     ImGui::SetCursorScreenPos(ImVec2(gizmoPos.x + 10.0f, gizmoPos.y + 8.0f));
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextDisabled("%s", scene.c_str());
-    ImGui::SameLine(0.0f, 16.0f);
-    if (ImGui::Checkbox("Physics", &g_physicsDebugDraw))
-        Physics::SetDebugDraw(g_physicsDebugDraw);
+    ShowOverlayBar();
+    ImGui::SameLine(0.0f, 0.0f);
     
     bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || ImGui::IsWindowHovered();
     if (sceneActive)
