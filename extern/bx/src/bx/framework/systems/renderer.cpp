@@ -11,9 +11,12 @@
 #include <bx/engine/core/data.hpp>
 #include <bx/engine/core/profiler.hpp>
 #include <bx/engine/core/resource.hpp>
+#include <bx/engine/core/time.hpp>
 #include <bx/engine/containers/tree.hpp>
 #include <bx/engine/modules/graphics.hpp>
 #include <bx/engine/modules/window.hpp>
+
+#include <cmath>
 
 struct ViewData
 {
@@ -25,7 +28,15 @@ struct ViewData
 struct ConstantData
 {
     ViewData view;
+    Vec4 frame = Vec4(0, 0, 0, 0); // x: time (s), y: viewport width, z: viewport height
 };
+
+// Must match NUM_LIGHTS in the lit shaders.
+static constexpr SizeType MAX_LIGHTS = 32;
+
+// Background colour, kept in step with FOG_COLOR in the lit shaders so distant
+// geometry fades into it.
+static const f32 CLEAR_COLOR[] = { 0.11f, 0.10f, 0.12f, 1.0f };
 
 struct LightData
 {
@@ -141,13 +152,32 @@ void Renderer::SetPipelineOverride(const GraphicsHandle pipeline)
 
 Vec4i Renderer::GetLightIndices(const Vec3& pos)
 {
-    Vec4i res = Vec4i(-1, -1, -1, -1);
+    // Pick the four lights that contribute most at this position, so large
+    // scenes with many torches still light each object from the nearest ones.
+    struct Candidate { i32 index; f32 weight; };
+    Candidate best[4] = { { -1, 0.0f }, { -1, 0.0f }, { -1, 0.0f }, { -1, 0.0f } };
+
     for (SizeType i = 0; i < m_impl->lights.size(); ++i)
     {
-        if (i >= 4) break;
-        res[i] = static_cast<i32>(i);
+        const LightData& light = m_impl->lights[i];
+        Vec3 delta = light.position - pos;
+        const f32 dist = std::sqrt(delta.SqrMagnitude());
+        const f32 atten = light.constant + light.linear_cutoff * dist + light.quadratic_outerCutoff * dist * dist;
+        const f32 weight = light.intensity / Math::Max(atten, 0.0001f);
+
+        for (i32 slot = 0; slot < 4; ++slot)
+        {
+            if (best[slot].index == -1 || weight > best[slot].weight)
+            {
+                for (i32 j = 3; j > slot; --j)
+                    best[j] = best[j - 1];
+                best[slot] = { static_cast<i32>(i), weight };
+                break;
+            }
+        }
     }
-    return res;
+
+    return Vec4i(best[0].index, best[1].index, best[2].index, best[3].index);
 }
 
 void Renderer::UpdateAnimators()
@@ -196,7 +226,8 @@ void Renderer::UpdateLights()
             light.linear_cutoff = l.GetLinear();
             light.quadratic_outerCutoff = l.GetQuadratic();
             light.color = l.GetColor();
-            m_impl->lights.emplace_back(light);
+            if (m_impl->lights.size() < MAX_LIGHTS)
+                m_impl->lights.emplace_back(light);
         });
 
     BufferData bufferData;
@@ -321,12 +352,18 @@ void Renderer::DrawCommands()
     }
 }
 
-void Renderer::BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx)
+const f32* Renderer::GetClearColor()
+{
+    return CLEAR_COLOR;
+}
+
+void Renderer::BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight)
 {
     ConstantData constants;
     constants.view.viewMtx = viewMtx;
     constants.view.projMtx = projMtx;
     constants.view.viewProjMtx = viewProjMtx;
+    constants.frame = Vec4(Time::GetTime(), viewportWidth, viewportHeight, 0.0f);
 
     BufferData bufferData;
     bufferData.dataSize = sizeof(ConstantData);
@@ -350,11 +387,10 @@ void Renderer::Render()
         const f32 viewport[] = { 0.0f, 0.0f, (f32)w, (f32)h };
         Graphics::SetViewport(viewport);
 
-        const f32 clearColor[] = { 0.1f, 0.1f, 0.1f, 1.0f };
-        Graphics::ClearRenderTarget(renderTarget, clearColor);
+        Graphics::ClearRenderTarget(renderTarget, CLEAR_COLOR);
         Graphics::ClearDepthStencil(depthStencil, GraphicsClearFlags::DEPTH, 1.0f, 0);
         
-        BindConstants(view.viewMtx, view.projMtx, view.viewProjMtx);
+        BindConstants(view.viewMtx, view.projMtx, view.viewProjMtx, (f32)w, (f32)h);
         DrawCommands();
 
         Graphics::DrawDebugLines(view.viewProjMtx);

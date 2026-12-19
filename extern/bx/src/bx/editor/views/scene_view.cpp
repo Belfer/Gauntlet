@@ -40,12 +40,16 @@
 #include <ImGuizmo.h>
 #include <IconsFontAwesome5.h>
 
+#include <cmath>
+
 #define SCENE_PAYLOAD_HEADER "SCEN"
 
 static Vec2 s_mousePos;
 static Transform g_sceneTrx;
 static Camera g_sceneCam;
 static Vec3 g_eulerAngles;
+static Vec3 g_camVelocity;      // smoothed fly-camera velocity (world space)
+static f32 g_camSpeedScale = 1.0f; // adjusted with the mouse wheel while flying
 
 static ImVec2 g_sceneSize;
 
@@ -216,12 +220,20 @@ static void Update(const ImVec2& size)
     f32 dy = s_mousePos.y - mousePos.y;
     s_mousePos = mousePos;
 
+    Vec3 targetVelocity = Vec3(0, 0, 0);
+
     if (Input::GetMouseButton(MouseButton::MOUSE_BUTTON_RIGHT))
     {
         f32 s = Data::GetFloat("Scene View Cam Look Speed", 0.5f, DataTarget::EDITOR);
         g_eulerAngles += Vec3(-dy * s, dx * s, 0);
         g_eulerAngles.x = Math::Clamp(g_eulerAngles.x, -89.0f, 89.0f);
+        g_eulerAngles.y = std::remainder(g_eulerAngles.y, 360.0f); // keep yaw bounded
         g_sceneTrx.SetRotation(Quat::Euler(g_eulerAngles.x, g_eulerAngles.y, g_eulerAngles.z));
+
+        // Mouse wheel while flying changes speed; Shift moves faster.
+        const f32 wheel = ImGui::GetIO().MouseWheel;
+        if (wheel != 0.0f)
+            g_camSpeedScale = Math::Clamp(g_camSpeedScale * (wheel > 0.0f ? 1.2f : 1.0f / 1.2f), 0.1f, 10.0f);
 
         Vec3 move = Vec3(Input::GetAxis(GamepadAxis::STICK_LEFT_X), 0, -Input::GetAxis(GamepadAxis::STICK_LEFT_Y));
         if (Input::GetKey(Key::W))
@@ -241,14 +253,21 @@ static void Update(const ImVec2& size)
         if (lsq > 1)
             Vec3::Normalize(move);
 
-        f32 speed = Data::GetFloat("Scene View Cam Move Speed", 50.f, DataTarget::EDITOR);
+        f32 speed = Data::GetFloat("Scene View Cam Move Speed", 50.f, DataTarget::EDITOR) * g_camSpeedScale;
+        if (ImGui::IsKeyDown(ImGuiKey_LeftShift))
+            speed *= 3.0f;
         f32 dz = Data::GetFloat("Scene View Cam Input Dead Zone", 0.1f, DataTarget::EDITOR);
         speed = lsq > dz ? speed : 0;
-        move = move * speed * Time::GetDeltaTime();
 
-        move = g_sceneTrx.GetRotation() * move;
-        g_sceneTrx.SetPosition(g_sceneTrx.GetPosition() + move);
+        targetVelocity = g_sceneTrx.GetRotation() * (move * speed);
     }
+
+    // Ease towards the target velocity so starts and stops feel smooth
+    // (frame-rate independent exponential smoothing).
+    const f32 dt = Time::GetDeltaTime();
+    const f32 t = 1.0f - std::exp(-12.0f * dt);
+    g_camVelocity = g_camVelocity + (targetVelocity - g_camVelocity) * t;
+    g_sceneTrx.SetPosition(g_sceneTrx.GetPosition() + g_camVelocity * dt);
 
     g_sceneTrx.Update();
     g_sceneCam.SetView(Mat4::LookAt(g_sceneTrx.GetPosition(), g_sceneTrx.GetPosition() + (g_sceneTrx.GetRotation() * Vec3::Forward()), Vec3::Up()));
@@ -366,11 +385,10 @@ static void Render(const ImVec2& size)
     // Render to the normal color render target
     Graphics::SetRenderTarget(g_renderTarget, g_depthStencil);
 
-    const f32 clearColor[] = { 0, 0, 0, 1 };
-    Graphics::ClearRenderTarget(g_renderTarget, clearColor);
+    Graphics::ClearRenderTarget(g_renderTarget, Renderer::GetClearColor());
     Graphics::ClearDepthStencil(g_depthStencil, GraphicsClearFlags::DEPTH, 1.0f, 0);
 
-    renderer.BindConstants(g_sceneCam.GetView(), g_sceneCam.GetProjection(), g_sceneCam.GetViewProjection());
+    renderer.BindConstants(g_sceneCam.GetView(), g_sceneCam.GetProjection(), g_sceneCam.GetViewProjection(), g_sceneSize.x, g_sceneSize.y);
     renderer.DrawCommands();
 
     Physics::DebugDraw();
@@ -382,7 +400,8 @@ static void Render(const ImVec2& size)
     Graphics::SetRenderTarget(g_renderTargetIDs, g_depthStencil);
 
     Graphics::SetPipeline(g_pipeline);
-    Graphics::ClearRenderTarget(g_renderTargetIDs, clearColor);
+    const f32 clearIds[] = { 0, 0, 0, 1 };
+    Graphics::ClearRenderTarget(g_renderTargetIDs, clearIds);
     Graphics::ClearDepthStencil(g_depthStencil, GraphicsClearFlags::DEPTH, 1.0f, 0);
 
     BufferData bufferData;
@@ -488,12 +507,13 @@ void SceneView::Present(bool& show)
     ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_renderTarget), contentRegionAvail, ImVec2(0, 1), ImVec2(1, 0));
     ImGui::SetCursorScreenPos(gizmoPos);
 
+    // Overlay: scene name and debug toggle in the top-left corner.
     const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-    ImGui::Text("Current Scene: %s", scene.c_str());
-
-    ImGui::Text("Physics Debug Draw: ");
-    ImGui::SameLine();
-    if (ImGui::Checkbox("##PhysicsDebugDraw", &g_physicsDebugDraw))
+    ImGui::SetCursorScreenPos(ImVec2(gizmoPos.x + 10.0f, gizmoPos.y + 8.0f));
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextDisabled("%s", scene.c_str());
+    ImGui::SameLine(0.0f, 16.0f);
+    if (ImGui::Checkbox("Physics", &g_physicsDebugDraw))
         Physics::SetDebugDraw(g_physicsDebugDraw);
     
     bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || ImGui::IsWindowHovered();
@@ -518,13 +538,15 @@ void SceneView::Present(bool& show)
 
     if (!usingGizmo && ImGui::IsMouseClicked(0) && ImGui::IsWindowHovered()) // Left mouse button
     {
+        // Pick in image space (the ID target is flipped vertically).
         ImVec2 mousePos = ImGui::GetMousePos();
-        ImVec2 windowPos = ImGui::GetWindowPos();
-        ImVec2 windowSize = ImGui::GetWindowSize();
-        ImVec2 relMousePos = ImVec2(mousePos.x - windowPos.x, windowPos.y + windowSize.y - mousePos.y);
-        
+        f32 px = mousePos.x - gizmoPos.x;
+        f32 py = gizmoPos.y + contentRegionAvail.y - mousePos.y;
+        px = Math::Clamp(px, 0.0f, Math::Max(0.0f, contentRegionAvail.x - 1.0f));
+        py = Math::Clamp(py, 0.0f, Math::Max(0.0f, contentRegionAvail.y - 1.0f));
+
         u64 pixelData = 0;
-        Graphics::ReadPixels((u32)relMousePos.x, (u32)relMousePos.y, 1, 1, &pixelData, g_renderTargetIDs);
+        Graphics::ReadPixels((u32)px, (u32)py, 1, 1, &pixelData, g_renderTargetIDs);
         if (pixelData != 0)
         {
             Selection::SetSelected(Object<Entity>(pixelData));

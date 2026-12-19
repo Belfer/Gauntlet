@@ -10,6 +10,7 @@ layout (std140) uniform ConstantBuffer
     mat4 ViewMtx;
     mat4 ProjMtx;
     mat4 ViewProjMtx;
+    vec4 FrameParams; // x: time (s), y: viewport width, z: viewport height
 };
 
 layout (std140) uniform ModelBuffer

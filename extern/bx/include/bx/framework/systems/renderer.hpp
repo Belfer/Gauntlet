@@ -20,7 +20,10 @@ public:
 	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count);
 	void DrawCommands();
 
-	void BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx);
+	void BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight);
+
+	// Background colour used by every view; matches the fog colour of the lit shaders.
+	static const f32* GetClearColor();
 
 private:
 	void Initialize() override;
