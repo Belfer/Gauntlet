@@ -2,32 +2,32 @@
 
 #include "bx/engine/core/type.hpp"
 #include "bx/engine/core/math.hpp"
+#include "bx/engine/containers/string.hpp"
 
-using AudioHandle = u64;
-constexpr AudioHandle AUDIO_INVALID_HANDLE = -1;
-
-struct ChannelInfo
-{
-};
-
-struct AudioInfo
-{
-	List<f32> samples;
-};
-
+// Small software mixer: clips are decoded once (OGG via stb_vorbis) and cached by path,
+// then mixed into a stereo output stream. Everything here is called from the main thread;
+// the backend guards what the audio thread reads.
 class Audio
 {
 public:
-	static AudioHandle GetDefaultChannel();
+	// Decodes and caches a clip. Returns false if the file can't be read.
+	static bool Preload(const String& path);
 
-	static void CreateChannel(const ChannelInfo& info);
-	static void DestroyChannel(const AudioHandle channel);
-	static void SetChannelVolume(const AudioHandle channel, f32 volume);
+	// Fire-and-forget sound, not positioned.
+	static void Play(const String& path, f32 volume, f32 pitch);
 
-	static void CreateAudio(const AudioInfo& info);
-	static void DestroyAudio(const AudioHandle audio);
-	static void PlayAudio(const AudioHandle channel, const AudioHandle audio);
-	static void StopAudio(const AudioHandle channel, const AudioHandle audio);
+	// Sound at a world position: fades with distance from the listener and is panned left/right.
+	static void PlayAt(const String& path, const Vec3& position, f32 volume, f32 pitch);
+
+	// Looping background track. Starting a new track crossfades from the old one.
+	static void PlayMusic(const String& path, f32 volume, f32 fadeSeconds);
+	static void StopMusic(f32 fadeSeconds);
+
+	// Stops every sound, used when leaving play mode in the editor.
+	static void StopAll();
+
+	static void SetListener(const Vec3& position, const Vec3& right);
+	static void SetMasterVolume(f32 volume);
 
 private:
 	friend class Runtime;

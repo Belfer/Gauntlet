@@ -8,6 +8,7 @@
 #include "bx/editor/views/settings_view.hpp"
 #include "bx/editor/views/gameobject_view.hpp"
 #include "bx/editor/views/console_view.hpp"
+#include <bx/engine/modules/audio.hpp>
 
 #include <bx/engine/core/time.hpp>
 #include <bx/engine/core/version.hpp>
@@ -70,6 +71,7 @@ static void TogglePlay()
 	else
 	{
 		paused = false;
+		Audio::StopAll();
 		Runtime::Reload();
 		Scene::Load(scene);
 		Window::SetCursorMode(CursorMode::NORMAL);

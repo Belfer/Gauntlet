@@ -125,10 +125,11 @@ elseif (BX_GRAPHICS_BACKEND STREQUAL "Vulkan")
 
 endif ()
 
+# STB lib (stb_vorbis is used by the audio module, stb_image by the editor importer)
+add_library (stb INTERFACE)
+set_property(TARGET stb APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/stb)
+
 if (BX_BUILD_EDITOR)
-	# STB lib
-	add_library (stb INTERFACE)
-	set_property(TARGET stb APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/stb)
 
 	# Assimp
 	add_subdirectory (assimp)
