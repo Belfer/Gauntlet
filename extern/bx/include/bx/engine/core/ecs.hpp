@@ -1,7 +1,6 @@
 #pragma once
 
-// TODO: Review this ECS implementation, it's basic but it worked in previous versions.
-// However, it's old and needs a lot of improvements, especially on the memory management side.
+// Basic ECS: components live in per-type pools with stable addresses (see Pool).
 
 #include "bx/engine/core/uuid.hpp"
 #include "bx/engine/core/macros.hpp"

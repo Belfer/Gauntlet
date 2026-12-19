@@ -4,8 +4,11 @@
 #include "bx/engine/core/macros.hpp"
 #include "bx/engine/containers/list.hpp"
 
-// TODO: THIS WAS MADE FOR THE ECS IT'S OLD
-// DON'T USE FOR OTHER STUFF UNTIL IT'S READY!
+#include <deque>
+
+// Fixed-slot pool used by the ECS. Slots are stored in a std::deque so that growing
+// the pool never moves existing elements: references and pointers to components stay
+// valid when more entities or components are created.
 
 class IPool
 {
@@ -29,10 +32,8 @@ public:
     Pool(TData initializer, SizeType size)
         : m_initializer(initializer)
     {
-        m_used.resize(size);
-        m_data.resize(size);
-
-        std::fill(std::begin(m_used), std::end(m_used), false);
+        m_used.resize(size, false);
+        m_data.resize(size, m_initializer);
     }
     virtual ~Pool() {}
 
@@ -172,13 +173,12 @@ public:
 private:
     inline void Resize(SizeType size)
     {
-        // TODO: This assert is a placeholder until the ECS can handle resizing
-        BX_ASSERT(false, "TODO: The ECS doesn't support resizing!");
-        m_used.resize((m_used.size() + 1) * 2, false);
-        m_data.resize((m_data.size() + 1) * 2, m_initializer);
+        // Appending to a deque keeps existing element addresses stable.
+        m_used.resize(size, false);
+        m_data.resize(size, m_initializer);
     }
 
     TData m_initializer;
     List<bool> m_used;
-    List<TData> m_data;
+    std::deque<TData> m_data;
 };
