@@ -51,6 +51,8 @@ struct TextureImpl
     GLuint rbo = 0;
 
     GLuint64 handle = 0;
+
+    bool depthOnly = false; // depth texture used as its own render target (e.g. shadow maps)
 };
 
 struct ResourceBindingImpl
@@ -72,7 +74,8 @@ struct PipelineImpl
     GLuint program = 0;
     GLuint vao = 0;
 
-    GLenum faceCull = GL_CCW;
+    bool cullEnable = true;
+    GLenum frontFace = GL_CCW;
 
     bool depthEnable = true;
     bool blendEnable = true;

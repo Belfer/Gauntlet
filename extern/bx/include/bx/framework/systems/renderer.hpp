@@ -7,8 +7,6 @@
 class Renderer : public System
 {
 public:
-	void SetPipelineOverride(const GraphicsHandle pipeline);
-
 	Vec4i GetLightIndices(const Vec3& pos);
 
 	void UpdateAnimators();
@@ -19,6 +17,10 @@ public:
 
 	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count);
 	void DrawCommands();
+
+	// Renders torch shadow maps for the lights nearest viewPos. Call after
+	// UpdateLights and CollectDrawCommands, before binding the view's target.
+	void RenderShadows(const Vec3& viewPos);
 
 	void BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight);
 

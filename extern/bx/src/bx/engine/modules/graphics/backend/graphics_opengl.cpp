@@ -299,7 +299,7 @@ bool Graphics::Initialize(void* device)
 #ifdef BX_GRAPHICS_OPENGLES_BACKEND
     if (!gladLoadGLES2Loader((GLADloadproc)glfwGetProcAddress))
     {
-        ENGINE_LOGE("Failed to initialize GLAD GLES!");
+        BX_LOGE("Failed to initialize GLAD GLES!");
         return false;
     }
 #endif
@@ -398,9 +398,12 @@ void Graphics::SetRenderTarget(const GraphicsHandle renderTarget, const Graphics
     }
 
     const auto& renderTarget_impl = GetImpl(renderTarget, s_textures);
-    
-    //GLenum drawBuffers[1] = { GL_COLOR_ATTACHMENT0 };
-    //glNamedFramebufferDrawBuffers(framebuffer, 1, drawBuffers);
+    if (renderTarget_impl.depthOnly)
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, renderTarget_impl.fbo);
+        return;
+    }
+
     glNamedFramebufferTexture(renderTarget_impl.fbo, GL_COLOR_ATTACHMENT0, renderTarget_impl.texture, 0);
 
     if (depthStencil != INVALID_GRAPHICS_HANDLE)
@@ -429,17 +432,13 @@ void Graphics::ClearRenderTarget(const GraphicsHandle rt, const float clearColor
 {
     glClearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
     glClear(GL_COLOR_BUFFER_BIT);
-
-    //const float color[] = { 0.1f, 0.1f, 0.1f, 1.0f };
-    //glClearBufferfv(GL_COLOR, 0, color);
 }
 
 void Graphics::ClearDepthStencil(const GraphicsHandle dt, GraphicsClearFlags flags, float depth, int stencil)
 {
-    GLbitfield mask = GL_DEPTH_BUFFER_BIT;
-    glClear(mask);
-
-    //glClearBufferfi(GL_DEPTH_STENCIL, 0, 1.0f, 0);
+    glDepthMask(GL_TRUE);
+    glClearDepth(depth);
+    glClear(GL_DEPTH_BUFFER_BIT);
 }
 
 GraphicsHandle Graphics::CreateShader(const ShaderInfo& info)
@@ -501,6 +500,7 @@ static GLenum GetTextureFormat(TextureFormat format)
     case TextureFormat::RGBA8_UNORM: return GL_RGBA8;
     case TextureFormat::RG32_UINT: return GL_RG32UI;
     case TextureFormat::D24_UNORM_S8_UINT: return GL_DEPTH24_STENCIL8;
+    case TextureFormat::D32_FLOAT: return GL_DEPTH_COMPONENT32F;
 
     default:
         BX_FAIL("Texture format not supported!");
@@ -508,8 +508,43 @@ static GLenum GetTextureFormat(TextureFormat format)
     }
 }
 
+// A sampleable depth texture that is also its own render target. Sampled with
+// hardware depth comparison (sampler2DShadow) and bilinear filtering.
+static GraphicsHandle CreateDepthTexture(const TextureInfo& info)
+{
+    TextureImpl texture_impl;
+    texture_impl.depthOnly = true;
+
+    glCreateTextures(GL_TEXTURE_2D, 1, &texture_impl.texture);
+    glTextureStorage2D(texture_impl.texture, 1, GetTextureFormat(info.format), info.width, info.height);
+
+    glCreateSamplers(1, &texture_impl.sampler);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+
+    glCreateFramebuffers(1, &texture_impl.fbo);
+    glNamedFramebufferTexture(texture_impl.fbo, GL_DEPTH_ATTACHMENT, texture_impl.texture, 0);
+    glNamedFramebufferDrawBuffer(texture_impl.fbo, GL_NONE);
+    glNamedFramebufferReadBuffer(texture_impl.fbo, GL_NONE);
+
+#ifdef GRAPHICS_BINDLESS
+    texture_impl.handle = glGetTextureSamplerHandleARB(texture_impl.texture, texture_impl.sampler);
+    glMakeTextureHandleResidentARB(texture_impl.handle);
+#endif
+
+    s_textures.insert(std::make_pair(texture_impl.texture, texture_impl));
+    return texture_impl.texture;
+}
+
 GraphicsHandle Graphics::CreateTexture(const TextureInfo& info)
 {
+    if (info.format == TextureFormat::D32_FLOAT)
+        return CreateDepthTexture(info);
+
     TextureImpl texture_impl;
 
     GLenum format = GetTextureFormat(info.format);
@@ -641,6 +676,7 @@ GraphicsHandle Graphics::CreateResourceBinding(const ResourceBindingInfo& info)
 
 void Graphics::DestroyResourceBinding(const GraphicsHandle resources)
 {
+    s_resources.erase(resources);
 }
 
 void Graphics::BindResource(const GraphicsHandle resources, const char* name, GraphicsHandle resource)
@@ -741,6 +777,8 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
     pipeline_impl.vao = vao_handle;
     pipeline_impl.depthEnable = info.depthEnable;
     pipeline_impl.blendEnable = info.blendEnable;
+    pipeline_impl.cullEnable = info.faceCull != PipelineFaceCull::NONE;
+    pipeline_impl.frontFace = info.faceCull == PipelineFaceCull::CW ? GL_CW : GL_CCW;
     s_pipelines.insert(std::make_pair(program_handle, pipeline_impl));
 
     return program_handle;
@@ -748,6 +786,13 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
 
 void Graphics::DestroyPipeline(const GraphicsHandle pipeline)
 {
+    auto it = s_pipelines.find(pipeline);
+    if (it == s_pipelines.end())
+        return;
+
+    glDeleteProgram(it->second.program);
+    glDeleteVertexArrays(1, &it->second.vao);
+    s_pipelines.erase(it);
 }
 
 void Graphics::SetPipeline(const GraphicsHandle pipeline)
@@ -755,8 +800,8 @@ void Graphics::SetPipeline(const GraphicsHandle pipeline)
     auto& pipeline_impl = GetImpl(pipeline, s_pipelines);
     pipeline_impl.bufferCount = 0;
 
-    glEnable(GL_CULL_FACE);
-    glFrontFace(pipeline_impl.faceCull);
+    pipeline_impl.cullEnable ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
+    glFrontFace(pipeline_impl.frontFace);
 
     pipeline_impl.depthEnable ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
     pipeline_impl.blendEnable ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
@@ -783,7 +828,11 @@ void Graphics::CommitResources(const GraphicsHandle pipeline, const GraphicsHand
             {
                 const auto& buffer_impl = GetImpl(entry.second.handle, s_buffers);
 
+                // Skip blocks this shader doesn't declare (avoids GL_INVALID_VALUE).
                 GLuint location = glGetUniformBlockIndex(pipeline_impl.program, entry.first.c_str());
+                if (location == GL_INVALID_INDEX)
+                    break;
+
                 GLuint binding = pipeline_impl.bufferCount++;
 
                 glUniformBlockBinding(pipeline_impl.program, location, binding);
@@ -799,6 +848,8 @@ void Graphics::CommitResources(const GraphicsHandle pipeline, const GraphicsHand
                 const auto& texture_impl = GetImpl(entry.second.handle, s_textures);
 
                 GLint location = glGetUniformLocation(pipeline_impl.program, entry.first.c_str());
+                if (location < 0)
+                    break;
 
 #ifdef GRAPHICS_BINDLESS
                 glUniformHandleui64ARB(location, texture_impl.handle);
@@ -901,6 +952,12 @@ GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& 
 
 void Graphics::DestroyBuffer(const GraphicsHandle buffer)
 {
+    auto it = s_buffers.find(buffer);
+    if (it == s_buffers.end())
+        return;
+
+    glDeleteBuffers(1, &it->second.handle);
+    s_buffers.erase(it);
 }
 
 void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)

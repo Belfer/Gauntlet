@@ -379,6 +379,8 @@ static void Render(const ImVec2& size)
             }
         });
 
+    renderer.RenderShadows(g_sceneTrx.GetPosition());
+
     const f32 viewport[] = { 0.0f, 0.0f, g_sceneSize.x, g_sceneSize.y };
     Graphics::SetViewport(viewport);
 

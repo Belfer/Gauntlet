@@ -20,6 +20,7 @@ layout (std140) uniform ModelBuffer
     mat4 WorldMtx;
     mat4 MeshMtx;
     ivec4 LightIndices;
+    vec4 ModelParams; // x: receives shadows
 };
 
 #define NUM_BONES 100
@@ -39,6 +40,7 @@ out float Frag_ViewDist;
 
 flat out ivec4 Frag_LightIndices;
 flat out vec4 Frag_FrameParams;
+flat out float Frag_ReceiveShadows;
 
 void main()
 {
@@ -63,6 +65,7 @@ void main()
     Frag_ViewDist = length((ViewMtx * WorldPosition).xyz);
     Frag_LightIndices = LightIndices;
     Frag_FrameParams = FrameParams;
+    Frag_ReceiveShadows = ModelParams.x;
 
     gl_Position = ViewProjMtx * WorldPosition;
 }
@@ -81,6 +84,7 @@ in float Frag_ViewDist;
 
 flat in ivec4 Frag_LightIndices;
 flat in vec4 Frag_FrameParams;
+flat in float Frag_ReceiveShadows;
 
 uniform sampler2D Albedo;
 
@@ -107,6 +111,54 @@ layout (std140) uniform LightBuffer
 {
     Light Lights[NUM_LIGHTS];
 };
+
+// Torch shadows: per shadow-casting light, six cube faces in one depth atlas
+// (row = shadowMapIndex, column = face). Depth is distance to light / far.
+#define SHADOW_CASTERS 4 // Must match SHADOW_CASTERS in renderer.cpp
+layout (std140) uniform ShadowBuffer
+{
+    mat4 ShadowMtx[SHADOW_CASTERS * 6];
+    vec4 ShadowParams; // x: far distance, yz: atlas texel size
+};
+uniform sampler2DShadow ShadowMap;
+
+float ShadowFactor(int slot, vec3 lightPos, vec3 N)
+{
+    if (slot < 0 || slot >= SHADOW_CASTERS || Frag_ReceiveShadows < 0.5)
+        return 1.0;
+
+    float far = ShadowParams.x;
+    vec3 toFrag = Frag_Position - lightPos;
+    float dist = length(toFrag);
+    if (dist >= far)
+        return 1.0;
+
+    // Push the lookup off the surface to avoid self-shadowing (acne).
+    vec3 p = Frag_Position + N * (0.03 + 0.004 * dist);
+    vec3 d = p - lightPos;
+    vec3 a = abs(d);
+    int face = (a.x >= a.y && a.x >= a.z) ? (d.x > 0.0 ? 0 : 1)
+             : (a.y >= a.z)               ? (d.y > 0.0 ? 2 : 3)
+                                          : (d.z > 0.0 ? 4 : 5);
+
+    vec4 clip = ShadowMtx[slot * 6 + face] * vec4(p, 1.0);
+    vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+
+    vec2 tile = vec2(1.0 / 6.0, 1.0 / float(SHADOW_CASTERS));
+    vec2 texel = ShadowParams.yz;
+    vec2 cell = vec2(float(face), float(slot));
+    vec2 lo = cell * tile + texel * 1.5;
+    vec2 hi = (cell + 1.0) * tile - texel * 1.5;
+    vec2 base = (cell + uv) * tile;
+    float ref = length(d) / far - 0.002;
+
+    // 3x3 bilinear PCF for soft edges, kept inside this face's tile.
+    float lit = 0.0;
+    for (int y = -1; y <= 1; y++)
+        for (int x = -1; x <= 1; x++)
+            lit += texture(ShadowMap, vec3(clamp(base + vec2(x, y) * texel, lo, hi), ref));
+    return lit / 9.0;
+}
 
 // Look: warm torch light over a cool, dark ambient, fading into fog.
 const vec3  AMBIENT_SKY    = vec3(0.055, 0.065, 0.100); // light from above (cool)
@@ -151,7 +203,9 @@ vec3 ShadeLights(vec3 N, vec3 albedo)
         float NdotL = clamp((dot(N, L) + 0.15) / 1.15, 0.0, 1.0);
         float attenuation = 1.0 / (light.constant + light.linear_cutoff * dist + light.quadratic_outerCutoff * dist * dist);
 
-        Lo += albedo * NdotL * light.color * light.intensity * attenuation * Flicker(index);
+        float shadow = ShadowFactor(light.shadowMapIndex, light.position, N);
+
+        Lo += albedo * NdotL * light.color * light.intensity * attenuation * Flicker(index) * shadow;
     }
     return Lo;
 }
