@@ -12,6 +12,7 @@ A 3D dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipe
 - **Editor:** dockable panels, scene view with picking and transform gizmos, inspector, asset browser, console and profiler. Press F5 to enter play mode.
 - **Gameplay in script:** player, enemies, items and the third-person camera are Wren scripts you can reload from the editor.
 - **Lighting:** flickering torch lights (the nearest four per object), a cool ambient fill, distance fog, ACES tonemapping and a vignette.
+- **Torch shadows:** the four torches nearest the camera cast soft omnidirectional shadows (six cube faces per light in one depth atlas, 3x3 PCF).
 
 ## Controls
 
