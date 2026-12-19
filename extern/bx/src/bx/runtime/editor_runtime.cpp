@@ -111,6 +111,7 @@ int Runtime::Launch(int argc, char** argv)
 			SystemManager::Update();
 			Scene::GetCurrent().Update();
 			Script::Update();
+			Scene::ApplyPendingLoad();
 		}
 
 		Graphics::NewFrame();

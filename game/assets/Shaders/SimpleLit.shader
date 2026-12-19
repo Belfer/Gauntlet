@@ -18,7 +18,8 @@ layout (std140) uniform ModelBuffer
     mat4 WorldMtx;
     mat4 MeshMtx;
     ivec4 LightIndices;
-    vec4 ModelParams; // x: receives shadows
+    vec4 ModelParams;
+    vec4 ModelHighlight; // rgb: colour, a: amount (hit flash, interactable glow) // x: receives shadows
 };
 
 out vec3 Frag_Position;
@@ -32,6 +33,7 @@ out float Frag_ViewDist;
 flat out ivec4 Frag_LightIndices;
 flat out vec4 Frag_FrameParams;
 flat out float Frag_ReceiveShadows;
+flat out vec4 Frag_Highlight;
 
 void main()
 {
@@ -48,6 +50,7 @@ void main()
     Frag_LightIndices = LightIndices;
     Frag_FrameParams = FrameParams;
     Frag_ReceiveShadows = ModelParams.x;
+    Frag_Highlight = ModelHighlight;
 
     gl_Position = ViewProjMtx * WorldPosition;
 }
@@ -67,6 +70,7 @@ in float Frag_ViewDist;
 flat in ivec4 Frag_LightIndices;
 flat in vec4 Frag_FrameParams;
 flat in float Frag_ReceiveShadows;
+flat in vec4 Frag_Highlight;
 
 uniform sampler2D Albedo;
 
@@ -218,6 +222,6 @@ void main()
     vec3 ambient = albedoLinear * mix(AMBIENT_GROUND, AMBIENT_SKY, N.y * 0.5 + 0.5);
     vec3 color = ambient + ShadeLights(N, albedoLinear);
 
-    Out_Color = vec4(FinalColor(color), albedo.a);
+    Out_Color = vec4(mix(FinalColor(color), Frag_Highlight.rgb, Frag_Highlight.a), albedo.a);
 }
 #endif

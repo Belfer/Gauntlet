@@ -3,8 +3,6 @@
 
 #include <bx/engine/core/time.hpp>
 
-#define ENABLE_INTERPOLATION
-
 Animator::Animator()
 {
 	// Dummy so compiler doesn't optimize away this source file
@@ -49,90 +47,75 @@ static f32 GetScaleFactor(f32 time, f32 lastTimeStamp, f32 nextTimeStamp)
     return scaleFactor;
 }
 
-Mat4 InterpolatePosition(const Animation::Keyframes& keys, f32 time)
+// Local transform of one bone, kept as separate parts so two poses can be blended.
+struct BonePose
+{
+    Vec3 position = Vec3(0, 0, 0);
+    Quat rotation = Quat(0, 0, 0, 1);
+    Vec3 scale = Vec3(1, 1, 1);
+};
+
+static Vec3 SamplePosition(const Animation::Keyframes& keys, f32 time)
 {
     if (keys.positionKeys.size() == 1)
-        return Mat4::Translate(keys.positionKeys[0].position);
+        return keys.positionKeys[0].position;
 
-    SizeType p0Index = GetPositionIndex(keys, time);
-    SizeType p1Index = p0Index + 1;
-
-    f32 scaleFactor = GetScaleFactor(
-        time,
-        keys.positionKeys[p0Index].timeStamp,
-        keys.positionKeys[p1Index].timeStamp);
-
-#ifdef ENABLE_INTERPOLATION
-    Vec3 finalPosition = Vec3::Lerp(
-        keys.positionKeys[p0Index].position,
-        keys.positionKeys[p1Index].position,
-        scaleFactor);
-#else
-    Vec3 finalPosition = keys.positionKeys[p0Index].position;
-#endif
-
-    return Mat4::Translate(finalPosition);
+    const SizeType i0 = GetPositionIndex(keys, time);
+    const f32 t = GetScaleFactor(time, keys.positionKeys[i0].timeStamp, keys.positionKeys[i0 + 1].timeStamp);
+    return Vec3::Lerp(keys.positionKeys[i0].position, keys.positionKeys[i0 + 1].position, t);
 }
 
-Mat4 InterpolateRotation(const Animation::Keyframes& keys, f32 time)
+static Quat SampleRotation(const Animation::Keyframes& keys, f32 time)
 {
     if (keys.rotationKeys.size() == 1)
-        return Mat4::Rotate(keys.rotationKeys[0].rotation);
+        return keys.rotationKeys[0].rotation;
 
-    SizeType p0Index = GetRotationIndex(keys, time);
-    SizeType p1Index = p0Index + 1;
-    f32 scaleFactor = GetScaleFactor(
-        time,
-        keys.rotationKeys[p0Index].timeStamp,
-        keys.rotationKeys[p1Index].timeStamp);
-
-#ifdef ENABLE_INTERPOLATION
-    Quat finalRotation = Quat::Slerp(
-        keys.rotationKeys[p0Index].rotation,
-        keys.rotationKeys[p1Index].rotation,
-        scaleFactor);
-#else
-    Quat finalRotation = keys.rotationKeys[p0Index].rotation;
-#endif
-    
-    return Mat4::Rotate(finalRotation.Normalized());
+    const SizeType i0 = GetRotationIndex(keys, time);
+    const f32 t = GetScaleFactor(time, keys.rotationKeys[i0].timeStamp, keys.rotationKeys[i0 + 1].timeStamp);
+    return Quat::Slerp(keys.rotationKeys[i0].rotation, keys.rotationKeys[i0 + 1].rotation, t);
 }
 
-Mat4 InterpolateScale(const Animation::Keyframes& keys, f32 time)
+static Vec3 SampleScale(const Animation::Keyframes& keys, f32 time)
 {
     if (keys.scaleKeys.size() == 1)
-        return Mat4::Scale(keys.scaleKeys[0].scale);
+        return keys.scaleKeys[0].scale;
 
-    SizeType p0Index = GetScaleIndex(keys, time);
-    SizeType p1Index = p0Index + 1;
-    f32 scaleFactor = GetScaleFactor(
-        time,
-        keys.scaleKeys[p0Index].timeStamp,
-        keys.scaleKeys[p1Index].timeStamp);
-
-#ifdef ENABLE_INTERPOLATION
-    Vec3 finalScale = Vec3::Lerp(
-        keys.scaleKeys[p0Index].scale,
-        keys.scaleKeys[p1Index].scale,
-        scaleFactor);
-#else
-    Vec3 finalScale = keys.scaleKeys[p0Index].scale;
-#endif
-
-    return Mat4::Scale(finalScale);
+    const SizeType i0 = GetScaleIndex(keys, time);
+    const f32 t = GetScaleFactor(time, keys.scaleKeys[i0].timeStamp, keys.scaleKeys[i0 + 1].timeStamp);
+    return Vec3::Lerp(keys.scaleKeys[i0].scale, keys.scaleKeys[i0 + 1].scale, t);
 }
 
-static Mat4 ComputeBoneTransform(const Animation& anim, const String& boneName, const Skeleton::Bone& bone, f32 time)
+// Returns false when the clip doesn't animate this bone (it keeps its bind pose).
+static bool SamplePose(const Animation& anim, const String& boneName, f32 time, BonePose& pose)
 {
     auto it = anim.GetChannels().find(boneName);
     if (it == anim.GetChannels().end())
-        return bone.local;
+        return false;
 
-    const auto& keyframes = it->second;
-    Mat4 translation = InterpolatePosition(keyframes, time);
-    Mat4 rotation = InterpolateRotation(keyframes, time);
-    Mat4 scale = InterpolateScale(keyframes, time);
-    return translation * rotation * scale;
+    pose.position = SamplePosition(it->second, time);
+    pose.rotation = SampleRotation(it->second, time);
+    pose.scale = SampleScale(it->second, time);
+    return true;
+}
+
+static Mat4 ComposePose(const BonePose& pose)
+{
+    Quat rotation = pose.rotation;
+    return Mat4::Translate(pose.position) * Mat4::Rotate(rotation.Normalized()) * Mat4::Scale(pose.scale);
+}
+
+// Advances a clip's playhead in ticks; returns true when a non-looping clip has reached its end.
+static bool AdvanceTime(const Animation& anim, f32& time, f32 speed, bool looping)
+{
+    time += speed * anim.GetTicksPerSecond() * Time::GetDeltaTime();
+    if (looping)
+    {
+        time = std::fmod(time, anim.GetDuration());
+        return false;
+    }
+
+    time = Math::Min(time, anim.GetDuration());
+    return time >= anim.GetDuration();
 }
 
 void Animator::Update()
@@ -150,15 +133,26 @@ void Animator::Update()
     const auto& anim = GetAnimation(m_current);
     if (!anim) return;
 
-    // Update animation data
     const auto& animData = anim.GetData();
-    m_time += m_speed * animData.GetTicksPerSecond() * Time::GetDeltaTime();
-    m_time = m_looping ? std::fmod(m_time, animData.GetDuration()) : Math::Min(m_time, animData.GetDuration());
-    
-    if (!m_looping && m_time >= animData.GetDuration())
-    {
+    if (AdvanceTime(animData, m_time, m_speed, m_looping))
         m_hasEnded = true;
+
+    // Crossfade: keep playing the previous clip until the blend completes.
+    const Animation* prevData = nullptr;
+    if (m_blend < 1.0f && m_previous != -1 && m_previous < m_animations.size() && m_animations[m_previous])
+    {
+        prevData = &m_animations[m_previous].GetData();
+        AdvanceTime(*prevData, m_previousTime, m_speed, m_previousLooping);
+        m_blend = Math::Min(m_blend + Time::GetDeltaTime() / m_blendTime, 1.0f);
     }
+    else
+    {
+        m_blend = 1.0f;
+        m_previous = -1;
+    }
+
+    // Smoothstep the weight so the fade eases in and out.
+    const f32 weight = m_blend * m_blend * (3.0f - 2.0f * m_blend);
 
     const auto& skelData = m_skeleton.GetData();
     const auto& boneTree = skelData.GetBoneTree();
@@ -171,12 +165,32 @@ void Animator::Update()
         {
             auto nodeBoneIdx = boneMap.find(node.data)->second;
             const auto& bone = bones[nodeBoneIdx];
-            Mat4 boneMatrix = ComputeBoneTransform(animData, node.data, bone, m_time);
+
+            BonePose pose, prevPose;
+            const bool hasPose = SamplePose(animData, node.data, m_time, pose);
+            const bool hasPrev = prevData && SamplePose(*prevData, node.data, m_previousTime, prevPose);
+
+            Mat4 boneMatrix = bone.local;
+            if (hasPose && hasPrev)
+            {
+                BonePose blended;
+                blended.position = Vec3::Lerp(prevPose.position, pose.position, weight);
+                blended.rotation = Quat::Slerp(prevPose.rotation, pose.rotation, weight);
+                blended.scale = Vec3::Lerp(prevPose.scale, pose.scale, weight);
+                boneMatrix = ComposePose(blended);
+            }
+            else if (hasPose)
+            {
+                boneMatrix = ComposePose(pose);
+            }
+            else if (hasPrev)
+            {
+                boneMatrix = ComposePose(prevPose);
+            }
 
             Mat4 worldMatrix = parentMatrix * boneMatrix;
 
-            Mat4 finalBoneMatrix = worldMatrix * bone.offset;
-            m_boneMatrices[nodeBoneIdx] = finalBoneMatrix;
+            m_boneMatrices[nodeBoneIdx] = worldMatrix * bone.offset;
             m_boneMatrices2[nodeBoneIdx] = worldMatrix;
 
             return worldMatrix;

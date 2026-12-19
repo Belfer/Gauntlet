@@ -6,6 +6,8 @@
 #include "bx/framework/components/mesh_renderer.hpp"
 #include "bx/framework/components/animator.hpp"
 #include "bx/framework/components/light.hpp"
+#include "bx/framework/systems/particles.hpp"
+#include "bx/framework/systems/ui.hpp"
 
 #include <bx/engine/core/file.hpp>
 #include <bx/engine/core/data.hpp>
@@ -137,6 +139,87 @@ void main()
 }
 )";
 
+// Procedural night sky, seen above the roofless dungeon. Drawn after opaque geometry
+// at the far plane so it only fills pixels nothing else covered.
+struct SkyData
+{
+    Mat4 invViewProj = Mat4::Identity();
+    Vec4 cameraPos = Vec4(0, 0, 0, 0); // w: time (s)
+};
+
+static const char* SKY_VERTEX_SRC = R"(
+layout (std140) uniform SkyBuffer
+{
+    mat4 InvViewProj;
+    vec4 CameraPos;
+};
+
+noperspective out vec3 Frag_Dir;
+
+void main()
+{
+    // One triangle that covers the screen.
+    vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+    gl_Position = vec4(pos, 0.99999, 1.0);
+
+    vec4 far = InvViewProj * vec4(pos, 1.0, 1.0);
+    Frag_Dir = far.xyz / far.w - CameraPos.xyz;
+}
+)";
+
+static const char* SKY_PIXEL_SRC = R"(
+layout (std140) uniform SkyBuffer
+{
+    mat4 InvViewProj;
+    vec4 CameraPos;
+};
+
+noperspective in vec3 Frag_Dir;
+
+layout (location = 0) out vec4 Out_Color;
+
+// Matches the clear colour, so the horizon melts into the fog of distant walls.
+const vec3 HORIZON = vec3(0.110, 0.100, 0.120);
+const vec3 ZENITH  = vec3(0.020, 0.028, 0.070);
+const vec3 MOON_DIR = normalize(vec3(-0.45, 0.55, 0.70));
+
+float Hash(vec3 p)
+{
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+void main()
+{
+    vec3 dir = normalize(Frag_Dir);
+    float up = clamp(dir.y, 0.0, 1.0);
+
+    vec3 color = mix(HORIZON, ZENITH, pow(up, 0.6));
+
+    // A faint violet band low in the sky.
+    color += vec3(0.05, 0.02, 0.08) * exp(-abs(dir.y - 0.12) * 9.0);
+
+    // Stars: one candidate per cell, soft dot, slow twinkle.
+    vec3 cell = floor(dir * 140.0);
+    float h = Hash(cell);
+    if (h > 0.985)
+    {
+        vec3 center = (cell + 0.5 + (vec3(Hash(cell + 1.7), Hash(cell + 3.1), Hash(cell + 5.3)) - 0.5) * 0.6) / 140.0;
+        float d = length(dir - normalize(center)) * 140.0;
+        float twinkle = 0.6 + 0.4 * sin(CameraPos.w * (1.0 + h * 3.0) + h * 40.0);
+        color += vec3(0.85, 0.85, 1.0) * smoothstep(0.35, 0.0, d) * twinkle * smoothstep(0.0, 0.25, up);
+    }
+
+    // Moon disc and glow.
+    float m = dot(dir, MOON_DIR);
+    color += vec3(0.90, 0.88, 0.80) * smoothstep(0.9988, 0.9993, m);
+    color += vec3(0.20, 0.22, 0.32) * pow(max(m, 0.0), 64.0) * 0.6;
+
+    Out_Color = vec4(color, 1.0);
+}
+)";
+
 // Background colour, kept in step with FOG_COLOR in the lit shaders so distant
 // geometry fades into it.
 static const f32 CLEAR_COLOR[] = { 0.11f, 0.10f, 0.12f, 1.0f };
@@ -165,6 +248,7 @@ struct ModelData
     Mat4 meshMtx = Mat4::Identity();
     Vec4i lightIndices = Vec4i(-1, -1, -1, -1);
     Vec4 params = Vec4(1, 0, 0, 0); // x: receives shadows
+    Vec4 highlight = Vec4(0, 0, 0, 0); // rgb: colour, a: amount
 };
 
 struct DrawCommandData
@@ -181,7 +265,8 @@ struct DrawCommandData
     GraphicsHandle animResources = INVALID_GRAPHICS_HANDLE;
 
     bool castShadows = true;
-    bool visible = true; // false for shadow-only renderers
+    bool visible = true;  // false for shadow-only renderers
+    bool blended = false; // transparent material, drawn after the sky
 };
 
 class Renderer::Impl
@@ -201,6 +286,12 @@ public:
     GraphicsHandle shadowShaders[3] = { INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE };
     GraphicsHandle shadowPipeline = INVALID_GRAPHICS_HANDLE;
     GraphicsHandle shadowSkinnedPipeline = INVALID_GRAPHICS_HANDLE;
+
+    // Sky
+    GraphicsHandle skyShaders[2] = { INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE };
+    GraphicsHandle skyPipeline = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle skyBuffer = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle skyResources = INVALID_GRAPHICS_HANDLE;
 
     List<ViewData> views;
     List<LightData> lights;
@@ -322,6 +413,44 @@ void Renderer::Initialize()
         Graphics::BindResource(m_impl->shadowResources, "ShadowPassBuffer", m_impl->shadowPassBuffer);
         Graphics::BindResource(m_impl->shadowResources, "ModelBuffer", m_impl->modelBuffer);
     }
+
+    // Sky
+    {
+        ShaderInfo info;
+        info.shaderType = ShaderType::VERTEX;
+        info.source = SKY_VERTEX_SRC;
+        m_impl->skyShaders[0] = Graphics::CreateShader(info);
+        info.shaderType = ShaderType::PIXEL;
+        info.source = SKY_PIXEL_SRC;
+        m_impl->skyShaders[1] = Graphics::CreateShader(info);
+
+        PipelineInfo pipelineInfo;
+        pipelineInfo.numRenderTargets = 1;
+        pipelineInfo.renderTargetFormats[0] = Graphics::GetColorBufferFormat();
+        pipelineInfo.depthStencilFormat = Graphics::GetDepthBufferFormat();
+        pipelineInfo.topology = PipelineTopology::TRIANGLES;
+        pipelineInfo.faceCull = PipelineFaceCull::NONE;
+        pipelineInfo.depthEnable = true;
+        pipelineInfo.depthWrite = false;
+        pipelineInfo.vertShader = m_impl->skyShaders[0];
+        pipelineInfo.pixelShader = m_impl->skyShaders[1];
+        m_impl->skyPipeline = Graphics::CreatePipeline(pipelineInfo);
+
+        m_impl->skyBuffer = CreateUniformBuffer();
+
+        ResourceBindingElement resourceElems[] =
+        {
+            ResourceBindingElement { ShaderType::VERTEX, "SkyBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC }
+        };
+        ResourceBindingInfo resourceBindingInfo;
+        resourceBindingInfo.resources = resourceElems;
+        resourceBindingInfo.numResources = 1;
+        m_impl->skyResources = Graphics::CreateResourceBinding(resourceBindingInfo);
+        Graphics::BindResource(m_impl->skyResources, "SkyBuffer", m_impl->skyBuffer);
+    }
+
+    Particles::Initialize();
+    UI::Initialize();
 }
 
 void Renderer::Shutdown()
@@ -340,6 +469,15 @@ void Renderer::Shutdown()
 
     Graphics::DestroyResourceBinding(m_impl->resources);
     Graphics::DestroyResourceBinding(m_impl->shadowResources);
+
+    Graphics::DestroyPipeline(m_impl->skyPipeline);
+    Graphics::DestroyShader(m_impl->skyShaders[0]);
+    Graphics::DestroyShader(m_impl->skyShaders[1]);
+    Graphics::DestroyBuffer(m_impl->skyBuffer);
+    Graphics::DestroyResourceBinding(m_impl->skyResources);
+
+    UI::Shutdown();
+    Particles::Shutdown();
 
     delete m_impl;
     m_impl = nullptr;
@@ -437,6 +575,8 @@ void Renderer::Update()
     UpdateAnimators();
     UpdateCameras();
     UpdateLights();
+
+    Particles::Update(Time::GetDeltaTime());
 }
 
 void Renderer::CollectDrawCommands()
@@ -486,6 +626,7 @@ void Renderer::CollectDrawCommands()
                 cmd.model.worldMtx = trx.GetMatrix();
                 cmd.model.lightIndices = lightIndices;
                 cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0, 0, 0);
+                cmd.model.highlight = mr.GetHighlight();
 
                 cmd.vbuffers = meshData.GetVertexBuffers();
                 cmd.ibuffer = meshData.GetIndexBuffer();
@@ -494,7 +635,8 @@ void Renderer::CollectDrawCommands()
                 cmd.matResources = materialData.GetResources();
                 cmd.animResources = animResources;
 
-                cmd.castShadows = shadowMode != ShadowCastingMode::OFF;
+                cmd.blended = materialData.IsBlended();
+                cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
                 cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
 
                 m_impl->drawCmds.emplace_back(cmd);
@@ -524,9 +666,14 @@ void Renderer::DrawCommand(const GraphicsHandle pipeline, u32 numResourceBinding
 
 void Renderer::DrawCommands()
 {
+    DrawCommandList(false);
+}
+
+void Renderer::DrawCommandList(bool blended)
+{
     for (const auto& cmd : m_impl->drawCmds)
     {
-        if (!cmd.visible)
+        if (!cmd.visible || cmd.blended != blended)
             continue;
 
         BufferData bufferData;
@@ -546,6 +693,24 @@ void Renderer::DrawCommands()
 
         DrawCommand(cmd.pipeline, 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
     }
+}
+
+void Renderer::DrawSky(const Vec3& cameraPos, const Mat4& viewProjMtx)
+{
+    SkyData sky;
+    sky.invViewProj = viewProjMtx.Inverse();
+    sky.cameraPos = Vec4(cameraPos.x, cameraPos.y, cameraPos.z, Time::GetTime());
+    Graphics::UpdateBuffer(m_impl->skyBuffer, BufferData(&sky, sizeof(SkyData)));
+
+    Graphics::SetPipeline(m_impl->skyPipeline);
+    Graphics::CommitResources(m_impl->skyPipeline, m_impl->skyResources);
+    Graphics::Draw(DrawAttribs(3));
+}
+
+void Renderer::DrawTransparent(const Mat4& viewMtx, const Mat4& viewProjMtx)
+{
+    DrawCommandList(true);
+    Particles::Render(viewMtx, viewProjMtx);
 }
 
 // Rough visibility test of a bounding sphere against one 90 degree cube face.
@@ -678,7 +843,14 @@ void Renderer::Render()
         
         BindConstants(view.viewMtx, view.projMtx, view.viewProjMtx, (f32)w, (f32)h);
         DrawCommands();
+        DrawSky(view.position, view.viewProjMtx);
+        DrawTransparent(view.viewMtx, view.viewProjMtx);
 
         Graphics::DrawDebugLines(view.viewProjMtx);
+
+        UI::SetCamera(view.viewProjMtx, (f32)w, (f32)h);
     }
+
+    // The game UI goes on top of the (last) view.
+    UI::Render();
 }

@@ -14,6 +14,7 @@
 #include <bx/engine/modules/window.hpp>
 #include <bx/engine/modules/graphics.hpp>
 #include <bx/engine/modules/physics.hpp>
+#include <bx/engine/modules/audio.hpp>
 #include <bx/engine/modules/script.hpp>
 #include <bx/engine/modules/imgui.hpp>
 
@@ -86,6 +87,7 @@ int Runtime::Launch(int argc, char** argv)
 		SystemManager::Update();
 		Scene::GetCurrent().Update();
 		Script::Update();
+		Scene::ApplyPendingLoad();
 		
 		Graphics::NewFrame();
 		ImGuiImpl::NewFrame();
@@ -141,6 +143,7 @@ bool Runtime::Initialize()
 	}
 
 	Physics::Initialize();
+	Audio::Initialize();
 
 	Module::Initialize();
 	Script::Initialize();
@@ -167,6 +170,7 @@ void Runtime::Shutdown()
 	ImGuiImpl::Shutdown();
 	Graphics::Shutdown();
 	Physics::Shutdown();
+	Audio::Shutdown();
 	Input::Shutdown(Window::GetDevicePtr());
 	Window::Destroy();
 	Data::Shutdown();

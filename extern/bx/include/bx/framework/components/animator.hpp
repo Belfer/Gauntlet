@@ -68,15 +68,27 @@ public:
 	}
 
 	inline SizeType GetCurrent() const { return m_current; }
+	// Switching clips crossfades from the pose of the old clip over GetBlendTime() seconds.
 	inline void SetCurrent(SizeType current)
 	{
 		if (m_current == current)
 			return;
 
+		if (m_current != -1 && m_blendTime > 0.0f)
+		{
+			m_previous = m_current;
+			m_previousTime = m_time;
+			m_previousLooping = m_looping;
+			m_blend = 0.0f;
+		}
+
 		m_current = current;
 		m_time = 0.f;
 		m_hasEnded = false;
 	}
+
+	inline f32 GetBlendTime() const { return m_blendTime; }
+	inline void SetBlendTime(f32 seconds) { m_blendTime = seconds; }
 
 	inline bool HasEnded() const { return m_hasEnded; }
 	inline f32 GetDuration(SizeType index) const
@@ -147,6 +159,13 @@ private:
 
 	f32 m_time = 0;
 	SizeType m_current = -1;
+
+	// Crossfade state: the clip being faded out and how far the fade has got (0..1).
+	SizeType m_previous = -1;
+	f32 m_previousTime = 0;
+	bool m_previousLooping = true;
+	f32 m_blend = 1.0f;
+	f32 m_blendTime = 0.15f;
 	f32 m_speed = 1.0f;
 	bool m_looping = true;
 	bool m_hasEnded = false;

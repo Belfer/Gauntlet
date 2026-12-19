@@ -593,10 +593,12 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info, const BufferData
 
 #ifdef GRAPHICS_BINDLESS
     glCreateSamplers(1, &texture_impl.sampler);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    // Model textures are small colour palettes and want NEAREST; UI atlases ask for LINEAR.
+    const bool linear = info.flags & TextureFlags::LINEAR_FILTER;
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, linear ? GL_LINEAR : GL_NEAREST);
+    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
     
     glCreateTextures(GL_TEXTURE_2D, 1, &texture_impl.texture);
     glTextureStorage2D(texture_impl.texture, 1, internalFormat, info.width, info.height);
@@ -776,7 +778,9 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
     pipeline_impl.program = program_handle;
     pipeline_impl.vao = vao_handle;
     pipeline_impl.depthEnable = info.depthEnable;
+    pipeline_impl.depthWrite = info.depthWrite;
     pipeline_impl.blendEnable = info.blendEnable;
+    pipeline_impl.blendDst = info.blend == PipelineBlend::ADDITIVE ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA;
     pipeline_impl.cullEnable = info.faceCull != PipelineFaceCull::NONE;
     pipeline_impl.frontFace = info.faceCull == PipelineFaceCull::CW ? GL_CW : GL_CCW;
     s_pipelines.insert(std::make_pair(program_handle, pipeline_impl));
@@ -804,8 +808,9 @@ void Graphics::SetPipeline(const GraphicsHandle pipeline)
     glFrontFace(pipeline_impl.frontFace);
 
     pipeline_impl.depthEnable ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
+    glDepthMask(pipeline_impl.depthWrite ? GL_TRUE : GL_FALSE);
     pipeline_impl.blendEnable ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_SRC_ALPHA, pipeline_impl.blendDst);
 
     glDisable(GL_DITHER);
 

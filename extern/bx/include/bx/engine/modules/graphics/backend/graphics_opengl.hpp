@@ -78,7 +78,9 @@ struct PipelineImpl
     GLenum frontFace = GL_CCW;
 
     bool depthEnable = true;
+    bool depthWrite = true;
     bool blendEnable = true;
+    GLenum blendDst = GL_ONE_MINUS_SRC_ALPHA;
 
     GLuint bufferCount = 0;
 };

@@ -10,6 +10,7 @@
 #include <cereal/types/polymorphic.hpp>
 
 #include "bx/framework/gameobject.serial.hpp"
+#include "bx/framework/systems/particles.hpp"
 
 #include <cstring>
 #include <fstream>
@@ -23,6 +24,8 @@ static List<String> g_gameObjectClasses;
 static HashMap<String, GameObjectMetaData> g_gameObjectMetaDataMap;
 
 static Scene g_currentScene;
+static String g_currentScenePath;
+static String g_pendingScenePath;
 
 class GameObjectReceiver : public Receiver
 {
@@ -222,7 +225,42 @@ void Scene::Create(const String& filename)
 
 void Scene::Load(const String& filename)
 {
+	g_currentScenePath = filename;
 	Load(g_currentScene, filename);
+}
+
+void Scene::RequestLoad(const String& filename)
+{
+	g_pendingScenePath = filename;
+}
+
+bool Scene::ApplyPendingLoad()
+{
+	if (g_pendingScenePath.empty())
+		return false;
+
+	const String filename = g_pendingScenePath;
+	g_pendingScenePath.clear();
+
+	// Destroy every object of the current level. The EntityDestroyed receiver
+	// removes each one from m_gameObjects, so iterate copies.
+	List<GameObjectBase*> objects = g_currentScene.m_gameObjects;
+	objects.insert(objects.end(), g_currentScene.m_pendingRemoved.begin(), g_currentScene.m_pendingRemoved.end());
+	for (auto* gameObj : objects)
+	{
+		Entity entity = gameObj->GetEntity();
+		if (entity.IsValid())
+			entity.Destroy();
+	}
+
+	Particles::Clear();
+	Load(filename);
+	return true;
+}
+
+const String& Scene::GetCurrentPath()
+{
+	return g_currentScenePath;
 }
 
 void Scene::Save(const String& filename)

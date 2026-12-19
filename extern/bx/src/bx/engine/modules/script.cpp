@@ -33,6 +33,8 @@
 #include <bx/framework/systems/renderer.hpp>
 #include <bx/framework/systems/dynamics.hpp>
 #include <bx/framework/systems/acoustics.hpp>
+#include <bx/framework/systems/particles.hpp>
+#include <bx/framework/systems/ui.hpp>
 #include <bx/framework/gameobject.hpp>
 
 #include <cstdio>
@@ -602,6 +604,9 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>(true, "time");
 			Script::BindFunction<decltype(&Time::GetDeltaTime), &Time::GetDeltaTime>(true, "deltaTime");
+			Script::BindFunction<decltype(&Time::GetUnscaledDeltaTime), &Time::GetUnscaledDeltaTime>(true, "unscaledDeltaTime");
+			Script::BindFunction<decltype(&Time::GetScale), &Time::GetScale>(true, "scale");
+			Script::BindFunction<decltype(&Time::SetScale), &Time::SetScale>(true, "scale=(_)");
 		}
 		Script::EndClass();
 
@@ -968,6 +973,24 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
+		Script::BeginClass("UI");
+		{
+			Script::BindFunction<decltype(&UI::GetWidth), &UI::GetWidth>(true, "width");
+			Script::BindFunction<decltype(&UI::GetHeight), &UI::GetHeight>(true, "height");
+			Script::BindFunction<decltype(&UI::Rect), &UI::Rect>(true, "rect(_,_,_,_,_)");
+			Script::BindFunction<decltype(&UI::Text), &UI::Text>(true, "text(_,_,_,_,_,_)");
+			Script::BindFunction<decltype(&UI::TextWidth), &UI::TextWidth>(true, "textWidth(_,_)");
+			Script::BindFunction<decltype(&UI::WorldToScreen), &UI::WorldToScreen>(true, "worldToScreen(_)");
+		}
+		Script::EndClass();
+
+		Script::BeginClass("Particles");
+		{
+			Script::BindFunction<decltype(&Particles::Emit), &Particles::Emit>(true, "emit(_,_,_,_,_,_,_,_,_,_)");
+			Script::BindFunction<decltype(&Particles::Clear), &Particles::Clear>(true, "clear()");
+		}
+		Script::EndClass();
+
 		Script::BeginClass<Shader>("Shader");
 		{
 			Script::BindFunction<decltype(&Shader::GetSource), &Shader::GetSource>(false, "source");
@@ -1068,6 +1091,22 @@ void Script::BindApi()
 	}
 	Script::EndModule();
 	
+	Script::BeginModule("audio");
+	{
+		Script::BeginClass("Audio");
+		{
+			Script::BindFunction<decltype(&Audio::Preload), &Audio::Preload>(true, "preload(_)");
+			Script::BindFunction<decltype(&Audio::Play), &Audio::Play>(true, "play(_,_,_)");
+			Script::BindFunction<decltype(&Audio::PlayAt), &Audio::PlayAt>(true, "playAt(_,_,_,_)");
+			Script::BindFunction<decltype(&Audio::PlayMusic), &Audio::PlayMusic>(true, "playMusic(_,_,_)");
+			Script::BindFunction<decltype(&Audio::StopMusic), &Audio::StopMusic>(true, "stopMusic(_)");
+			Script::BindFunction<decltype(&Audio::StopAll), &Audio::StopAll>(true, "stopAll()");
+			Script::BindFunction<decltype(&Audio::SetMasterVolume), &Audio::SetMasterVolume>(true, "masterVolume=(_)");
+		}
+		Script::EndClass();
+	}
+	Script::EndModule();
+
 	Script::BeginModule("framework");
 	{
 		Script::BeginClass<GameObjectData>("GameObjectData");
@@ -1096,6 +1135,8 @@ void Script::BindApi()
 
 		Script::BeginClass<Scene>("Scene");
 		{
+			Script::BindFunction<decltype(&Scene::RequestLoad), &Scene::RequestLoad>(true, "load(_)");
+			Script::BindFunction<decltype(&Scene::GetCurrentPath), &Scene::GetCurrentPath>(true, "path");
 		}
 		Script::EndClass();
 
@@ -1109,6 +1150,8 @@ void Script::BindApi()
 
 			Script::BindFunction<decltype(&Animator::GetSpeed), &Animator::GetSpeed>(false, "speed");
 			Script::BindFunction<decltype(&Animator::SetSpeed), &Animator::SetSpeed>(false, "speed=(_)");
+			Script::BindFunction<decltype(&Animator::GetBlendTime), &Animator::GetBlendTime>(false, "blendTime");
+			Script::BindFunction<decltype(&Animator::SetBlendTime), &Animator::SetBlendTime>(false, "blendTime=(_)");
 			Script::BindFunction<decltype(&Animator::GetLooping), &Animator::GetLooping>(false, "looping");
 			Script::BindFunction<decltype(&Animator::SetLooping), &Animator::SetLooping>(false, "looping=(_)");
 
@@ -1193,8 +1236,8 @@ void Script::BindApi()
 		
 		Script::BeginComponentClass<MeshRenderer>("MeshRenderer");
 		{
-			//Script::BindFunction<decltype(&MeshRenderer::GetMaterial), &MeshRenderer::GetMaterial>(false, "material");
-			//Script::BindFunction<decltype(&MeshRenderer::SetMaterial), &MeshRenderer::SetMaterial>(false, "material=(_)");
+			Script::BindFunction<decltype(&MeshRenderer::GetHighlight), &MeshRenderer::GetHighlight>(false, "highlight");
+			Script::BindFunction<decltype(&MeshRenderer::SetHighlight), &MeshRenderer::SetHighlight>(false, "highlight=(_)");
 		}
 		Script::EndClass();
 

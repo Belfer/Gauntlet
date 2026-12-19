@@ -1,3 +1,5 @@
+// @blend alpha
+// Dark energy orb: a near-black core with a swirling violet rim, drawn transparent.
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
 layout (location = 1) in vec4 Color;
@@ -28,6 +30,7 @@ out vec2 Frag_UV;
 out vec3 Frag_View;
 
 flat out ivec4 Frag_LightIndices;
+out float Frag_Time;
 
 void main()
 {
@@ -42,6 +45,7 @@ void main()
     Frag_View = -vec3(ViewMtx[0].z, ViewMtx[1].z, ViewMtx[2].z);
 
     Frag_LightIndices = LightIndices;
+    Frag_Time = FrameParams.x;
 
     gl_Position = ViewProjMtx * WorldPosition;
 }
@@ -51,61 +55,26 @@ void main()
 layout (location = 0) out vec4 Out_Color;
 
 in vec3 Frag_Position;
-in vec4 Frag_Color;
 in vec3 Frag_Normal;
-in vec3 Frag_Tangent;
-in vec2 Frag_UV;
 in vec3 Frag_View;
+in float Frag_Time;
 
-flat in ivec4 Frag_LightIndices;
-
-uniform sampler2D Albedo;
-
-const float INV_GAMMA_EXP  = 2.2;
-const float GAMMA_EXP  = 0.45454545454;
-
-vec3 FresnelSchlick(float cosTheta, vec3 F0)
-{
-    float a = pow(clamp(1.0 - cosTheta, 0.0, 1.0), 0.75);
-    return F0 + (1.0 - F0) * a;
-}
-
-vec2 Swirl(vec2 uv, float strength)
-{
-    vec2 center = vec2(0.5, 0.5);
-    vec2 offset = uv - center;
-    float angle = strength * length(offset);
-    float s = sin(angle);
-    float c = cos(angle);
-    offset = mat2(c, -s, s, c) * offset;
-    return center + offset;
-}
+const vec3 CORE_COLOR = vec3(0.020, 0.000, 0.040);
+const vec3 RIM_COLOR  = vec3(0.650, 0.250, 1.000);
 
 void main()
 {
     vec3 N = normalize(Frag_Normal);
+    float facing = abs(dot(N, Frag_View));
+    float rim = pow(1.0 - facing, 2.0);
 
-    float cosTheta = max(dot(N, -Frag_View), 0.0);
-    vec3 fresnel = FresnelSchlick(cosTheta, vec3(0.04));
+    // Bands of energy crawling over the surface.
+    vec3 p = Frag_Position * 9.0;
+    float swirl = sin(p.x + Frag_Time * 7.0) * sin(p.y - Frag_Time * 5.0) * sin(p.z + Frag_Time * 6.0);
+    float bands = smoothstep(0.15, 0.9, swirl * 0.5 + 0.5);
 
-    vec4 albedo = texture(Albedo, Frag_UV);
-    vec3 albedoLinear = pow(albedo.rgb, vec3(INV_GAMMA_EXP));
-    
-    vec3 Lo = fresnel * albedoLinear;
-    //Lo += fresnel * albedoLinear;
-
-    vec3 kD = vec3(0.03);
-    vec3 ambient = (kD * albedoLinear.rgb);// * ao;
-
-    // Final irradiance
-    vec3 I = ambient + Lo;
-
-    // HDR tonemapping
-    I = I / (I + vec3(1.0));
-
-    // Gamma correct
-    I = pow(I, vec3(GAMMA_EXP));
-
-    Out_Color = vec4(I, 0.1 + albedo.a * fresnel);
+    vec3 color = mix(CORE_COLOR, RIM_COLOR, clamp(rim * 1.4 + bands * 0.35, 0.0, 1.0));
+    float alpha = clamp(0.55 + 0.35 * rim + 0.2 * bands, 0.0, 0.95);
+    Out_Color = vec4(color, alpha);
 }
 #endif

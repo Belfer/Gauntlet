@@ -32,6 +32,11 @@ public:
 	static void Initialize();
 	static void Update();
 
+	// Scaled frame time; the scale lets gameplay briefly slow or freeze time (hit-stop).
 	static float GetDeltaTime();
+	static float GetUnscaledDeltaTime();
 	static float GetTime();
+
+	static float GetScale();
+	static void SetScale(float scale);
 };

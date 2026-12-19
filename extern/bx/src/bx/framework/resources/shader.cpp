@@ -35,6 +35,10 @@ bool Resource<Shader>::Load(const String& filename, Shader& data)
 
     data.SetSource(ss.str());
 
+    const String& src = data.GetSource();
+    data.m_blended = src.find("// @blend ") != String::npos;
+    data.m_blend = src.find("// @blend additive") != String::npos ? PipelineBlend::ADDITIVE : PipelineBlend::ALPHA;
+
     ShaderInfo shaderInfo;
 
     shaderInfo.shaderType = ShaderType::VERTEX;

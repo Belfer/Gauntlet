@@ -23,6 +23,7 @@ public:
 	inline const HashMap<String, Resource<Texture>>& GetTextures() const { return m_textures; }
 
 	inline GraphicsHandle GetPipeline() const { return m_pipeline; }
+	inline bool IsBlended() const { return m_shader && m_shader.GetData().IsBlended(); }
 	inline GraphicsHandle GetResources() const { return m_resources; }
 
 private:

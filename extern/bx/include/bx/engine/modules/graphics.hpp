@@ -17,13 +17,14 @@ ENUM(BufferUsage, IMMUTABLE, DEFAULT, DYNAMIC);
 ENUM(BufferAccess, NONE, READ, WRITE);
 
 ENUM(TextureFormat, UNKNOWN, RGB8_UNORM, RGBA8_UNORM, RG32_UINT, D24_UNORM_S8_UINT, D32_FLOAT);
-ENUM(TextureFlags, NONE = BX_BIT(0), SHADER_RESOURCE = BX_BIT(1), RENDER_TARGET = BX_BIT(2), DEPTH_STENCIL = BX_BIT(3));
+ENUM(TextureFlags, NONE = BX_BIT(0), SHADER_RESOURCE = BX_BIT(1), RENDER_TARGET = BX_BIT(2), DEPTH_STENCIL = BX_BIT(3), LINEAR_FILTER = BX_BIT(4));
 
 ENUM(ResourceBindingType, UNKNOWN, TEXTURE, UNIFORM_BUFFER, STORAGE_BUFFER);
 ENUM(ResourceBindingAccess, STATIC, MUTABLE, DYNAMIC);
 
 ENUM(PipelineTopology, UNDEFINED, POINTS, LINES, TRIANGLES);
 ENUM(PipelineFaceCull, NONE, CW, CCW);
+ENUM(PipelineBlend, ALPHA, ADDITIVE);
 
 struct ShaderInfo
 {
@@ -112,7 +113,9 @@ struct PipelineInfo
 	PipelineFaceCull faceCull = PipelineFaceCull::NONE;
 
 	bool depthEnable = true;
+	bool depthWrite = true;
 	bool blendEnable = false;
+	PipelineBlend blend = PipelineBlend::ALPHA; // used when blendEnable is set
 
 	GraphicsHandle vertShader = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle pixelShader = INVALID_GRAPHICS_HANDLE;

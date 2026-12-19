@@ -40,6 +40,13 @@ void Material::BuildPipeline()
     pipelineInfo.faceCull = PipelineFaceCull::CCW;
     pipelineInfo.depthEnable = true;
 
+    if (shaderData.IsBlended())
+    {
+        pipelineInfo.blendEnable = true;
+        pipelineInfo.blend = shaderData.GetBlend();
+        pipelineInfo.depthWrite = false;
+    }
+
     LayoutElement layoutElems[] =
     {
         LayoutElement { 0, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },

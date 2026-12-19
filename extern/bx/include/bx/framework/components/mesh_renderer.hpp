@@ -51,6 +51,11 @@ public:
 	inline bool GetReceiveGI() const { return m_receiveGI; }
 	inline void SetReceiveGI(bool receiveGI) { m_receiveGI = receiveGI; }
 
+	// Runtime-only tint blended over the shaded colour: rgb colour, a amount.
+	// Used for hit flashes and to make interactables glow. Not saved with the scene.
+	inline const Vec4& GetHighlight() const { return m_highlight; }
+	inline void SetHighlight(const Vec4& highlight) { m_highlight = highlight; }
+
 private:
 	template <typename T>
 	friend class Serial;
@@ -64,4 +69,6 @@ private:
 	bool m_receiveShadows = true;
 	bool m_contributeGI = true;
 	bool m_receiveGI = true;
+
+	Vec4 m_highlight = Vec4(0, 0, 0, 0);
 };

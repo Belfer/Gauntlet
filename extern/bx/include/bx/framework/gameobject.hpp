@@ -131,6 +131,12 @@ public:
 
 	static Scene& GetCurrent();
 
+	// Level changes requested from gameplay code (e.g. a script walking through a door)
+	// can't happen mid-update, so they are queued and applied between frames.
+	static void RequestLoad(const String& filename);
+	static bool ApplyPendingLoad();
+	static const String& GetCurrentPath();
+
 	void Update();
 
 private:

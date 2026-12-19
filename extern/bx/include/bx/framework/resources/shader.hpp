@@ -14,6 +14,11 @@ public:
 	GraphicsHandle GetVertex() const { return m_vertex; }
 	GraphicsHandle GetPixel() const { return m_pixel; }
 
+	// Set by a "// @blend alpha" or "// @blend additive" line in the shader source.
+	// Blended materials draw after opaque geometry and don't cast shadows.
+	bool IsBlended() const { return m_blended; }
+	PipelineBlend GetBlend() const { return m_blend; }
+
 private:
 	template <typename T>
 	friend class Serial;
@@ -26,4 +31,6 @@ private:
 	String m_source;
 	GraphicsHandle m_vertex = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_pixel = INVALID_GRAPHICS_HANDLE;
+	bool m_blended = false;
+	PipelineBlend m_blend = PipelineBlend::ALPHA;
 };

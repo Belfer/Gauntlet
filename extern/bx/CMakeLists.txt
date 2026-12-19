@@ -157,6 +157,8 @@ set (BX_SRCS
 	"src/bx/framework/resources/skeleton.cpp"
 	"src/bx/framework/resources/texture.cpp"
 	"src/bx/framework/systems/renderer.cpp"
+	"src/bx/framework/systems/particles.cpp"
+	"src/bx/framework/systems/ui.cpp"
 	"src/bx/framework/systems/dynamics.cpp"
 	"src/bx/framework/systems/acoustics.cpp"
 	"src/bx/framework/gameobject.cpp"
@@ -204,7 +206,7 @@ if (BX_AUDIO_BACKEND STREQUAL "PortAudio")
 		"src/bx/engine/modules/audio/backend/audio_portaudio.cpp"
 	)
 
-    set (BX_LIBS ${BX_LIBS} PortAudio)
+    set (BX_LIBS ${BX_LIBS} PortAudio stb)
 endif ()
 
 # Setup editor sources
@@ -231,7 +233,7 @@ if (BX_BUILD_EDITOR)
 		"src/bx/editor/views/settings_view.cpp"
 	)
 
-	set (BX_LIBS ${BX_LIBS} stb assimp implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
+	set (BX_LIBS ${BX_LIBS} assimp implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
 
 	# Add editor runtime
 	set (BX_SRCS ${BX_SRCS} "src/bx/runtime/editor_runtime.cpp")

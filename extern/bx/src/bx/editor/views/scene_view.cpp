@@ -392,6 +392,8 @@ static void Render(const ImVec2& size)
 
     renderer.BindConstants(g_sceneCam.GetView(), g_sceneCam.GetProjection(), g_sceneCam.GetViewProjection(), g_sceneSize.x, g_sceneSize.y);
     renderer.DrawCommands();
+    renderer.DrawSky(g_sceneTrx.GetPosition(), g_sceneCam.GetViewProjection());
+    renderer.DrawTransparent(g_sceneCam.GetView(), g_sceneCam.GetViewProjection());
 
     Physics::DebugDraw();
 
