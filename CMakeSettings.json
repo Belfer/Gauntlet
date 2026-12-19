@@ -1,7 +1,7 @@
 ﻿{
   "configurations": [
     {
-      "name": "Win64-Debug",
+      "name": "Win64-Game-Debug-MSVC",
       "generator": "Ninja",
       "configurationType": "Debug",
       "inheritEnvironments": [ "msvc_x64_x64" ],
@@ -9,132 +9,38 @@
       "installRoot": "${projectDir}\\out\\install\\${name}",
       "cmakeCommandArgs": "",
       "buildCommandArgs": "",
+      "ctestCommandArgs": ""
+    },
+    {
+      "name": "Win64-Game-Release-MSVC",
+      "generator": "Ninja",
+      "configurationType": "RelWithDebInfo",
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "buildCommandArgs": "",
       "ctestCommandArgs": "",
+      "inheritEnvironments": [ "msvc_x64_x64" ]
+    },
+    {
+      "name": "Win64-Editor-Debug-MSVC",
+      "generator": "Ninja",
+      "configurationType": "Debug",
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "cmakeCommandArgs": "",
+      "buildCommandArgs": "",
+      "ctestCommandArgs": "",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
       "variables": [
         {
-          "name": "BUILD_UNIT_TESTS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BOX2D_BUILD_TESTBED",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BOX2D_BUILD_UNIT_TESTS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_BULLET_ROBOTICS_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_BULLET_ROBOTICS_GUI_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_BULLET2_DEMOS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_CLSOCKET",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_CONVEX_DECOMPOSITION_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_CPU_DEMOS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_ENET",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_EXTRAS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_GIMPACTUTILS_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_HACD_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_INVERSE_DYNAMIC_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_OBJ2SDF_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_OPENGL3_DEMOS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_SERIALIZE_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "ENABLE_VHACD",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "GLFW_BUILD_DOCS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "USE_GLUT",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "USE_GRAPHICAL_BENCHMARK",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "USE_SOFT_BODY_MULTI_BODY_DYNAMICS_WORLD",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_SHARED_LIBS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "ASSIMP_BUILD_TESTS",
-          "value": "False",
+          "name": "BX_BUILD_EDITOR",
+          "value": "True",
           "type": "BOOL"
         }
       ]
     },
     {
-      "name": "Win64-Release",
+      "name": "Win64-Editor-Release-MSVC",
       "generator": "Ninja",
       "configurationType": "RelWithDebInfo",
       "buildRoot": "${projectDir}\\out\\build\\${name}",
@@ -145,123 +51,26 @@
       "inheritEnvironments": [ "msvc_x64_x64" ],
       "variables": [
         {
-          "name": "BUILD_UNIT_TESTS",
-          "value": "False",
+          "name": "BX_BUILD_EDITOR",
+          "value": "True",
           "type": "BOOL"
-        },
+        }
+      ]
+    },
+    {
+      "name": "Win64-Game-Shipping-MSVC",
+      "generator": "Ninja",
+      "configurationType": "Release",
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "cmakeCommandArgs": "",
+      "buildCommandArgs": "",
+      "ctestCommandArgs": "",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
+      "variables": [
         {
-          "name": "BOX2D_BUILD_TESTBED",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BOX2D_BUILD_UNIT_TESTS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_BULLET_ROBOTICS_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_BULLET_ROBOTICS_GUI_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_BULLET2_DEMOS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_CLSOCKET",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_CONVEX_DECOMPOSITION_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_CPU_DEMOS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_ENET",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_EXTRAS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_GIMPACTUTILS_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_HACD_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_INVERSE_DYNAMIC_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_OBJ2SDF_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_OPENGL3_DEMOS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_SERIALIZE_EXTRA",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "ENABLE_VHACD",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "GLFW_BUILD_DOCS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "USE_GLUT",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "USE_GRAPHICAL_BENCHMARK",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "USE_SOFT_BODY_MULTI_BODY_DYNAMICS_WORLD",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "BUILD_SHARED_LIBS",
-          "value": "False",
-          "type": "BOOL"
-        },
-        {
-          "name": "ASSIMP_BUILD_TESTS",
-          "value": "False",
+          "name": "BX_INSTALL",
+          "value": "True",
           "type": "BOOL"
         }
       ]

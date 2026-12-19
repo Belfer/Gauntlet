@@ -1,0 +1,89 @@
+{
+    "value0": {
+        "value0": [
+            {
+                "key": "Toolbar Show GameObjects",
+                "value": true
+            },
+            {
+                "key": "Toolbar Show Scene",
+                "value": true
+            },
+            {
+                "key": "Toolbar Show Inspector",
+                "value": true
+            },
+            {
+                "key": "Toolbar Show Assets",
+                "value": true
+            },
+            {
+                "key": "Toolbar Show Profiler",
+                "value": true
+            },
+            {
+                "key": "Toolbar Show Console",
+                "value": true
+            },
+            {
+                "key": "Toolbar Show Data",
+                "value": true
+            },
+            {
+                "key": "Toolbar Theme",
+                "value": false
+            }
+        ],
+        "value1": [],
+        "value2": [],
+        "value3": [
+            {
+                "key": "Scene View Cam Pos X",
+                "value": 3.896960973739624
+            },
+            {
+                "key": "Scene View Cam Rot Y",
+                "value": -18717.0
+            },
+            {
+                "key": "Scene View Cam Pos Y",
+                "value": 12.144746780395508
+            },
+            {
+                "key": "Scene View Cam Rot X",
+                "value": 31.0
+            },
+            {
+                "key": "Scene View Cam Pos Z",
+                "value": -13.169108390808106
+            },
+            {
+                "key": "Scene View Cam Rot Z",
+                "value": 0.0
+            },
+            {
+                "key": "Scene View Cam Look Speed",
+                "value": 0.5
+            },
+            {
+                "key": "Scene View Cam Move Speed",
+                "value": 25.0
+            },
+            {
+                "key": "Scene View Cam Input Dead Zone",
+                "value": 0.10000000149011612
+            },
+            {
+                "key": "Toolbar UI Scale",
+                "value": 1.0
+            }
+        ],
+        "value4": [],
+        "value5": [
+            {
+                "key": "Current Scene",
+                "value": "[assets]/main.scene"
+            }
+        ]
+    }
+}

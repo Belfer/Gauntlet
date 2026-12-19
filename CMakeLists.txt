@@ -1,16 +1,27 @@
 cmake_minimum_required (VERSION 3.22)
-message("CMake Version: ${CMAKE_VERSION}")
-
-set (CMAKE_CXX_STANDARD 11)
-set (CMAKE_CXX_STANDARD_REQUIRED ON)
-
-add_compile_definitions (WINDOW_GLFW_BACKEND)
-add_compile_definitions (GRAPHICS_GL_BACKEND)
-#add_compile_definitions (GRAPHICS_VK_BACKEND)
 
 project (Gauntlet)
 
-add_compile_definitions (GAME_PATH="${CMAKE_CURRENT_SOURCE_DIR}/Game")
+add_subdirectory (extern)
 
-add_subdirectory (Project)
-add_subdirectory (Game)
+set (SRCS
+	"src/application.cpp"
+
+	"src/framework/components/custom_cmp.cpp"
+	"src/framework/systems/custom_sys.cpp"
+)
+
+if (BX_BUILD_EDITOR)
+	set (SRCS ${SRCS}
+		"src/editor/inspector.cpp"
+)
+endif ()
+
+include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable (${PROJECT_NAME} ${SRCS})
+target_link_libraries (${PROJECT_NAME} bx)
+
+if (BX_INSTALL)
+	install(TARGETS ${PROJECT_NAME} DESTINATION bin)
+endif ()

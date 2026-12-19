@@ -1,61 +1,64 @@
-[submodule "Project/extern/ctti"]
-	path = Project/extern/ctti
+[submodule "extern/bx/extern/ctti"]
+	path = extern/bx/extern/ctti
 	url = https://github.com/Manu343726/ctti.git
-[submodule "Project/extern/cereal"]
-	path = Project/extern/cereal
+[submodule "extern/bx/extern/cereal"]
+	path = extern/bx/extern/cereal
 	url = https://github.com/USCiLab/cereal.git
-[submodule "Project/extern/fmt"]
-	path = Project/extern/fmt
+[submodule "extern/bx/extern/wnaabi"]
+	path = extern/bx/extern/wnaabi
+	url = https://github.com/bkietz/wnaabi.git
+[submodule "extern/bx/extern/fmt"]
+	path = extern/bx/extern/fmt
 	url = https://github.com/fmtlib/fmt.git
-[submodule "Project/extern/glm"]
-	path = Project/extern/glm
+[submodule "extern/bx/extern/glm"]
+	path = extern/bx/extern/glm
 	url = https://github.com/g-truc/glm.git
-[submodule "Project/extern/box2d"]
-	path = Project/extern/box2d
-	url = https://github.com/erincatto/box2d.git
-[submodule "Project/extern/bullet3"]
-	path = Project/extern/bullet3
-	url = https://github.com/bulletphysics/bullet3.git
-[submodule "Project/extern/stb"]
-	path = Project/extern/stb
+[submodule "extern/bx/extern/stb"]
+	path = extern/bx/extern/stb
 	url = https://github.com/nothings/stb.git
-[submodule "Project/extern/glfw"]
-	path = Project/extern/glfw
+[submodule "extern/bx/extern/glfw"]
+	path = extern/bx/extern/glfw
 	url = https://github.com/glfw/glfw.git
-[submodule "Project/extern/wren"]
-	path = Project/extern/wren
+[submodule "extern/bx/extern/portaudio"]
+	path = extern/bx/extern/portaudio
+	url = https://github.com/PortAudio/portaudio.git
+[submodule "extern/bx/extern/libsndfile"]
+	path = extern/bx/extern/libsndfile
+	url = https://github.com/libsndfile/libsndfile.git
+[submodule "extern/bx/extern/glslang"]
+	path = extern/bx/extern/glslang
+	url = https://github.com/KhronosGroup/glslang.git
+[submodule "extern/bx/extern/box2d"]
+	path = extern/bx/extern/box2d
+	url = https://github.com/erincatto/box2d.git
+[submodule "extern/bx/extern/wren"]
+	path = extern/bx/extern/wren
 	url = https://github.com/wren-lang/wren.git
-[submodule "Project/extern/imgui"]
-	path = Project/extern/imgui
+[submodule "extern/bx/extern/googletest"]
+	path = extern/bx/extern/googletest
+	url = https://github.com/google/googletest.git
+[submodule "extern/bx/extern/ImGuizmo"]
+	path = extern/bx/extern/ImGuizmo
+	url = https://github.com/CedricGuillemet/ImGuizmo.git
+[submodule "extern/bx/extern/implot"]
+	path = extern/bx/extern/implot
+	url = https://github.com/epezent/implot.git
+[submodule "extern/bx/extern/Font-Awesome"]
+	path = extern/bx/extern/Font-Awesome
+	url = https://github.com/FortAwesome/Font-Awesome.git
+[submodule "extern/bx/extern/IconFontCppHeaders"]
+	path = extern/bx/extern/IconFontCppHeaders
+	url = https://github.com/juliettef/IconFontCppHeaders.git
+[submodule "extern/bx/extern/free-fonts"]
+	path = extern/bx/extern/free-fonts
+	url = https://github.com/jenskutilek/free-fonts.git
+[submodule "extern/bx/extern/bullet3"]
+	path = extern/bx/extern/bullet3
+	url = https://github.com/bulletphysics/bullet3.git
+[submodule "extern/bx/extern/imgui"]
+	path = extern/bx/extern/imgui
 	url = https://github.com/ocornut/imgui.git
 	branch = docking
-[submodule "Project/extern/ImGuizmo"]
-	path = Project/extern/ImGuizmo
-	url = https://github.com/CedricGuillemet/ImGuizmo.git
-[submodule "Project/extern/portaudio"]
-	path = Project/extern/portaudio
-	url = https://github.com/PortAudio/portaudio.git
-[submodule "Project/extern/assimp"]
-	path = Project/extern/assimp
+[submodule "extern/bx/extern/assimp"]
+	path = extern/bx/extern/assimp
 	url = https://github.com/assimp/assimp.git
-[submodule "Project/extern/Font-Awesome"]
-	path = Project/extern/Font-Awesome
-	url = https://github.com/FortAwesome/Font-Awesome.git
-[submodule "Project/extern/IconFontCppHeaders"]
-	path = Project/extern/IconFontCppHeaders
-	url = https://github.com/juliettef/IconFontCppHeaders.git
-[submodule "Project/extern/implot"]
-	path = Project/extern/implot
-	url = https://github.com/epezent/implot.git
-[submodule "Project/extern/free-fonts"]
-	path = Project/extern/free-fonts
-	url = https://github.com/jenskutilek/free-fonts.git
-[submodule "Project/extern/googletest"]
-	path = Project/extern/googletest
-	url = https://github.com/google/googletest.git
-[submodule "Project/extern/wnaabi"]
-	path = Project/extern/wnaabi
-	url = https://github.com/bkietz/wnaabi.git
-[submodule "Project/extern/glslang"]
-	path = Project/extern/glslang
-	url = https://github.com/KhronosGroup/glslang.git
