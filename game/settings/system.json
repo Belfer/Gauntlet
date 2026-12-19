@@ -9,11 +9,11 @@
         "value1": [
             {
                 "key": "Width",
-                "value": 800
+                "value": 1280
             },
             {
                 "key": "Height",
-                "value": 600
+                "value": 720
             }
         ],
         "value2": [],
@@ -22,7 +22,7 @@
         "value5": [
             {
                 "key": "Title",
-                "value": "Guantlet"
+                "value": "Gauntlet"
             }
         ]
     }
