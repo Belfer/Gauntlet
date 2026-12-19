@@ -109,6 +109,8 @@ void GameObject::Initialize()
 
 void GameObject::Shutdown()
 {
+	Event::Unsubscribe<EntityDestroyed, GameObjectReceiver>(g_receiver);
+
 	g_gameObjectMetaDataMap.clear();
 	g_gameObjectClasses.clear();
 
@@ -286,8 +288,10 @@ void Scene::Update()
 		added = m_pendingAdded;
 	}
 
-	// Update game objects
-	for (const auto& go : m_gameObjects)
+	// Update game objects. Iterate a copy: scripts may create or destroy
+	// objects during their update.
+	const List<GameObjectBase*> updating = m_gameObjects;
+	for (const auto& go : updating)
 		go->Update();
 
 	// Remove pending objects

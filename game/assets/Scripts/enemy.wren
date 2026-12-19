@@ -35,13 +35,6 @@ class Enemy is Character {
         super.onStateChange(oldState, newState)
     }
 
-    takeDamage(dmg) {
-        super.takeDamage(dmg)
-        if (health < 0) {
-            state = EnemyState.dead
-        }
-    }
-
     getHit(dir, dmg) {
         if (state != EnemyState.dead && state != EnemyState.hit) {
             super.getHit(dir, dmg)

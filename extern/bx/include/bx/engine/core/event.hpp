@@ -117,11 +117,17 @@ public:
     static void Unsubscribe(TReceiver& receiver)
     {
         auto& sigSlots = GetSlotsFor(Signal<TEvent>::Id());
-        for (auto handle : receiver.m_sigHandles)
+        auto& handles = receiver.m_sigHandles;
+        for (auto it = handles.begin(); it != handles.end();)
         {
-            if (handle.id1 == Signal<TEvent>::Id())
+            if (it->id1 == Signal<TEvent>::Id())
             {
-                sigSlots.slots.erase(handle.id2);
+                sigSlots.slots.erase(it->id2);
+                it = handles.erase(it);
+            }
+            else
+            {
+                ++it;
             }
         }
     }
@@ -136,7 +142,7 @@ public:
     static void Broadcast(const TEvent& event)
     {
         auto& sigSlots = GetSlotsFor(Signal<TEvent>::Id());
-        for (auto sig : sigSlots.slots)
+        for (const auto& sig : sigSlots.slots)
         {
             (*sig.second)(static_cast<const void*>(&event));
         }

@@ -68,7 +68,7 @@ class LightSource is GameObject {
             _timer = __rng.float(0.1, 0.3)
             _intensity = __rng.float(_min, _max)
 
-            var color = __rng.int(0, 2)
+            var color = __rng.int(0, 3) // end is exclusive
             if (color == 0) {
                 _color = Vec3.new(1.0, 0.4, 0.0)
             } else if (color == 1) {

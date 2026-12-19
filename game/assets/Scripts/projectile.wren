@@ -45,6 +45,7 @@ class Projectile is GameObject {
                 hit.gameObject.getHit(direction, 10)
             }
             destroy()
+            return
         }
 
         lifetime = lifetime - Time.deltaTime

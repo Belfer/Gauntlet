@@ -17,7 +17,7 @@ static bool keys_down_changed[nr_keys];
 static constexpr int nr_mousebuttons = 8;
 static bool mousebuttons_down[nr_mousebuttons];
 static bool prev_mousebuttons_down[nr_mousebuttons];
-static bool mousebuttons_down_changed[nr_keys];
+static bool mousebuttons_down_changed[nr_mousebuttons];
 
 static float mousepos[2];
 static bool gamepad_connected;
@@ -37,12 +37,19 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos)
 
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
+	// GLFW reports some keys (media keys etc.) as GLFW_KEY_UNKNOWN (-1).
+	if (key < 0 || key >= nr_keys)
+		return;
+
 	if (action == GLFW_PRESS || action == GLFW_RELEASE)
 		keys_down_changed[key] = true;
 }
 
 void mousebutton_callback(GLFWwindow* window, int button, int action, int mods)
 {
+	if (button < 0 || button >= nr_mousebuttons)
+		return;
+
 	if (action == GLFW_PRESS || action == GLFW_RELEASE)
 		mousebuttons_down_changed[button] = true;
 }

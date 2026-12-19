@@ -128,16 +128,22 @@ bool Audio::Initialize()
 
 void Audio::Shutdown()
 {
+    if (g_stream == nullptr)
+    {
+        Pa_Terminate();
+        return;
+    }
+
     PaError err = Pa_StopStream(g_stream);
     if (err != paNoError)
     {
-        BX_LOGE("PortAudio failed to stop stream: ", Pa_GetErrorText(err));
+        BX_LOGE("PortAudio failed to stop stream: {}", Pa_GetErrorText(err));
     }
 
     err = Pa_CloseStream(g_stream);
     if (err != paNoError)
     {
-        BX_LOGE("PortAudio failed to close stream: ", Pa_GetErrorText(err));
+        BX_LOGE("PortAudio failed to close stream: {}", Pa_GetErrorText(err));
     }
 
     Pa_Terminate();

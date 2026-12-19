@@ -87,7 +87,7 @@ int Runtime::Launch(int argc, char** argv)
 	SceneView::Initialize();
 
 	String scenePath = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-	if (!scenePath.empty())
+	if (scenePath.empty())
 	{
 		scenePath = Data::GetString("Main Scene", "[assets]/main.scene", DataTarget::GAME);
 		Data::SetString("Current Scene", scenePath, DataTarget::EDITOR);

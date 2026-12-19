@@ -43,7 +43,7 @@ void Profiler::Update()
             auto& e = itr.second;
             float duration = (float)((double)e.accum.count() / 1000000.0);
 
-            f32 avg = duration / e.samples;
+            f32 avg = e.samples > 0 ? duration / e.samples : 0.0f;
             itr.second.accum = {};
             itr.second.samples = 0;
 

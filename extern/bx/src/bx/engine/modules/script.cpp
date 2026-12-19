@@ -208,7 +208,6 @@ void Script::CreateVm()
 	config.errorFn = WrenError;
 	config.bindForeignClassFn = WrenBindForeignClass;
 	config.bindForeignMethodFn = WrenBindForeignMethod;
-	config.bindForeignClassFn = WrenBindForeignClass;
 	config.loadModuleFn = WrenLoadModule;
 	config.initialHeapSize = 1024LL * 1024 * 32;
 	config.minHeapSize = 1024LL * 1024 * 16;
@@ -245,6 +244,25 @@ void Script::DestroyVm()
 			wrenReleaseHandle(s_vm, s_renderMethod);
 			s_renderMethod = nullptr;
 		}
+
+		for (WrenHandle** handle : { &s_goNewMethod, &s_goEntityMethod, &s_goStartMethod, &s_goUpdateMethod })
+		{
+			if (*handle)
+			{
+				wrenReleaseHandle(s_vm, *handle);
+				*handle = nullptr;
+			}
+		}
+
+		for (auto& it : s_foreignClassRegistry)
+		{
+			if (it.second.handle)
+			{
+				wrenReleaseHandle(s_vm, it.second.handle);
+				it.second.handle = nullptr;
+			}
+		}
+
 		wrenFreeVM(s_vm);
 		s_vm = nullptr;
 	}
@@ -433,57 +451,6 @@ void Script::EndClass()
 	s_className = nullptr;
 }
 
-//void Script::RegisterResourceClass(TypeId typeId, const ResourceClassWrapper& wrapper)
-//{
-//	s_resourceClassWrappers.insert(std::make_pair(typeId, wrapper));
-//}
-//
-//static void GetResourceCallInfo(WrenVM* vm, ResourceClassWrapper& wrapper)
-//{
-//	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
-//	ObjClass* objClass = wrenGetClass(vm, handle->value);
-//
-//	auto it = s_wrenTypeIdMap.find(objClass->name->hash);
-//	ENGINE_ASSERT(it != s_wrenTypeIdMap.end(), "Class is not registered!");
-//	const auto& typeId = it->second;
-//
-//	auto it2 = s_resourceClassWrappers.find(typeId);
-//	ENGINE_ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
-//	wrapper = it2->second;
-//}
-//
-//static void ResourceCreate(WrenVM* vm)
-//{
-//	ResourceClassWrapper wrapper;
-//	GetResourceCallInfo(vm, wrapper);
-//	wrapper.createFn(vm);
-//}
-//
-//static void GetResourceCallInfo(WrenVM* vm, MetaResource& res, ResourceClassWrapper& wrapper)
-//{
-//	wrenEnsureSlots(vm, 2);
-//	res = ScriptArg<MetaResource>::Get(vm, 0);
-//
-//	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
-//	ObjClass* objClass = wrenGetClass(vm, handle->value);
-//
-//	auto it = s_wrenTypeIdMap.find(objClass->name->hash);
-//	ENGINE_ASSERT(it != s_wrenTypeIdMap.end(), "Class is not registered!");
-//	const auto& typeId = it->second;
-//
-//	auto it2 = s_resourceClassWrappers.find(typeId);
-//	ENGINE_ASSERT(it2 != s_resourceClassWrappers.end(), "Resource is not registered!");
-//	wrapper = it2->second;
-//}
-//
-//static void ResourceGetData(WrenVM* vm)
-//{
-//	MetaResource res;
-//	ResourceClassWrapper wrapper;
-//	GetResourceCallInfo(vm, res, wrapper);
-//	wrapper.getDataFn(vm, res);
-//}
-
 void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper)
 {
 	s_componentClassWrappers.insert(std::make_pair(typeId, wrapper));
@@ -496,6 +463,7 @@ static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapp
 
 	WrenHandle* handle = wrenGetSlotHandle(vm, 1);
 	ObjClass* objClass = wrenGetClass(vm, handle->value);
+	wrenReleaseHandle(vm, handle); // called every getComponent; don't leak handles
 
 	auto it = s_wrenTypeIdMap.find(objClass->name->hash);
 	BX_ASSERT(it != s_wrenTypeIdMap.end(), "Class is not registered!");
@@ -576,6 +544,7 @@ static void CreateGameObjectData(WrenVM* vm)
 	wrenEnsureSlots(vm, 1);
 	WrenHandle* objHandle = wrenGetSlotHandle(vm, 1);
 	ObjClass* classObj = wrenGetClass(vm, objHandle->value);
+	wrenReleaseHandle(vm, objHandle);
 	String className = classObj->name->value;
 	className = className.substr(0, className.find(" "));
 
@@ -678,21 +647,6 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&File::Exists), &File::Exists>(true, "exists(_)");
 		}
 		Script::EndClass();
-
-		//Script::BeginClass<MetaResource>("Resource");
-		//{
-		//	Script::BindCFunction(true, "create(_,_)", ResourceCreate);
-		//	Script::BindCFunction(false, "getData(_)", ResourceGetData);
-		//
-		//	Script::BindFunction<decltype(&MetaResource::GetHandle), &MetaResource::GetHandle>(false, "handle");
-		//	Script::BindFunction<decltype(&MetaResource::IsValid), &MetaResource::IsValid>(false, "isValid");
-		//	Script::BindFunction<decltype(&MetaResource::IsLoaded), &MetaResource::IsLoaded>(false, "isLoaded");
-		//	Script::BindFunction<decltype(&MetaResource::Load), &MetaResource::Load>(false, "load(_)");
-		//	//Script::BindFunction<decltype(&MetaResource::LoadData), &MetaResource::LoadData>(false, "loadData(_,_)");
-		//	Script::BindFunction<decltype(&MetaResource::Save), &MetaResource::Save>(false, "save(_)");
-		//	Script::BindFunction<decltype(&MetaResource::Unload), &MetaResource::Unload>(false, "unload()");
-		//}
-		//Script::EndClass();
 	}
 	Script::EndModule();
 
@@ -819,6 +773,7 @@ void Script::BindApi()
 			Script::BindGetter<Vec2, decltype(Vec2::y), &Vec2::y>("y");
 			Script::BindSetter<Vec2, decltype(Vec2::y), &Vec2::y>("y=(_)");
 		}
+		Script::EndClass();
 
 		Script::BeginClass<Vec3, f32, f32, f32>("Vec3");
 		{
@@ -890,14 +845,6 @@ void Script::BindApi()
 
 		Script::BeginClass<Mat4, Vec4, Vec4, Vec4, Vec4>("Mat4");
 		{
-			//Script::BindGetter<Mat4, decltype(Mat4::x), &Mat4::x>("x");
-			//Script::BindSetter<Mat4, decltype(Mat4::x), &Mat4::x>("x=(_)");
-			//Script::BindGetter<Mat4, decltype(Mat4::y), &Mat4::y>("y");
-			//Script::BindSetter<Mat4, decltype(Mat4::y), &Mat4::y>("y=(_)");
-			//Script::BindGetter<Mat4, decltype(Mat4::z), &Mat4::z>("z");
-			//Script::BindSetter<Mat4, decltype(Mat4::z), &Mat4::z>("z=(_)");
-			//Script::BindGetter<Mat4, decltype(Mat4::w), &Mat4::w>("w");
-			//Script::BindSetter<Mat4, decltype(Mat4::w), &Mat4::w>("w=(_)");
 			Script::BindFunction<decltype(&Mat4::Mul), &Mat4::Mul>(false, "mulMat4(_)");
 			Script::BindFunction<decltype(&Mat4::LookAt), &Mat4::LookAt>(true, "lookAt(_,_,_)");
 			Script::BindFunction<decltype(&Mat4::Ortho), &Mat4::Ortho>(true, "ortho(_,_,_,_,_,_)");
@@ -1017,31 +964,6 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Graphics::GetColorBufferFormat), &Graphics::GetColorBufferFormat>(true, "getColorBufferFormat()");
 			Script::BindFunction<decltype(&Graphics::GetDepthBufferFormat), &Graphics::GetDepthBufferFormat>(true, "getDepthBufferFormat()");
 
-			//Script::BindFunction<decltype(&Graphics::CreateCubemap), &Graphics::CreateCubemap>(true, "createCubemap(_)");
-			//Script::BindFunction<decltype(&Graphics::CreateMesh), &Graphics::CreateMesh>(true, "createMesh(_)");
-			//
-			//Script::BindFunction<decltype(&Graphics::BatchBegin), &Graphics::BatchBegin>(true, "batchBegin()");
-			//Script::BindFunction<decltype(&Graphics::BatchInstance), &Graphics::BatchInstance>(true, "batchInstance(_,_)");
-			//Script::BindFunction<decltype(&Graphics::BatchDraw), &Graphics::BatchDraw>(true, "batchDraw(_,_)");
-			//Script::BindFunction<decltype(&Graphics::BatchEnd), &Graphics::BatchEnd>(true, "batchEnd()");
-			//
-			//Script::BindFunction<decltype(&Graphics::DrawBegin), &Graphics::DrawBegin>(true, "drawBegin(_)");
-			//Script::BindFunction<decltype(&Graphics::DrawSetFloat), &Graphics::DrawSetFloat>(true, "drawSetFloat(_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawSetVec2), &Graphics::DrawSetVec2>(true, "drawSetVec2(_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawSetVec3), &Graphics::DrawSetVec3>(true, "drawSetVec3(_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawSetVec4), &Graphics::DrawSetVec4>(true, "drawSetVec4(_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawSetMat4), &Graphics::DrawSetMat4>(true, "drawSetMat4(_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawBindTexture2D), &Graphics::DrawBindTexture2D>(true, "drawBindTexture(_,_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawBindCubemap), &Graphics::DrawBindCubemap>(true, "drawBindCubemap(_,_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawEnd), &Graphics::DrawEnd>(true, "drawEnd(_)");
-			//
-			//Script::BindFunction<decltype(&Graphics::ConvoluteEnvMap), &Graphics::ConvoluteEnvMap>(true, "convoluteEnvMap(_,_,_)");
-			//Script::BindFunction<decltype(&Graphics::PrefilterEnvMap), &Graphics::PrefilterEnvMap>(true, "prefilterEnvMap(_,_,_)");
-			//Script::BindFunction<decltype(&Graphics::GenBrdfLut), &Graphics::GenBrdfLut>(true, "genBrdfLut(_,_)");
-			//
-			//Script::BindFunction<decltype(&Graphics::DrawScreen), &Graphics::DrawScreen>(true, "drawScreen(_,_)");
-			//Script::BindFunction<decltype(&Graphics::DrawSkybox), &Graphics::DrawSkybox>(true, "drawSkybox(_,_,_,_)");
-
 			Script::BindFunction<decltype(&Graphics::DebugLine), &Graphics::DebugLine>(true, "debugLine(_,_,_,_)");
 		}
 		Script::EndClass();
@@ -1158,7 +1080,7 @@ void Script::BindApi()
 
 		Script::BeginClass<GameObjectBase>("GameObjectBase", ConstructGameObjectBase, FinalizeGameObjectBase);
 		{
-			Script::BindFunction<decltype(&GameObjectBase::Initialize), &GameObjectBase::Initialize>(false, "initialize(_)");			Script::BindFunction<decltype(&GameObjectBase::Initialize), &GameObjectBase::Initialize>(false, "initialize(_)");
+			Script::BindFunction<decltype(&GameObjectBase::Initialize), &GameObjectBase::Initialize>(false, "initialize(_)");
 			Script::BindFunction<decltype(&GameObjectBase::Destroy), &GameObjectBase::Destroy>(false, "destroy()");
 			Script::BindFunction<decltype(&GameObjectBase::GetEntity), &GameObjectBase::GetEntity>(false, "entity");
 			Script::BindFunction<decltype(&GameObjectBase::GetName), &GameObjectBase::GetName>(false, "name");

@@ -149,13 +149,18 @@ private:
 
 	inline void Remove(GameObjectBase* gameObj)
 	{
-		m_pendingRemoved.emplace_back(gameObj);
 		auto it = std::find_if(m_gameObjects.begin(), m_gameObjects.end(),
 			[gameObj](const GameObjectBase* i)
 			{
 				return i->GetEntity() == gameObj->GetEntity();
 			});
+
+		// Destroying twice (e.g. a hit and a timeout in the same frame) is a no-op.
+		if (it == m_gameObjects.end())
+			return;
+
 		m_gameObjects.erase(it);
+		m_pendingRemoved.emplace_back(gameObj);
 	}
 
 private:

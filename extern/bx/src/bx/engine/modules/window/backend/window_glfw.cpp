@@ -56,7 +56,7 @@ bool Window::Create()
 #ifdef __arm__
 	if (putenv((char*)"DISPLAY=:0"))
 	{
-		BX_LOGE("Failed to set DISPLAY enviroment variable!");
+		BX_LOGE("Failed to set DISPLAY environment variable!");
 		return false;
 	}
 #endif
@@ -136,7 +136,7 @@ bool Window::Create()
 #elif defined BX_GRAPHICS_VULKAN_BACKEND
 	if (!glfwVulkanSupported())
 	{
-		ENGINE_LOGE("GLFW: Vulkan Not Supported!");
+		BX_LOGE("GLFW: Vulkan Not Supported!");
 		return false;
 	}
 #endif

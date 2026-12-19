@@ -14,14 +14,14 @@ void Material::BuildPipeline()
 {
     if (m_pipeline != INVALID_GRAPHICS_HANDLE)
     {
-        m_pipeline = INVALID_GRAPHICS_HANDLE;
         Graphics::DestroyPipeline(m_pipeline);
+        m_pipeline = INVALID_GRAPHICS_HANDLE;
     }
 
     if (m_resources != INVALID_GRAPHICS_HANDLE)
     {
-        m_resources = INVALID_GRAPHICS_HANDLE;
         Graphics::DestroyResourceBinding(m_resources);
+        m_resources = INVALID_GRAPHICS_HANDLE;
     }
 
     if (!m_shader)
@@ -104,4 +104,5 @@ template<>
 void Resource<Material>::Unload(const Material& data)
 {
     Graphics::DestroyPipeline(data.m_pipeline);
+    Graphics::DestroyResourceBinding(data.m_resources);
 }

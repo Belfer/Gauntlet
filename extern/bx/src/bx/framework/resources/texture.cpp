@@ -56,5 +56,5 @@ bool Resource<Texture>::Load(const String& filename, Texture& data)
 template<>
 void Resource<Texture>::Unload(const Texture& data)
 {
-    // TODO
+    Graphics::DestroyTexture(data.m_texture);
 }
