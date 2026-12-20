@@ -1,6 +1,12 @@
+<img src="engine/resources/icon.svg" width="72" align="left" alt="">
+
 # Gauntlet
 
-A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), built on **bx**, my own C++ engine with an integrated editor and script debugger.
+My C++ game engine, with an integrated editor, Wren scripting and a script debugger.
+
+<br clear="left">
+
+The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), which gave the engine its name.
 
 ![Gameplay](docs/media/gameplay.gif)
 
@@ -8,9 +14,12 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 
 ## Highlights
 
-- **Custom engine (bx):** ECS, resource system, OpenGL 4.6 renderer, Bullet physics, a software audio mixer and Wren scripting.
+- **Engine:** ECS, resource system, OpenGL 4.6 renderer, Bullet physics, a software audio mixer and Wren scripting.
+- **Projects:** a game is a folder with a `.project` file, its assets and its settings. The editor opens any project, from its start screen or File > Open project.
 - **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the dockable Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to hot-reload them. Set breakpoints, step through code, and inspect the call stack and variables while the game is paused.
+Dungeon shows these off:
+
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
 - **Combat:** a four-hit combo with a heavy finisher, blocking, potions, and swings that knock mage spells back at their caster.
 - **Three levels:** the Great Hall, the Crypt and the Bone Sanctum, joined by a loading screen. Each level has chests, levers, gates and pressure seals.
@@ -75,7 +84,7 @@ A shader declares the properties its materials can set. The engine adds the unif
 
 Scripts can change them per renderer, e.g. `meshRenderer.setFloat("Dissolve", t)`.
 
-The frame is built by a Wren class that extends `RenderPipeline`. The engine finds it by name (`Render Pipeline` in the game settings) and calls it for every camera, including the editor's scene view. The project's pipeline is [render.wren](game/assets/Scripts/render.wren); in short:
+The frame is built by a Wren class that extends `RenderPipeline`. The engine finds it by name (`Render Pipeline` in the game settings) and calls it for every camera, including the editor's scene view. Dungeon's pipeline is [render.wren](demo/assets/Scripts/render.wren); in short:
 
 ```wren
 class ForwardPipeline is RenderPipeline {
@@ -130,13 +139,41 @@ In the editor:
 - Right-click in the asset browser and choose New GameObject to start one from a script class.
 - On an object in the scene, a greyed-out name means the value comes from its asset or the script. The reset button clears the object's own value, and Apply to asset moves its values into the `.gameobject`.
 
-The levels' skeletons, chests and torches come from the `.gameobject` assets in `game/assets/GameObjects`.
+The levels' skeletons, chests and torches come from the `.gameobject` assets in `demo/assets/GameObjects`.
 
-Saved scenes also record each object's world-space `bounds` (its meshes) and `colliderBounds`, so tools can check placement without opening the editor. `GauntletEditor.exe --resave <scene>...` loads and saves scenes to refresh them; `tools/levelgen.py` runs it after generating the levels.
+Saved scenes also record each object's world-space `bounds` (its meshes) and `colliderBounds`, so tools can check placement without opening the editor. `GauntletEditor.exe <project> --resave <scene>...` loads and saves scenes to refresh them; `demo/tools/levelgen.py` runs it after generating the levels.
+
+## Projects
+
+A project is a folder like this:
+
+```
+Dungeon/
+  Dungeon.project      name and engine version; open this
+  assets/              scenes, scripts, shaders, models, textures, audio
+  settings/game.json   title, window size, main scene, render pipeline, package options
+  user/                the editor's state for this project (git-ignored)
+```
+
+- `GauntletEditor.exe` with no arguments shows the start screen: recent projects, New project and Open project.
+- `GauntletEditor.exe path/to/Name.project` opens a project directly.
+- In the editor, File > New project, Open project and Open recent switch to another project. The editor saves the scene and restarts on the new one.
+- `Gauntlet.exe path/to/Name.project` plays a project without the editor. Without a project it plays the demo.
+
+New projects start with an empty main scene and the engine's built-in render pipeline.
+
+## Repository
+
+| Folder | What |
+|---|---|
+| `engine/` | The engine, the editor and their libraries (`engine/extern`, submodules; Wren is vendored) |
+| `demo/` | Dungeon, the demo project, and the tools that generate its levels and music |
+| `tools/` | `make_icon.py`, which draws the app icon |
+| `docs/` | Screenshots for this page |
 
 ## Build
 
-Requires CMake 3.25+ and, on Windows, Visual Studio 2022. One build makes both `Gauntlet.exe` (the game) and `GauntletEditor.exe`.
+Requires CMake 3.25+ and, on Windows, Visual Studio 2022. One build makes both `Gauntlet.exe` (the player) and `GauntletEditor.exe`.
 
 ```sh
 git clone --recursive <repo-url>
@@ -144,7 +181,7 @@ cmake --preset windows
 cmake --build --preset release
 ```
 
-Run `out/build/windows/Release/GauntletEditor.exe`. In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
+Run `out/build/windows/Release/GauntletEditor.exe` and pick Dungeon on the start screen. In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
 
 On Linux, install the dependencies first, then use the `linux-debug` or `linux-release` preset:
 
@@ -155,27 +192,28 @@ cmake --preset linux-release && cmake --build --preset linux-release
 
 ## Packaging
 
-- **From the editor:** File > Package Game. It copies the game, its assets and the project settings to `out/package/Gauntlet/` and zips them. No compiler needed.
-- **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/Gauntlet-<version>-win64.zip`.
-- **Scripted, no CMake:** `GauntletEditor.exe --package <folder> [--no-zip]` does what the editor's button does, then exits.
+- **From the editor:** File > Package Game. It copies the player, the project's assets and its settings to `<project>/package/<Title>/` and zips them. No compiler needed.
+- **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/Dungeon-<version>-win64.zip`.
+- **Scripted, no CMake:** `GauntletEditor.exe <project> --package <folder> [--no-zip]` does what the editor's button does, then exits.
 
-Either way, the package holds `Gauntlet.exe`, `assets/`, `settings/game.json` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in `game.json`.
+Either way, the package holds the player named after the game (`Dungeon.exe`), `assets/`, `settings/game.json` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in `game.json`.
 
 ## Settings
 
 | File | What | Written by |
 |---|---|---|
-| `game/settings/game.json` | Project: title, window size, main scene, package options | Editor only (committed) |
-| `%APPDATA%/Gauntlet/system.json` | The player's window size | Game |
-| `%APPDATA%/Gauntlet/player.json` | Save game | Game scripts |
-| `editor/user/` | Editor layout, open scripts, its own window and play-mode saves | Editor (git-ignored) |
-| `editor/defaults/` | The editor settings a fresh checkout starts with | Committed |
+| `<project>/settings/game.json` | Project: title, window size, main scene, package options | Editor only (committed) |
+| `%APPDATA%/<Title>/system.json` | The player's window size | Game |
+| `%APPDATA%/<Title>/player.json` | Save game | Game scripts |
+| `<project>/user/` | Editor layout, open scripts, its own window and play-mode saves | Editor (git-ignored) |
+| `%APPDATA%/Gauntlet Editor/projects.json` | Recent projects, the start screen's theme | Editor |
+| `engine/resources/editor.json` | The editor settings a new project starts with | Committed |
 
 Edit any of them in the editor's Settings panel. The files are plain JSON with sorted keys, so diffs stay small.
 
 ## Notes
 
-- `extern/bx` started from the version of bx that shipped with Gauntlet v0.1.1. Wren is vendored with a debugger patch. The other libraries are submodules.
+- The engine started from the version that shipped with the game's v0.1.1 release. Wren is vendored with a debugger patch. The other libraries are submodules.
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
 - Linux and Raspberry Pi builds are a work in progress.

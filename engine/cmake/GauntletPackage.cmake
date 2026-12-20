@@ -1,0 +1,110 @@
+# The executables and the rules that package a project.
+#
+#   gauntlet_add_executables ()
+#       Gauntlet        the game player: runs a project (Gauntlet <path/Name.project>), or the
+#                       packaged game it ships as (its data next to it)
+#       GauntletEditor  the editor (when GAUNTLET_BUILD_EDITOR is on): GauntletEditor <path/Name.project>,
+#                       or the start screen without one
+#
+#   gauntlet_package_project (<path/Name.project>)
+#       Install rules for one project, so CMake can package it too:
+#           cmake --workflow --preset package
+#       or install it somewhere:
+#           cmake --install out/build/windows --config Release --component game --prefix <folder>
+#
+# A packaged game is laid out as (the editor's File > Package game makes the same):
+#   <Title>/<Title>.exe      the player
+#   <Title>/assets/...       everything except the "Package Exclude" patterns in game.json
+#   <Title>/settings/game.json
+#   <Title>/*.dll            the MSVC runtime, so it runs without installing a redistributable
+
+
+function (gauntlet_add_executables)
+	set (sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src/gauntlet/runtime/application.cpp")
+	if (WIN32)
+		list (APPEND sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../resources/gauntlet.rc")
+	endif ()
+
+	# --- Player ---
+	add_executable (Gauntlet ${sources})
+	target_link_libraries (Gauntlet PRIVATE gauntlet)
+
+	# The MSVC runtime DLLs, copied next to the player so the editor's packager can ship them.
+	set (CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+	include (InstallRequiredSystemLibraries)
+	if (CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS)
+		add_custom_command (TARGET Gauntlet POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:Gauntlet>/redist"
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS} "$<TARGET_FILE_DIR:Gauntlet>/redist"
+			VERBATIM)
+	endif ()
+	set (GAUNTLET_RUNTIME_LIBS "${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS}" PARENT_SCOPE)
+
+	# --- Editor ---
+	if (GAUNTLET_BUILD_EDITOR)
+		add_executable (GauntletEditor ${sources})
+		target_link_libraries (GauntletEditor PRIVATE gauntlet_editor)
+		# Tells the editor's packager which executable is the player.
+		set (game_info "${CMAKE_CURRENT_BINARY_DIR}/gauntlet_game_info.cpp")
+		file (GENERATE OUTPUT "${game_info}"
+			CONTENT "extern const char* const g_gameExecutable = \"$<TARGET_FILE_NAME:Gauntlet>\";\n")
+		target_sources (GauntletEditor PRIVATE "${game_info}")
+		# Building the editor always builds the player it packages.
+		add_dependencies (GauntletEditor Gauntlet)
+
+		if (MSVC)
+			set_property (DIRECTORY ${CMAKE_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT GauntletEditor)
+		endif ()
+	endif ()
+endfunction ()
+
+function (gauntlet_package_project PROJECT_FILE)
+	get_filename_component (project_dir "${PROJECT_FILE}" DIRECTORY)
+	set (settings_file "${project_dir}/settings/game.json")
+	set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${settings_file}")
+
+	# Package options come from the project settings, so the editor and CMake agree.
+	get_filename_component (title "${PROJECT_FILE}" NAME_WE)
+	set (excludes "")
+	if (EXISTS "${settings_file}")
+		file (READ "${settings_file}" settings_json)
+		string (JSON value ERROR_VARIABLE err GET "${settings_json}" "string" "Title")
+		if (NOT err)
+			set (title "${value}")
+		endif ()
+		string (JSON value ERROR_VARIABLE err GET "${settings_json}" "string" "Package Exclude")
+		if (NOT err)
+			set (excludes "${value}")
+		endif ()
+	endif ()
+
+	set (exclude_args "")
+	foreach (pattern IN LISTS excludes)
+		list (APPEND exclude_args PATTERN "${pattern}" EXCLUDE)
+	endforeach ()
+
+	install (PROGRAMS "$<TARGET_FILE:Gauntlet>" DESTINATION . RENAME "${title}${CMAKE_EXECUTABLE_SUFFIX}" COMPONENT game)
+	install (DIRECTORY "${project_dir}/assets" DESTINATION . COMPONENT game ${exclude_args})
+	install (FILES "${settings_file}" DESTINATION settings COMPONENT game)
+	if (GAUNTLET_RUNTIME_LIBS)
+		install (PROGRAMS ${GAUNTLET_RUNTIME_LIBS} DESTINATION . COMPONENT game)
+	endif ()
+
+	if (WIN32)
+		set (platform "win64")
+	else ()
+		string (TOLOWER "${CMAKE_SYSTEM_NAME}" platform)
+	endif ()
+
+	set (CPACK_PACKAGE_NAME "${title}" PARENT_SCOPE)
+	set (CPACK_PACKAGE_VERSION "${PROJECT_VERSION}" PARENT_SCOPE)
+	set (CPACK_PACKAGE_FILE_NAME "${title}-${PROJECT_VERSION}-${platform}" PARENT_SCOPE)
+	set (CPACK_PACKAGE_DIRECTORY "${CMAKE_SOURCE_DIR}/out/package" PARENT_SCOPE)
+	set (CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON PARENT_SCOPE)
+	set (CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY ON PARENT_SCOPE)
+	set (CPACK_GENERATOR "ZIP" PARENT_SCOPE)
+	# Third-party libraries add their own install rules; ship only the game.
+	set (CPACK_COMPONENTS_ALL game PARENT_SCOPE)
+	set (CPACK_ARCHIVE_COMPONENT_INSTALL ON PARENT_SCOPE)
+	set (CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE PARENT_SCOPE)
+endfunction ()

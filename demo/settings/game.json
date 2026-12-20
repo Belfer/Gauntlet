@@ -1,0 +1,12 @@
+{
+    "int": {
+        "Window Height": 720,
+        "Window Width": 1280
+    },
+    "string": {
+        "Main Scene": "[assets]/main.scene",
+        "Package Exclude": "*.fbx;*.png",
+        "Render Pipeline": "ForwardPipeline",
+        "Title": "Dungeon"
+    }
+}

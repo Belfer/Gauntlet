@@ -14,8 +14,9 @@ _deps
 out/
 build/
 
-# Per-user editor state (layout, open scripts, play-mode saves)
-editor/user/
-# Written by editor builds from before editor/user existed
-editor/settings.json
-editor/imgui.ini
+# Per-user editor state of each project (layout, open scripts, play-mode saves)
+demo/user/
+# Games packaged from the editor
+demo/package/
+# Editor state from before projects had their own (safe to delete)
+/editor/

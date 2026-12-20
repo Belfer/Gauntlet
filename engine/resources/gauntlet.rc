@@ -1,0 +1,2 @@
+// The executables' icon and version (made by tools/make_icon.py).
+IDI_APP_ICON ICON "icon.ico"

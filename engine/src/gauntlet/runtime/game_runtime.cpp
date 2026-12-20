@@ -1,0 +1,193 @@
+#include "gauntlet/runtime/runtime.hpp"
+
+#include <gauntlet/engine/core/memory.hpp>
+#include <gauntlet/engine/core/log.hpp>
+#include <gauntlet/engine/core/time.hpp>
+#include <gauntlet/engine/core/data.hpp>
+#include <gauntlet/engine/core/profiler.hpp>
+#include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/input.hpp>
+#include <gauntlet/engine/core/module.hpp>
+#include <gauntlet/engine/core/ecs.hpp>
+#include <gauntlet/engine/core/resource.hpp>
+#include <gauntlet/engine/core/application.hpp>
+#include <gauntlet/engine/modules/window.hpp>
+#include <gauntlet/engine/modules/graphics.hpp>
+#include <gauntlet/engine/modules/physics.hpp>
+#include <gauntlet/engine/modules/audio.hpp>
+#include <gauntlet/engine/modules/script.hpp>
+#include <gauntlet/engine/modules/imgui.hpp>
+
+#include <gauntlet/framework/systems/renderer.hpp>
+#include <gauntlet/framework/systems/dynamics.hpp>
+#include <gauntlet/framework/systems/acoustics.hpp>
+#include <gauntlet/framework/gameobject.hpp>
+
+static bool s_running = true;
+static String s_project;
+
+int main(int argc, char** argv)
+{
+	return Runtime::Launch(argc, argv);
+}
+
+bool Runtime::IsRunning()
+{
+	return s_running && Window::IsOpen();
+}
+
+void Runtime::Close()
+{
+	s_running = false;
+}
+
+void Runtime::Reload()
+{
+	Script::DestroyVm();
+	GameObject::Shutdown();
+	EntityManager::Shutdown();
+	SystemManager::Shutdown();
+
+	Script::CreateVm();
+	Script::BindApi();
+	Module::BindApi();
+
+	Script::Configure();
+	Script::Initialize();
+
+	SystemManager::AddSystem<Dynamics>();
+	SystemManager::AddSystem<Acoustics>();
+	SystemManager::AddSystem<Renderer>();
+	SystemManager::Initialize();
+
+	GameObject::Initialize();
+
+	Application::Reload();
+}
+
+int Runtime::Launch(int argc, char** argv)
+{
+	// A packaged game reads the data next to it. Otherwise: Gauntlet <path/Name.project>,
+	// or the demo when started without one.
+	s_project = FindProjectArgument(argc, argv);
+#ifdef GAUNTLET_DEFAULT_PROJECT
+	if (s_project.empty())
+		s_project = GAUNTLET_DEFAULT_PROJECT;
+#endif
+
+	if (!Initialize())
+		return EXIT_FAILURE;
+
+	Window::SetCursorMode(CursorMode::HIDDEN); // top-down: the game draws its own aim reticle
+
+	const String& mainScene = Data::GetString("Main Scene", "[assets]/main.scene", DataTarget::GAME);
+	Scene::Load(mainScene);
+
+	while (IsRunning())
+	{
+		PROFILE_SECTION("Runtime");
+
+		Profiler::Update();
+		Script::CollectGarbage();
+		Time::Update();
+		Window::PollEvents();
+		Input::Poll();
+
+		SystemManager::Update();
+		Scene::GetCurrent().Update();
+		Script::Update();
+		Scene::ApplyPendingLoad();
+		
+		Graphics::NewFrame();
+		ImGuiImpl::NewFrame();
+
+		SystemManager::Render();
+		Script::Render();
+
+		ImGuiImpl::EndFrame();
+		Graphics::EndFrame();
+
+		Window::Display();
+	}
+
+	Shutdown();
+	return EXIT_SUCCESS;
+}
+
+bool Runtime::Initialize()
+{
+#ifdef MEMORY_CUSTOM_CONTAINERS
+	Memory::Initialize();
+#endif
+
+	Time::Initialize();
+	File::Initialize();
+	if (!File::IsPackaged() && !File::SetProject(s_project))
+		return false;
+	Data::Initialize();
+	ResourceManager::Initialize();
+
+	Script::CreateVm();
+	Script::BindApi();
+	Module::BindApi();
+
+	Script::Configure();
+
+	if (!Window::Create())
+	{
+		GAUNTLET_LOGE("Failed to create window!");
+		return false;
+	}
+
+	Input::Initialize(Window::GetDevicePtr());
+
+	if (!Graphics::Initialize(Window::GetDevicePtr()))
+	{
+		GAUNTLET_LOGE("Failed to initialize graphics!");
+		return false;
+	}
+
+	if (!ImGuiImpl::Initialize(Window::GetDevicePtr()))
+	{
+		GAUNTLET_LOGE("Failed to initialize ImGui!");
+		return false;
+	}
+
+	Physics::Initialize();
+	Audio::Initialize();
+
+	Module::Initialize();
+	Script::Initialize();
+
+	SystemManager::AddSystem<Dynamics>();
+	SystemManager::AddSystem<Acoustics>();
+	SystemManager::AddSystem<Renderer>();
+	SystemManager::Initialize();
+
+	GameObject::Initialize();
+
+	return Application::Initialize();
+}
+
+void Runtime::Shutdown()
+{
+	Application::Shutdown();
+
+	SystemManager::Shutdown();
+
+	Module::Shutdown();
+
+	Script::Shutdown();
+	ImGuiImpl::Shutdown();
+	Graphics::Shutdown();
+	Physics::Shutdown();
+	Audio::Shutdown();
+	Input::Shutdown(Window::GetDevicePtr());
+	Window::Destroy();
+	Data::Shutdown();
+	ResourceManager::Shutdown();
+
+#ifdef MEMORY_CUSTOM_CONTAINERS
+	Memory::Shutdown();
+#endif
+}

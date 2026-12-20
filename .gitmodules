@@ -1,64 +1,64 @@
-[submodule "extern/bx/extern/ctti"]
-	path = extern/bx/extern/ctti
+[submodule "engine/extern/ctti"]
+	path = engine/extern/ctti
 	url = https://github.com/Manu343726/ctti.git
-[submodule "extern/bx/extern/cereal"]
-	path = extern/bx/extern/cereal
+[submodule "engine/extern/cereal"]
+	path = engine/extern/cereal
 	url = https://github.com/USCiLab/cereal.git
-[submodule "extern/bx/extern/wnaabi"]
-	path = extern/bx/extern/wnaabi
+[submodule "engine/extern/wnaabi"]
+	path = engine/extern/wnaabi
 	url = https://github.com/bkietz/wnaabi.git
-[submodule "extern/bx/extern/fmt"]
-	path = extern/bx/extern/fmt
+[submodule "engine/extern/fmt"]
+	path = engine/extern/fmt
 	url = https://github.com/fmtlib/fmt.git
-[submodule "extern/bx/extern/glm"]
-	path = extern/bx/extern/glm
+[submodule "engine/extern/glm"]
+	path = engine/extern/glm
 	url = https://github.com/g-truc/glm.git
-[submodule "extern/bx/extern/stb"]
-	path = extern/bx/extern/stb
+[submodule "engine/extern/stb"]
+	path = engine/extern/stb
 	url = https://github.com/nothings/stb.git
-[submodule "extern/bx/extern/glfw"]
-	path = extern/bx/extern/glfw
+[submodule "engine/extern/glfw"]
+	path = engine/extern/glfw
 	url = https://github.com/glfw/glfw.git
-[submodule "extern/bx/extern/portaudio"]
-	path = extern/bx/extern/portaudio
+[submodule "engine/extern/portaudio"]
+	path = engine/extern/portaudio
 	url = https://github.com/PortAudio/portaudio.git
-[submodule "extern/bx/extern/libsndfile"]
-	path = extern/bx/extern/libsndfile
+[submodule "engine/extern/libsndfile"]
+	path = engine/extern/libsndfile
 	url = https://github.com/libsndfile/libsndfile.git
-[submodule "extern/bx/extern/glslang"]
-	path = extern/bx/extern/glslang
+[submodule "engine/extern/glslang"]
+	path = engine/extern/glslang
 	url = https://github.com/KhronosGroup/glslang.git
-[submodule "extern/bx/extern/box2d"]
-	path = extern/bx/extern/box2d
+[submodule "engine/extern/box2d"]
+	path = engine/extern/box2d
 	url = https://github.com/erincatto/box2d.git
-[submodule "extern/bx/extern/googletest"]
-	path = extern/bx/extern/googletest
+[submodule "engine/extern/googletest"]
+	path = engine/extern/googletest
 	url = https://github.com/google/googletest.git
-[submodule "extern/bx/extern/ImGuizmo"]
-	path = extern/bx/extern/ImGuizmo
+[submodule "engine/extern/ImGuizmo"]
+	path = engine/extern/ImGuizmo
 	url = https://github.com/CedricGuillemet/ImGuizmo.git
-[submodule "extern/bx/extern/implot"]
-	path = extern/bx/extern/implot
+[submodule "engine/extern/implot"]
+	path = engine/extern/implot
 	url = https://github.com/epezent/implot.git
-[submodule "extern/bx/extern/Font-Awesome"]
-	path = extern/bx/extern/Font-Awesome
+[submodule "engine/extern/Font-Awesome"]
+	path = engine/extern/Font-Awesome
 	url = https://github.com/FortAwesome/Font-Awesome.git
-[submodule "extern/bx/extern/IconFontCppHeaders"]
-	path = extern/bx/extern/IconFontCppHeaders
+[submodule "engine/extern/IconFontCppHeaders"]
+	path = engine/extern/IconFontCppHeaders
 	url = https://github.com/juliettef/IconFontCppHeaders.git
-[submodule "extern/bx/extern/free-fonts"]
-	path = extern/bx/extern/free-fonts
+[submodule "engine/extern/free-fonts"]
+	path = engine/extern/free-fonts
 	url = https://github.com/jenskutilek/free-fonts.git
-[submodule "extern/bx/extern/bullet3"]
-	path = extern/bx/extern/bullet3
+[submodule "engine/extern/bullet3"]
+	path = engine/extern/bullet3
 	url = https://github.com/bulletphysics/bullet3.git
-[submodule "extern/bx/extern/imgui"]
-	path = extern/bx/extern/imgui
+[submodule "engine/extern/imgui"]
+	path = engine/extern/imgui
 	url = https://github.com/ocornut/imgui.git
 	branch = docking
-[submodule "extern/bx/extern/assimp"]
-	path = extern/bx/extern/assimp
+[submodule "engine/extern/assimp"]
+	path = engine/extern/assimp
 	url = https://github.com/assimp/assimp.git
-[submodule "extern/bx/extern/ImGuiColorTextEdit"]
-	path = extern/bx/extern/ImGuiColorTextEdit
+[submodule "engine/extern/ImGuiColorTextEdit"]
+	path = engine/extern/ImGuiColorTextEdit
 	url = https://github.com/goossens/ImGuiColorTextEdit.git
