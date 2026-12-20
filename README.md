@@ -14,7 +14,9 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
 - **Combat:** a four-hit combo with a heavy finisher, blocking, potions, and swings that knock mage spells back at their caster.
 - **Three levels:** the Great Hall, the Crypt and the Bone Sanctum, joined by a loading screen. Each level has chests, levers, gates and pressure seals.
-- **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, ACES tonemapping, transparent spells, particles and animation blending.
+- **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
+- **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
+- **Materials from shaders:** a shader declares its properties in comments. The editor shows a widget for each one, and scripts can override them per object, as the dissolve on dying skeletons and the lava in the Sanctum do.
 - **Audio:** Ogg clips with 3D panning, footsteps, combat sounds and music crossfades.
 
 ![Script debugger paused at a breakpoint](docs/media/debugger.jpg)
@@ -50,6 +52,44 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 | F10 / F11 / Shift + F11 | Step over / into / out |
 
 Open a script by double-clicking a `.wren` file in the asset browser.
+
+## Render pipelines and materials
+
+A shader declares the properties its materials can set. The engine adds the uniforms, and the inspector shows a slider, colour picker or texture slot for each:
+
+```glsl
+// @property Albedo texture white
+// @property Dissolve float 0 range(0, 1)
+// @property DissolveEdge color (1, 0.45, 0.15, 1)
+// @blend alpha        (optional: @cull, @queue, @depthwrite too)
+```
+
+Scripts can change them per renderer, e.g. `meshRenderer.setFloat("Dissolve", t)`.
+
+The frame is built by a Wren class that extends `RenderPipeline`. The engine finds it by name (`Render Pipeline` in the game settings) and calls it for every camera, including the editor's scene view. The project's pipeline is [render.wren](game/assets/Scripts/render.wren); in short:
+
+```wren
+class ForwardPipeline is RenderPipeline {
+    construct new() {
+        _composite = Material.new("[assets]/Shaders/Post/Composite.shader")
+    }
+
+    render(context, camera) {
+        var hdr = context.temporary(1, true)
+        context.drawShadows()
+        context.setTarget(hdr)
+        context.clearBackground()
+        context.setupCamera()
+        context.drawRenderers(RenderQueue.geometry, Layers.all, null)
+        context.drawSky()
+        context.drawRenderers(RenderQueue.translucent, Layers.all, null)
+        context.drawParticles()
+        context.blit(hdr, null, _composite)   // tonemap into the camera's target
+    }
+}
+```
+
+If there is no pipeline, or it fails, the engine falls back to a built-in one.
 
 ## Build
 
