@@ -431,9 +431,102 @@ class Wizard is Shooter {
     gear { [["Staff", "2H_Staff"], ["WizardHat", "Mage_Hat"], ["WizardCape", "Mage_Cape"]] }
     runSpeed { 4.8 }
 
+    // Right mouse raises a force field instead of rolling: for a moment nothing gets through,
+    // spells bounce back at their casters and anyone swinging at the bubble is pushed off.
+    altState { null }
+    shieldTime { 2 }
+    shieldCooldown { 5 }
+    shieldRadius { 1.3 }
+    shieldColor { Vec4.new(0.35, 0.75, 1, 1) }
+
     start() {
         super.start()
         _casts = 0
+        _shieldT = 0
+        _shieldCd = 0
+        _fade = 0
+        _pulse = 0
+        _bubble = GameObject.load("[assets]/GameObjects/Characters/WizardShield.gameobject")
+        _bubbleScale = _bubble.transform.scale.copy
+        _bubble.meshRenderer.setColor("ShieldColor", shieldColor)
+        updateShield(0)
+    }
+
+    shielded { _shieldT > 0 }
+
+    update() {
+        super.update()
+        updateShield(Time.deltaTime)
+    }
+
+    updateShield(dt) {
+        _shieldCd = Math.max(0, _shieldCd - dt)
+        if (altPressed && _shieldCd <= 0 && state != PlayerState.dead) {
+            _shieldT = shieldTime
+            _shieldCd = shieldCooldown
+            _pulse = 1
+            Fx.arcaneBurst(chest, 1.2)
+            Sfx.at("spell_cast", chest, 0.8, 0.6)
+            repel(12)
+        }
+        _shieldT = Math.max(0, _shieldT - dt)
+        _pulse = Math.max(0, _pulse - dt * 3)
+
+        // Grows in quickly, flickers in its last half second, then shrinks away.
+        var on = _shieldT > 0 ? 1 : 0
+        if (_shieldT > 0 && _shieldT < 0.5 && (_shieldT * 16).floor % 2 == 0) on = 0.45
+        _fade = _fade + (on - _fade) * Math.min(1, dt * 14)
+
+        _bubble.transform.position = chest
+        var grow = _fade < 0.01 ? 0.0001 : (0.75 + 0.25 * _fade) * (1 + _pulse * 0.12)
+        _bubble.transform.scale = _bubbleScale * grow
+        _bubble.meshRenderer.setFloat("Fade", _fade)
+        _bubble.meshRenderer.setFloat("Pulse", _pulse)
+
+        if (shielded) deflectSpells()
+    }
+
+    chest { transform.position + Vec3.up * 0.9 }
+
+    // Spells that reach the bubble fly back at whoever cast them.
+    deflectSpells() {
+        var c = chest
+        for (p in GameState.projectiles.toList) {
+            if (!p.reflected && p.target != Enemy && (p.transform.position - c).magnitude < shieldRadius + 0.2) {
+                var back = p.owner != null && p.owner.isValid && p.owner.health > 0 ? p.owner.transform.position + Vec3.up - p.transform.position : p.direction * -1
+                p.deflect(back, Enemy)
+                _pulse = 1
+            }
+        }
+    }
+
+    // Any hit is stopped while the field is up; whoever struck is thrown back.
+    blocks(dir) {
+        if (!shielded) return false
+        _pulse = 1
+        var c = chest
+        Fx.sparks(c - Vec3.new(dir.x, 0, dir.z).normalized * shieldRadius, Vec3.new(dir.x, 0, dir.z) * -1)
+        Sfx.at("block", c, 0.9, 1.4)
+        Fx.shake(0.05)
+        repel(18)
+        return true
+    }
+
+    // Throws back every enemy close to the bubble.
+    repel(strength) {
+        for (e in GameState.enemies) {
+            if (e.health > 0) {
+                var away = e.transform.position - transform.position
+                away.y = 0
+                var m = away.magnitude
+                if (m < shieldRadius + 1.4 && m > 0.01) e.controller.applyImpulse(away / m * strength)
+            }
+        }
+    }
+
+    despawn() {
+        if (_bubble != null) _bubble.destroy()
+        super.despawn()
     }
 
     fire(dir) {

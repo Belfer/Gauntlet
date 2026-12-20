@@ -63,7 +63,7 @@ class GameState {
                 "Right mouse: dodge roll", Vec4.new(0.45, 0.85, 0.45, 1)),
             Hero.new("wizard", "Wizard", "STAFF",
                 "Casts fast arcane bolts; every fourth one bursts.",
-                "Right mouse: dodge roll", Vec4.new(0.45, 0.65, 1, 1))
+                "Right mouse: force field", Vec4.new(0.45, 0.65, 1, 1))
         ]
         __hero = null
         resetRun()

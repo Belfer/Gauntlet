@@ -1,0 +1,9 @@
+{
+    "material": {
+        "shader": {
+            "storage": 1,
+            "filename": "[assets]/Shaders/Shield.shader"
+        },
+        "textures": []
+    }
+}

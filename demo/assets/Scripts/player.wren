@@ -52,8 +52,12 @@ class Player is Character {
     // Whether the aim stays put during an attack (a melee swing commits to its direction).
     locksAim { false }
 
-    // Right mouse: heroes without a shield roll out of the way.
+    // Right mouse: heroes without a shield roll out of the way. A hero with its own
+    // right-click ability returns null and reads altPressed itself.
     altState { PlayerState.dodge }
+
+    // Whether right mouse went down this frame.
+    altPressed { _altPressed == true }
 
     getHit(dir, dmg) {
         if (blocks(dir)) return false
@@ -215,6 +219,7 @@ class Player is Character {
         if (!Director.playing || state == PlayerState.dead) {
             move = Vec3.new(0, 0, 0)
             _alt = false
+            _altPressed = false
             _dodgeQueued = 0
             _attacked = false
             _attackHeld = false
@@ -249,7 +254,8 @@ class Player is Character {
 
         _alt = Input.getMouseButton(MouseButton.right)
         // A dodge press is remembered briefly, so it isn't lost mid-shot.
-        if (Input.getMouseButtonOnce(MouseButton.right)) _dodgeQueued = 0.25
+        _altPressed = Input.getMouseButtonOnce(MouseButton.right)
+        if (_altPressed) _dodgeQueued = 0.25
         _attacked = Input.getMouseButtonOnce(MouseButton.left)
         _attackHeld = Input.getMouseButton(MouseButton.left)
     }
@@ -261,7 +267,7 @@ class Player is Character {
                 state = PlayerState.block
                 return true
             }
-        } else if (_dodgeQueued > 0 && _dodgeCooldown <= 0) {
+        } else if (altState == PlayerState.dodge && _dodgeQueued > 0 && _dodgeCooldown <= 0) {
             _dodgeQueued = 0
             state = PlayerState.dodge
             return true
