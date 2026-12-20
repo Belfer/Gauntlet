@@ -49,6 +49,7 @@ String Runtime::RunLauncher()
 	Time::Initialize();
 	File::Initialize();
 	File::SetSaveFolder("");
+	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	Projects::Load();
 
 #ifdef GAUNTLET_DEFAULT_PROJECT
@@ -132,6 +133,7 @@ void Runtime::Reload()
 
 int Runtime::Launch(int argc, char** argv)
 {
+	Log::InstallCrashHandler();
 	// GauntletEditor <path/Name.project> opens a project; with none, the start screen picks one
 	// and the editor starts again on it.
 	s_project = FindProjectArgument(argc, argv);
@@ -279,6 +281,7 @@ bool Runtime::Initialize()
 	if (!File::SetProject(s_project))
 		return false;
 	Data::Initialize();
+	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	ResourceManager::Initialize();
 
 	Script::CreateVm();

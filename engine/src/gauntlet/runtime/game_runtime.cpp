@@ -67,6 +67,7 @@ void Runtime::Reload()
 
 int Runtime::Launch(int argc, char** argv)
 {
+	Log::InstallCrashHandler();
 	// A packaged game reads the data next to it. Otherwise: Gauntlet <path/Name.project>,
 	// or the demo when started without one.
 	s_project = FindProjectArgument(argc, argv);
@@ -125,6 +126,7 @@ bool Runtime::Initialize()
 	if (!File::IsPackaged() && !File::SetProject(s_project))
 		return false;
 	Data::Initialize();
+	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	ResourceManager::Initialize();
 
 	Script::CreateVm();

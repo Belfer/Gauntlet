@@ -38,4 +38,12 @@ public:
 
 	static LogEntry* GetLogs(SizeType& count);
 	static void Clear();
+
+	// Also writes every message to a file (flushed as it goes, so it survives a crash).
+	// An existing file is kept as <name>.prev.txt.
+	static void OpenFile(const String& path);
+	static void Flush();
+
+	// On a crash, writes the reason and the call stack to the log file.
+	static void InstallCrashHandler();
 };

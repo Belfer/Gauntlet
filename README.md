@@ -206,6 +206,7 @@ Either way, the package holds the player named after the game (`Dungeon.exe`), `
 | `%APPDATA%/<Title>/system.json` | The player's window size | Game |
 | `%APPDATA%/<Title>/player.json` | Save game | Game scripts |
 | `<project>/user/` | Editor layout, open scripts, its own window and play-mode saves | Editor (git-ignored) |
+| `<project>/user/log.txt`, `%APPDATA%/<Title>/log.txt` | This run's log (the last run's is `log.prev.txt`); a crash adds its reason and call stack | Editor, game |
 | `%APPDATA%/Gauntlet Editor/projects.json` | Recent projects, the start screen's theme | Editor |
 | `engine/resources/editor.json` | The editor settings a new project starts with | Committed |
 

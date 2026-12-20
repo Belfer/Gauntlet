@@ -103,6 +103,7 @@ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # Setup common engine sources
 set (GAUNTLET_SRCS
+	"src/gauntlet/engine/core/crash.cpp"
 	"src/gauntlet/engine/core/data.cpp"
 	"src/gauntlet/engine/core/ecs.cpp"
 	"src/gauntlet/engine/core/file.cpp"
@@ -246,6 +247,11 @@ function (gauntlet_add_runtime NAME)
 		# Edit and continue while debugging
 		target_compile_options (${NAME} PUBLIC $<$<CONFIG:Debug>:/ZI>)
 		target_link_options (${NAME} PUBLIC $<$<CONFIG:Debug>:/INCREMENTAL>)
+
+		# Release builds keep their symbols (a .pdb next to the .exe), so crash reports in
+		# the log name functions and lines.
+		target_compile_options (${NAME} PUBLIC $<$<CONFIG:Release>:/Zi>)
+		target_link_options (${NAME} INTERFACE $<$<CONFIG:Release>:/DEBUG> $<$<CONFIG:Release>:/OPT:REF> $<$<CONFIG:Release>:/OPT:ICF>)
 
 		# Windowed app: no console window
 		target_link_options (${NAME} INTERFACE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
