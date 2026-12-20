@@ -10,6 +10,7 @@
 #include <bx/engine/core/Time.hpp>
 #include <bx/engine/core/Data.hpp>
 #include <bx/engine/core/Macros.hpp>
+#include <bx/engine/core/math.hpp>
 #include <bx/engine/core/Resource.hpp>
 #include <bx/engine/modules/Graphics.hpp>
 
@@ -31,6 +32,142 @@ static bool g_fileEditFocused = false;
 static String g_fileEditName;
 
 static bool g_showNewAssetPopup = false;
+static TreeNodeId g_openFolderRequest = INVALID_TREENODE_ID; // opened after the grid is drawn
+
+// Folder history for back / forward, by path: the asset tree is rebuilt when files change.
+static List<String> g_history;
+static SizeType g_historyIndex = 0;
+
+static TreeNodeId FindFolder(TreeNodeId nodeId, const String& path)
+{
+	const auto& tree = AssetManager::GetAssetTree();
+	const auto& node = tree.GetNode(nodeId);
+	if (node.data.path == path)
+		return nodeId;
+	for (auto child : node.children)
+	{
+		if (!tree.GetNode(child).data.isDirectory)
+			continue;
+		const TreeNodeId found = FindFolder(child, path);
+		if (found != INVALID_TREENODE_ID)
+			return found;
+	}
+	return INVALID_TREENODE_ID;
+}
+
+// Shows a folder in the grid, remembering it for back / forward.
+static void OpenFolder(TreeNodeId id)
+{
+	const auto& tree = AssetManager::GetAssetTree();
+	if (!tree.IsValid(id) || id == g_selectedFolder)
+		return;
+
+	g_selectedFolder = id;
+	const String& path = tree.GetNode(id).data.path;
+	if (!g_history.empty())
+		g_history.erase(g_history.begin() + g_historyIndex + 1, g_history.end());
+	g_history.push_back(path);
+	g_historyIndex = g_history.size() - 1;
+}
+
+static void StepHistory(int delta)
+{
+	const i64 index = (i64)g_historyIndex + delta;
+	if (index < 0 || index >= (i64)g_history.size())
+		return;
+	const TreeNodeId id = FindFolder(AssetManager::GetAssetRootId(), g_history[(SizeType)index]);
+	if (id == INVALID_TREENODE_ID)
+		return;
+	g_historyIndex = (SizeType)index;
+	g_selectedFolder = id;
+}
+
+static void OpenParentFolder()
+{
+	const auto& tree = AssetManager::GetAssetTree();
+	if (tree.IsValid(g_selectedFolder) && tree.GetNode(g_selectedFolder).parent != INVALID_TREENODE_ID)
+		OpenFolder(tree.GetNode(g_selectedFolder).parent);
+}
+
+// Back, forward and up, then the folder's path with each part clickable (like Unreal's
+// content browser). The mouse's back / forward buttons and Backspace work too.
+static void ShowNavigationBar()
+{
+	const auto& tree = AssetManager::GetAssetTree();
+	if (!tree.IsValid(g_selectedFolder))
+		g_selectedFolder = AssetManager::GetAssetRootId();
+	if (g_history.empty())
+	{
+		g_history.push_back(tree.GetNode(g_selectedFolder).data.path);
+		g_historyIndex = 0;
+	}
+
+	const bool canBack = g_historyIndex > 0;
+	const bool canForward = g_historyIndex + 1 < g_history.size();
+	const bool canUp = tree.GetNode(g_selectedFolder).parent != INVALID_TREENODE_ID;
+
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+	auto navButton = [](const char* label, const char* tip, bool enabled)
+	{
+		ImGui::BeginDisabled(!enabled);
+		const bool pressed = ImGui::Button(label);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip("%s", tip);
+		ImGui::SameLine(0, 2);
+		return pressed;
+	};
+	if (navButton(ICON_FA_ARROW_LEFT, "Back (mouse back button)", canBack)) StepHistory(-1);
+	if (navButton(ICON_FA_ARROW_RIGHT, "Forward (mouse forward button)", canForward)) StepHistory(1);
+	if (navButton(ICON_FA_LEVEL_UP_ALT, "Up a folder (Backspace)", canUp)) OpenParentFolder();
+	ImGui::SameLine(0, 10);
+
+	// Breadcrumbs, root first
+	List<TreeNodeId> chain;
+	for (TreeNodeId id = g_selectedFolder; id != INVALID_TREENODE_ID; id = tree.GetNode(id).parent)
+		chain.insert(chain.begin(), id);
+
+	TreeNodeId open = INVALID_TREENODE_ID;
+	for (SizeType i = 0; i < chain.size(); i++)
+	{
+		const auto& node = tree.GetNode(chain[i]);
+		const bool last = i + 1 == chain.size();
+		ImGui::PushID((int)i);
+		if (!last)
+			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+		const String label = i == 0 ? String(ICON_FA_FOLDER "  ") + node.data.name : node.data.name;
+		if (ImGui::Button(label.c_str()))
+			open = chain[i];
+		if (!last)
+			ImGui::PopStyleColor();
+
+		// Drop an asset on a crumb to move it there
+		if (ImGui::BeginDragDropTarget())
+		{
+			const ImGuiPayload* payload = ImGui::GetDragDropPayload();
+			if (payload && payload->Data && payload->DataType[0] != '\0' && std::strcmp(payload->DataType, "entity") != 0
+				&& ImGui::AcceptDragDropPayload(payload->DataType))
+			{
+				const String from = (const char*)payload->Data;
+				const String name = from.substr(from.find_last_of("\\/") + 1);
+				File::Move(from, node.data.path + "/" + name);
+			}
+			ImGui::EndDragDropTarget();
+		}
+		ImGui::PopID();
+
+		if (!last)
+		{
+			ImGui::SameLine(0, 0);
+			ImGui::TextDisabled(ICON_FA_CHEVRON_RIGHT);
+			ImGui::SameLine(0, 0);
+		}
+	}
+	ImGui::PopStyleColor();
+
+	if (open != INVALID_TREENODE_ID)
+		OpenFolder(open);
+}
 
 void AssetsView::Initialize()
 {
@@ -69,9 +206,9 @@ static void ShowFileTree(TreeNodeId nodeId)
 	ImGui::PushID(node.data.path.c_str());
 	if (ImGui::TreeNodeEx(node.data.name.c_str(), flags))
 	{
-		if (ImGui::IsItemClicked())
+		if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
 		{
-			g_selectedFolder = nodeId;
+			OpenFolder(nodeId);
 		}
 
 		for (auto childIndex : node.children)
@@ -241,23 +378,23 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 6.0f);
 	ImGui::PushFont(Toolbar::GetLargeIconFont());
 	if (ImGui::Button(GetAssetIcon(asset.isDirectory, asset.extension), ImVec2(cellSize, cellSize * 0.8f)))
-	{
-		if (!asset.isDirectory)
-			Selection::SetSelected(Object<TreeNodeId>(id));
-		else
-			g_selectedFolder = id;
-	}
+		Selection::SetSelected(Object<TreeNodeId>(id));
 	ImGui::PopFont();
 	ImGui::PopStyleVar();
 	ImGui::PopStyleColor(3);
 
 	if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 	{
-		if (asset.extension == "scene")
+		if (asset.isDirectory)
+		{
+			g_openFolderRequest = id;
+		}
+		else if (asset.extension == "scene")
 		{
 			Toolbar::OpenScene(asset.path);
 		}
-		else if (asset.extension == "wren")
+		else if (asset.extension == "wren" || asset.extension == "shader" || asset.extension == "txt"
+			|| asset.extension == "json" || asset.extension == "md")
 		{
 			ScriptView::Open(asset.path);
 		}
@@ -536,10 +673,17 @@ void AssetsView::Present(bool& show)
 	ImGui::BeginChild("right_panel", ImVec2(0, 0), true);
 
 	ImGui::BeginChild("search_panel", ImVec2(0, ImGui::GetFrameHeightWithSpacing()), false);
-	
+
+	ShowNavigationBar();
+
 	static ImGuiTextFilter filter;
-	filter.Draw(ICON_FA_SEARCH);
+	const float searchW = 220.0f;
 	ImGui::SameLine();
+	ImGui::SetCursorPosX(Math::Max(ImGui::GetCursorPosX() + 8.0f, ImGui::GetWindowContentRegionMax().x - searchW));
+	ImGui::SetNextItemWidth(searchW - ImGui::GetFrameHeight() - 4.0f);
+	if (ImGui::InputTextWithHint("##search", ICON_FA_SEARCH "  Search", filter.InputBuf, IM_ARRAYSIZE(filter.InputBuf)))
+		filter.Build();
+	ImGui::SameLine(0, 4);
 	if (ImGui::Button(ICON_FA_TIMES))
 	{
 		filter.Clear();
@@ -593,6 +737,31 @@ void AssetsView::Present(bool& show)
 	ImGui::EndChild();
 
 	ImGui::EndChild();
+
+	// Back / forward mouse buttons and Backspace
+	if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows))
+	{
+		if (ImGui::IsMouseClicked(3)) StepHistory(-1);
+		if (ImGui::IsMouseClicked(4)) StepHistory(1);
+	}
+	if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) && !ImGui::GetIO().WantTextInput)
+	{
+		if (ImGui::IsKeyPressed(ImGuiKey_Backspace, false)) OpenParentFolder();
+		if (ImGui::IsKeyPressed(ImGuiKey_F2, false) && Selection::GetSelected().Is<TreeNodeId>())
+		{
+			const TreeNodeId id = *Selection::GetSelected().As<TreeNodeId>();
+			if (AssetManager::GetAssetTree().IsValid(id))
+			{
+				g_fileEditNode = id;
+				g_fileEditName = AssetManager::GetAssetTree().GetNode(id).data.name;
+			}
+		}
+	}
+	if (g_openFolderRequest != INVALID_TREENODE_ID)
+	{
+		OpenFolder(g_openFolderRequest);
+		g_openFolderRequest = INVALID_TREENODE_ID;
+	}
 
 	if (newAssetPopup)
 	{

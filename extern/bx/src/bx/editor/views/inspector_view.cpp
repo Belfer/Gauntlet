@@ -4,6 +4,7 @@
 #include "bx/editor/core/selection.hpp"
 #include "bx/editor/views/scene_view.hpp"
 #include "bx/editor/views/assets_view.hpp"
+#include "bx/editor/views/asset_inspector.hpp"
 
 #include <bx/engine/core/ecs.hpp>
 #include <bx/engine/core/file.hpp>
@@ -1204,6 +1205,8 @@ void InspectorView::Present(bool& show)
 		if (AssetManager::GetAssetTree().IsValid(nodeId))
 		{
 			const auto& node = AssetManager::GetAssetTree().GetNode(nodeId);
+			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material";
+			AssetInspector::Inspect(node.data, ownEditor);
 			if (node.data.extension == "gameobject")
 			{
 				InspectGameObjectAsset(node.data.path);

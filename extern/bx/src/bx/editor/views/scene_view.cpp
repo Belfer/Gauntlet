@@ -214,55 +214,79 @@ void SceneView::Shutdown()
     Data::SetFloat("Scene View Cam Rot Z", g_eulerAngles.z, DataTarget::EDITOR);
 }
 
-static void Update(const ImVec2& size)
-{
-    // ImGui's input, not the game's: the game's is tied to the Game panel while playing.
-    const ImVec2 imMouse = ImGui::GetIO().MousePos;
-    Vec2 mousePos = ImGui::IsMousePosValid() ? Vec2(imMouse.x, imMouse.y) : s_mousePos;
-    f32 dx = s_mousePos.x - mousePos.x;
-    f32 dy = s_mousePos.y - mousePos.y;
-    s_mousePos = mousePos;
+static bool g_flying = false; // right mouse held, started over the scene view
 
+// Scene camera, like Unity's and Unreal's: hold the right mouse button to look around and fly
+// with WASD / QE (the wheel sets the speed, Shift is faster). Without it, the wheel moves
+// forward and back and the middle button pans. It keeps flying when the cursor leaves the
+// view, until the button is released.
+static void Update(bool hovered)
+{
+    const ImGuiIO& io = ImGui::GetIO();
     Vec3 targetVelocity = Vec3(0, 0, 0);
 
-    if (ImGui::IsMouseDown(ImGuiMouseButton_Right))
+    if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+    {
+        g_flying = true;
+        ImGui::SetWindowFocus();
+        Window::SetCursorMode(CursorMode::DISABLED); // hidden, and the mouse never runs out of room
+    }
+    if (g_flying && !ImGui::IsMouseDown(ImGuiMouseButton_Right))
+    {
+        g_flying = false;
+        Window::SetCursorMode(CursorMode::NORMAL);
+    }
+
+    if (g_flying)
     {
         f32 s = Data::GetFloat("Scene View Cam Look Speed", 0.5f, DataTarget::EDITOR);
-        g_eulerAngles += Vec3(-dy * s, dx * s, 0);
+        g_eulerAngles += Vec3(io.MouseDelta.y * s, -io.MouseDelta.x * s, 0);
         g_eulerAngles.x = Math::Clamp(g_eulerAngles.x, -89.0f, 89.0f);
         g_eulerAngles.y = std::remainder(g_eulerAngles.y, 360.0f); // keep yaw bounded
         g_sceneTrx.SetRotation(Quat::Euler(g_eulerAngles.x, g_eulerAngles.y, g_eulerAngles.z));
 
-        // Mouse wheel while flying changes speed; Shift moves faster.
-        const f32 wheel = ImGui::GetIO().MouseWheel;
-        if (wheel != 0.0f)
-            g_camSpeedScale = Math::Clamp(g_camSpeedScale * (wheel > 0.0f ? 1.2f : 1.0f / 1.2f), 0.1f, 10.0f);
+        if (io.MouseWheel != 0.0f)
+            g_camSpeedScale = Math::Clamp(g_camSpeedScale * (io.MouseWheel > 0.0f ? 1.2f : 1.0f / 1.2f), 0.1f, 10.0f);
 
         Vec3 move = Vec3(0, 0, 0);
-        if (ImGui::IsKeyDown(ImGuiKey_W))
+        if (ImGui::IsKeyDown(ImGuiKey_W) || ImGui::IsKeyDown(ImGuiKey_UpArrow))
             move.z = 1.0f;
-        if (ImGui::IsKeyDown(ImGuiKey_S))
+        if (ImGui::IsKeyDown(ImGuiKey_S) || ImGui::IsKeyDown(ImGuiKey_DownArrow))
             move.z = -1.0f;
         if (ImGui::IsKeyDown(ImGuiKey_Q))
             move.y = -1.0f;
         if (ImGui::IsKeyDown(ImGuiKey_E))
             move.y = 1.0f;
-        if (ImGui::IsKeyDown(ImGuiKey_D))
+        if (ImGui::IsKeyDown(ImGuiKey_D) || ImGui::IsKeyDown(ImGuiKey_RightArrow))
             move.x = -1.0f;
-        if (ImGui::IsKeyDown(ImGuiKey_A))
+        if (ImGui::IsKeyDown(ImGuiKey_A) || ImGui::IsKeyDown(ImGuiKey_LeftArrow))
             move.x = 1.0f;
 
         f32 lsq = move.SqrMagnitude();
         if (lsq > 1)
             Vec3::Normalize(move);
 
-        f32 speed = Data::GetFloat("Scene View Cam Move Speed", 50.f, DataTarget::EDITOR) * g_camSpeedScale;
-        if (ImGui::IsKeyDown(ImGuiKey_LeftShift))
+        f32 speed = Data::GetFloat("Scene View Cam Move Speed", 25.f, DataTarget::EDITOR) * g_camSpeedScale;
+        if (io.KeyShift)
             speed *= 3.0f;
-        f32 dz = Data::GetFloat("Scene View Cam Input Dead Zone", 0.1f, DataTarget::EDITOR);
-        speed = lsq > dz ? speed : 0;
-
         targetVelocity = g_sceneTrx.GetRotation() * (move * speed);
+    }
+    else if (hovered)
+    {
+        // Wheel: step forward / back
+        if (io.MouseWheel != 0.0f)
+        {
+            const f32 step = 2.0f * g_camSpeedScale * (io.KeyShift ? 3.0f : 1.0f);
+            g_sceneTrx.SetPosition(g_sceneTrx.GetPosition() + g_sceneTrx.GetRotation() * Vec3::Forward() * (io.MouseWheel * step));
+        }
+
+        // Middle button: pan
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Middle))
+        {
+            ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+            const f32 pan = 0.03f * g_camSpeedScale;
+            g_sceneTrx.SetPosition(g_sceneTrx.GetPosition() + g_sceneTrx.GetRotation() * Vec3(io.MouseDelta.x * pan, io.MouseDelta.y * pan, 0));
+        }
     }
 
     // Ease towards the target velocity so starts and stops feel smooth
@@ -573,11 +597,9 @@ void SceneView::Present(bool& show)
     ShowOverlayBar();
     ImGui::SameLine(0.0f, 0.0f);
     
-    bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || ImGui::IsWindowHovered();
-    if (sceneActive)
-    {
-        Update(contentRegionAvail);
-    }
+    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+    bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || sceneHovered;
+    Update(sceneHovered);
 
     // Use transform gizmo if selected
     bool usingGizmo = false;
@@ -624,6 +646,17 @@ void SceneView::Present(bool& show)
         if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && ImGui::IsKeyPressed(ImGuiKey_V))
         {
             PasteSceneClipboard();
+        }
+
+        // F frames the selected object
+        if (ImGui::IsKeyPressed(ImGuiKey_F, false) && !ImGui::GetIO().KeyCtrl && Selection::GetSelected().Is<Entity>())
+        {
+            Entity entity = *Selection::GetSelected().As<Entity>();
+            if (entity.IsValid() && entity.HasComponent<Transform>())
+            {
+                const Vec3 target = entity.GetComponent<Transform>().GetPosition();
+                g_sceneTrx.SetPosition(target - g_sceneTrx.GetRotation() * Vec3::Forward() * 8.0f);
+            }
         }
 
         // Ctrl+D duplicates the selected object

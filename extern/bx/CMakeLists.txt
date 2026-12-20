@@ -209,6 +209,7 @@ set (BX_EDITOR_SRCS
 	"src/bx/editor/gizmos/spline_gizmo.cpp"
 	"src/bx/editor/gizmos/transform_gizmo.cpp"
 
+	"src/bx/editor/views/asset_inspector.cpp"
 	"src/bx/editor/views/assets_view.cpp"
 	"src/bx/editor/views/console_view.cpp"
 	"src/bx/editor/views/data_view.cpp"
