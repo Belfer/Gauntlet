@@ -88,7 +88,7 @@ target_link_libraries(bullet3 Bullet3Collision Bullet3Dynamics LinearMath)
 target_include_directories (bullet3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bullet3/src)
 
 
-if (BX_WINDOW_BACKEND STREQUAL "GLFW")
+if (GAUNTLET_WINDOW_BACKEND STREQUAL "GLFW")
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 		set (GLFW_BUILD_WAYLAND OFF)
 	endif ()
@@ -103,7 +103,7 @@ if (BX_WINDOW_BACKEND STREQUAL "GLFW")
 
 endif ()
 
-if (BX_GRAPHICS_BACKEND STREQUAL "OpenGL")
+if (GAUNTLET_GRAPHICS_BACKEND STREQUAL "OpenGL")
     # GLAD lib
 	add_subdirectory (glad)
 
@@ -111,7 +111,7 @@ if (BX_GRAPHICS_BACKEND STREQUAL "OpenGL")
 	add_library (imgui_opengl3 STATIC "imgui/backends/imgui_impl_opengl3.cpp")
 	target_include_directories (imgui_opengl3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
-elseif (BX_GRAPHICS_BACKEND STREQUAL "Vulkan")
+elseif (GAUNTLET_GRAPHICS_BACKEND STREQUAL "Vulkan")
     # Vulkan
 	find_package(Vulkan REQUIRED)
 	add_library(vulkan INTERFACE)
@@ -129,7 +129,7 @@ endif ()
 add_library (stb INTERFACE)
 set_property(TARGET stb APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/stb)
 
-if (BX_BUILD_EDITOR)
+if (GAUNTLET_BUILD_EDITOR)
 
 	# Assimp
 	add_subdirectory (assimp)
