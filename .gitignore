@@ -13,3 +13,9 @@ _deps
 .vs/
 out/
 build/
+
+# Per-user editor state (layout, open scripts, play-mode saves)
+editor/user/
+# Written by editor builds from before editor/user existed
+editor/settings.json
+editor/imgui.ini

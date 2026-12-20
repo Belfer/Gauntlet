@@ -1,0 +1,132 @@
+#include "bx/editor/views/package_view.hpp"
+
+#include "bx/editor/core/packager.hpp"
+#include "bx/editor/core/toolbar.hpp"
+
+#include <bx/engine/core/data.hpp>
+#include <bx/engine/core/file.hpp>
+
+#include <imgui.h>
+#include <misc/cpp/imgui_stdlib.h>
+#include <IconsFontAwesome5.h>
+
+#if defined(BX_PLATFORM_PC)
+#include <windows.h>
+#include <shellapi.h>
+#undef CreateDirectory
+#endif
+
+static void ShowInFolder(const String& path)
+{
+#if defined(BX_PLATFORM_PC)
+	String native = path;
+	for (auto& c : native) if (c == '/') c = '\\';
+	const String args = "/select,\"" + native + "\"";
+	ShellExecuteA(NULL, "open", "explorer.exe", args.c_str(), NULL, SW_SHOWDEFAULT);
+#elif defined(BX_PLATFORM_LINUX)
+	const auto slash = path.find_last_of('/');
+	const String cmd = "xdg-open \"" + (slash == String::npos ? path : path.substr(0, slash)) + "\" &";
+	(void)system(cmd.c_str());
+#endif
+}
+
+static void Hint(const char* text)
+{
+	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+	ImGui::TextWrapped("%s", text);
+	ImGui::PopStyleColor();
+}
+
+void PackageView::Present(bool& show)
+{
+	Packager::Update();
+
+	const ImGuiViewport* viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x * 0.5f, viewport->WorkPos.y + 120), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.0f));
+	static int s_lastFrame = -10;
+	if (ImGui::GetFrameCount() > s_lastFrame + 1)
+		ImGui::SetNextWindowFocus();
+	s_lastFrame = ImGui::GetFrameCount();
+	if (!ImGui::Begin(ICON_FA_BOX "  Package Game###PackageGame", &show, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::End();
+		return;
+	}
+
+	const PackageState state = Packager::GetState();
+	const bool running = state == PackageState::RUNNING;
+
+	String& title = Data::GetString("Title", "Game", DataTarget::GAME);
+	String& excludes = Data::GetString("Package Exclude", "*.fbx;*.png", DataTarget::GAME);
+	String& outputDir = Data::GetString("Package Output Folder", String(BX_PROJECT_PATH "/out/package"), DataTarget::EDITOR);
+	bool& zip = Data::GetBool("Package Zip", true, DataTarget::EDITOR);
+
+	ImGui::BeginDisabled(running);
+	ImGui::PushItemWidth(360);
+	ImGui::InputText("Output folder", &outputDir);
+	ImGui::InputText("Leave out", &excludes);
+	ImGui::PopItemWidth();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("Source files the game doesn't load, separated by ';'.\nSaved in the project settings (game.json).");
+	ImGui::Checkbox("Also make a .zip", &zip);
+	ImGui::EndDisabled();
+
+	ImGui::Spacing();
+	const String target = outputDir + "/" + title;
+	ImGui::Text("Creates  %s/", target.c_str());
+	if (zip)
+		ImGui::Text("and  %s/%s.zip", outputDir.c_str(), title.c_str());
+
+	if (Packager::IsDebugBuild())
+		ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), ICON_FA_EXCLAMATION_TRIANGLE "  This is a Debug editor, so it packages a Debug game. Use a Release build to share.");
+	Hint("Packages the scenes and scripts as saved on disk.");
+
+	ImGui::Spacing();
+	ImGui::BeginDisabled(running || Toolbar::IsPlaying());
+	if (ImGui::Button(ICON_FA_BOX "  Package", ImVec2(120, 0)))
+	{
+		PackageOptions options;
+		options.outputDir = outputDir;
+		options.zip = zip;
+		Packager::Start(options);
+	}
+	ImGui::EndDisabled();
+	if (Toolbar::IsPlaying() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Stop playing first.");
+
+	if (state != PackageState::IDLE)
+	{
+		ImGui::Spacing();
+		if (running)
+		{
+			ImGui::ProgressBar(Packager::GetProgress(), ImVec2(-FLT_MIN, 0));
+			Hint(Packager::GetStatus().c_str());
+		}
+		else if (state == PackageState::DONE)
+		{
+			ImGui::TextColored(ImVec4(0.5f, 0.85f, 0.5f, 1.0f), ICON_FA_CHECK "  Packaged: %s", Packager::GetStatus().c_str());
+			if (ImGui::Button(ICON_FA_FOLDER_OPEN "  Show in folder"))
+			{
+				const String zipPath = Packager::GetZipPath();
+				ShowInFolder(zipPath.empty() ? Packager::GetPackageDir() : zipPath);
+			}
+			ImGui::SameLine();
+			if (ImGui::Button(ICON_FA_PLAY "  Run it"))
+			{
+#if defined(BX_PLATFORM_PC)
+				const String gameExe = Packager::GetGameExecutable();
+				const String exe = Packager::GetPackageDir() + "/" + gameExe.substr(gameExe.find_last_of('/') + 1);
+				ShellExecuteA(NULL, "open", exe.c_str(), NULL, Packager::GetPackageDir().c_str(), SW_SHOWDEFAULT);
+#endif
+			}
+		}
+		else
+		{
+			ImGui::PushTextWrapPos(500);
+			ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.45f, 1.0f), ICON_FA_TIMES_CIRCLE "  %s", Packager::GetStatus().c_str());
+			ImGui::PopTextWrapPos();
+		}
+	}
+
+	ImGui::End();
+}

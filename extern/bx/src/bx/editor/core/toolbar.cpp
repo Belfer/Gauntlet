@@ -9,6 +9,8 @@
 #include "bx/editor/views/gameobject_view.hpp"
 #include "bx/editor/views/console_view.hpp"
 #include "bx/editor/views/script_view.hpp"
+#include "bx/editor/views/package_view.hpp"
+#include "bx/editor/core/packager.hpp"
 #include <bx/engine/modules/script_debug.hpp>
 #include <bx/engine/modules/audio.hpp>
 
@@ -44,6 +46,7 @@ static bool show_data = false;
 static bool show_profiler = false;
 static bool show_script = false;
 static bool show_debug = false;
+static bool show_package = false;
 //static bool show_settings = false;
 
 static float ok_timer = 0.0f;
@@ -206,6 +209,7 @@ void Toolbar::Shutdown()
 
 	InspectorView::Shutdown();
 	ScriptView::Shutdown();
+	Packager::Shutdown();
 
 	Data::SetFloat("Toolbar UI Scale", ui_scale, DataTarget::EDITOR);
 
@@ -269,6 +273,11 @@ void Toolbar::Present()
 				{
 					const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
 					Scene::Save(scene);
+				}
+				ImGui::Separator();
+				if (ImGui::MenuItem(ICON_FA_BOX "  Package Game..."))
+				{
+					show_package = true;
 				}
 				ImGui::Separator();
 				if (ImGui::MenuItem("Exit"))
@@ -338,11 +347,11 @@ void Toolbar::Present()
 		Tooltip("Profiler");
 
 		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_DATABASE)) //ICON_FA_COG
+		if (ImGui::Button(ICON_FA_SLIDERS_H))
 		{
 			show_data = !show_data;
 		}
-		Tooltip("Data");
+		Tooltip("Settings");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_CODE))
@@ -535,6 +544,11 @@ void Toolbar::Present()
 		if (show_script)
 		{
 			ScriptView::Present(show_script);
+		}
+
+		if (show_package)
+		{
+			PackageView::Present(show_package);
 		}
 
 		if (show_debug)

@@ -68,9 +68,14 @@ bool Window::Create()
 		return false;
 	}
 
-	const String& title = Data::GetString("Title", "Title", DataTarget::SYSTEM);
-	int width = Data::GetInt("Width", 800, DataTarget::SYSTEM);
-	int height = Data::GetInt("Height", 600, DataTarget::SYSTEM);
+	// The project sets the title and default size; the user's last size wins.
+#ifdef BX_EDITOR_BUILD
+	const String title = Data::GetString("Title", "bx", DataTarget::GAME) + " - bx editor";
+#else
+	const String& title = Data::GetString("Title", "bx", DataTarget::GAME);
+#endif
+	int width = Data::GetInt("Width", Data::GetInt("Window Width", 1280, DataTarget::GAME), DataTarget::SYSTEM);
+	int height = Data::GetInt("Height", Data::GetInt("Window Height", 720, DataTarget::GAME), DataTarget::SYSTEM);
 
 	GLFWmonitor* pMonitor = nullptr;
 

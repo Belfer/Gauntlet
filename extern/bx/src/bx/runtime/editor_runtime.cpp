@@ -1,4 +1,8 @@
 #include "bx/runtime/runtime.hpp"
+#include "bx/editor/core/packager.hpp"
+
+#include <chrono>
+#include <thread>
 
 #include <bx/engine/core/memory.hpp>
 #include <bx/engine/core/log.hpp>
@@ -80,6 +84,28 @@ int Runtime::Launch(int argc, char** argv)
 {
 	if (!Initialize())
 		return EXIT_FAILURE;
+
+	// GauntletEditor --package <folder> [--no-zip]: package the game and exit.
+	for (int i = 1; i + 1 < argc; i++)
+	{
+		if (String(argv[i]) != "--package")
+			continue;
+
+		PackageOptions options;
+		options.outputDir = argv[i + 1];
+		for (int j = 1; j < argc; j++)
+			if (String(argv[j]) == "--no-zip")
+				options.zip = false;
+
+		Packager::Start(options);
+		while (Packager::GetState() == PackageState::RUNNING)
+			std::this_thread::sleep_for(std::chrono::milliseconds(50));
+		Packager::Update();
+
+		const bool ok = Packager::GetState() == PackageState::DONE;
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
 
 	AssetManager::Initialize();
 	Toolbar::Initialize();

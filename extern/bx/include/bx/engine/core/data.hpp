@@ -91,7 +91,9 @@ class Data
 public:
 	static void Save(DataTarget target);
 	static void Load(DataTarget target);
+	static void LoadFrom(DataTarget target, const String& path);
 	static const String& GetFilepath(DataTarget target);
+	static bool IsReadOnly(DataTarget target);
 
 	//static std::vector<DataRecord>& GetRecords()
 	//{

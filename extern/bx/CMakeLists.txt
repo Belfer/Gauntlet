@@ -10,9 +10,9 @@ project (bx)
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
-option (BX_BUILD_EDITOR "Build as editor binaries" OFF)
-option (BX_INSTALL "Install binaries" OFF)
-#option (BUILD_TESTS "Build the test binaries" ON)
+# The game runtime (bx) is always built. The editor (bx_editor) is built next to it,
+# so one build tree has both executables and the editor can package the game.
+option (BX_BUILD_EDITOR "Also build the editor" ON)
 
 # Define options for window backend
 set (BX_WINDOW_BACKEND "GLFW" CACHE STRING "Choose the window backend: GLFW")
@@ -84,27 +84,13 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	add_compile_definitions (BX_PLATFORM_LINUX)
 endif ()
 
-message ("CMake build type: ${CMAKE_BUILD_TYPE}")
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-	add_compile_definitions (BX_DEBUG_BUILD)
+# Per configuration, so multi-config generators (Visual Studio) get it right too.
+add_compile_definitions ($<IF:$<CONFIG:Debug>,BX_DEBUG_BUILD,BX_RELEASE_BUILD>)
 
-else ()
-    add_compile_definitions (BX_RELEASE_BUILD)
-endif ()
-# ---------------------------------------
-
-if (BX_INSTALL)
-	set (PROJECT_PATH_DIR ".")
-else ()
-	set (PROJECT_PATH_DIR "${CMAKE_SOURCE_DIR}")
-endif ()
-
-add_compile_definitions (BX_PROJECT_PATH="${PROJECT_PATH_DIR}")
+# Development builds read assets straight from the project folder. A packaged game
+# finds them next to its executable instead (see File::Initialize).
+add_compile_definitions (BX_PROJECT_PATH="${CMAKE_SOURCE_DIR}")
 add_compile_definitions (BX_PATH="${CMAKE_CURRENT_SOURCE_DIR}")
-
-if (BX_BUILD_EDITOR)
-    add_compile_definitions (BX_EDITOR_BUILD)
-endif ()
 
 add_subdirectory (extern)
 
@@ -210,63 +196,60 @@ if (BX_AUDIO_BACKEND STREQUAL "PortAudio")
     set (BX_LIBS ${BX_LIBS} PortAudio stb)
 endif ()
 
-# Setup editor sources
+# Editor-only sources
+set (BX_EDITOR_SRCS
+	"src/bx/editor/core/asset_importer.cpp"
+	"src/bx/editor/core/assets.cpp"
+	"src/bx/editor/core/command.cpp"
+	"src/bx/editor/core/packager.cpp"
+	"src/bx/editor/core/selection.cpp"
+	"src/bx/editor/core/toolbar.cpp"
+	"src/bx/editor/core/view.cpp"
+
+	"src/bx/editor/gizmos/spline_gizmo.cpp"
+	"src/bx/editor/gizmos/transform_gizmo.cpp"
+
+	"src/bx/editor/views/assets_view.cpp"
+	"src/bx/editor/views/console_view.cpp"
+	"src/bx/editor/views/data_view.cpp"
+	"src/bx/editor/views/entity_view.cpp"
+	"src/bx/editor/views/gameobject_view.cpp"
+	"src/bx/editor/views/inspector_view.cpp"
+	"src/bx/editor/views/package_view.cpp"
+	"src/bx/editor/views/profiler_view.cpp"
+	"src/bx/editor/views/scene_view.cpp"
+	"src/bx/editor/views/script_view.cpp"
+	"src/bx/editor/views/settings_view.cpp"
+
+	"src/bx/runtime/editor_runtime.cpp"
+)
+set (BX_EDITOR_LIBS assimp implot ImGuizmo texteditor IconFontCppHeaders FontAwesome FreeFonts)
+
+function (bx_add_runtime NAME)
+	cmake_parse_arguments (ARG "EDITOR" "" "SOURCES;LIBS" ${ARGN})
+
+	add_library (${NAME} STATIC ${BX_SRCS} ${ARG_SOURCES})
+	target_link_libraries (${NAME} PUBLIC ${BX_LIBS} ${ARG_LIBS})
+	target_include_directories (${NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+	target_compile_definitions (${NAME} PUBLIC $<IF:$<CONFIG:Debug>,BX_DEBUG_BUILD,BX_RELEASE_BUILD>)
+	if (ARG_EDITOR)
+		target_compile_definitions (${NAME} PUBLIC BX_EDITOR_BUILD)
+	endif ()
+
+	if (MSVC)
+		# Edit and continue while debugging
+		target_compile_options (${NAME} PUBLIC $<$<CONFIG:Debug>:/ZI>)
+		target_link_options (${NAME} PUBLIC $<$<CONFIG:Debug>:/INCREMENTAL>)
+
+		# Windowed app: no console window
+		target_link_options (${NAME} INTERFACE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
+	endif ()
+endfunction ()
+
+bx_add_runtime (bx SOURCES "src/bx/runtime/game_runtime.cpp")
+
 if (BX_BUILD_EDITOR)
-	set (BX_SRCS ${BX_SRCS}
-		"src/bx/editor/core/asset_importer.cpp"
-		"src/bx/editor/core/assets.cpp"
-		"src/bx/editor/core/command.cpp"
-		"src/bx/editor/core/selection.cpp"
-		"src/bx/editor/core/toolbar.cpp"
-		"src/bx/editor/core/view.cpp"
-
-		"src/bx/editor/gizmos/spline_gizmo.cpp"
-		"src/bx/editor/gizmos/transform_gizmo.cpp"
-
-		"src/bx/editor/views/assets_view.cpp"
-		"src/bx/editor/views/console_view.cpp"
-		"src/bx/editor/views/data_view.cpp"
-		"src/bx/editor/views/entity_view.cpp"
-		"src/bx/editor/views/gameobject_view.cpp"
-		"src/bx/editor/views/inspector_view.cpp"
-		"src/bx/editor/views/profiler_view.cpp"
-		"src/bx/editor/views/scene_view.cpp"
-		"src/bx/editor/views/script_view.cpp"
-		"src/bx/editor/views/settings_view.cpp"
-	)
-
-	set (BX_LIBS ${BX_LIBS} assimp implot ImGuizmo texteditor IconFontCppHeaders FontAwesome FreeFonts)
-
-	# Add editor runtime
-	set (BX_SRCS ${BX_SRCS} "src/bx/runtime/editor_runtime.cpp")
-
-else ()
-	
-	# Add game runtime
-	set (BX_SRCS ${BX_SRCS} "src/bx/runtime/game_runtime.cpp")
+	bx_add_runtime (bx_editor EDITOR SOURCES ${BX_EDITOR_SRCS} LIBS ${BX_EDITOR_LIBS})
 endif ()
 
-# Create bx lib
-add_library (bx STATIC ${BX_SRCS})
-target_link_libraries (bx ${BX_LIBS})
-target_include_directories (bx PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-
-if (MSVC)
-	target_compile_options(bx PUBLIC "/ZI")
-	target_link_options(bx PUBLIC "/INCREMENTAL")
-
-	# Hide the console on release builds
-	target_link_options(bx INTERFACE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
-endif ()
-
-if (BX_INSTALL)
-	# Copy game contents to install dir
-	install(DIRECTORY ${CMAKE_SOURCE_DIR}/game DESTINATION bin)
-
-	# Package game in zip file of the installed files
-	#add_custom_target(install_and_package
-	#    COMMAND ${CMAKE_COMMAND} --install . --prefix ${CMAKE_INSTALL_PREFIX}
-	#    COMMAND ${CMAKE_COMMAND} -E tar cfv "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.zip" --format=zip -- "${CMAKE_INSTALL_PREFIX}/."
-	#    COMMENT "Creating distributable zip file"
-	#)
-endif ()
+include (${CMAKE_CURRENT_LIST_DIR}/cmake/BxPackage.cmake)

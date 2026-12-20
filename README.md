@@ -51,22 +51,48 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 
 Open a script by double-clicking a `.wren` file in the asset browser.
 
-## Build (Windows)
+## Build
 
-Requires Visual Studio 2022 and CMake 3.22+.
+Requires CMake 3.25+ and, on Windows, Visual Studio 2022. One build makes both `Gauntlet.exe` (the game) and `GauntletEditor.exe`.
 
 ```sh
 git clone --recursive <repo-url>
-cmake -S . -B out/editor -G "Visual Studio 17 2022" -A x64 -DBX_BUILD_EDITOR=ON
-cmake --build out/editor --config Release --target Gauntlet
-out/editor/Release/Gauntlet.exe
+cmake --preset windows
+cmake --build --preset release
 ```
 
-Run from the `game` folder. Leave out `-DBX_BUILD_EDITOR=ON` to build the standalone game. You can also open the folder in Visual Studio and pick a `Win64-Editor-*` or `Win64-Game-*` configuration.
+Run `out/build/windows/Release/GauntletEditor.exe`. In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
+
+On Linux, install the dependencies first, then use the `linux-debug` or `linux-release` preset:
+
+```sh
+sudo apt-get install cmake build-essential libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+cmake --preset linux-release && cmake --build --preset linux-release
+```
+
+## Packaging
+
+- **From the editor:** File > Package Game. It copies the game, its assets and the project settings to `out/package/Gauntlet/` and zips them. No compiler needed.
+- **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/Gauntlet-<version>-win64.zip`.
+- **Scripted, no CMake:** `GauntletEditor.exe --package <folder> [--no-zip]` does what the editor's button does, then exits.
+
+Either way, the package holds `Gauntlet.exe`, `assets/`, `settings/game.json` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in `game.json`.
+
+## Settings
+
+| File | What | Written by |
+|---|---|---|
+| `game/settings/game.json` | Project: title, window size, main scene, package options | Editor only (committed) |
+| `%APPDATA%/Gauntlet/system.json` | The player's window size | Game |
+| `%APPDATA%/Gauntlet/player.json` | Save game | Game scripts |
+| `editor/user/` | Editor layout, open scripts, its own window and play-mode saves | Editor (git-ignored) |
+| `editor/defaults/` | The layout a fresh checkout starts with | Committed |
+
+Edit any of them in the editor's Settings panel. The files are plain JSON with sorted keys, so diffs stay small.
 
 ## Notes
 
 - `extern/bx` started from the version of bx that shipped with Gauntlet v0.1.1. Wren is vendored with a debugger patch. The other libraries are submodules.
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
-- Linux/Raspberry Pi builds are a work in progress (`cmake-config.sh`, `cmake-build.sh`). Audio there needs `libasound-dev`.
+- Linux and Raspberry Pi builds are a work in progress.

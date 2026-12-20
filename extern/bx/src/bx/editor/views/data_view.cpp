@@ -11,8 +11,11 @@
 #include <IconsFontAwesome5.h>
 #include <algorithm>
 
-//std::vector<DataMap> history;
-//int historyStackPointer;
+#if defined(BX_PLATFORM_PC)
+#include <windows.h>
+#include <shellapi.h>
+#undef CreateDirectory
+#endif
 
 HashMap<DataTarget, bool> g_edited;
 
@@ -92,176 +95,162 @@ namespace Widget
 	}
 }
 
-static bool HasChages()
-{
-	return g_edited[DataTarget::DEBUG] || g_edited[DataTarget::GAME] || g_edited[DataTarget::SYSTEM];
-}
-
-static void Undo()
-{
-	//if (historyStackPointer < history.size() - 1)
-	//	historyStackPointer++;
-	//
-	//size_t idx = history.size() - 1 - historyStackPointer;
-	//if (idx < history.size() && idx >= 0) {
-	//	const DataMap& state = history[idx];
-	//	Data::SetDataState(state);
-	//}
-}
-
-static void Redo()
-{
-	//if (historyStackPointer > 0)
-	//	historyStackPointer--;
-	//
-	//std::size_t idx = history.size() - 1 - historyStackPointer;
-	//if (idx < history.size() && idx >= 0) {
-	//	const DataMap& state = history[idx];
-	//	Data::SetDataState(state);
-	//}
-}
-
 static void Tooltip(const char* tooltip)
 {
-	if (ImGui::IsItemHovered() && GImGui->HoveredIdTimer > 0.6f)
-	{
-		ImGui::BeginTooltip();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && GImGui->HoveredIdTimer > 0.4f)
 		ImGui::SetTooltip("%s", tooltip);
-		ImGui::EndTooltip();
-	}
+}
+
+static void OpenFolder(const String& folder)
+{
+#if defined(BX_PLATFORM_PC)
+	ShellExecuteA(NULL, "open", folder.c_str(), NULL, NULL, SW_SHOWDEFAULT);
+#elif defined(BX_PLATFORM_LINUX)
+	const String cmd = "xdg-open \"" + folder + "\" &";
+	(void)system(cmd.c_str());
+#endif
 }
 
 template <typename T>
-static bool InspectStorage(HashMap<String, T>& storage)
+static bool EditRow(HashMap<String, T>& storage, const String& key)
 {
-	bool changed = false;
-	for (auto& data : storage)
+	ImGui::TableNextRow();
+	ImGui::TableNextColumn();
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(key.c_str());
+	ImGui::TableNextColumn();
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	const String id = "##" + key;
+	return Widget::Edit(id.c_str(), storage[key]);
+}
+
+// Every setting of a target in one A-Z list, whatever its type.
+static bool InspectDatabase(DataTarget target, const ImGuiTextFilter& filter)
+{
+	auto& db = Data::GetDatabase(target);
+
+	List<std::pair<String, int>> rows;
+	const auto collect = [&](const auto& storage, int type)
 	{
-		if (Widget::Edit(data.first.c_str(), data.second))
+		for (const auto& entry : storage)
+			if (filter.PassFilter(entry.first.c_str()))
+				rows.emplace_back(entry.first, type);
+	};
+	collect(db.GetStorage<bool>(), 0);
+	collect(db.GetStorage<int>(), 1);
+	collect(db.GetStorage<unsigned>(), 2);
+	collect(db.GetStorage<float>(), 3);
+	collect(db.GetStorage<double>(), 4);
+	collect(db.GetStorage<String>(), 5);
+	std::sort(rows.begin(), rows.end());
+
+	bool changed = false;
+	for (const auto& [key, type] : rows)
+	{
+		switch (type)
 		{
-			// TODO: Notify change
-			changed = true;
+		case 0: changed |= EditRow(db.GetStorage<bool>(), key); break;
+		case 1: changed |= EditRow(db.GetStorage<int>(), key); break;
+		case 2: changed |= EditRow(db.GetStorage<unsigned>(), key); break;
+		case 3: changed |= EditRow(db.GetStorage<float>(), key); break;
+		case 4: changed |= EditRow(db.GetStorage<double>(), key); break;
+		default: changed |= EditRow(db.GetStorage<String>(), key); break;
 		}
 	}
 	return changed;
 }
 
-static bool InspectDatabase(DataTarget target)
+static size_t CountEntries(DataTarget target)
 {
-	bool changed = false;
-
-	auto& database = Data::GetDatabase(target);
-	changed |= InspectStorage(database.GetStorage<bool>());
-	changed |= InspectStorage(database.GetStorage<int>());
-	changed |= InspectStorage(database.GetStorage<unsigned>());
-	changed |= InspectStorage(database.GetStorage<float>());
-	changed |= InspectStorage(database.GetStorage<double>());
-	changed |= InspectStorage(database.GetStorage<String>());
-	
-	return changed;
+	auto& db = Data::GetDatabase(target);
+	return db.GetStorage<bool>().size() + db.GetStorage<int>().size() + db.GetStorage<unsigned>().size()
+		+ db.GetStorage<float>().size() + db.GetStorage<double>().size() + db.GetStorage<String>().size();
 }
 
-static void Save(DataTarget target)
+static void InspectTarget(const char* title, const char* about, DataTarget target, const ImGuiTextFilter& filter)
 {
-	Data::Save(target);
-	g_edited[target] = false;
-}
+	bool& edited = g_edited[target];
+	const String header = String(title) + (edited ? "  *" : "") + "###" + title;
 
-static void InspectTarget(const String& type_name, ImGuiTextFilter& filter, DataTarget target)
-{
-	if (g_edited[target])
-		ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
-
-	if (ImGui::CollapsingHeader(type_name.c_str()))
+	ImGui::PushID(title);
+	const bool open = ImGui::CollapsingHeader(header.c_str(), target == DataTarget::GAME ? ImGuiTreeNodeFlags_DefaultOpen : 0);
+	if (open)
 	{
-		if (g_edited[target])
-			ImGui::PopStyleColor();
+		const String path = File::GetPath(Data::GetFilepath(target));
 
-		bool& ed = g_edited[target];
+		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+		ImGui::TextWrapped("%s", about);
+		ImGui::PopStyleColor();
+
+		ImGui::BeginDisabled(!edited);
+		if (ImGui::Button(ICON_FA_SAVE "  Save"))
 		{
-			bool ted = ed;
-			if (ted) ImGui::PushStyleColor(ImGuiCol_Button, 0xFF773049);
-			if (ImGui::Button("Save")) Save(target);
-			if (ted) ImGui::PopStyleColor();
-			Tooltip("Save to a file");
-			ImGui::SameLine();
-
-			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
-			ImGui::Text("%s", File::GetPath(Data::GetFilepath(target)).c_str());
-			ImGui::PopStyleColor();
+			Data::Save(target);
+			edited = false;
 		}
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_FOLDER_OPEN))
+		{
+			const auto slash = path.find_last_of("/\\");
+			OpenFolder(slash == String::npos ? path : path.substr(0, slash));
+		}
+		Tooltip("Show the file in its folder");
+		ImGui::SameLine();
+		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+		ImGui::TextUnformatted(path.c_str());
+		ImGui::PopStyleColor();
 
-		// ImGui::BeginChild("Child", ImVec2(0, -100)); // TODO:Find out how to get the size
-		ImGui::BeginChild("Child");
+		if (CountEntries(target) == 0)
+		{
+			ImGui::TextDisabled("No settings yet.");
+		}
+		else if (ImGui::BeginTable("##settings", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable))
+		{
+			ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.45f);
+			ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.55f);
 
-		//std::vector<DataRecord> sorted;
-		//const auto& records = Data::GetRecords();
-		//for (auto& record : records)
-		//{
-		//	if (filter.PassFilter(record.name.c_str()) && record.target == target)
-		//		sorted.push_back(record);
-		//}
-		//std::sort(sorted.begin(), sorted.end());
+			const bool changed = InspectDatabase(target, filter);
+			edited |= changed;
 
-		//for (const auto& record : sorted)
-		//	ed |= InspectEntry(record);
-
-		ed |= InspectDatabase(target);
-
-		ImGui::EndChild();
+			ImGui::EndTable();
+		}
+		ImGui::Spacing();
 	}
-	else
-	{
-		if (g_edited[target])
-			ImGui::PopStyleColor();
-	}
+	ImGui::PopID();
 }
 
 void DataView::Present(bool& show)
 {
-	//if (history.empty())
-	//{
-	//	DataMap state = Data::GetDataState();
-	//	history.push_back(state);
-	//}
+	const ImGuiViewport* viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x * 0.5f, viewport->WorkPos.y + 90), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.0f));
 
-	ImGui::Begin(ICON_FA_DATABASE"  Data", &show, ImGuiWindowFlags_NoCollapse);
-
-	ImGui::BeginDisabled();// !(historyStackPointer < history.size() - 1));
-	if (ImGui::Button(ICON_FA_UNDO))
-	{
-		Undo();
-	}
-	Tooltip("Undo");
-	ImGui::EndDisabled();
-	ImGui::SameLine();
-	
-	ImGui::BeginDisabled();// historyStackPointer == 0);
-	if (ImGui::Button(ICON_FA_REDO))
-	{
-		Redo();
-	}
-	Tooltip("Redo");
-	ImGui::EndDisabled();
-	ImGui::SameLine();
+	// Come to the front when opened, instead of under the panels drawn after it.
+	static int s_lastFrame = -10;
+	if (ImGui::GetFrameCount() > s_lastFrame + 1)
+		ImGui::SetNextWindowFocus();
+	s_lastFrame = ImGui::GetFrameCount();
+	ImGui::SetNextWindowSize(ImVec2(590, 640), ImGuiCond_FirstUseEver);
+	ImGui::Begin(ICON_FA_SLIDERS_H "  Settings###SettingsPanel", &show, ImGuiWindowFlags_NoCollapse);
 
 	static ImGuiTextFilter filter;
-	filter.Draw(ICON_FA_SEARCH);
+	ImGui::SetNextItemWidth(-ImGui::GetFrameHeight() - ImGui::GetStyle().ItemSpacing.x);
+	if (ImGui::InputTextWithHint("##filter", ICON_FA_SEARCH "  Filter settings", filter.InputBuf, IM_ARRAYSIZE(filter.InputBuf)))
+		filter.Build();
 	ImGui::SameLine();
 	if (ImGui::Button(ICON_FA_TIMES))
 	{
 		filter.Clear();
 	}
+	Tooltip("Clear the filter");
 
-	//ImGui::BeginChild("Child");
-	ImGui::PushItemWidth(80);
-	InspectTarget(ICON_FA_COG"  System", filter, DataTarget::SYSTEM);
-	InspectTarget(ICON_FA_GAMEPAD"  Game", filter, DataTarget::GAME);
-	InspectTarget(ICON_FA_CODE"  Editor", filter, DataTarget::EDITOR);
-	InspectTarget(ICON_FA_USER"  Player", filter, DataTarget::PLAYER);
-	InspectTarget(ICON_FA_BUG"  Debug", filter, DataTarget::DEBUG);
-	ImGui::PopItemWidth();
-	//ImGui::EndChild();
+	ImGui::BeginChild("##targets");
+	InspectTarget(ICON_FA_GAMEPAD "  Project", "Shipped with the game: title, window size, main scene, package options. Only the editor writes this file.", DataTarget::GAME, filter);
+	InspectTarget(ICON_FA_DESKTOP "  User", "This user's window and device settings. A packaged game keeps them in %APPDATA%/<Title>; the editor keeps its own in editor/user.", DataTarget::SYSTEM, filter);
+	InspectTarget(ICON_FA_USER "  Player save", "Progress the game saves through scripts.", DataTarget::PLAYER, filter);
+	InspectTarget(ICON_FA_BUG "  Debug", "Debug toggles.", DataTarget::DEBUG, filter);
+	InspectTarget(ICON_FA_CODE "  Editor", "Panel visibility, scene camera and open scripts. Per user, not in git.", DataTarget::EDITOR, filter);
+	ImGui::EndChild();
 
 	ImGui::End();
 }

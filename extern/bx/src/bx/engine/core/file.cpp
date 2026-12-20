@@ -27,6 +27,7 @@
 #endif
 
 #include <cassert>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 
@@ -56,57 +57,96 @@ static List<String> StringSplit(const String& source, const char* delimiter, boo
 	return results;
 }
 
+static bool s_packaged = false;
+
+String File::GetExecutableDir()
+{
+	String path;
+#if defined(BX_PLATFORM_PC)
+	char buffer[MAX_PATH];
+	DWORD len = GetModuleFileNameA(NULL, buffer, MAX_PATH);
+	path.assign(buffer, len);
+#elif defined(BX_PLATFORM_LINUX)
+	char buffer[4096];
+	ssize_t len = readlink("/proc/self/exe", buffer, sizeof(buffer) - 1);
+	if (len > 0) path.assign(buffer, (size_t)len);
+#endif
+	for (auto& c : path)
+		if (c == '\\') c = '/';
+	const auto slash = path.find_last_of('/');
+	return slash == String::npos ? String(".") : path.substr(0, slash);
+}
+
+bool File::IsPackaged()
+{
+	return s_packaged;
+}
+
 void File::Initialize()
 {
-#if defined(BX_PLATFORM_PC) || defined(BX_PLATFORM_LINUX)
-	AddWildcard("[assets]", BX_PROJECT_PATH"/game/assets");
-	AddWildcard("[settings]", BX_PROJECT_PATH"/game/settings");
-
-	// All platforms
-	if (!Exists("[settings]/.ini"))
-	{
-		BX_LOGW("Not game .ini file, creating default.");
-		File::WriteTextFile("[settings]/.ini", "GameName");
-	}
-
-	auto gameStr = ReadTextFile("[settings]/.ini");
-	if (gameStr.empty())
-	{
-		gameStr = "GameName";
-		BX_LOGW("Game .ini does not have game name, setting to default.");
-		File::WriteTextFile("[settings]/.ini", gameStr);
-	}
+	// A packaged game keeps its data next to the executable:
+	//   Game.exe, assets/, settings/
+	// Development builds read straight from the project folder.
+	const String exeDir = GetExecutableDir();
+#ifndef BX_EDITOR_BUILD
+	s_packaged = Exists(exeDir + "/assets") && Exists(exeDir + "/settings");
 #endif
 
-#if defined(BX_PLATFORM_PC)
-	char* pValue;
-	size_t len;
-	_dupenv_s(&pValue, &len, "APPDATA");
-
-	if (pValue != nullptr)
+	if (s_packaged)
 	{
-		String save_path = String(pValue) + "/" + gameStr + "/";
-		if (!Exists(save_path))
-			CreateDirectory(save_path);
-
-		AddWildcard("[save]", save_path);
+		AddWildcard("[assets]", exeDir + "/assets");
+		AddWildcard("[settings]", exeDir + "/settings");
 	}
-
-#elif defined(BX_PLATFORM_LINUX)
-	const char* homeDir = std::getenv("HOME");
-	if (homeDir)
+	else
 	{
-		String save_path = String(homeDir) + "/." + gameStr + "/";
-		if (!Exists(save_path))
-			CreateDirectory(save_path);
-
-		AddWildcard("[save]", save_path);
+		AddWildcard("[assets]", BX_PROJECT_PATH"/game/assets");
+		AddWildcard("[settings]", BX_PROJECT_PATH"/game/settings");
 	}
-#endif
 
 #ifdef BX_EDITOR_BUILD
 	AddWildcard("[editor]", BX_PROJECT_PATH"/editor");
 #endif
+}
+
+void File::SetSaveFolder(const String& gameName)
+{
+	String savePath;
+
+#if defined(BX_EDITOR_BUILD)
+	// Editor state and play-mode saves stay with the project, out of git.
+	savePath = BX_PROJECT_PATH"/editor/user";
+
+#elif defined(BX_PLATFORM_PC)
+	char* pValue = nullptr;
+	size_t len = 0;
+	_dupenv_s(&pValue, &len, "APPDATA");
+	if (pValue != nullptr)
+	{
+		savePath = String(pValue) + "/" + gameName;
+		free(pValue);
+	}
+
+#elif defined(BX_PLATFORM_LINUX)
+	const char* dataHome = std::getenv("XDG_DATA_HOME");
+	const char* homeDir = std::getenv("HOME");
+	if (dataHome && *dataHome)
+		savePath = String(dataHome) + "/" + gameName;
+	else if (homeDir)
+		savePath = String(homeDir) + "/.local/share/" + gameName;
+#endif
+
+	if (savePath.empty())
+		savePath = GetExecutableDir() + "/save";
+
+	for (auto& c : savePath)
+		if (c == '\\') c = '/';
+
+	std::error_code ec;
+	std::filesystem::create_directories(savePath, ec);
+	if (ec)
+		BX_LOGE("Could not create the save folder {}: {}", savePath, ec.message());
+
+	AddWildcard("[save]", savePath);
 }
 
 List<char> File::ReadBinaryFile(const String& filename)
@@ -151,6 +191,8 @@ String File::ReadTextFile(const String& filename)
 	file.seekg(0);
 	file.read(&buffer[0], size);
 
+	// Text mode turns CRLF into LF, so fewer characters arrive than the file size.
+	buffer.resize((size_t)file.gcount());
 	return buffer;
 }
 

@@ -5,28 +5,127 @@
 #include "bx/engine/core/file.hpp"
 #include "bx/engine/containers/hash_map.serial.hpp"
 
-#include <cereal/cereal.hpp>
-#include <cereal/archives/json.hpp>
 
-#include <fstream>
+#include <cereal/external/rapidjson/document.h>
+#include <cereal/external/rapidjson/prettywriter.h>
+#include <cereal/external/rapidjson/stringbuffer.h>
 
-//#define RESET_SAVES
+#include <fmt/format.h>
+
+#include <map>
+#include <sstream>
+
+// Settings files are plain JSON, one object per value type, keys sorted:
+//
+//   {
+//       "bool":   { "Fullscreen": false },
+//       "int":    { "Width": 1280 },
+//       "string": { "Main Scene": "[assets]/main.scene" }
+//   }
+//
+// Where each target lives:
+//   GAME    [settings]/game.json   project settings, shipped with the game, only the editor writes it
+//   SYSTEM  [save]/system.json     this user's window and device settings
+//   PLAYER  [save]/player.json     save game
+//   DEBUG   [save]/debug.json      debug toggles
+//   EDITOR  [save]/editor.json     editor state (editor builds only)
+// [save] is %APPDATA%/<Title> for a game and editor/user (git-ignored) for the editor.
+
+namespace
+{
+	const char* const k_groups[] = { "bool", "int", "uint", "float", "double", "string" };
+
+	template <typename T>
+	void WriteGroup(rapidjson::PrettyWriter<rapidjson::StringBuffer>& writer, const char* name, const HashMap<String, T>& storage)
+	{
+		if (storage.empty())
+			return;
+
+		std::map<String, T> sorted(storage.begin(), storage.end());
+		writer.Key(name);
+		writer.StartObject();
+		for (const auto& [key, value] : sorted)
+		{
+			writer.Key(key.c_str(), (rapidjson::SizeType)key.size());
+			if constexpr (std::is_same_v<T, bool>) writer.Bool(value);
+			else if constexpr (std::is_same_v<T, int>) writer.Int(value);
+			else if constexpr (std::is_same_v<T, unsigned>) writer.Uint(value);
+			// Shortest text that reads back as the same float, so 0.1f saves as 0.1.
+			else if constexpr (std::is_same_v<T, float>) writer.Double(std::stod(fmt::format("{}", value)));
+			else if constexpr (std::is_same_v<T, double>) writer.Double(value);
+			else writer.String(value.c_str(), (rapidjson::SizeType)value.size());
+		}
+		writer.EndObject();
+	}
+
+	template <typename T>
+	bool ReadValue(const rapidjson::Value& json, T& out)
+	{
+		if constexpr (std::is_same_v<T, bool>) { if (!json.IsBool()) return false; out = json.GetBool(); }
+		else if constexpr (std::is_same_v<T, int>) { if (!json.IsInt()) return false; out = json.GetInt(); }
+		else if constexpr (std::is_same_v<T, unsigned>) { if (!json.IsUint()) return false; out = json.GetUint(); }
+		else if constexpr (std::is_same_v<T, float>) { if (!json.IsNumber()) return false; out = (float)json.GetDouble(); }
+		else if constexpr (std::is_same_v<T, double>) { if (!json.IsNumber()) return false; out = json.GetDouble(); }
+		else { if (!json.IsString()) return false; out = String(json.GetString(), json.GetStringLength()); }
+		return true;
+	}
+
+	template <typename T>
+	void ReadGroup(const rapidjson::Value& group, HashMap<String, T>& storage, const String& file)
+	{
+		if (!group.IsObject())
+			return;
+		for (auto it = group.MemberBegin(); it != group.MemberEnd(); ++it)
+		{
+			T value{};
+			if (ReadValue(it->value, value))
+				storage[String(it->name.GetString(), it->name.GetStringLength())] = value;
+			else
+				BX_LOGW("Setting '{}' in {} has the wrong type, ignored.", it->name.GetString(), file);
+		}
+	}
+
+	// The old cereal layout: { "value0": { "value0": [ {"key","value"} ], ... } }, groups in type order.
+	template <typename T>
+	void ReadLegacyGroup(const rapidjson::Value& root, const char* index, HashMap<String, T>& storage)
+	{
+		if (!root.HasMember(index) || !root[index].IsArray())
+			return;
+		for (const auto& entry : root[index].GetArray())
+		{
+			if (!entry.IsObject() || !entry.HasMember("key") || !entry.HasMember("value"))
+				continue;
+			T value{};
+			if (ReadValue(entry["value"], value))
+				storage[entry["key"].GetString()] = value;
+		}
+	}
+}
 
 void Data::Initialize()
 {
-	Load(DataTarget::SYSTEM);
+	// Project settings first: the title names the per-user save folder.
 	Load(DataTarget::GAME);
+	File::SetSaveFolder(GetString("Title", "bx", DataTarget::GAME));
+
+	Load(DataTarget::SYSTEM);
 	Load(DataTarget::PLAYER);
 	Load(DataTarget::DEBUG);
 #ifdef BX_EDITOR_BUILD
-	Load(DataTarget::EDITOR);
+	// A fresh checkout starts from the editor defaults committed in editor/defaults.
+	if (File::Exists(GetFilepath(DataTarget::EDITOR)))
+		Load(DataTarget::EDITOR);
+	else
+		LoadFrom(DataTarget::EDITOR, "[editor]/defaults/editor.json");
 #endif
 }
 
 void Data::Shutdown()
 {
-	Save(DataTarget::SYSTEM);
+#ifdef BX_EDITOR_BUILD
 	Save(DataTarget::GAME);
+#endif
+	Save(DataTarget::SYSTEM);
 	Save(DataTarget::PLAYER);
 	Save(DataTarget::DEBUG);
 #ifdef BX_EDITOR_BUILD
@@ -34,60 +133,111 @@ void Data::Shutdown()
 #endif
 }
 
+bool Data::IsReadOnly(DataTarget target)
+{
+#ifdef BX_EDITOR_BUILD
+	return target == DataTarget::NONE;
+#else
+	// A game never rewrites its own project settings.
+	return target == DataTarget::GAME || target == DataTarget::NONE;
+#endif
+}
+
 void Data::Save(DataTarget target)
 {
-	auto filepath = File::GetPath(GetFilepath(target));
-	std::ofstream ofs(filepath);
-	if (!ofs.is_open())
+	if (IsReadOnly(target))
 		return;
-	
-	cereal::JSONOutputArchive archive(ofs);
-	archive(GetDatabase(target));
+
+	auto& db = GetDatabase(target);
+
+	rapidjson::StringBuffer buffer;
+	rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
+	writer.SetIndent(' ', 4);
+	writer.StartObject();
+	WriteGroup(writer, k_groups[0], db.GetStorage<bool>());
+	WriteGroup(writer, k_groups[1], db.GetStorage<int>());
+	WriteGroup(writer, k_groups[2], db.GetStorage<unsigned>());
+	WriteGroup(writer, k_groups[3], db.GetStorage<float>());
+	WriteGroup(writer, k_groups[4], db.GetStorage<double>());
+	WriteGroup(writer, k_groups[5], db.GetStorage<String>());
+	writer.EndObject();
+
+	String text(buffer.GetString(), buffer.GetSize());
+	text += "\n";
+
+	// Leave the file alone when nothing changed, so saving doesn't touch timestamps or git.
+	const auto& path = GetFilepath(target);
+	if (File::Exists(path) && File::ReadTextFile(path) == text)
+		return;
+
+	if (!File::WriteTextFile(path, text))
+		BX_LOGE("Could not save settings to {}", File::GetPath(path));
 }
 
 void Data::Load(DataTarget target)
 {
-#ifdef RESET_SAVES
-	Data::Save(target);
-#endif
+	LoadFrom(target, GetFilepath(target));
+}
 
-	auto filepath = File::GetPath(GetFilepath(target));
-	std::ifstream ifs(filepath);
-	if (!ifs.is_open())
+void Data::LoadFrom(DataTarget target, const String& path)
+{
+	if (path.empty() || !File::Exists(path))
 		return;
 
-	cereal::JSONInputArchive archive(ifs);
-	archive(GetDatabase(target));
+	const String text = File::ReadTextFile(path);
+	rapidjson::Document doc;
+	doc.Parse(text.c_str());
+	if (doc.HasParseError() || !doc.IsObject())
+	{
+		BX_LOGE("Could not read settings from {}, using defaults.", File::GetPath(path));
+		return;
+	}
+
+	auto& db = GetDatabase(target);
+	if (doc.HasMember("value0") && doc["value0"].IsObject())
+	{
+		const auto& root = doc["value0"];
+		ReadLegacyGroup(root, "value0", db.GetStorage<bool>());
+		ReadLegacyGroup(root, "value1", db.GetStorage<int>());
+		ReadLegacyGroup(root, "value2", db.GetStorage<unsigned>());
+		ReadLegacyGroup(root, "value3", db.GetStorage<float>());
+		ReadLegacyGroup(root, "value4", db.GetStorage<double>());
+		ReadLegacyGroup(root, "value5", db.GetStorage<String>());
+		return;
+	}
+
+	const auto get = [&](int i) -> const rapidjson::Value& {
+		static const rapidjson::Value none;
+		return doc.HasMember(k_groups[i]) ? doc[k_groups[i]] : none;
+	};
+	ReadGroup(get(0), db.GetStorage<bool>(), path);
+	ReadGroup(get(1), db.GetStorage<int>(), path);
+	ReadGroup(get(2), db.GetStorage<unsigned>(), path);
+	ReadGroup(get(3), db.GetStorage<float>(), path);
+	ReadGroup(get(4), db.GetStorage<double>(), path);
+	ReadGroup(get(5), db.GetStorage<String>(), path);
 }
 
 const String& Data::GetFilepath(DataTarget target)
 {
 	static const String no_path = "";
-	static const String system_path = "[settings]/system.json";
 	static const String game_path = "[settings]/game.json";
+	static const String system_path = "[save]/system.json";
 	static const String player_path = "[save]/player.json";
 	static const String debug_path = "[save]/debug.json";
 #ifdef BX_EDITOR_BUILD
-	static const String editor_path = "[editor]/settings.json";
+	static const String editor_path = "[save]/editor.json";
 #endif
-	
+
 	switch (target)
 	{
-	case DataTarget::SYSTEM:
-		return system_path;
-	case DataTarget::GAME:
-		return game_path;
-	
-	case DataTarget::PLAYER:
-		return player_path;
-	case DataTarget::DEBUG:
-		return debug_path;
-
+	case DataTarget::GAME: return game_path;
+	case DataTarget::SYSTEM: return system_path;
+	case DataTarget::PLAYER: return player_path;
+	case DataTarget::DEBUG: return debug_path;
 #ifdef BX_EDITOR_BUILD
-	case DataTarget::EDITOR:
-		return editor_path;
+	case DataTarget::EDITOR: return editor_path;
 #endif
-
 	case DataTarget::NONE:
 	default: return no_path;
 	}

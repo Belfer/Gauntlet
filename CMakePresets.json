@@ -1,0 +1,78 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "windows",
+            "displayName": "Windows (Visual Studio 2022)",
+            "description": "Builds the game and the editor. Pick Debug or Release when building.",
+            "generator": "Visual Studio 17 2022",
+            "architecture": "x64",
+            "binaryDir": "${sourceDir}/out/build/windows",
+            "installDir": "${sourceDir}/out/install/windows",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+        },
+        {
+            "name": "linux-base",
+            "hidden": true,
+            "generator": "Unix Makefiles",
+            "installDir": "${sourceDir}/out/install/${presetName}",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+        },
+        {
+            "name": "linux-debug",
+            "displayName": "Linux Debug",
+            "inherits": "linux-base",
+            "binaryDir": "${sourceDir}/out/build/linux-debug",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "linux-release",
+            "displayName": "Linux Release",
+            "inherits": "linux-base",
+            "binaryDir": "${sourceDir}/out/build/linux-release",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+        }
+    ],
+    "buildPresets": [
+        { "name": "debug", "displayName": "Debug", "configurePreset": "windows", "configuration": "Debug" },
+        { "name": "release", "displayName": "Release", "configurePreset": "windows", "configuration": "Release" },
+        { "name": "linux-debug", "displayName": "Debug", "configurePreset": "linux-debug" },
+        { "name": "linux-release", "displayName": "Release", "configurePreset": "linux-release" }
+    ],
+    "packagePresets": [
+        {
+            "name": "windows",
+            "displayName": "Game zip (Release)",
+            "configurePreset": "windows",
+            "configurations": [ "Release" ],
+            "generators": [ "ZIP" ]
+        },
+        {
+            "name": "linux",
+            "displayName": "Game zip",
+            "configurePreset": "linux-release",
+            "generators": [ "ZIP" ]
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "package",
+            "displayName": "Build and package the game (Windows)",
+            "steps": [
+                { "type": "configure", "name": "windows" },
+                { "type": "build", "name": "release" },
+                { "type": "package", "name": "windows" }
+            ]
+        },
+        {
+            "name": "package-linux",
+            "displayName": "Build and package the game (Linux)",
+            "steps": [
+                { "type": "configure", "name": "linux-release" },
+                { "type": "build", "name": "linux-release" },
+                { "type": "package", "name": "linux" }
+            ]
+        }
+    ]
+}

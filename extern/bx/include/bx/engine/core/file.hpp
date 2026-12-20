@@ -28,6 +28,16 @@ class File
 public:
 	static void AddWildcard(const String& wildcard, const String& value);
 
+	// Folder of the running executable, with '/' separators and no trailing slash.
+	static String GetExecutableDir();
+
+	// True when running from a packaged build (assets next to the executable).
+	static bool IsPackaged();
+
+	// Points [save] at the per-user folder for this game and creates it.
+	// Editor builds keep it inside the project (editor/user) instead.
+	static void SetSaveFolder(const String& gameName);
+
 	static bool Exists(const String& path);
 	static u64 LastWrite(const String& filename);
 	static String GetPath(const String& filename);
