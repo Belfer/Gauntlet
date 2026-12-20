@@ -237,9 +237,6 @@ namespace
 			GAUNTLET_LOGW("Cannot open {}", file);
 			return nullptr;
 		}
-		// ImWren puts a file's breakpoints on its lines as the document is made, before it has any
-		// text (so they all land on line 1): put them back once the text is in.
-		const auto breakpoints = Session().Breakpoints();
 		auto doc = std::make_unique<Doc>();
 		doc->path = path;
 		doc->name = fs::path(path).filename().string();
@@ -247,7 +244,6 @@ namespace
 		doc->doc = std::make_unique<ImWren::Document>(Session(), path);
 		SetupLanguage(*doc);
 		doc->doc->SetText(ReadDocText(*doc));
-		Session().SetBreakpoints(breakpoints);
 		doc->doc->SetReadOnly(doc->readOnly);
 		doc->stamp = fs::last_write_time(fs::path(path), ec);
 		doc->focus = true;
