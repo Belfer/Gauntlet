@@ -394,6 +394,9 @@ class Archer is Shooter {
     barrelAxis { Vec3.new(0, 0, 1) }
     muzzleReach { 0.4 }
 
+    gear { [["Crossbow2H", "2H_Crossbow", 90], ["ArcherCape", "Rogue_Cape"]] }
+    runSpeed { 5.4 }
+
     fire(dir) {
         var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         var origin = muzzle
