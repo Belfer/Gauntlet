@@ -23,6 +23,8 @@ struct Serial<Transform>
 		ar(cereal::make_nvp("position", data.m_position));
 		ar(cereal::make_nvp("rotation", data.m_rotation));
 		ar(cereal::make_nvp("scale", data.m_scale));
+		data.m_isDirty = true;
+		data.m_matrixStale = true;
 		data.Update();
 	}
 };
