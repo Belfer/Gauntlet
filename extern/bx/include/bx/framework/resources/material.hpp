@@ -38,6 +38,9 @@ public:
 	void BindTextures() const;
 
 	inline GraphicsHandle GetPipeline() const { return m_pipeline; }
+	// The same shader as a fullscreen pass: no vertex input (the vertex shader uses gl_VertexID),
+	// no depth test, no culling. Built on first use.
+	GraphicsHandle GetBlitPipeline() const;
 	inline bool IsBlended() const { return m_shader && m_shader.GetData().GetQueue() == ShaderQueue::TRANSLUCENT; }
 	inline GraphicsHandle GetResources() const { return m_resources; }
 
@@ -60,6 +63,7 @@ private:
 private:
 	GraphicsHandle m_pipeline = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_resources = INVALID_GRAPHICS_HANDLE;
+	mutable GraphicsHandle m_blitPipeline = INVALID_GRAPHICS_HANDLE;
 
 	Resource<Shader> m_shader;
 

@@ -75,6 +75,6 @@ void main()
 
     vec3 color = mix(CORE_COLOR, RIM_COLOR, clamp(rim * 1.4 + bands * 0.35, 0.0, 1.0));
     float alpha = clamp(0.55 + 0.35 * rim + 0.2 * bands, 0.0, 0.95);
-    Out_Color = vec4(color, alpha);
+    Out_Color = vec4(DisplayToHdr(color), alpha);
 }
 #endif

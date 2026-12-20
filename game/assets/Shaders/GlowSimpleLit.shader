@@ -1,3 +1,5 @@
+// @property Albedo texture white
+
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
 layout (location = 1) in vec4 Color;
@@ -77,7 +79,6 @@ flat in float Frag_ReceiveShadows;
 flat in float Frag_LightCount;
 flat in vec4 Frag_Highlight;
 
-uniform sampler2D Albedo;
 
 struct Light
 {
@@ -156,17 +157,9 @@ const vec3  AMBIENT_SKY    = vec3(0.055, 0.065, 0.100); // light from above (coo
 const vec3  AMBIENT_GROUND = vec3(0.030, 0.020, 0.014); // bounce from the floor (warm)
 const vec3  FOG_COLOR      = vec3(0.0116, 0.0100, 0.0137); // linear; matches the clear colour
 const float FOG_DENSITY    = 0.030;
-const float EXPOSURE       = 1.3;
-const float VIGNETTE       = 0.35;
 
 vec3 ToLinear(vec3 c) { return pow(c, vec3(2.2)); }
-vec3 ToGamma(vec3 c)  { return pow(c, vec3(1.0 / 2.2)); }
 
-// ACES filmic curve (Narkowicz fit): keeps highlights warm instead of washing out.
-vec3 Tonemap(vec3 x)
-{
-    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-}
 
 // Gentle per-light flicker so torches feel alive.
 float Flicker(int index)
@@ -208,20 +201,11 @@ vec3 ShadeLights(vec3 N, vec3 albedo)
     return Lo;
 }
 
+// Distance fog. The render pipeline tonemaps, so this stays linear HDR.
 vec3 FinalColor(vec3 hdr)
 {
-    // Distance fog
     float fog = 1.0 - exp(-FOG_DENSITY * Frag_ViewDist);
-    hdr = mix(hdr, FOG_COLOR, fog);
-
-    vec3 color = ToGamma(Tonemap(hdr * EXPOSURE));
-
-    // Vignette
-    vec2 uv = gl_FragCoord.xy / max(Frag_FrameParams.yz, vec2(1.0));
-    vec2 d = uv - 0.5;
-    color *= 1.0 - VIGNETTE * smoothstep(0.2, 0.8, dot(d, d) * 2.0);
-
-    return color;
+    return mix(hdr, FOG_COLOR, fog);
 }
 
 void main()
@@ -238,6 +222,6 @@ void main()
     float rim = pow(1.0 - max(dot(N, -Frag_View), 0.0), 3.0);
     color += rim * vec3(1.0, 0.55, 0.15) * 0.6;
 
-    Out_Color = vec4(mix(FinalColor(color), Frag_Highlight.rgb, Frag_Highlight.a), albedo.a);
+    Out_Color = vec4(mix(FinalColor(color), DisplayToHdr(Frag_Highlight.rgb), Frag_Highlight.a), albedo.a);
 }
 #endif

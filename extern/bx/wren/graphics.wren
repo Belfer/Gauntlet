@@ -135,8 +135,60 @@ foreign class Texture {
     construct new() { }
 }
 
+// A material: a shader plus values for the properties it declares with "// @property".
+// Material.new(shaderPath) makes one in memory; Material.load(path) opens a .material asset.
 foreign class Material {
-    construct new() { }
+    construct new(shaderPath) {}
+    foreign static load(path)
+
+    foreign setFloat(name, value)
+    foreign setColor(name, value)                       // Vec4 rgba
+    foreign setVector(name, value)                      // Vec4
+    foreign getFloat(name)
+    foreign isValid                                     // false if the shader didn't load
+}
+
+// Which renderers RenderContext.drawRenderers draws.
+class RenderQueue {
+    static all { 0 }
+    static geometry { 1 }                               // opaque materials
+    static translucent { 2 }                            // blended materials, drawn after the sky
+}
+
+// The camera a pipeline is rendering.
+foreign class RenderCamera {
+    foreign width
+    foreign height
+    foreign position
+    foreign isSceneView                                 // the editor's scene view
+}
+
+// What a render pipeline can do for one camera. Render textures are numbers; null is the camera's target.
+// Scenes render into linear HDR, so a pipeline ends with a pass that tonemaps into the camera's target.
+class RenderContext {
+    foreign static temporary(scale, hdr)                // a render texture for this camera only
+    foreign static width(texture)
+    foreign static height(texture)
+    foreign static setTarget(texture)                   // also sets the viewport
+    foreign static clear(color, depth)
+    foreign static clearBackground()                    // the scene's background colour, and depth
+
+    foreign static drawShadows()                        // torch shadow maps; call before drawing lit geometry
+    foreign static setupCamera()
+    foreign static drawRenderers(queue, layerMask, material) // material: null, or one to draw them all with
+    foreign static drawSky()
+    foreign static drawParticles()
+    foreign static drawGizmos()                         // debug lines
+
+    foreign static setGlobalTexture(name, texture)      // sampled by name in blit shaders
+    foreign static blit(source, target, material)       // fullscreen pass; the shader samples "Source"
+}
+
+// Extend this to write a render pipeline, and name the class in the game settings ("Render Pipeline").
+// The engine creates it with new() and calls render(context, camera) for every camera, each frame.
+class RenderPipeline {
+    construct new() {}
+    render(context, camera) {}
 }
 
 foreign class Mesh {

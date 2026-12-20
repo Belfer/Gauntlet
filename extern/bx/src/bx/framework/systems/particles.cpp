@@ -1,4 +1,5 @@
 #include "bx/framework/systems/particles.hpp"
+#include "bx/framework/systems/render_context.hpp"
 
 #include <bx/engine/containers/list.hpp>
 #include <bx/engine/modules/graphics.hpp>
@@ -38,7 +39,7 @@ void main()
     // Soft round falloff, no texture needed.
     float d = length(Frag_UV * 2.0 - 1.0);
     float a = smoothstep(1.0, 0.0, d);
-    Out_Color = vec4(Frag_Color.rgb, Frag_Color.a * a * a);
+    Out_Color = vec4(DisplayToHdr(Frag_Color.rgb), Frag_Color.a * a * a);
 }
 )";
 
@@ -125,7 +126,8 @@ void Particles::Initialize()
     shaderInfo.source = PARTICLE_VERTEX_SRC;
     g_particles->shaders[0] = Graphics::CreateShader(shaderInfo);
     shaderInfo.shaderType = ShaderType::PIXEL;
-    shaderInfo.source = PARTICLE_PIXEL_SRC;
+    const String pixelSrc = String(DISPLAY_TO_HDR_GLSL) + PARTICLE_PIXEL_SRC;
+    shaderInfo.source = pixelSrc.c_str();
     g_particles->shaders[1] = Graphics::CreateShader(shaderInfo);
 
     g_particles->pipelines[0] = CreateParticlePipeline(g_particles->shaders[0], g_particles->shaders[1], PipelineBlend::ALPHA);

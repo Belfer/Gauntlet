@@ -32,6 +32,8 @@
 #include <bx/framework/components/spline.hpp>
 #include <bx/framework/components/transform.hpp>
 #include <bx/framework/systems/renderer.hpp>
+#include <bx/framework/systems/render_context.hpp>
+#include <bx/framework/resources/material.hpp>
 #include <bx/framework/systems/dynamics.hpp>
 #include <bx/framework/systems/acoustics.hpp>
 #include <bx/framework/systems/particles.hpp>
@@ -45,9 +47,24 @@
 extern "C" {
 #include <wren.h>
 #include <wren_vm.h>
+
 #include <wren_opt_meta.h>
 #include <wren_opt_random.h>
 }
+
+// A material made or loaded from Wren. Materials made with Material.new(shader) live only in memory.
+struct ScriptMaterial
+{
+	ScriptMaterial() = default;
+	explicit ScriptMaterial(const String& shaderPath)
+	{
+		static u32 s_count = 0;
+		Material material;
+		material.SetShader(Resource<Shader>(shaderPath));
+		res = Resource<Material>(Resource<Material>::MakeHandle("[script]/material_" + std::to_string(++s_count)), material);
+	}
+	Resource<Material> res;
+};
 
 // TODO: wrenEnsureSlots is not being used correctly, assumption was that the function would
 // throw an error if num slots wasn't correct, should use ENGINE_ASSERT and wrenGetSlotCount.
@@ -64,6 +81,15 @@ static WrenHandle* s_goNewMethod = nullptr;
 static WrenHandle* s_goEntityMethod = nullptr;
 static WrenHandle* s_goStartMethod = nullptr;
 static WrenHandle* s_goUpdateMethod = nullptr;
+
+// Render pipelines: Wren classes extending RenderPipeline, by name.
+static HashMap<String, WrenHandle*> s_pipelineClasses;
+static WrenHandle* s_pipelineInstance = nullptr;
+static String s_pipelineInstanceName;
+static WrenHandle* s_pipelineNewMethod = nullptr;
+static WrenHandle* s_pipelineRenderMethod = nullptr;
+static WrenHandle* s_renderContextClass = nullptr;
+static String s_pipelineMissingWarned;
 
 static bool s_initialized = false;
 static bool s_error = false;
@@ -261,7 +287,14 @@ void Script::DestroyVm()
 			s_renderMethod = nullptr;
 		}
 
-		for (WrenHandle** handle : { &s_goNewMethod, &s_goEntityMethod, &s_goStartMethod, &s_goUpdateMethod })
+		for (auto& entry : s_pipelineClasses)
+			wrenReleaseHandle(s_vm, entry.second);
+		s_pipelineClasses.clear();
+		s_pipelineInstanceName.clear();
+		s_pipelineMissingWarned.clear();
+
+		for (WrenHandle** handle : { &s_goNewMethod, &s_goEntityMethod, &s_goStartMethod, &s_goUpdateMethod,
+			&s_pipelineInstance, &s_pipelineNewMethod, &s_pipelineRenderMethod, &s_renderContextClass })
 		{
 			if (*handle)
 			{
@@ -469,6 +502,13 @@ void Script::Configure()
 		s_goStartMethod = wrenMakeCallHandle(s_vm, "start()");
 		s_goUpdateMethod = wrenMakeCallHandle(s_vm, "update()");
 
+		s_pipelineNewMethod = wrenMakeCallHandle(s_vm, "new()");
+		s_pipelineRenderMethod = wrenMakeCallHandle(s_vm, "render(_,_)");
+		wrenEnsureSlots(s_vm, 1);
+		wrenGetVariable(s_vm, "graphics", "RenderContext", 0);
+		s_renderContextClass = wrenGetSlotHandle(s_vm, 0);
+		wrenSetSlotHandle(s_vm, 0, s_gameClass);
+
 		ScriptDebug::Call(s_vm, s_configMethod, false);
 	}
 }
@@ -517,6 +557,49 @@ void Script::CollectGarbage()
 	PROFILE_FUNCTION();
 	if (!ScriptDebug::IsPaused())
 		wrenCollectGarbage(s_vm);
+}
+
+bool Script::RenderPipeline(const String& className)
+{
+	if (!s_vm || !s_initialized || s_error || ScriptDebug::IsPaused() || !s_pipelineRenderMethod || !s_renderContextClass)
+		return false;
+
+	auto it = s_pipelineClasses.find(className);
+	if (it == s_pipelineClasses.end())
+	{
+		if (s_pipelineMissingWarned != className)
+		{
+			BX_LOGW("Render pipeline '{}' not found: no Wren class extends RenderPipeline with that name. Using the built-in one.", className);
+			s_pipelineMissingWarned = className;
+		}
+		return false;
+	}
+
+	if (!s_pipelineInstance || s_pipelineInstanceName != className)
+	{
+		if (s_pipelineInstance)
+		{
+			wrenReleaseHandle(s_vm, s_pipelineInstance);
+			s_pipelineInstance = nullptr;
+		}
+
+		wrenEnsureSlots(s_vm, 1);
+		wrenSetSlotHandle(s_vm, 0, it->second);
+		if (!ScriptDebug::Call(s_vm, s_pipelineNewMethod, false) || s_error)
+		{
+			BX_LOGE("Render pipeline '{}' could not be created: it needs a `construct new() {{}}`.", className);
+			return false;
+		}
+		s_pipelineInstance = wrenGetSlotHandle(s_vm, 0);
+		s_pipelineInstanceName = className;
+		BX_LOGI("Render pipeline: {}", className);
+	}
+
+	wrenEnsureSlots(s_vm, 3);
+	wrenSetSlotHandle(s_vm, 0, s_pipelineInstance);
+	wrenSetSlotHandle(s_vm, 1, s_renderContextClass);
+	ScriptArg<RenderView&>::Set(s_vm, 2, const_cast<RenderView&>(RenderContext::GetView()));
+	return ScriptDebug::Call(s_vm, s_pipelineRenderMethod, false) && !s_error;
 }
 
 bool Script::HasError()
@@ -705,6 +788,15 @@ void Script::BindApi()
 		[](WrenVM* vm, WrenHandle* classHandle, const String&, const String& className)
 		{
 			RegisterGameObjectClass(vm, classHandle, className);
+		});
+
+	Script::RegisterNativeBase("RenderPipeline",
+		[](WrenVM* vm, WrenHandle* classHandle, const String&, const String& className)
+		{
+			auto it = s_pipelineClasses.find(className);
+			if (it != s_pipelineClasses.end())
+				wrenReleaseHandle(vm, it->second);
+			s_pipelineClasses[className] = classHandle;
 		});
 
 	Script::BeginModule("core");
@@ -1111,8 +1203,94 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
-		Script::BeginClass<Material>("Material");
+		Script::BeginClass<ScriptMaterial, String>("Material");
 		{
+			Script::BindCFunction(true, "load(_)", [](WrenVM* vm)
+				{
+					ScriptMaterial material;
+					material.res = Resource<Material>(ScriptArg<String>::Get(vm, 1));
+					ScriptArg<ScriptMaterial>::Set(vm, 0, material);
+				});
+			Script::BindCFunction(false, "setFloat(_,_)", [](WrenVM* vm)
+				{
+					auto& m = ScriptArg<ScriptMaterial&>::Get(vm, 0);
+					if (m.res) m.res.GetData().SetValue(ScriptArg<String>::Get(vm, 1), ScriptArg<f32>::Get(vm, 2));
+				});
+			Script::BindCFunction(false, "setColor(_,_)", [](WrenVM* vm)
+				{
+					auto& m = ScriptArg<ScriptMaterial&>::Get(vm, 0);
+					if (m.res) m.res.GetData().SetValue(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec4>::Get(vm, 2));
+				});
+			Script::BindCFunction(false, "setVector(_,_)", [](WrenVM* vm)
+				{
+					auto& m = ScriptArg<ScriptMaterial&>::Get(vm, 0);
+					if (m.res) m.res.GetData().SetValue(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec4>::Get(vm, 2));
+				});
+			Script::BindCFunction(false, "getFloat(_)", [](WrenVM* vm)
+				{
+					auto& m = ScriptArg<ScriptMaterial&>::Get(vm, 0);
+					ScriptArg<f32>::Set(vm, 0, m.res ? m.res.GetData().GetValue(ScriptArg<String>::Get(vm, 1)).x : 0.0f);
+				});
+			Script::BindCFunction(false, "isValid", [](WrenVM* vm)
+				{
+					auto& m = ScriptArg<ScriptMaterial&>::Get(vm, 0);
+					ScriptArg<bool>::Set(vm, 0, m.res && m.res.GetData().GetShader());
+				});
+		}
+		Script::EndClass();
+
+		Script::BeginClass<RenderView>("RenderCamera");
+		{
+			Script::BindGetter<RenderView, u32, &RenderView::width>("width");
+			Script::BindGetter<RenderView, u32, &RenderView::height>("height");
+			Script::BindGetter<RenderView, Vec3, &RenderView::position>("position");
+			Script::BindGetter<RenderView, bool, &RenderView::sceneView>("isSceneView");
+		}
+		Script::EndClass();
+
+		Script::BeginClass("RenderContext");
+		{
+			// Render textures are passed around as numbers; null means the camera's own target.
+			static auto GetTarget = [](WrenVM* vm, i32 slot)
+			{
+				return wrenGetSlotType(vm, slot) == WREN_TYPE_NUM ? (GraphicsHandle)wrenGetSlotDouble(vm, slot) : INVALID_GRAPHICS_HANDLE;
+			};
+			static auto GetMaterial = [](WrenVM* vm, i32 slot) -> const Material*
+			{
+				if (wrenGetSlotType(vm, slot) != WREN_TYPE_FOREIGN)
+					return nullptr;
+				auto& m = ScriptArg<ScriptMaterial&>::Get(vm, slot);
+				return m.res ? &m.res.GetData() : nullptr;
+			};
+
+			Script::BindCFunction(true, "temporary(_,_)", [](WrenVM* vm)
+				{
+					wrenSetSlotDouble(vm, 0, (double)RenderContext::GetTemporary(ScriptArg<f32>::Get(vm, 1), ScriptArg<bool>::Get(vm, 2)));
+				});
+			Script::BindCFunction(true, "width(_)", [](WrenVM* vm) { ScriptArg<u32>::Set(vm, 0, RenderContext::GetWidth(GetTarget(vm, 1))); });
+			Script::BindCFunction(true, "height(_)", [](WrenVM* vm) { ScriptArg<u32>::Set(vm, 0, RenderContext::GetHeight(GetTarget(vm, 1))); });
+			Script::BindCFunction(true, "setTarget(_)", [](WrenVM* vm) { RenderContext::SetTarget(GetTarget(vm, 1)); });
+			Script::BindCFunction(true, "clear(_,_)", [](WrenVM* vm) { RenderContext::Clear(ScriptArg<Vec4>::Get(vm, 1), ScriptArg<bool>::Get(vm, 2)); });
+			Script::BindCFunction(true, "clearBackground()", [](WrenVM* vm) { RenderContext::ClearBackground(); });
+			Script::BindCFunction(true, "drawShadows()", [](WrenVM* vm) { RenderContext::DrawShadows(); });
+			Script::BindCFunction(true, "setupCamera()", [](WrenVM* vm) { RenderContext::SetupCamera(); });
+			Script::BindCFunction(true, "drawRenderers(_,_,_)", [](WrenVM* vm)
+				{
+					RenderContext::DrawRenderers(RenderQueue((i32)wrenGetSlotDouble(vm, 1)), (u32)wrenGetSlotDouble(vm, 2), GetMaterial(vm, 3));
+				});
+			Script::BindCFunction(true, "drawSky()", [](WrenVM* vm) { RenderContext::DrawSky(); });
+			Script::BindCFunction(true, "drawParticles()", [](WrenVM* vm) { RenderContext::DrawParticles(); });
+			Script::BindCFunction(true, "drawGizmos()", [](WrenVM* vm) { RenderContext::DrawGizmos(); });
+			Script::BindCFunction(true, "setGlobalTexture(_,_)", [](WrenVM* vm)
+				{
+					RenderContext::SetGlobalTexture(ScriptArg<String>::Get(vm, 1), GetTarget(vm, 2));
+				});
+			Script::BindCFunction(true, "blit(_,_,_)", [](WrenVM* vm)
+				{
+					const Material* material = GetMaterial(vm, 3);
+					if (material)
+						RenderContext::Blit(GetTarget(vm, 1), GetTarget(vm, 2), *material);
+				});
 		}
 		Script::EndClass();
 
@@ -1347,6 +1525,8 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&MeshRenderer::GetHighlight), &MeshRenderer::GetHighlight>(false, "highlight");
 			Script::BindFunction<decltype(&MeshRenderer::SetHighlight), &MeshRenderer::SetHighlight>(false, "highlight=(_)");
+			Script::BindFunction<decltype(&MeshRenderer::GetLayers), &MeshRenderer::GetLayers>(false, "layers");
+			Script::BindFunction<decltype(&MeshRenderer::SetLayers), &MeshRenderer::SetLayers>(false, "layers=(_)");
 
 			// Per-renderer material property values (the shader's "// @property" names).
 			Script::BindCFunction(false, "setFloat(_,_)", [](WrenVM* vm)

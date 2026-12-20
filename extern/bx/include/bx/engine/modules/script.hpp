@@ -57,6 +57,11 @@ public:
 	// so scripts need no register call.
 	static void RegisterNativeBase(const char* baseClassName, NativeSubclassFn onSubclass);
 
+	// Runs the RenderPipeline subclass called className for the camera being rendered (see
+	// RenderContext). Returns false, so the engine can use its own pipeline, when there is no
+	// such class or it fails.
+	static bool RenderPipeline(const String& className);
+
 	static bool HasError();
 	static void ClearError();
 

@@ -21,6 +21,7 @@ public:
 
 private:
 	friend class Renderer;
+	friend class RenderContext;
 
 	static void Initialize();
 	static void Shutdown();

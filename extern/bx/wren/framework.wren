@@ -189,6 +189,9 @@ foreign class MeshRenderer {
     foreign highlight
     foreign highlight=(v)
 
+    foreign layers                                      // bit mask a render pipeline can filter on (default 1)
+    foreign layers=(v)
+
     // Material property values for this renderer only, by the shader's "// @property" name.
     foreign setFloat(name, value)
     foreign setColor(name, value)                       // Vec4 rgba

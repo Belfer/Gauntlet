@@ -1,0 +1,67 @@
+// The last pass of ForwardPipeline: bloom, tonemap, vignette, and an outline around the
+// renderers in the outline mask.
+// @property Source texture black
+// @property Bloom texture black
+// @property OutlineMask texture black
+// @property Exposure float 1.3 range(0.2, 4)
+// @property BloomIntensity float 0.9 range(0, 3)
+// @property Vignette float 0.35 range(0, 1)
+// @property OutlineColor color (1, 0.8, 0.45, 1)
+// @property OutlineWidth float 3 range(0, 6)
+
+#ifdef VERTEX
+out vec2 Frag_UV;
+
+void main()
+{
+    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    Frag_UV = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+#endif
+
+#ifdef PIXEL
+layout (std140) uniform ConstantBuffer
+{
+    mat4 ViewMtx;
+    mat4 ProjMtx;
+    mat4 ViewProjMtx;
+    vec4 FrameParams; // x: time (s), y: viewport width, z: viewport height
+};
+
+in vec2 Frag_UV;
+layout (location = 0) out vec4 Out_Color;
+
+// ACES filmic curve (Narkowicz fit): keeps highlights warm instead of washing out.
+vec3 Tonemap(vec3 x)
+{
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+float Outline()
+{
+    vec2 px = OutlineWidth / vec2(textureSize(OutlineMask, 0));
+    float inside = texture(OutlineMask, Frag_UV).r;
+    float around = 0.0;
+    for (int i = 0; i < 8; i++)
+    {
+        float a = float(i) * 0.7853982;
+        around = max(around, texture(OutlineMask, Frag_UV + vec2(cos(a), sin(a)) * px).r);
+    }
+    return clamp(around - inside, 0.0, 1.0);
+}
+
+void main()
+{
+    vec3 hdr = texture(Source, Frag_UV).rgb + texture(Bloom, Frag_UV).rgb * BloomIntensity;
+    vec3 color = pow(Tonemap(hdr * Exposure), vec3(1.0 / 2.2));
+
+    vec2 d = Frag_UV - 0.5;
+    color *= 1.0 - Vignette * smoothstep(0.2, 0.8, dot(d, d) * 2.0);
+
+    float pulse = 0.75 + 0.25 * sin(FrameParams.x * 5.0);
+    color = mix(color, OutlineColor.rgb, Outline() * OutlineColor.a * pulse);
+
+    Out_Color = vec4(color, 1.0);
+}
+#endif

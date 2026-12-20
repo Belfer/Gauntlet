@@ -5,6 +5,7 @@
 #include <bx/engine/core/log.hpp>
 #include <bx/engine/core/macros.hpp>
 #include <bx/engine/modules/graphics.hpp>
+#include <bx/framework/systems/render_context.hpp>
 
 #include <cereal/archives/json.hpp>
 #include <cereal/archives/portable_binary.hpp>
@@ -186,6 +187,7 @@ bool Shader::Build(const String& source)
 		else
 			prelude += "#define " + prop.name + " (MaterialParams[" + std::to_string(prop.slot) + "])\n";
 	}
+	prelude += DISPLAY_TO_HDR_GLSL;
 	// Keep the compiler's line numbers matching the file.
 	prelude += "#line 1\n";
 	const String full = prelude + m_source;

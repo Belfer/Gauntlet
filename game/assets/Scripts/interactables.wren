@@ -4,6 +4,7 @@ import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
+import "render" for Layers
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
@@ -46,6 +47,7 @@ class Interactable is GameObject {
 
     update() {
         meshRenderer.highlight = focusHighlight
+        meshRenderer.layers = focused ? Layers.default | Layers.outline : Layers.default
     }
 }
 
@@ -200,6 +202,7 @@ class Chest is Interactable {
         var unHinge = Mat4.trs(-_hinge, Quat.euler(0, 0, 0), Vec3.one)
         _lid.transform.matrix = transform.matrix * _toChest * hinge * unHinge
         _lid.meshRenderer.highlight = meshRenderer.highlight
+        _lid.meshRenderer.layers = meshRenderer.layers
     }
 
     update() {
@@ -252,6 +255,7 @@ class Lever is Interactable {
         _handle.transform.position = transform.position + Vec3.up * 0.8
         _handle.transform.rotation = transform.rotation * Quat.euler(_angle, 0, 0)
         _handle.meshRenderer.highlight = meshRenderer.highlight
+        _handle.meshRenderer.layers = meshRenderer.layers
     }
 
     update() {

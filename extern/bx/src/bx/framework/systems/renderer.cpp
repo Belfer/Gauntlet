@@ -16,7 +16,9 @@
 #include <bx/engine/core/time.hpp>
 #include <bx/engine/containers/tree.hpp>
 #include <bx/engine/modules/graphics.hpp>
+#include <bx/engine/modules/script.hpp>
 #include <bx/engine/modules/window.hpp>
+#include <bx/framework/resources/material.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -216,7 +218,7 @@ void main()
     color += vec3(0.90, 0.88, 0.80) * smoothstep(0.9988, 0.9993, m);
     color += vec3(0.20, 0.22, 0.32) * pow(max(m, 0.0), 64.0) * 0.6;
 
-    Out_Color = vec4(color, 1.0);
+    Out_Color = vec4(DisplayToHdr(color), 1.0);
 }
 )";
 
@@ -273,6 +275,9 @@ struct DrawCommandData
     bool castShadows = true;
     bool visible = true;  // false for shadow-only renderers
     bool blended = false; // transparent material, drawn after the sky
+    u32 layers = 1;
+
+    HashMap<String, Vec4> overrides; // the renderer's property overrides, for override materials
 };
 
 class Renderer::Impl
@@ -431,7 +436,8 @@ void Renderer::Initialize()
         info.source = SKY_VERTEX_SRC;
         m_impl->skyShaders[0] = Graphics::CreateShader(info);
         info.shaderType = ShaderType::PIXEL;
-        info.source = SKY_PIXEL_SRC;
+        const String skyPixelSrc = String(DISPLAY_TO_HDR_GLSL) + SKY_PIXEL_SRC;
+        info.source = skyPixelSrc.c_str();
         m_impl->skyShaders[1] = Graphics::CreateShader(info);
 
         PipelineInfo pipelineInfo;
@@ -487,6 +493,7 @@ void Renderer::Shutdown()
     Graphics::DestroyBuffer(m_impl->skyBuffer);
     Graphics::DestroyResourceBinding(m_impl->skyResources);
 
+    RenderContext::Shutdown();
     UI::Shutdown();
     Particles::Shutdown();
 
@@ -602,6 +609,8 @@ void Renderer::CollectDrawCommands()
                 cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, lightCount, 0, 0);
                 cmd.model.highlight = mr.GetHighlight();
                 materialData.Pack(cmd.material.params, mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides());
+                cmd.overrides = mr.GetPropertyOverrides();
+                cmd.layers = mr.GetLayers();
 
                 cmd.vbuffers = meshData.GetVertexBuffers();
                 cmd.ibuffer = meshData.GetIndexBuffer();
@@ -646,29 +655,67 @@ void Renderer::DrawCommands()
 
 void Renderer::DrawCommandList(bool blended)
 {
+    DrawRenderers(blended ? RenderQueue::TRANSLUCENT : RenderQueue::GEOMETRY, ~0u, nullptr);
+}
+
+void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial)
+{
+    GraphicsHandle overridePipeline = INVALID_GRAPHICS_HANDLE;
+    if (overrideMaterial)
+    {
+        overridePipeline = overrideMaterial->GetPipeline();
+        if (overridePipeline == INVALID_GRAPHICS_HANDLE)
+            return;
+        overrideMaterial->BindTextures();
+    }
+
+    MaterialData overrideParams;
     for (const auto& cmd : m_impl->drawCmds)
     {
-        if (!cmd.visible || cmd.blended != blended)
+        if (!cmd.visible || (cmd.layers & layerMask) == 0)
+            continue;
+        if (queue == RenderQueue::GEOMETRY && cmd.blended)
+            continue;
+        if (queue == RenderQueue::TRANSLUCENT && !cmd.blended)
             continue;
 
         BufferData bufferData;
         bufferData.dataSize = sizeof(ModelData);
         bufferData.pData = &cmd.model;
         Graphics::UpdateBuffer(m_impl->modelBuffer, bufferData);
-        Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&cmd.material, sizeof(MaterialData)));
+
+        if (overrideMaterial)
+        {
+            overrideMaterial->Pack(overrideParams.params, cmd.overrides.empty() ? nullptr : &cmd.overrides);
+            Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&overrideParams, sizeof(MaterialData)));
+        }
+        else
+        {
+            Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&cmd.material, sizeof(MaterialData)));
+        }
 
         GraphicsHandle resourceBindings[]
         {
             m_impl->resources,
-            cmd.matResources,
+            overrideMaterial ? overrideMaterial->GetResources() : cmd.matResources,
             cmd.animResources
         };
 
         const u64 offset = 0;
         GraphicsHandle pBuffs[] = { cmd.vbuffers };
 
-        DrawCommand(cmd.pipeline, 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
+        DrawCommand(overrideMaterial ? overridePipeline : cmd.pipeline, 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
     }
+}
+
+GraphicsHandle Renderer::GetGlobalResources() const
+{
+    return m_impl->resources;
+}
+
+GraphicsHandle Renderer::GetMaterialBuffer() const
+{
+    return m_impl->materialBuffer;
 }
 
 void Renderer::DrawSky(const Vec3& cameraPos, const Mat4& viewProjMtx)
@@ -796,6 +843,71 @@ void Renderer::BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat
     Graphics::UpdateBuffer(m_impl->constantBuffer, bufferData);
 }
 
+void Renderer::RenderView(const ::RenderView& view)
+{
+    RenderContext::Begin(this, view);
+
+    const String& pipeline = Data::GetString("Render Pipeline", "", DataTarget::GAME);
+    if (pipeline.empty() || !Script::RenderPipeline(pipeline))
+        RenderBuiltinPipeline();
+
+    RenderContext::End();
+}
+
+// Used when the project has no render pipeline script, or it fails: what the Wren
+// ForwardPipeline does without its post effects.
+void Renderer::RenderBuiltinPipeline()
+{
+    static Resource<Material> s_tonemap;
+    if (!s_tonemap.IsValid())
+    {
+        static const char* TONEMAP_SRC = R"(
+// @property Source texture black
+// @property Exposure float 1.3
+// @property Vignette float 0.35
+#ifdef VERTEX
+out vec2 Frag_UV;
+void main()
+{
+    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    Frag_UV = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+#endif
+#ifdef PIXEL
+in vec2 Frag_UV;
+layout (location = 0) out vec4 Out_Color;
+vec3 Tonemap(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+void main()
+{
+    vec3 color = pow(Tonemap(texture(Source, Frag_UV).rgb * Exposure), vec3(1.0 / 2.2));
+    vec2 d = Frag_UV - 0.5;
+    color *= 1.0 - Vignette * smoothstep(0.2, 0.8, dot(d, d) * 2.0);
+    Out_Color = vec4(color, 1.0);
+}
+#endif
+)";
+        Shader shader;
+        shader.Build(TONEMAP_SRC);
+        Resource<Shader> shaderRes(Resource<Shader>::MakeHandle("[engine]/BuiltinTonemap.shader"), shader);
+        Material material;
+        material.SetShader(shaderRes);
+        s_tonemap = Resource<Material>(Resource<Material>::MakeHandle("[engine]/BuiltinTonemap.material"), material);
+    }
+
+    const GraphicsHandle hdr = RenderContext::GetTemporary(1.0f, true);
+    RenderContext::DrawShadows();
+    RenderContext::SetTarget(hdr);
+    RenderContext::ClearBackground();
+    RenderContext::SetupCamera();
+    RenderContext::DrawRenderers(RenderQueue::GEOMETRY, ~0u, nullptr);
+    RenderContext::DrawSky();
+    RenderContext::DrawRenderers(RenderQueue::TRANSLUCENT, ~0u, nullptr);
+    RenderContext::DrawParticles();
+    RenderContext::DrawGizmos();
+    RenderContext::Blit(hdr, INVALID_GRAPHICS_HANDLE, s_tonemap.GetData());
+}
+
 void Renderer::Render()
 {
     CollectDrawCommands();
@@ -805,28 +917,311 @@ void Renderer::Render()
     Window::GetSize(&w, &h);
     for (const auto& view : m_impl->views)
     {
-        RenderShadows(view.position);
-
-        GraphicsHandle renderTarget = Graphics::GetCurrentBackBufferRT();
-        GraphicsHandle depthStencil = Graphics::GetDepthBuffer();
-        Graphics::SetRenderTarget(renderTarget, depthStencil);
-
-        const f32 viewport[] = { 0.0f, 0.0f, (f32)w, (f32)h };
-        Graphics::SetViewport(viewport);
-
-        Graphics::ClearRenderTarget(renderTarget, CLEAR_COLOR);
-        Graphics::ClearDepthStencil(depthStencil, GraphicsClearFlags::DEPTH, 1.0f, 0);
-        
-        BindConstants(view.viewMtx, view.projMtx, view.viewProjMtx, (f32)w, (f32)h);
-        DrawCommands();
-        DrawSky(view.position, view.viewProjMtx);
-        DrawTransparent(view.viewMtx, view.viewProjMtx);
-
-        Graphics::DrawDebugLines(view.viewProjMtx);
+        ::RenderView rv;
+        rv.position = view.position;
+        rv.viewMtx = view.viewMtx;
+        rv.projMtx = view.projMtx;
+        rv.viewProjMtx = view.viewProjMtx;
+        rv.width = (u32)Math::Max(w, 1);
+        rv.height = (u32)Math::Max(h, 1);
+        RenderView(rv);
 
         UI::SetCamera(view.viewProjMtx, (f32)w, (f32)h);
     }
 
     // The game UI goes on top of the (last) view.
+    Graphics::SetRenderTarget(INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE);
+    const f32 viewport[] = { 0.0f, 0.0f, (f32)w, (f32)h };
+    Graphics::SetViewport(viewport);
     UI::Render();
+}
+
+// ---------------------------------------------------------------------------------------------
+// RenderContext
+
+namespace
+{
+    struct TempTexture
+    {
+        GraphicsHandle handle = INVALID_GRAPHICS_HANDLE;
+        u32 width = 0;
+        u32 height = 0;
+        bool hdr = false;
+        bool inUse = false;
+        u32 idle = 0; // cameras rendered without it
+    };
+
+    Renderer* s_renderer = nullptr;
+    ::RenderView s_view;
+    GraphicsHandle s_currentTarget = INVALID_GRAPHICS_HANDLE;
+    List<TempTexture> s_temps;
+    HashMap<String, GraphicsHandle> s_globals;
+
+    GraphicsHandle s_depth = INVALID_GRAPHICS_HANDLE;
+    u32 s_depthWidth = 0;
+    u32 s_depthHeight = 0;
+
+    const TempTexture* FindTemp(GraphicsHandle handle)
+    {
+        for (const auto& temp : s_temps)
+            if (temp.handle == handle)
+                return &temp;
+        return nullptr;
+    }
+
+    // Depth for offscreen targets the size of the camera.
+    GraphicsHandle ViewDepth()
+    {
+        if (s_view.depth != INVALID_GRAPHICS_HANDLE)
+            return s_view.depth;
+
+        if (s_depth == INVALID_GRAPHICS_HANDLE || s_depthWidth != s_view.width || s_depthHeight != s_view.height)
+        {
+            if (s_depth != INVALID_GRAPHICS_HANDLE)
+                Graphics::DestroyTexture(s_depth);
+
+            TextureInfo info;
+            info.width = s_view.width;
+            info.height = s_view.height;
+            info.format = TextureFormat::D24_UNORM_S8_UINT;
+            info.flags = TextureFlags::DEPTH_STENCIL;
+            s_depth = Graphics::CreateTexture(info);
+            s_depthWidth = s_view.width;
+            s_depthHeight = s_view.height;
+        }
+        return s_depth;
+    }
+}
+
+void RenderContext::Begin(Renderer* renderer, const ::RenderView& view)
+{
+    s_renderer = renderer;
+    s_view = view;
+    s_currentTarget = INVALID_GRAPHICS_HANDLE;
+    s_globals.clear();
+}
+
+void RenderContext::End()
+{
+    // Free textures no camera has used for a while (e.g. after a resize).
+    for (auto it = s_temps.begin(); it != s_temps.end();)
+    {
+        it->idle = it->inUse ? 0 : it->idle + 1;
+        it->inUse = false;
+        if (it->idle > 8)
+        {
+            Graphics::DestroyTexture(it->handle);
+            it = s_temps.erase(it);
+        }
+        else
+            ++it;
+    }
+
+    // Leave the camera's own target bound, e.g. for the editor's overlays.
+    Graphics::SetRenderTarget(s_view.target, s_view.depth);
+    const f32 viewport[] = { 0.0f, 0.0f, (f32)s_view.width, (f32)s_view.height };
+    Graphics::SetViewport(viewport);
+
+    s_globals.clear();
+    s_renderer = nullptr;
+}
+
+void RenderContext::Shutdown()
+{
+    for (const auto& temp : s_temps)
+        Graphics::DestroyTexture(temp.handle);
+    s_temps.clear();
+    if (s_depth != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyTexture(s_depth);
+    s_depth = INVALID_GRAPHICS_HANDLE;
+}
+
+const ::RenderView& RenderContext::GetView()
+{
+    return s_view;
+}
+
+GraphicsHandle RenderContext::GetTemporary(f32 scale, bool hdr)
+{
+    const u32 width = Math::Max(1u, (u32)(s_view.width * scale));
+    const u32 height = Math::Max(1u, (u32)(s_view.height * scale));
+
+    for (auto& temp : s_temps)
+    {
+        if (!temp.inUse && temp.width == width && temp.height == height && temp.hdr == hdr)
+        {
+            temp.inUse = true;
+            return temp.handle;
+        }
+    }
+
+    TextureInfo info;
+    info.width = width;
+    info.height = height;
+    info.format = hdr ? TextureFormat::RGBA16_FLOAT : TextureFormat::RGBA8_UNORM;
+    info.flags = TextureFlags::SHADER_RESOURCE | TextureFlags::RENDER_TARGET | TextureFlags::LINEAR_FILTER;
+
+    TempTexture temp;
+    temp.handle = Graphics::CreateTexture(info);
+    temp.width = width;
+    temp.height = height;
+    temp.hdr = hdr;
+    temp.inUse = true;
+    s_temps.push_back(temp);
+    return temp.handle;
+}
+
+u32 RenderContext::GetWidth(GraphicsHandle texture)
+{
+    const TempTexture* temp = FindTemp(texture);
+    return temp ? temp->width : s_view.width;
+}
+
+u32 RenderContext::GetHeight(GraphicsHandle texture)
+{
+    const TempTexture* temp = FindTemp(texture);
+    return temp ? temp->height : s_view.height;
+}
+
+void RenderContext::SetTarget(GraphicsHandle target)
+{
+    const TempTexture* temp = FindTemp(target);
+    if (!temp)
+    {
+        target = INVALID_GRAPHICS_HANDLE;
+        Graphics::SetRenderTarget(s_view.target, s_view.depth);
+    }
+    else
+    {
+        const bool fullSize = temp->width == s_view.width && temp->height == s_view.height;
+        Graphics::SetRenderTarget(target, fullSize ? ViewDepth() : INVALID_GRAPHICS_HANDLE);
+    }
+
+    s_currentTarget = target;
+    const f32 viewport[] = { 0.0f, 0.0f, (f32)GetWidth(target), (f32)GetHeight(target) };
+    Graphics::SetViewport(viewport);
+}
+
+void RenderContext::Clear(const Vec4& color, bool depth)
+{
+    const f32 clear[] = { color.x, color.y, color.z, color.w };
+    Graphics::ClearRenderTarget(s_currentTarget, clear);
+    if (depth)
+        Graphics::ClearDepthStencil(INVALID_GRAPHICS_HANDLE, GraphicsClearFlags::DEPTH, 1.0f, 0);
+}
+
+void RenderContext::ClearBackground()
+{
+    const Vec3 hdr = DisplayToHdr(Vec3(CLEAR_COLOR[0], CLEAR_COLOR[1], CLEAR_COLOR[2]));
+    Clear(Vec4(hdr.x, hdr.y, hdr.z, 1.0f), true);
+}
+
+void RenderContext::DrawShadows()
+{
+    if (!s_renderer)
+        return;
+    s_renderer->RenderShadows(s_view.position);
+    SetTarget(s_currentTarget);
+}
+
+void RenderContext::SetupCamera()
+{
+    if (s_renderer)
+        s_renderer->BindConstants(s_view.viewMtx, s_view.projMtx, s_view.viewProjMtx, (f32)s_view.width, (f32)s_view.height);
+}
+
+void RenderContext::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial)
+{
+    if (s_renderer)
+        s_renderer->DrawRenderers(queue, layerMask, overrideMaterial);
+}
+
+void RenderContext::DrawSky()
+{
+    if (s_renderer)
+        s_renderer->DrawSky(s_view.position, s_view.viewProjMtx);
+}
+
+void RenderContext::DrawParticles()
+{
+    Particles::Render(s_view.viewMtx, s_view.viewProjMtx);
+}
+
+void RenderContext::DrawGizmos()
+{
+    Graphics::DrawDebugLines(s_view.viewProjMtx);
+}
+
+void RenderContext::SetGlobalTexture(const String& name, GraphicsHandle texture)
+{
+    s_globals[name] = texture;
+}
+
+void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Material& material)
+{
+    if (!s_renderer)
+        return;
+
+    const GraphicsHandle pipeline = material.GetBlitPipeline();
+    if (pipeline == INVALID_GRAPHICS_HANDLE)
+        return;
+
+    SetTarget(target);
+    material.BindTextures();
+
+    MaterialData params;
+    material.Pack(params.params);
+    Graphics::UpdateBuffer(s_renderer->GetMaterialBuffer(), BufferData(&params, sizeof(MaterialData)));
+
+    // "Source" and the global textures, bound after the material's own so they win.
+    List<ResourceBindingElement> elems;
+    List<GraphicsHandle> textures;
+    if (FindTemp(source))
+    {
+        elems.push_back(ResourceBindingElement { ShaderType::PIXEL, "Source", 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::DYNAMIC });
+        textures.push_back(source);
+    }
+    for (const auto& global : s_globals)
+    {
+        if (!FindTemp(global.second))
+            continue;
+        elems.push_back(ResourceBindingElement { ShaderType::PIXEL, global.first.c_str(), 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::DYNAMIC });
+        textures.push_back(global.second);
+    }
+
+    GraphicsHandle binding = INVALID_GRAPHICS_HANDLE;
+    if (!elems.empty())
+    {
+        ResourceBindingInfo info;
+        info.resources = elems.data();
+        info.numResources = static_cast<u32>(elems.size());
+        binding = Graphics::CreateResourceBinding(info);
+        for (SizeType i = 0; i < elems.size(); i++)
+            Graphics::BindResource(binding, elems[i].name, textures[i]);
+    }
+
+    Graphics::SetPipeline(pipeline);
+    Graphics::CommitResources(pipeline, s_renderer->GetGlobalResources());
+    if (material.GetResources() != INVALID_GRAPHICS_HANDLE)
+        Graphics::CommitResources(pipeline, material.GetResources());
+    if (binding != INVALID_GRAPHICS_HANDLE)
+    {
+        Graphics::CommitResources(pipeline, binding);
+        Graphics::DestroyResourceBinding(binding);
+    }
+
+    Graphics::Draw(DrawAttribs(3));
+}
+
+Vec3 RenderContext::DisplayToHdr(const Vec3& color)
+{
+    auto inverse = [](f32 c)
+    {
+        const f32 y = Math::Min(std::pow(Math::Max(c, 0.0f), 2.2f), 0.98f);
+        const f32 a = 2.43f * y - 2.51f;
+        const f32 b = 0.59f * y - 0.03f;
+        const f32 k = 0.14f * y;
+        return (-b - std::sqrt(b * b - 4.0f * a * k)) / (2.0f * a) / 1.3f;
+    };
+    return Vec3(inverse(color.x), inverse(color.y), inverse(color.z));
 }

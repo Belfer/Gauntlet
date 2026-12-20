@@ -501,6 +501,7 @@ static GLenum GetTextureFormat(TextureFormat format)
     case TextureFormat::RG32_UINT: return GL_RG32UI;
     case TextureFormat::D24_UNORM_S8_UINT: return GL_DEPTH24_STENCIL8;
     case TextureFormat::D32_FLOAT: return GL_DEPTH_COMPONENT32F;
+    case TextureFormat::RGBA16_FLOAT: return GL_RGBA16F;
 
     default:
         BX_FAIL("Texture format not supported!");
@@ -552,11 +553,13 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info)
 #ifdef GRAPHICS_BINDLESS
     if (info.flags & TextureFlags::SHADER_RESOURCE)
     {
+        // Render textures sampled by post-processing want LINEAR_FILTER (clamped, bilinear).
+        const bool linear = info.flags & TextureFlags::LINEAR_FILTER;
         glCreateSamplers(1, &texture_impl.sampler);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, linear ? GL_LINEAR : GL_NEAREST);
+        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
 
         glCreateTextures(GL_TEXTURE_2D, 1, &texture_impl.texture);
         glTextureStorage2D(texture_impl.texture, 1, format, info.width, info.height);

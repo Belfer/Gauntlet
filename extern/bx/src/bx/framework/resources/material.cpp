@@ -86,8 +86,39 @@ void Material::BindTextures() const
     }
 }
 
+GraphicsHandle Material::GetBlitPipeline() const
+{
+    if (m_blitPipeline != INVALID_GRAPHICS_HANDLE || !m_shader)
+        return m_blitPipeline;
+
+    const auto& shaderData = m_shader.GetData();
+    if (shaderData.GetVertex() == INVALID_GRAPHICS_HANDLE || shaderData.GetPixel() == INVALID_GRAPHICS_HANDLE)
+        return INVALID_GRAPHICS_HANDLE;
+
+    PipelineInfo pipelineInfo;
+    pipelineInfo.numRenderTargets = 1;
+    pipelineInfo.renderTargetFormats[0] = Graphics::GetColorBufferFormat();
+    pipelineInfo.topology = PipelineTopology::TRIANGLES;
+    pipelineInfo.faceCull = PipelineFaceCull::NONE;
+    pipelineInfo.depthEnable = false;
+    pipelineInfo.depthWrite = false;
+    pipelineInfo.blendEnable = shaderData.IsBlended();
+    pipelineInfo.blend = shaderData.GetBlend();
+    pipelineInfo.numElements = 0;
+    pipelineInfo.vertShader = shaderData.GetVertex();
+    pipelineInfo.pixelShader = shaderData.GetPixel();
+    m_blitPipeline = Graphics::CreatePipeline(pipelineInfo);
+    return m_blitPipeline;
+}
+
 void Material::BuildPipeline()
 {
+    if (m_blitPipeline != INVALID_GRAPHICS_HANDLE)
+    {
+        Graphics::DestroyPipeline(m_blitPipeline);
+        m_blitPipeline = INVALID_GRAPHICS_HANDLE;
+    }
+
     if (m_pipeline != INVALID_GRAPHICS_HANDLE)
     {
         Graphics::DestroyPipeline(m_pipeline);
@@ -193,5 +224,6 @@ template<>
 void Resource<Material>::Unload(const Material& data)
 {
     Graphics::DestroyPipeline(data.m_pipeline);
+    Graphics::DestroyPipeline(data.m_blitPipeline);
     Graphics::DestroyResourceBinding(data.m_resources);
 }

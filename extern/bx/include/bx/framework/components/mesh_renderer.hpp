@@ -56,6 +56,10 @@ public:
 	inline const Vec4& GetHighlight() const { return m_highlight; }
 	inline void SetHighlight(const Vec4& highlight) { m_highlight = highlight; }
 
+	// Bit mask a render pipeline can filter on, e.g. to outline some renderers. Bit 0 is "default".
+	inline u32 GetLayers() const { return m_layers; }
+	inline void SetLayers(u32 layers) { m_layers = layers; }
+
 	// Runtime-only material property values for this renderer, over its materials' own values
 	// (e.g. a dissolve amount per enemy). Not saved with the scene.
 	inline const HashMap<String, Vec4>& GetPropertyOverrides() const { return m_overrides; }
@@ -79,4 +83,5 @@ private:
 
 	Vec4 m_highlight = Vec4(0, 0, 0, 0);
 	HashMap<String, Vec4> m_overrides;
+	u32 m_layers = 1;
 };

@@ -3,6 +3,9 @@
 #include <bx/engine/core/ecs.hpp>
 #include <bx/engine/core/math.hpp>
 #include <bx/engine/modules/graphics.hpp>
+#include <bx/framework/systems/render_context.hpp>
+
+class Material;
 
 class Renderer : public System
 {
@@ -28,8 +31,19 @@ public:
 	// Background colour used by every view; matches the fog colour of the lit shaders.
 	static const f32* GetClearColor();
 
+	// Renders one camera with the project's render pipeline ("Render Pipeline" in the game
+	// settings, a Wren class extending RenderPipeline), or the built-in one if there is none.
+	// Call after CollectDrawCommands.
+	void RenderView(const ::RenderView& view);
+
+	// Used by RenderContext.
+	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);
+	GraphicsHandle GetGlobalResources() const;
+	GraphicsHandle GetMaterialBuffer() const;
+
 private:
 	void DrawCommandList(bool blended);
+	void RenderBuiltinPipeline();
 
 	void Initialize() override;
 	void Shutdown() override;

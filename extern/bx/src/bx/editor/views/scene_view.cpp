@@ -379,26 +379,22 @@ static void Render(const ImVec2& size)
             }
         });
 
-    renderer.RenderShadows(g_sceneTrx.GetPosition());
-
-    const f32 viewport[] = { 0.0f, 0.0f, g_sceneSize.x, g_sceneSize.y };
-    Graphics::SetViewport(viewport);
-
-    // Render to the normal color render target
-    Graphics::SetRenderTarget(g_renderTarget, g_depthStencil);
-
-    Graphics::ClearRenderTarget(g_renderTarget, Renderer::GetClearColor());
-    Graphics::ClearDepthStencil(g_depthStencil, GraphicsClearFlags::DEPTH, 1.0f, 0);
-
-    renderer.BindConstants(g_sceneCam.GetView(), g_sceneCam.GetProjection(), g_sceneCam.GetViewProjection(), g_sceneSize.x, g_sceneSize.y);
-    renderer.DrawCommands();
-    renderer.DrawSky(g_sceneTrx.GetPosition(), g_sceneCam.GetViewProjection());
-    renderer.DrawTransparent(g_sceneCam.GetView(), g_sceneCam.GetViewProjection());
-
+    // Queue the physics wireframe first: the render pipeline draws debug lines with the scene.
     Physics::DebugDraw();
-
     Graphics::UpdateDebugLines();
-    Graphics::DrawDebugLines(g_sceneCam.GetViewProjection());
+
+    // The project's render pipeline draws the scene view too, like the game's cameras.
+    RenderView view;
+    view.position = g_sceneTrx.GetPosition();
+    view.viewMtx = g_sceneCam.GetView();
+    view.projMtx = g_sceneCam.GetProjection();
+    view.viewProjMtx = g_sceneCam.GetViewProjection();
+    view.width = (u32)g_sceneSize.x;
+    view.height = (u32)g_sceneSize.y;
+    view.target = g_renderTarget;
+    view.depth = g_depthStencil;
+    view.sceneView = true;
+    renderer.RenderView(view);
 
     // Render to the ID render target
     Graphics::SetRenderTarget(g_renderTargetIDs, g_depthStencil);
