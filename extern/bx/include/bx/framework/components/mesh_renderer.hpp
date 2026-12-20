@@ -56,6 +56,13 @@ public:
 	inline const Vec4& GetHighlight() const { return m_highlight; }
 	inline void SetHighlight(const Vec4& highlight) { m_highlight = highlight; }
 
+	// Runtime-only material property values for this renderer, over its materials' own values
+	// (e.g. a dissolve amount per enemy). Not saved with the scene.
+	inline const HashMap<String, Vec4>& GetPropertyOverrides() const { return m_overrides; }
+	inline void SetPropertyOverride(const String& name, const Vec4& value) { m_overrides[name] = value; }
+	inline void ClearPropertyOverride(const String& name) { auto it = m_overrides.find(name); if (it != m_overrides.end()) m_overrides.erase(it); }
+	inline void ClearPropertyOverrides() { m_overrides.clear(); }
+
 private:
 	template <typename T>
 	friend class Serial;
@@ -71,4 +78,5 @@ private:
 	bool m_receiveGI = true;
 
 	Vec4 m_highlight = Vec4(0, 0, 0, 0);
+	HashMap<String, Vec4> m_overrides;
 };

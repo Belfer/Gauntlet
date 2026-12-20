@@ -251,9 +251,15 @@ struct ModelData
     Vec4 highlight = Vec4(0, 0, 0, 0); // rgb: colour, a: amount
 };
 
+struct MaterialData
+{
+    Vec4 params[MAX_MATERIAL_PARAMS];
+};
+
 struct DrawCommandData
 {
     ModelData model;
+    MaterialData material;
 
     GraphicsHandle vbuffers = INVALID_GRAPHICS_HANDLE;
     GraphicsHandle ibuffer = INVALID_GRAPHICS_HANDLE;
@@ -276,6 +282,7 @@ public:
     GraphicsHandle modelBuffer = INVALID_GRAPHICS_HANDLE;
     GraphicsHandle lightBuffer = INVALID_GRAPHICS_HANDLE;
     GraphicsHandle shadowBuffer = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle materialBuffer = INVALID_GRAPHICS_HANDLE;
 
     GraphicsHandle resources = INVALID_GRAPHICS_HANDLE;
 
@@ -342,6 +349,7 @@ void Renderer::Initialize()
     m_impl->modelBuffer = CreateUniformBuffer();
     m_impl->lightBuffer = CreateUniformBuffer();
     m_impl->shadowBuffer = CreateUniformBuffer();
+    m_impl->materialBuffer = CreateUniformBuffer();
     m_impl->shadowPassBuffer = CreateUniformBuffer();
 
     // Shadow atlas
@@ -382,12 +390,13 @@ void Renderer::Initialize()
             ResourceBindingElement { ShaderType::VERTEX, "ModelBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC },
             ResourceBindingElement { ShaderType::PIXEL, "LightBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC },
             ResourceBindingElement { ShaderType::PIXEL, "ShadowBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC },
-            ResourceBindingElement { ShaderType::PIXEL, "ShadowMap", 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::STATIC }
+            ResourceBindingElement { ShaderType::PIXEL, "ShadowMap", 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::STATIC },
+            ResourceBindingElement { ShaderType::PIXEL, "MaterialBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC }
         };
 
         ResourceBindingInfo resourceBindingInfo;
         resourceBindingInfo.resources = resourceElems;
-        resourceBindingInfo.numResources = 5;
+        resourceBindingInfo.numResources = 6;
         m_impl->resources = Graphics::CreateResourceBinding(resourceBindingInfo);
 
         Graphics::BindResource(m_impl->resources, "ConstantBuffer", m_impl->constantBuffer);
@@ -395,6 +404,7 @@ void Renderer::Initialize()
         Graphics::BindResource(m_impl->resources, "LightBuffer", m_impl->lightBuffer);
         Graphics::BindResource(m_impl->resources, "ShadowBuffer", m_impl->shadowBuffer);
         Graphics::BindResource(m_impl->resources, "ShadowMap", m_impl->shadowMap);
+        Graphics::BindResource(m_impl->resources, "MaterialBuffer", m_impl->materialBuffer);
     }
 
     // Resources for the shadow pass
@@ -459,6 +469,7 @@ void Renderer::Shutdown()
     Graphics::DestroyBuffer(m_impl->modelBuffer);
     Graphics::DestroyBuffer(m_impl->lightBuffer);
     Graphics::DestroyBuffer(m_impl->shadowBuffer);
+    Graphics::DestroyBuffer(m_impl->materialBuffer);
     Graphics::DestroyBuffer(m_impl->shadowPassBuffer);
 
     Graphics::DestroyPipeline(m_impl->shadowPipeline);
@@ -568,13 +579,7 @@ void Renderer::CollectDrawCommands()
                 if (!material)
                     continue;
 
-                const auto& materialData = material.GetData();
-                GraphicsHandle resources = materialData.GetResources();
-                for (const auto& entry : materialData.GetTextures())
-                {
-                    GraphicsHandle texture = entry.second ? entry.second->GetTexture() : INVALID_GRAPHICS_HANDLE;
-                    Graphics::BindResource(resources, entry.first.c_str(), texture);
-                }
+                material.GetData().BindTextures();
             }
 
             const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
@@ -596,6 +601,7 @@ void Renderer::CollectDrawCommands()
                 cmd.model.worldMtx = trx.GetMatrix();
                 cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, lightCount, 0, 0);
                 cmd.model.highlight = mr.GetHighlight();
+                materialData.Pack(cmd.material.params, mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides());
 
                 cmd.vbuffers = meshData.GetVertexBuffers();
                 cmd.ibuffer = meshData.GetIndexBuffer();
@@ -649,6 +655,7 @@ void Renderer::DrawCommandList(bool blended)
         bufferData.dataSize = sizeof(ModelData);
         bufferData.pData = &cmd.model;
         Graphics::UpdateBuffer(m_impl->modelBuffer, bufferData);
+        Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&cmd.material, sizeof(MaterialData)));
 
         GraphicsHandle resourceBindings[]
         {

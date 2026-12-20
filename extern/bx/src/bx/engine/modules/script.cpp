@@ -1347,6 +1347,28 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&MeshRenderer::GetHighlight), &MeshRenderer::GetHighlight>(false, "highlight");
 			Script::BindFunction<decltype(&MeshRenderer::SetHighlight), &MeshRenderer::SetHighlight>(false, "highlight=(_)");
+
+			// Per-renderer material property values (the shader's "// @property" names).
+			Script::BindCFunction(false, "setFloat(_,_)", [](WrenVM* vm)
+				{
+					ScriptArg<MeshRenderer&>::Get(vm, 0).SetPropertyOverride(ScriptArg<String>::Get(vm, 1), Vec4(ScriptArg<f32>::Get(vm, 2), 0, 0, 0));
+				});
+			Script::BindCFunction(false, "setColor(_,_)", [](WrenVM* vm)
+				{
+					ScriptArg<MeshRenderer&>::Get(vm, 0).SetPropertyOverride(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec4>::Get(vm, 2));
+				});
+			Script::BindCFunction(false, "setVector(_,_)", [](WrenVM* vm)
+				{
+					ScriptArg<MeshRenderer&>::Get(vm, 0).SetPropertyOverride(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec4>::Get(vm, 2));
+				});
+			Script::BindCFunction(false, "clearProperty(_)", [](WrenVM* vm)
+				{
+					ScriptArg<MeshRenderer&>::Get(vm, 0).ClearPropertyOverride(ScriptArg<String>::Get(vm, 1));
+				});
+			Script::BindCFunction(false, "clearProperties()", [](WrenVM* vm)
+				{
+					ScriptArg<MeshRenderer&>::Get(vm, 0).ClearPropertyOverrides();
+				});
 		}
 		Script::EndClass();
 

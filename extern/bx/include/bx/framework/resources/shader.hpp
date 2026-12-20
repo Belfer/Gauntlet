@@ -5,6 +5,29 @@
 #include <bx/engine/containers/list.hpp>
 #include <bx/engine/modules/graphics.hpp>
 
+ENUM(ShaderPropertyType, FLOAT, COLOR, VECTOR, TEXTURE);
+ENUM(ShaderQueue, GEOMETRY, TRANSLUCENT); // not OPAQUE/TRANSPARENT: wingdi.h defines those
+
+// Declared in the shader source with annotations, e.g.
+//   // @property Tint color (1, 1, 1, 1)
+//   // @property Glow float 0.5 range(0, 4)
+//   // @property Scroll vector (0, 0, 1, 0)
+//   // @property Albedo texture white
+// The engine declares them for the shader: values live in a MaterialBuffer uniform block
+// (Tint, Glow, ... are #defines into it) and textures are samplers. Materials set the values.
+struct ShaderProperty
+{
+	String name;
+	ShaderPropertyType type = ShaderPropertyType::FLOAT;
+	Vec4 value = Vec4(0, 0, 0, 0); // default; textures: (1,1,1,1) white or (0,0,0,0) black
+	f32 min = 0.0f;
+	f32 max = 0.0f;                // min == max: no range
+	u32 slot = 0;                  // index into MaterialParams (not for textures)
+};
+
+// Most properties a shader can have, besides textures. Matches MaterialParams[] below.
+static constexpr u32 MAX_MATERIAL_PARAMS = 16;
+
 class Shader
 {
 public:
@@ -18,6 +41,18 @@ public:
 	// Blended materials draw after opaque geometry and don't cast shadows.
 	bool IsBlended() const { return m_blended; }
 	PipelineBlend GetBlend() const { return m_blend; }
+
+	// "// @cull none|back|front" (default back), "// @queue opaque|transparent" (blended shaders default to transparent),
+	// "// @depthwrite on|off" (blended shaders default to off).
+	PipelineFaceCull GetCull() const { return m_cull; }
+	ShaderQueue GetQueue() const { return m_queue; }
+	bool GetDepthWrite() const { return m_depthWrite; }
+
+	const List<ShaderProperty>& GetProperties() const { return m_properties; }
+	const ShaderProperty* FindProperty(const String& name) const;
+
+	// Reads the annotations and builds the shader stages. Also used to hot-reload.
+	bool Build(const String& source);
 
 private:
 	template <typename T>
@@ -33,4 +68,8 @@ private:
 	GraphicsHandle m_pixel = INVALID_GRAPHICS_HANDLE;
 	bool m_blended = false;
 	PipelineBlend m_blend = PipelineBlend::ALPHA;
+	PipelineFaceCull m_cull = PipelineFaceCull::CCW;
+	ShaderQueue m_queue = ShaderQueue::GEOMETRY;
+	bool m_depthWrite = true;
+	List<ShaderProperty> m_properties;
 };

@@ -189,6 +189,13 @@ foreign class MeshRenderer {
     foreign highlight
     foreign highlight=(v)
 
+    // Material property values for this renderer only, by the shader's "// @property" name.
+    foreign setFloat(name, value)
+    foreign setColor(name, value)                       // Vec4 rgba
+    foreign setVector(name, value)                      // Vec4
+    foreign clearProperty(name)
+    foreign clearProperties()
+
     toString {}
 }
 

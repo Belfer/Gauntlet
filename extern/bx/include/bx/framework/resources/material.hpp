@@ -22,12 +22,30 @@ public:
 	inline void RemoveTexture(const String& name) { m_textures.erase(m_textures.find(name)); }
 	inline const HashMap<String, Resource<Texture>>& GetTextures() const { return m_textures; }
 
+	// Property values set on this material; properties not set use the shader's default.
+	inline const HashMap<String, Vec4>& GetValues() const { return m_values; }
+	Vec4 GetValue(const String& name) const;
+	inline void SetValue(const String& name, const Vec4& value) { m_values[name] = value; }
+	inline void SetValue(const String& name, f32 value) { m_values[name] = Vec4(value, 0, 0, 0); }
+	inline bool HasValue(const String& name) const { return m_values.find(name) != m_values.end(); }
+	inline void ClearValue(const String& name) { auto it = m_values.find(name); if (it != m_values.end()) m_values.erase(it); }
+
+	// Fills the shader's MaterialParams (MAX_MATERIAL_PARAMS vec4s): defaults, then this material's
+	// values, then the per-renderer overrides if any.
+	void Pack(Vec4* params, const HashMap<String, Vec4>* overrides = nullptr) const;
+
+	// Points every texture property at its texture, or at white/black when none is set.
+	void BindTextures() const;
+
 	inline GraphicsHandle GetPipeline() const { return m_pipeline; }
-	inline bool IsBlended() const { return m_shader && m_shader.GetData().IsBlended(); }
+	inline bool IsBlended() const { return m_shader && m_shader.GetData().GetQueue() == ShaderQueue::TRANSLUCENT; }
 	inline GraphicsHandle GetResources() const { return m_resources; }
 
-private:
+	// Rebuilds the pipeline and bindings, e.g. after the shader changed.
 	void BuildPipeline();
+
+	// 1x1 textures used for unset texture properties.
+	static GraphicsHandle GetDefaultTexture(bool white);
 
 private:
 	template <typename T>
@@ -47,4 +65,5 @@ private:
 
 	Vec4 m_color = Vec4(1, 1, 1, 1);
 	HashMap<String, Resource<Texture>> m_textures;
+	HashMap<String, Vec4> m_values;
 };

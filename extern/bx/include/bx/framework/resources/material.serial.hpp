@@ -22,6 +22,7 @@ public:
 	{
 		ar(cereal::make_nvp("shader", data.m_shader));
 		ar(cereal::make_nvp("textures", data.m_textures));
+		ar(cereal::make_nvp("properties", data.m_values));
 	}
 
 	template<class Archive>
@@ -29,6 +30,9 @@ public:
 	{
 		ar(cereal::make_nvp("shader", data.m_shader));
 		ar(cereal::make_nvp("textures", data.m_textures));
+		// Older materials have no property values.
+		try { ar(cereal::make_nvp("properties", data.m_values)); }
+		catch (const cereal::Exception&) { data.m_values.clear(); }
 	}
 };
 REGISTER_SERIAL(Material);

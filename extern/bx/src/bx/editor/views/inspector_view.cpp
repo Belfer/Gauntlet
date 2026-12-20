@@ -777,60 +777,92 @@ public:
 				ImGui::EndTable();
 			}
 
-			if (ImGui::BeginTable("##TexturesTable", 2, ImGuiTableFlags_SizingStretchProp))
+			// One row per property the shader declares with "// @property".
+			if (data.GetShader() && ImGui::BeginTable("##PropertiesTable", 2, ImGuiTableFlags_SizingStretchProp))
 			{
-				String removedTexture;
-				for (const auto& texture : data.GetTextures())
+				ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+				ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch);
+
+				for (const auto& prop : data.GetShader().GetData().GetProperties())
 				{
+					ImGui::PushID(prop.name.c_str());
 					ImGui::TableNextColumn();
-					ImGui::Text(texture.first.c_str());
+					ImGui::AlignTextToFramePadding();
+					const bool overridden = prop.type == ShaderPropertyType::TEXTURE
+						? data.GetTextures().find(prop.name) != data.GetTextures().end()
+						: data.HasValue(prop.name);
+					if (overridden)
+						ImGui::Text("%s", prop.name.c_str());
+					else
+						ImGui::TextDisabled("%s", prop.name.c_str());
 
-					if (ImGui::BeginDragDropTarget())
+					ImGui::TableNextColumn();
+					ImGui::SetNextItemWidth(-30.0f);
+					Vec4 value = data.GetValue(prop.name);
+					bool edited = false;
+					switch (prop.type)
 					{
-						if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("texture"))
+					case ShaderPropertyType::FLOAT:
+						if (prop.min < prop.max)
+							edited = ImGui::SliderFloat("##v", &value.x, prop.min, prop.max);
+						else
+							edited = ImGui::DragFloat("##v", &value.x, 0.01f);
+						break;
+					case ShaderPropertyType::COLOR:
+						edited = ImGui::ColorEdit4("##v", value.data, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+						break;
+					case ShaderPropertyType::VECTOR:
+						edited = ImGui::DragFloat4("##v", value.data, 0.01f);
+						break;
+					case ShaderPropertyType::TEXTURE:
+					{
+						auto it = data.GetTextures().find(prop.name);
+						const bool hasTexture = it != data.GetTextures().end() && it->second.IsValid();
+						String label = hasTexture ? it->second.GetResourceData().filename : String(prop.value.x > 0.5f ? "(white)" : "(black)");
+						ImGui::Button(label.c_str(), ImVec2(ImGui::CalcItemWidth(), 0));
+						if (ImGui::IsItemHovered())
+							ImGui::SetTooltip("Drop a texture here");
+						if (ImGui::BeginDragDropTarget())
 						{
-							auto path = (const char*)payload->Data;
-							auto res = Resource<Texture>(path);
-							data.GetTexture(texture.first) = res;
-							changed = true;
+							if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("texture"))
+							{
+								data.GetTexture(prop.name) = Resource<Texture>((const char*)payload->Data);
+								data.BindTextures();
+								changed = true;
+							}
+							ImGui::EndDragDropTarget();
 						}
-
-						ImGui::EndDragDropTarget();
+						break;
+					}
 					}
 
-					ImGui::TableNextColumn();
-					if (texture.second.IsValid() && texture.second.IsLoaded())
+					if (edited)
 					{
-						const String& filename = texture.second.GetResourceData().filename;
-						ImGui::Text(filename.c_str());
-						ImGui::SameLine();
-					}
-
-					if (ImGui::Button(ICON_FA_FOLDER_OPEN))
-					{
-					}
-
-					ImGui::SameLine();
-					if (ImGui::Button(ICON_FA_MINUS))
-					{
-						removedTexture = texture.first;
+						data.SetValue(prop.name, value);
 						changed = true;
 					}
+
+					if (overridden)
+					{
+						ImGui::SameLine();
+						if (ImGui::SmallButton(ICON_FA_UNDO))
+						{
+							if (prop.type == ShaderPropertyType::TEXTURE)
+							{
+								data.RemoveTexture(prop.name);
+								data.BindTextures();
+							}
+							else
+								data.ClearValue(prop.name);
+							changed = true;
+						}
+						if (ImGui::IsItemHovered())
+							ImGui::SetTooltip("Reset to the shader's default");
+					}
+					ImGui::PopID();
 				}
 
-				if (!removedTexture.empty())
-					data.RemoveTexture(removedTexture);
-
 				ImGui::EndTable();
-			}
-
-			static String textureName;
-			ImGui::InputText("##TextureName", &textureName);
-			ImGui::SameLine();
-			if (ImGui::Button(ICON_FA_PLUS))
-			{
-				data.GetTexture(textureName);
-				textureName = "";
 			}
 
 			ImGui::Unindent(10);
