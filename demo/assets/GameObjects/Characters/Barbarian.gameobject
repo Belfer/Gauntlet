@@ -1,7 +1,7 @@
 {
     "gameobject": {
         "name": "Barbarian",
-        "className": "Player",
+        "className": "Barbarian",
         "entity": {
             "id": 0
         },
@@ -13,9 +13,9 @@
                     "id": 2147483649,
                     "data": {
                         "position": {
-                            "x": 3.5949416160583498,
-                            "y": 1.0,
-                            "z": 5.5570197105407719
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -119,6 +119,42 @@
                             {
                                 "storage": 1,
                                 "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Attack_51.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Diagonal_31.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Chop_30.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Horizontal_32.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Stab_33.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Blocking_49.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Hit_50.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Hit_A_24.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Death_B_28.animation"
                             }
                         ]
                     }
@@ -129,7 +165,16 @@
                 "polymorphic_name": "CharacterController",
                 "ptr_wrapper": {
                     "id": 2147483653,
-                    "data": {}
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
                 }
             },
             {
@@ -140,6 +185,32 @@
                     "data": {}
                 }
             }
-        ]
+        ],
+        "asset": "",
+        "properties": [],
+        "bounds": {
+            "min": {
+                "x": 3.227558135986328,
+                "y": 6.219780921936035,
+                "z": -13.889729499816895
+            },
+            "max": {
+                "x": 5.170064926147461,
+                "y": 8.40612506866455,
+                "z": -12.903550148010254
+            }
+        },
+        "colliderBounds": {
+            "min": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "max": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
     }
 }

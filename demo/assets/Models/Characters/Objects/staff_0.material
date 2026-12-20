@@ -1,8 +1,18 @@
 {
     "material": {
         "shader": {
-            "storage": 0
+            "storage": 1,
+            "filename": "[assets]/Shaders/SimpleLit.shader"
         },
-        "textures": []
+        "textures": [
+            {
+                "key": "Albedo",
+                "value": {
+                    "storage": 1,
+                    "filename": "[assets]/Models/Characters/Textures/mage_texture.texture"
+                }
+            }
+        ],
+        "properties": []
     }
 }

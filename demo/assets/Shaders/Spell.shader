@@ -1,5 +1,7 @@
 // @blend alpha
-// Dark energy orb: a near-black core with a swirling violet rim, drawn transparent.
+// @property CoreColor color (0.02, 0, 0.04, 1)
+// @property RimColor color (0.65, 0.25, 1, 1)
+// Energy orb: a dark core with a swirling rim (violet by default), drawn transparent.
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
 layout (location = 1) in vec4 Color;
@@ -59,9 +61,6 @@ in vec3 Frag_Normal;
 in vec3 Frag_View;
 in float Frag_Time;
 
-const vec3 CORE_COLOR = vec3(0.020, 0.000, 0.040);
-const vec3 RIM_COLOR  = vec3(0.650, 0.250, 1.000);
-
 void main()
 {
     vec3 N = normalize(Frag_Normal);
@@ -73,7 +72,7 @@ void main()
     float swirl = sin(p.x + Frag_Time * 7.0) * sin(p.y - Frag_Time * 5.0) * sin(p.z + Frag_Time * 6.0);
     float bands = smoothstep(0.15, 0.9, swirl * 0.5 + 0.5);
 
-    vec3 color = mix(CORE_COLOR, RIM_COLOR, clamp(rim * 1.4 + bands * 0.35, 0.0, 1.0));
+    vec3 color = mix(CoreColor.rgb, RimColor.rgb, clamp(rim * 1.4 + bands * 0.35, 0.0, 1.0));
     float alpha = clamp(0.55 + 0.35 * rim + 0.2 * bands, 0.0, 0.95);
     Out_Color = vec4(DisplayToHdr(color), alpha);
 }

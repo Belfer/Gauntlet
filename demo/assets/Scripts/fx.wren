@@ -104,6 +104,24 @@ class Fx {
         Particles.emit(pos, Vec3.zero, 1.2, 10, color(0.05, 0, 0.08, 0.75), color(0, 0, 0, 0), 0.45, 0.6, 0.4, false)
     }
 
+    // The wizard's spells: cold blue instead of the skeletons' violet.
+    static arcaneTrail(pos) {
+        Particles.emit(pos, Vec3.zero, 0.3, 2, color(0.45, 0.8, 1, 0.9), color(0, 0.15, 0.5, 0), 0.14, 0.3, 0.3, true)
+    }
+
+    static arcaneCharge(pos) {
+        Particles.emit(pos, Vec3.zero, 0.8, 2, color(0.5, 0.85, 1, 0.9), color(0, 0.2, 0.6, 0), 0.08, 0.3, 0, true)
+    }
+
+    static arcaneBurst(pos, radius) {
+        Particles.emit(pos, Vec3.zero, 2 + radius * 1.5, 20 + (radius * 10).floor, color(0.5, 0.85, 1, 1), color(0, 0.15, 0.5, 0), 0.1, 0.5, -2, true)
+    }
+
+    // A crossbow bolt: a thin streak behind it.
+    static boltTrail(pos) {
+        Particles.emit(pos, Vec3.zero, 0.02, 1, color(1, 0.95, 0.8, 0.5), color(1, 0.9, 0.7, 0), 0.05, 0.12, 0, true)
+    }
+
     // Torch flames throw the odd ember.
     static ember(pos) {
         Particles.emit(pos, Vec3.up * 0.8, 0.3, 1, color(1, 0.65, 0.25, 1), color(1, 0.2, 0, 0), 0.04, 1.4, 0.6, true)

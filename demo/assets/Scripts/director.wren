@@ -11,7 +11,11 @@ import "fx" for Fx, Sfx
 // Everything here is drawn with the engine's UI layer, not ImGui.
 class Director {
     static init() {
-        __state = "fadeIn"
+        // A new run starts on the hero picker.
+        __state = GameState.hero == null ? "select" : "fadeIn"
+        __pick = 0
+        __shown = null
+        __mouse = null
         __t = 0
         __card = 0
         __toasts = []
@@ -26,6 +30,7 @@ class Director {
 
     static state { __state }
     static playing { __state == "play" || __state == "fadeIn" }
+    static choosing { __state == "select" }
 
     static toast(text) {
         if (__toasts.count >= 3) __toasts.removeAt(0)
@@ -85,6 +90,7 @@ class Director {
     static restartRun() {
         Sfx.play("confirm")
         GameState.resetRun()
+        GameState.hero = null
         loadLevel(0)
     }
 
@@ -123,7 +129,8 @@ class Director {
                 Scene.load(GameState.levels[__targetLevel].path)
             }
             if (__loadFrames > 2 && __t >= 1.6) {
-                __state = "fadeIn"
+                __state = GameState.hero == null ? "select" : "fadeIn"
+                __shown = null
                 __t = 0
                 Time.scale = 1
                 levelStarted()
@@ -140,6 +147,10 @@ class Director {
         } else if (__state == "play") {
             drawWorldHud(dt)
 
+        } else if (__state == "select") {
+            updateSelect()
+            drawSelect()
+
         } else if (__state == "dead") {
             drawWorldHud(dt)
             drawDeath()
@@ -149,6 +160,117 @@ class Director {
             drawVictory()
             if (__t > 2 && (Input.getKeyOnce(Key.r) || Input.getKeyOnce(Key.enter))) restartRun()
         }
+    }
+
+    // --- Hero picker ---
+
+    static cardWidth { 300 }
+    static cardHeight { 220 }
+    static cardGap { 24 }
+
+    // Left edge of card i, centred on screen.
+    static cardX(i) {
+        var total = cardWidth * 3 + cardGap * 2
+        return UI.width * 0.5 - total * 0.5 + i * (cardWidth + cardGap)
+    }
+    static cardY { UI.height - cardHeight - 70 }
+
+    static updateSelect() {
+        var heroes = GameState.heroes
+        var count = heroes.count
+        var old = __pick
+
+        if (Input.getKeyOnce(Key.a) || Input.getKeyOnce(Key.left)) __pick = (__pick + count - 1) % count
+        if (Input.getKeyOnce(Key.d) || Input.getKeyOnce(Key.right)) __pick = (__pick + 1) % count
+
+        // The mouse picks the card under it, once it moves.
+        var s = Screen.height > 0 ? UI.height / Screen.height : 1
+        var mx = Input.getMouseX() * s
+        var my = Input.getMouseY() * s
+        var over = null
+        for (i in 0...count) {
+            if (mx >= cardX(i) && mx <= cardX(i) + cardWidth && my >= cardY - 12 && my <= cardY + cardHeight) over = i
+        }
+        var moved = __mouse == null || (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
+        if (__mouse == null) moved = false
+        __mouse = [mx, my]
+        if (moved && over != null) __pick = over
+        if (__pick != old) Sfx.play("swing", 0.35)
+
+        // The highlighted hero stands at the start point.
+        if (GameState.spawn != null && __shown != __pick) {
+            __shown = __pick
+            GameState.spawnHero(heroes[__pick])
+            Fx.dust(GameState.spawn[0])
+        }
+
+        var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) __pick = over
+        if (__t > 0.3 && (clicked || Input.getKeyOnce(Key.enter) || Input.getKeyOnce(Key.space))) {
+            if (__shown != __pick) GameState.spawnHero(heroes[__pick])
+            GameState.hero = heroes[__pick]
+            Sfx.play("confirm")
+            Fx.bigDust(GameState.spawn != null ? GameState.spawn[0] : Vec3.zero, 16)
+            __state = "play"
+            __t = 0
+            __card = 0
+        }
+    }
+
+    // Splits text into lines no wider than width.
+    static wrap(text, size, width) {
+        var lines = []
+        var line = ""
+        for (word in text.split(" ")) {
+            var next = line == "" ? word : line + " " + word
+            if (line != "" && UI.textWidth(next, size) > width) {
+                lines.add(line)
+                line = word
+            } else {
+                line = next
+            }
+        }
+        if (line != "") lines.add(line)
+        return lines
+    }
+
+    static drawSelect() {
+        var a = Math.min(__t / 0.4, 1)
+        var w = UI.width
+        // Darken the edges so the cards read over the level.
+        UI.rect(0, 0, w, 150, Vec4.new(0, 0, 0, 0.45 * a))
+        UI.rect(0, cardY - 60, w, UI.height - cardY + 60, Vec4.new(0, 0, 0, 0.5 * a))
+
+        UI.text(GameState.level.subtitle, w * 0.5, 40, 20, Vec4.new(0.85, 0.6, 1, a), 1)
+        UI.text("Choose your hero", w * 0.5, 66, 52, Vec4.new(1, 0.88, 0.65, a), 1)
+
+        var heroes = GameState.heroes
+        for (i in 0...heroes.count) {
+            var hero = heroes[i]
+            var on = i == __pick
+            var x = cardX(i)
+            var y = cardY - (on ? 12 : 0)
+            var c = hero.color
+            var edge = on ? Vec4.new(c.x, c.y, c.z, a) : Vec4.new(0.85, 0.65, 0.35, 0.3 * a)
+            UI.rect(x - 2, y - 2, cardWidth + 4, cardHeight + 4, edge)
+            UI.rect(x, y, cardWidth, cardHeight, Vec4.new(0.03, 0.02, 0.04, (on ? 0.92 : 0.78) * a))
+            UI.rect(x, y, cardWidth, 5, Vec4.new(c.x, c.y, c.z, (on ? 1 : 0.5) * a))
+
+            var dim = on ? 1 : 0.6
+            UI.text(hero.name, x + 18, y + 18, 34, Vec4.new(1, 0.9, 0.75, a * dim), 0)
+            UI.text(hero.title, x + 18, y + 60, 16, Vec4.new(c.x, c.y, c.z, a * dim), 0)
+            var ly = y + 88
+            for (line in wrap(hero.blurb, 18, cardWidth - 36)) {
+                UI.text(line, x + 18, ly, 18, Vec4.new(0.85, 0.82, 0.78, 0.9 * a * dim), 0)
+                ly = ly + 24
+            }
+            UI.rect(x + 18, y + cardHeight - 46, cardWidth - 36, 1, Vec4.new(1, 1, 1, 0.08 * a))
+            UI.text(hero.controls, x + 18, y + cardHeight - 36, 18, Vec4.new(0.95, 0.85, 0.7, 0.75 * a * dim), 0)
+        }
+
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("Click a hero, or A / D and Enter", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        drawReticle()
     }
 
     // --- Drawing helpers ---

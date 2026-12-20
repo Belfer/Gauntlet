@@ -2,16 +2,17 @@
     "material": {
         "shader": {
             "storage": 1,
-            "filename": "[assets]/Shaders/SimpleLit.shader"
+            "filename": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
                     "storage": 1,
-                    "filename": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                    "filename": "[assets]/Models/Characters/Textures/mage_texture.texture"
                 }
             }
-        ]
+        ],
+        "properties": []
     }
 }

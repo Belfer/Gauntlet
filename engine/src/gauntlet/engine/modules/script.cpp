@@ -979,6 +979,7 @@ static void ConstructGameObjectBase(WrenVM* vm)
 		Scene::GetCurrent(), data,
 		[vm, objHandle]()
 		{
+			wrenEnsureSlots(vm, 1);
 			wrenSetSlotHandle(vm, 0, objHandle);
 		},
 		[vm, objHandle]()
@@ -989,6 +990,8 @@ static void ConstructGameObjectBase(WrenVM* vm)
 
 			if (ScriptDebug::IsPaused())
 				return;
+			// A script error leaves the VM without slots: make sure there is one.
+			wrenEnsureSlots(vm, 1);
 			wrenSetSlotHandle(vm, 0, objHandle);
 			ScriptDebug::Call(vm, s_goStartMethod, true);
 		},
@@ -996,6 +999,8 @@ static void ConstructGameObjectBase(WrenVM* vm)
 		{
 			if (ScriptDebug::IsPaused())
 				return;
+			// A script error leaves the VM without slots: make sure there is one.
+			wrenEnsureSlots(vm, 1);
 			wrenSetSlotHandle(vm, 0, objHandle);
 			ScriptDebug::Call(vm, s_goUpdateMethod, true);
 		});

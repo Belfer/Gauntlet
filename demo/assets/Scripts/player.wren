@@ -18,58 +18,42 @@ class PlayerState {
     static attack { 3 }
     static hit { 4 }
     static dead { 5 }
+    static dodge { 6 }
 }
 
+// The hero. Placed in a level, a plain Player marks the start point: it turns into the
+// hero picked on the start screen (Barbarian, Archer or Wizard, in heroes.wren).
 class Player is Character {
     construct new(data) {
         super(data)
     }
 
+    // Animation slots, the order of the Animator's list in each hero's .gameobject.
     idle_anim { 0 }
-    melee_2h_idle_anim { 1 }
     running_anim { 2 }
     strafe_left_anim { 3 }
     strafe_right_anim { 4 }
     walking_backwards_anim { 5 }
-    attack_block_anim { 6 }
-    attack_chop_anim { 7 }
-    attack_slice_dia_anim { 8 }
-    attack_slice_hor_anim { 9 }
-    attack_stab_anim { 10 }
-    blocking_anim { 11 }
-    block_hit_anim { 12 }
-    hit_anim { 13 }
-    death_anim { 14 }
+    hit_anim { 8 }
+    death_anim { 9 }
+    dodge_forward_anim { 10 }
+    dodge_backward_anim { 11 }
+    dodge_left_anim { 12 }
+    dodge_right_anim { 13 }
 
-    onStateChange(oldState, newState) {
-        super.onStateChange(oldState, newState)
+    runSpeed { 5 }
 
-        if (newState == PlayerState.attack) {
-            assistAim()
-            // The next click can chain once most of the swing has played; clicks before that are buffered.
-            _timer = animator.duration(attack_chop_anim + _combo) / comboSpeed * 0.55
-            _queued = false
-            _swingHit = false
-            _swingTime = 0
-            Sfx.at("swing", transform.position, isFinisher ? 1 : 0.7, isFinisher ? 0.8 : 1)
-            // Step into each swing, a bigger step on the finisher.
-            var fwd = transform.rotation * Vec3.new(0, 0, 1)
-            controller.applyImpulse(fwd * (isFinisher ? 4 : 2))
-        }
-    }
+    // What the hero carries: [.gameobject, bone it follows, turn about Y in degrees].
+    gear { [] }
+
+    // The carried object loaded from gear[i].
+    gearItem(i) { _gear[i] }
+
+    // Right mouse: heroes without a shield roll out of the way.
+    altState { PlayerState.dodge }
 
     getHit(dir, dmg) {
-        if (state == PlayerState.block) {
-            var fwd = transform.rotation * Vec3.new(0, 0, 1)
-            var dot = Vec3.dot(dir, fwd)
-            if (dot < 0) {
-                _blocked = true
-                Sfx.at("block", transform.position)
-                Fx.sparks(_shield.transform.position, -dir)
-                Fx.shake(0.06)
-                return false
-            }
-        }
+        if (blocks(dir)) return false
 
         if (state != PlayerState.dead && state != PlayerState.hit && _invulnerable <= 0) {
             super.getHit(dir, dmg)
@@ -95,7 +79,19 @@ class Player is Character {
         return false
     }
 
+    // Whether a hit from this direction is stopped (the barbarian's shield).
+    blocks(dir) { false }
+
     start() {
+        if (type == Player) {
+            // A start point: remember it and put the hero there.
+            _marker = true
+            GameState.spawn = [transform.position.copy, transform.rotation]
+            if (GameState.hero != null) GameState.spawnHero(GameState.hero)
+            destroy()
+            return
+        }
+
         GameState.player = this
         health = GameState.health
         animator.blendTime = 0.12
@@ -104,42 +100,86 @@ class Player is Character {
         _yaw = 0
         _invulnerable = 0
         _stepTimer = 0
-        _swingHit = false
-        _queued = false
-        _swingTime = 0
         _chain = 0
         _chainTimer = 0
+        _dodgeCooldown = 0
+        _dodgeDir = Vec3.new(0, 0, 1)
 
-        _cam = GameObject.create(ThirdPersonCamera)
+        // The camera outlives a hero swapped on the start screen.
+        _cam = GameState.camera
+        if (_cam == null || !_cam.isValid) {
+            _cam = GameObject.create(ThirdPersonCamera)
+            GameState.camera = _cam
+        }
         _cam.target = this
-
-        _axe1h = GameObject.load("[assets]/GameObjects/Characters/Axe1H.gameobject")
-        _shield = GameObject.load("[assets]/GameObjects/Characters/ShieldRound.gameobject")
 
         animator.current = idle_anim
         state = PlayerState.idle
-        
-        move = Vec3.new(0, 0, 0)
-        moveSpeed = 5
 
-        // Input
-        _blocking = false
-        _blocked = false
+        move = Vec3.new(0, 0, 0)
+        moveSpeed = runSpeed
+
+        _alt = false
+        _altPressed = false
         _attacked = false
-        _combo = 0
-        _timer = 0
+        _attackHeld = false
+
+        _gear = []
+        _gearOffsets = []
+        for (g in gear) {
+            _gear.add(GameObject.load("[assets]/GameObjects/Characters/%(g[0]).gameobject"))
+            _gearOffsets.add(Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, g.count > 2 ? g[2] : 0, 0), Vec3.new(1, 1, 1)))
+        }
+        attachGear()
+    }
+
+    // Keeps carried objects on their bones.
+    attachGear() {
+        var list = gear
+        for (i in 0..._gear.count) {
+            _gear[i].transform.matrix = transform.matrix * animator.getBoneMatrix(list[i][1]) * _gearOffsets[i]
+        }
+    }
+
+    // Removes the hero and anything it carries.
+    despawn() {
+        if (GameState.player == this) GameState.player = null
+        if (_gear != null) {
+            for (g in _gear) g.destroy()
+        }
+        destroy()
     }
 
     // The interactable the player is looking at, shown as a prompt by the HUD.
     focus { _focus }
 
-    // Damage rises through the combo.
-    attackDamage { [20, 24, 30, 48][_combo] }
+    // Where the cursor points on the floor.
+    aim { _aim }
+    aim=(v) { _aim = v }
+
+    // Input this frame, read by the hero classes.
+    attacked { _attacked }
+    attackHeld { _attackHeld }
+    altHeld { _alt }
+
+    invulnerable=(v) { _invulnerable = v }
+
+    // Consecutive hits that landed, shown by the HUD.
+    chain { _chain }
+    chainTimer { _chainTimer }
+
+    // Counts a landed hit toward the combo counter.
+    registerHit() {
+        _chain = _chain + 1
+        _chainTimer = 1.6
+    }
+
+    forward { transform.rotation * Vec3.new(0, 0, 1) }
 
     update_focus() {
         _focus = null
         var best = 1000
-        var fwd = transform.rotation * Vec3.new(0, 0, 1)
+        var fwd = forward
         for (o in GameState.interactables) {
             if (o.canInteract) {
                 var d = o.interactPosition - transform.position
@@ -171,8 +211,10 @@ class Player is Character {
     update_input() {
         if (!Director.playing || state == PlayerState.dead) {
             move = Vec3.new(0, 0, 0)
-            _blocking = false
+            _alt = false
+            _altPressed = false
             _attacked = false
+            _attackHeld = false
             _focus = null
             return
         }
@@ -202,26 +244,38 @@ class Player is Character {
         }
         move = Vec3.new(mx, 0, mz)
 
-        _blocking = Input.getMouseButton(MouseButton.right)
-
-        _attacked = false
-        if (Input.getMouseButtonOnce(MouseButton.left)) {
-            _attacked = true
-        }
+        _alt = Input.getMouseButton(MouseButton.right)
+        _altPressed = Input.getMouseButtonOnce(MouseButton.right)
+        _attacked = Input.getMouseButtonOnce(MouseButton.left)
+        _attackHeld = Input.getMouseButton(MouseButton.left)
     }
-    
+
+    // Moves to the alternate state if right mouse asks for it; true if it did.
+    tryAlt() {
+        if (altState == PlayerState.block) {
+            if (_alt) {
+                state = PlayerState.block
+                return true
+            }
+        } else if (_altPressed && _dodgeCooldown <= 0) {
+            state = PlayerState.dodge
+            return true
+        }
+        return false
+    }
+
+    // Whether the hero can start an attack now (ranged heroes wait out their reload).
+    canAttack { _attacked }
+
     update_idle() {
         animator.speed = 1
         animator.looping = true
         animator.current = idle_anim
         faceAim()
 
-        if (_blocking) {
-            state = PlayerState.block
-            
-        } else if (_attacked) {
+        if (tryAlt()) return
+        if (canAttack) {
             state = PlayerState.attack
-
         } else if (move.sqrMagnitude > 0) {
             state = PlayerState.movement
         }
@@ -234,65 +288,6 @@ class Player is Character {
         transform.rotation = Quat.euler(0, _yaw, 0)
     }
 
-    // Melee aim assist: snap to the closest enemy roughly where the player is aiming.
-    assistAim() {
-        var fwd = transform.rotation * Vec3.new(0, 0, 1)
-        if (_aim != null) {
-            var a = _aim - transform.position
-            a.y = 0
-            if (a.sqrMagnitude > 0.04) fwd = a.normalized
-        }
-        var best = null
-        var bestDist = 2.6
-        for (e in GameState.enemies) {
-            if (e.health > 0) {
-                var d = e.transform.position - transform.position
-                d.y = 0
-                var dist = d.magnitude
-                if (dist < bestDist && dist > 0.01 && Vec3.dot(d / dist, fwd) > -0.2) {
-                    best = e
-                    bestDist = dist
-                }
-            }
-        }
-        if (best != null) _aim = best.transform.position.copy
-    }
-
-    // A swing knocks incoming spells back: at their caster if it still stands,
-    // else at the nearest enemy in front, else wherever the player is aiming.
-    deflectSpells() {
-        var fwd = transform.rotation * Vec3.new(0, 0, 1)
-        var chest = transform.position + Vec3.up * 1.0
-        for (p in GameState.projectiles.toList) {
-            if (!p.reflected) {
-                var d = p.transform.position - chest
-                var dist = d.magnitude
-                var flat = Vec3.new(d.x, 0, d.z)
-                if (dist < 2.2 && flat.sqrMagnitude > 0.0001 && Vec3.dot(flat.normalized, fwd) > 0) {
-                    var aimAt = null
-                    if (p.owner != null && p.owner.health > 0) {
-                        aimAt = p.owner
-                    } else {
-                        var best = 12
-                        for (e in GameState.enemies) {
-                            if (e.health > 0) {
-                                var to = e.transform.position - transform.position
-                                to.y = 0
-                                var m = to.magnitude
-                                if (m < best && m > 0.01 && Vec3.dot(to / m, fwd) > 0.3) {
-                                    best = m
-                                    aimAt = e
-                                }
-                            }
-                        }
-                    }
-                    var dir = aimAt != null ? aimAt.transform.position + Vec3.up * 1.0 - p.transform.position : fwd
-                    p.deflect(dir, Enemy)
-                }
-            }
-        }
-    }
-
     faceAim() {
         if (_aim != null) {
             var d = _aim - transform.position
@@ -300,10 +295,43 @@ class Player is Character {
         }
     }
 
+    // Flat direction from the hero to where it aims.
+    aimDirection {
+        if (_aim != null) {
+            var a = _aim - transform.position
+            a.y = 0
+            if (a.sqrMagnitude > 0.04) return a.normalized
+        }
+        return forward
+    }
+
+    // Plays the run, strafe or back-step that matches moving while facing the cursor.
+    animateMove() {
+        var fwd = forward
+        var ahead = Vec3.dot(move, fwd)
+        var side = Vec3.dot(move, Vec3.new(fwd.z, 0, -fwd.x))
+        animator.looping = true
+        if (ahead > 0.5) {
+            animator.speed = 1.2
+            animator.current = running_anim
+            moveSpeed = runSpeed
+        } else if (ahead < -0.5) {
+            animator.speed = 1.3
+            animator.current = walking_backwards_anim
+            moveSpeed = runSpeed * 0.7
+        } else {
+            animator.speed = 1.2
+            animator.current = side > 0 ? strafe_left_anim : strafe_right_anim
+            moveSpeed = runSpeed * 0.85
+        }
+    }
+
+    // Top-down: WASD moves in screen directions.
+    screenMove { (Quat.euler(0, ThirdPersonCamera.yaw, 0) * move).normalized }
+
     update_movement() {
         if (move.sqrMagnitude > 0) {
-            // Top-down: WASD moves in screen directions.
-            move = (Quat.euler(0, ThirdPersonCamera.yaw, 0) * move).normalized
+            move = screenMove
 
             // The body faces the cursor; the legs run, strafe or back off to match.
             if (_aim != null) {
@@ -311,23 +339,7 @@ class Player is Character {
             } else {
                 turnTo(Math.degrees(move.x.atan(move.z)), 14)
             }
-            var fwd = transform.rotation * Vec3.new(0, 0, 1)
-            var ahead = Vec3.dot(move, fwd)
-            var side = Vec3.dot(move, Vec3.new(fwd.z, 0, -fwd.x))
-            animator.looping = true
-            if (ahead > 0.5) {
-                animator.speed = 1.2
-                animator.current = running_anim
-                moveSpeed = 5
-            } else if (ahead < -0.5) {
-                animator.speed = 1.3
-                animator.current = walking_backwards_anim
-                moveSpeed = 3.5
-            } else {
-                animator.speed = 1.2
-                animator.current = side > 0 ? strafe_left_anim : strafe_right_anim
-                moveSpeed = 4.2
-            }
+            animateMove()
 
             _stepTimer = _stepTimer - Time.deltaTime
             if (_stepTimer <= 0) {
@@ -337,129 +349,45 @@ class Player is Character {
             }
 
         } else {
+            moveSpeed = runSpeed
             state = PlayerState.idle
         }
 
-        if (_blocking) {
-            state = PlayerState.block
+        if (tryAlt()) return
+        if (canAttack) state = PlayerState.attack
+    }
 
-        } else if (_attacked) {
-            state = PlayerState.attack
+    // Overridden by each hero.
+    update_attack() { state = PlayerState.idle }
+    update_block() { state = PlayerState.idle }
+
+    // A quick roll in the move direction (or back from the cursor), untouchable while it lasts.
+    onStateChange(oldState, newState) {
+        super.onStateChange(oldState, newState)
+        if (newState == PlayerState.dodge) {
+            var fwd = forward
+            _dodgeDir = move.sqrMagnitude > 0 ? screenMove : -fwd
+            var ahead = Vec3.dot(_dodgeDir, fwd)
+            var side = Vec3.dot(_dodgeDir, Vec3.new(fwd.z, 0, -fwd.x))
+            _dodgeAnim = ahead > 0.5 ? dodge_forward_anim : (ahead < -0.5 ? dodge_backward_anim : (side > 0 ? dodge_left_anim : dodge_right_anim))
+            _dodgeTime = 0
+            _invulnerable = 0.4
+            _dodgeCooldown = 0.75
+            Sfx.at("swing", transform.position, 0.6, 0.7)
+            Fx.dust(transform.position)
         }
     }
 
-    update_attack() {
-        faceAim()
-        move = Vec3.new(0, 0, 0)
-
-        animator.speed = comboSpeed
+    update_dodge() {
+        _dodgeTime = _dodgeTime + Time.deltaTime
+        move = _dodgeDir
+        moveSpeed = _dodgeTime < 0.35 ? 10 : 3
+        animator.speed = 1.6
         animator.looping = false
-        animator.current = attack_chop_anim + _combo
-
-        deflectSpells()
-
-        _swingTime = _swingTime + Time.deltaTime
-        var enemy = null
-        var point = null
-        var dir = null
-        if (!_swingHit) {
-            // The weapon's own sweep...
-            var pos = _axe1h.transform.position
-            var wfwd = _axe1h.transform.rotation * Vec3.new(0, 1, 0)
-            var hit = Physics.sphereCast(pos + wfwd * 0.5, wfwd, isFinisher ? 1.0 : 0.8, 0.2, CollisionFlags.default, CollisionFlags.character)
-            if (hit.hasHit && hit.gameObject is Enemy) {
-                enemy = hit.gameObject
-                point = hit.point
-                dir = -hit.normal
-            }
-            // ...or a reach arc in front during the strike window, so every combo step connects.
-            var t = _swingTime * comboSpeed / animator.duration(attack_chop_anim + _combo)
-            if (enemy == null && t > 0.25 && t < 0.65) {
-                var fwd = transform.rotation * Vec3.new(0, 0, 1)
-                var reach = isFinisher ? 2.4 : 1.9
-                for (e in GameState.enemies) {
-                    if (enemy == null && e.health > 0) {
-                        var d = e.transform.position - transform.position
-                        d.y = 0
-                        var m = d.magnitude
-                        if (m < reach && m > 0.01 && Vec3.dot(d / m, fwd) > 0.35) {
-                            enemy = e
-                            dir = d / m
-                            point = e.transform.position + Vec3.up * 1.1 - dir * 0.3
-                        }
-                    }
-                }
-            }
-        }
-        if (enemy != null) {
-            var dmg = attackDamage
-            if (enemy.getHit(dir, dmg)) {
-                _swingHit = true
-                _chain = _chain + 1
-                _chainTimer = 1.6
-                Fx.sparks(point, dir)
-                Fx.boneHit(point, dir)
-                if (isFinisher) {
-                    // Heavy last hit: knocks the enemy back and lands with weight.
-                    var push = enemy.transform.position - transform.position
-                    push.y = 0
-                    if (push.sqrMagnitude > 0.0001) enemy.controller.applyImpulse(push.normalized * 14)
-                    Sfx.at("hit", point, 1, 0.75)
-                    Sfx.at("block", point, 0.6, 0.7)
-                    Fx.bigDust(enemy.transform.position, 24)
-                    Fx.number(enemy.transform.position, "%(dmg)!", Vec3.new(1, 0.55, 0.2))
-                    Fx.hitStop(0.13)
-                    Fx.shake(0.22)
-                } else {
-                    Sfx.at("hit", point, 1, 1 + _combo * 0.06)
-                    Fx.number(enemy.transform.position, "%(dmg)", Vec3.new(1, 0.9, 0.6))
-                    Fx.hitStop(0.06)
-                    Fx.shake(0.07 + _combo * 0.02)
-                }
-            }
-        }
-
-        // Buffer clicks during the swing so the chain doesn't need frame-perfect timing.
-        if (_attacked) _queued = true
-
-        _timer = _timer - Time.deltaTime
-        if ((_timer <= 0 || animator.hasEnded) && _queued) {
-            _combo = (_combo + 1) % 4
-            state = PlayerState.attack
-        } else if (animator.hasEnded) {
-            state = PlayerState.idle
-            _combo = 0
-        }
-    }
-
-    // Combo: chop, diagonal slice, horizontal slice, then a heavy stab finisher.
-    isFinisher { _combo == 3 }
-    comboSpeed { isFinisher ? 1.6 : 2 }
-
-    // Consecutive hits that landed, shown by the HUD.
-    chain { _chain }
-    chainTimer { _chainTimer }
-
-    update_block() {
-        faceAim()
-        move = Vec3.new(0, 0, 0)
-
-        if (_blocked) {
-            animator.speed = 1
-            animator.looping = false
-            animator.current = block_hit_anim
-            if (animator.hasEnded) {
-                _blocked = false
-            }
-
-        } else {
-            animator.speed = 1
-            animator.looping = true
-            animator.current = blocking_anim
-        }
-
-        if (!_blocking) {
-            _blocked = false
+        animator.current = _dodgeAnim
+        if (_dodgeTime > 0.5 || animator.hasEnded) {
+            moveSpeed = runSpeed
+            Fx.dust(transform.position)
             state = PlayerState.idle
         }
     }
@@ -483,10 +411,12 @@ class Player is Character {
     }
 
     update() {
+        if (_marker) return
         super.update()
 
         GameState.health = health
         _invulnerable = _invulnerable - Time.deltaTime
+        _dodgeCooldown = _dodgeCooldown - Time.deltaTime
         _chainTimer = _chainTimer - Time.deltaTime
         if (_chainTimer <= 0) _chain = 0
         update_input()
@@ -503,15 +433,15 @@ class Player is Character {
         } else if (state == PlayerState.block) {
             update_block()
 
+        } else if (state == PlayerState.dodge) {
+            update_dodge()
+
         } else if (state == PlayerState.hit) {
             update_hit()
 
         } else if (state == PlayerState.dead) {
             update_dead()
         }
-
-        var offset = Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, 180, 0), Vec3.new(1, 1, 1))
-        _axe1h.transform.matrix = transform.matrix * animator.getBoneMatrix("1H_Axe") * offset
-        _shield.transform.matrix = transform.matrix * animator.getBoneMatrix("Barbarian_Round_Shield")
+        attachGear()
     }
 }

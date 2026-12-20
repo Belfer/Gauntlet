@@ -21,7 +21,7 @@ The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspir
 Dungeon shows these off:
 
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
-- **Combat:** a four-hit combo with a heavy finisher, blocking, potions, and swings that knock mage spells back at their caster.
+- **Three heroes:** pick one on the start screen, and it stands in the level as you choose. The Barbarian chains a four-hit axe combo, blocks with a shield and swings spells back at their caster. The Archer fires heavy crossbow bolts. The Wizard casts arcane bolts, and every fourth one bursts. The Archer and Wizard dodge-roll out of trouble.
 - **Three levels:** the Great Hall, the Crypt and the Bone Sanctum, joined by a loading screen. Each level has chests, levers, gates and pressure seals.
 - **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
 - **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
@@ -38,9 +38,10 @@ Dungeon shows these off:
 | Game | |
 |---|---|
 | WASD | Move |
-| Mouse | Aim |
-| Left mouse | Attack (click again to chain the combo) |
-| Right mouse | Block |
+| Mouse | Aim (the hero faces the cursor) |
+| Left mouse | Attack (Barbarian: click again to chain the combo; Archer and Wizard: hold to keep firing) |
+| Right mouse | Barbarian: block. Archer and Wizard: dodge roll |
+| A / D, Enter | Pick a hero on the start screen (or click one) |
 | E | Use (chests, levers) |
 | Q | Drink a potion |
 | R / Enter | Retry after death |

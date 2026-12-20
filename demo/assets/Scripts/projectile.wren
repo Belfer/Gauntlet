@@ -1,5 +1,5 @@
 import "core" for Time
-import "math" for Vec3, Vec4
+import "math" for Math, Vec3, Vec4
 import "physics" for Physics, CollisionFlags
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 import "gamestate" for GameState
@@ -20,7 +20,27 @@ class Projectile is GameObject {
         _lifetime = 3
         _damage = 12
         _reflected = false
+        _kind = "spell"
+        _knockback = 0
+        _burst = 0
+        _onHit = null
     }
+
+    // How it looks: "spell" (a skeleton's), "arcane" (the wizard's) or "bolt" (the archer's).
+    kind { _kind }
+    kind=(v) { _kind = v }
+
+    // Push given to what it hits.
+    knockback { _knockback }
+    knockback=(v) { _knockback = v }
+
+    // Radius of the blast on impact that also hits targets around it (0: none).
+    burst { _burst }
+    burst=(v) { _burst = v }
+
+    // Called with (target, damage) for each target it hurts.
+    onHit { _onHit }
+    onHit=(v) { _onHit = v }
 
     transform { _trx }
     meshFilter { _mf }
@@ -44,6 +64,7 @@ class Projectile is GameObject {
     lifetime=(v) { _lifetime = v }
 
     damage { _damage }
+    damage=(v) { _damage = v }
     reflected { _reflected }
 
     // Knocked back by the player's weapon: now it hurts enemies, harder and faster.
@@ -72,30 +93,73 @@ class Projectile is GameObject {
         destroy()
     }
 
-    update() {
-        transform.position = transform.position + direction * speed * Time.deltaTime
+    trail() {
         if (_reflected) {
             Fx.reflectTrail(transform.position)
+        } else if (_kind == "arcane") {
+            Fx.arcaneTrail(transform.position)
+        } else if (_kind == "bolt") {
+            Fx.boltTrail(transform.position)
         } else {
             Fx.spellTrail(transform.position)
         }
+    }
+
+    impact() {
+        var pos = transform.position
+        if (_kind == "bolt") {
+            Fx.sparks(pos, -direction)
+            Sfx.at("hit", pos, 0.7, 1.3)
+        } else if (_kind == "arcane") {
+            Fx.arcaneBurst(pos, Math.max(_burst, 0.6))
+            Sfx.at("spell_hit", pos, _burst > 0 ? 1 : 0.6, _burst > 0 ? 0.8 : 1.3)
+            if (_burst > 0) Fx.shake(0.1)
+        } else {
+            Fx.spellBurst(pos)
+            Sfx.at("spell_hit", pos, 0.8)
+        }
+    }
+
+    // Hurts one target; true if it took the hit.
+    hurt(obj, dir) {
+        if (!(obj is target) || !obj.getHit(dir, _damage)) return false
+        if (_knockback > 0 && obj.controller != null) obj.controller.applyImpulse(Vec3.new(dir.x, 0, dir.z).normalized * _knockback)
+        if (_onHit != null) {
+            _onHit.call(obj, _damage)
+        } else if (_reflected) {
+            Fx.number(obj.transform.position, "%(_damage)", Vec3.new(1, 0.8, 0.35))
+            Fx.shake(0.1)
+        }
+        return true
+    }
+
+    update() {
+        transform.position = transform.position + direction * speed * Time.deltaTime
+        trail()
 
         var origin = transform.position
         var hit = Physics.sphereCast(origin, direction, 0.1, 0.5, CollisionFlags.default, CollisionFlags.all)
         if (hit.hasHit) {
-            if (hit.gameObject is target && hit.gameObject.getHit(direction, _damage) && _reflected) {
-                Fx.number(hit.gameObject.transform.position, "%(_damage)", Vec3.new(1, 0.8, 0.35))
-                Fx.shake(0.1)
+            var struck = hit.gameObject
+            if (struck != null) hurt(struck, direction)
+            if (_burst > 0) {
+                // The blast catches everything else around the impact.
+                for (e in GameState.enemies.toList) {
+                    if (e != struck && e.health > 0 && e is target) {
+                        var d = e.transform.position - transform.position
+                        d.y = 0
+                        if (d.magnitude < _burst) hurt(e, d.magnitude > 0.01 ? d.normalized : direction)
+                    }
+                }
             }
-            Fx.spellBurst(transform.position)
-            Sfx.at("spell_hit", transform.position, 0.8)
+            impact()
             remove()
             return
         }
 
         lifetime = lifetime - Time.deltaTime
         if (lifetime <= 0) {
-            Fx.spellBurst(transform.position)
+            impact()
             remove()
         }
     }

@@ -131,6 +131,9 @@ class Enemy is Character {
     update() {
         super.update()
 
+        // The hero can be swapped on the start screen: drop a target that is gone.
+        if (target != null && !target.isValid) target = null
+
         if (target != null) {
             _targetDistance = (transform.position - target.transform.position).magnitude
         }

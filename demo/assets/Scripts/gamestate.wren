@@ -1,4 +1,5 @@
-import "framework" for Scene
+import "math" for Vec4
+import "framework" for Scene, GameObject
 
 // One entry per level, in play order.
 class Level {
@@ -18,6 +19,26 @@ class Level {
     tip { _tip }
 }
 
+// A playable hero, picked on the start screen.
+class Hero {
+    construct new(id, name, title, blurb, controls, color) {
+        _id = id
+        _name = name
+        _title = title
+        _blurb = blurb
+        _controls = controls
+        _color = color
+    }
+
+    id { _id }
+    name { _name }
+    title { _title }
+    blurb { _blurb }
+    controls { _controls }
+    color { _color }
+    file { "[assets]/GameObjects/Characters/%(_name).gameobject" }
+}
+
 // State that lives across scene loads (Wren statics survive Scene.load), plus
 // per-scene registries that gameplay objects add themselves to in start().
 class GameState {
@@ -25,7 +46,7 @@ class GameState {
         __levels = [
             Level.new("main.scene", "The Great Hall", "LEVEL 1",
                 "Find the lever and reach the crypt stairs",
-                "Swing into a spell to send it back. Hold right mouse to block."),
+                "Left mouse attacks, right mouse blocks or dodges. Aim with the cursor."),
             Level.new("Scenes/crypt.scene", "The Crypt", "LEVEL 2",
                 "Step on every seal to open the gate",
                 "Chests hold gold and potions. Press Q to drink a potion."),
@@ -33,9 +54,27 @@ class GameState {
                 "Destroy the guardians",
                 "Warriors hit hard but are slow. Strike, then step back.")
         ]
+        __heroes = [
+            Hero.new("barbarian", "Barbarian", "AXE AND SHIELD",
+                "Chains a four-hit combo and swings spells back at their casters.",
+                "Right mouse: block", Vec4.new(0.95, 0.45, 0.25, 1)),
+            Hero.new("archer", "Archer", "CROSSBOW",
+                "Fires heavy bolts from afar. Keep moving and keep your distance.",
+                "Right mouse: dodge roll", Vec4.new(0.45, 0.85, 0.45, 1)),
+            Hero.new("wizard", "Wizard", "STAFF",
+                "Casts fast arcane bolts; every fourth one bursts.",
+                "Right mouse: dodge roll", Vec4.new(0.45, 0.65, 1, 1))
+        ]
+        __hero = null
         resetRun()
         clearScene()
     }
+
+    static heroes { __heroes }
+
+    // The hero picked for this run, or null until one is picked.
+    static hero { __hero }
+    static hero=(v) { __hero = v }
 
     static resetRun() {
         __gold = 0
@@ -64,7 +103,27 @@ class GameState {
         __interactables = []
         __named = {}
         __player = null
+        __camera = null
+        __spawn = null
     }
+
+    // The level's start point (position, rotation), where the hero appears.
+    static spawn { __spawn }
+    static spawn=(v) { __spawn = v }
+
+    // Puts a hero (a heroes entry) at the start point, replacing the current one.
+    static spawnHero(hero) {
+        if (__player != null) __player.despawn()
+        var obj = GameObject.load(hero.file)
+        obj.transform.position = __spawn[0].copy
+        obj.transform.rotation = __spawn[1]
+        __player = obj
+        return obj
+    }
+
+    // The view camera: kept when the hero is swapped on the start screen.
+    static camera { __camera }
+    static camera=(v) { __camera = v }
 
     static levels { __levels }
 
