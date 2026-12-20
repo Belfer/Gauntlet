@@ -31,7 +31,7 @@ class GameObject {
     name=(v) { _base.name = v }
 
     // The value of a property declared with #!property(...) on a getter: set on this
-    // object, else on its .gameobject blueprint, else the declared default.
+    // object, else on the .gameobject asset it came from, else the declared default.
     property(name) { _base.property(name) }
 
     isValid { _base.entity.isValid }

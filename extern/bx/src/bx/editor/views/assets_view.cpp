@@ -477,15 +477,15 @@ static void SaveGameObject(EntityId entityId)
 	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
 	String path = folderPath + "/" + gameObj.GetName() + ".gameobject";
 
-	// The object becomes an instance of the new blueprint, which now holds its values.
+	// The object now comes from the new .gameobject asset, which holds its values.
 	GameObject::Save(gameObj, path);
-	gameObj.SetBlueprint(path);
+	gameObj.SetAsset(path);
 	while (!gameObj.GetProperties().empty())
 		gameObj.ClearProperty(gameObj.GetProperties().front().name);
 }
 
-// An empty blueprint: the class's own components and defaults, ready to fill in.
-static void NewBlueprint(const String& className)
+// A new .gameobject asset: the class's own components and defaults, ready to fill in.
+static void NewGameObjectAsset(const String& className)
 {
 	if (g_selectedFolder == INVALID_TREENODE_ID)
 		return;
@@ -578,11 +578,11 @@ void AssetsView::Present(bool& show)
 		if (ImGui::MenuItem("New Asset"))
 			newAssetPopup = true;
 
-		if (ImGui::BeginMenu("New Blueprint"))
+		if (ImGui::BeginMenu("New GameObject"))
 		{
 			for (const auto& className : GameObject::GetClasses())
 				if (ImGui::MenuItem(className.c_str()))
-					NewBlueprint(className);
+					NewGameObjectAsset(className);
 			ImGui::EndMenu();
 		}
 

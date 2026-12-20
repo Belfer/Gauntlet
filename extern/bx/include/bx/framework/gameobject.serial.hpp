@@ -21,7 +21,7 @@ void save(Archive& ar, const GameObjectData& data)
 	ar(cereal::make_nvp("className", data.className));
 	ar(cereal::make_nvp("entity", data.entity));
 	ar(cereal::make_nvp("components", data.components));
-	ar(cereal::make_nvp("blueprint", data.blueprint));
+	ar(cereal::make_nvp("asset", data.asset));
 	ar(cereal::make_nvp("properties", data.properties));
 }
 
@@ -32,8 +32,8 @@ void load(Archive& ar, GameObjectData& data)
 	ar(cereal::make_nvp("className", data.className));
 	ar(cereal::make_nvp("entity", data.entity));
 	ar(cereal::make_nvp("components", data.components));
-	// Files written before blueprints have neither field.
-	try { ar(cereal::make_nvp("blueprint", data.blueprint)); } catch (...) { data.blueprint.clear(); }
+	// Files written before properties existed have neither field.
+	try { ar(cereal::make_nvp("asset", data.asset)); } catch (...) { data.asset.clear(); }
 	try { ar(cereal::make_nvp("properties", data.properties)); } catch (...) { data.properties.clear(); }
 }
 
@@ -52,7 +52,7 @@ public:
 			gameObjWrapper.name = gameObj->m_name;
 			gameObjWrapper.className = gameObj->m_className;
 			gameObjWrapper.entity = gameObj->m_entity;
-			gameObjWrapper.blueprint = gameObj->m_blueprint;
+			gameObjWrapper.asset = gameObj->m_asset;
 			gameObjWrapper.properties = gameObj->m_properties;
 
 			const auto& cmpPtrs = gameObj->m_entity.GetComponents();

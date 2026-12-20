@@ -23,7 +23,7 @@
 static List<String> g_gameObjectClasses;
 static HashMap<String, GameObjectMetaData> g_gameObjectMetaDataMap;
 
-static HashMap<String, GameObjectData> g_blueprintCache;
+static HashMap<String, GameObjectData> g_assetCache;
 
 static Scene g_currentScene;
 static String g_currentScenePath;
@@ -70,7 +70,7 @@ GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObj
 	: m_scene(scene)
 	, m_name(data.name)
 	, m_className(data.className)
-	, m_blueprint(data.blueprint)
+	, m_asset(data.asset)
 	, m_properties(data.properties)
 	, m_bindObjFn(bindObjFn)
 	, m_startFn(startFn)
@@ -133,7 +133,7 @@ void GameObjectBase::ClearProperty(const String& name)
 
 const GameObjectProperty* GameObjectBase::GetProperty(const String& name) const
 {
-	return GameObject::ResolveProperty(m_className, m_blueprint, m_properties, name);
+	return GameObject::ResolveProperty(m_className, m_asset, m_properties, name);
 }
 
 const GameObjectPropertyDecl* GameObjectBase::GetPropertyDecl(const String& name) const
@@ -157,7 +157,7 @@ void GameObject::Shutdown()
 
 	g_gameObjectMetaDataMap.clear();
 	g_gameObjectClasses.clear();
-	g_blueprintCache.clear();
+	g_assetCache.clear();
 
 	g_currentScene.m_gameObjects.clear();
 }
@@ -201,7 +201,7 @@ const GameObjectPropertyDecl* GameObject::FindPropertyDecl(const String& classNa
 	return nullptr;
 }
 
-const GameObjectProperty* GameObject::ResolveProperty(const String& className, const String& blueprint, const List<GameObjectProperty>& own, const String& name)
+const GameObjectProperty* GameObject::ResolveProperty(const String& className, const String& asset, const List<GameObjectProperty>& own, const String& name)
 {
 	const auto* decl = FindPropertyDecl(className, name);
 	if (!decl)
@@ -211,26 +211,26 @@ const GameObjectProperty* GameObject::ResolveProperty(const String& className, c
 		if (prop.name == name)
 			return &prop;
 
-	// Follow the blueprint chain, guarding against an asset that names itself.
-	String path = blueprint;
+	// Follow the chain of assets, guarding against one that names itself.
+	String path = asset;
 	for (i32 depth = 0; depth < 8 && !path.empty(); ++depth)
 	{
-		const auto* data = GetBlueprintData(path);
+		const auto* data = GetAssetData(path);
 		if (!data || data->className != className)
 			break;
 		for (const auto& prop : data->properties)
 			if (prop.name == name)
 				return &prop;
-		path = data->blueprint;
+		path = data->asset;
 	}
 
 	return &decl->defaultValue;
 }
 
-const GameObjectData* GameObject::GetBlueprintData(const String& filepath)
+const GameObjectData* GameObject::GetAssetData(const String& filepath)
 {
-	auto it = g_blueprintCache.find(filepath);
-	if (it != g_blueprintCache.end())
+	auto it = g_assetCache.find(filepath);
+	if (it != g_assetCache.end())
 		return &it->second;
 
 	try
@@ -239,18 +239,18 @@ const GameObjectData* GameObject::GetBlueprintData(const String& filepath)
 			return nullptr;
 		GameObjectData data = GameObjectData::Load(filepath);
 		data.components.clear(); // only the class and the values are needed here
-		return &g_blueprintCache.insert(std::make_pair(filepath, data)).first->second;
+		return &g_assetCache.insert(std::make_pair(filepath, data)).first->second;
 	}
 	catch (std::exception& e)
 	{
-		BX_LOGW("Failed to read blueprint {}: {}", filepath, e.what());
+		BX_LOGW("Failed to read gameobject asset {}: {}", filepath, e.what());
 		return nullptr;
 	}
 }
 
-void GameObject::InvalidateBlueprint(const String& filepath)
+void GameObject::InvalidateAsset(const String& filepath)
 {
-	g_blueprintCache.erase(filepath);
+	g_assetCache.erase(filepath);
 }
 
 GameObjectBase& GameObject::New(Scene& scene, const String& className)
@@ -273,11 +273,11 @@ GameObjectBase& GameObject::NewFromData(Scene& scene, const GameObjectData& data
 
 GameObjectBase& GameObject::Load(Scene& scene, const String& filepath)
 {
-	// An instance of a blueprint: its components start as copies of the asset's, and its
+	// An object from a .gameobject asset: its components start as copies of the asset's, and its
 	// properties stay linked to the asset until set on the instance.
 	GameObjectData gameObjData = GameObjectData::Load(filepath);
 	gameObjData.entity = Entity::Invalid();
-	gameObjData.blueprint = filepath;
+	gameObjData.asset = filepath;
 	gameObjData.properties.clear();
 
 	auto& obj = GameObject::NewFromData(Scene::GetCurrent(), gameObjData);
@@ -294,8 +294,8 @@ void GameObject::Save(const GameObjectBase& gameObj, const String& filepath)
 	gameObjData.className = gameObj.GetClassName();
 	gameObjData.entity = Entity::Invalid();
 	gameObjData.properties = gameObj.GetProperties();
-	// Saving an object back over its own blueprint must not make the asset point at itself.
-	gameObjData.blueprint = gameObj.GetBlueprint() == filepath ? GameObjectData::Load(filepath).blueprint : gameObj.GetBlueprint();
+	// Saving an object back over its own asset must not make the asset point at itself.
+	gameObjData.asset = gameObj.GetAsset() == filepath ? GameObjectData::Load(filepath).asset : gameObj.GetAsset();
 
 	const auto& cmpPtrs = gameObj.GetEntity().GetComponents();
 	gameObjData.components.reserve(cmpPtrs.size());
@@ -305,7 +305,7 @@ void GameObject::Save(const GameObjectBase& gameObj, const String& filepath)
 	}
 
 	GameObjectData::Save(filepath, gameObjData);
-	InvalidateBlueprint(filepath);
+	InvalidateAsset(filepath);
 }
 
 GameObjectBase& GameObject::Find(Scene& scene, EntityId entityId)
@@ -324,7 +324,7 @@ GameObjectBase& GameObject::Duplicate(const GameObjectBase& gameObj)
 
 	auto& copy = GameObject::New(Scene::GetCurrent(), gameObj.GetClassName());
 	copy.SetName(name);
-	copy.SetBlueprint(gameObj.GetBlueprint());
+	copy.SetAsset(gameObj.GetAsset());
 	copy.m_properties = gameObj.GetProperties();
 
 	const auto& cmps = entity.GetComponents();

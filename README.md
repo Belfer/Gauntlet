@@ -17,7 +17,7 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 - **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
 - **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
 - **Materials from shaders:** a shader declares its properties in comments. The editor shows a widget for each one, and scripts can override them per object, as the dissolve on dying skeletons and the lava in the Sanctum do.
-- **Blueprints:** a Wren class marks getters as editable properties. A `.gameobject` asset picks a class and sets its values, the way a material picks a shader. Drag one into the scene to place an instance; its values stay linked to the asset until you set them on the instance.
+- **GameObjects from scripts:** a Wren GameObject class marks getters as editable properties. A `.gameobject` asset uses that script and sets its own defaults, like an Unreal blueprint (or a material using a shader). Drag one into the scene; its values stay linked to the asset until you change them on the object.
 - **Audio:** Ogg clips with 3D panning, footsteps, combat sounds and music crossfades.
 
 ![Script debugger paused at a breakpoint](docs/media/debugger.jpg)
@@ -92,9 +92,9 @@ class ForwardPipeline is RenderPipeline {
 
 If there is no pipeline, or it fails, the engine falls back to a built-in one.
 
-## Blueprints
+## GameObjects and their scripts
 
-Scripts are to game objects what shaders are to materials. A getter marked with a `#!property` attribute becomes a field in the inspector:
+A Wren script defines a GameObject class, the way a shader defines what a material can be. A getter marked with a `#!property` attribute becomes a field in the inspector:
 
 ```wren
 class SkeletonWarrior is SkeletonMelee {
@@ -106,21 +106,23 @@ class SkeletonWarrior is SkeletonMelee {
 }
 ```
 
-Types are `float`, `int`, `bool`, `string`, `color`, `vec3` and `asset`. `property(name)` returns the first value it finds:
+Types are `float`, `int`, `bool`, `string`, `color`, `vec3` and `asset`.
 
-1. the value set on the object itself;
-2. the value in its `.gameobject` blueprint (and that blueprint's own blueprint);
+A `.gameobject` asset uses a script class and sets its own defaults for it, much like a blueprint in Unreal. `property(name)` returns the first value it finds:
+
+1. the value set on the object in the scene;
+2. the value in the `.gameobject` asset it came from (and the asset that one came from);
 3. the default in the script.
 
 In the editor:
 
-- Select a `.gameobject` asset to edit its values. Every instance that doesn't set its own picks up the change.
-- Drag a `.gameobject` into the Scene view or the hierarchy to place an instance.
-- Drag an object from the hierarchy into the asset browser to make a blueprint from it.
-- Right-click in the asset browser and choose New Blueprint to start one from a class.
-- On an instance, a greyed-out name means the value is inherited. The reset button returns it to the blueprint's value, and Apply to blueprint moves the instance's values into the asset.
+- Select a `.gameobject` asset to change its defaults. Every object made from it that doesn't set its own value picks up the change.
+- Drag a `.gameobject` into the Scene view or the hierarchy to add one to the scene.
+- Drag an object from the hierarchy into the asset browser to save it as a `.gameobject`.
+- Right-click in the asset browser and choose New GameObject to start one from a script class.
+- On an object in the scene, a greyed-out name means the value comes from its asset or the script. The reset button clears the object's own value, and Apply to asset moves its values into the `.gameobject`.
 
-The levels' skeletons, chests and torches are instances of the blueprints in `game/assets/GameObjects`.
+The levels' skeletons, chests and torches come from the `.gameobject` assets in `game/assets/GameObjects`.
 
 ## Build
 

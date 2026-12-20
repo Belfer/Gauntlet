@@ -850,13 +850,13 @@ static void GameObjectBaseProperty(WrenVM* vm)
 	}
 }
 
-// GameObjectData.load(path): spawning from a .gameobject makes an instance of that blueprint.
+// GameObjectData.load(path): spawning from a .gameobject links the new object to that asset.
 static void LoadGameObjectData(WrenVM* vm)
 {
 	const String path = ScriptArg<String>::Get(vm, 1);
 	GameObjectData data = GameObjectData::Load(path);
 	data.entity = Entity::Invalid();
-	data.blueprint = path;
+	data.asset = path;
 	data.properties.clear();
 	ScriptArg<GameObjectData>::Set(vm, 0, data);
 }

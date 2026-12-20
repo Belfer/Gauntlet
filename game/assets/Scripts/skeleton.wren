@@ -326,7 +326,7 @@ class SkeletonMelee is Skeleton {
     running_anim { 6 }
     attack2_anim { 7 }
 
-    // Tunables: set per blueprint or per object in the editor's inspector.
+    // Tunables: set them on the .gameobject asset or per object in the inspector.
     #!property(type = "float", default = 100, min = 1, max = 500, tip = "Hit points")
     maxHealth { property("maxHealth") }
     #!property(type = "float", default = 12, min = 0, max = 60, tip = "Damage per hit")
@@ -485,7 +485,7 @@ class SkeletonMinion is SkeletonMelee {
         super(data)
     }
 
-    // Tunables: set per blueprint or per object in the editor's inspector.
+    // Tunables: set them on the .gameobject asset or per object in the inspector.
     #!property(type = "float", default = 60, min = 1, max = 500, tip = "Hit points")
     maxHealth { property("maxHealth") }
     #!property(type = "float", default = 8, min = 0, max = 60, tip = "Damage per hit")
@@ -507,7 +507,7 @@ class SkeletonWarrior is SkeletonMelee {
         super(data)
     }
 
-    // Tunables: set per blueprint or per object in the editor's inspector.
+    // Tunables: set them on the .gameobject asset or per object in the inspector.
     #!property(type = "float", default = 175, min = 1, max = 500, tip = "Hit points")
     maxHealth { property("maxHealth") }
     #!property(type = "float", default = 18, min = 0, max = 60, tip = "Damage per hit")

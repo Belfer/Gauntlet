@@ -58,9 +58,9 @@ struct GameObjectData
 	Entity entity;
 	List<std::shared_ptr<ComponentBase>> components;
 
-	// The .gameobject asset this object was made from. Properties it doesn't set itself
-	// come from there (and from that asset's own blueprint), then from the script default.
-	String blueprint;
+	// The .gameobject asset this object was made from. Properties it doesn't set itself come
+	// from there (and from the asset that one was made from), then from the script default.
+	String asset;
 	List<GameObjectProperty> properties;
 
 	static GameObjectData Load(const String& filepath);
@@ -83,8 +83,8 @@ public:
 
 	inline Entity GetEntity() const { return m_entity; }
 
-	inline const String& GetBlueprint() const { return m_blueprint; }
-	inline void SetBlueprint(const String& path) { m_blueprint = path; }
+	inline const String& GetAsset() const { return m_asset; }
+	inline void SetAsset(const String& path) { m_asset = path; }
 
 	// Values set on this object itself (overrides).
 	inline const List<GameObjectProperty>& GetProperties() const { return m_properties; }
@@ -92,7 +92,7 @@ public:
 	void SetProperty(const GameObjectProperty& prop);
 	void ClearProperty(const String& name);
 
-	// The value in effect: own value, then the blueprint chain, then the script default.
+	// The value in effect: own value, then its .gameobject asset(s), then the script default.
 	const GameObjectProperty* GetProperty(const String& name) const;
 	const GameObjectPropertyDecl* GetPropertyDecl(const String& name) const;
 
@@ -139,7 +139,7 @@ private:
 
 	String m_name;
 	String m_className;
-	String m_blueprint;
+	String m_asset;
 	List<GameObjectProperty> m_properties;
 	GameObjectBindObjectFn m_bindObjFn;
 	GameObjectStartFn m_startFn;
@@ -160,12 +160,12 @@ public:
 	static bool IsRegistered(const String& className);
 	static const GameObjectPropertyDecl* FindPropertyDecl(const String& className, const String& name);
 
-	// Resolves a property through a blueprint chain (own values, then its blueprint, ...).
-	static const GameObjectProperty* ResolveProperty(const String& className, const String& blueprint, const List<GameObjectProperty>& own, const String& name);
+	// Resolves a property through a chain of .gameobject assets (own values, then its asset, ...).
+	static const GameObjectProperty* ResolveProperty(const String& className, const String& asset, const List<GameObjectProperty>& own, const String& name);
 
 	// .gameobject assets are cached for property lookups; drop the cache after editing one.
-	static const GameObjectData* GetBlueprintData(const String& filepath);
-	static void InvalidateBlueprint(const String& filepath);
+	static const GameObjectData* GetAssetData(const String& filepath);
+	static void InvalidateAsset(const String& filepath);
 
 	static GameObjectBase& New(Scene& scene, const String& className);
 	static GameObjectBase& NewFromData(Scene& scene, const GameObjectData& data);

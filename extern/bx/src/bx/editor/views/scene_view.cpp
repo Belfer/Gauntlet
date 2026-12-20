@@ -470,10 +470,10 @@ static void LoadGameObject(const char* path)
     if (path == nullptr)
         return;
 
-    // A .gameobject is a blueprint: dropping one places an instance linked to it.
+    // Dropping a .gameobject asset places an object whose values stay linked to it.
     try
     {
-        const auto* data = GameObject::GetBlueprintData(path);
+        const auto* data = GameObject::GetAssetData(path);
         if (data == nullptr || !GameObject::IsRegistered(data->className))
         {
             BX_LOGW("Can't place {}: its script class isn't loaded.", path);

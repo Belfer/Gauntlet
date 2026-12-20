@@ -85,11 +85,11 @@ def light(intensity=6.0, color=(1.0, 0.42, 0.24), linear=0.2, quadratic=0.06):
 
 
 class GameObject:
-    def __init__(self, name, class_name, components, blueprint="", properties=None):
+    def __init__(self, name, class_name, components, asset="", properties=None):
         self.name = name
         self.class_name = class_name
         self.components = components  # list of (type, data)
-        self.blueprint = blueprint    # .gameobject asset the object's property values fall back to
+        self.asset = asset            # .gameobject asset the object's property values fall back to
         self.properties = properties or []
 
 
@@ -99,7 +99,7 @@ def prop(name, x=0.0, text=""):
 
 def go_from_json(g):
     comps = [(c.get("polymorphic_name"), c["ptr_wrapper"].get("data", {})) for c in g["components"]]
-    obj = GameObject(g["name"], g["className"], comps, g.get("blueprint", ""), g.get("properties", []))
+    obj = GameObject(g["name"], g["className"], comps, g.get("asset", ""), g.get("properties", []))
     obj.raw = g
     return obj
 
@@ -126,7 +126,7 @@ class Archive:
     def game_object(self, obj, entity_id):
         return {"name": obj.name, "className": obj.class_name, "entity": {"id": entity_id},
                 "components": [self.component(t, d) for t, d in obj.components],
-                "blueprint": obj.blueprint, "properties": obj.properties}
+                "asset": obj.asset, "properties": obj.properties}
 
 
 def resolve_types(objs):
@@ -167,7 +167,7 @@ def save_prefab(path, obj):
 # --- Builders ---------------------------------------------------------------------------
 
 S = 0.01                # environment meshes are authored in cm
-BLUEPRINTS = "[assets]/GameObjects/"
+GAMEOBJECTS = "[assets]/GameObjects/"
 # Walls are 4 m tall so the top-down camera can see over them; their colliders stay 8 m
 # so nothing can be thrown or jumped over.
 WALL_SCALE = (S, S, S)
@@ -221,7 +221,7 @@ def torch(pos, facing):
     out.append(mount)
     a = math.radians(facing)
     flame = (pos[0] + math.sin(a) * 0.5, pos[1] + 0.75, pos[2] + math.cos(a) * 0.5)
-    out.append(GameObject("Torch", "Torch", [transform(flame), light(5.5)], BLUEPRINTS + "Props/Torch.gameobject"))
+    out.append(GameObject("Torch", "Torch", [transform(flame), light(5.5)], GAMEOBJECTS + "Props/Torch.gameobject"))
     return out
 
 
@@ -229,7 +229,7 @@ def chest(pos, facing, potion=False):
     return GameObject("Chest", "Chest", [transform(pos, yaw(facing), (S, S, S)),
                                          mesh_filter(ENV + "chest_chest_0.mesh"), mesh_renderer(),
                                          collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))],
-                      BLUEPRINTS + "Props/Chest.gameobject", [prop("hasPotion", 1)] if potion else [])
+                      GAMEOBJECTS + "Props/Chest.gameobject", [prop("hasPotion", 1)] if potion else [])
 
 
 def lever(pos, facing, target):
@@ -299,7 +299,7 @@ def skeleton_character(template, kind, pos, facing):
     }[kind]
     obj.name = kind + "Skeleton"
     obj.class_name = "Skeleton" + kind
-    obj.blueprint = BLUEPRINTS + "Skeletons/Skeleton%s.gameobject" % kind
+    obj.asset = GAMEOBJECTS + "Skeletons/Skeleton%s.gameobject" % kind
     obj.properties = []
     comps = []
     for t, d in obj.components:
@@ -346,20 +346,20 @@ def write_materials():
                    "[assets]/Models/Characters/Textures/knight_texture.texture")
 
 
-def write_blueprints(templates):
-    """The .gameobject assets the levels' skeletons, chests and torches are instances of.
-    Tuning values set on these in the editor apply to every instance that doesn't set its own."""
+def write_gameobject_assets(templates):
+    """The .gameobject assets the levels' skeletons, chests and torches are made from.
+    Values tuned on these in the editor apply to every object that doesn't set its own."""
     for kind in ("Mage", "Minion", "Warrior"):
         obj = skeleton_character(templates["mage"], kind, (0, 0, 0), 0)
         obj.name = "Skeleton" + kind
-        obj.blueprint = ""
+        obj.asset = ""
         keep_values(obj, os.path.join(ROOT, "GameObjects", "Skeletons", obj.name + ".gameobject"))
     props = os.path.join(ROOT, "GameObjects", "Props")
     obj = chest((0, 0, 0), 0)
-    obj.blueprint = ""
+    obj.asset = ""
     keep_values(obj, os.path.join(props, "Chest.gameobject"))
     obj = torch((0, 0, 0), 0)[1]
-    obj.blueprint = ""
+    obj.asset = ""
     keep_values(obj, os.path.join(props, "Torch.gameobject"))
 
 
@@ -473,7 +473,7 @@ def patch_hall(objs):
 
     for o in objs:
         if o.class_name in ("SkeletonMage", "SkeletonMinion", "SkeletonWarrior"):
-            o.blueprint = BLUEPRINTS + "Skeletons/%s.gameobject" % o.class_name
+            o.asset = GAMEOBJECTS + "Skeletons/%s.gameobject" % o.class_name
 
     add = []
     # Lever in the east end of the great hall opens the gate into the rubble room.
@@ -693,7 +693,7 @@ def main():
         "player": next(o for o in hall if o.class_name == "Player"),
         "mage": next(o for o in hall if o.class_name == "SkeletonMage"),
     }
-    write_blueprints(templates)
+    write_gameobject_assets(templates)
     save_scene(hall_path, patch_hall(hall))
 
     os.makedirs(os.path.join(ROOT, "Scenes"), exist_ok=True)
