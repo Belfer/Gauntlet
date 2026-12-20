@@ -1,0 +1,410 @@
+import "core" for Time
+import "math" for Math, Vec3, Vec4, Quat, Mat4
+import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, Light
+import "gamestate" for GameState
+import "fx" for Fx, Sfx
+import "director" for Director
+
+// Something the player can use with E. Registers itself so the player can find it
+// and so other objects can find it by name (see GameState.register).
+class Interactable is GameObject {
+    construct new(data) {
+        super(data)
+
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
+        _coll = addComponent(Collider)
+    }
+
+    transform { _trx }
+    meshFilter { _mf }
+    meshRenderer { _mr }
+    collider { _coll }
+
+    canInteract { true }
+    interactRadius { 2.2 }
+    interactPosition { transform.position }
+    prompt { "Use" }
+    interact(player) {}
+
+    focused { GameState.player != null && GameState.player.focus == this }
+
+    // Warm pulse while the player can use it.
+    focusHighlight {
+        if (!focused) return Vec4.new(0, 0, 0, 0)
+        return Vec4.new(1, 0.8, 0.45, 0.14 + (Time.time * 5).sin * 0.06)
+    }
+
+    start() {
+        GameState.addInteractable(this)
+        GameState.register(name, this)
+    }
+
+    update() {
+        meshRenderer.highlight = focusHighlight
+    }
+}
+
+// Loot that pops out of chests and enemies, bounces, then flies to the player.
+class Pickup is GameObject {
+    construct new(data) {
+        super(data)
+
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
+
+        _velocity = Vec3.new(0, 0, 0)
+        _ground = 0
+        _age = 0
+        _spin = Fx.rng.float(0, 360)
+    }
+
+    transform { _trx }
+    meshRenderer { _mr }
+
+    static spawn(kind, position, velocity, ground) {
+        var file = kind == "potion" ? "Potion" : "Coin"
+        var p = GameObject.load("[assets]/GameObjects/Props/%(file).gameobject")
+        p.setup(kind, position, velocity, ground)
+        return p
+    }
+
+    // A fountain of loot from a point, e.g. an opened chest.
+    static burst(position, ground, coins, potions) {
+        var n = coins + potions
+        for (i in 0...n) {
+            var a = (i / n) * Num.pi * 2 + Fx.rng.float(-0.3, 0.3)
+            var s = Fx.rng.float(1.2, 2.4)
+            var v = Vec3.new(a.cos * s, Fx.rng.float(5, 7), a.sin * s)
+            spawn(i < potions ? "potion" : "coin", position, v, ground)
+        }
+    }
+
+    setup(kind, position, velocity, ground) {
+        _kind = kind
+        _velocity = velocity
+        _ground = ground
+        _baseScale = transform.scale.copy
+        transform.position = position
+    }
+
+    start() {}
+
+    update() {
+        var dt = Time.deltaTime
+        _age = _age + dt
+        _spin = _spin + dt * 180
+
+        var pos = transform.position
+        var player = GameState.player
+
+        if (_age > 0.9 && player != null && player.health > 0) {
+            var to = player.transform.position + Vec3.up * 1 - pos
+            var dist = to.magnitude
+            if (dist < 0.6) {
+                collect()
+                return
+            }
+            if (dist < 3.5) {
+                // Magnet: accelerates as it gets closer.
+                var speed = Math.lerp(14, 4, dist / 3.5)
+                transform.position = pos + to / dist * Math.min(speed * dt, dist)
+                transform.rotation = Quat.euler(0, _spin * 2, 0) * Quat.euler(_kind == "coin" ? 90 : 0, 0, 0)
+                return
+            }
+        }
+
+        _velocity.y = _velocity.y - 16 * dt
+        pos = pos + _velocity * dt
+        var rest = _ground + (_kind == "coin" ? 0.2 : 0.02)
+        if (pos.y < rest) {
+            pos.y = rest
+            if (_velocity.y < -1.5) {
+                _velocity.y = -_velocity.y * 0.4
+                if (_kind == "coin") Sfx.at("coins", pos, 0.15)
+            } else {
+                _velocity.y = 0
+            }
+            _velocity.x = _velocity.x * 0.6
+            _velocity.z = _velocity.z * 0.6
+        }
+        transform.position = pos
+
+        // Bob and spin once settled, with an occasional glint.
+        var bob = _velocity.y == 0 ? (_age * 3).sin * 0.06 : 0
+        transform.position = Vec3.new(pos.x, pos.y + bob, pos.z)
+        transform.rotation = Quat.euler(0, _spin, 0) * Quat.euler(_kind == "coin" ? 90 : 0, 0, 0)
+        meshRenderer.highlight = Vec4.new(1, 0.9, 0.5, 0.12 + (_age * 4).sin * 0.08)
+        if (Fx.rng.float() < dt * 3) Fx.glow(pos + Vec3.up * 0.15, _kind == "coin" ? Vec4.new(1, 0.85, 0.3, 1) : Vec4.new(0.4, 1, 0.5, 1), 1)
+    }
+
+    collect() {
+        if (_kind == "coin") {
+            GameState.gold = GameState.gold + 5
+            Sfx.play("coins", 0.45)
+            Fx.gold(transform.position)
+            Fx.number(transform.position + Vec3.up * -1.2, "+5", Vec3.new(1, 0.85, 0.3))
+        } else {
+            GameState.potions = GameState.potions + 1
+            Sfx.play("pickup", 0.8)
+            Fx.heal(transform.position)
+            Director.toast("Potion found  -  press Q to drink")
+        }
+        destroy()
+    }
+}
+
+// A chest whose lid swings open and throws out its loot.
+// Name it "Chest:potion" to guarantee a potion inside.
+class Chest is Interactable {
+    construct new(data) {
+        super(data)
+    }
+
+    canInteract { !_opened }
+    prompt { "Open chest" }
+    interactRadius { 2.4 }
+
+    start() {
+        super.start()
+        _opened = false
+        _open = 0
+        _lootTimer = -1
+        _lid = GameObject.load("[assets]/GameObjects/Props/ChestLid.gameobject")
+
+        // The lid mesh is a child of the chest node: it sits in the chest's Z-up, 100x space,
+        // with its hinge at the lid mesh origin.
+        _toChest = Mat4.trs(Vec3.zero, Quat.euler(-90, 0, 0), Vec3.new(100, 100, 100))
+        _hinge = Vec3.new(0, 0.565, 0.5)
+        placeLid()
+    }
+
+    interact(player) {
+        _opened = true
+        _lootTimer = 0.3
+        Sfx.at("chest", transform.position)
+        Fx.shake(0.04)
+    }
+
+    placeLid() {
+        // Ease out with a little overshoot.
+        var t = _open
+        var e = 1 + 2.2 * (t - 1) * (t - 1) * (t - 1) + 1.2 * (t - 1) * (t - 1)
+        var angle = -110 * e
+        var hinge = Mat4.trs(_hinge, Quat.euler(angle, 0, 0), Vec3.one)
+        var unHinge = Mat4.trs(-_hinge, Quat.euler(0, 0, 0), Vec3.one)
+        _lid.transform.matrix = transform.matrix * _toChest * hinge * unHinge
+        _lid.meshRenderer.highlight = meshRenderer.highlight
+    }
+
+    update() {
+        super.update()
+
+        if (_opened && _open < 1) {
+            _open = Math.min(1, _open + Time.deltaTime * 2.2)
+        }
+
+        if (_lootTimer > 0) {
+            _lootTimer = _lootTimer - Time.deltaTime
+            if (_lootTimer <= 0) {
+                var top = transform.position + Vec3.up * 0.8
+                var potions = GameState.targetOf(name) == "potion" ? 1 : (Fx.rng.float() < 0.35 ? 1 : 0)
+                Pickup.burst(top, transform.position.y, Fx.rng.int(3, 6), potions)
+                Fx.gold(top)
+                Sfx.at("coins", top, 0.7)
+            }
+        }
+
+        placeLid()
+    }
+}
+
+// A sword in a stone plinth. Pulling it opens the gate named after the colon: "Lever:GateA".
+class Lever is Interactable {
+    construct new(data) {
+        super(data)
+    }
+
+    canInteract { !_pulled }
+    prompt { "Pull the lever" }
+
+    start() {
+        super.start()
+        _pulled = false
+        _angle = -25
+        _handle = GameObject.load("[assets]/GameObjects/Props/LeverHandle.gameobject")
+        placeHandle()
+    }
+
+    interact(player) {
+        _pulled = true
+        Sfx.at("lever", transform.position)
+        Fx.sparks(transform.position + Vec3.up * 0.9, Vec3.up)
+        for (gate in GameState.find(GameState.targetOf(name))) gate.open()
+    }
+
+    placeHandle() {
+        _handle.transform.position = transform.position + Vec3.up * 0.8
+        _handle.transform.rotation = transform.rotation * Quat.euler(_angle, 0, 0)
+        _handle.meshRenderer.highlight = meshRenderer.highlight
+    }
+
+    update() {
+        super.update()
+        if (_pulled) _angle = Math.damp(_angle, 40, 10, Time.deltaTime)
+        placeHandle()
+    }
+}
+
+// A door leaf that sinks into the floor when opened. Its collider follows the transform.
+class Gate is GameObject {
+    construct new(data) {
+        super(data)
+
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
+        _coll = addComponent(Collider)
+    }
+
+    transform { _trx }
+    meshRenderer { _mr }
+
+    isOpen { _opening }
+
+    start() {
+        GameState.register(name, this)
+        _opening = false
+        _drop = 0
+        _closed = transform.position.copy
+    }
+
+    open() {
+        if (_opening) return
+        _opening = true
+        Sfx.at("gate_open", transform.position)
+        Fx.shake(0.12)
+        Director.toast("A gate rumbles open")
+    }
+
+    update() {
+        if (_opening && _drop < 4.2) {
+            _drop = Math.min(4.2, _drop + Time.deltaTime * 2.0)
+            transform.position = _closed - Vec3.up * _drop
+            Fx.shake(0.03)
+            if (Fx.rng.float() < 0.5) Fx.bigDust(_closed + Vec3.new(Fx.rng.float(-1, 1), 0.1, Fx.rng.float(-1, 1)) * 1, 2)
+        }
+    }
+}
+
+// A floor seal that lights up when stepped on. When every seal for a gate is lit
+// ("Seal:GateB"), that gate opens.
+class Seal is GameObject {
+    construct new(data) {
+        super(data)
+
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
+    }
+
+    transform { _trx }
+    meshRenderer { _mr }
+
+    lit { _lit }
+
+    start() {
+        GameState.register(name, this)
+        _lit = false
+        _glow = 0
+        _age = Fx.rng.float(0, 3)
+    }
+
+    update() {
+        _age = _age + Time.deltaTime
+        var player = GameState.player
+        if (!_lit && player != null && player.health > 0) {
+            var d = player.transform.position - transform.position
+            if (d.x.abs < 1 && d.z.abs < 1 && d.y.abs < 1.5) light()
+        }
+
+        if (_lit) {
+            _glow = Math.min(1, _glow + Time.deltaTime * 3)
+            meshRenderer.highlight = Vec4.new(1, 0.75, 0.35, 0.25 + _glow * 0.2)
+            if (Fx.rng.float() < Time.deltaTime * 8) Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.8, 0.8), 0.1, Fx.rng.float(-0.8, 0.8)), Vec4.new(1, 0.7, 0.3, 1), 1)
+        } else {
+            meshRenderer.highlight = Vec4.new(0.55, 0.3, 1, 0.12 + (_age * 2.5).sin * 0.08)
+            if (Fx.rng.float() < Time.deltaTime * 2) Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.8, 0.8), 0.1, Fx.rng.float(-0.8, 0.8)), Vec4.new(0.6, 0.35, 1, 0.8), 1)
+        }
+    }
+
+    light() {
+        _lit = true
+        Sfx.at("button", transform.position)
+        Fx.glow(transform.position + Vec3.up * 0.2, Vec4.new(1, 0.75, 0.35, 1), 20)
+
+        var target = GameState.targetOf(name)
+        var total = 0
+        var done = 0
+        for (s in GameState.find(name)) {
+            total = total + 1
+            if (s.lit) done = done + 1
+        }
+        if (done < total) {
+            Director.toast("Seal %(done) of %(total) broken")
+        } else {
+            for (gate in GameState.find(target)) gate.open()
+        }
+    }
+}
+
+// The way out. "Exit" needs nothing; "Exit:clear" needs every enemy defeated first.
+class Exit is Interactable {
+    construct new(data) {
+        super(data)
+    }
+
+    prompt {
+        var next = GameState.levelIndex + 1
+        if (next >= GameState.levels.count) return "Claim the sanctum"
+        return "Descend to " + GameState.levels[next].title
+    }
+
+    interactRadius { 2.6 }
+
+    start() {
+        super.start()
+        _age = 0
+    }
+
+    interact(player) {
+        if (GameState.targetOf(name) == "clear" && GameState.aliveEnemies > 0) {
+            Sfx.play("denied")
+            Director.toast("The guardians still stand")
+            return
+        }
+        Sfx.play("confirm")
+        Director.completeLevel()
+    }
+
+    update() {
+        super.update()
+        _age = _age + Time.deltaTime
+        var p = transform.position
+        // A slow column of violet light marks the exit.
+        if (Fx.rng.float() < Time.deltaTime * 14) {
+            var a = Fx.rng.float(0, Num.pi * 2)
+            var r = Fx.rng.float(0.2, 1.2)
+            Fx.glow(p + Vec3.new(a.cos * r, 0.1, a.sin * r), Vec4.new(0.7, 0.45, 1, 0.9), 1)
+        }
+    }
+}
+
+GameObject.register(Chest)
+GameObject.register(Pickup)
+GameObject.register(Lever)
+GameObject.register(Gate)
+GameObject.register(Seal)
+GameObject.register(Exit)

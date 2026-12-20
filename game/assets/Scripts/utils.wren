@@ -1,7 +1,8 @@
 import "random" for Random
 import "core" for Time
-import "math" for Math, Vec3
+import "math" for Math, Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light
+import "fx" for Fx
 
 class StaticModel is GameObject {
     construct new(data) {
@@ -82,6 +83,49 @@ class LightSource is GameObject {
     }
 }
 
+// A flickering light that also draws its own flame and embers. Placed at a torch's flame.
+class Torch is LightSource {
+    construct new(data) {
+        super(data)
+    }
+
+    start() {
+        super.start()
+        _flameTimer = 0
+    }
+
+    update() {
+        super.update()
+
+        _flameTimer = _flameTimer - Time.deltaTime
+        if (_flameTimer <= 0) {
+            _flameTimer = 0.05
+            Fx.flame(transform.position)
+            if (Fx.rng.float() < 0.25) Fx.ember(transform.position + Vec3.up * 0.2)
+        }
+    }
+}
+
+// Dark top of a solid block of wall, so solid map cells read as solid from the top-down camera.
+class WallCap is GameObject {
+    construct new(data) {
+        super(data)
+
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
+    }
+
+    transform { _trx }
+    meshRenderer { _mr }
+
+    start() {
+        meshRenderer.highlight = Vec4.new(0.07, 0.055, 0.075, 0.93)
+    }
+
+    update() {}
+}
+
 class DynamicObject is GameObject {
     construct new(data) {
         super(data)
@@ -107,4 +151,6 @@ class DynamicObject is GameObject {
 GameObject.register(StaticModel)
 GameObject.register(InvisibleCollider)
 GameObject.register(LightSource)
+GameObject.register(Torch)
+GameObject.register(WallCap)
 GameObject.register(DynamicObject)

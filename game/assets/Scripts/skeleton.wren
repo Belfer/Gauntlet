@@ -2,9 +2,13 @@ import "random" for Random
 import "core" for Time
 import "device" for Input, Key
 import "math" for Math, Vec3, Quat, Mat4
+import "physics" for Physics, CollisionFlags
 import "framework" for GameObject, Transform, Camera, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 import "enemy" for Enemy, EnemyState
-import "player" for Player
+import "player" for Player, PlayerState
+import "gamestate" for GameState
+import "fx" for Fx, Sfx
+import "interactables" for Pickup
 
 class Skeleton is Enemy {
     construct new(data) {
@@ -15,17 +19,21 @@ class Skeleton is Enemy {
         super.onStateChange(oldState, newState)
     }
 
+    // Gold dropped on death.
+    loot { 1 }
+
     getHit(dir, dmg) {
         if (super.getHit(dir, dmg)) {
             controller.applyImpulse(Vec3.new(dir.x, 0, dir.z) * 10)
-            
+
             if (health > 0) {
                 _timer = 0.5
                 state = EnemyState.hit
 
             } else {
-                _timer = 5.0
+                _timer = 4.0
                 state = EnemyState.dead
+                Pickup.burst(transform.position + Vec3.up, transform.position.y, loot, 0)
             }
 
             return true
@@ -41,12 +49,20 @@ class Skeleton is Enemy {
 
         move = Vec3.new(0, 0, 0)
         moveSpeed = 2.5
+        animator.blendTime = 0.18
     }
 
     alignToMove() {
         if (move.sqrMagnitude > 0) {
             var angle = Math.degrees(move.x.atan(move.z))
             transform.rotation = Quat.euler(0, angle, 0)
+        }
+    }
+
+    faceTarget() {
+        if (target != null) {
+            var d = target.transform.position - transform.position
+            transform.rotation = Quat.euler(0, Math.degrees(d.x.atan(d.z)), 0)
         }
     }
 
@@ -62,6 +78,8 @@ class Skeleton is Enemy {
                 move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
             }
          }
+         // A player who walks up gets noticed even while idling.
+         super.update_roaming()
     }
 
     update_roaming() {
@@ -88,6 +106,7 @@ class Skeleton is Enemy {
 
         if (target != null) {
             move = (target.transform.position - transform.position).normalized
+            move.y = 0
         }
 
         alignToMove()
@@ -98,6 +117,7 @@ class Skeleton is Enemy {
 
         if (target != null) {
             move = (transform.position - target.transform.position).normalized
+            move.y = 0
         }
 
         alignToMove()
@@ -119,6 +139,7 @@ class Skeleton is Enemy {
     }
 
     onDeath() {
+        onRemoved()
         destroy()
     }
 
@@ -126,11 +147,10 @@ class Skeleton is Enemy {
         super.update_dead()
 
         move = Vec3.new(0, 0, 0)
-        //controller.width = 0.5
-        //controller.height = 0.1
 
         _timer = _timer - Time.deltaTime
         if (_timer <= 0) {
+            Fx.bigDust(transform.position, 10)
             onDeath()
         }
     }
@@ -145,6 +165,7 @@ class Skeleton is Enemy {
     }
 }
 
+// Keeps its distance and throws dark energy balls.
 class SkeletonMage is Skeleton {
     construct new(data) {
         super(data)
@@ -157,15 +178,22 @@ class SkeletonMage is Skeleton {
     shoot_anim { 4 }
     cheer_anim { 5 }
 
+    loot { 2 }
+
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
+
+        if (newState == EnemyState.attack) {
+            _cast = false
+            Sfx.at("spell_cast", transform.position, 0.6)
+        }
     }
 
     start() {
         super.start()
 
-        seekDistance = 10
-        attackDistance = 5
+        seekDistance = 12
+        attackDistance = 6
 
         _hat = GameObject.load("[assets]/GameObjects/Skeletons/Hat.gameobject")
         _staff = GameObject.load("[assets]/GameObjects/Skeletons/Staff.gameobject")
@@ -199,19 +227,27 @@ class SkeletonMage is Skeleton {
         animator.current = walking_anim
     }
 
+    staffTip { _staff.transform.position + Vec3.up * 0.6 }
+
     update_attack() {
         super.update_attack()
+        faceTarget()
 
         animator.looping = false
         animator.current = shoot_anim
 
+        Fx.spellCharge(staffTip)
+
         if (animator.hasEnded) {
             var spell = GameObject.load("[assets]/GameObjects/Skeletons/Spell.gameobject")
-            spell.transform.position = transform.position + Vec3.new(0, 1, 0)
-            spell.transform.scale = spell.transform.scale * 0.5
+            var origin = transform.position + Vec3.up * 1.2 + transform.rotation * Vec3.new(0, 0, 0.6)
+            spell.transform.position = origin
+            spell.transform.scale = spell.transform.scale * 0.7
             spell.target = Player
-            spell.direction = transform.rotation * Vec3.new(0, 0, 1)
-            spell.speed = 20
+            spell.owner = this
+            var aim = target != null ? target.transform.position + Vec3.up * 1.0 - origin : transform.rotation * Vec3.new(0, 0, 1)
+            spell.direction = aim.normalized
+            spell.speed = 11
             state = EnemyState.seeking
         }
     }
@@ -254,19 +290,188 @@ class SkeletonMage is Skeleton {
     }
 }
 
-class SkeletonMinion is Skeleton {
+// Runs in and swings. Shared by the quick minion and the armoured warrior.
+class SkeletonMelee is Skeleton {
     construct new(data) {
         super(data)
     }
+
+    idle_anim { 0 }
+    walking_anim { 1 }
+    hit_anim { 2 }
+    death_anim { 3 }
+    attack_anim { 4 }
+    cheer_anim { 5 }
+    running_anim { 6 }
+    attack2_anim { 7 }
+
+    // Tunables, overridden per type.
+    damage { 12 }
+    runSpeed { 3.6 }
+    windup { 0.45 }
+    weaponFile { "[assets]/GameObjects/Skeletons/Blade.gameobject" }
+    shieldFile { null }
+
+    onStateChange(oldState, newState) {
+        super.onStateChange(oldState, newState)
+
+        if (newState == EnemyState.attack) {
+            _swing = 0
+            _struck = false
+            _combo = (_combo + 1) % 2
+        }
+    }
+
+    start() {
+        super.start()
+
+        seekDistance = 14
+        attackDistance = 1.6
+        moveSpeed = runSpeed
+        _combo = 0
+        _cooldown = 0
+
+        _weapon = GameObject.load(weaponFile)
+        _shield = shieldFile != null ? GameObject.load(shieldFile) : null
+    }
+
+    update_idle() {
+        super.update_idle()
+        animator.looping = true
+        animator.current = idle_anim
+    }
+
+    update_roaming() {
+        super.update_roaming()
+        moveSpeed = 1.2
+        animator.looping = true
+        animator.current = walking_anim
+    }
+
+    update_seeking() {
+        moveSpeed = runSpeed
+        _cooldown = _cooldown - Time.deltaTime
+
+        if (target != null && target.state == PlayerState.dead) {
+            state = EnemyState.cheer
+            return
+        }
+        if (targetDistance > seekDistance) {
+            target = null
+            state = EnemyState.roaming
+            return
+        }
+        if (targetDistance < attackDistance && _cooldown <= 0) {
+            state = EnemyState.attack
+            return
+        }
+
+        if (target != null) {
+            move = target.transform.position - transform.position
+            move.y = 0
+            move = targetDistance < attackDistance * 0.8 ? Vec3.new(0, 0, 0) : move.normalized
+            faceTarget()
+        }
+
+        animator.looping = true
+        animator.current = move.sqrMagnitude > 0 ? running_anim : idle_anim
+    }
+
+    update_fleeing() {
+        state = EnemyState.seeking
+    }
+
+    update_attack() {
+        move = Vec3.new(0, 0, 0)
+        _swing = _swing + Time.deltaTime
+
+        animator.looping = false
+        animator.current = _combo == 0 ? attack_anim : attack2_anim
+
+        if (_swing < windup * 0.7) faceTarget()
+
+        if (!_struck && _swing >= windup) {
+            _struck = true
+            Sfx.at("swing", transform.position, 0.7)
+            var fwd = transform.rotation * Vec3.new(0, 0, 1)
+            if (target != null && targetDistance < attackDistance + 0.6) {
+                var to = (target.transform.position - transform.position).normalized
+                if (Vec3.dot(to, fwd) > 0.3) {
+                    if (target.getHit(fwd, damage)) {
+                        Sfx.at("hit", target.transform.position)
+                        Fx.sparks(target.transform.position + Vec3.up * 1.1, fwd)
+                    }
+                }
+            }
+        }
+
+        if (animator.hasEnded) {
+            _cooldown = 0.6
+            state = EnemyState.seeking
+        }
+    }
+
+    update_hit() {
+        super.update_hit()
+        animator.looping = false
+        animator.current = hit_anim
+    }
+
+    onDeath() {
+        super.onDeath()
+        _weapon.destroy()
+        if (_shield != null) _shield.destroy()
+    }
+
+    update_dead() {
+        super.update_dead()
+        animator.looping = false
+        animator.current = death_anim
+    }
+
+    update_cheer() {
+        super.update_cheer()
+        animator.looping = true
+        animator.current = cheer_anim
+    }
+
+    update() {
+        super.update()
+
+        var offset = Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, 0, 0), Vec3.new(0.01, 0.01, 0.01))
+        _weapon.transform.matrix = transform.matrix * animator.getBoneMatrix("handslot.r") * offset
+        if (_shield != null) _shield.transform.matrix = transform.matrix * animator.getBoneMatrix("handslot.l") * offset
+    }
+}
+
+class SkeletonMinion is SkeletonMelee {
+    construct new(data) {
+        super(data)
+    }
+
+    maxHealth { 60 }
+    damage { 8 }
+    runSpeed { 4.2 }
+    windup { 0.35 }
+}
+
+class SkeletonWarrior is SkeletonMelee {
+    construct new(data) {
+        super(data)
+    }
+
+    maxHealth { 175 }
+    damage { 18 }
+    runSpeed { 3 }
+    windup { 0.5 }
+    loot { 4 }
+    isBoss { true }
+    barHeight { 2.9 }
+    weaponFile { "[assets]/GameObjects/Skeletons/Axe.gameobject" }
+    shieldFile { "[assets]/GameObjects/Skeletons/Shield.gameobject" }
 }
 
 class SkeletonRogue is Skeleton {
-    construct new(data) {
-        super(data)
-    }
-}
-
-class SkeletonWarrior is Skeleton {
     construct new(data) {
         super(data)
     }

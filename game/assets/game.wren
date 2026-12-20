@@ -1,4 +1,7 @@
 import "core" for Data, DataTarget
+import "gamestate" for GameState
+import "fx" for Fx, Sfx
+import "director" for Director
 
 class Game {
     static config() {
@@ -9,9 +12,14 @@ class Game {
     }
     
     static init() {
+        GameState.init()
+        Sfx.init()
+        Fx.init()
+        Director.init()
     }
 
     static update() {
+        Director.update()
     }
 
     static render() {

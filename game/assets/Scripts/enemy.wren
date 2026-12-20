@@ -3,6 +3,8 @@ import "math" for Vec3
 import "physics" for Physics, CollisionFlags
 import "graphics" for Graphics
 import "character" for Character
+import "gamestate" for GameState
+import "fx" for Fx, Sfx
 
 class EnemyState {
     static idle { 0 }
@@ -35,19 +37,41 @@ class Enemy is Character {
         super.onStateChange(oldState, newState)
     }
 
+    // Health bar placement and style, read by the HUD.
+    barHeight { 2.4 }
+    isBoss { false }
+
     getHit(dir, dmg) {
-        if (state != EnemyState.dead && state != EnemyState.hit) {
+        // Hits still land while staggered, so player combos can chain.
+        if (state != EnemyState.dead) {
             super.getHit(dir, dmg)
+            flash()
+            // Getting hit from afar still makes them notice you.
+            if (target == null) target = GameState.player
+            if (health <= 0) onKilled()
             return true
         }
         return false
     }
 
+    onKilled() {
+        GameState.kills = GameState.kills + 1
+        Sfx.at("bones", transform.position)
+        Fx.death(transform.position)
+        Fx.shake(0.1)
+    }
+
+    // Called by subclasses right before the object is destroyed.
+    onRemoved() {
+        GameState.removeEnemy(this)
+    }
+
     start() {
         super.start()
 
+        GameState.addEnemy(this)
         state = EnemyState.idle
-        health = 100
+        health = maxHealth
         seekDistance = 10
         attackDistance = 2
 

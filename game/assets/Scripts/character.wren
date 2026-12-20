@@ -1,5 +1,5 @@
 import "core" for Time
-import "math" for Vec3
+import "math" for Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 
 class Character is GameObject {
@@ -14,6 +14,8 @@ class Character is GameObject {
         _att = addComponent(Attributes)
 
         _health = 100
+        _maxHealth = 100
+        _flash = 0
         _move = Vec3.new(0, 0, 0)
         _moveSpeed = 1
     }
@@ -28,6 +30,12 @@ class Character is GameObject {
 
     health { _health }
     health=(v) { _health = v }
+
+    maxHealth { _maxHealth }
+    maxHealth=(v) { _maxHealth = v }
+
+    // Brief white flash on the mesh when hit.
+    flash() { _flash = 1 }
 
     state { _state }
     state=(v) {
@@ -58,5 +66,10 @@ class Character is GameObject {
     start() {}
     update() {
         controller.moveVector = move * moveSpeed * Time.deltaTime
+
+        if (_flash > 0) {
+            _flash = _flash - Time.unscaledDeltaTime * 6
+            meshRenderer.highlight = Vec4.new(1, 0.95, 0.9, _flash > 0 ? _flash * 0.7 : 0)
+        }
     }
 }
