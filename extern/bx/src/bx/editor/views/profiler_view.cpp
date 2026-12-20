@@ -19,7 +19,7 @@ static int s_frame = 0;
 
 void ProfilerView::Present(bool& show)
 {
-    ImGui::Begin(ICON_FA_CHART_PIE"  Profiler", &show, ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin(ICON_FA_CHART_PIE "  Profiler###Profiler", &show, ImGuiWindowFlags_NoCollapse);
 
     // TODO: Fix moving frame number
     //s_frame++;

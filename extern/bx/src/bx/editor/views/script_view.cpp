@@ -53,6 +53,7 @@ namespace
 		std::vector<std::unique_ptr<Doc>> docs{};
 		i32 activeDoc = -1;
 		bool editorFocused = false;
+		f32 fontSize = 14.0f; // the code font, in pixels before the UI scale
 		String errorSignature{};
 		double lastDiskCheck = 0;
 		i32 closeDoc = -1;
@@ -144,6 +145,12 @@ namespace
 
 	void SaveSettings();
 	void SyncBreakpoints();
+
+	void SetFontSize(f32 size)
+	{
+		S().fontSize = std::clamp(std::round(size), 8.0f, 40.0f);
+		SaveSettings();
+	}
 	void BreakpointGutter(Doc& d, TextEditor::Decorator& dec);
 
 	// ---- Documents ----------------------------------------------------------------------------
@@ -334,9 +341,7 @@ namespace
 			else
 			{
 				SyncBreakpoints();
-				const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-				Runtime::Reload();
-				Scene::Load(scene);
+				Toolbar::ReloadScene();
 			}
 		}
 		return true;
@@ -606,12 +611,14 @@ namespace
 				bps += b.first + "|" + std::to_string(line) + "\n";
 		Data::SetString("Script Breakpoints", bps, DataTarget::EDITOR);
 		Data::SetBool("Script Break On Error", s.breakOnError, DataTarget::EDITOR);
+		Data::SetFloat("Script Font Size", s.fontSize, DataTarget::EDITOR);
 	}
 
 	void LoadSettings()
 	{
 		auto& s = S();
 		s.breakOnError = Data::GetBool("Script Break On Error", true, DataTarget::EDITOR);
+		s.fontSize = Data::GetFloat("Script Font Size", 14.0f, DataTarget::EDITOR);
 		ScriptDebug::SetBreakOnError(s.breakOnError);
 
 		std::istringstream bps(Data::GetString("Script Breakpoints", "", DataTarget::EDITOR));
@@ -761,14 +768,50 @@ namespace
 		else if (d.editor.HasTextHoverCallback())
 			d.editor.ClearTextHoverCallback();
 
-		const float statusH = ImGui::GetTextLineHeightWithSpacing() + 2;
-		ImGui::PushFont(MonoFont(), 0.0f);
+		auto& s = S();
+		const float statusH = ImGui::GetFrameHeightWithSpacing() + 2;
+		ImGui::PushFont(MonoFont(), s.fontSize);
 		d.editor.Render("##text", ImVec2(0, -statusH));
 		ImGui::PopFont();
 
+		// Ctrl+wheel over the code zooms it, instead of scrolling
+		const ImGuiIO& io = ImGui::GetIO();
+		if (io.KeyCtrl && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem))
+		{
+			ImGui::SetKeyOwner(ImGuiKey_MouseWheelY, ImGui::GetID("##zoom"));
+			if (io.MouseWheel != 0.0f)
+				SetFontSize(s.fontSize + (io.MouseWheel > 0.0f ? 1.0f : -1.0f));
+		}
+
 		const auto pos = d.editor.GetMainCursorPosition();
+		ImGui::AlignTextToFramePadding();
 		ImGui::TextDisabled("Ln %d, Col %d    %s%s", (i32)pos.line + 1, (i32)pos.index + 1, d.editor.GetLanguageName().c_str(),
 			d.readOnly ? "    read-only" : Dirty(d) ? "    unsaved" : "");
+
+		// Text size, bottom right
+		char size[16];
+		std::snprintf(size, sizeof(size), "%.0f px", s.fontSize);
+		const ImGuiStyle& style = ImGui::GetStyle();
+		const float buttonW = ImGui::GetFrameHeight();
+		const float sizeW = ImGui::CalcTextSize("00 px").x;
+		ImGui::SameLine(ImGui::GetContentRegionMax().x - buttonW * 2 - sizeW - style.ItemSpacing.x * 2);
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+		if (ImGui::Button(ICON_FA_MINUS "##smaller", ImVec2(buttonW, 0)))
+			SetFontSize(s.fontSize - 1.0f);
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+			ImGui::SetTooltip("Smaller text (Ctrl+-)");
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(sizeW);
+		if (ImGui::Selectable(size, false, ImGuiSelectableFlags_None, ImVec2(sizeW, 0)))
+			SetFontSize(14.0f);
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+			ImGui::SetTooltip("Text size. Click to reset (Ctrl+0)");
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_PLUS "##bigger", ImVec2(buttonW, 0)))
+			SetFontSize(s.fontSize + 1.0f);
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+			ImGui::SetTooltip("Bigger text (Ctrl+=, Ctrl+wheel)");
+		ImGui::PopStyleColor();
 	}
 
 	void CloseModal()
@@ -866,13 +909,19 @@ void ScriptView::Update(bool& showEditor, bool& showDebugger)
 				SaveDoc(*d);
 		if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_W, false))
 			RequestCloseDoc(s.activeDoc);
+		if (io.KeyCtrl && (ImGui::IsKeyPressed(ImGuiKey_Equal) || ImGui::IsKeyPressed(ImGuiKey_KeypadAdd)))
+			SetFontSize(s.fontSize + 1.0f);
+		if (io.KeyCtrl && (ImGui::IsKeyPressed(ImGuiKey_Minus) || ImGui::IsKeyPressed(ImGuiKey_KeypadSubtract)))
+			SetFontSize(s.fontSize - 1.0f);
+		if (io.KeyCtrl && (ImGui::IsKeyPressed(ImGuiKey_0, false) || ImGui::IsKeyPressed(ImGuiKey_Keypad0, false)))
+			SetFontSize(14.0f);
 	}
 }
 
 void ScriptView::Present(bool& show)
 {
 	auto& s = S();
-	PlaceFirstTimeOver(ICON_FA_LIST "  Scene", ImVec2(900, 600));
+	PlaceFirstTimeOver("###Scene", ImVec2(900, 600));
 	if (s.focusEditor)
 	{
 		ImGui::SetNextWindowFocus();
@@ -946,7 +995,7 @@ void ScriptView::Present(bool& show)
 void ScriptView::PresentDebugger(bool& show)
 {
 	auto& s = S();
-	PlaceFirstTimeOver(ICON_FA_TERMINAL "  Console", ImVec2(800, 320));
+	PlaceFirstTimeOver("###Console", ImVec2(800, 320));
 	if (s.focusDebug)
 	{
 		ImGui::SetNextWindowFocus();

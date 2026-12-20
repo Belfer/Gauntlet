@@ -3,13 +3,14 @@
         "Script Break On Error": true,
         "Toolbar Show Assets": true,
         "Toolbar Show Console": true,
-        "Toolbar Show Data": true,
+        "Toolbar Show Data": false,
         "Toolbar Show Debugger": true,
-        "Toolbar Show GameObjects": true,
+        "Toolbar Show Game": true,
         "Toolbar Show Inspector": true,
         "Toolbar Show Profiler": false,
         "Toolbar Show Scene": true,
         "Toolbar Show Script": true,
+        "Toolbar Show Types": false,
         "Toolbar Theme": false
     },
     "float": {

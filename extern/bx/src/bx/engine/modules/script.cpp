@@ -42,6 +42,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <algorithm>
 #include <functional>
 
 extern "C" {
@@ -102,6 +103,8 @@ struct NativeBase
 {
 	String name;
 	NativeSubclassFn onSubclass;
+	List<String> subclasses;
+	List<const void*> seen; // a class imported by other modules is found once per module
 };
 static List<NativeBase> s_nativeBases;
 
@@ -399,6 +402,23 @@ static bool IsAbstract(WrenVM* vm, ObjClass* classObj)
 		&& metaclass->methods.data[symbol].type != METHOD_NONE;
 }
 
+// Whether a class was declared in this module, rather than imported into it: some of its
+// methods' code belongs to the module that declared it (the rest is inherited).
+static bool DeclaredIn(ObjClass* classObj, ObjModule* module)
+{
+	bool anyBlock = false;
+	for (int i = 0; i < classObj->methods.count; i++)
+	{
+		const Method& method = classObj->methods.data[i];
+		if (method.type != METHOD_BLOCK || method.as.closure == nullptr)
+			continue;
+		anyBlock = true;
+		if (method.as.closure->fn->module == module)
+			return true;
+	}
+	return !anyBlock;
+}
+
 // Finds every top-level class in every loaded module that extends a native base, and hands it over.
 static void RegisterScriptSubclasses(WrenVM* vm)
 {
@@ -426,7 +446,7 @@ static void RegisterScriptSubclasses(WrenVM* vm)
 			if (IsAbstract(vm, classObj))
 				continue;
 
-			for (const auto& base : s_nativeBases)
+			for (auto& base : s_nativeBases)
 			{
 				if (className == base.name)
 					continue;
@@ -447,6 +467,11 @@ static void RegisterScriptSubclasses(WrenVM* vm)
 				wrenSetSlotNull(vm, 0);
 				vm->apiStack[0] = value;
 				WrenHandle* handle = wrenGetSlotHandle(vm, 0);
+				if (DeclaredIn(classObj, module) && std::find(base.seen.begin(), base.seen.end(), (const void*)classObj) == base.seen.end())
+				{
+					base.seen.push_back(classObj);
+					base.subclasses.push_back(moduleName + "." + className);
+				}
 				base.onSubclass(vm, handle, moduleName, className);
 			}
 		}
@@ -630,6 +655,21 @@ void Script::BeginClass(const char* className)
 void Script::EndClass()
 {
 	s_className = nullptr;
+}
+
+void Script::ForEachNativeBase(const std::function<void(const String& base, const List<String>& subclasses)>& fn)
+{
+	for (const auto& base : s_nativeBases)
+		fn(base.name, base.subclasses);
+}
+
+List<String> Script::GetComponentClassNames()
+{
+	List<String> names;
+	for (const auto& entry : s_componentClassWrappers)
+		names.push_back(entry.second.name);
+	std::sort(names.begin(), names.end());
+	return names;
 }
 
 void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper)

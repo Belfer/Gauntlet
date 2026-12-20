@@ -63,6 +63,12 @@ struct GameObjectData
 	String asset;
 	List<GameObjectProperty> properties;
 
+	// World-space boxes around the object's meshes and its collision shape, in metres.
+	// Written when saving so tools (and people reading the file) can see where things are
+	// and how much space they take; never read back. Both are all zero when there is none.
+	Box3 bounds;
+	Box3 colliderBounds;
+
 	static GameObjectData Load(const String& filepath);
 	static void Save(const String& filepath, const GameObjectData& data);
 };
@@ -95,6 +101,9 @@ public:
 	// The value in effect: own value, then its .gameobject asset(s), then the script default.
 	const GameObjectProperty* GetProperty(const String& name) const;
 	const GameObjectPropertyDecl* GetPropertyDecl(const String& name) const;
+
+	// Fills the world-space bounds written into saved files (see GameObjectData::bounds).
+	void ComputeBounds(Box3& meshBounds, Box3& colliderBounds) const;
 
 	inline void Bind() const
 	{
@@ -192,6 +201,10 @@ public:
 	static void RequestLoad(const String& filename);
 	static bool ApplyPendingLoad();
 	static const String& GetCurrentPath();
+
+	// The current scene as text, and back: the editor's undo history keeps these.
+	static String SaveToString();
+	static void LoadFromString(const String& text);
 
 	void Update();
 

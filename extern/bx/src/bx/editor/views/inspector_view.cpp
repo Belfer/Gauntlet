@@ -1149,7 +1149,7 @@ void InspectorView::Shutdown()
 
 void InspectorView::Present(bool& show)
 {
-	ImGui::Begin(ICON_FA_EDIT"  Inspector", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_EDIT "  Inspector###Inspector", &show, ImGuiWindowFlags_NoCollapse);
 
 	ObjectRef selected = Selection::GetSelected();
 

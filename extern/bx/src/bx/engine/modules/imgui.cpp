@@ -92,14 +92,11 @@ bool ImGuiImpl::Initialize(void* device)
     //io.Fonts->AddFontFromFileTTF(fontpath.c_str(), iconSize * UIScale, &config, icons_ranges);
 
 #ifdef BX_EDITOR_BUILD
-    // The panel layout is per user (editor/user, git-ignored). A fresh checkout
-    // starts from the layout committed in editor/defaults.
+    // The panel layout is per user (editor/user, git-ignored). Without one the editor
+    // builds its default layout (View > Reset layout builds it again).
     static String s_iniPath;
     s_iniPath = File::GetPath("[save]/imgui.ini");
     io.IniFilename = s_iniPath.c_str();
-
-    if (!File::Exists("[save]/imgui.ini") && File::Exists("[editor]/defaults/imgui.ini"))
-        ImGui::LoadIniSettingsFromDisk(File::GetPath("[editor]/defaults/imgui.ini").c_str());
 
 #else
     io.IniFilename = NULL;

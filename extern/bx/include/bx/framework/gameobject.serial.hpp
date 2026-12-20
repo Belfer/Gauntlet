@@ -15,6 +15,13 @@ void serialize(Archive& ar, GameObjectProperty& data)
 }
 
 template<class Archive>
+void serialize(Archive& ar, Box3& data)
+{
+	ar(cereal::make_nvp("min", data.min));
+	ar(cereal::make_nvp("max", data.max));
+}
+
+template<class Archive>
 void save(Archive& ar, const GameObjectData& data)
 {
 	ar(cereal::make_nvp("name", data.name));
@@ -23,6 +30,8 @@ void save(Archive& ar, const GameObjectData& data)
 	ar(cereal::make_nvp("components", data.components));
 	ar(cereal::make_nvp("asset", data.asset));
 	ar(cereal::make_nvp("properties", data.properties));
+	ar(cereal::make_nvp("bounds", data.bounds));
+	ar(cereal::make_nvp("colliderBounds", data.colliderBounds));
 }
 
 template<class Archive>
@@ -41,6 +50,9 @@ template <>
 class Serial<Scene>
 {
 public:
+	// Off for the editor's undo snapshots, which don't need the bounds tools read.
+	static inline bool writeBounds = true;
+
 	template <class Archive>
 	static void Save(Archive& ar, const Scene& data)
 	{
@@ -54,6 +66,8 @@ public:
 			gameObjWrapper.entity = gameObj->m_entity;
 			gameObjWrapper.asset = gameObj->m_asset;
 			gameObjWrapper.properties = gameObj->m_properties;
+			if (writeBounds)
+				gameObj->ComputeBounds(gameObjWrapper.bounds, gameObjWrapper.colliderBounds);
 
 			const auto& cmpPtrs = gameObj->m_entity.GetComponents();
 			gameObjWrapper.components.reserve(cmpPtrs.size());

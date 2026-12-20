@@ -9,7 +9,7 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 ## Highlights
 
 - **Custom engine (bx):** ECS, resource system, OpenGL 4.6 renderer, Bullet physics, a software audio mixer and Wren scripting.
-- **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Press F5 to play inside the editor.
+- **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the dockable Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to hot-reload them. Set breakpoints, step through code, and inspect the call stack and variables while the game is paused.
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
 - **Combat:** a four-hit combo with a heavy finisher, blocking, potions, and swings that knock mage spells back at their caster.
@@ -42,12 +42,20 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 | Mouse wheel (while flying) | Camera speed |
 | Shift | Move faster |
 | W / E / R | Move / rotate / scale gizmo |
-| F5 | Play / stop |
-| Shift + F1 | Release the mouse while playing |
+| Ctrl + Z / Ctrl + Y | Undo / redo |
+| Ctrl + D / Delete | Duplicate / delete the selected object |
+| Ctrl + S | Save the scene |
+| Ctrl + R | Reload scripts and the scene |
+| Ctrl + 1 to 7 | Show or hide Scene, Game, Inspector, Assets, Console, Script Editor, Debugger |
+| F5 / F6 / F7 | Play or stop / pause / next frame |
+| F11 | Maximize the game while playing |
+
+The game only gets keyboard and mouse input while the Game panel is focused: click it to play. View > Reset layout puts the panels back where they started.
 
 | Script editor | |
 |---|---|
 | Ctrl + S | Save (reloads scripts when not playing) |
+| Ctrl + wheel, Ctrl + = / - / 0 | Bigger / smaller / default text |
 | F9 or click the gutter | Toggle breakpoint |
 | F5 | Continue (while paused) |
 | F10 / F11 / Shift + F11 | Step over / into / out |
@@ -124,6 +132,8 @@ In the editor:
 
 The levels' skeletons, chests and torches come from the `.gameobject` assets in `game/assets/GameObjects`.
 
+Saved scenes also record each object's world-space `bounds` (its meshes) and `colliderBounds`, so tools can check placement without opening the editor. `GauntletEditor.exe --resave <scene>...` loads and saves scenes to refresh them; `tools/levelgen.py` runs it after generating the levels.
+
 ## Build
 
 Requires CMake 3.25+ and, on Windows, Visual Studio 2022. One build makes both `Gauntlet.exe` (the game) and `GauntletEditor.exe`.
@@ -159,7 +169,7 @@ Either way, the package holds `Gauntlet.exe`, `assets/`, `settings/game.json` an
 | `%APPDATA%/Gauntlet/system.json` | The player's window size | Game |
 | `%APPDATA%/Gauntlet/player.json` | Save game | Game scripts |
 | `editor/user/` | Editor layout, open scripts, its own window and play-mode saves | Editor (git-ignored) |
-| `editor/defaults/` | The layout a fresh checkout starts with | Committed |
+| `editor/defaults/` | The editor settings a fresh checkout starts with | Committed |
 
 Edit any of them in the editor's Settings panel. The files are plain JSON with sorted keys, so diffs stay small.
 

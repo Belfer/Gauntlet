@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bx/engine/core/type.hpp>
+
 struct ImFont;
 
 class Toolbar
@@ -15,6 +17,11 @@ public:
 	static bool IsPaused();
 	static bool ConsumeNextFrame();
 	static void StopPlaying();
+
+	// Opens another scene (saving this one first when it has changes).
+	static void OpenScene(const String& path);
+	// Reloads the scripts and the scene, keeping the undo history.
+	static void ReloadScene();
 
 	// Icon-only font rasterized at a large size, for crisp asset thumbnails.
 	static ImFont* GetLargeIconFont();

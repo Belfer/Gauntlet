@@ -37,6 +37,7 @@ public:
 	inline void SetRadius(f32 radius) { m_radius = radius; m_isDirty = true; }
 
 	inline f32 GetHeight() const { return m_height; }
+	inline Vec3 GetScale() const { return m_scale; }
 	inline void SetHeight(f32 height) { m_height = height; m_isDirty = true; }
 
 	inline ColliderAxis GetAxis() const { return m_axis; }

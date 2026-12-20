@@ -255,8 +255,7 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 	{
 		if (asset.extension == "scene")
 		{
-			const String& scene = Data::SetString("Current Scene", asset.path, DataTarget::EDITOR);
-			Scene::Load(scene);
+			Toolbar::OpenScene(asset.path);
 		}
 		else if (asset.extension == "wren")
 		{
@@ -504,7 +503,7 @@ void AssetsView::Present(bool& show)
 	static float leftPanelWidth = 200.0f;
 	static bool leftPanelActive = true;
 
-	ImGui::Begin(ICON_FA_IMAGES"  Assets", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_IMAGES "  Assets###Assets", &show, ImGuiWindowFlags_NoCollapse);
 
 	ImGui::BeginChild("left_panel", ImVec2(leftPanelWidth, 0), true);
 

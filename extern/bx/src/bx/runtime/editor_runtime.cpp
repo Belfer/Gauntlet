@@ -107,6 +107,34 @@ int Runtime::Launch(int argc, char** argv)
 		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 	}
 
+	// GauntletEditor --resave <scene> [<scene> ...]: load and save scenes, then exit. Saving
+	// refreshes the data the engine writes for tools, such as each object's world bounds.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--resave")
+			continue;
+
+		Reload();
+		bool ok = true;
+		for (int j = i + 1; j < argc && String(argv[j]).rfind("--", 0) != 0; j++)
+		{
+			try
+			{
+				Scene::RequestLoad(argv[j]); // clears the previous scene's objects first
+				Scene::ApplyPendingLoad();
+				Scene::Save(argv[j]);
+				BX_LOGI("Resaved {}", argv[j]);
+			}
+			catch (std::exception& e)
+			{
+				BX_LOGE("Failed to resave {}: {}", argv[j], e.what());
+				ok = false;
+			}
+		}
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
 	AssetManager::Initialize();
 	Toolbar::Initialize();
 

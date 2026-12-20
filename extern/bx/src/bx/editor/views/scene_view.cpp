@@ -1,6 +1,7 @@
 #include "bx/editor/views/scene_view.hpp"
 
 #include "bx/editor/core/selection.hpp"
+#include "bx/editor/core/command.hpp"
 #include "bx/editor/gizmos/transform_gizmo.hpp"
 
 #include <bx/engine/core/input.hpp>
@@ -215,14 +216,16 @@ void SceneView::Shutdown()
 
 static void Update(const ImVec2& size)
 {
-    Vec2 mousePos = Vec2(Input::GetMouseX(), Input::GetMouseY());
+    // ImGui's input, not the game's: the game's is tied to the Game panel while playing.
+    const ImVec2 imMouse = ImGui::GetIO().MousePos;
+    Vec2 mousePos = ImGui::IsMousePosValid() ? Vec2(imMouse.x, imMouse.y) : s_mousePos;
     f32 dx = s_mousePos.x - mousePos.x;
     f32 dy = s_mousePos.y - mousePos.y;
     s_mousePos = mousePos;
 
     Vec3 targetVelocity = Vec3(0, 0, 0);
 
-    if (Input::GetMouseButton(MouseButton::MOUSE_BUTTON_RIGHT))
+    if (ImGui::IsMouseDown(ImGuiMouseButton_Right))
     {
         f32 s = Data::GetFloat("Scene View Cam Look Speed", 0.5f, DataTarget::EDITOR);
         g_eulerAngles += Vec3(-dy * s, dx * s, 0);
@@ -235,18 +238,18 @@ static void Update(const ImVec2& size)
         if (wheel != 0.0f)
             g_camSpeedScale = Math::Clamp(g_camSpeedScale * (wheel > 0.0f ? 1.2f : 1.0f / 1.2f), 0.1f, 10.0f);
 
-        Vec3 move = Vec3(Input::GetAxis(GamepadAxis::STICK_LEFT_X), 0, -Input::GetAxis(GamepadAxis::STICK_LEFT_Y));
-        if (Input::GetKey(Key::W))
+        Vec3 move = Vec3(0, 0, 0);
+        if (ImGui::IsKeyDown(ImGuiKey_W))
             move.z = 1.0f;
-        if (Input::GetKey(Key::S))
+        if (ImGui::IsKeyDown(ImGuiKey_S))
             move.z = -1.0f;
-        if (Input::GetKey(Key::Q))
+        if (ImGui::IsKeyDown(ImGuiKey_Q))
             move.y = -1.0f;
-        if (Input::GetKey(Key::E))
+        if (ImGui::IsKeyDown(ImGuiKey_E))
             move.y = 1.0f;
-        if (Input::GetKey(Key::D))
+        if (ImGui::IsKeyDown(ImGuiKey_D))
             move.x = -1.0f;
-        if (Input::GetKey(Key::A))
+        if (ImGui::IsKeyDown(ImGuiKey_A))
             move.x = 1.0f;
 
         f32 lsq = move.SqrMagnitude();
@@ -460,6 +463,7 @@ static void PasteSceneClipboard()
         {
             const auto& copy = GameObject::Duplicate(GameObject::Find(Scene::GetCurrent(), id));
             Selection::SetSelected(Object<Entity>(copy.GetEntity()));
+            SceneUndo::MarkChanged(("Paste " + copy.GetName()).c_str());
         }
     }
     catch (...) {}
@@ -487,6 +491,7 @@ static void LoadGameObject(const char* path)
             trx.SetPosition(g_sceneTrx.GetPosition() + g_sceneTrx.GetRotation() * Vec3(0, 0, 5));
         }
         Selection::SetSelected(Object<Entity>(obj.GetEntity()));
+        SceneUndo::MarkChanged(("Place " + obj.GetName()).c_str());
     }
     catch (std::exception& e)
     {
@@ -539,7 +544,7 @@ void SceneView::Present(bool& show)
     EntityId deletedId = INVALID_ENTITY_ID;
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-    ImGui::Begin(ICON_FA_LIST"  Scene", &show, ImGuiWindowFlags_NoDecoration);
+    ImGui::Begin(ICON_FA_CUBES "  Scene###Scene", &show, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     ImGui::PopStyleVar(1);
 
     if (ImGui::BeginDragDropTargetCustom(ImGui::GetCurrentWindow()->ContentRegionRect, ImGui::GetCurrentWindow()->ID))
@@ -621,10 +626,12 @@ void SceneView::Present(bool& show)
             PasteSceneClipboard();
         }
 
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && ImGui::IsKeyPressed(ImGuiKey_S))
+        // Ctrl+D duplicates the selected object
+        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && ImGui::IsKeyPressed(ImGuiKey_D, false) && Selection::GetSelected().Is<Entity>())
         {
-            const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-            Scene::Save(scene);
+            const auto& copy = GameObject::Duplicate(GameObject::Find(Scene::GetCurrent(), Selection::GetSelected().As<Entity>()->GetId()));
+            Selection::SetSelected(Object<Entity>(copy.GetEntity()));
+            SceneUndo::MarkChanged(("Duplicate " + copy.GetName()).c_str());
         }
 
         if (ImGui::IsKeyPressed(ImGuiKey_Delete))
@@ -638,7 +645,7 @@ void SceneView::Present(bool& show)
     
     ImGui::End();
 
-	ImGui::Begin("Hierarchy", &show, ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(ICON_FA_LIST "  Hierarchy###Hierarchy", &show, ImGuiWindowFlags_NoCollapse);
     ImGui::BeginChild("panel", ImVec2(0, 0), true);
 
     if (ImGui::BeginDragDropTargetCustom(ImGui::GetCurrentWindow()->ContentRegionRect, ImGui::GetCurrentWindow()->ID))
@@ -678,12 +685,14 @@ void SceneView::Present(bool& show)
 
             if (ImGui::BeginPopupContextItem())
             {
-                if (ImGui::MenuItem("Duplicate"))
+                if (ImGui::MenuItem("Duplicate", "Ctrl+D"))
                 {
-                    GameObject::Duplicate(*gameObj);
+                    const auto& copy = GameObject::Duplicate(*gameObj);
+                    Selection::SetSelected(Object<Entity>(copy.GetEntity()));
+                    SceneUndo::MarkChanged(("Duplicate " + copy.GetName()).c_str());
                 }
 
-                if (ImGui::MenuItem("Delete"))
+                if (ImGui::MenuItem("Delete", "Del"))
                 {
                     deletedId = gameObj->GetEntity().GetId();
                 }
@@ -714,6 +723,12 @@ void SceneView::Present(bool& show)
             Selection::ClearSelection();
         }
 
+        String name = "object";
+        for (const auto* gameObj : Scene::GetCurrent().GetGameObjects())
+            if (gameObj->GetEntity().GetId() == deletedId)
+                name = gameObj->GetName();
+
         Entity(deletedId).Destroy();
+        SceneUndo::MarkChanged(("Delete " + name).c_str());
     }
 }

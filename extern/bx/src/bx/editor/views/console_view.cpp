@@ -27,7 +27,7 @@ void ConsoleView::Present(bool& show)
 	//ImGui::End();
 
     ImGui::SetNextWindowSize(ImVec2(520, 600), ImGuiCond_FirstUseEver);
-    ImGui::Begin(ICON_FA_TERMINAL"  Console", &show, ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin(ICON_FA_TERMINAL "  Console###Console", &show, ImGuiWindowFlags_NoCollapse);
     //if (!ImGui::Begin(title, p_open))
     //{
     //    ImGui::End();

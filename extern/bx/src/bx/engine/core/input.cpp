@@ -22,6 +22,9 @@ static bool mousebuttons_down_changed[nr_mousebuttons];
 static float mousepos[2];
 static bool gamepad_connected;
 
+static float viewport_origin[2] = { 0.0f, 0.0f };
+static bool input_active = true;
+
 void joystick_callback(int joy, int event) {}
 void cursor_position_callback(GLFWwindow* window, double xpos, double ypos)
 {
@@ -101,9 +104,21 @@ void Input::Poll()
 		gamepad_connected = glfwGetGamepadState(0, &gamepad_state);
 }
 
+void Input::SetViewport(float x, float y, bool active)
+{
+	viewport_origin[0] = x;
+	viewport_origin[1] = y;
+	input_active = active;
+}
+
+void Input::ClearViewport()
+{
+	SetViewport(0.0f, 0.0f, true);
+}
+
 float Input::GetAxis(GamepadAxis axis)
 {
-	if (!gamepad_connected) return 0.0;
+	if (!gamepad_connected || !input_active) return 0.0;
 
 	int axis_id = int(axis);
 	BX_ENSURE(axis_id >= 0 && axis_id <= GLFW_GAMEPAD_AXIS_LAST);
@@ -112,7 +127,7 @@ float Input::GetAxis(GamepadAxis axis)
 
 bool Input::GetButton(GamepadButton button)
 {
-	if (!gamepad_connected) return false;
+	if (!gamepad_connected || !input_active) return false;
 
 	int button_id = int(button);
 	BX_ENSURE(button_id >= 0 && button_id <= GLFW_GAMEPAD_BUTTON_LAST);
@@ -121,7 +136,7 @@ bool Input::GetButton(GamepadButton button)
 
 bool Input::GetButtonOnce(GamepadButton button)
 {
-	if (!gamepad_connected) return false;
+	if (!gamepad_connected || !input_active) return false;
 
 	int button_id = int(button);
 	BX_ENSURE(button_id >= 0 && button_id <= GLFW_GAMEPAD_BUTTON_LAST);
@@ -133,13 +148,13 @@ bool Input::GetButtonOnce(GamepadButton button)
 bool Input::GetKey(Key key)
 {
 	BX_ENSURE(key >= GLFW_KEY_SPACE && key <= GLFW_KEY_LAST);
-	return keys_down[key];
+	return input_active && keys_down[key];
 }
 
 bool Input::GetKeyOnce(Key key)
 {
 	BX_ENSURE(key >= GLFW_KEY_SPACE && key <= GLFW_KEY_LAST);
-	return keys_down[key] && !prev_keys_down[key];
+	return input_active && keys_down[key] && !prev_keys_down[key];
 }
 
 bool Input::GetMouse()
@@ -149,22 +164,22 @@ bool Input::GetMouse()
 
 bool Input::GetMouseButton(MouseButton button)
 {
-	return mousebuttons_down[int(button)];
+	return input_active && mousebuttons_down[int(button)];
 }
 
 bool Input::GetMouseButtonOnce(MouseButton button)
 {
-	return mousebuttons_down[int(button)] && !prev_mousebuttons_down[int(button)];
+	return input_active && mousebuttons_down[int(button)] && !prev_mousebuttons_down[int(button)];
 }
 
 float Input::GetMouseX()
 {
-	return static_cast<float>(mousepos[0]);
+	return static_cast<float>(mousepos[0] - viewport_origin[0]);
 }
 
 float Input::GetMouseY()
 {
-	return static_cast<float>(mousepos[1]);
+	return static_cast<float>(mousepos[1] - viewport_origin[1]);
 }
 
 int Input::GetNumTouches()

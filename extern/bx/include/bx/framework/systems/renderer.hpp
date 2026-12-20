@@ -36,6 +36,11 @@ public:
 	// Call after CollectDrawCommands.
 	void RenderView(const ::RenderView& view);
 
+	// Where the game's cameras and UI draw: the editor's Game panel sets its texture and size.
+	// With no output set (the game runtime) they draw to the window.
+	static void SetOutput(GraphicsHandle color, GraphicsHandle depth, u32 width, u32 height);
+	static void ClearOutput();
+
 	// Used by RenderContext.
 	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);
 	GraphicsHandle GetGlobalResources() const;

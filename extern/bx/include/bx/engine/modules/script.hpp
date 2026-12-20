@@ -40,6 +40,8 @@ struct ComponentClassWrapper
 	using GetComponentFn = void(*)(WrenVM*, Entity);
 	using RemoveComponentFn = void(*)(WrenVM*, Entity);
 
+	String name; // the component's script class name
+
 	HasComponentFn hasComponentFn = nullptr;
 	AddComponentFn addComponentFn = nullptr;
 	GetComponentFn getComponentFn = nullptr;
@@ -56,6 +58,11 @@ public:
 	// After the scripts compile, every class that extends one (directly or not) is passed to its callback,
 	// so scripts need no register call.
 	static void RegisterNativeBase(const char* baseClassName, NativeSubclassFn onSubclass);
+
+	// For the editor's Types view: each native base with the script classes that extend it
+	// ("module.Class"), and the component classes scripts can use.
+	static void ForEachNativeBase(const std::function<void(const String& base, const List<String>& subclasses)>& fn);
+	static List<String> GetComponentClassNames();
 
 	// Runs the RenderPipeline subclass called className for the camera being rendered (see
 	// RenderContext). Returns false, so the engine can use its own pipeline, when there is no
@@ -756,6 +763,7 @@ void Script::BeginComponentClass(const char* className)
 	Script::BeginClass<TCmp>(className);
 
 	ComponentClassWrapper wrapper;
+	wrapper.name = className;
 	wrapper.hasComponentFn = [](WrenVM* vm, Entity e)
 	{
 		ScriptArg<bool>::Set(vm, 0, e.HasComponent<TCmp>());

@@ -208,6 +208,11 @@ public:
 	/// </summary>
 	static void ResetPadLightbarColor();
 
+	/// The editor's Game panel: mouse positions are reported relative to (x, y), and while
+	/// active is false (the panel is not focused) keys, buttons and the gamepad read as released.
+	static void SetViewport(float x, float y, bool active);
+	static void ClearViewport();
+
 private:
 	friend class Runtime;
 

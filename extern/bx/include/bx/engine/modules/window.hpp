@@ -11,6 +11,10 @@ public:
 
 	static void SetWidth(int width);
 	static void SetHeight(int height);
+
+	// The editor's Game panel: while set, the game sees the panel's size, not the window's.
+	static void SetOverride(int width, int height);
+	static void ClearOverride();
 };
 
 ENUM(CursorMode, NORMAL, HIDDEN, DISABLED, CAPTURED);

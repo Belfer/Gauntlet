@@ -510,6 +510,42 @@ void Renderer::UpdateAnimators()
         });
 }
 
+namespace
+{
+    struct Output
+    {
+        GraphicsHandle color = INVALID_GRAPHICS_HANDLE;
+        GraphicsHandle depth = INVALID_GRAPHICS_HANDLE;
+        i32 width = 0;
+        i32 height = 0;
+    };
+    Output s_output;
+
+    void GetOutputSize(i32& w, i32& h)
+    {
+        if (s_output.width > 0)
+        {
+            w = s_output.width;
+            h = s_output.height;
+        }
+        else
+            Window::GetSize(&w, &h);
+    }
+}
+
+void Renderer::SetOutput(GraphicsHandle color, GraphicsHandle depth, u32 width, u32 height)
+{
+    s_output.color = color;
+    s_output.depth = depth;
+    s_output.width = (i32)Math::Max(width, 1u);
+    s_output.height = (i32)Math::Max(height, 1u);
+}
+
+void Renderer::ClearOutput()
+{
+    s_output = Output();
+}
+
 void Renderer::UpdateCameras()
 {
     m_impl->views.clear();
@@ -518,7 +554,7 @@ void Renderer::UpdateCameras()
         [&](Entity entity, const Transform& trx, Camera& cam)
         {
             i32 width, height;
-            Window::GetSize(&width, &height);
+            GetOutputSize(width, height);
             cam.SetAspect((f32)width / (height == 0 ? 1.0f : (f32)height));
 
             Vec3 fwd = trx.GetRotation() * Vec3::Forward();
@@ -914,7 +950,7 @@ void Renderer::Render()
     Graphics::UpdateDebugLines();
 
     i32 w, h;
-    Window::GetSize(&w, &h);
+    GetOutputSize(w, h);
     for (const auto& view : m_impl->views)
     {
         ::RenderView rv;
@@ -924,13 +960,15 @@ void Renderer::Render()
         rv.viewProjMtx = view.viewProjMtx;
         rv.width = (u32)Math::Max(w, 1);
         rv.height = (u32)Math::Max(h, 1);
+        rv.target = s_output.color;
+        rv.depth = s_output.depth;
         RenderView(rv);
 
         UI::SetCamera(view.viewProjMtx, (f32)w, (f32)h);
     }
 
     // The game UI goes on top of the (last) view.
-    Graphics::SetRenderTarget(INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE);
+    Graphics::SetRenderTarget(s_output.color, s_output.depth);
     const f32 viewport[] = { 0.0f, 0.0f, (f32)w, (f32)h };
     Graphics::SetViewport(viewport);
     UI::Render();

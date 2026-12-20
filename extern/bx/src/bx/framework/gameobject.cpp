@@ -11,6 +11,10 @@
 
 #include "bx/framework/gameobject.serial.hpp"
 #include "bx/framework/systems/particles.hpp"
+#include "bx/framework/components/transform.hpp"
+#include "bx/framework/components/mesh_filter.hpp"
+#include "bx/framework/components/collider.hpp"
+#include "bx/framework/resources/mesh.hpp"
 
 #include <cstring>
 #include <fstream>
@@ -139,6 +143,125 @@ const GameObjectProperty* GameObjectBase::GetProperty(const String& name) const
 const GameObjectPropertyDecl* GameObjectBase::GetPropertyDecl(const String& name) const
 {
 	return GameObject::FindPropertyDecl(m_className, name);
+}
+
+namespace
+{
+	struct BoundsBuilder
+	{
+		bool empty = true;
+		Box3 box;
+
+		void Add(const Vec3& p)
+		{
+			if (empty)
+			{
+				box = Box3(p, p);
+				empty = false;
+				return;
+			}
+			box.min = Vec3(std::min(box.min.x, p.x), std::min(box.min.y, p.y), std::min(box.min.z, p.z));
+			box.max = Vec3(std::max(box.max.x, p.x), std::max(box.max.y, p.y), std::max(box.max.z, p.z));
+		}
+
+		// The eight corners of a local box, through a column-major matrix.
+		void AddBox(const Mat4& m, const Vec3& mn, const Vec3& mx)
+		{
+			for (i32 i = 0; i < 8; ++i)
+			{
+				const Vec3 p((i & 1) ? mx.x : mn.x, (i & 2) ? mx.y : mn.y, (i & 4) ? mx.z : mn.z);
+				Add(Vec3(
+					m.basis[0].x * p.x + m.basis[1].x * p.y + m.basis[2].x * p.z + m.basis[3].x,
+					m.basis[0].y * p.x + m.basis[1].y * p.y + m.basis[2].y * p.z + m.basis[3].y,
+					m.basis[0].z * p.x + m.basis[1].z * p.y + m.basis[2].z * p.z + m.basis[3].z));
+			}
+		}
+
+		Box3 Result() const { return empty ? Box3() : box; }
+	};
+
+	bool LocalBounds(const List<Vec3>& vertices, Vec3& mn, Vec3& mx)
+	{
+		if (vertices.empty())
+			return false;
+		mn = mx = vertices[0];
+		for (const auto& v : vertices)
+		{
+			mn = Vec3(std::min(mn.x, v.x), std::min(mn.y, v.y), std::min(mn.z, v.z));
+			mx = Vec3(std::max(mx.x, v.x), std::max(mx.y, v.y), std::max(mx.z, v.z));
+		}
+		return true;
+	}
+}
+
+void GameObjectBase::ComputeBounds(Box3& meshBounds, Box3& colliderBounds) const
+{
+	meshBounds = Box3();
+	colliderBounds = Box3();
+	if (!m_entity.IsValid() || !m_entity.HasComponent<Transform>())
+		return;
+
+	const auto& trx = m_entity.GetComponent<Transform>();
+	const Mat4& world = trx.GetMatrix();
+
+	// Meshes: same matrices as the renderer (world * mesh node matrix).
+	if (m_entity.HasComponent<MeshFilter>())
+	{
+		BoundsBuilder b;
+		for (const auto& mesh : m_entity.GetComponent<MeshFilter>().GetMeshes())
+		{
+			if (!mesh.IsValid())
+				continue;
+			const auto& data = mesh.GetData();
+			Vec3 mn, mx;
+			if (LocalBounds(data.GetVertices(), mn, mx))
+				b.AddBox(world * data.GetMatrix(), mn, mx);
+		}
+		meshBounds = b.Result();
+	}
+
+	// Collider: same as physics, which uses the position and rotation but not the scale.
+	if (m_entity.HasComponent<Collider>())
+	{
+		const auto& coll = m_entity.GetComponent<Collider>();
+		Vec3 pos, scl;
+		Quat rot;
+		Mat4::Decompose(world, pos, rot, scl);
+		const Mat4 rigid = Mat4::TRS(pos, rot, Vec3(1, 1, 1)) * Mat4::Translate(coll.GetCenter());
+
+		BoundsBuilder b;
+		switch (coll.GetShape())
+		{
+		case ColliderShape::BOX:
+			b.AddBox(rigid, coll.GetSize() * -1.0f, coll.GetSize());
+			break;
+		case ColliderShape::SPHERE:
+		case ColliderShape::CAPSULE:
+		{
+			const f32 r = coll.GetRadius() + (coll.GetShape() == ColliderShape::CAPSULE ? coll.GetHeight() * 0.5f : 0.0f);
+			b.AddBox(rigid, Vec3(-r, -r, -r), Vec3(r, r, r));
+			break;
+		}
+		case ColliderShape::MESH:
+			if (coll.GetMesh().IsValid())
+			{
+				// Physics reads mesh vertices Z-up and swaps them to Y-up, then applies the collider scale.
+				Vec3 mn, mx;
+				if (LocalBounds(coll.GetMesh().GetData().GetVertices(), mn, mx))
+				{
+					const Vec3 s = coll.GetScale();
+					const Vec3 a(mn.x * s.x, mn.z * s.y, -mx.y * s.z);
+					const Vec3 c(mx.x * s.x, mx.z * s.y, -mn.y * s.z);
+					b.AddBox(rigid, Vec3(std::min(a.x, c.x), std::min(a.y, c.y), std::min(a.z, c.z)),
+						Vec3(std::max(a.x, c.x), std::max(a.y, c.y), std::max(a.z, c.z)));
+				}
+			}
+			break;
+		default:
+			break;
+		}
+		colliderBounds = b.Result();
+	}
 }
 
 void GameObjectBase::Destroy()
@@ -294,6 +417,7 @@ void GameObject::Save(const GameObjectBase& gameObj, const String& filepath)
 	gameObjData.className = gameObj.GetClassName();
 	gameObjData.entity = Entity::Invalid();
 	gameObjData.properties = gameObj.GetProperties();
+	gameObj.ComputeBounds(gameObjData.bounds, gameObjData.colliderBounds);
 	// Saving an object back over its own asset must not make the asset point at itself.
 	gameObjData.asset = gameObj.GetAsset() == filepath ? GameObjectData::Load(filepath).asset : gameObj.GetAsset();
 
@@ -353,6 +477,56 @@ void Scene::RequestLoad(const String& filename)
 	g_pendingScenePath = filename;
 }
 
+// Destroy every object of the current level. The EntityDestroyed receiver
+// removes each one from m_gameObjects, so iterate copies.
+static void DestroyAllObjects(Scene& scene, List<GameObjectBase*> objects, const List<GameObjectBase*>& pendingRemoved)
+{
+	objects.insert(objects.end(), pendingRemoved.begin(), pendingRemoved.end());
+	for (auto* gameObj : objects)
+	{
+		Entity entity = gameObj->GetEntity();
+		if (entity.IsValid())
+			entity.Destroy();
+	}
+	Particles::Clear();
+}
+
+String Scene::SaveToString()
+{
+	std::ostringstream stream;
+	Serial<Scene>::writeBounds = false;
+	try
+	{
+		cereal::JSONOutputArchive ar(stream);
+		ar(cereal::make_nvp("scene", g_currentScene));
+	}
+	catch (cereal::Exception& e)
+	{
+		BX_LOGW("Failed to save the scene to text: {}", e.what());
+	}
+	Serial<Scene>::writeBounds = true;
+	return stream.str();
+}
+
+void Scene::LoadFromString(const String& text)
+{
+	DestroyAllObjects(g_currentScene, g_currentScene.m_gameObjects, g_currentScene.m_pendingRemoved);
+
+	g_currentScene.m_gameObjects.clear();
+	g_currentScene.m_pendingAdded.clear();
+	g_currentScene.m_pendingRemoved.clear();
+	try
+	{
+		std::istringstream stream(text);
+		cereal::JSONInputArchive ar(stream);
+		ar(cereal::make_nvp("scene", g_currentScene));
+	}
+	catch (cereal::Exception& e)
+	{
+		BX_LOGW("Failed to load the scene from text: {}", e.what());
+	}
+}
+
 bool Scene::ApplyPendingLoad()
 {
 	if (g_pendingScenePath.empty())
@@ -361,18 +535,7 @@ bool Scene::ApplyPendingLoad()
 	const String filename = g_pendingScenePath;
 	g_pendingScenePath.clear();
 
-	// Destroy every object of the current level. The EntityDestroyed receiver
-	// removes each one from m_gameObjects, so iterate copies.
-	List<GameObjectBase*> objects = g_currentScene.m_gameObjects;
-	objects.insert(objects.end(), g_currentScene.m_pendingRemoved.begin(), g_currentScene.m_pendingRemoved.end());
-	for (auto* gameObj : objects)
-	{
-		Entity entity = gameObj->GetEntity();
-		if (entity.IsValid())
-			entity.Destroy();
-	}
-
-	Particles::Clear();
+	DestroyAllObjects(g_currentScene, g_currentScene.m_gameObjects, g_currentScene.m_pendingRemoved);
 	Load(filename);
 	return true;
 }

@@ -7,6 +7,9 @@
 #include "bx/editor/views/assets_view.hpp"
 #include "bx/editor/views/settings_view.hpp"
 #include "bx/editor/views/gameobject_view.hpp"
+#include "bx/editor/views/game_view.hpp"
+#include "bx/editor/core/command.hpp"
+#include "bx/editor/core/selection.hpp"
 #include "bx/editor/views/console_view.hpp"
 #include "bx/editor/views/script_view.hpp"
 #include "bx/editor/views/package_view.hpp"
@@ -17,6 +20,8 @@
 #include <bx/engine/core/time.hpp>
 #include <bx/engine/core/version.hpp>
 #include <bx/engine/core/data.hpp>
+#include <bx/engine/core/file.hpp>
+#include <bx/engine/core/math.hpp>
 #include <bx/engine/core/application.hpp>
 #include <bx/engine/modules/window.hpp>
 #include <bx/engine/modules/script.hpp>
@@ -31,13 +36,16 @@
 #include <implot.h>
 #include <IconsFontAwesome5.h>
 
+#include <cmath>
 #include <cstdlib>
+#include <cstring>
 
 static bool playing = false;
 static bool paused = false;
 static float ui_scale = 1.0f;
 
-static bool show_gameobjects = true;
+static bool show_types = false;
+static bool show_game = true;
 static bool show_scene = true;
 static bool show_inspector = true;
 static bool show_assets = true;
@@ -47,14 +55,20 @@ static bool show_profiler = false;
 static bool show_script = false;
 static bool show_debug = false;
 static bool show_package = false;
-//static bool show_settings = false;
 
 static float ok_timer = 0.0f;
+static float maximized_hint = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
+static bool reset_layout = false;
+static SizeType saved_position = 0; // the undo position the scene file matches
 static ImFont* g_largeIconFont = nullptr;
 static ImFont* g_monoFont = nullptr;
 static ImFont* g_boldFont = nullptr;
+
+static const ImVec4 ACCENT = ImVec4(0.950f, 0.620f, 0.220f, 1.00f);
+static const ImVec4 ERROR_COLOR = ImVec4(0.95f, 0.30f, 0.28f, 1.00f);
+static const ImVec4 OK_COLOR = ImVec4(0.40f, 0.85f, 0.45f, 1.00f);
 
 static void StyleLight();
 static void StyleDark();
@@ -65,32 +79,88 @@ static void Tooltip(const char* tooltip)
 		ImGui::SetTooltip("%s", tooltip);
 }
 
+static const String& CurrentScene()
+{
+	return Data::GetString("Current Scene", "", DataTarget::EDITOR);
+}
+
+static String SceneName(const String& path)
+{
+	const SizeType slash = path.find_last_of("/\\");
+	const String file = slash == String::npos ? path : path.substr(slash + 1);
+	const SizeType dot = file.find_last_of('.');
+	return dot == String::npos ? file : file.substr(0, dot);
+}
+
+static bool IsSceneModified()
+{
+	return CommandHistory::GetPosition() != saved_position;
+}
+
+static void SaveScene()
+{
+	Scene::Save(CurrentScene());
+	saved_position = CommandHistory::GetPosition();
+}
+
+static void ReloadAll(bool clearHistory)
+{
+	Runtime::Reload();
+	Scene::Load(CurrentScene());
+	SceneUndo::Rebase(clearHistory);
+	if (clearHistory)
+		saved_position = 0;
+}
+
 // Enter or leave play mode. Entering saves the scene; leaving reloads it,
 // so anything that happened while playing is discarded.
 static void TogglePlay()
 {
 	playing = !playing;
-	const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
 
 	if (playing)
 	{
-		Scene::Save(scene);
-		Window::SetCursorMode(CursorMode::HIDDEN);
+		SaveScene();
+		GameView::OnPlay();
+		show_game = true;
 	}
 	else
 	{
 		paused = false;
+		GameView::OnStop();
 		Audio::StopAll();
-		Runtime::Reload();
-		Scene::Load(scene);
-		Window::SetCursorMode(CursorMode::NORMAL);
+		ReloadAll(false);
 	}
+}
+
+void Toolbar::OpenScene(const String& path)
+{
+	if (path == CurrentScene())
+		return;
+	if (playing)
+		TogglePlay();
+	if (IsSceneModified())
+		SaveScene();
+
+	Data::SetString("Current Scene", path, DataTarget::EDITOR);
+	Selection::ClearSelection();
+	ReloadAll(true);
 }
 
 static void SelectTheme()
 {
 	if (theme) StyleLight();
 	else StyleDark();
+}
+
+void Toolbar::ReloadScene()
+{
+	ReloadAll(false);
+}
+
+static void OpenScene(const String& path)
+{
+	Toolbar::OpenScene(path);
 }
 
 void Toolbar::Reset()
@@ -143,7 +213,8 @@ void Toolbar::Initialize()
 {
 	ui_scale = Data::GetFloat("Toolbar UI Scale", 1.0f, DataTarget::EDITOR);
 
-	show_gameobjects = Data::GetBool("Toolbar Show GameObjects", true, DataTarget::EDITOR);
+	show_types = Data::GetBool("Toolbar Show Types", false, DataTarget::EDITOR);
+	show_game = Data::GetBool("Toolbar Show Game", true, DataTarget::EDITOR);
 	show_scene = Data::GetBool("Toolbar Show Scene", true, DataTarget::EDITOR);
 	show_inspector = Data::GetBool("Toolbar Show Inspector", true, DataTarget::EDITOR);
 	show_assets = Data::GetBool("Toolbar Show Assets", true, DataTarget::EDITOR);
@@ -207,13 +278,16 @@ void Toolbar::Shutdown()
 {
 	ImPlot::DestroyContext();
 
+	GameView::Shutdown();
 	InspectorView::Shutdown();
 	ScriptView::Shutdown();
 	Packager::Shutdown();
+	CommandHistory::Clear();
 
 	Data::SetFloat("Toolbar UI Scale", ui_scale, DataTarget::EDITOR);
 
-	Data::SetBool("Toolbar Show GameObjects", show_gameobjects, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Types", show_types, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Game", show_game, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Scene", show_scene, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Inspector", show_inspector, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Assets", show_assets, DataTarget::EDITOR);
@@ -226,352 +300,356 @@ void Toolbar::Shutdown()
 	Data::SetBool("Toolbar Theme", theme, DataTarget::EDITOR);
 }
 
-void Toolbar::Present()
+// ---- Panels ---------------------------------------------------------------------------------
+
+struct Panel
 {
-	PROFILE_FUNCTION();
+	const char* label;
+	const char* icon;
+	const char* shortcut;
+	bool* show;
+};
 
-	//ImGui::BeginDisabled(AssetsView::IsImporting());
+static Panel g_panels[] = {
+	{ "Scene", ICON_FA_CUBES, "Ctrl+1", &show_scene },
+	{ "Game", ICON_FA_GAMEPAD, "Ctrl+2", &show_game },
+	{ "Inspector", ICON_FA_EDIT, "Ctrl+3", &show_inspector },
+	{ "Assets", ICON_FA_IMAGES, "Ctrl+4", &show_assets },
+	{ "Console", ICON_FA_TERMINAL, "Ctrl+5", &show_console },
+	{ "Script Editor", ICON_FA_CODE, "Ctrl+6", &show_script },
+	{ "Debugger", ICON_FA_BUG, "Ctrl+7", &show_debug },
+	{ "Settings", ICON_FA_SLIDERS_H, nullptr, &show_data },
+	{ "Profiler", ICON_FA_CHART_PIE, nullptr, &show_profiler },
+	{ "Types", ICON_FA_SITEMAP, nullptr, &show_types },
+};
 
-	//ImGui::ShowDemoWindow();
+// The default layout: hierarchy left, inspector right, assets and console below,
+// and the scene, game and script editor sharing the middle.
+static void BuildDefaultLayout(ImGuiID id, const ImVec2& size)
+{
+	ImGui::DockBuilderRemoveNode(id);
+	ImGui::DockBuilderAddNode(id, ImGuiDockNodeFlags_DockSpace);
+	ImGui::DockBuilderSetNodeSize(id, size);
 
-	ok_timer -= Time::GetDeltaTime();
-	ImVec2 topPanelSize;
+	ImGuiID center = id;
+	const ImGuiID right = ImGui::DockBuilderSplitNode(center, ImGuiDir_Right, 0.24f, nullptr, &center);
+	const ImGuiID left = ImGui::DockBuilderSplitNode(center, ImGuiDir_Left, 0.17f / 0.76f, nullptr, &center);
+	const ImGuiID bottom = ImGui::DockBuilderSplitNode(center, ImGuiDir_Down, 0.30f, nullptr, &center);
+
+	// In each area the window docked last is the tab shown
+	ImGui::DockBuilderDockWindow("###Hierarchy", left);
+	ImGui::DockBuilderDockWindow("###SettingsPanel", right);
+	ImGui::DockBuilderDockWindow("###Inspector", right);
+	ImGui::DockBuilderDockWindow("###Console", bottom);
+	ImGui::DockBuilderDockWindow("###Debugger", bottom);
+	ImGui::DockBuilderDockWindow("###Profiler", bottom);
+	ImGui::DockBuilderDockWindow("###Types", bottom);
+	ImGui::DockBuilderDockWindow("###Assets", bottom);
+	ImGui::DockBuilderDockWindow("###ScriptEditor", center);
+	ImGui::DockBuilderDockWindow("###Game", center);
+	ImGui::DockBuilderDockWindow("###Scene", center);
+	ImGui::DockBuilderFinish(id);
+}
+
+static void ResetLayout()
+{
+	reset_layout = true;
+	show_scene = show_game = show_inspector = show_assets = show_console = true;
+}
+
+// ---- Menus ----------------------------------------------------------------------------------
+
+static void MenuFile()
+{
+	if (ImGui::BeginMenu(ICON_FA_FOLDER_OPEN "  Open scene"))
+	{
+		File::FindEach("[assets]", ".scene", [](const String& path, const String& name)
+			{
+				if (ImGui::MenuItem(name.c_str(), nullptr, path == CurrentScene()))
+					OpenScene(path);
+			});
+		ImGui::EndMenu();
+	}
+	if (ImGui::MenuItem(ICON_FA_SAVE "  Save scene", "Ctrl+S", false, !playing))
+		SaveScene();
+	if (ImGui::MenuItem(ICON_FA_SYNC_ALT "  Reload scripts", "Ctrl+R", false, !playing))
+		ReloadAll(false);
+	ImGui::Separator();
+	if (ImGui::MenuItem(ICON_FA_BOX "  Package game..."))
+		show_package = true;
+	ImGui::Separator();
+	if (ImGui::MenuItem("      Exit"))
+		Runtime::Close();
+}
+
+static void MenuEdit()
+{
+	const String undo = "Undo " + CommandHistory::GetUndoLabel();
+	const String redo = "Redo " + CommandHistory::GetRedoLabel();
+	if (ImGui::MenuItem(CommandHistory::CanUndo() ? undo.c_str() : "Undo", "Ctrl+Z", false, !playing && CommandHistory::CanUndo()))
+		CommandHistory::Undo();
+	if (ImGui::MenuItem(CommandHistory::CanRedo() ? redo.c_str() : "Redo", "Ctrl+Y", false, !playing && CommandHistory::CanRedo()))
+		CommandHistory::Redo();
+}
+
+static void MenuView()
+{
+	for (auto& panel : g_panels)
+	{
+		const String label = String(panel.icon) + "  " + panel.label;
+		if (ImGui::MenuItem(label.c_str(), panel.shortcut, *panel.show))
+			*panel.show = !*panel.show;
+	}
+	ImGui::Separator();
+	if (ImGui::MenuItem(ICON_FA_EXPAND "  Maximize game", "F11", GameView::IsMaximized(), playing))
+		GameView::SetMaximized(!GameView::IsMaximized());
+	if (ImGui::MenuItem("      Reset layout"))
+		ResetLayout();
+	ImGui::Separator();
+	ImGui::SetNextItemWidth(ImGui::GetFontSize() * 9);
+	if (ImGui::SliderFloat("UI scale", &ui_scale, 0.75f, 2.0f, "%.2fx"))
+		ui_scale = std::round(ui_scale * 20.0f) / 20.0f;
+	if (ImGui::MenuItem("      Light theme", nullptr, theme))
+	{
+		theme = !theme;
+		SelectTheme();
+	}
+}
+
+// ---- Play bar -------------------------------------------------------------------------------
+
+// A flat icon button; active ones are tinted with the accent.
+static bool BarButton(const char* label, const char* tip, bool active, bool enabled = true)
+{
+	const float h = ImGui::GetFrameHeight();
+	ImGui::BeginDisabled(!enabled);
+	ImGui::PushStyleColor(ImGuiCol_Button, active ? ImVec4(ACCENT.x, ACCENT.y, ACCENT.z, 0.22f) : ImVec4(0, 0, 0, 0));
+	if (active)
+		ImGui::PushStyleColor(ImGuiCol_Text, ACCENT);
+	const bool pressed = ImGui::Button(label, ImVec2(h * 1.6f, h));
+	if (active)
+		ImGui::PopStyleColor();
+	ImGui::PopStyleColor();
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("%s", tip);
+	ImGui::SameLine(0, 2);
+	return pressed;
+}
+
+static void PlayBar(float menusEnd)
+{
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const float h = ImGui::GetFrameHeight();
+	const float buttonW = h * 1.6f;
+
+	const String scene = SceneName(CurrentScene()) + (IsSceneModified() ? " *" : "") + "  " ICON_FA_CARET_DOWN;
+	const float sceneW = ImGui::CalcTextSize(scene.c_str()).x + style.FramePadding.x * 2;
+	const float groupW = buttonW * 3 + 2 * 3 + 12 + sceneW;
+	const float x = Math::Max(menusEnd + 24.0f, std::round((ImGui::GetWindowWidth() - groupW) * 0.5f));
+	ImGui::SetCursorPosX(x);
+
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
+	if (BarButton(playing ? ICON_FA_STOP "##play" : ICON_FA_PLAY "##play", playing ? "Stop (F5)" : "Play (F5)", playing))
+		TogglePlay();
+	if (BarButton(ICON_FA_PAUSE "##pause", paused ? "Resume (F6)" : "Pause (F6)", playing && paused, playing))
+		paused = !paused;
+	if (BarButton(ICON_FA_STEP_FORWARD "##step", "Next frame (F7)", false, playing && paused))
+		next_frame = true;
+
+	ImGui::SameLine(0, 12);
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+	if (ImGui::Button(scene.c_str()))
+		ImGui::OpenPopup("##scenes");
+	ImGui::PopStyleColor();
+	Tooltip(IsSceneModified() ? "Unsaved changes. Pick a scene to open" : "Pick a scene to open");
+	ImGui::PopStyleVar();
+
+	if (ImGui::IsPopupOpen("##scenes"))
+		ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y + 2));
+	if (ImGui::BeginPopup("##scenes"))
+	{
+		File::FindEach("[assets]", ".scene", [](const String& path, const String& name)
+			{
+				if (ImGui::MenuItem(name.c_str(), nullptr, path == CurrentScene()))
+					OpenScene(path);
+			});
+		ImGui::EndPopup();
+	}
+}
+
+// Right side of the bar: reload and error status, then the engine version.
+static void StatusArea()
+{
+	const ImGuiStyle& style = ImGui::GetStyle();
+	char version[32];
+	snprintf(version, sizeof(version), "bx v%s", BX_VERSION_STR);
+
+	const bool error = Script::HasError();
+	const bool ok = !error && ok_timer > 0.0f;
+	const char* status = error ? ICON_FA_TIMES_CIRCLE "  Script error" : ICON_FA_CHECK_CIRCLE "  Scripts reloaded";
+	const float statusW = (error || ok) ? ImGui::CalcTextSize(status).x + style.FramePadding.x * 2 + style.ItemSpacing.x : 0.0f;
+	const float versionW = ImGui::CalcTextSize(version).x;
+
+	ImGui::SameLine();
+	ImGui::SetCursorPosX(ImGui::GetWindowWidth() - statusW - versionW - style.WindowPadding.x - 8.0f);
+	if (error || ok)
+	{
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+		ImGui::PushStyleColor(ImGuiCol_Text, error ? ERROR_COLOR : OK_COLOR);
+		if (ImGui::Button(status))
+		{
+			if (error)
+			{
+				show_console = true;
+				ImGui::SetWindowFocus("###Console");
+				Script::ClearError();
+				paused = false;
+			}
+			else
+				ok_timer = 0.0f;
+		}
+		ImGui::PopStyleColor(2);
+		Tooltip(error ? "Open the console and resume" : "Dismiss");
+		ImGui::SameLine();
+	}
+	ImGui::TextDisabled("%s", version);
+}
+
+// ---- Shortcuts ------------------------------------------------------------------------------
+
+static bool ScriptEditorFocused()
+{
+	ImGuiWindow* nav = GImGui->NavWindow;
+	return nav && nav->RootWindow && std::strstr(nav->RootWindow->Name, "ScriptEditor") != nullptr;
+}
+
+static void Shortcuts()
+{
+	const ImGuiIO& io = ImGui::GetIO();
 
 	// While the debugger holds the game, F5 continues it (ScriptView handles that)
 	if (ImGui::IsKeyPressed(ImGuiKey_F5, false) && !ScriptDebug::IsPaused())
 		TogglePlay();
+	if (ImGui::IsKeyPressed(ImGuiKey_F6, false) && playing)
+		paused = !paused;
+	if (ImGui::IsKeyPressed(ImGuiKey_F7, false) && playing && paused)
+		next_frame = true;
+	// F11 steps into a call while the debugger holds the game
+	if (ImGui::IsKeyPressed(ImGuiKey_F11, false) && playing && !ScriptDebug::IsPaused())
+		GameView::SetMaximized(!GameView::IsMaximized());
 
-	const u32 pauseCount = ScriptDebug::PauseCount();
+	if (!io.KeyCtrl || io.WantTextInput || ScriptEditorFocused())
+		return;
+
+	if (!playing)
+	{
+		if (ImGui::IsKeyPressed(ImGuiKey_Z, false))
+		{
+			if (io.KeyShift) CommandHistory::Redo();
+			else CommandHistory::Undo();
+		}
+		if (ImGui::IsKeyPressed(ImGuiKey_Y, false))
+			CommandHistory::Redo();
+		if (ImGui::IsKeyPressed(ImGuiKey_S, false))
+			SaveScene();
+		if (ImGui::IsKeyPressed(ImGuiKey_R, false))
+			ReloadAll(false);
+	}
+
+	const ImGuiKey keys[] = { ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4, ImGuiKey_5, ImGuiKey_6, ImGuiKey_7 };
+	for (int i = 0; i < 7; i++)
+		if (ImGui::IsKeyPressed(keys[i], false))
+			*g_panels[i].show = !*g_panels[i].show;
+}
+
+// ---- Frame ----------------------------------------------------------------------------------
+
+void Toolbar::Present()
+{
+	PROFILE_FUNCTION();
+
+	ok_timer -= Time::GetDeltaTime();
+	maximized_hint -= Time::GetDeltaTime();
+	ImGui::GetStyle().FontScaleMain = ui_scale;
+
+	// A script error holds the game until it is dismissed
+	if (playing && Script::HasError())
+		paused = true;
+
+	Shortcuts();
 	ScriptView::Update(show_script, show_debug);
-	static u32 seenPause = 0;
-	if (pauseCount != seenPause)
+
+	// Maximized, the game is all there is; F11 brings the editor back
+	static bool was_maximized = false;
+	if (GameView::IsMaximized() && !was_maximized)
+		maximized_hint = 3.0f;
+	was_maximized = GameView::IsMaximized();
+
+	if (playing && GameView::IsMaximized())
 	{
-		seenPause = pauseCount;
-		if (ScriptDebug::IsPaused())
-			Window::SetCursorMode(CursorMode::NORMAL);
+		GameView::PresentMaximized(playing, IsPaused());
+		if (maximized_hint > 0.0f)
+		{
+			ImGui::SetNextWindowPos(ImVec2(ImGui::GetMainViewport()->Pos.x + 16, ImGui::GetMainViewport()->Pos.y + 16));
+			ImGui::SetNextWindowBgAlpha(0.6f);
+			ImGui::Begin("##MaximizedHint", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing);
+			ImGui::TextUnformatted("F11 to show the editor");
+			ImGui::End();
+		}
+		return;
 	}
 
-	//if (Script::HasError() || show_data || show_profiler || show_scene || show_entity || show_assets
-	//	|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
-	if ((!IsPlaying() || IsPaused()) || (IsPlaying() && ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
-	{	
-		if (ImGui::BeginMainMenuBar())
-		{
-			topPanelSize = ImGui::GetWindowSize();
-
-			if (ImGui::BeginMenu("File"))
-			{
-				if (ImGui::MenuItem("New", "CTRL+N")) {}
-				if (ImGui::MenuItem("Open", "CTRL+O"))
-				{
-					const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-
-					Runtime::Reload();
-					Scene::Load(scene);
-				}
-				if (ImGui::MenuItem("Save", "CTRL+S"))
-				{
-					const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-					Scene::Save(scene);
-				}
-				ImGui::Separator();
-				if (ImGui::MenuItem(ICON_FA_BOX "  Package Game..."))
-				{
-					show_package = true;
-				}
-				ImGui::Separator();
-				if (ImGui::MenuItem("Exit"))
-				{
-					Runtime::Close();
-				}
-
-				ImGui::EndMenu();
-			}
-			if (ImGui::BeginMenu("Edit"))
-			{
-				if (ImGui::MenuItem("Undo", "CTRL+Z")) {}
-				if (ImGui::MenuItem("Redo", "CTRL+Y", false, false)) {}  // Disabled item
-				ImGui::Separator();
-				if (ImGui::MenuItem("Cut", "CTRL+X")) {}
-				if (ImGui::MenuItem("Copy", "CTRL+C")) {}
-				if (ImGui::MenuItem("Paste", "CTRL+V")) {}
-
-				ImGui::EndMenu();
-			}
-			ImGui::EndMainMenuBar();
-		}
-
-		bool true_that = true;
-
-		ImGuiViewport* viewport = ImGui::GetMainViewport();
-		ImGui::SetNextWindowViewport(viewport->ID);
-		ImGui::SetNextWindowPos(ImVec2(0, topPanelSize.y));
-		ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, -1));
-
-		ImGui::Begin("##ApplicationToolbar", &true_that,
-			ImGuiWindowFlags_NoDecoration |
-			ImGuiWindowFlags_NoMove |
-			ImGuiWindowFlags_NoSavedSettings |
-			ImGuiWindowFlags_NoScrollWithMouse |
-			ImGuiWindowFlags_NoDocking);
-
-		topPanelSize.y = ImGui::GetWindowSize().y;
-		
-		ImGuiStyle& style = ImGui::GetStyle();
-		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[ImGuiCol_WindowBg]);
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_ADJUST))
-		{
-			theme = !theme;
-			SelectTheme();
-		}
-		Tooltip("Theme");
-
-		ImGui::SameLine();
-		ImGui::Separator();
-
-		ImGui::SameLine();
-		ImGui::AlignTextToFramePadding();
-		ImGui::TextDisabled("bx v%s", BX_VERSION_STR);
-		Tooltip("Engine version");
-
-		ImGui::SameLine();
-		ImGui::Separator();
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_CHART_PIE))
-		{
-			show_profiler = !show_profiler;
-		}
-		Tooltip("Profiler");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_SLIDERS_H))
-		{
-			show_data = !show_data;
-		}
-		Tooltip("Settings");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_CODE))
-		{
-			show_script = !show_script;
-		}
-		Tooltip("Script editor");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_BUG))
-		{
-			show_debug = !show_debug;
-		}
-		Tooltip("Debugger");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_TERMINAL))
-		{
-			show_console = !show_console;
-		}
-		Tooltip("Console");
-
-		ImGui::SameLine();
-		ImGui::Separator();
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_LIST))
-		{
-			show_scene = !show_scene;
-		}
-		Tooltip("Scene");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_EDIT))
-		{
-			show_inspector = !show_inspector;
-		}
-		Tooltip("Inspector");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_IMAGES))
-		{
-			show_assets = !show_assets;
-		}
-		Tooltip("Assets");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_ID_BADGE))
-		{
-			show_gameobjects = !show_gameobjects;
-		}
-		Tooltip("GameObjects");
-
-		ImGui::SameLine();
-		ImGui::Separator();
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_SYNC_ALT))
-		{
-			const String& scene = Data::GetString("Current Scene", "", DataTarget::EDITOR);
-
-			Runtime::Reload();
-			Scene::Load(scene);
-		}
-		Tooltip("Reload");
-
-		ImGui::SameLine();
-		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[playing ? ImGuiCol_ButtonActive : ImGuiCol_WindowBg]);
-		if (ImGui::Button(playing ? ICON_FA_STOP : ICON_FA_PLAY))
-			TogglePlay();
-		ImGui::PopStyleColor();
-		Tooltip(playing ? "Stop (F5)" : "Play (F5)");
-
-		ImGui::BeginDisabled(!playing);
-		ImGui::SameLine();
-		ImGui::PushStyleColor(ImGuiCol_Button, style.Colors[paused ? ImGuiCol_ButtonActive : ImGuiCol_WindowBg]);
-		if (ImGui::Button(ICON_FA_PAUSE))
-			paused = !paused;
-		ImGui::PopStyleColor();
-		Tooltip("Pause");
-
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_STEP_FORWARD))
-			next_frame = true;
-		Tooltip("Next frame");
-		ImGui::EndDisabled();
-
-		ImGui::SameLine();
-		ImGui::Separator();
-
-		ImGui::SameLine();
-		if (ok_timer > 0.0f)
-		{
-			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 1.0f, 0.1f, 1.0f));
-			if (ImGui::Button(ICON_FA_CHECK_CIRCLE))
-				ok_timer = 0.0f;
-
-			ImGui::PopStyleColor(1);
-			Tooltip("Reload Complete");
-		}
-
-		ImGui::SameLine();
-		if (Script::HasError())
-		{
-			paused = true;
-			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.1f, 1.0f));
-			if (ImGui::Button(ICON_FA_TIMES_CIRCLE))
-			{
-				Script::ClearError();
-				paused = false;
-			}
-			Tooltip("Script Error! Check output.");
-			ImGui::PopStyleColor(1);
-		}
-
-		//if (xs::data::has_chages()) {
-		//	ImGui::SameLine();
-		//	ImGui::PushStyleColor(ImGuiCol_Text, 0xFFFF5FB9);
-		//	if (ImGui::Button(ICON_FA_EXCLAMATION_TRIANGLE)) {
-		//		show_data = true;
-		//	}
-		//	ImGui::PopStyleColor();
-		//	Tooltip("Data has unsaved changes");
-		//}
-
-		ImGui::PopStyleColor();
-		ImGui::End();
-	}
-
-	if (!IsPlaying() || IsPaused())
+	float menuBarHeight = 0.0f;
+	if (ImGui::BeginMainMenuBar())
 	{
-		// Setup Dockspace
-		ImGuiWindowFlags windowFlags = ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoDocking;
-		ImGuiViewport* viewport = ImGui::GetMainViewport();
-		ImGui::SetNextWindowPos(ImVec2(viewport->Pos.x, viewport->Pos.y + topPanelSize.y));
-		ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, viewport->Size.y - topPanelSize.y));
-		ImGui::SetNextWindowViewport(viewport->ID);
-		windowFlags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
-		windowFlags |= ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
-
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-		ImGui::Begin("##DockSpace", nullptr, windowFlags);
-		ImGui::PopStyleVar(2);
-
-		// Dockspace
-		ImGuiID dockspaceId = ImGui::GetID("##DockSpaceID");
-		ImGui::DockSpace(dockspaceId, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None);
-
-		if (show_data)
-		{
-			DataView::Present(show_data);
-		}
-
-		if (show_profiler)
-		{
-			ProfilerView::Present(show_profiler);
-		}
-
-		if (show_inspector)
-		{
-			InspectorView::Present(show_inspector);
-		}
-
-		if (show_assets)
-		{
-			AssetsView::Present(show_assets);
-		}
-
-		if (show_gameobjects)
-		{
-			GameObjectView::Present(show_gameobjects);
-		}
-
-		if (show_console)
-		{
-			ConsoleView::Present(show_console);
-		}
-
-		//if (show_settings)
-		//{
-		//	SettingsView::Inspect(show_settings);
-		//}
-
-		if (show_scene)
-		{
-			SceneView::Present(show_scene);
-		}
-
-		if (show_script)
-		{
-			ScriptView::Present(show_script);
-		}
-
-		if (show_package)
-		{
-			PackageView::Present(show_package);
-		}
-
-		if (show_debug)
-		{
-			ScriptView::PresentDebugger(show_debug);
-		}
-
-		ImGui::End();
+		menuBarHeight = ImGui::GetWindowSize().y;
+		if (ImGui::BeginMenu("File")) { MenuFile(); ImGui::EndMenu(); }
+		if (ImGui::BeginMenu("Edit")) { MenuEdit(); ImGui::EndMenu(); }
+		if (ImGui::BeginMenu("View")) { MenuView(); ImGui::EndMenu(); }
+		const float menusEnd = ImGui::GetCursorPosX();
+		PlayBar(menusEnd);
+		StatusArea();
+		ImGui::EndMainMenuBar();
 	}
-	else
+
+	// The dock space fills the window below the bar
+	const ImGuiViewport* viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(ImVec2(viewport->Pos.x, viewport->Pos.y + menuBarHeight));
+	ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, viewport->Size.y - menuBarHeight));
+	ImGui::SetNextWindowViewport(viewport->ID);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+	ImGui::Begin("##DockSpace", nullptr,
+		ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus |
+		ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoSavedSettings);
+	ImGui::PopStyleVar(3);
+
+	const ImGuiID dockspaceId = ImGui::GetID("##EditorDock");
+	if (reset_layout || ImGui::DockBuilderGetNode(dockspaceId) == nullptr)
 	{
-		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
-		{
-			Window::SetCursorMode(CursorMode::HIDDEN);
-		}
-		
-		if (ImGui::IsKeyDown(ImGuiKey_LeftShift) && ImGui::IsKeyPressed(ImGuiKey_F1))
-		{
-			Window::SetCursorMode(CursorMode::NORMAL);
-		}
+		reset_layout = false;
+		BuildDefaultLayout(dockspaceId, ImVec2(viewport->Size.x, viewport->Size.y - menuBarHeight));
 	}
+	ImGui::DockSpace(dockspaceId, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None);
 
-	//ImGui::EndDisabled();
+	if (show_data) DataView::Present(show_data);
+	if (show_profiler) ProfilerView::Present(show_profiler);
+	if (show_inspector) InspectorView::Present(show_inspector);
+	if (show_assets) AssetsView::Present(show_assets);
+	if (show_types) GameObjectView::Present(show_types);
+	if (show_console) ConsoleView::Present(show_console);
+	if (show_scene) SceneView::Present(show_scene);
+	if (show_game) GameView::Present(show_game, playing, IsPaused());
+	if (show_script) ScriptView::Present(show_script);
+	if (show_package) PackageView::Present(show_package);
+	if (show_debug) ScriptView::PresentDebugger(show_debug);
+
+	ImGui::End();
+
+	SceneUndo::Update(playing);
 }
 
 static void StyleLight()

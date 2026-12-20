@@ -9,14 +9,28 @@
 static int screenWidth = 1;
 static int screenHeight = 1;
 
+static int overrideWidth = 0;
+static int overrideHeight = 0;
+
 int Screen::GetWidth()
 {
-	return screenWidth;
+	return overrideWidth > 0 ? overrideWidth : screenWidth;
 }
 
 int Screen::GetHeight()
 {
-	return screenHeight;
+	return overrideHeight > 0 ? overrideHeight : screenHeight;
+}
+
+void Screen::SetOverride(int width, int height)
+{
+	overrideWidth = width > 0 ? width : 1;
+	overrideHeight = height > 0 ? height : 1;
+}
+
+void Screen::ClearOverride()
+{
+	overrideWidth = overrideHeight = 0;
 }
 
 void Screen::SetWidth(int width)

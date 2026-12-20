@@ -213,6 +213,7 @@ set (BX_EDITOR_SRCS
 	"src/bx/editor/views/console_view.cpp"
 	"src/bx/editor/views/data_view.cpp"
 	"src/bx/editor/views/entity_view.cpp"
+	"src/bx/editor/views/game_view.cpp"
 	"src/bx/editor/views/gameobject_view.cpp"
 	"src/bx/editor/views/inspector_view.cpp"
 	"src/bx/editor/views/package_view.cpp"
