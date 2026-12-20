@@ -187,7 +187,10 @@ class SkeletonMage is Skeleton {
     shoot_anim { 4 }
     cheer_anim { 5 }
 
-    loot { 2 }
+    #!property(type = "float", default = 100, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "int", default = 2, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
 
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
@@ -323,12 +326,21 @@ class SkeletonMelee is Skeleton {
     running_anim { 6 }
     attack2_anim { 7 }
 
-    // Tunables, overridden per type.
-    damage { 12 }
-    runSpeed { 3.6 }
-    windup { 0.45 }
-    weaponFile { "[assets]/GameObjects/Skeletons/Blade.gameobject" }
-    shieldFile { null }
+    // Tunables: set per blueprint or per object in the editor's inspector.
+    #!property(type = "float", default = 100, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 12, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 3.6, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.45, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 1, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "")
+    shieldFile { property("shieldFile") }
 
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
@@ -350,7 +362,7 @@ class SkeletonMelee is Skeleton {
         _cooldown = 0
 
         _weapon = GameObject.load(weaponFile)
-        _shield = shieldFile != null ? GameObject.load(shieldFile) : null
+        _shield = shieldFile != null && shieldFile != "" ? GameObject.load(shieldFile) : null
     }
 
     update_idle() {
@@ -473,10 +485,21 @@ class SkeletonMinion is SkeletonMelee {
         super(data)
     }
 
-    maxHealth { 60 }
-    damage { 8 }
-    runSpeed { 4.2 }
-    windup { 0.35 }
+    // Tunables: set per blueprint or per object in the editor's inspector.
+    #!property(type = "float", default = 60, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 8, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 4.2, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.35, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 1, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "")
+    shieldFile { property("shieldFile") }
 }
 
 class SkeletonWarrior is SkeletonMelee {
@@ -484,15 +507,24 @@ class SkeletonWarrior is SkeletonMelee {
         super(data)
     }
 
-    maxHealth { 175 }
-    damage { 18 }
-    runSpeed { 3 }
-    windup { 0.5 }
-    loot { 4 }
+    // Tunables: set per blueprint or per object in the editor's inspector.
+    #!property(type = "float", default = 175, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 18, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 3, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.5, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 4, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Axe.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Shield.gameobject")
+    shieldFile { property("shieldFile") }
+
     isBoss { true }
     barHeight { 2.9 }
-    weaponFile { "[assets]/GameObjects/Skeletons/Axe.gameobject" }
-    shieldFile { "[assets]/GameObjects/Skeletons/Shield.gameobject" }
 }
 
 class SkeletonRogue is Skeleton {

@@ -17,6 +17,7 @@ A top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.
 - **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
 - **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
 - **Materials from shaders:** a shader declares its properties in comments. The editor shows a widget for each one, and scripts can override them per object, as the dissolve on dying skeletons and the lava in the Sanctum do.
+- **Blueprints:** a Wren class marks getters as editable properties. A `.gameobject` asset picks a class and sets its values, the way a material picks a shader. Drag one into the scene to place an instance; its values stay linked to the asset until you set them on the instance.
 - **Audio:** Ogg clips with 3D panning, footsteps, combat sounds and music crossfades.
 
 ![Script debugger paused at a breakpoint](docs/media/debugger.jpg)
@@ -90,6 +91,36 @@ class ForwardPipeline is RenderPipeline {
 ```
 
 If there is no pipeline, or it fails, the engine falls back to a built-in one.
+
+## Blueprints
+
+Scripts are to game objects what shaders are to materials. A getter marked with a `#!property` attribute becomes a field in the inspector:
+
+```wren
+class SkeletonWarrior is SkeletonMelee {
+    #!property(type = "float", default = 175, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Axe.gameobject")
+    weaponFile { property("weaponFile") }
+}
+```
+
+Types are `float`, `int`, `bool`, `string`, `color`, `vec3` and `asset`. `property(name)` returns the first value it finds:
+
+1. the value set on the object itself;
+2. the value in its `.gameobject` blueprint (and that blueprint's own blueprint);
+3. the default in the script.
+
+In the editor:
+
+- Select a `.gameobject` asset to edit its values. Every instance that doesn't set its own picks up the change.
+- Drag a `.gameobject` into the Scene view or the hierarchy to place an instance.
+- Drag an object from the hierarchy into the asset browser to make a blueprint from it.
+- Right-click in the asset browser and choose New Blueprint to start one from a class.
+- On an instance, a greyed-out name means the value is inherited. The reset button returns it to the blueprint's value, and Apply to blueprint moves the instance's values into the asset.
+
+The levels' skeletons, chests and torches are instances of the blueprints in `game/assets/GameObjects`.
 
 ## Build
 

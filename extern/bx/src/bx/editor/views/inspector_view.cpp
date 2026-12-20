@@ -6,6 +6,7 @@
 #include "bx/editor/views/assets_view.hpp"
 
 #include <bx/engine/core/ecs.hpp>
+#include <bx/engine/core/file.hpp>
 #include <bx/engine/core/inspector.hpp>
 
 #include <bx/framework/gameobject.hpp>
@@ -27,8 +28,144 @@
 #include <misc/cpp/imgui_stdlib.h>
 #include <IconsFontAwesome5.h>
 
+#include <algorithm>
+#include <functional>
+
 static Resource<Material> g_selectedMaterial;
 static String g_selectedMaterialPath;
+
+static GameObjectData g_selectedBlueprint;
+static String g_selectedBlueprintPath;
+
+// One row per property a script declares with #!property(...). A value set here shows in
+// full text; an inherited one (blueprint or script default) is greyed out.
+struct PropertyAccess
+{
+	std::function<const GameObjectProperty*(const String&)> resolve;
+	std::function<bool(const String&)> isOwn;
+	std::function<void(const GameObjectProperty&)> set;
+	std::function<void(const String&)> clear;
+	const char* resetTip;
+};
+
+static bool InspectProperties(const String& className, const PropertyAccess& access)
+{
+	if (!GameObject::IsRegistered(className))
+	{
+		ImGui::TextDisabled("Script class '%s' isn't loaded.", className.c_str());
+		return false;
+	}
+
+	const auto& decls = GameObject::GetClassMetaData(className).properties;
+	if (decls.empty())
+	{
+		ImGui::TextDisabled("No properties. Add #!property(...) to a getter.");
+		return false;
+	}
+
+	bool changed = false;
+	if (!ImGui::BeginTable("##ScriptProperties", 2, ImGuiTableFlags_SizingStretchProp))
+		return false;
+	ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+	ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch);
+
+	for (const auto& decl : decls)
+	{
+		const String& name = decl.defaultValue.name;
+		const GameObjectProperty* current = access.resolve(name);
+		GameObjectProperty value = current ? *current : decl.defaultValue;
+		value.name = name;
+		const bool own = access.isOwn(name);
+
+		ImGui::PushID(name.c_str());
+		ImGui::TableNextColumn();
+		ImGui::AlignTextToFramePadding();
+		if (own)
+			ImGui::Text("%s", name.c_str());
+		else
+			ImGui::TextDisabled("%s", name.c_str());
+		if (!decl.tip.empty() && ImGui::IsItemHovered())
+			ImGui::SetTooltip("%s", decl.tip.c_str());
+
+		ImGui::TableNextColumn();
+		ImGui::SetNextItemWidth(-30.0f);
+		bool edited = false;
+		switch (decl.type)
+		{
+		case GameObjectPropertyType::FLOAT:
+			if (decl.min < decl.max)
+				edited = ImGui::SliderFloat("##v", &value.value.x, decl.min, decl.max);
+			else
+				edited = ImGui::DragFloat("##v", &value.value.x, 0.05f);
+			break;
+		case GameObjectPropertyType::INT:
+		{
+			int v = (int)std::round(value.value.x);
+			if (decl.min < decl.max)
+				edited = ImGui::SliderInt("##v", &v, (int)decl.min, (int)decl.max);
+			else
+				edited = ImGui::DragInt("##v", &v);
+			value.value.x = (f32)v;
+			break;
+		}
+		case GameObjectPropertyType::BOOL:
+		{
+			bool v = value.value.x != 0.0f;
+			edited = ImGui::Checkbox("##v", &v);
+			value.value.x = v ? 1.0f : 0.0f;
+			break;
+		}
+		case GameObjectPropertyType::STRING:
+			edited = ImGui::InputText("##v", &value.text);
+			break;
+		case GameObjectPropertyType::COLOR:
+			edited = ImGui::ColorEdit4("##v", value.value.data, ImGuiColorEditFlags_Float);
+			break;
+		case GameObjectPropertyType::VEC3:
+			edited = ImGui::DragFloat3("##v", value.value.data, 0.05f);
+			break;
+		case GameObjectPropertyType::ASSET:
+		{
+			const String label = value.text.empty() ? String("(none)") : value.text.substr(value.text.find_last_of('/') + 1);
+			ImGui::Button(label.c_str(), ImVec2(ImGui::CalcItemWidth(), 0));
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("%s\nDrop a .%s asset here", value.text.c_str(), decl.ext.empty() ? "gameobject" : decl.ext.c_str());
+			if (ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(decl.ext.empty() ? "gameobject" : decl.ext.c_str()))
+				{
+					value.text = (const char*)payload->Data;
+					edited = true;
+				}
+				ImGui::EndDragDropTarget();
+			}
+			break;
+		}
+		}
+
+		if (edited)
+		{
+			access.set(value);
+			changed = true;
+		}
+
+		if (own)
+		{
+			ImGui::SameLine();
+			if (ImGui::SmallButton(ICON_FA_UNDO))
+			{
+				access.clear(name);
+				changed = true;
+			}
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("%s", access.resetTip);
+		}
+		ImGui::PopID();
+	}
+
+	ImGui::EndTable();
+	return changed;
+}
 
 template <>
 class Inspector<GameObjectBase>
@@ -39,8 +176,131 @@ public:
 		ImGui::Text("Name");
 		ImGui::SameLine();
 		ImGui::InputText("##Name", &obj.m_name);
+
+		if (ImGui::CollapsingHeader("Script", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			ImGui::Indent(10);
+			ImGui::TextDisabled("Class");
+			ImGui::SameLine(110);
+			ImGui::Text("%s", obj.GetClassName().c_str());
+
+			const String& blueprint = obj.GetBlueprint();
+			if (!blueprint.empty())
+			{
+				ImGui::TextDisabled("Blueprint");
+				ImGui::SameLine(110);
+				ImGui::Text("%s", blueprint.substr(blueprint.find_last_of('/') + 1).c_str());
+				if (ImGui::IsItemHovered())
+					ImGui::SetTooltip("%s", blueprint.c_str());
+			}
+
+			PropertyAccess access{
+				[&obj](const String& name) { return obj.GetProperty(name); },
+				[&obj](const String& name) { return obj.FindOwnProperty(name) != nullptr; },
+				[&obj](const GameObjectProperty& prop) { obj.SetProperty(prop); },
+				[&obj](const String& name) { obj.ClearProperty(name); },
+				blueprint.empty() ? "Reset to the script's default" : "Reset to the blueprint's value" };
+			InspectProperties(obj.GetClassName(), access);
+
+			// Push this object's values into its blueprint, so every instance gets them.
+			if (!blueprint.empty() && !obj.GetProperties().empty() && File::Exists(blueprint))
+			{
+				if (ImGui::Button(ICON_FA_UPLOAD"  Apply to blueprint"))
+				{
+					GameObjectData data = GameObjectData::Load(blueprint);
+					for (const auto& prop : obj.GetProperties())
+					{
+						auto it = std::find_if(data.properties.begin(), data.properties.end(),
+							[&prop](const GameObjectProperty& p) { return p.name == prop.name; });
+						if (it != data.properties.end())
+							*it = prop;
+						else
+							data.properties.emplace_back(prop);
+					}
+					GameObjectData::Save(blueprint, data);
+					GameObject::InvalidateBlueprint(blueprint);
+					if (g_selectedBlueprintPath == blueprint)
+						g_selectedBlueprintPath.clear();
+					while (!obj.GetProperties().empty())
+						obj.ClearProperty(obj.GetProperties().front().name);
+				}
+				if (ImGui::IsItemHovered())
+					ImGui::SetTooltip("Move the values set here into %s", blueprint.c_str());
+			}
+			ImGui::Unindent(10);
+		}
+		ImGui::Spacing();
 	}
 };
+
+// A .gameobject asset: a script class plus its property values and starting components.
+static void InspectBlueprint(const String& path)
+{
+	if (g_selectedBlueprintPath != path)
+	{
+		try
+		{
+			g_selectedBlueprint = GameObjectData::Load(path);
+			g_selectedBlueprintPath = path;
+		}
+		catch (std::exception& e)
+		{
+			ImGui::TextDisabled("Can't read %s: %s", path.c_str(), e.what());
+			return;
+		}
+	}
+
+	auto& data = g_selectedBlueprint;
+	if (ImGui::CollapsingHeader("Blueprint", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent(10);
+		ImGui::TextDisabled("Name");
+		ImGui::SameLine(110);
+		ImGui::Text("%s", data.name.c_str());
+		ImGui::TextDisabled("Class");
+		ImGui::SameLine(110);
+		ImGui::Text("%s", data.className.c_str());
+		if (!data.blueprint.empty())
+		{
+			ImGui::TextDisabled("Based on");
+			ImGui::SameLine(110);
+			ImGui::Text("%s", data.blueprint.substr(data.blueprint.find_last_of('/') + 1).c_str());
+		}
+		ImGui::TextDisabled("Components");
+		ImGui::SameLine(110);
+		ImGui::Text("%d", (int)data.components.size());
+		ImGui::Spacing();
+
+		PropertyAccess access{
+			[&data](const String& name) { return GameObject::ResolveProperty(data.className, data.blueprint, data.properties, name); },
+			[&data](const String& name)
+			{
+				return std::any_of(data.properties.begin(), data.properties.end(), [&name](const GameObjectProperty& p) { return p.name == name; });
+			},
+			[&data](const GameObjectProperty& prop)
+			{
+				for (auto& p : data.properties)
+					if (p.name == prop.name) { p = prop; return; }
+				data.properties.emplace_back(prop);
+			},
+			[&data](const String& name)
+			{
+				data.properties.erase(std::remove_if(data.properties.begin(), data.properties.end(),
+					[&name](const GameObjectProperty& p) { return p.name == name; }), data.properties.end());
+			},
+			"Reset to the script's default" };
+
+		if (InspectProperties(data.className, access))
+		{
+			GameObjectData::Save(path, data);
+			GameObject::InvalidateBlueprint(path);
+		}
+
+		ImGui::Spacing();
+		ImGui::TextDisabled("Drag it into the Scene view to place an instance.");
+		ImGui::Unindent(10);
+	}
+}
 
 template <>
 class Inspector<Animator>
@@ -893,6 +1153,15 @@ void InspectorView::Present(bool& show)
 
 	ObjectRef selected = Selection::GetSelected();
 
+	// Re-read a blueprint each time it is selected, in case it was saved from the scene meanwhile.
+	{
+		bool blueprintSelected = false;
+		if (selected.Is<TreeNodeId>() && AssetManager::GetAssetTree().IsValid(*selected.As<TreeNodeId>()))
+			blueprintSelected = AssetManager::GetAssetTree().GetNode(*selected.As<TreeNodeId>()).data.extension == "gameobject";
+		if (!blueprintSelected)
+			g_selectedBlueprintPath.clear();
+	}
+
 	if (selected.Is<Entity>())
 	{
 		Entity entity = *selected.As<Entity>();
@@ -935,7 +1204,11 @@ void InspectorView::Present(bool& show)
 		if (AssetManager::GetAssetTree().IsValid(nodeId))
 		{
 			const auto& node = AssetManager::GetAssetTree().GetNode(nodeId);
-			if (node.data.extension == "material")
+			if (node.data.extension == "gameobject")
+			{
+				InspectBlueprint(node.data.path);
+			}
+			else if (node.data.extension == "material")
 			{
 				g_selectedMaterial = Resource<Material>(node.data.path);
 				g_selectedMaterialPath = node.data.path;

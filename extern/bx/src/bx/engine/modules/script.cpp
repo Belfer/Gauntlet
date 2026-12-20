@@ -687,6 +687,180 @@ static void EntityRemoveComponent(WrenVM* vm)
 	wrapper.removeComponentFn(vm, entity);
 }
 
+// --- Property attributes ------------------------------------------------------------
+// `#!property(type = "float", default = 3)` on a getter lands in the class's ClassAttributes:
+// methods[signature]["property"][key] = [values]. Only literals are allowed, so read them directly.
+
+static Value AttrFind(Value map, const char* key)
+{
+	if (!IS_MAP(map))
+		return UNDEFINED_VAL;
+	ObjMap* m = AS_MAP(map);
+	for (uint32_t i = 0; i < m->capacity; i++)
+	{
+		const MapEntry& e = m->entries[i];
+		if (!IS_UNDEFINED(e.key) && IS_STRING(e.key) && strcmp(AS_CSTRING(e.key), key) == 0)
+			return e.value;
+	}
+	return UNDEFINED_VAL;
+}
+
+// The first value of a key (attribute values are lists, since a key may repeat).
+static Value AttrValue(Value group, const char* key)
+{
+	Value list = AttrFind(group, key);
+	if (!IS_LIST(list) || AS_LIST(list)->elements.count == 0)
+		return UNDEFINED_VAL;
+	return AS_LIST(list)->elements.data[0];
+}
+
+static String AttrString(Value group, const char* key)
+{
+	Value v = AttrValue(group, key);
+	return IS_STRING(v) ? String(AS_CSTRING(v)) : String();
+}
+
+static Vec4 ParseVector(Value v, f32 fill)
+{
+	Vec4 out(fill, fill, fill, fill);
+	if (IS_NUM(v))
+		return Vec4((f32)AS_NUM(v), (f32)AS_NUM(v), (f32)AS_NUM(v), fill);
+	if (!IS_STRING(v))
+		return out;
+	f32 c[4] = { fill, fill, fill, fill };
+	const char* p = AS_CSTRING(v);
+	for (i32 i = 0; i < 4 && *p; ++i)
+	{
+		char* end = nullptr;
+		c[i] = strtof(p, &end);
+		if (end == p)
+			break;
+		p = end;
+		while (*p == ',' || *p == ' ')
+			++p;
+	}
+	return Vec4(c[0], c[1], c[2], c[3]);
+}
+
+static void ReadPropertyDecls(WrenVM* vm, ObjClass* classObj, List<GameObjectPropertyDecl>& out)
+{
+	if (classObj == nullptr)
+		return;
+	ReadPropertyDecls(vm, classObj->superclass, out); // inherited first; a subclass can redeclare
+	const SizeType firstNew = out.size();
+
+	if (!IS_INSTANCE(classObj->attributes))
+		return;
+	ObjInstance* attrs = AS_INSTANCE(classObj->attributes);
+	const Value methods = attrs->fields[1];
+	if (!IS_MAP(methods))
+		return;
+
+	ObjMap* m = AS_MAP(methods);
+	for (uint32_t i = 0; i < m->capacity; i++)
+	{
+		const MapEntry& e = m->entries[i];
+		if (IS_UNDEFINED(e.key) || !IS_STRING(e.key))
+			continue;
+		const Value group = AttrFind(e.value, "property");
+		if (!IS_MAP(group))
+			continue;
+
+		GameObjectPropertyDecl decl;
+		decl.defaultValue.name = AS_CSTRING(e.key);
+		const String type = AttrString(group, "type");
+		const Value def = AttrValue(group, "default");
+		if (type == "int") decl.type = GameObjectPropertyType::INT;
+		else if (type == "bool") decl.type = GameObjectPropertyType::BOOL;
+		else if (type == "string") decl.type = GameObjectPropertyType::STRING;
+		else if (type == "color") decl.type = GameObjectPropertyType::COLOR;
+		else if (type == "vec3") decl.type = GameObjectPropertyType::VEC3;
+		else if (type == "asset") decl.type = GameObjectPropertyType::ASSET;
+		else decl.type = GameObjectPropertyType::FLOAT;
+
+		switch (decl.type)
+		{
+		case GameObjectPropertyType::FLOAT:
+		case GameObjectPropertyType::INT:
+			decl.defaultValue.value.x = IS_NUM(def) ? (f32)AS_NUM(def) : 0.0f;
+			break;
+		case GameObjectPropertyType::BOOL:
+			decl.defaultValue.value.x = IS_BOOL(def) && AS_BOOL(def) ? 1.0f : 0.0f;
+			break;
+		case GameObjectPropertyType::STRING:
+		case GameObjectPropertyType::ASSET:
+			decl.defaultValue.text = IS_STRING(def) ? String(AS_CSTRING(def)) : String();
+			break;
+		case GameObjectPropertyType::COLOR:
+			decl.defaultValue.value = ParseVector(def, 1.0f);
+			break;
+		case GameObjectPropertyType::VEC3:
+			decl.defaultValue.value = ParseVector(def, 0.0f);
+			break;
+		}
+
+		const Value mn = AttrValue(group, "min");
+		const Value mx = AttrValue(group, "max");
+		decl.min = IS_NUM(mn) ? (f32)AS_NUM(mn) : 0.0f;
+		decl.max = IS_NUM(mx) ? (f32)AS_NUM(mx) : 0.0f;
+		decl.ext = AttrString(group, "ext");
+		decl.tip = AttrString(group, "tip");
+
+		auto it = std::find_if(out.begin(), out.end(),
+			[&decl](const GameObjectPropertyDecl& d) { return d.defaultValue.name == decl.defaultValue.name; });
+		if (it != out.end())
+			*it = decl;
+		else
+			out.emplace_back(decl);
+	}
+
+	// The attribute map has no order; method symbols are numbered as the compiler first meets
+	// them, which keeps a class's new properties close to the order they're written in.
+	auto symbol = [vm](const GameObjectPropertyDecl& d)
+	{
+		const String& n = d.defaultValue.name;
+		return wrenSymbolTableFind(&vm->methodNames, n.c_str(), n.size());
+	};
+	std::stable_sort(out.begin() + firstNew, out.end(),
+		[&symbol](const GameObjectPropertyDecl& a, const GameObjectPropertyDecl& b) { return symbol(a) < symbol(b); });
+}
+
+// GameObjectBase.property(name): the value in effect for this object, typed as declared.
+static void GameObjectBaseProperty(WrenVM* vm)
+{
+	const auto& obj = ScriptArg<GameObjectBase&>::Get(vm, 0);
+	const String name = ScriptArg<String>::Get(vm, 1);
+	const auto* decl = obj.GetPropertyDecl(name);
+	const auto* prop = obj.GetProperty(name);
+	if (!decl || !prop)
+	{
+		wrenSetSlotNull(vm, 0);
+		return;
+	}
+
+	switch (decl->type)
+	{
+	case GameObjectPropertyType::FLOAT: ScriptArg<f64>::Set(vm, 0, prop->value.x); break;
+	case GameObjectPropertyType::INT: ScriptArg<f64>::Set(vm, 0, std::round(prop->value.x)); break;
+	case GameObjectPropertyType::BOOL: ScriptArg<bool>::Set(vm, 0, prop->value.x != 0.0f); break;
+	case GameObjectPropertyType::STRING:
+	case GameObjectPropertyType::ASSET: ScriptArg<String>::Set(vm, 0, prop->text); break;
+	case GameObjectPropertyType::COLOR: ScriptArg<Vec4>::Set(vm, 0, prop->value); break;
+	case GameObjectPropertyType::VEC3: ScriptArg<Vec3>::Set(vm, 0, Vec3(prop->value.x, prop->value.y, prop->value.z)); break;
+	}
+}
+
+// GameObjectData.load(path): spawning from a .gameobject makes an instance of that blueprint.
+static void LoadGameObjectData(WrenVM* vm)
+{
+	const String path = ScriptArg<String>::Get(vm, 1);
+	GameObjectData data = GameObjectData::Load(path);
+	data.entity = Entity::Invalid();
+	data.blueprint = path;
+	data.properties.clear();
+	ScriptArg<GameObjectData>::Set(vm, 0, data);
+}
+
 static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const String& className)
 {
 	GameObjectMetaData metaData
@@ -703,6 +877,7 @@ static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const S
 			return ScriptDebug::Call(vm, s_goNewMethod, false);
 		}
 	};
+	ReadPropertyDecls(vm, IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr, metaData.properties);
 
 	GameObject::Register(className, metaData);
 }
@@ -1400,7 +1575,7 @@ void Script::BindApi()
 		{
 			Script::BindCFunction(false, "type", GetTypeGameObjectData);
 			Script::BindCFunction(true, "create(_)", CreateGameObjectData);
-			Script::BindFunction<decltype(&GameObjectData::Load), &GameObjectData::Load>(true, "load(_)");
+			Script::BindCFunction(true, "load(_)", LoadGameObjectData);
 		}
 		Script::EndClass();
 
@@ -1411,6 +1586,7 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&GameObjectBase::GetEntity), &GameObjectBase::GetEntity>(false, "entity");
 			Script::BindFunction<decltype(&GameObjectBase::GetName), &GameObjectBase::GetName>(false, "name");
 			Script::BindFunction<decltype(&GameObjectBase::SetName), &GameObjectBase::SetName>(false, "name=(_)");
+			Script::BindCFunction(false, "property(_)", GameObjectBaseProperty);
 		}
 		Script::EndClass();
 

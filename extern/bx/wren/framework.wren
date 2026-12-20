@@ -16,6 +16,7 @@ foreign class GameObjectBase {
     foreign entity
     foreign name
     foreign name=(v)
+    foreign property(name)
 }
 
 class GameObject {
@@ -28,6 +29,10 @@ class GameObject {
     // Bindings
     name { _base.name }
     name=(v) { _base.name = v }
+
+    // The value of a property declared with #!property(...) on a getter: set on this
+    // object, else on its .gameobject blueprint, else the declared default.
+    property(name) { _base.property(name) }
 
     isValid { _base.entity.isValid }
     hasComponent(cmp) { _base.entity.hasComponent(cmp) }

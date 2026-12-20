@@ -52,14 +52,19 @@ class LightSource is GameObject {
     transform { _trx }
     light { _light }
 
+    #!property(type = "float", default = 0.5, min = 0, max = 4, tip = "How far the brightness wanders either way")
+    flicker { property("flicker") }
+    #!property(type = "float", default = 5, min = 0, max = 20, tip = "How fast it follows each new brightness")
+    flickerSpeed { property("flickerSpeed") }
+
     start() {
         __rng = Random.new()
 
         _intensity = light.intensity
         _color = light.color
-        _min = _intensity - 0.5
-        _max = _intensity + 0.5
-        _flickerSpeed = 5
+        _min = _intensity - flicker
+        _max = _intensity + flicker
+        _flickerSpeed = flickerSpeed
         _timer = 0
     }
 

@@ -473,11 +473,30 @@ static void SaveGameObject(EntityId entityId)
 	if (g_selectedFolder == INVALID_TREENODE_ID)
 		return;
 
-	const auto& gameObj = GameObject::Find(Scene::GetCurrent(), entityId);
+	auto& gameObj = GameObject::Find(Scene::GetCurrent(), entityId);
 	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
 	String path = folderPath + "/" + gameObj.GetName() + ".gameobject";
-	
+
+	// The object becomes an instance of the new blueprint, which now holds its values.
 	GameObject::Save(gameObj, path);
+	gameObj.SetBlueprint(path);
+	while (!gameObj.GetProperties().empty())
+		gameObj.ClearProperty(gameObj.GetProperties().front().name);
+}
+
+// An empty blueprint: the class's own components and defaults, ready to fill in.
+static void NewBlueprint(const String& className)
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/" + className + ".gameobject";
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/" + className + std::to_string(i) + ".gameobject";
+
+	GameObjectData data{ className, className, Entity::Invalid() };
+	GameObjectData::Save(path, data); // the asset watcher picks the new file up
 }
 
 void AssetsView::Present(bool& show)
@@ -533,7 +552,7 @@ void AssetsView::Present(bool& show)
 
 	if (ImGui::BeginDragDropTargetCustom(ImGui::GetCurrentWindow()->ContentRegionRect, ImGui::GetCurrentWindow()->ID))
 	{
-		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("gameobject"))
+		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("entity"))
 		{
 			EntityId entityId = *(const EntityId*)payload->Data;
 			SaveGameObject(entityId);
@@ -558,6 +577,14 @@ void AssetsView::Present(bool& show)
 
 		if (ImGui::MenuItem("New Asset"))
 			newAssetPopup = true;
+
+		if (ImGui::BeginMenu("New Blueprint"))
+		{
+			for (const auto& className : GameObject::GetClasses())
+				if (ImGui::MenuItem(className.c_str()))
+					NewBlueprint(className);
+			ImGui::EndMenu();
+		}
 
 		ImGui::EndPopup();
 	}

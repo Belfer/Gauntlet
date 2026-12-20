@@ -162,7 +162,7 @@ class Pickup is GameObject {
 }
 
 // A chest whose lid swings open and throws out its loot.
-// Name it "Chest:potion" to guarantee a potion inside.
+// Tick hasPotion (or name it "Chest:potion") to guarantee a potion inside.
 class Chest is Interactable {
     construct new(data) {
         super(data)
@@ -170,6 +170,13 @@ class Chest is Interactable {
 
     canInteract { !_opened }
     prompt { "Open chest" }
+
+    #!property(type = "int", default = 3, min = 0, max = 30, tip = "Fewest coins inside")
+    minCoins { property("minCoins") }
+    #!property(type = "int", default = 5, min = 0, max = 30, tip = "Most coins inside")
+    maxCoins { property("maxCoins") }
+    #!property(type = "bool", default = false, tip = "Always holds a potion (otherwise a 1 in 3 chance)")
+    hasPotion { property("hasPotion") }
     interactRadius { 2.4 }
 
     start() {
@@ -216,8 +223,10 @@ class Chest is Interactable {
             _lootTimer = _lootTimer - Time.deltaTime
             if (_lootTimer <= 0) {
                 var top = transform.position + Vec3.up * 0.8
-                var potions = GameState.targetOf(name) == "potion" ? 1 : (Fx.rng.float() < 0.35 ? 1 : 0)
-                Pickup.burst(top, transform.position.y, Fx.rng.int(3, 6), potions)
+                var potion = hasPotion || GameState.targetOf(name) == "potion"
+                var potions = potion ? 1 : (Fx.rng.float() < 0.35 ? 1 : 0)
+                var coins = Fx.rng.int(minCoins, Math.max(minCoins, maxCoins) + 1) // end is exclusive
+                Pickup.burst(top, transform.position.y, coins, potions)
                 Fx.gold(top)
                 Sfx.at("coins", top, 0.7)
             }

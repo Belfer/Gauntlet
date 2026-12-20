@@ -470,11 +470,27 @@ static void LoadGameObject(const char* path)
     if (path == nullptr)
         return;
 
-    auto& obj = GameObject::Load(Scene::GetCurrent(), path);
-    if (obj.GetEntity().HasComponent<Transform>())
+    // A .gameobject is a blueprint: dropping one places an instance linked to it.
+    try
     {
-        auto& trx = obj.GetEntity().GetComponent<Transform>();
-        trx.SetPosition(g_sceneTrx.GetPosition() + g_sceneTrx.GetRotation() * Vec3(0, 0, 5));
+        const auto* data = GameObject::GetBlueprintData(path);
+        if (data == nullptr || !GameObject::IsRegistered(data->className))
+        {
+            BX_LOGW("Can't place {}: its script class isn't loaded.", path);
+            return;
+        }
+
+        auto& obj = GameObject::Load(Scene::GetCurrent(), path);
+        if (obj.GetEntity().HasComponent<Transform>())
+        {
+            auto& trx = obj.GetEntity().GetComponent<Transform>();
+            trx.SetPosition(g_sceneTrx.GetPosition() + g_sceneTrx.GetRotation() * Vec3(0, 0, 5));
+        }
+        Selection::SetSelected(Object<Entity>(obj.GetEntity()));
+    }
+    catch (std::exception& e)
+    {
+        BX_LOGW("Can't place {}: {}", path, e.what());
     }
 }
 
@@ -680,7 +696,7 @@ void SceneView::Present(bool& show)
 
         if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
         {
-            ImGui::SetDragDropPayload("gameobject", &entityId, sizeof(EntityId), ImGuiCond_Once);
+            ImGui::SetDragDropPayload("entity", &entityId, sizeof(EntityId), ImGuiCond_Once);
             ImGui::Text(gameObj->GetName().c_str());
             ImGui::EndDragDropSource();
         }

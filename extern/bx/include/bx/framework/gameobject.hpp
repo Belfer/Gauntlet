@@ -20,10 +20,35 @@ using GameObjectBindObjectFn = std::function<void()>;
 using GameObjectStartFn = std::function<void()>;
 using GameObjectUpdateFn = std::function<void()>;
 
+// Editable values a script class declares with attributes on its getters:
+//   #!property(type = "float", default = 3, min = 0, max = 10)
+//   speed { property("speed") }
+// Types: float, int, bool, string, color ("r, g, b, a"), vec3 ("x, y, z") and asset (a path; ext = "gameobject").
+enum class GameObjectPropertyType : i32 { FLOAT, INT, BOOL, STRING, COLOR, VEC3, ASSET };
+
+// A value: numbers live in `value`, strings and asset paths in `text`.
+struct GameObjectProperty
+{
+	String name;
+	Vec4 value = Vec4(0, 0, 0, 0);
+	String text;
+};
+
+struct GameObjectPropertyDecl
+{
+	GameObjectPropertyType type = GameObjectPropertyType::FLOAT;
+	GameObjectProperty defaultValue;
+	f32 min = 0.0f;
+	f32 max = 0.0f;			// min == max: no range
+	String ext;				// asset type accepted by an asset property
+	String tip;
+};
+
 struct GameObjectMetaData
 {
 	GameObjectBindClassFn bindClassFn;
 	GameObjectConstructFn constructFn;
+	List<GameObjectPropertyDecl> properties;
 };
 
 struct GameObjectData
@@ -32,6 +57,11 @@ struct GameObjectData
 	String className;
 	Entity entity;
 	List<std::shared_ptr<ComponentBase>> components;
+
+	// The .gameobject asset this object was made from. Properties it doesn't set itself
+	// come from there (and from that asset's own blueprint), then from the script default.
+	String blueprint;
+	List<GameObjectProperty> properties;
 
 	static GameObjectData Load(const String& filepath);
 	static void Save(const String& filepath, const GameObjectData& data);
@@ -52,6 +82,19 @@ public:
 	inline void SetName(const String& name) { m_name = name; }
 
 	inline Entity GetEntity() const { return m_entity; }
+
+	inline const String& GetBlueprint() const { return m_blueprint; }
+	inline void SetBlueprint(const String& path) { m_blueprint = path; }
+
+	// Values set on this object itself (overrides).
+	inline const List<GameObjectProperty>& GetProperties() const { return m_properties; }
+	const GameObjectProperty* FindOwnProperty(const String& name) const;
+	void SetProperty(const GameObjectProperty& prop);
+	void ClearProperty(const String& name);
+
+	// The value in effect: own value, then the blueprint chain, then the script default.
+	const GameObjectProperty* GetProperty(const String& name) const;
+	const GameObjectPropertyDecl* GetPropertyDecl(const String& name) const;
 
 	inline void Bind() const
 	{
@@ -87,6 +130,8 @@ private:
 	template <typename T>
 	friend class Inspector;
 
+	friend class GameObject;
+
 	bool m_started = false;
 
 	Scene& m_scene;
@@ -94,6 +139,8 @@ private:
 
 	String m_name;
 	String m_className;
+	String m_blueprint;
+	List<GameObjectProperty> m_properties;
 	GameObjectBindObjectFn m_bindObjFn;
 	GameObjectStartFn m_startFn;
 	GameObjectUpdateFn m_updateFn;
@@ -110,6 +157,15 @@ public:
 	static void Register(const String& className, const GameObjectMetaData& metaData);
 	static const List<String>& GetClasses();
 	static const GameObjectMetaData& GetClassMetaData(const String& className);
+	static bool IsRegistered(const String& className);
+	static const GameObjectPropertyDecl* FindPropertyDecl(const String& className, const String& name);
+
+	// Resolves a property through a blueprint chain (own values, then its blueprint, ...).
+	static const GameObjectProperty* ResolveProperty(const String& className, const String& blueprint, const List<GameObjectProperty>& own, const String& name);
+
+	// .gameobject assets are cached for property lookups; drop the cache after editing one.
+	static const GameObjectData* GetBlueprintData(const String& filepath);
+	static void InvalidateBlueprint(const String& filepath);
 
 	static GameObjectBase& New(Scene& scene, const String& className);
 	static GameObjectBase& NewFromData(Scene& scene, const GameObjectData& data);

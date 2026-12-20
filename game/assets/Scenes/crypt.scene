@@ -103,7 +103,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -203,7 +205,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -303,7 +307,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -403,7 +409,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -503,7 +511,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -603,7 +613,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -703,7 +715,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -803,7 +817,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -903,7 +919,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -1003,7 +1021,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -1103,7 +1123,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -1203,7 +1225,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -1303,7 +1327,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -1403,7 +1429,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -1503,7 +1531,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -1603,7 +1633,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -1703,7 +1735,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -1803,7 +1837,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -1903,7 +1939,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -2003,7 +2041,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -2103,7 +2143,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -2203,7 +2245,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -2303,7 +2347,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -2403,7 +2449,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -2503,7 +2551,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -2603,7 +2653,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -2703,7 +2755,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -2803,7 +2857,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -2903,7 +2959,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3003,7 +3061,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -3103,7 +3163,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3203,7 +3265,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3303,7 +3367,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3403,7 +3469,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -3503,7 +3571,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -3603,7 +3673,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3703,7 +3775,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3803,7 +3877,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -3903,7 +3979,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4003,7 +4081,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4103,7 +4183,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4203,7 +4285,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4303,7 +4387,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -4403,7 +4489,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4503,7 +4591,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -4603,7 +4693,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -4703,7 +4795,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4803,7 +4897,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -4903,7 +4999,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -5003,7 +5101,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -5103,7 +5203,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5203,7 +5305,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -5303,7 +5407,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5403,7 +5509,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5503,7 +5611,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5603,7 +5713,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5703,7 +5815,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5803,7 +5917,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -5903,7 +6019,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -6003,7 +6121,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -6103,7 +6223,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -6203,7 +6325,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -6303,7 +6427,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -6403,7 +6529,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -6503,7 +6631,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -6603,7 +6733,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -6703,7 +6835,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -6803,7 +6937,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -6903,7 +7039,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -7003,7 +7141,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -7103,7 +7243,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -7203,7 +7345,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -7303,7 +7447,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -7403,7 +7549,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -7503,7 +7651,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -7603,7 +7753,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -7703,7 +7855,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -7803,7 +7957,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -7903,7 +8059,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -8003,7 +8161,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -8103,7 +8263,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -8203,7 +8365,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -8303,7 +8467,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -8403,7 +8569,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -8503,7 +8671,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -8603,7 +8773,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -8703,7 +8875,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -8803,7 +8977,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -8903,7 +9079,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -9003,7 +9181,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -9103,7 +9283,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -9203,7 +9385,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -9303,7 +9487,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -9403,7 +9589,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -9503,7 +9691,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -9603,7 +9793,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -9703,7 +9895,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -9803,7 +9997,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -9903,7 +10099,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -10003,7 +10201,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -10103,7 +10303,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -10203,7 +10405,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -10303,7 +10507,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -10403,7 +10609,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -10503,7 +10711,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -10603,7 +10813,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -10703,7 +10915,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -10803,7 +11017,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -10903,7 +11119,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -11003,7 +11221,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -11103,7 +11323,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -11203,7 +11425,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -11303,7 +11527,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -11403,7 +11629,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -11503,7 +11731,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -11603,7 +11833,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -11703,7 +11935,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -11803,7 +12037,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -11903,7 +12139,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -12003,7 +12241,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12103,7 +12343,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12203,7 +12445,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -12303,7 +12547,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12403,7 +12649,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -12503,7 +12751,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12603,7 +12853,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12703,7 +12955,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12803,7 +13057,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -12903,7 +13159,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -13003,7 +13261,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -13103,7 +13363,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -13203,7 +13465,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -13303,7 +13567,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -13403,7 +13669,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -13503,7 +13771,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -13603,7 +13873,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -13703,7 +13975,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -13803,7 +14077,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -13903,7 +14179,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -14003,7 +14281,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -14103,7 +14383,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -14203,7 +14485,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -14303,7 +14587,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -14403,7 +14689,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -14503,7 +14791,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -14603,7 +14893,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -14703,7 +14995,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -14803,7 +15097,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -14903,7 +15199,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -15003,7 +15301,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "FloorTileLarge",
@@ -15103,7 +15403,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -15203,7 +15505,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Wall",
@@ -15303,7 +15607,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15368,7 +15674,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15433,7 +15741,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15498,7 +15808,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15563,7 +15875,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15628,7 +15942,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15693,7 +16009,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15758,7 +16076,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15823,7 +16143,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15888,7 +16210,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -15953,7 +16277,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16018,7 +16344,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16083,7 +16411,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16148,7 +16478,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16213,7 +16545,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16278,7 +16612,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16343,7 +16679,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16408,7 +16746,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16473,7 +16813,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16538,7 +16880,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16603,7 +16947,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16668,7 +17014,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16733,7 +17081,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16798,7 +17148,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16863,7 +17215,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16928,7 +17282,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -16993,7 +17349,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17058,7 +17416,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17123,7 +17483,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17188,7 +17550,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17253,7 +17617,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17318,7 +17684,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17383,7 +17751,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17448,7 +17818,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17513,7 +17885,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17578,7 +17952,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17643,7 +18019,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17708,7 +18086,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17773,7 +18153,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17838,7 +18220,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17903,7 +18287,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -17968,7 +18354,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18033,7 +18421,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18098,7 +18488,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18163,7 +18555,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18228,7 +18622,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18293,7 +18689,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18358,7 +18756,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18423,7 +18823,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18488,7 +18890,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18553,7 +18957,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18618,7 +19024,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18683,7 +19091,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18748,7 +19158,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18813,7 +19225,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18878,7 +19292,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -18943,7 +19359,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19008,7 +19426,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19073,7 +19493,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19138,7 +19560,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19203,7 +19627,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19268,7 +19694,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19333,7 +19761,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenCap",
@@ -19398,7 +19828,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -19498,7 +19930,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -19598,7 +20032,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -19698,7 +20134,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -19798,7 +20236,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -19898,7 +20338,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -19998,7 +20440,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20098,7 +20542,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20198,7 +20644,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20298,7 +20746,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20398,7 +20848,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20498,7 +20950,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20598,7 +21052,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20698,7 +21154,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20798,7 +21256,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20898,7 +21358,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -20998,7 +21460,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -21098,7 +21562,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -21198,7 +21664,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Pillar",
@@ -21298,7 +21766,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -21363,7 +21833,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -21416,7 +21888,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -21481,7 +21955,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -21533,7 +22009,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -21598,7 +22076,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -21650,7 +22130,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -21715,7 +22197,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -21767,7 +22251,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -21832,7 +22318,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -21884,7 +22372,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -21949,7 +22439,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22001,7 +22493,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22066,7 +22560,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22118,7 +22614,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22183,7 +22681,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22235,7 +22735,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22300,7 +22802,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22352,7 +22856,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22417,7 +22923,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22469,7 +22977,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22534,7 +23044,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22586,7 +23098,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22651,7 +23165,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22703,7 +23219,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22768,7 +23286,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22820,7 +23340,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "GenTorchMount",
@@ -22885,7 +23407,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Torch",
@@ -22937,7 +23461,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": []
             },
             {
                 "name": "Barbarian",
@@ -23122,7 +23648,9 @@
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "Chest",
@@ -23222,7 +23750,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Chest.gameobject",
+                "properties": []
             },
             {
                 "name": "Seal:GateB",
@@ -23287,7 +23817,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "MageSkeleton",
@@ -23437,7 +23969,9 @@
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
+                "properties": []
             },
             {
                 "name": "Seal:GateB",
@@ -23502,7 +24036,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "MinionSkeleton",
@@ -23664,7 +24200,9 @@
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
+                "properties": []
             },
             {
                 "name": "Seal:GateB",
@@ -23729,7 +24267,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "MageSkeleton",
@@ -23879,7 +24419,9 @@
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
+                "properties": []
             },
             {
                 "name": "GenDoorway",
@@ -23944,7 +24486,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "InvisibleCollider",
@@ -24012,7 +24556,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "InvisibleCollider",
@@ -24080,7 +24626,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "InvisibleCollider",
@@ -24148,7 +24696,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "GateB",
@@ -24248,7 +24798,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "MinionSkeleton",
@@ -24410,7 +24962,9 @@
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
+                "properties": []
             },
             {
                 "name": "MinionSkeleton",
@@ -24572,10 +25126,12 @@
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "blueprint": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
+                "properties": []
             },
             {
-                "name": "Chest:potion",
+                "name": "Chest",
                 "className": "Chest",
                 "entity": {
                     "id": 7400000000000000278
@@ -24671,6 +25227,19 @@
                                 }
                             }
                         }
+                    }
+                ],
+                "blueprint": "[assets]/GameObjects/Props/Chest.gameobject",
+                "properties": [
+                    {
+                        "name": "hasPotion",
+                        "value": {
+                            "x": 1.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
                     }
                 ]
             },
@@ -24772,7 +25341,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             },
             {
                 "name": "ExitLight",
@@ -24824,7 +25395,9 @@
                             }
                         }
                     }
-                ]
+                ],
+                "blueprint": "",
+                "properties": []
             }
         ]
     }
