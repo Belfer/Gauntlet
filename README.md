@@ -26,7 +26,7 @@ Dungeon shows these off:
 - **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
 - **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
 - **Materials from shaders:** a shader declares its properties in comments. The editor shows a widget for each one, and scripts can override them per object, as the dissolve on dying skeletons and the lava in the Sanctum do.
-- **GameObjects from scripts:** a Wren GameObject class marks getters as editable properties. A `.gameobject` asset uses that script and sets its own defaults, like an Unreal blueprint (or a material using a shader). Drag one into the scene; its values stay linked to the asset until you change them on the object.
+- **GameObjects from scripts:** a Wren GameObject class marks getters as editable properties. A `.gameobject` asset uses that script and sets its own defaults, the way a material sets values for a shader. Drag one into the scene; its values stay linked to the asset until you change them on the object.
 - **Audio:** Ogg clips with 3D panning, footsteps, combat sounds and music crossfades.
 
 ![Script debugger paused at a breakpoint](docs/media/debugger.jpg)
@@ -126,7 +126,7 @@ class SkeletonWarrior is SkeletonMelee {
 
 Types are `float`, `int`, `bool`, `string`, `color`, `vec3` and `asset`.
 
-A `.gameobject` asset uses a script class and sets its own defaults for it, much like a blueprint in Unreal. `property(name)` returns the first value it finds:
+A `.gameobject` asset uses a script class and sets its own defaults for it, the way a material does for a shader. `property(name)` returns the first value it finds:
 
 1. the value set on the object in the scene;
 2. the value in the `.gameobject` asset it came from (and the asset that one came from);
