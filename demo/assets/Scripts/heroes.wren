@@ -274,7 +274,19 @@ class Shooter is Player {
     start() {
         super.start()
         _cooldown = 0
+        _aimOffset = 0
     }
+
+    // The held weapon's barrel (crossbow) or tip (staff), as an axis of the weapon, and how far
+    // along it shots leave from.
+    barrelAxis { Vec3.new(0, 0, 1) }
+    muzzleReach { 0.4 }
+
+    barrel { gearItem(0).transform.rotation * barrelAxis }
+
+    // While shooting, how far the pose holds the weapon off the body's facing: the body turns
+    // by that much less, so the weapon, not the chest, points at the cursor.
+    aimOffset { _aimOffset }
 
     canAttack { attackHeld && _cooldown <= 0 }
 
@@ -293,8 +305,12 @@ class Shooter is Player {
         }
     }
 
-    // Where shots leave from: chest height, a little in front.
-    muzzle { transform.position + Vec3.up * 1.15 + forward * 0.6 }
+    // Where shots leave from: the end of the weapon.
+    muzzle {
+        var b = barrel
+        b.y = 0
+        return gearItem(0).transform.position + (b.sqrMagnitude > 0.01 ? b.normalized : forward) * muzzleReach
+    }
 
     // The direction from the muzzle to the point under the cursor, kept level.
     shotDirection {
@@ -351,6 +367,13 @@ class Shooter is Player {
     update() {
         _cooldown = _cooldown - Time.deltaTime
         super.update()
+
+        var target = 0
+        if (state == PlayerState.attack) {
+            var b = barrel
+            if (b.x * b.x + b.z * b.z > 0.04) target = Math.mod(Math.degrees(b.x.atan(b.z)) - yaw + 180, 360) - 180
+        }
+        _aimOffset = _aimOffset + (target - _aimOffset) * Math.min(1, 8 * Time.deltaTime)
     }
 
     // Credits a landed shot to the combo counter and shows the damage.
@@ -368,35 +391,8 @@ class Archer is Shooter {
 
     fireDelay { 0.62 }
 
-    start() {
-        super.start()
-        _aimOffset = 0
-    }
-
-    // The crossbow's barrel runs along its local Z. While shooting, measure how far the pose
-    // holds it off the body's facing, so the body turns to put the barrel on the cursor.
-    aimOffset { _aimOffset }
-
-    barrel { gearItem(0).transform.rotation * Vec3.new(0, 0, 1) }
-
-    muzzle {
-        var b = barrel
-        b.y = 0
-        return gearItem(0).transform.position + (b.sqrMagnitude > 0.01 ? b.normalized : forward) * 0.4
-    }
-
-    update() {
-        super.update()
-        var target = 0
-        if (state == PlayerState.attack) {
-            var b = barrel
-            if (b.x * b.x + b.z * b.z > 0.04) target = Math.mod(Math.degrees(b.x.atan(b.z)) - yaw + 180, 360) - 180
-        }
-        _aimOffset = _aimOffset + (target - _aimOffset) * Math.min(1, 8 * Time.deltaTime)
-    }
-
-    gear { [["Crossbow2H", "2H_Crossbow", 90], ["ArcherCape", "Rogue_Cape"]] }
-    runSpeed { 5.4 }
+    barrelAxis { Vec3.new(0, 0, 1) }
+    muzzleReach { 0.4 }
 
     fire(dir) {
         var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
@@ -426,6 +422,11 @@ class Wizard is Shooter {
     }
 
     fireDelay { 0.34 }
+
+    // The staff runs along its X axis, tip towards +X; spells leave from the tip.
+    barrelAxis { Vec3.new(1, 0, 0) }
+    muzzleReach { 0.9 }
+
 
     gear { [["Staff", "2H_Staff"], ["WizardHat", "Mage_Hat"], ["WizardCape", "Mage_Cape"]] }
     runSpeed { 4.8 }
