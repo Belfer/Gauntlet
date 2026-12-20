@@ -163,8 +163,12 @@ S = 0.01                # environment meshes are authored in cm
 # Walls are 4 m tall so the top-down camera can see over them; their colliders stay 8 m
 # so nothing can be thrown or jumped over.
 WALL_SCALE = (S, S, S)
-# Walls between the camera and the room (the -z side) are cut down to a low parapet.
-LOW_SCALE = (S, 0.004, S)
+# Walls between the camera and the room (the -z side) use the kit's low barrier pieces
+# (1.1-1.4 m) at their native size, so the camera sees over them without squashed meshes.
+BARRIER = "barrier_column_barrier_column_0.mesh"
+BARRIER_CORNER = "barrier_corner_barrier_corner_0.mesh"
+LOW_CAP = 0.6
+LAVA_MAT = "[assets]/Materials/Lava.material"
 
 
 def static(name, mesh, pos, rot=(0, 0, 0, 1), scale=(S, S, S), col=None):
@@ -179,13 +183,20 @@ def floor(pos, mesh="floor_tile_large_floor_tile_large_0.mesh"):
 
 
 def wall(pos, along_z, mesh="wall_wall_0.mesh", low=False):
-    return static("Wall", mesh, pos, WALL_Q if along_z else (0, 0, 0, 1), LOW_SCALE if low else WALL_SCALE,
+    return static("Wall", BARRIER if low else mesh, pos, WALL_Q if along_z else (0, 0, 0, 1), WALL_SCALE,
                   collider("box", (0, 4, 0), (2, 4, 0.5)))
 
 
-def pillar(pos, low=False):
-    return static("Pillar", "pillar_pillar_0.mesh", pos, scale=LOW_SCALE if low else WALL_SCALE,
-                  col=collider("box", (0, 4, 0), (0.6, 4, 0.6)))
+def pillar(pos):
+    return static("Pillar", "pillar_pillar_0.mesh", pos, col=collider("box", (0, 4, 0), (0.6, 4, 0.6)))
+
+
+def lava_pool(pos, mesh):
+    """A floor tile sunk 20 cm and drawn with the Lava shader."""
+    obj = floor((pos[0], pos[1] - 0.2, pos[2]), mesh)
+    obj.name = "LavaPool"
+    obj.components[2] = ("MeshRenderer", dict(mesh_renderer(LAVA_MAT, 0)[1], receiveShadows=False))
+    return obj
 
 
 def invisible_box(pos, half, rot=(0, 0, 0, 1)):
@@ -381,18 +392,48 @@ def patch_hall(objs):
             return True
         return any(tile_at(x, y - 4, z + k) for k in (2, 4, 6, 8))
 
+    def parts(o):
+        comps = dict(o.components)
+        mf = comps.get("MeshFilter")
+        name = mf["meshes"][0].get("filename", "").split("/")[-1] if mf and mf["meshes"] else ""
+        return comps.get("Transform"), mf, comps.get("MeshRenderer"), name
+
+    def to_barrier(o, mesh):
+        trx, mf, mr, _ = parts(o)
+        mf["meshes"][0]["filename"] = ENV + mesh
+        mr["materials"] = [res(ENV_MAT)]
+        trx["scale"] = v3(S, S, S)
+
     # Halve the wall height for the top-down camera (meshes only; colliders keep their height).
     for o in objs:
-        for t, d in o.components:
-            if t != "Transform":
-                continue
-            mesh = next((m for tt, m in o.components if tt == "MeshFilter"), None)
-            name = mesh["meshes"][0]["filename"].split("/")[-1] if mesh and mesh["meshes"] else ""
-            if (name.startswith("wall_") or name.startswith("pillar_")) and d["scale"]["y"] > 0.015:
-                d["scale"]["y"] = d["scale"]["y"] * 0.5
-            p = d["position"]
-            if (name.startswith("wall_") or name.startswith("pillar_")) and is_near(p["x"], p["y"], p["z"]):
-                d["scale"]["y"] = LOW_SCALE[1]
+        trx, _, _, name = parts(o)
+        if trx and name.startswith(("wall_", "pillar_")) and trx["scale"]["y"] > 0.015:
+            trx["scale"]["y"] = trx["scale"]["y"] * 0.5
+
+    # Walls on the camera side become barrier pieces. Corners at the ends of a barrier run
+    # (like the ones beside the stairs) follow it down, so no tall stubs are left standing.
+    near = []
+    for o in objs:
+        trx, _, _, name = parts(o)
+        if trx and name.startswith("wall_") and is_near(trx["position"]["x"], trx["position"]["y"], trx["position"]["z"]):
+            near.append(o)
+    lines = [parts(o)[0]["position"] for o in near if not parts(o)[3].startswith("wall_corner")]
+    for o in objs:
+        trx, _, _, name = parts(o)
+        if o in near or not trx or not name.startswith("wall_corner"):
+            continue
+        p = trx["position"]
+        if any(abs(q["y"] - p["y"]) < 0.5 and abs(q["z"] - p["z"]) < 0.5 and abs(q["x"] - p["x"]) < 4.5 for q in lines):
+            near.append(o)
+    for o in near:
+        to_barrier(o, BARRIER_CORNER if parts(o)[3].startswith("wall_corner") else BARRIER)
+
+    # The sloped caps on the stairwell walls stood 8 m over the hall floor, right in front of
+    # the camera. The stairs mesh has its own side walls, so only their colliders stay.
+    for o in objs:
+        if parts(o)[3].startswith("wall_half_endcap_sloped"):
+            o.class_name = "InvisibleCollider"
+            o.components = [(t, d) for t, d in o.components if t in ("Transform", "Collider")]
 
     add = []
     # Lever in the east end of the great hall opens the gate into the rubble room.
@@ -441,14 +482,14 @@ class MapBuilder:
         floor_meshes = ["floor_tile_large_floor_tile_large_0.mesh"] * 5 + ["floor_tile_large_rocks_floor_tile_large_rocks_0.mesh"]
         vertices = {}
         torch_slots = []
-        low_lines = set()
 
         for r, row in enumerate(self.rows):
             for c, ch in enumerate(row):
                 if ch == "#":
                     continue
                 x, _, z = self.center(r, c, y)
-                self.objs.append(floor((x, y, z), rng.choice(floor_meshes)))
+                mesh = rng.choice(floor_meshes)
+                self.objs.append(lava_pool((x, y, z), mesh) if ch == "~" else floor((x, y, z), mesh))
 
                 # Walls on every edge that faces a solid cell. Wall meshes are 1 m thick and centred
                 # on the cell boundary.
@@ -457,23 +498,26 @@ class MapBuilder:
                         continue
                     wx = x + dc * self.CELL * 0.5
                     wz = z + dr * self.CELL * 0.5
-                    near = dr == -1
-                    self.objs.append(wall((wx, y, wz), along_z, "wall_wall_0.mesh" if near else rng.choice(wall_meshes), low=near))
-                    if near:
-                        low_lines.add(round(wz, 1))
+                    # A wall that would hide floor behind it (on the far side from the camera)
+                    # becomes a barrier: every camera-side wall, side walls of a solid cell with
+                    # floor right behind it, and far walls with floor up to two cells behind.
+                    mesh = "wall_wall_0.mesh" if dr == -1 else rng.choice(wall_meshes)
+                    reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
+                    low = dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
+                    self.objs.append(wall((wx, y, wz), along_z, mesh, low=low))
                     # Remember both ends of the segment for pillars.
                     for s in (-1, 1):
-                        vx = wx if not along_z else wx
-                        vz = wz if along_z is False else wz
                         if along_z:
                             key = (round(wx, 1), round(wz + s * self.CELL * 0.5, 1))
                         else:
                             key = (round(wx + s * self.CELL * 0.5, 1), round(wz, 1))
-                        vertices.setdefault(key, set()).add("z" if along_z else "x")
+                        v = vertices.setdefault(key, {"dirs": set(), "tall": False})
+                        v["dirs"].add("z" if along_z else "x")
+                        v["tall"] |= not low
                     # Candidate torch spot on the inner face of this wall (not on the low parapets).
                     fx = wx - dc * 0.5
                     fz = wz - dr * 0.5
-                    if not near:
+                    if not low:
                         torch_slots.append(((fx, y + 2.6, fz), facing, (r, c)))
 
         # Dark caps on solid cells next to the floor. Cells on the camera side of a room sit
@@ -487,15 +531,16 @@ class MapBuilder:
                     continue
                 low = not self.solid(r + 1, c) or not self.solid(r + 1, c - 1) or not self.solid(r + 1, c + 1)
                 x, _, z = self.center(r, c, y)
-                cap_y = y + (1.55 if low else 3.95)
+                cap_y = y + (LOW_CAP if low else 3.95)
                 self.objs.append(GameObject("GenCap", "WallCap", [transform((x, cap_y, z), scale=(S * 1.01, S, S * 1.01)),
                                                                   mesh_filter(ENV + "floor_tile_large_floor_tile_large_0.mesh"),
                                                                   mesh_renderer(shadows=0)]))
 
-        # Pillars where wall runs meet at a corner hide the seams.
-        for (vx, vz), dirs in vertices.items():
-            if len(dirs) > 1:
-                self.objs.append(pillar((vx, y, vz), low=round(vz, 1) in low_lines))
+        # Pillars where wall runs meet at a corner hide the seams. Corners made only of
+        # barriers need none: the barrier posts already cover them.
+        for (vx, vz), v in vertices.items():
+            if len(v["dirs"]) > 1 and v["tall"]:
+                self.objs.append(pillar((vx, y, vz)))
 
         # Torches: spread out, roughly one per two wall segments.
         rng.shuffle(torch_slots)
@@ -539,6 +584,11 @@ class MapBuilder:
                     self.objs += exit_marker(p, needs_clear=gates.get("X") == "clear")
                 elif ch == "o":
                     self.objs.append(pillar(p))
+                elif ch == "~":
+                    # Lava can't be walked over: a low invisible box sits over each pit.
+                    lava = invisible_box((x, y + 1.0, z), (1.9, 1.0, 2.0))
+                    lava.name = "LavaBlocker"
+                    self.objs.append(lava)
                 elif ch == "b":
                     self.objs.append(static("Barrel", "barrel_large_barrel_large_0.mesh", jitter[:1] + (y,) + jitter[2:],
                                             col=collider("capsule", (0, 1, 0), (1, 1, 1), 0.5, 0.5)))
@@ -585,8 +635,8 @@ SANCTUM = [
     "##.........##",
     "##.w.o.o.w.##",
     "##.m.....m.##",
-    "##.o..n..o.##",
-    "##....n....##",
+    "##.o~.n.~o.##",
+    "##..~.n.~..##",
     "######G######",
     "#..L#...#...#",
     "#.n.....P.c.#",
