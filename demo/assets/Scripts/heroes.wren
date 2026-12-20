@@ -22,7 +22,6 @@ class Barbarian is Player {
     death_anim { 14 }
 
     altState { PlayerState.block }
-    locksAim { true }
 
     gear { [["Axe1H", "1H_Axe", 180], ["ShieldRound", "Barbarian_Round_Shield"]] }
     axe { gearItem(0) }
@@ -42,15 +41,13 @@ class Barbarian is Player {
         super.onStateChange(oldState, newState)
 
         if (newState == PlayerState.attack) {
-            assistAim()
+            _stick = pickTarget()
             // The next click can chain once most of the swing has played; clicks before that are buffered.
             _timer = animator.duration(attack_chop_anim + _combo) / comboSpeed * 0.55
             _queued = false
             _swingHit = false
             _swingTime = 0
             Sfx.at("swing", transform.position, isFinisher ? 1 : 0.7, isFinisher ? 0.8 : 1)
-            // Step into each swing, a bigger step on the finisher.
-            controller.applyImpulse(forward * (isFinisher ? 4 : 2))
         }
     }
 
@@ -72,23 +69,46 @@ class Barbarian is Player {
     isFinisher { _combo == 3 }
     comboSpeed { isFinisher ? 1.6 : 2 }
 
-    // Melee aim assist: snap to the closest enemy roughly where the player is aiming.
-    assistAim() {
+    // The enemy a swing goes for: the closest one roughly where the player aims.
+    pickTarget() {
         var fwd = aimDirection
         var best = null
-        var bestDist = 2.6
+        var bestDist = 3.2
         for (e in GameState.enemies) {
             if (e.health > 0) {
                 var d = e.transform.position - transform.position
                 d.y = 0
                 var dist = d.magnitude
-                if (dist < bestDist && dist > 0.01 && Vec3.dot(d / dist, fwd) > -0.2) {
+                if (dist < bestDist && dist > 0.01 && Vec3.dot(d / dist, fwd) > 0.3) {
                     best = e
                     bestDist = dist
                 }
             }
         }
-        if (best != null) aim = best.transform.position.copy
+        return best
+    }
+
+    // Through the first part of a swing the barbarian closes in on its target and stops at
+    // striking range, so the combo stays on it; with no target it lunges along its aim.
+    swingStep(t) {
+        if (t > 0.5) {
+            move = Vec3.new(0, 0, 0)
+            return
+        }
+        if (_stick != null && _stick.isValid && _stick.health > 0) {
+            var d = _stick.transform.position - transform.position
+            d.y = 0
+            var gap = d.magnitude - 1.3
+            if (gap > 0.05 && gap < 2.5) {
+                move = d.normalized
+                moveSpeed = Math.min(9, gap * 10)
+                return
+            }
+            move = Vec3.new(0, 0, 0)
+            return
+        }
+        move = aimDirection
+        moveSpeed = (isFinisher ? 6 : 4) * (1 - t * 2)
     }
 
     // A swing knocks incoming spells back: at their caster if it still stands,
@@ -128,7 +148,6 @@ class Barbarian is Player {
 
     update_attack() {
         faceAim()
-        move = Vec3.new(0, 0, 0)
 
         animator.speed = comboSpeed
         animator.looping = false
@@ -137,6 +156,7 @@ class Barbarian is Player {
         deflectSpells()
 
         _swingTime = _swingTime + Time.deltaTime
+        swingStep(_swingTime * comboSpeed / animator.duration(attack_chop_anim + _combo))
         var enemy = null
         var point = null
         var dir = null
@@ -204,6 +224,8 @@ class Barbarian is Player {
             _combo = (_combo + 1) % 4
             state = PlayerState.attack
         } else if (animator.hasEnded) {
+            move = Vec3.new(0, 0, 0)
+            moveSpeed = runSpeed
             state = PlayerState.idle
             _combo = 0
         }
@@ -243,6 +265,7 @@ class Shooter is Player {
         super(data)
     }
 
+    aim_anim { 1 }
     shoot_anim { 6 }
 
     // Seconds between shots.
@@ -261,6 +284,12 @@ class Shooter is Player {
             _cooldown = fireDelay
             _fired = false
             _time = 0
+            // The shot plays on the upper body, so the legs keep walking underneath.
+            animator.layerPlay(shoot_anim)
+            animator.layerLooping = false
+            animator.layerSpeed = 1.6
+        } else {
+            animator.layerWeight = 0
         }
     }
 
@@ -275,16 +304,25 @@ class Shooter is Player {
 
     update_attack() {
         faceAim()
-        // Shooting on the move slows you down; standing still plays the full shot.
+        // Shooting on the move slows you down. The legs run, strafe or stand on the base
+        // track; the upper body shoots, then holds its aim while the button is held. A little
+        // of the walk shows through the upper body so it doesn't look stiff.
         if (move.sqrMagnitude > 0) {
             move = screenMove
             animateMove()
             moveSpeed = moveSpeed * 0.6
+            animator.layerWeight = 0.8
         } else {
             moveSpeed = runSpeed
-            animator.speed = 1.6
-            animator.looping = false
-            animator.current = shoot_anim
+            animator.speed = 1
+            animator.looping = true
+            animator.current = idle_anim
+            animator.layerWeight = 1
+        }
+        if (animator.layerCurrent == shoot_anim && animator.layerHasEnded) {
+            animator.layerCurrent = aim_anim
+            animator.layerLooping = true
+            animator.layerSpeed = 1
         }
 
         _time = _time + Time.deltaTime

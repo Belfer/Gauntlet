@@ -24,6 +24,7 @@ function(FileEmbedAdd file)
             COMMAND ${CMAKE_COMMAND}
             -DRUN_FILE_EMBED_GENERATE=1
             -DFILE_EMBED_GENERATE_PATH=${file}
+            -DFILE_EMBED_OUTPUT_DIR=${CMAKE_BINARY_DIR}/file_embed
             -P ${CMAKE_MODULE_PATH}/FileEmbed.cmake
             MAIN_DEPENDENCY ${file}
     )
@@ -70,18 +71,21 @@ extern unsigned ${c_name}_size\;
     ")
 
 
-    if (NOT EXISTS ${CMAKE_BINARY_DIR}/file_embed)
-        file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}file_embed)
+    # In script mode (the build step) CMAKE_BINARY_DIR is the step's working folder, not the
+    # build folder, so the build passes the output folder in: else the file the build compiles
+    # would never be regenerated and the embedded modules would go stale.
+    if (NOT FILE_EMBED_OUTPUT_DIR)
+        set(FILE_EMBED_OUTPUT_DIR ${CMAKE_BINARY_DIR}/file_embed)
     endif ()
+    file(MAKE_DIRECTORY ${FILE_EMBED_OUTPUT_DIR})
 
-
-    file(WRITE ${CMAKE_BINARY_DIR}/file_embed/${c_name}.c
+    file(WRITE ${FILE_EMBED_OUTPUT_DIR}/${c_name}.c
             ${output_c})
 
-    file(WRITE ${CMAKE_BINARY_DIR}/file_embed/${c_name}.h
+    file(WRITE ${FILE_EMBED_OUTPUT_DIR}/${c_name}.h
             ${output_h})
 
-    set(${generated_c} ${CMAKE_BINARY_DIR}/file_embed/${c_name}.c PARENT_SCOPE)
+    set(${generated_c} ${FILE_EMBED_OUTPUT_DIR}/${c_name}.c PARENT_SCOPE)
 
 endfunction()
 

@@ -118,6 +118,72 @@ static bool AdvanceTime(const Animation& anim, f32& time, f32 speed, bool loopin
     return time >= anim.GetDuration();
 }
 
+static BonePose BlendPose(const BonePose& a, const BonePose& b, f32 t)
+{
+    BonePose out;
+    out.position = Vec3::Lerp(a.position, b.position, t);
+    out.rotation = Quat::Slerp(a.rotation, b.rotation, t);
+    out.scale = Vec3::Lerp(a.scale, b.scale, t);
+    return out;
+}
+
+static f32 Smooth(f32 t) { return t * t * (3.0f - 2.0f * t); }
+
+// A track's clips for this frame: advances the playheads and the crossfade.
+struct TrackFrame
+{
+    const Animation* current = nullptr;
+    const Animation* previous = nullptr;
+    f32 weight = 1.0f; // of the current clip against the previous one
+};
+
+static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Animation>>& clips, f32 blendTime)
+{
+    TrackFrame frame;
+    if (track.current == -1 || track.current >= clips.size() || !clips[track.current])
+        return frame;
+
+    frame.current = &clips[track.current].GetData();
+    if (AdvanceTime(*frame.current, track.time, track.speed, track.looping))
+        track.hasEnded = true;
+
+    // Crossfade: keep playing the previous clip until the blend completes.
+    if (track.blend < 1.0f && track.previous != -1 && track.previous < clips.size() && clips[track.previous])
+    {
+        frame.previous = &clips[track.previous].GetData();
+        AdvanceTime(*frame.previous, track.previousTime, track.speed, track.previousLooping);
+        track.blend = blendTime > 0.0f ? Math::Min(track.blend + Time::GetDeltaTime() / blendTime, 1.0f) : 1.0f;
+    }
+    else
+    {
+        track.blend = 1.0f;
+        track.previous = -1;
+    }
+
+    // Smoothstep the weight so the fade eases in and out.
+    frame.weight = Smooth(track.blend);
+    return frame;
+}
+
+// One bone's pose from a track; false if neither of its clips animates the bone.
+static bool SampleTrack(const TrackFrame& frame, const Animator::Track& track, const String& bone, BonePose& pose)
+{
+    if (!frame.current)
+        return false;
+
+    BonePose cur, prev;
+    const bool hasCur = SamplePose(*frame.current, bone, track.time, cur);
+    const bool hasPrev = frame.previous && SamplePose(*frame.previous, bone, track.previousTime, prev);
+
+    if (hasCur && hasPrev)
+        pose = BlendPose(prev, cur, frame.weight);
+    else if (hasCur)
+        pose = cur;
+    else if (hasPrev)
+        pose = prev;
+    return hasCur || hasPrev;
+}
+
 void Animator::Update()
 {
     // Reset to identity
@@ -127,73 +193,61 @@ void Animator::Update()
         mat = Mat4::Identity();
 
     // Validate state
-    if (!m_skeleton || m_current == -1)
+    if (!m_skeleton || m_base.current == -1)
         return;
 
-    const auto& anim = GetAnimation(m_current);
-    if (!anim) return;
+    const TrackFrame base = AdvanceTrack(m_base, m_animations, m_blendTime);
+    if (!base.current)
+        return;
 
-    const auto& animData = anim.GetData();
-    if (AdvanceTime(animData, m_time, m_speed, m_looping))
-        m_hasEnded = true;
+    // The layer eases towards its target weight over the blend time.
+    const f32 step = m_blendTime > 0.0f ? Time::GetDeltaTime() / m_blendTime : 1.0f;
+    m_layerWeight = m_layerWeight < m_layerTarget
+        ? Math::Min(m_layerWeight + step, m_layerTarget)
+        : Math::Max(m_layerWeight - step, m_layerTarget);
 
-    // Crossfade: keep playing the previous clip until the blend completes.
-    const Animation* prevData = nullptr;
-    if (m_blend < 1.0f && m_previous != -1 && m_previous < m_animations.size() && m_animations[m_previous])
-    {
-        prevData = &m_animations[m_previous].GetData();
-        AdvanceTime(*prevData, m_previousTime, m_speed, m_previousLooping);
-        m_blend = Math::Min(m_blend + Time::GetDeltaTime() / m_blendTime, 1.0f);
-    }
-    else
-    {
-        m_blend = 1.0f;
-        m_previous = -1;
-    }
-
-    // Smoothstep the weight so the fade eases in and out.
-    const f32 weight = m_blend * m_blend * (3.0f - 2.0f * m_blend);
+    TrackFrame layer;
+    if (m_layerWeight > 0.0f)
+        layer = AdvanceTrack(m_layer, m_animations, m_blendTime);
+    const f32 layerWeight = Smooth(m_layerWeight);
 
     const auto& skelData = m_skeleton.GetData();
     const auto& boneTree = skelData.GetBoneTree();
     const auto& boneMap = skelData.GetBoneMap();
     const auto& bones = skelData.GetBones();
 
+    // Walks the hierarchy with the parent's world matrix and whether the parent is under the mask.
+    struct Walk
+    {
+        Mat4 matrix;
+        bool masked;
+    };
+
     // Compute hierarchy and animation transforms
-    boneTree.RecurseParam<Mat4>(Mat4::Identity(), boneTree.GetRoot(),
-        [&](const Mat4& parentMatrix, TreeNodeId nodeId, const TreeNode<String>& node)
+    boneTree.RecurseParam<Walk>(Walk{ Mat4::Identity(), false }, boneTree.GetRoot(),
+        [&](const Walk& parent, TreeNodeId nodeId, const TreeNode<String>& node)
         {
             auto nodeBoneIdx = boneMap.find(node.data)->second;
             const auto& bone = bones[nodeBoneIdx];
+            const bool masked = parent.masked || node.data == m_layerMask;
 
-            BonePose pose, prevPose;
-            const bool hasPose = SamplePose(animData, node.data, m_time, pose);
-            const bool hasPrev = prevData && SamplePose(*prevData, node.data, m_previousTime, prevPose);
+            BonePose pose;
+            bool hasPose = SampleTrack(base, m_base, node.data, pose);
 
-            Mat4 boneMatrix = bone.local;
-            if (hasPose && hasPrev)
+            BonePose layerPose;
+            if (masked && layer.current && SampleTrack(layer, m_layer, node.data, layerPose))
             {
-                BonePose blended;
-                blended.position = Vec3::Lerp(prevPose.position, pose.position, weight);
-                blended.rotation = Quat::Slerp(prevPose.rotation, pose.rotation, weight);
-                blended.scale = Vec3::Lerp(prevPose.scale, pose.scale, weight);
-                boneMatrix = ComposePose(blended);
-            }
-            else if (hasPose)
-            {
-                boneMatrix = ComposePose(pose);
-            }
-            else if (hasPrev)
-            {
-                boneMatrix = ComposePose(prevPose);
+                pose = hasPose ? BlendPose(pose, layerPose, layerWeight) : layerPose;
+                hasPose = true;
             }
 
-            Mat4 worldMatrix = parentMatrix * boneMatrix;
+            const Mat4 boneMatrix = hasPose ? ComposePose(pose) : bone.local;
+            const Mat4 worldMatrix = parent.matrix * boneMatrix;
 
             m_boneMatrices[nodeBoneIdx] = worldMatrix * bone.offset;
             m_boneMatrices2[nodeBoneIdx] = worldMatrix;
 
-            return worldMatrix;
+            return Walk{ worldMatrix, masked };
         });
 
     // Update graphics buffers

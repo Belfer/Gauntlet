@@ -1678,6 +1678,19 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Animator::SetLooping), &Animator::SetLooping>(false, "looping=(_)");
 
 			Script::BindFunction<decltype(&Animator::GetBoneMatrix), &Animator::GetBoneMatrix>(false, "getBoneMatrix(_)");
+
+			Script::BindFunction<decltype(&Animator::GetLayerMask), &Animator::GetLayerMask>(false, "layerMask");
+			Script::BindFunction<decltype(&Animator::SetLayerMask), &Animator::SetLayerMask>(false, "layerMask=(_)");
+			Script::BindFunction<decltype(&Animator::GetLayerCurrent), &Animator::GetLayerCurrent>(false, "layerCurrent");
+			Script::BindFunction<decltype(&Animator::SetLayerCurrent), &Animator::SetLayerCurrent>(false, "layerCurrent=(_)");
+			Script::BindFunction<decltype(&Animator::PlayLayer), &Animator::PlayLayer>(false, "layerPlay(_)");
+			Script::BindFunction<decltype(&Animator::LayerHasEnded), &Animator::LayerHasEnded>(false, "layerHasEnded");
+			Script::BindFunction<decltype(&Animator::GetLayerSpeed), &Animator::GetLayerSpeed>(false, "layerSpeed");
+			Script::BindFunction<decltype(&Animator::SetLayerSpeed), &Animator::SetLayerSpeed>(false, "layerSpeed=(_)");
+			Script::BindFunction<decltype(&Animator::GetLayerLooping), &Animator::GetLayerLooping>(false, "layerLooping");
+			Script::BindFunction<decltype(&Animator::SetLayerLooping), &Animator::SetLayerLooping>(false, "layerLooping=(_)");
+			Script::BindFunction<decltype(&Animator::GetLayerWeight), &Animator::GetLayerWeight>(false, "layerWeight");
+			Script::BindFunction<decltype(&Animator::SetLayerWeight), &Animator::SetLayerWeight>(false, "layerWeight=(_)");
 		}
 		Script::EndClass();
 

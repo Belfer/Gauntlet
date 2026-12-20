@@ -91,6 +91,22 @@ foreign class Animator {
 
     foreign getBoneMatrix(v)
 
+    // A layer plays a second clip on one bone and everything below it (layerMask, "spine" by
+    // default: the upper body), over the base clip. layerWeight (0..1) is how much it overrides
+    // the base; it eases there over blendTime, so 0 fades the layer out.
+    foreign layerMask
+    foreign layerMask=(v)
+    foreign layerCurrent
+    foreign layerCurrent=(v)
+    foreign layerPlay(v)                                // restarts the clip even if already playing
+    foreign layerHasEnded
+    foreign layerSpeed
+    foreign layerSpeed=(v)
+    foreign layerLooping
+    foreign layerLooping=(v)
+    foreign layerWeight
+    foreign layerWeight=(v)
+
     toString {}
 }
 
