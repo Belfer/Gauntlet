@@ -214,6 +214,7 @@ class Player is Character {
         animator.speed = 1
         animator.looping = true
         animator.current = idle_anim
+        faceAim()
 
         if (_blocking) {
             state = PlayerState.block
@@ -303,11 +304,30 @@ class Player is Character {
         if (move.sqrMagnitude > 0) {
             // Top-down: WASD moves in screen directions.
             move = (Quat.euler(0, ThirdPersonCamera.yaw, 0) * move).normalized
-            turnTo(Math.degrees(move.x.atan(move.z)), 14)
 
-            animator.speed = 1.2
+            // The body faces the cursor; the legs run, strafe or back off to match.
+            if (_aim != null) {
+                faceAim()
+            } else {
+                turnTo(Math.degrees(move.x.atan(move.z)), 14)
+            }
+            var fwd = transform.rotation * Vec3.new(0, 0, 1)
+            var ahead = Vec3.dot(move, fwd)
+            var side = Vec3.dot(move, Vec3.new(fwd.z, 0, -fwd.x))
             animator.looping = true
-            animator.current = running_anim
+            if (ahead > 0.5) {
+                animator.speed = 1.2
+                animator.current = running_anim
+                moveSpeed = 5
+            } else if (ahead < -0.5) {
+                animator.speed = 1.3
+                animator.current = walking_backwards_anim
+                moveSpeed = 3.5
+            } else {
+                animator.speed = 1.2
+                animator.current = side > 0 ? strafe_left_anim : strafe_right_anim
+                moveSpeed = 4.2
+            }
 
             _stepTimer = _stepTimer - Time.deltaTime
             if (_stepTimer <= 0) {
