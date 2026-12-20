@@ -42,9 +42,7 @@ void ProfilerView::Present(bool& show)
         ImPlot::SetupLegend(ImPlotLocation_NorthWest, ImPlotLegendFlags_Outside);
         for (const auto& itr : data)
         {
-            ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
-            ImPlot::PlotShaded(itr.first.c_str(), itr.second.frames.data(), (int)itr.second.frames.size());
-            ImPlot::PopStyleVar();
+            ImPlot::PlotShaded(itr.first.c_str(), itr.second.frames.data(), (int)itr.second.frames.size(), 0, 1, 0, ImPlotSpec(ImPlotProp_FillAlpha, 0.25f));
             ImPlot::PlotLine(itr.first.c_str(), itr.second.frames.data(), (int)itr.second.frames.size());
         }
         ImPlot::EndPlot();

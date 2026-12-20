@@ -7,7 +7,7 @@ message(STATUS "C Compiler Version: ${CMAKE_C_COMPILER_VERSION}")
 
 project (bx)
 
-set (CMAKE_CXX_STANDARD 11)
+set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option (BX_BUILD_EDITOR "Build as editor binaries" OFF)
@@ -134,6 +134,7 @@ set (BX_SRCS
 	"src/bx/engine/modules/graphics.cpp"
 	"src/bx/engine/modules/physics.cpp"
 	"src/bx/engine/modules/script.cpp"
+	"src/bx/engine/modules/script_debug.cpp"
 	"src/bx/engine/modules/window.cpp"
 	"src/bx/engine/modules/imgui.cpp"
 	
@@ -230,10 +231,11 @@ if (BX_BUILD_EDITOR)
 		"src/bx/editor/views/inspector_view.cpp"
 		"src/bx/editor/views/profiler_view.cpp"
 		"src/bx/editor/views/scene_view.cpp"
+		"src/bx/editor/views/script_view.cpp"
 		"src/bx/editor/views/settings_view.cpp"
 	)
 
-	set (BX_LIBS ${BX_LIBS} assimp implot ImGuizmo IconFontCppHeaders FontAwesome FreeFonts)
+	set (BX_LIBS ${BX_LIBS} assimp implot ImGuizmo texteditor IconFontCppHeaders FontAwesome FreeFonts)
 
 	# Add editor runtime
 	set (BX_SRCS ${BX_SRCS} "src/bx/runtime/editor_runtime.cpp")

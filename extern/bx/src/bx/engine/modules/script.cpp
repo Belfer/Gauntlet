@@ -1,4 +1,5 @@
 #include "bx/engine/modules/script.hpp"
+#include "bx/engine/modules/script_debug.hpp"
 
 #include "bx/engine/core/macros.hpp"
 #include "bx/engine/core/time.hpp"
@@ -170,6 +171,7 @@ static WrenLoadModuleResult WrenLoadModule(WrenVM* vm, const char* name)
 
 		String moduleSrc = File::ReadTextFile(filepath);
 		s_wrenModulesSource.insert(std::make_pair(moduleName, moduleSrc));
+		ScriptDebug::NoteModule(name, filepath, true);
 	}
 
 	res.source = s_wrenModulesSource[moduleName].c_str();
@@ -186,6 +188,8 @@ static void WrenWrite(WrenVM* vm, const char* text)
 
 static void WrenError(WrenVM* vm, WrenErrorType errorType, const char* module, const i32 line, const char* msg)
 {
+	ScriptDebug::OnError((int)errorType, module, line, msg);
+
 	switch (errorType)
 	{
 	case WREN_ERROR_COMPILE:
@@ -214,7 +218,9 @@ void Script::CreateVm()
 	config.initialHeapSize = 1024LL * 1024 * 32;
 	config.minHeapSize = 1024LL * 1024 * 16;
 	config.heapGrowthPercent = 80;
+	ScriptDebug::ConfigureVm(&config);
 	s_vm = wrenNewVM(&config);
+	ScriptDebug::OnVmCreated(s_vm);
 }
 
 void Script::DestroyVm()
@@ -267,6 +273,7 @@ void Script::DestroyVm()
 
 		wrenFreeVM(s_vm);
 		s_vm = nullptr;
+		ScriptDebug::OnVmDestroyed();
 	}
 
 	s_wrenModulesSource.clear();
@@ -311,7 +318,7 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 }
 
 #if defined BX_DEBUG_BUILD || defined BX_EDITOR_BUILD
-#define LOAD_ENGINE_MODULE(ModuleName) { String src = File::ReadTextFile(BX_PATH"/wren/"#ModuleName".wren"); WrenCompile(s_vm, #ModuleName, src.c_str()); }
+#define LOAD_ENGINE_MODULE(ModuleName) { ScriptDebug::NoteModule(#ModuleName, BX_PATH"/wren/"#ModuleName".wren", false); String src = File::ReadTextFile(BX_PATH"/wren/"#ModuleName".wren"); WrenCompile(s_vm, #ModuleName, src.c_str()); }
 
 #else
 extern "C" {
@@ -342,6 +349,7 @@ void Script::Configure()
 	File::FindEach("[assets]", ".wren",
 		[](const String& path, const String& name)
 		{
+			ScriptDebug::NoteModule(name.c_str(), path, true);
 			WrenCompile(s_vm, name.c_str(), File::ReadTextFile(path).c_str());
 		});
 
@@ -374,17 +382,17 @@ void Script::Configure()
 		s_goStartMethod = wrenMakeCallHandle(s_vm, "start()");
 		s_goUpdateMethod = wrenMakeCallHandle(s_vm, "update()");
 
-		wrenCall(s_vm, s_configMethod);
+		ScriptDebug::Call(s_vm, s_configMethod, false);
 	}
 }
 
 void Script::Initialize()
 {
-	if (s_initialized && !s_error)
+	if (s_initialized && !s_error && !ScriptDebug::IsPaused())
 	{
 		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
-		wrenCall(s_vm, s_initMethod);
+		ScriptDebug::Call(s_vm, s_initMethod, true);
 	}
 }
 
@@ -397,11 +405,11 @@ void Script::Update()
 {
 	PROFILE_FUNCTION();
 
-	if (s_initialized && !s_error)
+	if (s_initialized && !s_error && !ScriptDebug::IsPaused())
 	{
 		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
-		wrenCall(s_vm, s_updateMethod);
+		ScriptDebug::Call(s_vm, s_updateMethod, true);
 	}
 }
 
@@ -409,18 +417,19 @@ void Script::Render()
 {
 	PROFILE_FUNCTION();
 
-	if (s_initialized && !s_error)
+	if (s_initialized && !s_error && !ScriptDebug::IsPaused())
 	{
 		wrenEnsureSlots(s_vm, 1);
 		wrenSetSlotHandle(s_vm, 0, s_gameClass);
-		wrenCall(s_vm, s_renderMethod);
+		ScriptDebug::Call(s_vm, s_renderMethod, true);
 	}
 }
 
 void Script::CollectGarbage()
 {
 	PROFILE_FUNCTION();
-	wrenCollectGarbage(s_vm);
+	if (!ScriptDebug::IsPaused())
+		wrenCollectGarbage(s_vm);
 }
 
 bool Script::HasError()
@@ -524,9 +533,10 @@ static void RegisterGameObject(WrenVM* vm)
 		},
 		[vm](const GameObjectData& data)
 		{
+			if (ScriptDebug::IsPaused())
+				return false;
 			ScriptArg<const GameObjectData&>::Set(vm, 1, data);
-			auto result = wrenCall(vm, s_goNewMethod);
-			return result == WREN_RESULT_SUCCESS;
+			return ScriptDebug::Call(vm, s_goNewMethod, false);
 		}
 	};
 
@@ -580,13 +590,17 @@ static void ConstructGameObjectBase(WrenVM* vm)
 			//wrenSetSlotHandle(vm, 0, objHandle);
 			//wrenCallFunction(vm, fiber, AS_CLOSURE(s_goStartMethod->value), 0);
 
+			if (ScriptDebug::IsPaused())
+				return;
 			wrenSetSlotHandle(vm, 0, objHandle);
-			wrenCall(vm, s_goStartMethod);
+			ScriptDebug::Call(vm, s_goStartMethod, true);
 		},
 		[vm, objHandle]()
 		{
+			if (ScriptDebug::IsPaused())
+				return;
 			wrenSetSlotHandle(vm, 0, objHandle);
-			wrenCall(vm, s_goUpdateMethod);
+			ScriptDebug::Call(vm, s_goUpdateMethod, true);
 		});
 }
 

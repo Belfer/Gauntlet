@@ -140,9 +140,17 @@ if (BX_BUILD_EDITOR)
 	target_include_directories (implot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/implot)
 
 	# ImGuizmo lib
-	add_library (ImGuizmo STATIC "ImGuizmo/GraphEditor.cpp" "ImGuizmo/ImCurveEdit.cpp" "ImGuizmo/ImGradient.cpp" "ImGuizmo/ImGuizmo.cpp" "ImGuizmo/ImSequencer.cpp")
+	add_library (ImGuizmo STATIC "ImGuizmo/src/GraphEditor.cpp" "ImGuizmo/src/ImCurveEdit.cpp" "ImGuizmo/src/ImGradient.cpp" "ImGuizmo/src/ImGuizmo.cpp" "ImGuizmo/src/ImSequencer.cpp")
 	target_link_libraries (ImGuizmo imgui)
-	target_include_directories (ImGuizmo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/ImGuizmo)
+	target_include_directories (ImGuizmo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/ImGuizmo/src)
+
+	# Code editor widget (goossens/ImGuiColorTextEdit), used by the script editor
+	add_library (texteditor STATIC "ImGuiColorTextEdit/TextEditor.cpp")
+	target_include_directories (texteditor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/ImGuiColorTextEdit)
+	target_link_libraries (texteditor PUBLIC imgui)
+	if (MSVC)
+		target_compile_options (texteditor PRIVATE /utf-8)
+	endif ()
 
 	# IconFontCppHeaders lib
 	add_library (IconFontCppHeaders INTERFACE)
@@ -157,6 +165,8 @@ if (BX_BUILD_EDITOR)
 	# free-fonts
 	add_library (FreeFonts INTERFACE)
 	target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans/TTF/DroidSans.ttf")
+	target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS_BOLD="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans/TTF/DroidSans-Bold.ttf")
+	target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS_MONO="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans Mono/TTF/DroidSansMono.ttf")
 
 endif ()
 

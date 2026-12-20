@@ -16,6 +16,7 @@
 #include <bx/engine/modules/physics.hpp>
 #include <bx/engine/modules/audio.hpp>
 #include <bx/engine/modules/script.hpp>
+#include <bx/engine/modules/script_debug.hpp>
 #include <bx/engine/modules/imgui.hpp>
 
 #include <bx/framework/systems/renderer.hpp>
@@ -105,6 +106,9 @@ int Runtime::Launch(int argc, char** argv)
 		Time::Update();
 		Window::PollEvents();
 		Input::Poll();
+
+		// Resume the script a debugger step or continue asked for
+		ScriptDebug::Tick();
 
 		if (Toolbar::IsPlaying() && (Toolbar::ConsumeNextFrame() || !Toolbar::IsPaused()))
 		{

@@ -4,6 +4,7 @@
 #include "bx/Editor/core/selection.hpp"
 #include "bx/Editor/core/asset_importer.hpp"
 #include "bx/editor/core/toolbar.hpp"
+#include "bx/editor/views/script_view.hpp"
 
 #include <bx/engine/core/File.hpp>
 #include <bx/engine/core/Time.hpp>
@@ -256,6 +257,10 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			const String& scene = Data::SetString("Current Scene", asset.path, DataTarget::EDITOR);
 			Scene::Load(scene);
+		}
+		else if (asset.extension == "wren")
+		{
+			ScriptView::Open(asset.path);
 		}
 	}
 

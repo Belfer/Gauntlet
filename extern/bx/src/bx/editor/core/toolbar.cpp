@@ -8,6 +8,8 @@
 #include "bx/editor/views/settings_view.hpp"
 #include "bx/editor/views/gameobject_view.hpp"
 #include "bx/editor/views/console_view.hpp"
+#include "bx/editor/views/script_view.hpp"
+#include <bx/engine/modules/script_debug.hpp>
 #include <bx/engine/modules/audio.hpp>
 
 #include <bx/engine/core/time.hpp>
@@ -40,12 +42,16 @@ static bool show_assets = true;
 static bool show_console = true;
 static bool show_data = false;
 static bool show_profiler = false;
+static bool show_script = false;
+static bool show_debug = false;
 //static bool show_settings = false;
 
 static float ok_timer = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
 static ImFont* g_largeIconFont = nullptr;
+static ImFont* g_monoFont = nullptr;
+static ImFont* g_boldFont = nullptr;
 
 static void StyleLight();
 static void StyleDark();
@@ -101,7 +107,23 @@ bool Toolbar::IsPlaying()
 
 bool Toolbar::IsPaused()
 {
-	return paused;
+	return paused || ScriptDebug::IsPaused();
+}
+
+void Toolbar::StopPlaying()
+{
+	if (playing)
+		TogglePlay();
+}
+
+ImFont* Toolbar::GetMonoFont()
+{
+	return g_monoFont ? g_monoFont : ImGui::GetFont();
+}
+
+ImFont* Toolbar::GetBoldFont()
+{
+	return g_boldFont ? g_boldFont : ImGui::GetFont();
 }
 
 bool Toolbar::ConsumeNextFrame()
@@ -125,6 +147,8 @@ void Toolbar::Initialize()
 	show_console = Data::GetBool("Toolbar Show Console", true, DataTarget::EDITOR);
 	show_data = Data::GetBool("Toolbar Show Data", false, DataTarget::EDITOR);
 	show_profiler = Data::GetBool("Toolbar Show Profiler", false, DataTarget::EDITOR);
+	show_script = Data::GetBool("Toolbar Show Script", false, DataTarget::EDITOR);
+	show_debug = Data::GetBool("Toolbar Show Debugger", false, DataTarget::EDITOR);
 
 	theme = Data::GetBool("Toolbar Theme", false, DataTarget::EDITOR);
 
@@ -155,7 +179,20 @@ void Toolbar::Initialize()
 	largeConfig.OversampleV = 2;
 	g_largeIconFont = io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, 44.0f * uiScale, &largeConfig, icons_ranges);
 
+	// Code fonts for the script editor (each with the icons merged in)
+	ImFontConfig codeConfig;
+	codeConfig.OversampleH = 4;
+	codeConfig.OversampleV = 4;
+	g_monoFont = io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS_MONO, 14.0f * uiScale, &codeConfig);
+	codeConfig.MergeMode = true;
+	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &codeConfig, icons_ranges);
+	codeConfig.MergeMode = false;
+	g_boldFont = io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS_BOLD, fontSize * uiScale, &codeConfig);
+	codeConfig.MergeMode = true;
+	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &codeConfig, icons_ranges);
+
 	InspectorView::Initialize();
+	ScriptView::Initialize();
 }
 
 ImFont* Toolbar::GetLargeIconFont()
@@ -168,6 +205,7 @@ void Toolbar::Shutdown()
 	ImPlot::DestroyContext();
 
 	InspectorView::Shutdown();
+	ScriptView::Shutdown();
 
 	Data::SetFloat("Toolbar UI Scale", ui_scale, DataTarget::EDITOR);
 
@@ -178,6 +216,8 @@ void Toolbar::Shutdown()
 	Data::SetBool("Toolbar Show Console", show_console, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Data", show_data, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Profiler", show_profiler, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Script", show_script, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Debugger", show_debug, DataTarget::EDITOR);
 
 	Data::SetBool("Toolbar Theme", theme, DataTarget::EDITOR);
 }
@@ -193,8 +233,19 @@ void Toolbar::Present()
 	ok_timer -= Time::GetDeltaTime();
 	ImVec2 topPanelSize;
 
-	if (ImGui::IsKeyPressed(ImGuiKey_F5, false))
+	// While the debugger holds the game, F5 continues it (ScriptView handles that)
+	if (ImGui::IsKeyPressed(ImGuiKey_F5, false) && !ScriptDebug::IsPaused())
 		TogglePlay();
+
+	const u32 pauseCount = ScriptDebug::PauseCount();
+	ScriptView::Update(show_script, show_debug);
+	static u32 seenPause = 0;
+	if (pauseCount != seenPause)
+	{
+		seenPause = pauseCount;
+		if (ScriptDebug::IsPaused())
+			Window::SetCursorMode(CursorMode::NORMAL);
+	}
 
 	//if (Script::HasError() || show_data || show_profiler || show_scene || show_entity || show_assets
 	//	|| (ImGui::IsMousePosValid() && ImGui::GetMousePos().y < 100.0f))
@@ -292,6 +343,20 @@ void Toolbar::Present()
 			show_data = !show_data;
 		}
 		Tooltip("Data");
+
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_CODE))
+		{
+			show_script = !show_script;
+		}
+		Tooltip("Script editor");
+
+		ImGui::SameLine();
+		if (ImGui::Button(ICON_FA_BUG))
+		{
+			show_debug = !show_debug;
+		}
+		Tooltip("Debugger");
 
 		ImGui::SameLine();
 		if (ImGui::Button(ICON_FA_TERMINAL))
@@ -467,6 +532,16 @@ void Toolbar::Present()
 			SceneView::Present(show_scene);
 		}
 
+		if (show_script)
+		{
+			ScriptView::Present(show_script);
+		}
+
+		if (show_debug)
+		{
+			ScriptView::PresentDebugger(show_debug);
+		}
+
 		ImGui::End();
 	}
 	else
@@ -523,9 +598,9 @@ static void StyleLight()
 	colors[ImGuiCol_ResizeGripActive] = ImVec4(0.26f, 0.59f, 0.98f, 0.95f);
 	colors[ImGuiCol_Tab] = ImVec4(0.76f, 0.80f, 0.84f, 0.93f);
 	colors[ImGuiCol_TabHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.80f);
-	colors[ImGuiCol_TabActive] = ImVec4(0.60f, 0.73f, 0.88f, 1.00f);
-	colors[ImGuiCol_TabUnfocused] = ImVec4(0.92f, 0.93f, 0.94f, 0.99f);
-	colors[ImGuiCol_TabUnfocusedActive] = ImVec4(0.74f, 0.82f, 0.91f, 1.00f);
+	colors[ImGuiCol_TabSelected] = ImVec4(0.60f, 0.73f, 0.88f, 1.00f);
+	colors[ImGuiCol_TabDimmed] = ImVec4(0.92f, 0.93f, 0.94f, 0.99f);
+	colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.74f, 0.82f, 0.91f, 1.00f);
 	colors[ImGuiCol_DockingPreview] = ImVec4(0.26f, 0.59f, 0.98f, 0.22f);
 	colors[ImGuiCol_DockingEmptyBg] = ImVec4(0.20f, 0.20f, 0.20f, 1.00f);
 	colors[ImGuiCol_PlotLines] = ImVec4(0.39f, 0.39f, 0.39f, 1.00f);
@@ -595,9 +670,9 @@ static void StyleDark()
 	colors[ImGuiCol_ResizeGripActive] = accent;
 	colors[ImGuiCol_Tab] = bg0;
 	colors[ImGuiCol_TabHovered] = bg3;
-	colors[ImGuiCol_TabActive] = bg1;
-	colors[ImGuiCol_TabUnfocused] = bg0;
-	colors[ImGuiCol_TabUnfocusedActive] = bg1;
+	colors[ImGuiCol_TabSelected] = bg1;
+	colors[ImGuiCol_TabDimmed] = bg0;
+	colors[ImGuiCol_TabDimmedSelected] = bg1;
 	colors[ImGuiCol_DockingPreview] = withAlpha(accent, 0.40f);
 	colors[ImGuiCol_DockingEmptyBg] = bg0;
 	colors[ImGuiCol_PlotLines] = accent;
