@@ -49,6 +49,9 @@ class Player is Character {
     // The carried object loaded from gear[i].
     gearItem(i) { _gear[i] }
 
+    // Whether the aim stays put during an attack (a melee swing commits to its direction).
+    locksAim { false }
+
     // Right mouse: heroes without a shield roll out of the way.
     altState { PlayerState.dodge }
 
@@ -120,7 +123,7 @@ class Player is Character {
         moveSpeed = runSpeed
 
         _alt = false
-        _altPressed = false
+        _dodgeQueued = 0
         _attacked = false
         _attackHeld = false
 
@@ -212,7 +215,7 @@ class Player is Character {
         if (!Director.playing || state == PlayerState.dead) {
             move = Vec3.new(0, 0, 0)
             _alt = false
-            _altPressed = false
+            _dodgeQueued = 0
             _attacked = false
             _attackHeld = false
             _focus = null
@@ -222,7 +225,7 @@ class Player is Character {
         update_focus()
 
         // Aim at the point on the floor under the mouse cursor.
-        if (state != PlayerState.attack) _aim = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
+        if (state != PlayerState.attack || !locksAim) _aim = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
         if (Input.getKeyOnce(Key.e) && _focus != null) {
             _focus.interact(this)
         }
@@ -245,7 +248,8 @@ class Player is Character {
         move = Vec3.new(mx, 0, mz)
 
         _alt = Input.getMouseButton(MouseButton.right)
-        _altPressed = Input.getMouseButtonOnce(MouseButton.right)
+        // A dodge press is remembered briefly, so it isn't lost mid-shot.
+        if (Input.getMouseButtonOnce(MouseButton.right)) _dodgeQueued = 0.25
         _attacked = Input.getMouseButtonOnce(MouseButton.left)
         _attackHeld = Input.getMouseButton(MouseButton.left)
     }
@@ -257,7 +261,8 @@ class Player is Character {
                 state = PlayerState.block
                 return true
             }
-        } else if (_altPressed && _dodgeCooldown <= 0) {
+        } else if (_dodgeQueued > 0 && _dodgeCooldown <= 0) {
+            _dodgeQueued = 0
             state = PlayerState.dodge
             return true
         }
@@ -361,15 +366,20 @@ class Player is Character {
     update_attack() { state = PlayerState.idle }
     update_block() { state = PlayerState.idle }
 
-    // A quick roll in the move direction (or back from the cursor), untouchable while it lasts.
+    // A quick roll in the move direction (or a hop back when standing still), untouchable while it lasts.
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
         if (newState == PlayerState.dodge) {
-            var fwd = forward
-            _dodgeDir = move.sqrMagnitude > 0 ? screenMove : -fwd
-            var ahead = Vec3.dot(_dodgeDir, fwd)
-            var side = Vec3.dot(_dodgeDir, Vec3.new(fwd.z, 0, -fwd.x))
-            _dodgeAnim = ahead > 0.5 ? dodge_forward_anim : (ahead < -0.5 ? dodge_backward_anim : (side > 0 ? dodge_left_anim : dodge_right_anim))
+            if (move.sqrMagnitude > 0) {
+                // Roll the way you're moving, turning into it.
+                _dodgeDir = screenMove
+                _yaw = Math.degrees(_dodgeDir.x.atan(_dodgeDir.z))
+                transform.rotation = Quat.euler(0, _yaw, 0)
+                _dodgeAnim = dodge_forward_anim
+            } else {
+                _dodgeDir = -forward
+                _dodgeAnim = dodge_backward_anim
+            }
             _dodgeTime = 0
             _invulnerable = 0.4
             _dodgeCooldown = 0.75
@@ -417,6 +427,7 @@ class Player is Character {
         GameState.health = health
         _invulnerable = _invulnerable - Time.deltaTime
         _dodgeCooldown = _dodgeCooldown - Time.deltaTime
+        _dodgeQueued = _dodgeQueued - Time.deltaTime
         _chainTimer = _chainTimer - Time.deltaTime
         if (_chainTimer <= 0) _chain = 0
         update_input()

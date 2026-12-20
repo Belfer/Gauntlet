@@ -40,7 +40,7 @@ Dungeon shows these off:
 | WASD | Move |
 | Mouse | Aim (the hero faces the cursor) |
 | Left mouse | Attack (Barbarian: click again to chain the combo; Archer and Wizard: hold to keep firing) |
-| Right mouse | Barbarian: block. Archer and Wizard: dodge roll |
+| Right mouse | Barbarian: block. Archer and Wizard: dodge roll the way you move |
 | A / D, Enter | Pick a hero on the start screen (or click one) |
 | E | Use (chests, levers) |
 | Q | Drink a potion |

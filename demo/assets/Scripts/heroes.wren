@@ -22,6 +22,7 @@ class Barbarian is Player {
     death_anim { 14 }
 
     altState { PlayerState.block }
+    locksAim { true }
 
     gear { [["Axe1H", "1H_Axe", 180], ["ShieldRound", "Barbarian_Round_Shield"]] }
     axe { gearItem(0) }
@@ -291,9 +292,8 @@ class Shooter is Player {
             _fired = true
             fire(aimDirection)
         }
-        if (!_fired) return
-
         if (tryAlt()) return
+        if (!_fired) return
         if (canAttack) {
             state = PlayerState.attack
         } else if (!attackHeld && (_time >= fireDelay * 0.8 || move.sqrMagnitude > 0)) {
@@ -322,14 +322,15 @@ class Archer is Shooter {
 
     fireDelay { 0.62 }
 
-    gear { [["Crossbow2H", "2H_Crossbow"], ["ArcherCape", "Rogue_Cape"]] }
+    gear { [["Crossbow2H", "2H_Crossbow", 90], ["ArcherCape", "Rogue_Cape"]] }
     runSpeed { 5.4 }
 
     fire(dir) {
         var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         var origin = muzzle
         bolt.transform.position = origin
-        bolt.transform.rotation = Quat.euler(0, Math.degrees(dir.x.atan(dir.z)), 0)
+        // The bolt model points up its own Y axis: tip it forward, then turn it to the shot.
+        bolt.transform.rotation = Quat.euler(0, Math.degrees(dir.x.atan(dir.z)), 0) * Quat.euler(-90, 0, 0)
         bolt.kind = "bolt"
         bolt.target = Enemy
         bolt.owner = this
