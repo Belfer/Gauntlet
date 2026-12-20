@@ -112,8 +112,8 @@ class Torch is LightSource {
     }
 }
 
-// The light over a lava pit. It also throws embers, the odd spatter of a bursting bubble and
-// a thin smoke off the lava surface below it.
+// The light over a lava pit. It also throws embers, a warm haze, the odd spatter of a bursting
+// bubble and a thin smoke off the lava surface below it.
 class LavaGlow is LightSource {
     construct new(data) {
         super(data)
@@ -130,6 +130,7 @@ class LavaGlow is LightSource {
         super.start()
         _emberTimer = 0
         _smokeTimer = 0
+        _hazeTimer = 0
         _spatterTimer = 1
     }
 
@@ -149,6 +150,14 @@ class LavaGlow is LightSource {
             _emberTimer = rng.float(0.02, 0.06)
             Particles.emit(spot(), Vec3.up * rng.float(0.8, 1.8), 0.35, 1,
                 Vec4.new(1, 0.62, 0.22, 1), Vec4.new(1, 0.12, 0, 0), rng.float(0.06, 0.12), rng.float(1.4, 2.4), 0.5, true)
+        }
+
+        // A warm haze of heat hanging over the surface.
+        _hazeTimer = _hazeTimer - dt
+        if (_hazeTimer <= 0) {
+            _hazeTimer = rng.float(0.08, 0.16)
+            Particles.emit(spot() + Vec3.up * rng.float(0.3, 1.2), Vec3.up * 0.25, 0.4, 1,
+                Vec4.new(1, 0.42, 0.08, 0.07), Vec4.new(1, 0.25, 0.04, 0), rng.float(1.4, 2.2), rng.float(2.5, 3.5), 0.05, true)
         }
 
         _smokeTimer = _smokeTimer - dt
