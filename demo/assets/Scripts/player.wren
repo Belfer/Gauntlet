@@ -296,9 +296,16 @@ class Player is Character {
     faceAim() {
         if (_aim != null) {
             var d = _aim - transform.position
-            if (d.x * d.x + d.z * d.z > 0.04) turnTo(Math.degrees(d.x.atan(d.z)), 25)
+            if (d.x * d.x + d.z * d.z > 0.04) turnTo(Math.degrees(d.x.atan(d.z)) - aimOffset, 25)
         }
     }
+
+    // Degrees the held weapon points away from the body's facing; the body turns by this
+    // much less so the weapon, not the chest, lines up with the cursor.
+    aimOffset { 0 }
+
+    // The body's facing, in degrees about Y.
+    yaw { _yaw }
 
     // Flat direction from the hero to where it aims.
     aimDirection {
@@ -316,17 +323,24 @@ class Player is Character {
         var ahead = Vec3.dot(move, fwd)
         var side = Vec3.dot(move, Vec3.new(fwd.z, 0, -fwd.x))
         animator.looping = true
-        if (ahead > 0.5) {
+        // Hold on to the current gait near the boundaries, so small turns don't flip the
+        // legs between running and strafing every frame.
+        var cur = animator.current
+        var forwardLimit = cur == running_anim ? 0.35 : 0.65
+        var backLimit = cur == walking_backwards_anim ? -0.35 : -0.65
+        if (ahead > forwardLimit) {
             animator.speed = 1.2
             animator.current = running_anim
             moveSpeed = runSpeed
-        } else if (ahead < -0.5) {
+        } else if (ahead < backLimit) {
             animator.speed = 1.3
             animator.current = walking_backwards_anim
             moveSpeed = runSpeed * 0.7
         } else {
             animator.speed = 1.2
-            animator.current = side > 0 ? strafe_left_anim : strafe_right_anim
+            var strafe = side > 0 ? strafe_left_anim : strafe_right_anim
+            if ((cur == strafe_left_anim || cur == strafe_right_anim) && side.abs < 0.2) strafe = cur
+            animator.current = strafe
             moveSpeed = runSpeed * 0.85
         }
     }

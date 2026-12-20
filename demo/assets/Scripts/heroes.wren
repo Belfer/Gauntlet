@@ -296,6 +296,14 @@ class Shooter is Player {
     // Where shots leave from: chest height, a little in front.
     muzzle { transform.position + Vec3.up * 1.15 + forward * 0.6 }
 
+    // The direction from the muzzle to the point under the cursor, kept level.
+    shotDirection {
+        var target = aim != null ? aim : transform.position + forward * 5
+        var d = target - muzzle
+        d.y = 0
+        return d.sqrMagnitude > 0.01 ? d.normalized : forward
+    }
+
     // Spawns the shot towards a direction (overridden).
     fire(dir) {}
 
@@ -311,7 +319,7 @@ class Shooter is Player {
             move = screenMove
             animateMove()
             moveSpeed = moveSpeed * 0.6
-            animator.layerWeight = 0.8
+            animator.layerWeight = 0.93
         } else {
             moveSpeed = runSpeed
             animator.speed = 1
@@ -328,7 +336,7 @@ class Shooter is Player {
         _time = _time + Time.deltaTime
         if (!_fired && _time >= releaseTime) {
             _fired = true
-            fire(aimDirection)
+            fire(shotDirection)
         }
         if (tryAlt()) return
         if (!_fired) return
@@ -359,6 +367,33 @@ class Archer is Shooter {
     }
 
     fireDelay { 0.62 }
+
+    start() {
+        super.start()
+        _aimOffset = 0
+    }
+
+    // The crossbow's barrel runs along its local Z. While shooting, measure how far the pose
+    // holds it off the body's facing, so the body turns to put the barrel on the cursor.
+    aimOffset { _aimOffset }
+
+    barrel { gearItem(0).transform.rotation * Vec3.new(0, 0, 1) }
+
+    muzzle {
+        var b = barrel
+        b.y = 0
+        return gearItem(0).transform.position + (b.sqrMagnitude > 0.01 ? b.normalized : forward) * 0.4
+    }
+
+    update() {
+        super.update()
+        var target = 0
+        if (state == PlayerState.attack) {
+            var b = barrel
+            if (b.x * b.x + b.z * b.z > 0.04) target = Math.mod(Math.degrees(b.x.atan(b.z)) - yaw + 180, 360) - 180
+        }
+        _aimOffset = _aimOffset + (target - _aimOffset) * Math.min(1, 8 * Time.deltaTime)
+    }
 
     gear { [["Crossbow2H", "2H_Crossbow", 90], ["ArcherCape", "Rogue_Cape"]] }
     runSpeed { 5.4 }
