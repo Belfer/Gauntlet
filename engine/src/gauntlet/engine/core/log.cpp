@@ -13,7 +13,8 @@
 #define LOG_LEVEL_OUTPUT 4
 
 static std::vector<LogEntry> g_entries;
-static std::ofstream g_file;
+// Never destroyed: a crash during exit, after static destructors, still reaches the file.
+static std::ofstream& g_file = *new std::ofstream();
 static std::mutex g_fileMutex;
 
 static void WriteFile(LogLevel level, const String& message)

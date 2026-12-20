@@ -441,6 +441,15 @@ GameObjectBase& GameObject::Find(Scene& scene, EntityId entityId)
 	std::abort(); // GAUNTLET_FAIL compiles out in release; never return a dangling reference
 }
 
+GameObjectBase* GameObject::TryFind(Scene& scene, EntityId entityId)
+{
+	for (const auto* list : { &scene.m_gameObjects, &scene.m_pendingAdded, &scene.m_pendingRemoved })
+		for (auto* gameObj : *list)
+			if (gameObj && gameObj->GetEntity().GetId() == entityId)
+				return gameObj;
+	return nullptr;
+}
+
 GameObjectBase& GameObject::Duplicate(const GameObjectBase& gameObj)
 {
 	String name = gameObj.GetName();

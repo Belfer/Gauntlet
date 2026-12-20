@@ -1585,9 +1585,13 @@ void Script::BindApi()
 
 			Script::BindCFunction(false, "gameObject", [](WrenVM* vm)
 				{
+					// Null when the collider belongs to no object (yet), e.g. one spawned this frame.
 					const auto& hit = ScriptArg<const CastHitResult&>::Get(vm, 0);
-					const auto& gameObj = GameObject::Find(Scene::GetCurrent(), hit.id);
-					gameObj.Bind();
+					const auto* gameObj = hit.hasHit ? GameObject::TryFind(Scene::GetCurrent(), hit.id) : nullptr;
+					if (gameObj)
+						gameObj->Bind();
+					else
+						wrenSetSlotNull(vm, 0);
 				});
 		}
 		Script::EndClass();

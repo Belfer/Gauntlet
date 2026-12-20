@@ -183,6 +183,8 @@ public:
 	static void Save(const GameObjectBase& gameObj, const String& filepath);
 
 	static GameObjectBase& Find(Scene& scene, EntityId entityId);
+	// The object of an entity, including one added or removed this frame; null if none.
+	static GameObjectBase* TryFind(Scene& scene, EntityId entityId);
 	static GameObjectBase& Duplicate(const GameObjectBase& gameObj);
 };
 
