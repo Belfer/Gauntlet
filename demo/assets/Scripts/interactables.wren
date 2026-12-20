@@ -257,7 +257,7 @@ class Lever is Interactable {
         _pulled = true
         Sfx.at("lever", transform.position)
         Fx.sparks(transform.position + Vec3.up * 0.9, Vec3.up)
-        for (gate in GameState.find(GameState.targetOf(name))) gate.open()
+        Gate.openAll(GameState.find(GameState.targetOf(name)))
     }
 
     placeHandle() {
@@ -275,7 +275,20 @@ class Lever is Interactable {
 }
 
 // A door leaf that sinks into the floor when opened. Its collider follows the transform.
+// A wide gate is several leaves with the same name; they open together.
 class Gate is GameObject {
+    // Opens every leaf of a gate, with one rumble and one message for all of them.
+    static openAll(gates) {
+        var opened = false
+        for (gate in gates) {
+            if (gate.open()) opened = true
+        }
+        if (opened) {
+            Fx.shake(0.12)
+            Director.toast("A gate rumbles open")
+        }
+    }
+
     construct new(data) {
         super(data)
 
@@ -297,12 +310,12 @@ class Gate is GameObject {
         _closed = transform.position.copy
     }
 
+    // Starts sinking; false when already open. Gate.openAll announces it.
     open() {
-        if (_opening) return
+        if (_opening) return false
         _opening = true
         Sfx.at("gate_open", transform.position)
-        Fx.shake(0.12)
-        Director.toast("A gate rumbles open")
+        return true
     }
 
     update() {
@@ -371,7 +384,7 @@ class Seal is GameObject {
         if (done < total) {
             Director.toast("Seal %(done) of %(total) broken")
         } else {
-            for (gate in GameState.find(target)) gate.open()
+            Gate.openAll(GameState.find(target))
         }
     }
 }

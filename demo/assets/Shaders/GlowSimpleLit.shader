@@ -88,7 +88,7 @@ struct Light
     float intensity;
 
     int shadowMapIndex;
-    uint cascadeCount;
+    float shadowStrength; // fades a caster in and out as it joins or leaves the shadowed set
 
     vec3 position;
     float constant;
@@ -196,7 +196,7 @@ vec3 ShadeLights(vec3 N, vec3 albedo)
             continue;
         attenuation *= window * window;
 
-        float shadow = ShadowFactor(light.shadowMapIndex, light.position, N);
+        float shadow = mix(1.0, ShadowFactor(light.shadowMapIndex, light.position, N), light.shadowStrength);
 
         Lo += albedo * NdotL * light.color * light.intensity * attenuation * Flicker(index) * shadow;
     }

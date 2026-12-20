@@ -232,7 +232,7 @@ struct LightData
     f32 intensity = 1.0f;
 
     i32 shadowMapIndex = -1;
-    u32 cascadeCount = 0;
+    f32 shadowStrength = 0.0f; // 0..1, how much of its shadow a caster applies
     
     Vec3 position = Vec3(0, 0, 0);
     f32 constant = 1.0f;
@@ -794,6 +794,7 @@ void Renderer::RenderShadows(const Vec3& viewPos)
     for (SizeType i = 0; i < lights.size(); ++i)
     {
         lights[i].shadowMapIndex = -1;
+        lights[i].shadowStrength = 0.0f;
         const Vec3 delta = lights[i].position - viewPos;
         byDistance.emplace_back(Vec3::Dot(delta, delta), static_cast<i32>(i));
     }
@@ -805,10 +806,24 @@ void Renderer::RenderShadows(const Vec3& viewPos)
     ShadowData shadowData;
     shadowData.params = Vec4(SHADOW_FAR, 1.0f / (SHADOW_FACE_SIZE * 6), 1.0f / (SHADOW_FACE_SIZE * SHADOW_CASTERS), 0.0f);
 
+    // As the viewer moves, the closest lights change. A caster's shadow fades out as it
+    // nears the distance of the first light without one, so when they swap places neither
+    // has any shadow to pop: no flicker while the camera moves.
+    const f32 nextDistance = byDistance.size() > numCasters ? std::sqrt(byDistance[numCasters].first) : 0.0f;
     for (u32 slot = 0; slot < numCasters; ++slot)
     {
         LightData& light = lights[byDistance[slot].second];
         light.shadowMapIndex = static_cast<i32>(slot);
+        if (byDistance.size() > numCasters)
+        {
+            const f32 band = Math::Max(nextDistance * 0.25f, 0.5f); // fade over the last quarter
+            const f32 t = Math::Clamp((nextDistance - std::sqrt(byDistance[slot].first)) / band, 0.0f, 1.0f);
+            light.shadowStrength = t * t * (3.0f - 2.0f * t);
+        }
+        else
+        {
+            light.shadowStrength = 1.0f;
+        }
         for (u32 face = 0; face < 6; ++face)
         {
             const Mat4 view = Mat4::LookAt(light.position, light.position + SHADOW_FACES[face].dir, SHADOW_FACES[face].up);
