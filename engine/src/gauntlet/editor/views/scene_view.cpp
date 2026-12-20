@@ -291,7 +291,7 @@ static void Update(bool hovered)
 
     // Ease towards the target velocity so starts and stops feel smooth
     // (frame-rate independent exponential smoothing).
-    const f32 dt = Time::GetDeltaTime();
+    const f32 dt = Time::GetUnscaledDeltaTime(); // not slowed or frozen by the game's Time.scale
     const f32 t = 1.0f - std::exp(-12.0f * dt);
     g_camVelocity = g_camVelocity + (targetVelocity - g_camVelocity) * t;
     g_sceneTrx.SetPosition(g_sceneTrx.GetPosition() + g_camVelocity * dt);

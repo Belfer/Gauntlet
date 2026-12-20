@@ -123,6 +123,10 @@ static void TogglePlay()
 {
 	playing = !playing;
 
+	// Each run starts and ends at normal speed: scripts change Time.scale (hit-stop, pauses,
+	// loading screens) and a run stopped in the middle of one would leave it slowed or frozen.
+	Time::SetScale(1.0f);
+
 	if (playing)
 	{
 		SaveScene();
@@ -631,8 +635,8 @@ void Toolbar::Present()
 {
 	PROFILE_FUNCTION();
 
-	ok_timer -= Time::GetDeltaTime();
-	maximized_hint -= Time::GetDeltaTime();
+	ok_timer -= Time::GetUnscaledDeltaTime();
+	maximized_hint -= Time::GetUnscaledDeltaTime();
 	ImGui::GetStyle().FontScaleMain = ui_scale;
 
 	// A script error holds the game until it is dismissed

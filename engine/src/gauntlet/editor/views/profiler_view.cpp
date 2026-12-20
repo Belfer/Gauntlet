@@ -24,7 +24,7 @@ void ProfilerView::Present(bool& show)
     // TODO: Fix moving frame number
     //s_frame++;
     s_frames++;
-    s_time += Time::GetDeltaTime();
+    s_time += Time::GetUnscaledDeltaTime();
     if (s_time >= 1.f)
     {
         s_fps = (int)(ceil(s_frames / s_time));
