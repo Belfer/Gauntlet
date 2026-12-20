@@ -1,4 +1,6 @@
 // @property Albedo texture white
+// @property Dissolve float 0 range(0, 1)
+// @property DissolveEdge color (1, 0.45, 0.15, 1)
 
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
@@ -208,8 +210,39 @@ vec3 FinalColor(vec3 hdr)
     return mix(hdr, FOG_COLOR, fog);
 }
 
+// Dissolve, set per renderer (e.g. when an enemy dies): burns away along value noise,
+// with a hot edge the pipeline's bloom picks up.
+float Hash3(vec3 p)
+{
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float ValueNoise(vec3 p)
+{
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(Hash3(i), Hash3(i + vec3(1, 0, 0)), f.x),
+                   mix(Hash3(i + vec3(0, 1, 0)), Hash3(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(Hash3(i + vec3(0, 0, 1)), Hash3(i + vec3(1, 0, 1)), f.x),
+                   mix(Hash3(i + vec3(0, 1, 1)), Hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+float DissolveEdgeAmount()
+{
+    if (Dissolve <= 0.0)
+        return 0.0;
+    float n = ValueNoise(Frag_Position * 5.0) * 0.7 + ValueNoise(Frag_Position * 13.0) * 0.3;
+    if (n < Dissolve * 1.05)
+        discard;
+    return 1.0 - smoothstep(0.0, 0.08, n - Dissolve * 1.05);
+}
+
 void main()
 {
+    float burn = DissolveEdgeAmount();
     vec3 N = normalize(Frag_Normal);
 
     vec4 albedo = texture(Albedo, Frag_UV);
@@ -222,6 +255,7 @@ void main()
     float rim = pow(1.0 - max(dot(N, -Frag_View), 0.0), 3.0);
     color += rim * vec3(1.0, 0.55, 0.15) * 0.6;
 
-    Out_Color = vec4(mix(FinalColor(color), DisplayToHdr(Frag_Highlight.rgb), Frag_Highlight.a), albedo.a);
+    vec3 final = mix(FinalColor(color), DisplayToHdr(Frag_Highlight.rgb), Frag_Highlight.a);
+    Out_Color = vec4(final + DissolveEdge.rgb * burn * 6.0, albedo.a);
 }
 #endif

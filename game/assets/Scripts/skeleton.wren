@@ -146,12 +146,18 @@ class Skeleton is Enemy {
         destroy()
     }
 
+    // Burns the body away (0..1) with the lit shaders' Dissolve property; subclasses add their props.
+    dissolve(amount) {
+        meshRenderer.setFloat("Dissolve", amount)
+    }
+
     update_dead() {
         super.update_dead()
 
         move = Vec3.new(0, 0, 0)
 
         _timer = _timer - Time.deltaTime
+        dissolve(((1.8 - _timer) / 1.6).clamp(0, 1))
         if (_timer <= 0) {
             Fx.bigDust(transform.position, 10)
             onDeath()
@@ -267,6 +273,12 @@ class SkeletonMage is Skeleton {
 
         _hat.destroy()
         _staff.destroy()
+    }
+
+    dissolve(amount) {
+        super.dissolve(amount)
+        _hat.meshRenderer.setFloat("Dissolve", amount)
+        _staff.meshRenderer.setFloat("Dissolve", amount)
     }
 
     update_dead() {
@@ -427,6 +439,12 @@ class SkeletonMelee is Skeleton {
         super.onDeath()
         _weapon.destroy()
         if (_shield != null) _shield.destroy()
+    }
+
+    dissolve(amount) {
+        super.dissolve(amount)
+        _weapon.meshRenderer.setFloat("Dissolve", amount)
+        if (_shield != null) _shield.meshRenderer.setFloat("Dissolve", amount)
     }
 
     update_dead() {

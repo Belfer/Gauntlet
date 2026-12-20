@@ -5506,7 +5506,7 @@
                 ]
             },
             {
-                "name": "FloorTileLarge",
+                "name": "LavaPool",
                 "className": "StaticModel",
                 "entity": {
                     "id": 7400000000000000055
@@ -5519,7 +5519,7 @@
                             "data": {
                                 "position": {
                                     "x": 16.0,
-                                    "y": 0.0,
+                                    "y": -0.2,
                                     "z": 24.0
                                 },
                                 "rotation": {
@@ -5558,11 +5558,11 @@
                                 "materials": [
                                     {
                                         "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "filename": "[assets]/Materials/Lava.material"
                                     }
                                 ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
+                                "shadowCastingMode": 0,
+                                "receiveShadows": false,
                                 "contributeGI": true,
                                 "receiveGI": true
                             }
@@ -5906,7 +5906,7 @@
                 ]
             },
             {
-                "name": "FloorTileLarge",
+                "name": "LavaPool",
                 "className": "StaticModel",
                 "entity": {
                     "id": 7400000000000000059
@@ -5919,7 +5919,7 @@
                             "data": {
                                 "position": {
                                     "x": 32.0,
-                                    "y": 0.0,
+                                    "y": -0.2,
                                     "z": 24.0
                                 },
                                 "rotation": {
@@ -5958,11 +5958,11 @@
                                 "materials": [
                                     {
                                         "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "filename": "[assets]/Materials/Lava.material"
                                     }
                                 ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
+                                "shadowCastingMode": 0,
+                                "receiveShadows": false,
                                 "contributeGI": true,
                                 "receiveGI": true
                             }
@@ -6806,7 +6806,7 @@
                 ]
             },
             {
-                "name": "FloorTileLarge",
+                "name": "LavaPool",
                 "className": "StaticModel",
                 "entity": {
                     "id": 7400000000000000068
@@ -6819,7 +6819,7 @@
                             "data": {
                                 "position": {
                                     "x": 16.0,
-                                    "y": 0.0,
+                                    "y": -0.2,
                                     "z": 28.0
                                 },
                                 "rotation": {
@@ -6858,11 +6858,11 @@
                                 "materials": [
                                     {
                                         "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "filename": "[assets]/Materials/Lava.material"
                                     }
                                 ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
+                                "shadowCastingMode": 0,
+                                "receiveShadows": false,
                                 "contributeGI": true,
                                 "receiveGI": true
                             }
@@ -7506,7 +7506,7 @@
                 ]
             },
             {
-                "name": "FloorTileLarge",
+                "name": "LavaPool",
                 "className": "StaticModel",
                 "entity": {
                     "id": 7400000000000000075
@@ -7519,7 +7519,7 @@
                             "data": {
                                 "position": {
                                     "x": 32.0,
-                                    "y": 0.0,
+                                    "y": -0.2,
                                     "z": 28.0
                                 },
                                 "rotation": {
@@ -7558,11 +7558,11 @@
                                 "materials": [
                                     {
                                         "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "filename": "[assets]/Materials/Lava.material"
                                     }
                                 ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
+                                "shadowCastingMode": 0,
+                                "receiveShadows": false,
                                 "contributeGI": true,
                                 "receiveGI": true
                             }
@@ -23488,6 +23488,142 @@
                                     "x": 0.8,
                                     "y": 0.45,
                                     "z": 0.6
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "LavaBlocker",
+                "className": "InvisibleCollider",
+                "entity": {
+                    "id": 7400000000000000263
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484610,
+                            "data": {
+                                "position": {
+                                    "x": 16.0,
+                                    "y": 1.0,
+                                    "z": 26.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484611,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.9,
+                                    "y": 1.0,
+                                    "z": 3.9
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "LavaBlocker",
+                "className": "InvisibleCollider",
+                "entity": {
+                    "id": 7400000000000000264
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484612,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": 1.0,
+                                    "z": 26.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484613,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.9,
+                                    "y": 1.0,
+                                    "z": 3.9
                                 },
                                 "radius": 1.0,
                                 "height": 1.0,

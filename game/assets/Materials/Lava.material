@@ -1,0 +1,10 @@
+{
+    "material": {
+        "shader": {
+            "storage": 1,
+            "filename": "[assets]/Shaders/Lava.shader"
+        },
+        "textures": [],
+        "properties": []
+    }
+}
