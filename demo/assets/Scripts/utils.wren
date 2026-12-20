@@ -3,6 +3,7 @@ import "core" for Time
 import "math" for Math, Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light
 import "fx" for Fx
+import "graphics" for Particles
 
 class StaticModel is GameObject {
     construct new(data) {
@@ -107,6 +108,63 @@ class Torch is LightSource {
             _flameTimer = 0.05
             Fx.flame(transform.position)
             if (Fx.rng.float() < 0.25) Fx.ember(transform.position + Vec3.up * 0.2)
+        }
+    }
+}
+
+// The light over a lava pit. It also throws embers, the odd spatter of a bursting bubble and
+// a thin smoke off the lava surface below it.
+class LavaGlow is LightSource {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "float", default = 1.8, min = 0, max = 20, tip = "Half the pit's size along x (m)")
+    halfX { property("halfX") }
+    #!property(type = "float", default = 1.8, min = 0, max = 20, tip = "Half the pit's size along z (m)")
+    halfZ { property("halfZ") }
+    #!property(type = "float", default = 1.9, min = 0, max = 10, tip = "How far below the light the lava surface is (m)")
+    depth { property("depth") }
+
+    start() {
+        super.start()
+        _emberTimer = 0
+        _smokeTimer = 0
+        _spatterTimer = 1
+    }
+
+    // A random point on the lava surface.
+    spot() {
+        var rng = Fx.rng
+        return transform.position + Vec3.new(rng.float(-halfX, halfX), -depth, rng.float(-halfZ, halfZ))
+    }
+
+    update() {
+        super.update()
+        var rng = Fx.rng
+        var dt = Time.deltaTime
+
+        _emberTimer = _emberTimer - dt
+        if (_emberTimer <= 0) {
+            _emberTimer = rng.float(0.02, 0.06)
+            Particles.emit(spot(), Vec3.up * rng.float(0.8, 1.8), 0.35, 1,
+                Vec4.new(1, 0.62, 0.22, 1), Vec4.new(1, 0.12, 0, 0), rng.float(0.06, 0.12), rng.float(1.4, 2.4), 0.5, true)
+        }
+
+        _smokeTimer = _smokeTimer - dt
+        if (_smokeTimer <= 0) {
+            _smokeTimer = rng.float(0.25, 0.5)
+            Particles.emit(spot() + Vec3.up * 0.3, Vec3.up * 0.5, 0.3, 1,
+                Vec4.new(0.09, 0.05, 0.04, 0.3), Vec4.new(0.04, 0.03, 0.03, 0), rng.float(0.6, 0.9), 2.4, 0.15, false)
+        }
+
+        // A bubble bursts: a spatter of molten drops that falls back in.
+        _spatterTimer = _spatterTimer - dt
+        if (_spatterTimer <= 0) {
+            _spatterTimer = rng.float(0.6, 1.8)
+            var at = spot()
+            Particles.emit(at, Vec3.up * 2.6, 1.1, 10, Vec4.new(1, 0.7, 0.3, 1), Vec4.new(1, 0.2, 0, 0.2), 0.09, 0.7, -9, true)
+            Particles.emit(at, Vec3.zero, 0.1, 1, Vec4.new(1, 0.55, 0.2, 0.8), Vec4.new(1, 0.2, 0, 0), 0.5, 0.25, 0, true)
         }
     }
 }

@@ -200,12 +200,33 @@ def pillar(pos):
     return static("Pillar", "pillar_pillar_0.mesh", pos, col=collider("box", (0, 4, 0), (0.6, 4, 0.6)))
 
 
-def lava_pool(pos, mesh):
-    """A floor tile sunk 20 cm and drawn with the Lava shader."""
-    obj = floor((pos[0], pos[1] - 0.2, pos[2]), mesh)
-    obj.name = "LavaPool"
-    obj.components[2] = ("MeshRenderer", dict(mesh_renderer(LAVA_MAT, 0)[1], receiveShadows=False))
-    return obj
+LAVA_ROCK_MAT = "[assets]/Materials/LavaRock.material"
+LAVA_DEPTH = 1.8  # the lava surface sits this far below the floor (LavaLevel in LavaRock.material's shader)
+PLAIN_TILE = "floor_tile_large_floor_tile_large_0.mesh"
+
+
+def lava_pit(pos, open_sides):
+    """A pit of lava sunk into a floor cell: the lava surface 1.8 m down, and a rock wall glowing
+    towards the heat on every side where the floor stops (open_sides: (dx, dz) per side)."""
+    x, y, z = pos
+    lava = floor((x, y - LAVA_DEPTH - 0.05, z), PLAIN_TILE)
+    lava.name = "LavaPool"
+    lava.components[2] = ("MeshRenderer", dict(mesh_renderer(LAVA_MAT, 0)[1], receiveShadows=False))
+    out = [lava]
+    # Floor tiles stood on edge, top face turned into the pit, top edge at floor level.
+    s45 = math.sqrt(0.5)
+    turns = {(1, 0): (0, 0, s45, s45), (-1, 0): (0, 0, -s45, s45), (0, 1): (-s45, 0, 0, s45), (0, -1): (s45, 0, 0, s45)}
+    for dx, dz in open_sides:
+        wall = static("LavaPitWall", PLAIN_TILE, (x + dx * 2.05, y - 2.0, z + dz * 2.05), turns[(dx, dz)])
+        wall.components[2] = ("MeshRenderer", dict(mesh_renderer(LAVA_ROCK_MAT, 0)[1]))
+        out.append(wall)
+    return out
+
+
+def lava_glow(pos, half_x, half_z):
+    """The light over a lava pit, which also throws embers and smoke off its surface."""
+    return GameObject("LavaGlow", "LavaGlow", [transform(pos), light(2.6, (1.0, 0.32, 0.06), 0.22, 0.08)],
+                      properties=[prop("halfX", half_x), prop("halfZ", half_z), prop("depth", LAVA_DEPTH + 0.9)])
 
 
 def invisible_box(pos, half, rot=(0, 0, 0, 1)):
@@ -553,7 +574,12 @@ class MapBuilder:
                     continue
                 x, _, z = self.center(r, c, y)
                 mesh = rng.choice(floor_meshes)
-                self.objs.append(lava_pool((x, y, z), mesh) if ch == "~" else floor((x, y, z), mesh))
+                if ch == "~":
+                    lava = lambda rr, cc: 0 <= rr < len(self.rows) and 0 <= cc < len(self.rows[0]) and self.rows[rr][cc] == "~"
+                    sides = [(dc, dr) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)) if not lava(r + dr, c + dc)]
+                    self.objs += lava_pit((x, y, z), sides)
+                else:
+                    self.objs.append(floor((x, y, z), mesh))
 
                 # Walls on every edge that faces a solid cell. Wall meshes are 1 m thick and centred
                 # on the cell boundary.
@@ -653,6 +679,12 @@ class MapBuilder:
                     lava = invisible_box((x, y + 1.0, z), (1.9, 1.0, 2.0))
                     lava.name = "LavaBlocker"
                     self.objs.append(lava)
+                    # One glow per run of lava down the map, over its middle.
+                    if not (r > 0 and self.rows[r - 1][c] == "~"):
+                        run = 1
+                        while r + run < len(self.rows) and self.rows[r + run][c] == "~":
+                            run += 1
+                        self.objs.append(lava_glow((x, y + 0.9, z + (run - 1) * self.CELL * 0.5), 1.8, run * 2.0 - 0.2))
                 elif ch == "b":
                     self.objs.append(static("Barrel", "barrel_large_barrel_large_0.mesh", jitter[:1] + (y,) + jitter[2:],
                                             col=collider("capsule", (0, 1, 0), (1, 1, 1), 0.5, 0.5)))
