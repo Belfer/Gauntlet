@@ -72,6 +72,13 @@ static bool s_error = false;
 static const char* s_moduleName = nullptr;
 static const char* s_className = nullptr;
 
+struct NativeBase
+{
+	String name;
+	NativeSubclassFn onSubclass;
+};
+static List<NativeBase> s_nativeBases;
+
 // Wren storage for module code sources
 static HashMap<String, String> s_wrenModulesSource;
 
@@ -205,6 +212,7 @@ static void WrenError(WrenVM* vm, WrenErrorType errorType, const char* module, c
 
 void Script::CreateVm()
 {
+	s_nativeBases.clear();
 	s_initialized = false;
 	s_error = false;
 
@@ -335,6 +343,83 @@ extern "C" {
 #define LOAD_ENGINE_MODULE(ModuleName) { WrenCompile(s_vm, #ModuleName, ModuleName##_wren_data); }
 #endif
 
+void Script::RegisterNativeBase(const char* baseClassName, NativeSubclassFn onSubclass)
+{
+	s_nativeBases.push_back({ baseClassName, std::move(onSubclass) });
+}
+
+static String ClassName(ObjClass* classObj)
+{
+	// Metaclass-style names look like "Player metaclass"; keep the first word.
+	String name = classObj->name->value;
+	return name.substr(0, name.find(' '));
+}
+
+// `static isAbstract { true }` marks a base class that shouldn't be registered itself.
+// Wren doesn't inherit static methods, so subclasses are unaffected.
+static bool IsAbstract(WrenVM* vm, ObjClass* classObj)
+{
+	static const char* name = "isAbstract";
+	const int symbol = wrenSymbolTableFind(&vm->methodNames, name, strlen(name));
+	ObjClass* metaclass = classObj->obj.classObj;
+	return symbol >= 0 && metaclass != nullptr && symbol < metaclass->methods.count
+		&& metaclass->methods.data[symbol].type != METHOD_NONE;
+}
+
+// Finds every top-level class in every loaded module that extends a native base, and hands it over.
+static void RegisterScriptSubclasses(WrenVM* vm)
+{
+	if (s_nativeBases.empty() || vm->modules == nullptr)
+		return;
+
+	ObjMap* modules = vm->modules;
+	for (uint32_t m = 0; m < modules->capacity; m++)
+	{
+		const MapEntry& entry = modules->entries[m];
+		if (IS_UNDEFINED(entry.key) || !IS_STRING(entry.key) || !IS_OBJ(entry.value) || AS_OBJ(entry.value)->type != OBJ_MODULE)
+			continue;
+
+		ObjModule* module = AS_MODULE(entry.value);
+		const String moduleName = AS_STRING(entry.key)->value;
+
+		for (int v = 0; v < module->variables.count; v++)
+		{
+			const Value value = module->variables.data[v];
+			if (!IS_CLASS(value))
+				continue;
+
+			ObjClass* classObj = AS_CLASS(value);
+			const String className = ClassName(classObj);
+			if (IsAbstract(vm, classObj))
+				continue;
+
+			for (const auto& base : s_nativeBases)
+			{
+				if (className == base.name)
+					continue;
+
+				bool extends = false;
+				for (ObjClass* super = classObj->superclass; super != nullptr; super = super->superclass)
+				{
+					if (ClassName(super) == base.name)
+					{
+						extends = true;
+						break;
+					}
+				}
+				if (!extends)
+					continue;
+
+				wrenEnsureSlots(vm, 1);
+				wrenSetSlotNull(vm, 0);
+				vm->apiStack[0] = value;
+				WrenHandle* handle = wrenGetSlotHandle(vm, 0);
+				base.onSubclass(vm, handle, moduleName, className);
+			}
+		}
+	}
+}
+
 void Script::Configure()
 {
 	LOAD_ENGINE_MODULE(core);
@@ -352,6 +437,8 @@ void Script::Configure()
 			ScriptDebug::NoteModule(name.c_str(), path, true);
 			WrenCompile(s_vm, name.c_str(), File::ReadTextFile(path).c_str());
 		});
+
+	RegisterScriptSubclasses(s_vm);
 
 	for (auto& it : s_foreignClassRegistry)
 	{
@@ -517,14 +604,8 @@ static void EntityRemoveComponent(WrenVM* vm)
 	wrapper.removeComponentFn(vm, entity);
 }
 
-static void RegisterGameObject(WrenVM* vm)
+static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const String& className)
 {
-	WrenHandle* classHandle = wrenGetSlotHandle(vm, 1);
-	ObjClass* classObj = wrenGetClass(vm, classHandle->value);
-
-	String className = classObj->name->value;
-	className = className.substr(0, className.find(" "));
-
 	GameObjectMetaData metaData
 	{
 		[vm, classHandle]()
@@ -541,6 +622,14 @@ static void RegisterGameObject(WrenVM* vm)
 	};
 
 	GameObject::Register(className, metaData);
+}
+
+// GameObject.register(type): no longer needed (subclasses register themselves), kept so old scripts still run.
+static void RegisterGameObject(WrenVM* vm)
+{
+	WrenHandle* classHandle = wrenGetSlotHandle(vm, 1);
+	ObjClass* classObj = wrenGetClass(vm, classHandle->value);
+	RegisterGameObjectClass(vm, classHandle, ClassName(classObj));
 }
 
 static void GetTypeGameObjectData(WrenVM* vm)
@@ -612,6 +701,12 @@ static void FinalizeGameObjectBase(void* data)
 
 void Script::BindApi()
 {
+	Script::RegisterNativeBase("GameObject",
+		[](WrenVM* vm, WrenHandle* classHandle, const String&, const String& className)
+		{
+			RegisterGameObjectClass(vm, classHandle, className);
+		});
+
 	Script::BeginModule("core");
 	{
 		Script::BeginClass("Time");

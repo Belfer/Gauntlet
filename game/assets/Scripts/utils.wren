@@ -147,10 +147,3 @@ class DynamicObject is GameObject {
     start() {}
     update() {}
 }
-
-GameObject.register(StaticModel)
-GameObject.register(InvisibleCollider)
-GameObject.register(LightSource)
-GameObject.register(Torch)
-GameObject.register(WallCap)
-GameObject.register(DynamicObject)

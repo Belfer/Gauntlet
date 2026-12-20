@@ -122,6 +122,9 @@ void GameObject::Shutdown()
 
 void GameObject::Register(const String& className, const GameObjectMetaData& metaData)
 {
+	if (g_gameObjectMetaDataMap.find(className) != g_gameObjectMetaDataMap.end())
+		return;
+
 	g_gameObjectClasses.emplace_back(className);
 	g_gameObjectMetaDataMap.insert(std::make_pair(className, metaData));
 

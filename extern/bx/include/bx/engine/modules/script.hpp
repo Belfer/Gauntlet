@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include "bx/engine/core/meta.hpp"
 #include "bx/engine/core/guard.hpp"
 #include "bx/engine/core/type.hpp"
@@ -44,9 +46,17 @@ struct ComponentClassWrapper
 	RemoveComponentFn removeComponentFn = nullptr;
 };
 
+// Called for every script class that extends a native base class, e.g. `class Player is GameObject`.
+using NativeSubclassFn = std::function<void(WrenVM* vm, WrenHandle* classHandle, const String& moduleName, const String& className)>;
+
 class Script
 {
 public:
+	// Native bases are Wren classes the engine knows how to drive (GameObject, RenderPipeline, ...).
+	// After the scripts compile, every class that extends one (directly or not) is passed to its callback,
+	// so scripts need no register call.
+	static void RegisterNativeBase(const char* baseClassName, NativeSubclassFn onSubclass);
+
 	static bool HasError();
 	static void ClearError();
 

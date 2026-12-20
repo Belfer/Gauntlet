@@ -18,6 +18,9 @@ class EnemyState {
 }
 
 class Enemy is Character {
+    // A base for other game objects: not listed in the editor's Add menu.
+    static isAbstract { true }
+
     construct new(data) {
         super(data)
     }

@@ -100,5 +100,3 @@ class Projectile is GameObject {
         }
     }
 }
-
-GameObject.register(Projectile)

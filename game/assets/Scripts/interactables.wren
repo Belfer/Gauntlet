@@ -8,6 +8,9 @@ import "director" for Director
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
 class Interactable is GameObject {
+    // A base for other game objects: not listed in the editor's Add menu.
+    static isAbstract { true }
+
     construct new(data) {
         super(data)
 
@@ -401,10 +404,3 @@ class Exit is Interactable {
         }
     }
 }
-
-GameObject.register(Chest)
-GameObject.register(Pickup)
-GameObject.register(Lever)
-GameObject.register(Gate)
-GameObject.register(Seal)
-GameObject.register(Exit)

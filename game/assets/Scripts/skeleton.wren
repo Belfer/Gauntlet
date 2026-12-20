@@ -11,6 +11,9 @@ import "fx" for Fx, Sfx
 import "interactables" for Pickup
 
 class Skeleton is Enemy {
+    // A base for other game objects: not listed in the editor's Add menu.
+    static isAbstract { true }
+
     construct new(data) {
         super(data)
     }
@@ -292,6 +295,9 @@ class SkeletonMage is Skeleton {
 
 // Runs in and swings. Shared by the quick minion and the armoured warrior.
 class SkeletonMelee is Skeleton {
+    // A base for other game objects: not listed in the editor's Add menu.
+    static isAbstract { true }
+
     construct new(data) {
         super(data)
     }
@@ -476,8 +482,3 @@ class SkeletonRogue is Skeleton {
         super(data)
     }
 }
-
-GameObject.register(SkeletonMage)
-GameObject.register(SkeletonMinion)
-GameObject.register(SkeletonRogue)
-GameObject.register(SkeletonWarrior)

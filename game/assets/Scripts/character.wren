@@ -3,6 +3,9 @@ import "math" for Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 
 class Character is GameObject {
+    // A base for other game objects: not listed in the editor's Add menu.
+    static isAbstract { true }
+
     construct new(data) {
         super(data)
 

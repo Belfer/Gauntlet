@@ -69,5 +69,3 @@ class ThirdPersonCamera is GameObject {
         }
     }
 }
-
-GameObject.register(ThirdPersonCamera)

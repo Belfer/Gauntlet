@@ -495,5 +495,3 @@ class Player is Character {
         _shield.transform.matrix = transform.matrix * animator.getBoneMatrix("Barbarian_Round_Shield")
     }
 }
-
-GameObject.register(Player)

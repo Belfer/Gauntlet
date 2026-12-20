@@ -21,5 +21,3 @@ class Item is GameObject {
     start() {}
     update() {}
 }
-
-GameObject.register(Item)
