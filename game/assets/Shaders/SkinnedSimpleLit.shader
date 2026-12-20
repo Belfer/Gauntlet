@@ -42,6 +42,7 @@ out float Frag_ViewDist;
 flat out ivec4 Frag_LightIndices;
 flat out vec4 Frag_FrameParams;
 flat out float Frag_ReceiveShadows;
+flat out float Frag_LightCount;
 flat out vec4 Frag_Highlight;
 
 void main()
@@ -68,6 +69,7 @@ void main()
     Frag_LightIndices = LightIndices;
     Frag_FrameParams = FrameParams;
     Frag_ReceiveShadows = ModelParams.x;
+    Frag_LightCount = ModelParams.y;
     Frag_Highlight = ModelHighlight;
 
     gl_Position = ViewProjMtx * WorldPosition;
@@ -88,6 +90,7 @@ in float Frag_ViewDist;
 flat in ivec4 Frag_LightIndices;
 flat in vec4 Frag_FrameParams;
 flat in float Frag_ReceiveShadows;
+flat in float Frag_LightCount;
 flat in vec4 Frag_Highlight;
 
 uniform sampler2D Albedo;
@@ -188,15 +191,16 @@ float Flicker(int index)
     return 0.92 + 0.05 * sin(t) + 0.03 * sin(t * 2.71 + 1.3);
 }
 
+#define LIGHT_RANGE 11.0 // metres; a light adds nothing beyond this
+
 vec3 ShadeLights(vec3 N, vec3 albedo)
 {
     vec3 Lo = vec3(0.0);
-    for (int i = 0; i < 4; i++)
+    // Every active light is shaded per pixel, so lighting stays continuous across
+    // neighbouring objects (a per-object light list leaves seams between tiles).
+    int count = min(int(Frag_LightCount + 0.5), NUM_LIGHTS);
+    for (int index = 0; index < count; index++)
     {
-        int index = Frag_LightIndices[i];
-        if (index < 0 || index >= NUM_LIGHTS)
-            continue;
-
         Light light = Lights[index];
 
         vec3 toLight = light.position - Frag_Position;
@@ -206,6 +210,12 @@ vec3 ShadeLights(vec3 N, vec3 albedo)
         // Slightly wrapped diffuse keeps the low-poly shapes readable.
         float NdotL = clamp((dot(N, L) + 0.15) / 1.15, 0.0, 1.0);
         float attenuation = 1.0 / (light.constant + light.linear_cutoff * dist + light.quadratic_outerCutoff * dist * dist);
+        // Ease every light to exactly zero at LIGHT_RANGE: the inverse-square tails of
+        // many torches would otherwise add up into a flat wash over the whole level.
+        float window = clamp(1.0 - pow(dist / LIGHT_RANGE, 4.0), 0.0, 1.0);
+        if (window <= 0.0)
+            continue;
+        attenuation *= window * window;
 
         float shadow = ShadowFactor(light.shadowMapIndex, light.position, N);
 

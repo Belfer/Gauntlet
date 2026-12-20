@@ -7,8 +7,6 @@
 class Renderer : public System
 {
 public:
-	Vec4i GetLightIndices(const Vec3& pos);
-
 	void UpdateAnimators();
 	void UpdateCameras();
 	void UpdateLights();

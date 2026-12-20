@@ -246,8 +246,8 @@ struct ModelData
 {
     Mat4 worldMtx = Mat4::Identity();
     Mat4 meshMtx = Mat4::Identity();
-    Vec4i lightIndices = Vec4i(-1, -1, -1, -1);
-    Vec4 params = Vec4(1, 0, 0, 0); // x: receives shadows
+    Vec4i lightIndices = Vec4i(-1, -1, -1, -1); // unused: kept for the shaders' buffer layout
+    Vec4 params = Vec4(1, 0, 0, 0); // x: receives shadows, y: active light count
     Vec4 highlight = Vec4(0, 0, 0, 0); // rgb: colour, a: amount
 };
 
@@ -483,36 +483,6 @@ void Renderer::Shutdown()
     m_impl = nullptr;
 }
 
-Vec4i Renderer::GetLightIndices(const Vec3& pos)
-{
-    // Pick the four lights that contribute most at this position, so large
-    // scenes with many torches still light each object from the nearest ones.
-    struct Candidate { i32 index; f32 weight; };
-    Candidate best[4] = { { -1, 0.0f }, { -1, 0.0f }, { -1, 0.0f }, { -1, 0.0f } };
-
-    for (SizeType i = 0; i < m_impl->lights.size(); ++i)
-    {
-        const LightData& light = m_impl->lights[i];
-        Vec3 delta = light.position - pos;
-        const f32 dist = std::sqrt(delta.SqrMagnitude());
-        const f32 atten = light.constant + light.linear_cutoff * dist + light.quadratic_outerCutoff * dist * dist;
-        const f32 weight = light.intensity / Math::Max(atten, 0.0001f);
-
-        for (i32 slot = 0; slot < 4; ++slot)
-        {
-            if (best[slot].index == -1 || weight > best[slot].weight)
-            {
-                for (i32 j = 3; j > slot; --j)
-                    best[j] = best[j - 1];
-                best[slot] = { static_cast<i32>(i), weight };
-                break;
-            }
-        }
-    }
-
-    return Vec4i(best[0].index, best[1].index, best[2].index, best[3].index);
-}
-
 void Renderer::UpdateAnimators()
 {
     EntityManager::ForEach<Animator>(
@@ -608,7 +578,7 @@ void Renderer::CollectDrawCommands()
             }
 
             const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
-            const Vec4i lightIndices = GetLightIndices(trx.GetPosition());
+            const f32 lightCount = static_cast<f32>(m_impl->lights.size());
 
             SizeType index = 0;
             for (const auto& mesh : mf.GetMeshes())
@@ -624,8 +594,7 @@ void Renderer::CollectDrawCommands()
                 DrawCommandData cmd;
                 cmd.model.meshMtx = meshData.GetMatrix();
                 cmd.model.worldMtx = trx.GetMatrix();
-                cmd.model.lightIndices = lightIndices;
-                cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0, 0, 0);
+                cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, lightCount, 0, 0);
                 cmd.model.highlight = mr.GetHighlight();
 
                 cmd.vbuffers = meshData.GetVertexBuffers();
