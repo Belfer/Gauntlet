@@ -69,7 +69,7 @@ int Runtime::Launch(int argc, char** argv)
 	if (!Initialize())
 		return EXIT_FAILURE;
 
-	Window::SetCursorMode(CursorMode::DISABLED);
+	Window::SetCursorMode(CursorMode::HIDDEN); // top-down: the game draws its own aim reticle
 
 	const String& mainScene = Data::GetString("Main Scene", "[assets]/main.scene", DataTarget::GAME);
 	Scene::Load(mainScene);

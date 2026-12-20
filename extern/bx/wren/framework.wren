@@ -59,6 +59,9 @@ class GameObject {
 
 foreign class Scene {
     construct new() {}
+
+    foreign static load(path) // swaps scenes at the end of the frame
+    foreign static path
 }
 
 // Components
@@ -74,6 +77,9 @@ foreign class Animator {
 
     foreign speed
     foreign speed=(v)
+
+    foreign blendTime
+    foreign blendTime=(v)
 
     foreign looping
     foreign looping=(v)
@@ -179,6 +185,9 @@ foreign class MeshRenderer {
     
     //foreign material
     //foreign material=(v)
+
+    foreign highlight
+    foreign highlight=(v)
 
     toString {}
 }

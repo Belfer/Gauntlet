@@ -66,7 +66,7 @@ static void TogglePlay()
 	if (playing)
 	{
 		Scene::Save(scene);
-		Window::SetCursorMode(CursorMode::DISABLED);
+		Window::SetCursorMode(CursorMode::HIDDEN);
 	}
 	else
 	{
@@ -473,7 +473,7 @@ void Toolbar::Present()
 	{
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
 		{
-			Window::SetCursorMode(CursorMode::DISABLED);
+			Window::SetCursorMode(CursorMode::HIDDEN);
 		}
 		
 		if (ImGui::IsKeyDown(ImGuiKey_LeftShift) && ImGui::IsKeyPressed(ImGuiKey_F1))

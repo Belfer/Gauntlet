@@ -3,6 +3,9 @@ import "meta" for Meta
 class Time {
     foreign static time
     foreign static deltaTime
+    foreign static unscaledDeltaTime
+    foreign static scale
+    foreign static scale=(v)
 }
 
 foreign class DataTarget {

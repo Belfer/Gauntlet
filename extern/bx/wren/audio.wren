@@ -1,12 +1,10 @@
 class Audio {
-    
-    static groupSFX    { 1 }
-    static groupMusic  { 2 }
-
-    //foreign static load(name, groupId)
-    //foreign static play(soundId)
-    //foreign static getGroupVolume(groupId)
-    //foreign static setGroupVolume(groupId, volume)
-    //foreign static getChannelVolume(channelId)
-    //foreign static setChannelVolume(channelId, volume)
+    // Clips are .ogg/.wav paths such as "[assets]/Audio/Combat/hit_0.ogg"; they are decoded once and cached.
+    foreign static preload(path)
+    foreign static play(path, volume, pitch)
+    foreign static playAt(path, position, volume, pitch)
+    foreign static playMusic(path, volume, fadeSeconds)
+    foreign static stopMusic(fadeSeconds)
+    foreign static stopAll()
+    foreign static masterVolume=(v)
 }

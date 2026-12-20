@@ -110,6 +110,21 @@ class Graphics {
     foreign static debugLine(a, b, color, lifespan)
 }
 
+// Screen-space UI on a 720 px high canvas (width follows the aspect ratio). Drawn over the game, not ImGui.
+class UI {
+    foreign static width
+    foreign static height
+    foreign static rect(x, y, w, h, color)
+    foreign static text(text, x, y, size, color, align) // align: 0 left, 1 centre, 2 right
+    foreign static textWidth(text, size)
+    foreign static worldToScreen(position)              // Vec3(x, y, w), w <= 0 means behind the camera
+}
+
+class Particles {
+    foreign static emit(position, velocity, spread, count, color, colorEnd, size, life, gravity, additive)
+    foreign static clear()
+}
+
 foreign class Shader {
     construct new() { }
 
