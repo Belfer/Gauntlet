@@ -35,24 +35,30 @@ public:
 
 	inline PhysicsHandle GetCharacterController() const { return m_characterController; }
 
+	// The physics controller exists once the physics step has built it: a character spawned
+	// by a script this frame has none yet, and these calls do nothing until it does.
 	inline void SetMoveVector(const Vec3& move) const
 	{
-		Physics::SetCharacterControllerMove(m_characterController, move);
+		if (m_characterController != PHYSICS_INVALID_HANDLE)
+			Physics::SetCharacterControllerMove(m_characterController, move);
 	}
 
 	inline void SetLinearVelocity(const Vec3& velocity) const
 	{
-		Physics::SetCharacterControllerVelocity(m_characterController, velocity);
+		if (m_characterController != PHYSICS_INVALID_HANDLE)
+			Physics::SetCharacterControllerVelocity(m_characterController, velocity);
 	}
 
 	inline void SetRotation(const Quat& rotation) const
 	{
-		Physics::SetCharacterControllerRotation(m_characterController, rotation);
+		if (m_characterController != PHYSICS_INVALID_HANDLE)
+			Physics::SetCharacterControllerRotation(m_characterController, rotation);
 	}
 
 	inline void ApplyImpulse(const Vec3& impulse) const
 	{
-		Physics::CharacterControllerApplyImpulse(m_characterController, impulse);
+		if (m_characterController != PHYSICS_INVALID_HANDLE)
+			Physics::CharacterControllerApplyImpulse(m_characterController, impulse);
 	}
 
 	inline void Build(const Mat4& matrix)
