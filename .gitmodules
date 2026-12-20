@@ -62,3 +62,6 @@
 [submodule "engine/extern/ImGuiColorTextEdit"]
 	path = engine/extern/ImGuiColorTextEdit
 	url = https://github.com/goossens/ImGuiColorTextEdit.git
+[submodule "engine/extern/ImWren"]
+	path = engine/extern/ImWren
+	url = https://github.com/Belfer/ImWren.git

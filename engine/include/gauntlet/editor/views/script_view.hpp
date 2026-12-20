@@ -3,7 +3,7 @@
 #include "gauntlet/engine/core/byte_types.hpp"
 #include "gauntlet/engine/containers/string.hpp"
 
-// The script editor and the Wren debugger, ported from the Kaleido studio.
+// The script editor and the Wren debugger panels, drawn with ImWren (engine/extern/ImWren).
 class ScriptView
 {
 public:

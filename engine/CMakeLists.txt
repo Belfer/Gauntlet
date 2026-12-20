@@ -154,7 +154,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/gameobject.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm wren imgui file_embed)
+set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm ImWren::Debugger imgui file_embed)
 
 # Setup window backend
 if (GAUNTLET_WINDOW_BACKEND STREQUAL "GLFW")
@@ -230,7 +230,7 @@ set (GAUNTLET_EDITOR_SRCS
 
 	"src/gauntlet/runtime/editor_runtime.cpp"
 )
-set (GAUNTLET_EDITOR_LIBS assimp implot ImGuizmo texteditor IconFontCppHeaders FontAwesome FreeFonts)
+set (GAUNTLET_EDITOR_LIBS assimp implot ImGuizmo texteditor ImWren::ImWren IconFontCppHeaders FontAwesome FreeFonts)
 
 function (gauntlet_add_runtime NAME)
 	cmake_parse_arguments (ARG "EDITOR" "" "SOURCES;LIBS" ${ARGN})

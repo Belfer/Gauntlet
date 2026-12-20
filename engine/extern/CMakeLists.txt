@@ -24,19 +24,6 @@ add_subdirectory (glm)
 # Portaudio lib
 add_subdirectory (portaudio)
 
-# Wren lib
-add_library (wren STATIC
-	"wren/src/optional/wren_opt_meta.c"
-	"wren/src/optional/wren_opt_random.c"
-	"wren/src/vm/wren_compiler.c"
-	"wren/src/vm/wren_core.c"
-	"wren/src/vm/wren_debug.c"
-	"wren/src/vm/wren_primitive.c"
-	"wren/src/vm/wren_utils.c"
-	"wren/src/vm/wren_value.c"
-	"wren/src/vm/wren_vm.c"
-)
-target_include_directories (wren PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/wren/src/include ${CMAKE_CURRENT_SOURCE_DIR}/wren/src/optional ${CMAKE_CURRENT_SOURCE_DIR}/wren/src/vm)
 
 # ImGui lib
 set (imgui_src STATIC
@@ -169,6 +156,17 @@ if (GAUNTLET_BUILD_EDITOR)
 	target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS_MONO="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans Mono/TTF/DroidSansMono.ttf")
 
 endif ()
+
+# Wren, from ImWren (Belfer/ImWren): the VM with debugger hooks and ImWren::Debugger for every
+# build; in the editor also ImWren::ImWren, the script editor and debug panel (on our imgui and
+# texteditor targets).
+set (IMWREN_IMGUI_TARGET imgui CACHE STRING "" FORCE)
+set (IMWREN_TEXTEDITOR_TARGET texteditor CACHE STRING "" FORCE)
+set (IMWREN_BUILD_UI ${GAUNTLET_BUILD_EDITOR} CACHE BOOL "" FORCE)
+set (IMWREN_FETCH_DEPS OFF CACHE BOOL "" FORCE)
+set (IMWREN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set (IMWREN_BUILD_EXAMPLE OFF CACHE BOOL "" FORCE)
+add_subdirectory (ImWren)
 
 # GoogleTest
 set (gtest_force_shared_crt ON)
