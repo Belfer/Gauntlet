@@ -15,9 +15,7 @@
 #include <gauntlet/engine/modules/graphics.hpp>
 #include <gauntlet/engine/modules/physics.hpp>
 
-#ifdef GAUNTLET_GRAPHICS_OPENGL_BACKEND
 #include <gauntlet/engine/modules/graphics/backend/graphics_opengl.hpp>
-#endif
 
 #include <gauntlet/framework/components/transform.hpp>
 #include <gauntlet/framework/components/camera.hpp>

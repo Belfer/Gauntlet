@@ -93,7 +93,7 @@ export default function Download() {
             <PlatformCards release={latestRelease} highlight={platform} />
             <p className={styles.note}>
               Each download has the editor, the player it packages your games with and the Dungeon sample project.
-              Gauntlet needs a graphics card with OpenGL 4.6. See <Link to="/docs/getting-started/install">Installing</Link>.
+              Gauntlet needs a graphics driver with OpenGL ES 3.0 or newer. See <Link to="/docs/getting-started/install">Installing</Link>.
               {sums && (
                 <>
                   {' '}

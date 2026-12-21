@@ -5,6 +5,10 @@
 #include "gauntlet/engine/core/profiler.hpp"
 #include "gauntlet/engine/modules/window.hpp"
 
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+
 // TODO: Temp should be replaced by Window.hpp completely
 #include <GLFW/glfw3.h>
 
@@ -15,6 +19,19 @@ static HashMap<GraphicsHandle, BufferImpl> s_buffers;
 static HashMap<GraphicsHandle, TextureImpl> s_textures;
 static HashMap<GraphicsHandle, ResourceBindingImpl> s_resources;
 static HashMap<GraphicsHandle, PipelineImpl> s_pipelines;
+
+// What the context has beyond plain OpenGL ES 3.0, read once at start-up. Each feature
+// has a fallback that works on ES 3.0 alone.
+struct GlCaps
+{
+    int esVersion = 300;          // 320, 310 or 300
+    bool attribBinding = false;   // ES 3.1: glVertexAttribFormat/Binding, glBindVertexBuffer
+    bool floatTargets = false;    // ES 3.2 or EXT_color_buffer_(half_)float: RGBA16F render targets
+    bool debugOutput = false;     // ES 3.2 or KHR_debug: driver messages in the log
+};
+static GlCaps s_caps;
+static String s_glslHeader;
+static const PipelineImpl* s_currentPipeline = nullptr;
 
 static GLuint g_debugVao = 0;
 static GLuint g_debugVbo = 0;
@@ -34,7 +51,6 @@ GLuint GraphicsOpenGL::GetTextureHandle(GraphicsHandle texture)
     return texture_impl.texture;
 }
 
-#define GRAPHICS_BINDLESS
 
 template <typename T>
 void RebalanceMap(std::unordered_map<GraphicsHandle, T>& map)
@@ -46,129 +62,79 @@ void RebalanceMap(std::unordered_map<GraphicsHandle, T>& map)
     }
 }
 
-static const char* GetGlSource(GLenum source)
-{
-    switch (source)
-    {
-    case GL_DEBUG_SOURCE_API:               return "API";
-    case GL_DEBUG_SOURCE_WINDOW_SYSTEM:     return "Window System";
-    case GL_DEBUG_SOURCE_SHADER_COMPILER:   return "Shader Compiler";
-    case GL_DEBUG_SOURCE_THIRD_PARTY:       return "Third Party";
-    case GL_DEBUG_SOURCE_APPLICATION:       return "Application";
-    case GL_DEBUG_SOURCE_OTHER:             return "Other";
-    }
-
-    return "Unknown";
-}
-
-static const char* GetGlType(GLenum type)
-{
-    switch (type)
-    {
-    case GL_DEBUG_TYPE_ERROR:               return "Error";
-    case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: return "Deprecated Behaviour";
-    case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:  return "Undefined Behaviour";
-    case GL_DEBUG_TYPE_PORTABILITY:         return "Portability";
-    case GL_DEBUG_TYPE_PERFORMANCE:         return "Performance";
-    case GL_DEBUG_TYPE_MARKER:              return "Marker";
-    case GL_DEBUG_TYPE_PUSH_GROUP:          return "Push Group";
-    case GL_DEBUG_TYPE_POP_GROUP:           return "Pop Group";
-    case GL_DEBUG_TYPE_OTHER:               return "Other";
-    }
-
-    return "Unknown";
-}
-
-static const char* GetGlSeverity(GLenum severity)
-{
-    switch (severity)
-    {
-    case GL_DEBUG_SEVERITY_HIGH:            return "High";
-    case GL_DEBUG_SEVERITY_MEDIUM:          return "Medium";
-    case GL_DEBUG_SEVERITY_LOW:             return "Low";
-    case GL_DEBUG_SEVERITY_NOTIFICATION:    return "Notification";
-    }
-
-    return "Unknown";
-}
-
-static void APIENTRY DebugCallback(GLenum source, GLenum type, u32 id, GLenum severity, GLsizei length, const char* message, const void* userParam)
-{
-    // Ignore non-significant error/warning codes
-    if (id == 131169 || id == 131185 || id == 131218 || id == 131204)
-        return;
-
-    switch (severity)
-    {
-    case GL_DEBUG_SEVERITY_HIGH:
-        GAUNTLET_LOGE("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})\n{}", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity), message);
-        break;
-    case GL_DEBUG_SEVERITY_MEDIUM:
-        GAUNTLET_LOGW("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})\n{}", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity), message);
-        break;
-    case GL_DEBUG_SEVERITY_LOW:
-        GAUNTLET_LOGI("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})\n{}", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity), message);
-        break;
-
-    case GL_DEBUG_SEVERITY_NOTIFICATION:
-    default:
-        GAUNTLET_LOGD("GL message ID:({}) - Source:({}) - Type:({}) - Severity:({})\n{}", id, GetGlSource(source), GetGlType(type), GetGlSeverity(severity), message);
-    }
-}
-
-static bool InitializeGlDebug()
-{
-    const GLubyte* renderer = glGetString(GL_RENDERER);
-    const GLubyte* version = glGetString(GL_VERSION);
-    GAUNTLET_LOGD("Renderer: {}", (const char*)renderer);
-    GAUNTLET_LOGD("OpenGL version supported: {}", (const char*)version);
-
-#if defined GAUNTLET_GRAPHICS_OPENGL_BACKEND
-    i32 flags;
-    glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
-    if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
-    {
-        // Initialize debug output
-        glEnable(GL_DEBUG_OUTPUT);
-        glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-        glDebugMessageCallback(DebugCallback, nullptr);
-        glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
-
-        return true;
-    }
-#elif defined GAUNTLET_GRAPHICS_OPENGLES_BACKEND
-    //i32 flags;
-    //glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
-    //if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
-    {
-        // Initialize debug output
-        //glEnable(GL_DEBUG_OUTPUT);
-        //glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-        //glDebugMessageCallback(glDebugOutput, nullptr);
-        //glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
-
-        return true;
-    }
-#endif
-
-    return false;
-}
-
 static void PrintGlInfo()
 {
-    i32 numOfExtensions;
+    GAUNTLET_LOGI("Renderer: {}", (const char*)glGetString(GL_RENDERER));
+    GAUNTLET_LOGI("OpenGL ES version: {}", (const char*)glGetString(GL_VERSION));
+    GAUNTLET_LOGI("GLSL ES version: {}", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
+
+    i32 numOfExtensions = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &numOfExtensions);
     GAUNTLET_LOGD("GL Supported extensions ({}):", numOfExtensions);
     for (i32 i = 0; i < numOfExtensions; i++)
     {
         GAUNTLET_LOGD((const char*)glGetStringi(GL_EXTENSIONS, i));
     }
-
-    GLint maxUniformBufferBindings;
-    glGetIntegerv(GL_MAX_UNIFORM_BUFFER_BINDINGS, &maxUniformBufferBindings);
-    GAUNTLET_LOGD("GL Max Uniform Buffer Bindings: {}", maxUniformBufferBindings);
 }
 
+static void APIENTRY OnGlDebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
+{
+    if (severity == GL_DEBUG_SEVERITY_NOTIFICATION)
+        return;
+    if (type == GL_DEBUG_TYPE_PERFORMANCE)
+        GAUNTLET_LOGD("GL: {}", message);
+    else if (type == GL_DEBUG_TYPE_ERROR || severity == GL_DEBUG_SEVERITY_HIGH)
+        GAUNTLET_LOGE("GL: {}", message);
+    else
+        GAUNTLET_LOGW("GL: {}", message);
+}
+
+static void DetectCaps()
+{
+    s_caps.esVersion = GLAD_GL_ES_VERSION_3_2 ? 320 : GLAD_GL_ES_VERSION_3_1 ? 310 : 300;
+
+    // GAUNTLET_GLES=3.0 (or 3.1) makes the renderer act as if that is all the context has,
+    // without extensions, to test the fallbacks on a driver that always gives 3.2.
+    bool useExtensions = true;
+    if (const char* cap = getenv("GAUNTLET_GLES"))
+    {
+        int major = 3, minor = 2;
+        if (sscanf(cap, "%d.%d", &major, &minor) == 2 && major * 100 + minor * 10 < s_caps.esVersion)
+        {
+            s_caps.esVersion = std::max(300, major * 100 + minor * 10);
+            useExtensions = false;
+            GAUNTLET_LOGW("GAUNTLET_GLES={}: limited to OpenGL ES {} without extensions", cap, cap);
+        }
+    }
+
+    const bool es31 = s_caps.esVersion >= 310;
+    const bool es32 = s_caps.esVersion >= 320;
+    s_caps.attribBinding = es31;
+    s_caps.floatTargets = es32 || (useExtensions && (GLAD_GL_EXT_color_buffer_float || GLAD_GL_EXT_color_buffer_half_float));
+    s_caps.debugOutput = es32 || (useExtensions && GLAD_GL_KHR_debug);
+
+    s_glslHeader = "#version " + std::to_string(s_caps.esVersion) + " es\n"
+        "#define GAUNTLET_GLSL_ES " + std::to_string(s_caps.esVersion) + "\n"
+        "precision highp float;\nprecision highp int;\n"
+        "precision highp sampler2D;\nprecision highp sampler2DShadow;\n";
+
+    GAUNTLET_LOGI("Using OpenGL ES {}.{}: vertex attrib binding {}, float render targets {}, debug output {}",
+        s_caps.esVersion / 100, (s_caps.esVersion / 10) % 10,
+        s_caps.attribBinding ? "yes" : "no (3.0 fallback)",
+        s_caps.floatTargets ? "yes" : "no (HDR targets use RGBA8)",
+        s_caps.debugOutput ? "yes" : "no");
+
+    if (s_caps.debugOutput)
+    {
+        // Core in ES 3.2; the KHR_debug entry points carry a KHR suffix.
+        if (es32)
+            glDebugMessageCallback(OnGlDebugMessage, nullptr);
+        else
+            glDebugMessageCallbackKHR(OnGlDebugMessage, nullptr);
+    }
+}
+
+// Compiles a stage with the GLSL ES header the context wants in front of the source.
 static bool CompileShader(GLuint& shader, GLenum type, const GLchar* source)
 {
     GLint status;
@@ -180,7 +146,8 @@ static bool CompileShader(GLuint& shader, GLenum type, const GLchar* source)
     }
 
     shader = glCreateShader(type);
-    glShaderSource(shader, 1, &source, nullptr);
+    const GLchar* sources[] = { s_glslHeader.c_str(), source };
+    glShaderSource(shader, 2, sources, nullptr);
 
     glCompileShader(shader);
 
@@ -230,25 +197,27 @@ static bool LinkProgram(GLuint program)
 
 static bool InitializeDebugDraw()
 {
-    glCreateVertexArrays(1, &g_debugVao);
-    glCreateBuffers(1, &g_debugVbo);
+    glGenVertexArrays(1, &g_debugVao);
+    glGenBuffers(1, &g_debugVbo);
 
-    glVertexArrayAttribFormat(g_debugVao, 0, 3, GL_FLOAT, GL_FALSE, 0);
-    glEnableVertexArrayAttrib(g_debugVao, 0);
-    glVertexArrayAttribBinding(g_debugVao, 0, 0);
+    glBindVertexArray(g_debugVao);
+    glBindBuffer(GL_ARRAY_BUFFER, g_debugVbo);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(DebugVertex), (void*)0);
+    glEnableVertexAttribArray(0);
+    // Colours are packed 0xAARRGGBB, so the bytes are B, G, R, A (swizzled in the shader).
+    glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(DebugVertex), (void*)sizeof(Vec3));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glVertexArrayAttribFormat(g_debugVao, 1, GL_BGRA, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vec3)); // colors are packed 0xAARRGGBB
-    glEnableVertexArrayAttrib(g_debugVao, 1);
-    glVertexArrayAttribBinding(g_debugVao, 1, 0);
-
-    static const char* vsrc = GLSL_VERSION
+    static const char* vsrc =
         "layout (location = 0) in vec3 Position;\n"
         "layout (location = 1) in vec4 Color;\n"
         "uniform mat4 ViewProjMtx;\n"
         "out vec4 Frag_Color;\n"
-        "void main() { gl_Position = ViewProjMtx * vec4(Position, 1.0); Frag_Color = Color; }\n";
+        "void main() { gl_Position = ViewProjMtx * vec4(Position, 1.0); Frag_Color = Color.bgra; }\n";
 
-    static const char* psrc = GLSL_VERSION
+    static const char* psrc =
         "layout (location = 0) out vec4 Out_Color;\n"
         "in vec4 Frag_Color;\n"
         "void main() { Out_Color = Frag_Color; }\n";
@@ -286,30 +255,19 @@ static bool InitializeDebugDraw()
 
 bool Graphics::Initialize(void* device)
 {
-    GLFWwindow* glfwWindow = (GLFWwindow*)device;
-
-#if defined GAUNTLET_GRAPHICS_OPENGL_BACKEND
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-    {
-        GAUNTLET_LOGE("Failed to initialize GLAD GL!");
-        return false;
-    }
-#endif
-
-#ifdef GAUNTLET_GRAPHICS_OPENGLES_BACKEND
     if (!gladLoadGLES2Loader((GLADloadproc)glfwGetProcAddress))
     {
-        GAUNTLET_LOGE("Failed to initialize GLAD GLES!");
+        GAUNTLET_LOGE("Failed to load OpenGL ES!");
         return false;
     }
-#endif
-
-#if defined GAUNTLET_DEBUG_BUILD || defined GAUNTLET_EDITOR_BUILD
-    if (!InitializeGlDebug())
-        GAUNTLET_LOGW("GL debug output not supported.");
+    if (!GLAD_GL_ES_VERSION_3_0)
+    {
+        GAUNTLET_LOGE("Gauntlet needs OpenGL ES 3.0 or newer; this driver has {}", (const char*)glGetString(GL_VERSION));
+        return false;
+    }
 
     PrintGlInfo();
-#endif
+    DetectCaps();
 
     InitializeDebugDraw();
 
@@ -404,23 +362,33 @@ void Graphics::SetRenderTarget(const GraphicsHandle renderTarget, const Graphics
         return;
     }
 
-    glNamedFramebufferTexture(renderTarget_impl.fbo, GL_COLOR_ATTACHMENT0, renderTarget_impl.texture, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, renderTarget_impl.fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderTarget_impl.texture, 0);
 
     if (depthStencil != INVALID_GRAPHICS_HANDLE)
     {
         const auto& depthStencil_impl = GetImpl(depthStencil, s_textures);
-        glNamedFramebufferRenderbuffer(renderTarget_impl.fbo, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthStencil_impl.rbo);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthStencil_impl.rbo);
     }
-
-    glBindFramebuffer(GL_FRAMEBUFFER, renderTarget_impl.fbo);
 }
 
 void Graphics::ReadPixels(u32 x, u32 y, u32 w, u32 h, void* pixelData, const GraphicsHandle renderTarget)
 {
     const auto& renderTarget_impl = GetImpl(renderTarget, s_textures);
 
-    glNamedFramebufferReadBuffer(renderTarget_impl.fbo, GL_COLOR_ATTACHMENT0);
-    glReadPixels(x, y, w, h, GL_RG_INTEGER, GL_UNSIGNED_INT, pixelData);
+    // ES reads unsigned integer targets only as RGBA_INTEGER; keep the two channels the target has.
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, renderTarget_impl.fbo);
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+    static List<u32> s_rgba;
+    s_rgba.resize((size_t)w * h * 4);
+    glReadPixels(x, y, w, h, GL_RGBA_INTEGER, GL_UNSIGNED_INT, s_rgba.data());
+    u32* out = static_cast<u32*>(pixelData);
+    for (size_t i = 0; i < (size_t)w * h; ++i)
+    {
+        out[i * 2 + 0] = s_rgba[i * 4 + 0];
+        out[i * 2 + 1] = s_rgba[i * 4 + 1];
+    }
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 }
 
 void Graphics::SetViewport(const f32 viewport[4])
@@ -437,7 +405,7 @@ void Graphics::ClearRenderTarget(const GraphicsHandle rt, const float clearColor
 void Graphics::ClearDepthStencil(const GraphicsHandle dt, GraphicsClearFlags flags, float depth, int stencil)
 {
     glDepthMask(GL_TRUE);
-    glClearDepth(depth);
+    glClearDepthf(depth);
     glClear(GL_DEPTH_BUFFER_BIT);
 }
 
@@ -501,12 +469,39 @@ static GLenum GetTextureFormat(TextureFormat format)
     case TextureFormat::RG32_UINT: return GL_RG32UI;
     case TextureFormat::D24_UNORM_S8_UINT: return GL_DEPTH24_STENCIL8;
     case TextureFormat::D32_FLOAT: return GL_DEPTH_COMPONENT32F;
-    case TextureFormat::RGBA16_FLOAT: return GL_RGBA16F;
+    case TextureFormat::RGBA16_FLOAT: return s_caps.floatTargets ? GL_RGBA16F : GL_RGBA8;
 
     default:
         GAUNTLET_FAIL("Texture format not supported!");
         return 0;
     }
+}
+
+// Texture handles: the GL texture name, or for textures without one (a depth-stencil
+// renderbuffer) a number above any texture name, so two of those never share a handle.
+static GraphicsHandle StoreTexture(const TextureImpl& texture_impl)
+{
+    static GraphicsHandle s_nextUnnamed = GraphicsHandle(1) << 32;
+    const GraphicsHandle handle = texture_impl.texture != 0 ? GraphicsHandle(texture_impl.texture) : s_nextUnnamed++;
+    s_textures[handle] = texture_impl;
+    return handle;
+}
+
+// The sampling state, on the sampler object (used when the renderer binds the texture) and
+// on the texture itself (used when ImGui draws it).
+static void SetSampling(GLuint texture, GLuint sampler, bool linear, bool clamp)
+{
+    const GLint wrap = clamp ? GL_CLAMP_TO_EDGE : GL_REPEAT;
+    const GLint filter = linear ? GL_LINEAR : GL_NEAREST;
+    glSamplerParameteri(sampler, GL_TEXTURE_WRAP_S, wrap);
+    glSamplerParameteri(sampler, GL_TEXTURE_WRAP_T, wrap);
+    glSamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, filter);
+    glSamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, filter);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 }
 
 // A sampleable depth texture that is also its own render target. Sampled with
@@ -516,29 +511,27 @@ static GraphicsHandle CreateDepthTexture(const TextureInfo& info)
     TextureImpl texture_impl;
     texture_impl.depthOnly = true;
 
-    glCreateTextures(GL_TEXTURE_2D, 1, &texture_impl.texture);
-    glTextureStorage2D(texture_impl.texture, 1, GetTextureFormat(info.format), info.width, info.height);
+    glGenTextures(1, &texture_impl.texture);
+    glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GetTextureFormat(info.format), info.width, info.height);
 
-    glCreateSamplers(1, &texture_impl.sampler);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glGenSamplers(1, &texture_impl.sampler);
+    SetSampling(texture_impl.texture, texture_impl.sampler, true, true);
     glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
     glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+    glBindTexture(GL_TEXTURE_2D, 0);
 
-    glCreateFramebuffers(1, &texture_impl.fbo);
-    glNamedFramebufferTexture(texture_impl.fbo, GL_DEPTH_ATTACHMENT, texture_impl.texture, 0);
-    glNamedFramebufferDrawBuffer(texture_impl.fbo, GL_NONE);
-    glNamedFramebufferReadBuffer(texture_impl.fbo, GL_NONE);
+    glGenFramebuffers(1, &texture_impl.fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, texture_impl.fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, texture_impl.texture, 0);
+    const GLenum none = GL_NONE;
+    glDrawBuffers(1, &none);
+    glReadBuffer(GL_NONE);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-#ifdef GRAPHICS_BINDLESS
-    texture_impl.handle = glGetTextureSamplerHandleARB(texture_impl.texture, texture_impl.sampler);
-    glMakeTextureHandleResidentARB(texture_impl.handle);
-#endif
-
-    s_textures.insert(std::make_pair(texture_impl.texture, texture_impl));
-    return texture_impl.texture;
+    return StoreTexture(texture_impl);
 }
 
 GraphicsHandle Graphics::CreateTexture(const TextureInfo& info)
@@ -550,83 +543,60 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info)
 
     GLenum format = GetTextureFormat(info.format);
 
-#ifdef GRAPHICS_BINDLESS
     if (info.flags & TextureFlags::SHADER_RESOURCE)
     {
         // Render textures sampled by post-processing want LINEAR_FILTER (clamped, bilinear).
         const bool linear = info.flags & TextureFlags::LINEAR_FILTER;
-        glCreateSamplers(1, &texture_impl.sampler);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, linear ? GL_LINEAR : GL_NEAREST);
-        glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
-
-        glCreateTextures(GL_TEXTURE_2D, 1, &texture_impl.texture);
-        glTextureStorage2D(texture_impl.texture, 1, format, info.width, info.height);
-
-        texture_impl.handle = glGetTextureSamplerHandleARB(texture_impl.texture, texture_impl.sampler);
-        glMakeTextureHandleResidentARB(texture_impl.handle);
+        glGenTextures(1, &texture_impl.texture);
+        glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
+        glTexStorage2D(GL_TEXTURE_2D, 1, format, info.width, info.height);
+        glGenSamplers(1, &texture_impl.sampler);
+        SetSampling(texture_impl.texture, texture_impl.sampler, linear, linear);
+        glBindTexture(GL_TEXTURE_2D, 0);
     }
-#endif
 
     if (info.flags & TextureFlags::RENDER_TARGET)
     {
-        glCreateFramebuffers(1, &texture_impl.fbo);
+        glGenFramebuffers(1, &texture_impl.fbo);
     }
 
     if (info.flags & TextureFlags::DEPTH_STENCIL)
     {
-        glCreateRenderbuffers(1, &texture_impl.rbo);
-        glNamedRenderbufferStorage(texture_impl.rbo, format, info.width, info.height);
+        glGenRenderbuffers(1, &texture_impl.rbo);
+        glBindRenderbuffer(GL_RENDERBUFFER, texture_impl.rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, format, info.width, info.height);
+        glBindRenderbuffer(GL_RENDERBUFFER, 0);
     }
-    
-    s_textures.insert(std::make_pair(texture_impl.texture, texture_impl));
-    return texture_impl.texture;
+
+    return StoreTexture(texture_impl);
 }
 
 GraphicsHandle Graphics::CreateTexture(const TextureInfo& info, const BufferData& data)
 {
     TextureImpl texture_impl;
 
+    // The pixels are always RGBA bytes; ES only takes those into an RGBA texture.
     GLenum internalFormat = GetTextureFormat(info.format);
+    if (internalFormat == GL_RGB8)
+        internalFormat = GL_RGBA8;
 
-    // TODO:
-    GLenum format = GL_RGBA;// GetTextureFormat(info.format);
-    GLenum type = GL_UNSIGNED_BYTE;// GetTextureFormat(info.format);
-
-#ifdef GRAPHICS_BINDLESS
-    glCreateSamplers(1, &texture_impl.sampler);
     // Model textures are small colour palettes and want NEAREST; UI atlases ask for LINEAR.
     const bool linear = info.flags & TextureFlags::LINEAR_FILTER;
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_S, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_WRAP_T, linear ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MIN_FILTER, linear ? GL_LINEAR : GL_NEAREST);
-    glSamplerParameteri(texture_impl.sampler, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
-    
-    glCreateTextures(GL_TEXTURE_2D, 1, &texture_impl.texture);
-    glTextureStorage2D(texture_impl.texture, 1, internalFormat, info.width, info.height);
-    glTextureSubImage2D(texture_impl.texture, 0, 0, 0, info.width, info.height, format, type, data.pData);
-    glGenerateTextureMipmap(texture_impl.texture);
-    
-    GAUNTLET_ENSURE(glGetTextureSamplerHandleARB != nullptr);
-    texture_impl.handle = glGetTextureSamplerHandleARB(texture_impl.texture, texture_impl.sampler);
-    glMakeTextureHandleResidentARB(texture_impl.handle);
-#endif
+    glGenTextures(1, &texture_impl.texture);
+    glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
+    glTexStorage2D(GL_TEXTURE_2D, 1, internalFormat, info.width, info.height);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, info.width, info.height, GL_RGBA, GL_UNSIGNED_BYTE, data.pData);
+    glGenSamplers(1, &texture_impl.sampler);
+    SetSampling(texture_impl.texture, texture_impl.sampler, linear, linear);
+    glBindTexture(GL_TEXTURE_2D, 0);
 
     if (info.flags & TextureFlags::RENDER_TARGET)
     {
-        glCreateFramebuffers(1, &texture_impl.fbo);
+        glGenFramebuffers(1, &texture_impl.fbo);
     }
 
-    if (info.flags & TextureFlags::DEPTH_STENCIL)
-    {
-        glCreateRenderbuffers(1, &texture_impl.rbo);
-        glNamedRenderbufferStorage(texture_impl.rbo, internalFormat, info.width, info.height);
-
-    }
-
-    s_textures.insert(std::make_pair(texture_impl.texture, texture_impl));
-    return texture_impl.texture;
+    return StoreTexture(texture_impl);
 }
 
 void Graphics::DestroyTexture(const GraphicsHandle texture)
@@ -636,10 +606,6 @@ void Graphics::DestroyTexture(const GraphicsHandle texture)
         return;
 
     auto& texture_impl = it->second;
-
-#ifdef GRAPHICS_BINDLESS
-    if (texture_impl.handle != 0)
-        glMakeTextureHandleNonResidentARB(texture_impl.handle);
 
     if (texture_impl.texture != 0)
         glDeleteTextures(1, &texture_impl.texture);
@@ -652,7 +618,6 @@ void Graphics::DestroyTexture(const GraphicsHandle texture)
 
     if (texture_impl.rbo != 0)
         glDeleteRenderbuffers(1, &texture_impl.rbo);
-#endif
 
     s_textures.erase(it);
 }
@@ -754,8 +719,10 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
 
     GLuint vao_handle;
 
-    glCreateVertexArrays(1, &vao_handle);
+    glGenVertexArrays(1, &vao_handle);
+    glBindVertexArray(vao_handle);
 
+    List<VertexAttribImpl> attribs;
     u32 relativeOffset = 0;
     for (u32 i = 0; i < info.numElements; i++)
     {
@@ -766,20 +733,34 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
             relativeOffset = elem.relativeOffset;
         }
 
-        if (elem.valueType == GraphicsValueType::FLOAT32)
-            glVertexArrayAttribFormat(vao_handle, elem.inputIndex, elem.numComponents, GetValueType(elem.valueType), elem.isNormalized, relativeOffset);
-        if (elem.valueType == GraphicsValueType::INT32)
-            glVertexArrayAttribIFormat(vao_handle, elem.inputIndex, elem.numComponents, GetValueType(elem.valueType), relativeOffset);
+        VertexAttribImpl attrib;
+        attrib.index = elem.inputIndex;
+        attrib.components = elem.numComponents;
+        attrib.type = GetValueType(elem.valueType);
+        attrib.normalized = elem.isNormalized;
+        attrib.integer = elem.valueType == GraphicsValueType::INT32;
+        attrib.offset = relativeOffset;
+        attrib.slot = elem.bufferSlot;
+        attribs.push_back(attrib);
 
-        glEnableVertexArrayAttrib(vao_handle, elem.inputIndex);
-        glVertexArrayAttribBinding(vao_handle, elem.inputIndex, elem.bufferSlot);
+        glEnableVertexAttribArray(attrib.index);
+        if (s_caps.attribBinding)
+        {
+            if (attrib.integer)
+                glVertexAttribIFormat(attrib.index, attrib.components, attrib.type, attrib.offset);
+            else
+                glVertexAttribFormat(attrib.index, attrib.components, attrib.type, attrib.normalized, attrib.offset);
+            glVertexAttribBinding(attrib.index, attrib.slot);
+        }
 
         relativeOffset += elem.numComponents * GetValueSize(elem.valueType);
     }
+    glBindVertexArray(0);
 
     PipelineImpl pipeline_impl;
     pipeline_impl.program = program_handle;
     pipeline_impl.vao = vao_handle;
+    pipeline_impl.attribs = std::move(attribs);
     pipeline_impl.depthEnable = info.depthEnable;
     pipeline_impl.depthWrite = info.depthWrite;
     pipeline_impl.blendEnable = info.blendEnable;
@@ -797,6 +778,8 @@ void Graphics::DestroyPipeline(const GraphicsHandle pipeline)
     if (it == s_pipelines.end())
         return;
 
+    if (s_currentPipeline == &it->second)
+        s_currentPipeline = nullptr;
     glDeleteProgram(it->second.program);
     glDeleteVertexArrays(1, &it->second.vao);
     s_pipelines.erase(it);
@@ -806,6 +789,7 @@ void Graphics::SetPipeline(const GraphicsHandle pipeline)
 {
     auto& pipeline_impl = GetImpl(pipeline, s_pipelines);
     pipeline_impl.bufferCount = 0;
+    pipeline_impl.textureCount = 0;
 
     pipeline_impl.cullEnable ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
     glFrontFace(pipeline_impl.frontFace);
@@ -819,6 +803,7 @@ void Graphics::SetPipeline(const GraphicsHandle pipeline)
 
     glUseProgram(pipeline_impl.program);
     glBindVertexArray(pipeline_impl.vao);
+    s_currentPipeline = &pipeline_impl;
 }
 
 void Graphics::CommitResources(const GraphicsHandle pipeline, const GraphicsHandle resources)
@@ -859,14 +844,25 @@ void Graphics::CommitResources(const GraphicsHandle pipeline, const GraphicsHand
                 if (location < 0)
                     break;
 
-#ifdef GRAPHICS_BINDLESS
-                glUniformHandleui64ARB(location, texture_impl.handle);
-#endif
+                const GLuint unit = pipeline_impl.textureCount++;
+                glActiveTexture(GL_TEXTURE0 + unit);
+                glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
+                glBindSampler(unit, texture_impl.sampler);
+                glUniform1i(location, (GLint)unit);
             }
             break;
         }
         }
     }
+}
+
+// Fills a buffer through the copy-write binding, so uploading an index buffer doesn't
+// change the element buffer of whichever vertex array is bound.
+static void UploadBuffer(GLuint buffer, const BufferData& data, GLenum usage)
+{
+    glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
+    glBufferData(GL_COPY_WRITE_BUFFER, data.dataSize, data.pData, usage);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 }
 
 static bool GetBufferInfo(const BufferInfo& info, GLenum& target, GLenum& usage)
@@ -924,8 +920,8 @@ GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info)
         return INVALID_GRAPHICS_HANDLE;
 
     GLuint buffer_handle;
-    glCreateBuffers(1, &buffer_handle);
-    
+    glGenBuffers(1, &buffer_handle);
+
     BufferImpl buffer_impl;
     buffer_impl.handle = buffer_handle;
     buffer_impl.target = target;
@@ -944,8 +940,8 @@ GraphicsHandle Graphics::CreateBuffer(const BufferInfo& info, const BufferData& 
         return INVALID_GRAPHICS_HANDLE;
 
     GLuint buffer_handle;
-    glCreateBuffers(1, &buffer_handle);
-    glNamedBufferData(buffer_handle, data.dataSize, data.pData, usage);
+    glGenBuffers(1, &buffer_handle);
+    UploadBuffer(buffer_handle, data, usage);
 
     BufferImpl buffer_impl;
     buffer_impl.handle = buffer_handle;
@@ -971,22 +967,36 @@ void Graphics::DestroyBuffer(const GraphicsHandle buffer)
 void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)
 {
     const auto& buffer_impl = GetImpl(buffer, s_buffers);
-    glNamedBufferData(buffer_impl.handle, data.dataSize, data.pData, buffer_impl.usage);
+    UploadBuffer(buffer_impl.handle, data, buffer_impl.usage);
 }
 
 void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
 {
-    static GLuint s_tmp_buffers[MAX_BOUND_VERTEX_BUFFERS];
-    static GLintptr s_tmp_offset[MAX_BOUND_VERTEX_BUFFERS];
-    static GLsizei s_tmp_strides[MAX_BOUND_VERTEX_BUFFERS];
-    for (i32 i = 0; i < count; i++)
+    for (i32 k = 0; k < count; k++)
     {
-        const auto& buffer_impl = GetImpl(pBuffers[i], s_buffers);
-        s_tmp_buffers[i] = buffer_impl.handle;
-        s_tmp_offset[i] = 0;
-        s_tmp_strides[i] = buffer_impl.stride;
+        const auto& buffer_impl = GetImpl(pBuffers[k], s_buffers);
+        if (s_caps.attribBinding)
+        {
+            glBindVertexBuffer(i + k, buffer_impl.handle, 0, buffer_impl.stride);
+            continue;
+        }
+
+        // ES 3.0: point every input of the bound pipeline that reads this slot at the buffer.
+        if (!s_currentPipeline)
+            continue;
+        glBindBuffer(GL_ARRAY_BUFFER, buffer_impl.handle);
+        for (const auto& attrib : s_currentPipeline->attribs)
+        {
+            if (attrib.slot != (GLuint)(i + k))
+                continue;
+            const void* offsetPtr = (const void*)(uintptr_t)attrib.offset;
+            if (attrib.integer)
+                glVertexAttribIPointer(attrib.index, attrib.components, attrib.type, buffer_impl.stride, offsetPtr);
+            else
+                glVertexAttribPointer(attrib.index, attrib.components, attrib.type, attrib.normalized, buffer_impl.stride, offsetPtr);
+        }
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
-    glBindVertexBuffers(i, count, s_tmp_buffers, s_tmp_offset, s_tmp_strides);
 }
 
 void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
@@ -1006,8 +1016,10 @@ void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 
 void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, const List<DebugVertex>& vertices)
 {
-    glNamedBufferData(g_debugVbo, vertices.size() * sizeof(DebugVertex), vertices.data(), GL_DYNAMIC_DRAW);
-    
+    glBindBuffer(GL_ARRAY_BUFFER, g_debugVbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(DebugVertex), vertices.data(), GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
     // Lines are depth tested against the scene (so walls hide what is behind them),
     // but don't write depth, and are alpha blended so dense wireframes stay readable.
     glEnable(GL_DEPTH_TEST);
@@ -1017,9 +1029,8 @@ void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     glUseProgram(g_debugShader);
-    glProgramUniformMatrix4fv(g_debugShader, glGetUniformLocation(g_debugShader, "ViewProjMtx"), 1, GL_FALSE, (GLfloat*)&viewProj);
+    glUniformMatrix4fv(glGetUniformLocation(g_debugShader, "ViewProjMtx"), 1, GL_FALSE, (GLfloat*)&viewProj);
 
-    glVertexArrayVertexBuffer(g_debugVao, 0, g_debugVbo, 0, sizeof(DebugVertex));
     glBindVertexArray(g_debugVao);
     glDrawArrays(GL_LINES, 0, (GLsizei)vertices.size());
 

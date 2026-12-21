@@ -9,6 +9,7 @@
 
 #include <GLFW/glfw3.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 static GLFWwindow* pWindow = nullptr;
 
@@ -97,51 +98,46 @@ bool Window::Create()
 
 	GLFWmonitor* pMonitor = nullptr;
 
-#ifdef GAUNTLET_GRAPHICS_OPENGL_BACKEND
-
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
 #if defined GAUNTLET_DEBUG_BUILD || defined GAUNTLET_EDITOR_BUILD
 	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
-#else
-	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_FALSE);
 #endif
-
-#ifdef WIN32
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	glfwWindowHint(GLFW_SAMPLES, 8);
-
+	glfwWindowHint(GLFW_SAMPLES, 4);
 	glfwWindowHint(GLFW_MAXIMIZED, startScreen ? GLFW_FALSE : GLFW_TRUE);
 
-#elif defined __arm__
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
-	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
-	//glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	//glfwWindowHint(GLFW_SAMPLES, 2);
-
+#if defined __arm__
+	// On the Pi the game owns the display.
 	pMonitor = glfwGetPrimaryMonitor();
 	const GLFWvidmode* pMode = glfwGetVideoMode(pMonitor);
 	width = pMode->width;
 	height = pMode->height;
-
 	glfwWindowHint(GLFW_RED_BITS, pMode->redBits);
 	glfwWindowHint(GLFW_GREEN_BITS, pMode->greenBits);
 	glfwWindowHint(GLFW_BLUE_BITS, pMode->blueBits);
 	glfwWindowHint(GLFW_REFRESH_RATE, pMode->refreshRate);
 #endif
 
-#else
-	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-	glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
-#endif
+	// The newest OpenGL ES the driver gives us: 3.2, then 3.1, then 3.0. The renderer
+	// checks the version and extensions it got and falls back where a feature is missing.
+	static const int s_versions[][2] = { { 3, 2 }, { 3, 1 }, { 3, 0 } };
+	const char* cap = getenv("GAUNTLET_GLES"); // e.g. 3.0: don't ask for anything newer
+	for (const auto& version : s_versions)
+	{
+		int major = 3, minor = 2;
+		if (cap && sscanf(cap, "%d.%d", &major, &minor) == 2 && version[0] * 10 + version[1] > major * 10 + minor)
+			continue;
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, version[0]);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, version[1]);
+		pWindow = glfwCreateWindow(width, height, title.c_str(), pMonitor, NULL);
+		if (pWindow != NULL)
+			break;
+		GAUNTLET_LOGW("No OpenGL ES {}.{} context", version[0], version[1]);
+	}
 
-	pWindow = glfwCreateWindow(width, height, title.c_str(), pMonitor, NULL);
 
 	if (pWindow == NULL)
 	{
-		GAUNTLET_LOGE("Failed to create GLFW window!");
+		GAUNTLET_LOGE("Failed to create a window with OpenGL ES 3.0 or newer!");
 		glfwTerminate();
 		return false;
 	}
@@ -155,17 +151,8 @@ bool Window::Create()
 
 	glfwSetWindowSizeCallback(pWindow, glfw_window_size_callback);
 
-#ifdef GAUNTLET_GRAPHICS_OPENGL_BACKEND
 	glfwMakeContextCurrent(pWindow);
 	glfwSwapInterval(1);
-
-#elif defined GAUNTLET_GRAPHICS_VULKAN_BACKEND
-	if (!glfwVulkanSupported())
-	{
-		GAUNTLET_LOGE("GLFW: Vulkan Not Supported!");
-		return false;
-	}
-#endif
 
 	return true;
 }
@@ -191,7 +178,5 @@ void Window::Display()
 {
 	PROFILE_FUNCTION_IN(ProfileCategory::PRESENT);
 
-#ifdef GAUNTLET_GRAPHICS_OPENGL_BACKEND
 	glfwSwapBuffers(pWindow);
-#endif
 }

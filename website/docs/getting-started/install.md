@@ -12,7 +12,7 @@ Download Gauntlet from the [download page](/download). Every download has the sa
 | `engine/` | The engine's own files: the editor's resources, the engine's Wren modules and the editor's fonts. |
 | `samples/Dungeon/` | The Dungeon sample project. |
 
-Gauntlet needs a 64-bit system and a graphics card and driver with **OpenGL 4.6**.
+Gauntlet needs a 64-bit system and a graphics driver with **OpenGL ES 3.0** or newer. Current Windows and Linux drivers for NVIDIA, AMD and Intel all have it. Gauntlet uses ES 3.1 and 3.2 features when the driver has them and falls back when it doesn't; the log says which version it got.
 
 ## Windows
 

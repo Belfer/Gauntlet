@@ -75,7 +75,7 @@ target_link_libraries(bullet3 Bullet3Collision Bullet3Dynamics LinearMath)
 target_include_directories (bullet3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bullet3/src)
 
 
-if (GAUNTLET_WINDOW_BACKEND STREQUAL "GLFW")
+if (TRUE) # GLFW
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 		set (GLFW_BUILD_WAYLAND OFF)
 	endif ()
@@ -90,27 +90,12 @@ if (GAUNTLET_WINDOW_BACKEND STREQUAL "GLFW")
 
 endif ()
 
-if (GAUNTLET_GRAPHICS_BACKEND STREQUAL "OpenGL")
-    # GLAD lib
-	add_subdirectory (glad)
+# GLAD lib (OpenGL ES 3.2 and every extension; the renderer checks at runtime what it got)
+add_subdirectory (glad)
 
-	# ImGui OpenGL3
-	add_library (imgui_opengl3 STATIC "imgui/backends/imgui_impl_opengl3.cpp")
-	target_include_directories (imgui_opengl3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
-
-elseif (GAUNTLET_GRAPHICS_BACKEND STREQUAL "Vulkan")
-    # Vulkan
-	find_package(Vulkan REQUIRED)
-	add_library(vulkan INTERFACE)
-	target_link_libraries(vulkan INTERFACE Vulkan::Vulkan)# Vulkan::glslang Vulkan::glslang-spirv)
-	
-	# Glslang
-	#set (ENABLE_OPT OFF)
-	#set (BUILD_EXTERNAL OFF)
-	#set (BUILD_SHARED_LIBS OFF)
-	add_subdirectory (glslang)
-
-endif ()
+# ImGui OpenGL3 (detects the ES context at runtime)
+add_library (imgui_opengl3 STATIC "imgui/backends/imgui_impl_opengl3.cpp")
+target_include_directories (imgui_opengl3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
 # STB lib (stb_vorbis is used by the audio module, stb_image by the editor importer)
 add_library (stb INTERFACE)

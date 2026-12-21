@@ -51,11 +51,8 @@ bool ImGuiImpl::Initialize(void* device)
         return false;
     }
 
-#if defined GAUNTLET_GRAPHICS_OPENGL_BACKEND
-    if (!ImGui_ImplOpenGL3_Init("#version 460 core\n"))
-#elif defined GAUNTLET_GRAPHICS_OPENGLES_BACKEND
+    // GLSL ES 3.00 runs on every context the window can make (ES 3.0 and newer).
     if (!ImGui_ImplOpenGL3_Init("#version 300 es\n"))
-#endif
     {
         GAUNTLET_LOGE("Failed to initialize ImGui OpenGL backend!");
         return false;

@@ -10,7 +10,7 @@ Gauntlet is a small 3D game engine with an integrated editor, scripted in [Wren]
 
 ## What's in it
 
-- **Engine:** an entity component system, a resource system, an OpenGL 4.6 renderer, Bullet physics, a software audio mixer and Wren scripting.
+- **Engine:** an entity component system, a resource system, an OpenGL ES 3 renderer, Bullet physics, a software audio mixer and Wren scripting.
 - **Editor:** a scene view with picking and transform gizmos, the hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to reload them. Set breakpoints, step through code, and look at the call stack and variables while the game waits.
 - **Projects:** a game is a folder with a `.project` file and its assets. The editor opens any project from its start screen.

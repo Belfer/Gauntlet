@@ -156,7 +156,7 @@ layout (std140) uniform SkyBuffer
     vec4 CameraPos;
 };
 
-noperspective out vec3 Frag_Dir;
+out vec3 Frag_Dir; // w is 1, so this interpolates linearly in screen space
 
 void main()
 {
@@ -176,7 +176,7 @@ layout (std140) uniform SkyBuffer
     vec4 CameraPos;
 };
 
-noperspective in vec3 Frag_Dir;
+in vec3 Frag_Dir;
 
 layout (location = 0) out vec4 Out_Color;
 

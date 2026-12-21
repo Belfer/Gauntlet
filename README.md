@@ -16,7 +16,7 @@ The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspir
 
 ## Highlights
 
-- **Engine:** ECS, resource system, OpenGL 4.6 renderer, Bullet physics, a software audio mixer and Wren scripting.
+- **Engine:** ECS, resource system, OpenGL ES 3 renderer, Bullet physics, a software audio mixer and Wren scripting.
 - **Projects:** a game is a folder with a `.project` file, its assets and its settings. The editor opens any project, from its start screen or File > Open project.
 - **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the dockable Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to hot-reload them. Set breakpoints, step through code, and inspect the call stack and variables (vectors show their values) while the game is paused. Built on [ImWren](https://github.com/Belfer/ImWren), my Wren editor and debugger library for Dear ImGui.
@@ -228,4 +228,4 @@ Edit any of them in the editor's Settings panel. The files are plain JSON with s
 - The engine started from the version that shipped with the game's v0.1.1 release. Wren is the [Belfer/wren](https://github.com/Belfer/wren) fork (branch `debugger-hooks`), and the script editor and debugger come from [ImWren](https://github.com/Belfer/ImWren); both are submodules like the other libraries.
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
-- Releases are built for Windows and Linux. Raspberry Pi (OpenGL ES) builds are a work in progress.
+- Releases are built for Windows and Linux. The renderer is OpenGL ES 3.0 and newer (it uses 3.1 and 3.2 features when the driver has them), so the same code runs on desktops and boards like the Raspberry Pi.

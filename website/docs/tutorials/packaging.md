@@ -72,7 +72,7 @@ The packaged game keeps its own files per user, never in its folder:
 
 The folder is named after the Title. The game never writes its `.project` file. See [files](../reference/files.md).
 
-To share the game, send the zip. The player needs a graphics card and driver with OpenGL 4.6, like the editor.
+To share the game, send the zip. The player needs a graphics driver with OpenGL ES 3.0 or newer, like the editor.
 
 ## From the command line
 
@@ -83,7 +83,7 @@ GauntletEditor "path/to/My Game.project" --package path/to/output
 GauntletEditor "path/to/My Game.project" --package path/to/output --no-zip
 ```
 
-It starts the engine, does what the **Package** button does using the project's **Package Exclude**, and exits without opening the editor's panels. The exit code is 0 when it worked and 1 when it didn't; the reason is in the project's `user/log.txt`. The engine still opens a window while it works, so it needs a desktop session with OpenGL 4.6. See the [command line reference](../reference/command-line.md).
+It starts the engine, does what the **Package** button does using the project's **Package Exclude**, and exits without opening the editor's panels. The exit code is 0 when it worked and 1 when it didn't; the reason is in the project's `user/log.txt`. The engine still opens a window while it works, so it needs a desktop session with OpenGL ES 3.0 or newer. See the [command line reference](../reference/command-line.md).
 
 ## With CMake
 
