@@ -33,6 +33,8 @@
 #include <gauntlet/runtime/runtime.hpp>
 
 #define IMGUI_DEFINE_MATH_OPERATORS
+#include "gauntlet/engine/modules/imgui.hpp"
+
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <implot.h>
@@ -159,8 +161,11 @@ void Toolbar::OpenScene(const String& path)
 
 static void SelectTheme()
 {
+	// From the default sizes each time, so the DPI scale is applied once.
+	ImGui::GetStyle() = ImGuiStyle();
 	if (theme) StyleLight();
 	else StyleDark();
+	ImGuiImpl::ApplyDpiScale();
 }
 
 void Toolbar::ReloadScene()
@@ -397,6 +402,20 @@ static void ResetLayout()
 {
 	reset_layout = true;
 	show_scene = show_game = show_inspector = show_assets = show_console = true;
+	ui_scale = 1.0f;
+}
+
+// The UI scale moves in whole pixels of text size (the base font at the monitor's DPI), so
+// text never lands between pixel sizes.
+static float BaseTextSize()
+{
+	return 15.0f * ImGuiImpl::GetDpiScale();
+}
+
+static float SnapUiScale(float scale)
+{
+	const float base = BaseTextSize();
+	return std::max(1.0f, std::round(base * scale)) / base;
 }
 
 // ---- Menus ----------------------------------------------------------------------------------
@@ -500,8 +519,12 @@ static void MenuView()
 		ResetLayout();
 	ImGui::Separator();
 	ImGui::SetNextItemWidth(ImGui::GetFontSize() * 9);
-	if (ImGui::SliderFloat("UI scale", &ui_scale, 0.75f, 2.0f, "%.2fx"))
-		ui_scale = std::round(ui_scale * 20.0f) / 20.0f;
+	const float base = BaseTextSize();
+	int textSize = (int)std::lround(base * ui_scale);
+	if (ImGui::SliderInt("UI scale", &textSize, (int)std::ceil(base * 0.75f), (int)std::floor(base * 2.0f), "%d px text"))
+		ui_scale = textSize / base;
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("The editor's text size in pixels; widgets grow with it. View > Reset layout sets it back.");
 	if (ImGui::MenuItem("      Light theme", nullptr, theme))
 	{
 		theme = !theme;
@@ -666,6 +689,12 @@ void Toolbar::Present()
 
 	ok_timer -= Time::GetUnscaledDeltaTime();
 	maximized_hint -= Time::GetUnscaledDeltaTime();
+	static bool s_snapped = false; // a saved scale from before whole-pixel steps
+	if (!s_snapped)
+	{
+		ui_scale = SnapUiScale(ui_scale);
+		s_snapped = true;
+	}
 	ImGui::GetStyle().FontScaleMain = ui_scale;
 
 	// A script error holds the game until it is dismissed
