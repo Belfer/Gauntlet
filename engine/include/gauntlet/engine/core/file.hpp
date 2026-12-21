@@ -31,11 +31,11 @@ public:
 	// Folder of the running executable, with '/' separators and no trailing slash.
 	static String GetExecutableDir();
 
-	// True when running from a packaged build (assets next to the executable).
+	// True when running from a packaged build (assets/ and the .project file next to the executable).
 	static bool IsPackaged();
 
-	// Opens a project: [project] is the folder holding the .project file, with its
-	// assets/ and settings/ (a packaged game keeps the ones next to the executable).
+	// Opens a project: [project] is the folder holding the .project file (which also holds the
+	// project settings), [assets] its assets/ folder.
 	static bool SetProject(const String& projectFile);
 	static const String& GetProjectFile(); // empty when no project is open
 	static String GetProjectDir();

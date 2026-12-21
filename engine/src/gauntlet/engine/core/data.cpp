@@ -12,6 +12,7 @@
 
 #include <fmt/format.h>
 
+#include <cstring>
 #include <map>
 #include <sstream>
 
@@ -24,7 +25,8 @@
 //   }
 //
 // Where each target lives:
-//   GAME    [settings]/game.json   project settings, shipped with the game, only the editor writes it
+//   GAME    <Name>.project         project settings, next to the project's name and engine version;
+//                                  shipped with the game, only the editor writes it
 //   SYSTEM  [save]/system.json     this user's window and device settings
 //   PLAYER  [save]/player.json     save game
 //   DEBUG   [save]/debug.json      debug toggles
@@ -34,6 +36,14 @@
 namespace
 {
 	const char* const k_groups[] = { "bool", "int", "uint", "float", "double", "string" };
+
+	bool IsGroup(const char* name)
+	{
+		for (const char* group : k_groups)
+			if (std::strcmp(group, name) == 0)
+				return true;
+		return false;
+	}
 
 	template <typename T>
 	void WriteGroup(rapidjson::PrettyWriter<rapidjson::StringBuffer>& writer, const char* name, const HashMap<String, T>& storage)
@@ -149,11 +159,30 @@ void Data::Save(DataTarget target)
 		return;
 
 	auto& db = GetDatabase(target);
+	const auto& path = GetFilepath(target);
+	if (path.empty())
+		return;
+
+	// A file can hold more than settings (the .project file's name and engine version): keep
+	// those first, as they were.
+	rapidjson::Document existing;
+	if (File::Exists(path))
+		existing.Parse(File::ReadTextFile(path).c_str());
 
 	rapidjson::StringBuffer buffer;
 	rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
 	writer.SetIndent(' ', 4);
 	writer.StartObject();
+	if (!existing.HasParseError() && existing.IsObject())
+	{
+		for (auto it = existing.MemberBegin(); it != existing.MemberEnd(); ++it)
+		{
+			if (IsGroup(it->name.GetString()))
+				continue;
+			writer.Key(it->name.GetString(), it->name.GetStringLength());
+			it->value.Accept(writer);
+		}
+	}
 	WriteGroup(writer, k_groups[0], db.GetStorage<bool>());
 	WriteGroup(writer, k_groups[1], db.GetStorage<int>());
 	WriteGroup(writer, k_groups[2], db.GetStorage<unsigned>());
@@ -166,7 +195,6 @@ void Data::Save(DataTarget target)
 	text += "\n";
 
 	// Leave the file alone when nothing changed, so saving doesn't touch timestamps or git.
-	const auto& path = GetFilepath(target);
 	if (File::Exists(path) && File::ReadTextFile(path) == text)
 		return;
 
@@ -176,7 +204,33 @@ void Data::Save(DataTarget target)
 
 void Data::Load(DataTarget target)
 {
+	if (target == DataTarget::GAME)
+	{
+		// Projects made before the settings moved into the .project file keep them in
+		// settings/game.json: read that, and the next save writes them into the .project file.
+		const String legacy = "[project]/settings/game.json";
+		if (!File::GetProjectFile().empty() && !HasSettings(GetFilepath(target)) && File::Exists(legacy))
+		{
+			GAUNTLET_LOGW("Reading the project settings from settings/game.json; save them to move them into {}.", File::GetProjectName() + ".project");
+			LoadFrom(target, legacy);
+			return;
+		}
+	}
 	LoadFrom(target, GetFilepath(target));
+}
+
+bool Data::HasSettings(const String& path)
+{
+	if (path.empty() || !File::Exists(path))
+		return false;
+	rapidjson::Document doc;
+	doc.Parse(File::ReadTextFile(path).c_str());
+	if (doc.HasParseError() || !doc.IsObject())
+		return false;
+	for (const char* group : k_groups)
+		if (doc.HasMember(group))
+			return true;
+	return false;
 }
 
 void Data::LoadFrom(DataTarget target, const String& path)
@@ -221,7 +275,6 @@ void Data::LoadFrom(DataTarget target, const String& path)
 const String& Data::GetFilepath(DataTarget target)
 {
 	static const String no_path = "";
-	static const String game_path = "[settings]/game.json";
 	static const String system_path = "[save]/system.json";
 	static const String player_path = "[save]/player.json";
 	static const String debug_path = "[save]/debug.json";
@@ -231,7 +284,7 @@ const String& Data::GetFilepath(DataTarget target)
 
 	switch (target)
 	{
-	case DataTarget::GAME: return game_path;
+	case DataTarget::GAME: return File::GetProjectFile();
 	case DataTarget::SYSTEM: return system_path;
 	case DataTarget::PLAYER: return player_path;
 	case DataTarget::DEBUG: return debug_path;

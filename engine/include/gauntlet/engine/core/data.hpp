@@ -94,6 +94,8 @@ public:
 	static void LoadFrom(DataTarget target, const String& path);
 	static const String& GetFilepath(DataTarget target);
 	static bool IsReadOnly(DataTarget target);
+	// Whether a settings file holds any settings (a .project file may hold only its name).
+	static bool HasSettings(const String& path);
 
 	//static std::vector<DataRecord>& GetRecords()
 	//{

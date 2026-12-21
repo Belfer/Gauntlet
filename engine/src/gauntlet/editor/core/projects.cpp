@@ -151,7 +151,6 @@ String Projects::Create(const String& folder, const String& name, String& error)
 	}
 
 	fs::create_directories(dir / "assets", ec);
-	if (!ec) fs::create_directories(dir / "settings", ec);
 	if (ec)
 	{
 		error = "Could not create '" + Generic(dir.u8string()) + "': " + ec.message();
@@ -159,13 +158,11 @@ String Projects::Create(const String& folder, const String& name, String& error)
 	}
 
 	const fs::path projectFile = dir / fs::u8path(name + ".project");
+	// The project file: its name and engine version, then the project settings.
 	const String project =
 		"{\n"
 		"    \"Name\": \"" + name + "\",\n"
-		"    \"Engine\": \"" GAUNTLET_VERSION_STR "\"\n"
-		"}\n";
-	const String settings =
-		"{\n"
+		"    \"Engine\": \"" GAUNTLET_VERSION_STR "\",\n"
 		"    \"int\": {\n"
 		"        \"Window Height\": 720,\n"
 		"        \"Window Width\": 1280\n"
@@ -180,7 +177,7 @@ String Projects::Create(const String& folder, const String& name, String& error)
 		"// The game's entry point: the engine calls these on the Game class.\n"
 		"// GameObject classes in any script under assets/ can be added to scenes.\n"
 		"class Game {\n"
-		"    // Before the window opens. The title and window size are in settings/game.json.\n"
+		"    // Before the window opens. The title and window size are in the .project file.\n"
 		"    static config() {\n"
 		"    }\n"
 		"\n"
@@ -201,7 +198,7 @@ String Projects::Create(const String& folder, const String& name, String& error)
 		"# Packaged builds\n"
 		"package/\n";
 
-	if (!WriteFile(projectFile, project) || !WriteFile(dir / "settings" / "game.json", settings)
+	if (!WriteFile(projectFile, project)
 		|| !WriteFile(dir / "assets" / "game.wren", game) || !WriteFile(dir / ".gitignore", gitignore))
 	{
 		error = "Could not write the project files in '" + Generic(dir.u8string()) + "'.";

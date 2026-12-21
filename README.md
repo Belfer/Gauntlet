@@ -151,9 +151,9 @@ A project is a folder like this:
 
 ```
 Dungeon/
-  Dungeon.project      name and engine version; open this
+  Dungeon.project      open this: name, engine version and the project settings (title,
+                       window size, main scene, render pipeline, package options)
   assets/              scenes, scripts, shaders, models, textures, audio
-  settings/game.json   title, window size, main scene, render pipeline, package options
   user/                the editor's state for this project (git-ignored)
 ```
 
@@ -198,13 +198,13 @@ cmake --preset linux-release && cmake --build --preset linux-release
 - **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/Dungeon-<version>-win64.zip`.
 - **Scripted, no CMake:** `GauntletEditor.exe <project> --package <folder> [--no-zip]` does what the editor's button does, then exits.
 
-Either way, the package holds the player named after the game (`Dungeon.exe`), `assets/`, `settings/game.json` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in `game.json`.
+Either way, the package holds the player named after the game (`Dungeon.exe`), its project file (`Dungeon.project`), `assets/` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in the project settings.
 
 ## Settings
 
 | File | What | Written by |
 |---|---|---|
-| `<project>/settings/game.json` | Project: title, window size, main scene, package options | Editor only (committed) |
+| `<project>/<Name>.project` | Project: title, window size, main scene, render pipeline, package options | Editor only (committed) |
 | `%APPDATA%/<Title>/system.json` | The player's window size | Game |
 | `%APPDATA%/<Title>/player.json` | Save game | Game scripts |
 | `<project>/user/` | Editor layout, open scripts, its own window and play-mode saves | Editor (git-ignored) |

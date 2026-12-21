@@ -120,7 +120,7 @@ namespace
 	}
 
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
-		String assetsDir, String settingsFile)
+		String assetsDir, String projectFile)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -138,7 +138,9 @@ namespace
 		// Only ever delete a folder this packager made before.
 		if (fs::exists(packageDir))
 		{
-			const bool isPackage = fs::exists(packageDir / "settings" / "game.json") || fs::is_empty(packageDir, ec);
+			// Packages carry <Title>.project (older ones settings/game.json).
+			const bool isPackage = fs::exists(packageDir / fs::u8path(title + ".project"))
+				|| fs::exists(packageDir / "settings" / "game.json") || fs::is_empty(packageDir, ec);
 			if (!isPackage)
 				return fail("'" + Generic(packageDir) + "' exists and isn't a package. Pick another folder.");
 
@@ -148,7 +150,7 @@ namespace
 				return fail("Could not remove the old package (is the game still running?): " + ec.message());
 		}
 
-		fs::create_directories(packageDir / "settings", ec);
+		fs::create_directories(packageDir, ec);
 		if (ec)
 			return fail("Could not create '" + Generic(packageDir) + "': " + ec.message());
 
@@ -156,7 +158,7 @@ namespace
 		struct Copy { fs::path from, to; };
 		List<Copy> copies;
 		copies.push_back({ gameExe, packageDir / ExecutableName(title) });
-		copies.push_back({ settingsFile, packageDir / "settings" / "game.json" });
+		copies.push_back({ projectFile, packageDir / fs::u8path(title + ".project") });
 
 		const fs::path redist = exeDir / "redist";
 		if (fs::exists(redist))
@@ -269,13 +271,13 @@ bool Packager::Start(const PackageOptions& options)
 	const String title = Data::GetString("Title", "Game", DataTarget::GAME);
 	const String excludes = Data::GetString("Package Exclude", "", DataTarget::GAME);
 
-	// The package ships game.json as it is on disk, so write any edits first.
+	// The package ships the .project file as it is on disk, so write any setting edits first.
 	Data::Save(DataTarget::GAME);
 
 	SetStatus("Starting");
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, gameExe, title, excludes,
-		File::GetPath("[assets]"), File::GetPath("[settings]/game.json"));
+		File::GetPath("[assets]"), File::GetProjectFile());
 	return true;
 }
 

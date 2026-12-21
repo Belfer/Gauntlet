@@ -67,7 +67,7 @@ void PackageView::Present(bool& show)
 	ImGui::InputText("Leave out", &excludes);
 	ImGui::PopItemWidth();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
-		ImGui::SetTooltip("Source files the game doesn't load, separated by ';'.\nSaved in the project settings (game.json).");
+		ImGui::SetTooltip("Source files the game doesn't load, separated by ';'.\nSaved in the project settings (the .project file).");
 	ImGui::Checkbox("Also make a .zip", &zip);
 	ImGui::EndDisabled();
 

@@ -14,8 +14,8 @@
 #
 # A packaged game is laid out as (the editor's File > Package game makes the same):
 #   <Title>/<Title>.exe      the player
-#   <Title>/assets/...       everything except the "Package Exclude" patterns in game.json
-#   <Title>/settings/game.json
+#   <Title>/<Title>.project  the project file, with the project settings
+#   <Title>/assets/...       everything except the "Package Exclude" patterns in the project settings
 #   <Title>/*.dll            the MSVC runtime, so it runs without installing a redistributable
 
 
@@ -60,14 +60,13 @@ endfunction ()
 
 function (gauntlet_package_project PROJECT_FILE)
 	get_filename_component (project_dir "${PROJECT_FILE}" DIRECTORY)
-	set (settings_file "${project_dir}/settings/game.json")
-	set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${settings_file}")
+	set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_FILE}")
 
 	# Package options come from the project settings, so the editor and CMake agree.
 	get_filename_component (title "${PROJECT_FILE}" NAME_WE)
 	set (excludes "")
-	if (EXISTS "${settings_file}")
-		file (READ "${settings_file}" settings_json)
+	if (EXISTS "${PROJECT_FILE}")
+		file (READ "${PROJECT_FILE}" settings_json)
 		string (JSON value ERROR_VARIABLE err GET "${settings_json}" "string" "Title")
 		if (NOT err)
 			set (title "${value}")
@@ -85,7 +84,7 @@ function (gauntlet_package_project PROJECT_FILE)
 
 	install (PROGRAMS "$<TARGET_FILE:Gauntlet>" DESTINATION . RENAME "${title}${CMAKE_EXECUTABLE_SUFFIX}" COMPONENT game)
 	install (DIRECTORY "${project_dir}/assets" DESTINATION . COMPONENT game ${exclude_args})
-	install (FILES "${settings_file}" DESTINATION settings COMPONENT game)
+	install (FILES "${PROJECT_FILE}" DESTINATION . RENAME "${title}.project" COMPONENT game)
 	if (GAUNTLET_RUNTIME_LIBS)
 		install (PROGRAMS ${GAUNTLET_RUNTIME_LIBS} DESTINATION . COMPONENT game)
 	endif ()

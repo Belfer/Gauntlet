@@ -91,21 +91,41 @@ static String Generic(String path)
 	return path;
 }
 
+// The one .project file directly in a folder, or "".
+static String FindProjectFile(const String& dir)
+{
+	std::error_code ec;
+	String found;
+	for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::u8path(dir), ec))
+	{
+		if (!entry.is_regular_file(ec) || entry.path().extension() != ".project")
+			continue;
+		if (!found.empty())
+			return ""; // more than one: not a package
+		found = Generic(entry.path().lexically_normal().u8string());
+	}
+	return found;
+}
+
 void File::Initialize()
 {
 	// A packaged game keeps its data next to the executable:
-	//   Game.exe, assets/, settings/
+	//   Game.exe, Game.project (its settings), assets/
 	// Otherwise the data comes from the project opened with SetProject.
 	const String exeDir = GetExecutableDir();
 #ifndef GAUNTLET_EDITOR_BUILD
-	s_packaged = Exists(exeDir + "/assets") && Exists(exeDir + "/settings");
-#endif
-
-	if (s_packaged)
+	if (Exists(exeDir + "/assets"))
 	{
-		AddWildcard("[assets]", exeDir + "/assets");
-		AddWildcard("[settings]", exeDir + "/settings");
+		const String projectFile = FindProjectFile(exeDir);
+		s_packaged = !projectFile.empty();
+		if (s_packaged)
+		{
+			s_projectFile = projectFile;
+			AddWildcard("[project]", exeDir);
+			AddWildcard("[assets]", exeDir + "/assets");
+		}
 	}
+#endif
 
 #ifdef GAUNTLET_EDITOR_BUILD
 	// The editor's own files: defaults and icons that ship with the engine.
@@ -126,11 +146,7 @@ bool File::SetProject(const String& projectFile)
 	s_projectFile = Generic(file.lexically_normal().u8string());
 	const String dir = Generic(file.parent_path().lexically_normal().u8string());
 	AddWildcard("[project]", dir);
-	if (!s_packaged)
-	{
-		AddWildcard("[assets]", dir + "/assets");
-		AddWildcard("[settings]", dir + "/settings");
-	}
+	AddWildcard("[assets]", dir + "/assets");
 	return true;
 }
 

@@ -4,7 +4,7 @@ import "director" for Director
 
 class Game {
     // Runs before the window opens. The title and window size live in
-    // settings/game.json (edit them in the editor's Settings panel).
+    // Dungeon.project (edit them in the editor's Settings panel).
     static config() {
     }
     
