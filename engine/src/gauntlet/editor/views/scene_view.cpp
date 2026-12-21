@@ -554,14 +554,16 @@ static void ShowOverlayBar()
     ImGui::TextDisabled(ICON_FA_MAP " %s", scene.c_str());
 
     ImGui::SameLine(0.0f, 10.0f);
-    if (g_physicsDebugDraw)
+    // Pop what was pushed: clicking flips the toggle in between.
+    const bool highlighted = g_physicsDebugDraw;
+    if (highlighted)
         ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
     if (ImGui::Button(ICON_FA_DRAW_POLYGON))
     {
         g_physicsDebugDraw = !g_physicsDebugDraw;
         Physics::SetDebugDraw(g_physicsDebugDraw);
     }
-    if (g_physicsDebugDraw)
+    if (highlighted)
         ImGui::PopStyleColor();
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
         ImGui::SetTooltip("Show physics colliders");
