@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gauntlet/engine/core/type.hpp>
+#include <gauntlet/engine/core/byte_types.hpp>
 
 struct ICommand
 {
@@ -9,6 +10,11 @@ struct ICommand
 	virtual void Undo() = 0;
 	// Shown in the Edit menu: "Undo <label>"
 	virtual const String& GetLabel() const = 0;
+	// Whether it edits the scene, so undoing it changes whether the scene matches its file.
+	// Settings edits don't.
+	virtual bool ChangesScene() const { return true; }
+
+	u64 id = 0; // set by CommandHistory::Add, unique for the session
 };
 
 // The edits that can be undone. Add takes a command that was already done.
@@ -24,8 +30,11 @@ public:
 	static void Redo();
 	static void Undo();
 
-	// How many edits are applied: compare to know whether the scene matches its file.
+	// How many edits are applied.
 	static SizeType GetPosition();
+	// The id of the last applied edit to the scene (0 for none): compare it with the one taken
+	// when the scene was saved to know whether the scene matches its file.
+	static u64 GetSceneState();
 
 	static const String& GetUndoLabel();
 	static const String& GetRedoLabel();

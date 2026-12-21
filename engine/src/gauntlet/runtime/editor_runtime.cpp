@@ -34,6 +34,7 @@
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/profiler_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
+#include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
@@ -264,6 +265,9 @@ int Runtime::Launch(int argc, char** argv)
 	//AssetsView::Shutdown();
 
 	Toolbar::Shutdown();
+	// Let go of the inspected asset's resources while the resource system and graphics still
+	// exist, not in a static destructor after them (a crash on exit).
+	AssetInspector::Clear();
 	AssetManager::Shutdown();
 
 	Shutdown();

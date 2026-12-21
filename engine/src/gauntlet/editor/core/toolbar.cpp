@@ -65,7 +65,7 @@ static float maximized_hint = 0.0f;
 static bool theme = false;
 static bool next_frame = false;
 static bool reset_layout = false;
-static SizeType saved_position = 0; // the undo position the scene file matches
+static u64 saved_state = 0; // the last scene edit the scene file has (CommandHistory::GetSceneState)
 static ImFont* g_largeIconFont = nullptr;
 static ImFont* g_monoFont = nullptr;
 static ImFont* g_boldFont = nullptr;
@@ -99,13 +99,13 @@ static String SceneName(const String& path)
 
 static bool IsSceneModified()
 {
-	return CommandHistory::GetPosition() != saved_position;
+	return CommandHistory::GetSceneState() != saved_state;
 }
 
 static void SaveScene()
 {
 	Scene::Save(CurrentScene());
-	saved_position = CommandHistory::GetPosition();
+	saved_state = CommandHistory::GetSceneState();
 }
 
 static void ReloadAll(bool clearHistory)
@@ -114,7 +114,7 @@ static void ReloadAll(bool clearHistory)
 	Scene::Load(CurrentScene());
 	SceneUndo::Rebase(clearHistory);
 	if (clearHistory)
-		saved_position = 0;
+		saved_state = 0;
 }
 
 // Enter or leave play mode. Entering saves the scene; leaving reloads it,

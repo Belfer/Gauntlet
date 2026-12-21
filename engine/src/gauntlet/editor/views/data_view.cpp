@@ -1,4 +1,5 @@
 #include "gauntlet/editor/views/data_view.hpp"
+#include "gauntlet/editor/core/command.hpp"
 
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
@@ -111,8 +112,52 @@ static void OpenFolder(const String& folder)
 #endif
 }
 
+// A setting changed in this panel, so it can be undone. Settings aren't part of the scene.
 template <typename T>
-static bool EditRow(HashMap<String, T>& storage, const String& key)
+struct SettingEdit : public ICommand
+{
+	SettingEdit(DataTarget target, const String& key, T before, T after)
+		: target(target), key(key), before(std::move(before)), after(std::move(after)), label("setting " + key)
+	{}
+
+	void Do() override { Apply(after); }
+	void Undo() override { Apply(before); }
+	const String& GetLabel() const override { return label; }
+	bool ChangesScene() const override { return false; }
+
+	void Apply(const T& value)
+	{
+		Data::Set<T>(key, value, target);
+		g_edited[target] = true;
+	}
+
+	DataTarget target;
+	String key;
+	T before;
+	T after;
+	String label;
+};
+
+// The setting being edited: its value from before the edit started. A drag or typing changes it
+// over many frames; it becomes one undo step when the widget lets go.
+template <typename T>
+struct PendingEdit
+{
+	bool open = false;
+	DataTarget target = DataTarget::NONE;
+	String key;
+	T before{};
+};
+
+template <typename T>
+static PendingEdit<T>& Pending()
+{
+	static PendingEdit<T> pending;
+	return pending;
+}
+
+template <typename T>
+static bool EditRow(DataTarget target, HashMap<String, T>& storage, const String& key)
 {
 	ImGui::TableNextRow();
 	ImGui::TableNextColumn();
@@ -121,7 +166,27 @@ static bool EditRow(HashMap<String, T>& storage, const String& key)
 	ImGui::TableNextColumn();
 	ImGui::SetNextItemWidth(-FLT_MIN);
 	const String id = "##" + key;
-	return Widget::Edit(id.c_str(), storage[key]);
+
+	T& value = storage[key];
+	const T old = value;
+	const bool changed = Widget::Edit(id.c_str(), value);
+
+	auto& pending = Pending<T>();
+	const bool mine = pending.open && pending.target == target && pending.key == key;
+	if (changed && !mine)
+	{
+		pending.open = true;
+		pending.target = target;
+		pending.key = key;
+		pending.before = old;
+	}
+	if (pending.open && pending.target == target && pending.key == key && !ImGui::IsItemActive())
+	{
+		pending.open = false;
+		if (!(value == pending.before))
+			CommandHistory::Add(new SettingEdit<T>(target, key, pending.before, value));
+	}
+	return changed;
 }
 
 // Every setting of a target in one A-Z list, whatever its type.
@@ -149,12 +214,12 @@ static bool InspectDatabase(DataTarget target, const ImGuiTextFilter& filter)
 	{
 		switch (type)
 		{
-		case 0: changed |= EditRow(db.GetStorage<bool>(), key); break;
-		case 1: changed |= EditRow(db.GetStorage<int>(), key); break;
-		case 2: changed |= EditRow(db.GetStorage<unsigned>(), key); break;
-		case 3: changed |= EditRow(db.GetStorage<float>(), key); break;
-		case 4: changed |= EditRow(db.GetStorage<double>(), key); break;
-		default: changed |= EditRow(db.GetStorage<String>(), key); break;
+		case 0: changed |= EditRow(target, db.GetStorage<bool>(), key); break;
+		case 1: changed |= EditRow(target, db.GetStorage<int>(), key); break;
+		case 2: changed |= EditRow(target, db.GetStorage<unsigned>(), key); break;
+		case 3: changed |= EditRow(target, db.GetStorage<float>(), key); break;
+		case 4: changed |= EditRow(target, db.GetStorage<double>(), key); break;
+		default: changed |= EditRow(target, db.GetStorage<String>(), key); break;
 		}
 	}
 	return changed;

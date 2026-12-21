@@ -16,6 +16,7 @@
 static List<ICommand*> g_commands;
 static SizeType g_current = 0;
 static const SizeType MAX_COMMANDS = 100;
+static u64 g_nextId = 1;
 
 ICommand& CommandHistory::Add(ICommand* pCmd)
 {
@@ -24,6 +25,7 @@ ICommand& CommandHistory::Add(ICommand* pCmd)
 		delete g_commands[i];
 	g_commands.erase(g_commands.begin() + g_current, g_commands.end());
 
+	pCmd->id = g_nextId++;
 	g_commands.emplace_back(pCmd);
 	if (g_commands.size() > MAX_COMMANDS)
 	{
@@ -74,6 +76,14 @@ void CommandHistory::Undo()
 SizeType CommandHistory::GetPosition()
 {
 	return g_current;
+}
+
+u64 CommandHistory::GetSceneState()
+{
+	for (SizeType i = g_current; i > 0; i--)
+		if (g_commands[i - 1]->ChangesScene())
+			return g_commands[i - 1]->id;
+	return 0;
 }
 
 const String& CommandHistory::GetUndoLabel()
@@ -170,7 +180,8 @@ static String MakeLabel(const String& before, const String& after)
 	return (g_gizmoUsed ? "Move " : "Edit ") + name;
 }
 
-// Typing in the script editor or console doesn't change the scene; don't compare for it.
+// Typing in the script editor or console, or editing settings, doesn't change the scene; don't
+// compare for it.
 static bool IsSceneEditWindow(ImGuiWindow* window)
 {
 	if (!window || !window->RootWindowDockTree)
@@ -178,7 +189,8 @@ static bool IsSceneEditWindow(ImGuiWindow* window)
 	const char* name = window->RootWindow->Name;
 	return std::strstr(name, "ScriptEditor") == nullptr
 		&& std::strstr(name, "Debugger") == nullptr
-		&& std::strstr(name, "Console") == nullptr;
+		&& std::strstr(name, "Console") == nullptr
+		&& std::strstr(name, "SettingsPanel") == nullptr;
 }
 
 void SceneUndo::Update(bool playing)
