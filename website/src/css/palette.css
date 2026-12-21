@@ -1,0 +1,64 @@
+/* Gauntlet's colours: the icon's orange on slate. */
+:root, [data-theme='light'] {
+  --gt-accent: #c4660f;
+  --gt-background: #ffffff;
+  --gt-surface: #f7f7f8;
+  --gt-border: #e6e8ec;
+  --gt-text: #33394a;
+  --gt-heading: #232833;
+  --gt-muted: #80858f;
+  --gt-sidebar-text: #4f5666;
+  --gt-code: #b5560c;
+  --gt-code-block: #525252;
+  --gt-table-border: #dddddd;
+  --gt-panel: #f1f2f4;
+  --gt-node: #ffffff;
+  --ifm-color-primary: #c4660f;
+  --ifm-color-primary-dark: #b05c0e;
+  --ifm-color-primary-darker: #a7570d;
+  --ifm-color-primary-darkest: #89470b;
+  --ifm-color-primary-light: #d87011;
+  --ifm-color-primary-lighter: #e27613;
+  --ifm-color-primary-lightest: #ee8a2e;
+  --ifm-background-color: #ffffff;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: #ffffff;
+  --ifm-footer-background-color: #f7f7f8;
+  --ifm-font-color-base: #33394a;
+  --ifm-heading-color: #232833;
+  --ifm-code-background: #f7f7f8;
+  --ifm-hr-background-color: #e6e8ec;
+  --ifm-link-color: #c4660f;
+}
+
+[data-theme='dark'] {
+  --gt-accent: #f29e38;
+  --gt-background: #1b1e25;
+  --gt-surface: #232833;
+  --gt-border: #313744;
+  --gt-text: #c5cbd5;
+  --gt-heading: #eceef2;
+  --gt-muted: #8a919d;
+  --gt-sidebar-text: #a6aebb;
+  --gt-code: #ffb062;
+  --gt-code-block: #d0d6de;
+  --gt-table-border: #3a404d;
+  --gt-panel: #161920;
+  --gt-node: #2a303c;
+  --ifm-color-primary: #f29e38;
+  --ifm-color-primary-dark: #f08f1b;
+  --ifm-color-primary-darker: #ef880e;
+  --ifm-color-primary-darkest: #c9700b;
+  --ifm-color-primary-light: #f4ad55;
+  --ifm-color-primary-lighter: #f5b462;
+  --ifm-color-primary-lightest: #f8c98d;
+  --ifm-background-color: #1b1e25;
+  --ifm-background-surface-color: #232833;
+  --ifm-navbar-background-color: #1b1e25;
+  --ifm-footer-background-color: #161920;
+  --ifm-font-color-base: #c5cbd5;
+  --ifm-heading-color: #eceef2;
+  --ifm-code-background: #232833;
+  --ifm-hr-background-color: #313744;
+  --ifm-link-color: #f29e38;
+}
