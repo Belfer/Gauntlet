@@ -18,11 +18,12 @@ The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspir
 - **Projects:** a game is a folder with a `.project` file, its assets and its settings. The editor opens any project, from its start screen or File > Open project.
 - **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the dockable Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to hot-reload them. Set breakpoints, step through code, and inspect the call stack and variables (vectors show their values) while the game is paused. Built on [ImWren](https://github.com/Belfer/ImWren), my Wren editor and debugger library for Dear ImGui.
+
 Dungeon shows these off:
 
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
 - **Three heroes:** pick one on the start screen, and it stands in the level as you choose. The Barbarian chains a four-hit axe combo, blocks with a shield and swings spells back at their caster. The Archer fires heavy crossbow bolts. The Wizard casts arcane bolts, and every fourth one bursts. The Archer dodge-rolls out of trouble; the Wizard raises a force field that stops every hit and sends spells back.
-- **Three levels:** the Great Hall, the Crypt and the Bone Sanctum, joined by a loading screen. Each level has chests, levers, gates and pressure seals.
+- **Three levels:** the Great Hall, the Crypt and the Bone Sanctum, joined by a loading screen. Each level has chests, levers, gates and pressure seals. In the Sanctum, molten lava flows in pits lined with scorched rock that glows towards it, while embers, smoke and a warm haze rise over each pit.
 - **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
 - **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
 - **Materials from shaders:** a shader declares its properties in comments. The editor shows a widget for each one, and scripts can override them per object, as the dissolve on dying skeletons and the lava in the Sanctum do.
