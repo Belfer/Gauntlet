@@ -27,6 +27,10 @@
 #include <gauntlet/framework/components/collider.hpp>
 #include <gauntlet/framework/components/rigidbody.hpp>
 #include <gauntlet/framework/components/character_controller.hpp>
+#include <gauntlet/framework/components/light.hpp>
+#include <gauntlet/framework/components/audio_source.hpp>
+#include <gauntlet/framework/components/audio_listener.hpp>
+#include <gauntlet/framework/components/spline.hpp>
 #include <gauntlet/framework/systems/renderer.hpp>
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
@@ -43,6 +47,8 @@
 #include <IconsFontAwesome5.h>
 
 #include <cmath>
+#include <algorithm>
+#include <cfloat>
 
 #define SCENE_PAYLOAD_HEADER "SCEN"
 
@@ -458,6 +464,256 @@ static void Render(const ImVec2& size)
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Objects without a mesh (lights, cameras, sounds, bare colliders, empties) don't show up in the
+// ID target, so the scene view draws an icon for each, outlines their collider, and picks them
+// by icon or by ray against that box.
+
+struct SceneMarker
+{
+    EntityId id = INVALID_ENTITY_ID;
+    ImVec2 screen;  // icon centre
+    f32 depth = 0;  // clip w: distance along the view
+};
+
+static List<SceneMarker> g_markers; // rebuilt every frame, reused (no allocations once grown)
+
+static constexpr f32 MARKER_RADIUS = 11.0f;
+
+static Vec4 ToClip(const Mat4& m, const Vec3& p)
+{
+    return Vec4(
+        m.basis[0].x * p.x + m.basis[1].x * p.y + m.basis[2].x * p.z + m.basis[3].x,
+        m.basis[0].y * p.x + m.basis[1].y * p.y + m.basis[2].y * p.z + m.basis[3].y,
+        m.basis[0].z * p.x + m.basis[1].z * p.y + m.basis[2].z * p.z + m.basis[3].z,
+        m.basis[0].w * p.x + m.basis[1].w * p.y + m.basis[2].w * p.z + m.basis[3].w);
+}
+
+static Vec3 TransformPoint(const Mat4& m, const Vec3& p)
+{
+    return Vec3(
+        m.basis[0].x * p.x + m.basis[1].x * p.y + m.basis[2].x * p.z + m.basis[3].x,
+        m.basis[0].y * p.x + m.basis[1].y * p.y + m.basis[2].y * p.z + m.basis[3].y,
+        m.basis[0].z * p.x + m.basis[1].z * p.y + m.basis[2].z * p.z + m.basis[3].z);
+}
+
+static Vec3 TransformDir(const Mat4& m, const Vec3& d)
+{
+    return Vec3(
+        m.basis[0].x * d.x + m.basis[1].x * d.y + m.basis[2].x * d.z,
+        m.basis[0].y * d.x + m.basis[1].y * d.y + m.basis[2].y * d.z,
+        m.basis[0].z * d.x + m.basis[1].z * d.y + m.basis[2].z * d.z);
+}
+
+static ImVec2 ClipToScreen(const Vec4& c, const ImVec2& origin, const ImVec2& size)
+{
+    return ImVec2(origin.x + (c.x / c.w * 0.5f + 0.5f) * size.x, origin.y + (0.5f - c.y / c.w * 0.5f) * size.y);
+}
+
+static const char* MarkerIcon(Entity e)
+{
+    if (e.HasComponent<Camera>()) return ICON_FA_VIDEO;
+    if (e.HasComponent<Light>()) return ICON_FA_LIGHTBULB;
+    if (e.HasComponent<AudioSource>()) return ICON_FA_VOLUME_UP;
+    if (e.HasComponent<AudioListener>()) return ICON_FA_HEADPHONES;
+    if (e.HasComponent<Spline>()) return ICON_FA_BEZIER_CURVE;
+    if (e.HasComponent<CharacterController>()) return ICON_FA_RUNNING;
+    if (e.HasComponent<Collider>()) return ICON_FA_VECTOR_SQUARE;
+    return ICON_FA_DOT_CIRCLE;
+}
+
+// A segment of a world-space box edge, clipped against the near side of the camera.
+static void DrawClippedLine(ImDrawList* dl, const Mat4& vp, const Vec3& a, const Vec3& b, const ImVec2& origin, const ImVec2& size, ImU32 col, f32 thickness)
+{
+    Vec4 ca = ToClip(vp, a), cb = ToClip(vp, b);
+    const f32 eps = 0.01f;
+    if (ca.w < eps && cb.w < eps)
+        return;
+    if (ca.w < eps || cb.w < eps)
+    {
+        const f32 t = (eps - ca.w) / (cb.w - ca.w);
+        Vec4 cut(ca.x + (cb.x - ca.x) * t, ca.y + (cb.y - ca.y) * t, ca.z + (cb.z - ca.z) * t, eps);
+        (ca.w < eps ? ca : cb) = cut;
+    }
+    dl->AddLine(ClipToScreen(ca, origin, size), ClipToScreen(cb, origin, size), col, thickness);
+}
+
+static void DrawBox(ImDrawList* dl, const Mat4& vp, const Mat4& frame, const Vec3& mn, const Vec3& mx, const ImVec2& origin, const ImVec2& size, ImU32 col, f32 thickness)
+{
+    Vec3 c[8];
+    for (i32 i = 0; i < 8; ++i)
+        c[i] = TransformPoint(frame, Vec3((i & 1) ? mx.x : mn.x, (i & 2) ? mx.y : mn.y, (i & 4) ? mx.z : mn.z));
+    static const i32 edges[12][2] = { {0,1},{2,3},{4,5},{6,7}, {0,2},{1,3},{4,6},{5,7}, {0,4},{1,5},{2,6},{3,7} };
+    for (const auto& e : edges)
+        DrawClippedLine(dl, vp, c[e[0]], c[e[1]], origin, size, col, thickness);
+}
+
+// Icons for every object without a mesh, and the outline of its collider; the selected one
+// (mesh or not) gets its collider outlined in the selection colour.
+static void DrawMarkers(const ImVec2& origin, const ImVec2& size, EntityId selectedId)
+{
+    PROFILE_SCOPE("Scene Markers", ProfileCategory::EDITOR);
+    g_markers.clear();
+
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->PushClipRect(origin, ImVec2(origin.x + size.x, origin.y + size.y), true);
+
+    const Mat4& vp = g_sceneCam.GetViewProjection();
+    const ImU32 boxCol = IM_COL32(90, 220, 140, 150);
+    const ImU32 selCol = IM_COL32(255, 200, 60, 255);
+
+    EntityManager::ForEach<Transform>(
+        [&](const Entity& entity, Transform& trx)
+        {
+            const bool selected = entity.GetId() == selectedId;
+            const bool meshless = !GameObjectBase::HasVisibleMesh(entity);
+            if (!meshless && !selected)
+                return;
+
+            Mat4 frame;
+            Vec3 mn, mx;
+            if (GameObjectBase::GetColliderBox(entity, frame, mn, mx))
+                DrawBox(dl, vp, frame, mn, mx, origin, size, selected ? selCol : boxCol, selected ? 2.0f : 1.0f);
+
+            if (!meshless)
+                return;
+
+            const Vec4 c = ToClip(vp, trx.GetPosition());
+            if (c.w <= 0.01f)
+                return;
+            const ImVec2 p = ClipToScreen(c, origin, size);
+            if (p.x < origin.x - MARKER_RADIUS || p.y < origin.y - MARKER_RADIUS || p.x > origin.x + size.x + MARKER_RADIUS || p.y > origin.y + size.y + MARKER_RADIUS)
+                return;
+
+            SceneMarker m;
+            m.id = entity.GetId();
+            m.screen = p;
+            m.depth = c.w;
+            g_markers.push_back(m);
+        });
+
+    // Far ones first, so near icons draw on top.
+    std::sort(g_markers.begin(), g_markers.end(), [](const SceneMarker& a, const SceneMarker& b) { return a.depth > b.depth; });
+
+    ImFont* font = ImGui::GetFont();
+    const f32 fontSize = ImGui::GetFontSize() * 1.1f;
+    for (const auto& m : g_markers)
+    {
+        const bool selected = m.id == selectedId;
+        const char* icon = MarkerIcon(Entity(m.id));
+        const ImVec2 ts = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, icon);
+        dl->AddCircleFilled(m.screen, MARKER_RADIUS, selected ? IM_COL32(120, 90, 20, 220) : IM_COL32(20, 20, 24, 190));
+        dl->AddCircle(m.screen, MARKER_RADIUS, selected ? selCol : IM_COL32(200, 200, 200, 160));
+        dl->AddText(font, fontSize, ImVec2(m.screen.x - ts.x * 0.5f, m.screen.y - ts.y * 0.5f), selected ? selCol : IM_COL32(235, 235, 235, 255), icon);
+    }
+
+    dl->PopClipRect();
+}
+
+// The marker under the mouse, nearest the camera first.
+static EntityId PickMarker(const ImVec2& mouse)
+{
+    for (auto it = g_markers.rbegin(); it != g_markers.rend(); ++it)
+    {
+        const f32 dx = mouse.x - it->screen.x, dy = mouse.y - it->screen.y;
+        if (dx * dx + dy * dy <= MARKER_RADIUS * MARKER_RADIUS)
+            return it->id;
+    }
+    return INVALID_ENTITY_ID;
+}
+
+// Where the ray o + t*d enters the box [mn, mx] in frame (any affine frame: t stays in world
+// units of d). False when it misses, or starts inside it.
+static bool RayBox(const Vec3& o, const Vec3& d, const Mat4& frame, const Vec3& mn, const Vec3& mx, f32& tEnter)
+{
+    const Mat4 inv = frame.Inverse();
+    const Vec3 lo = TransformPoint(inv, o), ld = TransformDir(inv, d);
+    f32 t0 = -FLT_MAX, t1 = FLT_MAX;
+    for (i32 i = 0; i < 3; ++i)
+    {
+        if (std::fabs(ld[i]) < 1e-8f)
+        {
+            if (lo[i] < mn[i] || lo[i] > mx[i])
+                return false;
+            continue;
+        }
+        f32 a = (mn[i] - lo[i]) / ld[i], b = (mx[i] - lo[i]) / ld[i];
+        if (a > b) std::swap(a, b);
+        t0 = std::max(t0, a);
+        t1 = std::min(t1, b);
+        if (t0 > t1)
+            return false;
+    }
+    if (t0 <= 0.0f)
+        return false;
+    tEnter = t0;
+    return true;
+}
+
+// The view ray through a point of the scene image (in pixels from its top-left).
+static void MouseRay(f32 px, f32 py, const ImVec2& size, Vec3& origin, Vec3& dir)
+{
+    const f32 nx = px / size.x * 2.0f - 1.0f, ny = 1.0f - py / size.y * 2.0f;
+    const Mat4& inv = g_sceneCam.GetInvViewProjection();
+    const Vec4 n = ToClip(inv, Vec3(nx, ny, -1.0f));
+    const Vec4 f = ToClip(inv, Vec3(nx, ny, 1.0f));
+    origin = Vec3(n.x / n.w, n.y / n.w, n.z / n.w);
+    dir = Vec3(f.x / f.w, f.y / f.w, f.z / f.w) - origin;
+    Vec3::Normalize(dir);
+}
+
+// The nearest meshless object whose collider box the ray enters, and how far along.
+static EntityId PickMeshlessBox(const Vec3& o, const Vec3& d, f32& bestT)
+{
+    EntityId best = INVALID_ENTITY_ID;
+    bestT = FLT_MAX;
+    EntityManager::ForEach<Transform, Collider>(
+        [&](const Entity& entity, Transform&, Collider&)
+        {
+            if (GameObjectBase::HasVisibleMesh(entity))
+                return;
+            Mat4 frame;
+            Vec3 mn, mx;
+            f32 t;
+            if (GameObjectBase::GetColliderBox(entity, frame, mn, mx) && RayBox(o, d, frame, mn, mx, t) && t < bestT)
+            {
+                bestT = t;
+                best = entity.GetId();
+            }
+        });
+    return best;
+}
+
+// How far along the ray the picked mesh object's meshes start (their boxes, so a bit early).
+static f32 MeshDistance(Entity entity, const Vec3& o, const Vec3& d)
+{
+    f32 best = FLT_MAX;
+    if (!entity.IsValid() || !entity.HasComponent<MeshFilter>() || !entity.HasComponent<Transform>())
+        return best;
+    const Mat4& world = entity.GetComponent<Transform>().GetMatrix();
+    for (const auto& mesh : entity.GetComponent<MeshFilter>().GetMeshes())
+    {
+        if (!mesh.IsValid())
+            continue;
+        const auto& data = mesh.GetData();
+        const auto& verts = data.GetVertices();
+        if (verts.empty())
+            continue;
+        Vec3 mn = verts[0], mx = verts[0];
+        for (const auto& v : verts)
+        {
+            mn = Vec3(std::min(mn.x, v.x), std::min(mn.y, v.y), std::min(mn.z, v.z));
+            mx = Vec3(std::max(mx.x, v.x), std::max(mx.y, v.y), std::max(mx.z, v.z));
+        }
+        f32 t;
+        if (RayBox(o, d, world * data.GetMatrix(), mn, mx, t))
+            best = std::min(best, t);
+        else
+            best = std::min(best, 0.0f); // the ray starts inside its box: it's right here
+    }
+    return best;
+}
+
 static void CopySceneClipboard()
 {
     auto selected = Selection::GetSelected();
@@ -601,6 +857,7 @@ void SceneView::Present(bool& show)
 
     Render(contentRegionAvail);
     ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_renderTarget), contentRegionAvail, ImVec2(0, 1), ImVec2(1, 0));
+    DrawMarkers(gizmoPos, contentRegionAvail, selected.Is<Entity>() ? selected.As<Entity>()->GetId() : INVALID_ENTITY_ID);
     ImGui::SetCursorScreenPos(gizmoPos);
 
     // Overlay bar in the top-left corner: scene name and view toggles. The transform
@@ -638,9 +895,24 @@ void SceneView::Present(bool& show)
 
         u64 pixelData = 0;
         Graphics::ReadPixels((u32)px, (u32)py, 1, 1, &pixelData, g_renderTargetIDs);
-        if (pixelData != 0)
+
+        // An icon under the mouse wins; then whichever is nearer along the ray: the mesh in
+        // the ID target or the collider box of an object without a mesh.
+        EntityId picked = PickMarker(mousePos);
+        if (picked == INVALID_ENTITY_ID)
         {
-            Selection::SetSelected(Object<Entity>(pixelData));
+            Vec3 o, d;
+            MouseRay(mousePos.x - gizmoPos.x, mousePos.y - gizmoPos.y, contentRegionAvail, o, d);
+            f32 boxT;
+            const EntityId boxId = PickMeshlessBox(o, d, boxT);
+            picked = (EntityId)pixelData;
+            if (boxId != INVALID_ENTITY_ID && (pixelData == 0 || boxT < MeshDistance(Entity((EntityId)pixelData), o, d)))
+                picked = boxId;
+        }
+
+        if (picked != 0 && picked != INVALID_ENTITY_ID)
+        {
+            Selection::SetSelected(Object<Entity>(picked));
         }
         else
         {

@@ -222,55 +222,82 @@ void GameObjectBase::ComputeBounds(Box3& meshBounds, Box3& colliderBounds) const
 	}
 
 	// Collider: same as physics, which uses the position and rotation but not the scale.
-	if (m_entity.HasComponent<Collider>())
+	Mat4 frame;
+	Vec3 mn, mx;
+	if (GetColliderBox(m_entity, frame, mn, mx))
 	{
-		const auto& coll = m_entity.GetComponent<Collider>();
-		Vec3 pos, scl;
-		Quat rot;
-		Mat4::Decompose(world, pos, rot, scl);
-		const Mat4 rigid = Mat4::TRS(pos, rot, Vec3(1, 1, 1)) * Mat4::Translate(coll.GetCenter());
-
 		BoundsBuilder b;
-		Vec3 fitCenter, fitHalf;
-		if (coll.IsFitToMesh() && (coll.GetShape() == ColliderShape::BOX || coll.GetShape() == ColliderShape::MESH)
-			&& coll.ComputeFittedBox(scl, fitCenter, fitHalf))
-		{
-			// Fitted to the meshes: their box, scaled, in the rigid frame (center included).
-			const Mat4 frame = Mat4::TRS(pos, rot, Vec3(1, 1, 1));
-			b.AddBox(frame, fitCenter - fitHalf, fitCenter + fitHalf);
-		}
-		else switch (coll.GetShape())
-		{
-		case ColliderShape::BOX:
-			b.AddBox(rigid, coll.GetSize() * -1.0f, coll.GetSize());
-			break;
-		case ColliderShape::SPHERE:
-		case ColliderShape::CAPSULE:
-		{
-			const f32 r = coll.GetRadius() + (coll.GetShape() == ColliderShape::CAPSULE ? coll.GetHeight() * 0.5f : 0.0f);
-			b.AddBox(rigid, Vec3(-r, -r, -r), Vec3(r, r, r));
-			break;
-		}
-		case ColliderShape::MESH:
-			if (coll.GetMesh().IsValid())
-			{
-				// Physics reads mesh vertices Z-up and swaps them to Y-up, then applies the collider scale.
-				Vec3 mn, mx;
-				if (LocalBounds(coll.GetMesh().GetData().GetVertices(), mn, mx))
-				{
-					const Vec3 s = coll.GetScale();
-					const Vec3 a(mn.x * s.x, mn.z * s.y, -mx.y * s.z);
-					const Vec3 c(mx.x * s.x, mx.z * s.y, -mn.y * s.z);
-					b.AddBox(rigid, Vec3(std::min(a.x, c.x), std::min(a.y, c.y), std::min(a.z, c.z)),
-						Vec3(std::max(a.x, c.x), std::max(a.y, c.y), std::max(a.z, c.z)));
-				}
-			}
-			break;
-		default:
-			break;
-		}
+		b.AddBox(frame, mn, mx);
 		colliderBounds = b.Result();
 	}
+}
+
+bool GameObjectBase::GetColliderBox(Entity entity, Mat4& frame, Vec3& mn, Vec3& mx)
+{
+	if (!entity.IsValid() || !entity.HasComponent<Transform>() || !entity.HasComponent<Collider>())
+		return false;
+
+	const auto& coll = entity.GetComponent<Collider>();
+	Vec3 pos, scl;
+	Quat rot;
+	Mat4::Decompose(entity.GetComponent<Transform>().GetMatrix(), pos, rot, scl);
+	const Mat4 body = Mat4::TRS(pos, rot, Vec3(1, 1, 1));
+	frame = body * Mat4::Translate(coll.GetCenter());
+
+	Vec3 fitCenter, fitHalf;
+	if (coll.IsFitToMesh() && (coll.GetShape() == ColliderShape::BOX || coll.GetShape() == ColliderShape::MESH)
+		&& coll.ComputeFittedBox(scl, fitCenter, fitHalf))
+	{
+		// Fitted to the meshes: their box, scaled, in the body frame (its center included).
+		frame = body;
+		mn = fitCenter - fitHalf;
+		mx = fitCenter + fitHalf;
+		return true;
+	}
+
+	switch (coll.GetShape())
+	{
+	case ColliderShape::BOX:
+		mn = coll.GetSize() * -1.0f;
+		mx = coll.GetSize();
+		return true;
+	case ColliderShape::SPHERE:
+	case ColliderShape::CAPSULE:
+	{
+		const f32 r = coll.GetRadius() + (coll.GetShape() == ColliderShape::CAPSULE ? coll.GetHeight() * 0.5f : 0.0f);
+		mn = Vec3(-r, -r, -r);
+		mx = Vec3(r, r, r);
+		return true;
+	}
+	case ColliderShape::MESH:
+		if (coll.GetMesh().IsValid())
+		{
+			// Physics reads mesh vertices Z-up and swaps them to Y-up, then applies the collider scale.
+			Vec3 lo, hi;
+			if (LocalBounds(coll.GetMesh().GetData().GetVertices(), lo, hi))
+			{
+				const Vec3 s = coll.GetScale();
+				const Vec3 a(lo.x * s.x, lo.z * s.y, -hi.y * s.z);
+				const Vec3 c(hi.x * s.x, hi.z * s.y, -lo.y * s.z);
+				mn = Vec3(std::min(a.x, c.x), std::min(a.y, c.y), std::min(a.z, c.z));
+				mx = Vec3(std::max(a.x, c.x), std::max(a.y, c.y), std::max(a.z, c.z));
+				return true;
+			}
+		}
+		return false;
+	default:
+		return false;
+	}
+}
+
+bool GameObjectBase::HasVisibleMesh(Entity entity)
+{
+	if (!entity.IsValid() || !entity.HasComponent<MeshFilter>())
+		return false;
+	for (const auto& mesh : entity.GetComponent<MeshFilter>().GetMeshes())
+		if (mesh.IsValid())
+			return true;
+	return false;
 }
 
 void GameObjectBase::Destroy()

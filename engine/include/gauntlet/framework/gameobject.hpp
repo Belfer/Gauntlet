@@ -105,6 +105,13 @@ public:
 	// Fills the world-space bounds written into saved files (see GameObjectData::bounds).
 	void ComputeBounds(Box3& meshBounds, Box3& colliderBounds) const;
 
+	// The collision shape as a box in its own frame (position and rotation, no scale, as physics
+	// uses it): world = frame * local point in [mn, mx]. False when the entity has no collider.
+	static bool GetColliderBox(Entity entity, Mat4& frame, Vec3& mn, Vec3& mx);
+
+	// True when the entity has at least one mesh to draw (and so to click in the scene view).
+	static bool HasVisibleMesh(Entity entity);
+
 	inline void Bind() const
 	{
 		GAUNTLET_ASSERT(m_bindObjFn, "No bind function bound!");
