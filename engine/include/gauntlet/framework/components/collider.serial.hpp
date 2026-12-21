@@ -24,6 +24,7 @@ struct Serial<Collider>
 		ar(cereal::make_nvp("scale", data.m_scale));
 		ar(cereal::make_nvp("isConcave", data.m_isConcave));
 		ar(cereal::make_nvp("mesh", data.m_mesh));
+		ar(cereal::make_nvp("fitToMesh", data.m_fitToMesh));
 	}
 
 	template <class Archive>
@@ -38,6 +39,8 @@ struct Serial<Collider>
 		ar(cereal::make_nvp("scale", data.m_scale));
 		ar(cereal::make_nvp("isConcave", data.m_isConcave));
 		ar(cereal::make_nvp("mesh", data.m_mesh));
+		// Added later: older scenes don't have it.
+		try { ar(cereal::make_nvp("fitToMesh", data.m_fitToMesh)); } catch (...) { data.m_fitToMesh = false; }
 	}
 };
 

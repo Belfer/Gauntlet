@@ -1749,6 +1749,8 @@ void Script::BindApi()
 
 		Script::BeginComponentClass<Collider>("Collider");
 		{
+			Script::BindFunction<decltype(&Collider::IsFitToMesh), &Collider::IsFitToMesh>(false, "fitToMesh");
+			Script::BindFunction<decltype(&Collider::SetFitToMesh), &Collider::SetFitToMesh>(false, "fitToMesh=(_)");
 		}
 		Script::EndClass();
 

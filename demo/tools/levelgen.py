@@ -76,7 +76,7 @@ def collider(shape="box", center=(0, 0, 0), size=(1, 1, 1), radius=1.0, height=1
     shapes = {"box": 1, "sphere": 2, "capsule": 3}
     return ("Collider", {"shape": {"value0": shapes[shape]}, "center": v3(*center), "size": v3(*size),
                          "radius": float(radius), "height": float(height), "axis": {"value0": axis},
-                         "scale": v3(1, 1, 1), "isConcave": False, "mesh": {"storage": 0}})
+                         "scale": v3(1, 1, 1), "isConcave": False, "mesh": {"storage": 0}, "fitToMesh": False})
 
 
 def light(intensity=6.0, color=(1.0, 0.42, 0.24), linear=0.2, quadratic=0.06):
@@ -268,15 +268,9 @@ def gate(pos, facing, name, leaf="wall_doorway_wall_doorway_door_1.mesh"):
 
 
 def doorway(pos, along_z):
-    """A 4 m wall with a 2 m arched opening, plus colliders for its sides and lintel."""
+    """A 4 m wall with a 2 m arched opening; its collider is its own mesh (see fit_colliders)."""
     rot = WALL_Q if along_z else (0, 0, 0, 1)
-    x, y, z = pos
-    out = [static("GenDoorway", "wall_doorway_wall_doorway_0.mesh", pos, rot, WALL_SCALE)]
-    for side in (-1.5, 1.5):
-        p = (x, y + 4, z + side) if along_z else (x + side, y + 4, z)
-        out.append(invisible_box(p, (0.5, 4, 0.5)))
-    out.append(invisible_box((x, y + 5.4, z), (0.5, 2.6, 1) if along_z else (1, 2.6, 0.5)))
-    return out
+    return [static("GenDoorway", "wall_doorway_wall_doorway_0.mesh", pos, rot, WALL_SCALE, collider())]
 
 
 def seal(pos, target):
@@ -379,6 +373,7 @@ def write_gameobject_assets(templates):
     props = os.path.join(ROOT, "GameObjects", "Props")
     obj = chest((0, 0, 0), 0)
     obj.asset = ""
+    fit_colliders([obj])
     keep_values(obj, os.path.join(props, "Chest.gameobject"))
     obj = torch((0, 0, 0), 0)[1]
     obj.asset = ""
@@ -523,7 +518,9 @@ def patch_hall(objs):
         add.append(static("GenBarrier", BARRIER_HALF, (x + 2, y, z)))
     # Lever in the east end of the great hall opens the gate into the rubble room.
     add.append(lever((13.0, 1.0, 9.5), -90, "GateA"))
-    add.append(gate((-15.0, 1.0, 24.0), 180, "GateA", "wall_doorway_scaffold_wall_doorway_scaffold_door_1.mesh"))
+    # The wide gate is two leaves hinged at either side of the opening.
+    add.append(gate((-14.0, 1.0, 24.0), 180, "GateA", "wall_doorway_scaffold_wall_doorway_scaffold_door_1.mesh"))
+    add.append(gate((-16.0, 1.0, 24.0), 0, "GateA", "wall_doorway_scaffold_wall_doorway_scaffold_door_1.mesh"))
     # A chest by the start to teach E, a potion chest at the end of the west corridor.
     add.append(chest((9.5, 5.0, -16.4), 0))
     add.append(chest((-19.6, 1.0, 21.5), 90, potion=True))
@@ -740,6 +737,33 @@ SANCTUM = [
 ]
 
 
+# Meshes whose shape a box would get wrong: L-shaped corners, doorways (their opening), stairs
+# (their steps). Their colliders are their own triangles; every other mesh gets a fitted box.
+EXACT_MESHES = ("wall_corner", "barrier_corner", "wall_doorway", "stairs")
+FIT_SKIP = ("Exit",)  # triggers, not solid shapes
+
+
+def fit_colliders(objs):
+    """Every collider on an object with a mesh is sized from that mesh by the engine (fitToMesh),
+    so it always matches what's drawn, at the object's scale."""
+    for o in objs:
+        comps = dict(o.components)
+        col, mf = comps.get("Collider"), comps.get("MeshFilter")
+        if col is None or not mf or not mf.get("meshes") or o.class_name in FIT_SKIP:
+            continue
+        mesh = mf["meshes"][0].get("filename", "").split("/")[-1]
+        # A door leaf moves on its own, and a body with a RigidBody can't be concave: both boxes.
+        exact = (mesh.startswith(EXACT_MESHES) and "_door_" not in mesh
+                 and "RigidBody" not in comps and o.class_name != "Gate")
+        col["shape"] = {"value0": 4 if exact else 1}
+        col["isConcave"] = exact
+        col["center"] = v3(0, 0, 0)
+        col["scale"] = v3(1, 1, 1)
+        col["mesh"] = {"storage": 0}
+        col["fitToMesh"] = True
+    return objs
+
+
 def main():
     write_prefabs()
 
@@ -750,13 +774,13 @@ def main():
         "mage": next(o for o in hall if o.class_name == "SkeletonMage"),
     }
     write_gameobject_assets(templates)
-    save_scene(hall_path, patch_hall(hall))
+    save_scene(hall_path, fit_colliders(patch_hall(hall)))
 
     os.makedirs(os.path.join(ROOT, "Scenes"), exist_ok=True)
     crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
-    save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), crypt)
+    save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), fit_colliders(crypt))
     sanctum = MapBuilder(SANCTUM, 11, templates).build({"L": "GateC", "G": "GateC", "X": "clear"})
-    save_scene(os.path.join(ROOT, "Scenes", "sanctum.scene"), sanctum)
+    save_scene(os.path.join(ROOT, "Scenes", "sanctum.scene"), fit_colliders(sanctum))
 
     resave(["[assets]/main.scene", "[assets]/Scenes/crypt.scene", "[assets]/Scenes/sanctum.scene"])
 

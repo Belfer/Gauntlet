@@ -70,6 +70,9 @@ struct ColliderInfo
 	Vec3 scale = Vec3(1, 1, 1);
 	bool isConcave = false;
 	List<Vec3> vertices;
+	// The vertices are already in the collider's space (Y-up, scaled). Otherwise they're a mesh
+	// file's raw Z-up vertices, turned Y-up and multiplied by scale.
+	bool verticesInColliderSpace = false;
 };
 
 struct RigidBodyInfo

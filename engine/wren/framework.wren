@@ -168,6 +168,11 @@ foreign class CharacterController {
 
 foreign class Collider {
     construct new() {}
+
+    // Size the collider from the object's meshes (box: their bounds, mesh: their triangles).
+    foreign fitToMesh
+    foreign fitToMesh=(v)
+
     toString {}
 }
 

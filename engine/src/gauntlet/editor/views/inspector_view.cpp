@@ -554,13 +554,27 @@ public:
 				cmp.m_isDirty = true;
 			}
 
+			// Box and mesh colliders can follow the entity's meshes instead of being edited by hand.
+			const bool canFit = cmp.m_shape == ColliderShape::BOX || cmp.m_shape == ColliderShape::MESH;
+			if (canFit)
+			{
+				cmp.m_isDirty |= ImGui::Checkbox("Fit to mesh", &cmp.m_fitToMesh);
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+					ImGui::SetTooltip("Size the collider from this object's meshes, as they're drawn and at its scale.\nA box takes their bounds; a mesh collider their triangles.");
+			}
+			const bool fitted = canFit && cmp.m_fitToMesh;
+
+			ImGui::BeginDisabled(fitted);
 			cmp.m_isDirty |= ImGui::DragFloat3("Center", &cmp.m_center[0]);
+			ImGui::EndDisabled();
 
 			switch (cmp.m_shape)
 			{
 			case ColliderShape::BOX:
 			{
+				ImGui::BeginDisabled(fitted);
 				cmp.m_isDirty |= ImGui::DragFloat3("Size", &cmp.m_size[0]);
+				ImGui::EndDisabled();
 				break;
 			}
 
@@ -586,8 +600,12 @@ public:
 
 			case ColliderShape::MESH:
 			{
-				cmp.m_isDirty |= ImGui::DragFloat3("Scale", &cmp.m_scale[0]);
 				cmp.m_isDirty |= ImGui::Checkbox("Concave", &cmp.m_isConcave);
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+					ImGui::SetTooltip("The exact triangles (static objects only), instead of their convex hull.");
+				if (fitted)
+					break;
+				cmp.m_isDirty |= ImGui::DragFloat3("Scale", &cmp.m_scale[0]);
 				if (ImGui::BeginTable("##MeshTable", 2, ImGuiTableFlags_SizingStretchProp))
 				{
 					ImGui::TableNextColumn();

@@ -231,7 +231,15 @@ void GameObjectBase::ComputeBounds(Box3& meshBounds, Box3& colliderBounds) const
 		const Mat4 rigid = Mat4::TRS(pos, rot, Vec3(1, 1, 1)) * Mat4::Translate(coll.GetCenter());
 
 		BoundsBuilder b;
-		switch (coll.GetShape())
+		Vec3 fitCenter, fitHalf;
+		if (coll.IsFitToMesh() && (coll.GetShape() == ColliderShape::BOX || coll.GetShape() == ColliderShape::MESH)
+			&& coll.ComputeFittedBox(scl, fitCenter, fitHalf))
+		{
+			// Fitted to the meshes: their box, scaled, in the rigid frame (center included).
+			const Mat4 frame = Mat4::TRS(pos, rot, Vec3(1, 1, 1));
+			b.AddBox(frame, fitCenter - fitHalf, fitCenter + fitHalf);
+		}
+		else switch (coll.GetShape())
 		{
 		case ColliderShape::BOX:
 			b.AddBox(rigid, coll.GetSize() * -1.0f, coll.GetSize());

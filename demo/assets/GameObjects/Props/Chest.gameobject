@@ -76,7 +76,7 @@
                         },
                         "center": {
                             "x": 0.0,
-                            "y": 0.45,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "size": {
@@ -97,7 +97,8 @@
                         "isConcave": false,
                         "mesh": {
                             "storage": 0
-                        }
+                        },
+                        "fitToMesh": true
                     }
                 }
             }

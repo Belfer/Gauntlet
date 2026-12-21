@@ -464,18 +464,15 @@ PhysicsHandle Physics::CreateCollider(const ColliderInfo& info)
             if (!info.vertices.empty())
             {
                 btTriangleMesh* triangleMesh = new btTriangleMesh();
-                for (SizeType i = 0; i < info.vertices.size(); i += 3)
+                const auto point = [&](const Vec3& v)
                 {
-                    const Vec3& v1 = info.vertices[i];
-                    const Vec3& v2 = info.vertices[i + 1];
-                    const Vec3& v3 = info.vertices[i + 2];
-                    triangleMesh->addTriangle(
-                        ConvertVec3(Vec3(v1.x, v1.z, -v1.y)),
-                        ConvertVec3(Vec3(v2.x, v2.z, -v2.y)),
-                        ConvertVec3(Vec3(v3.x, v3.z, -v3.y)));
-                }
+                    return info.verticesInColliderSpace ? ConvertVec3(v) : ConvertVec3(Vec3(v.x, v.z, -v.y));
+                };
+                for (SizeType i = 0; i + 2 < info.vertices.size(); i += 3)
+                    triangleMesh->addTriangle(point(info.vertices[i]), point(info.vertices[i + 1]), point(info.vertices[i + 2]));
                 btBvhTriangleMeshShape* triangleMeshShape = new btBvhTriangleMeshShape(triangleMesh, true);
-                triangleMeshShape->setLocalScaling(ConvertVec3(info.scale));
+                if (!info.verticesInColliderSpace)
+                    triangleMeshShape->setLocalScaling(ConvertVec3(info.scale));
                 compoundShape->addChildShape(transform, triangleMeshShape);
             }
         }
@@ -484,9 +481,10 @@ PhysicsHandle Physics::CreateCollider(const ColliderInfo& info)
             btConvexHullShape* convexHullShape = new btConvexHullShape();
             for (const auto& v : info.vertices)
             {
-                convexHullShape->addPoint(btVector3(ConvertVec3(Vec3(v.x, v.z, -v.y))));
+                convexHullShape->addPoint(info.verticesInColliderSpace ? ConvertVec3(v) : ConvertVec3(Vec3(v.x, v.z, -v.y)));
             }
-            convexHullShape->setLocalScaling(ConvertVec3(info.scale));
+            if (!info.verticesInColliderSpace)
+                convexHullShape->setLocalScaling(ConvertVec3(info.scale));
             compoundShape->addChildShape(transform, convexHullShape);
         }
         break;

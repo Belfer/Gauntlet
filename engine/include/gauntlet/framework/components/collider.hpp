@@ -48,8 +48,28 @@ public:
 
 	inline PhysicsHandle GetCollider() const { return m_collider; }
 
+	// Fitted to the entity's meshes (its MeshFilter): a box gets their bounds, a mesh collider their
+	// triangles, both as the renderer draws them and at the transform's scale. Center, size, scale and
+	// mesh are then worked out, not edited.
+	inline bool IsFitToMesh() const { return m_fitToMesh; }
+	inline void SetFitToMesh(bool fit) { m_fitToMesh = fit; m_isDirty = true; }
+
+	// The box around the entity's meshes in the collider's space (scaled, not rotated), as a center
+	// and half size. False when there are no meshes.
+	bool ComputeFittedBox(const Vec3& scale, Vec3& center, Vec3& halfSize) const;
+
 	inline void Build(bool isObject, const Mat4& matrix)
 	{
+		Vec3 scale(1, 1, 1);
+		if (m_fitToMesh)
+		{
+			// Physics can't scale a shape, so a fitted one is rebuilt when the scale changes.
+			Vec3 pos;
+			Quat rot;
+			Mat4::Decompose(matrix, pos, rot, scale);
+			if (scale.x != m_fittedScale.x || scale.y != m_fittedScale.y || scale.z != m_fittedScale.z)
+				m_isDirty = true;
+		}
 		if (!m_isDirty)
 			return;
 
@@ -70,7 +90,22 @@ public:
 		info.scale = m_scale;
 		info.isConcave = m_isConcave;
 		info.id = GetEntity().GetId();
-		if (m_shape == ColliderShape::MESH && m_mesh.IsValid())
+		if (m_fitToMesh)
+		{
+			m_fittedScale = scale;
+			if (m_shape == ColliderShape::BOX && ComputeFittedBox(scale, m_center, m_size))
+			{
+				info.center = m_center;
+				info.size = m_size;
+			}
+			else if (m_shape == ColliderShape::MESH)
+			{
+				info.center = Vec3(0, 0, 0);
+				ComputeFittedVertices(scale, info.vertices);
+				info.verticesInColliderSpace = true;
+			}
+		}
+		else if (m_shape == ColliderShape::MESH && m_mesh.IsValid())
 		{
 			const auto& meshData = m_mesh.GetData();
 			ComputeColliderVertices(meshData.GetVertices(), meshData.GetTriangles(), info.vertices);
@@ -80,6 +115,7 @@ public:
 
 private:
 	void ComputeColliderVertices(const List<Vec3>& inVertices, const List<u32>& inTriangles, List<Vec3>& outVertices) const;
+	void ComputeFittedVertices(const Vec3& scale, List<Vec3>& outVertices) const;
 
 private:
 	template <typename T>
@@ -100,6 +136,8 @@ private:
 	Vec3 m_scale = Vec3(1, 1, 1);
 	bool m_isConcave = false;
 	Resource<Mesh> m_mesh;
+	bool m_fitToMesh = false;
+	Vec3 m_fittedScale = Vec3(0, 0, 0);
 
 	PhysicsHandle m_collider = PHYSICS_INVALID_HANDLE;
 };
