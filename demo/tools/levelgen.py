@@ -478,9 +478,9 @@ def patch_hall(objs):
         p = trx["position"]
         if any(abs(q["y"] - p["y"]) < 0.5 and abs(q["z"] - p["z"]) < 0.5 and abs(q["x"] - p["x"]) < 4.5 for q in lines):
             near.append(o)
-    # A doorway on a barrier line (the top of the stairs) keeps its opening: its own mesh
-    # collider stays, and two short barrier pieces stand either side with posts at the gap.
-    gaps = []
+    # A doorway on a barrier line (the top of the stairs) keeps its opening: the doorway goes,
+    # and two short barrier pieces with their own colliders stand either side, posts at the gap.
+    gaps, gap_objs = [], []
     for o in objs:
         comps = dict(o.components)
         trx, col = comps.get("Transform"), comps.get("Collider")
@@ -491,11 +491,11 @@ def patch_hall(objs):
         if not is_near(p["x"], p["y"], p["z"]):
             continue
         p["x"] = round((p["x"] - 1) / 2) * 2 + 1  # back on the 2 m grid if it was nudged
-        o.class_name = "InvisibleCollider"
-        o.components = [(t, d) for t, d in o.components if t in ("Transform", "Collider")]
         if o in near:
             near.remove(o)
+        gap_objs.append(o)
         gaps.append((p["x"], p["y"], p["z"]))
+    objs[:] = [o for o in objs if not any(o is g for g in gap_objs)]
 
     for o in near:
         to_barrier(o, BARRIER_CORNER if parts(o)[3].startswith("wall_corner") else BARRIER)
@@ -514,8 +514,8 @@ def patch_hall(objs):
     add = []
     for x, y, z in gaps:
         # barrier_colum_half spans local x 0..2 with its post at 0.
-        add.append(static("GenBarrier", BARRIER_HALF, (x - 2, y, z), yaw(180)))
-        add.append(static("GenBarrier", BARRIER_HALF, (x + 2, y, z)))
+        add.append(static("GenBarrier", BARRIER_HALF, (x - 2, y, z), yaw(180), col=collider("box", (0, 0, 0), (1, 1, 1))))
+        add.append(static("GenBarrier", BARRIER_HALF, (x + 2, y, z), col=collider("box", (0, 0, 0), (1, 1, 1))))
     # Lever in the east end of the great hall opens the gate into the rubble room.
     add.append(lever((13.0, 1.0, 9.5), -90, "GateA"))
     # The wide gate is two leaves hinged at either side of the opening.
