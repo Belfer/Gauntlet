@@ -157,9 +157,12 @@ if (GAUNTLET_BUILD_EDITOR)
 
 endif ()
 
-# Wren, from ImWren (Belfer/ImWren): the VM with debugger hooks and ImWren::Debugger for every
-# build; in the editor also ImWren::ImWren, the script editor and debug panel (on our imgui and
-# texteditor targets).
+# Wren: the wren submodule, Belfer/wren on branch debugger-hooks (upstream Wren plus the
+# debugger hooks). ImWren (Belfer/ImWren) builds it as ImWren::Wren, which the engine links
+# through ImWren::Debugger, so the engine and ImWren share one Wren and configuring downloads
+# nothing. In the editor ImWren::ImWren adds the script editor and debug panel (on our imgui
+# and texteditor targets).
+set (FETCHCONTENT_SOURCE_DIR_WREN "${CMAKE_CURRENT_SOURCE_DIR}/wren" CACHE PATH "" FORCE)
 set (IMWREN_IMGUI_TARGET imgui CACHE STRING "" FORCE)
 set (IMWREN_TEXTEDITOR_TARGET texteditor CACHE STRING "" FORCE)
 set (IMWREN_BUILD_UI ${GAUNTLET_BUILD_EDITOR} CACHE BOOL "" FORCE)
