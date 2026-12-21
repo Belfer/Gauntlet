@@ -21,8 +21,27 @@ add_subdirectory (fmt)
 # GLM lib
 add_subdirectory (glm)
 
-# Portaudio lib
-add_subdirectory (portaudio)
+# SDL2: window, OpenGL ES context, input, gamepads and audio. Windows uses the official
+# 2.32 development package in SDL2/ (the same one devl uses); elsewhere the system's SDL2
+# (libsdl2-dev on Debian and Ubuntu, sdl2 from Homebrew).
+if (WIN32)
+	set (SDL2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/SDL2/cmake")
+	find_package (SDL2 REQUIRED CONFIG)
+	set (GAUNTLET_SDL2_DLL "${CMAKE_CURRENT_SOURCE_DIR}/SDL2/lib/x64/SDL2.dll" CACHE INTERNAL "")
+else ()
+	find_package (SDL2 REQUIRED)
+	set (GAUNTLET_SDL2_DLL "" CACHE INTERNAL "")
+endif ()
+add_library (sdl2 INTERFACE)
+if (TARGET SDL2::SDL2)
+	target_link_libraries (sdl2 INTERFACE SDL2::SDL2)
+else ()
+	# Older SDL2 packages only set variables.
+	target_include_directories (sdl2 INTERFACE ${SDL2_INCLUDE_DIRS})
+	target_link_libraries (sdl2 INTERFACE ${SDL2_LIBRARIES})
+endif ()
+# Gauntlet has its own main().
+target_compile_definitions (sdl2 INTERFACE SDL_MAIN_HANDLED)
 
 
 # ImGui lib
@@ -36,15 +55,6 @@ set (imgui_src STATIC
 )
 add_library (imgui STATIC ${imgui_src})
 target_include_directories (imgui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
-
-# Box2D lib
-set (BOX2D_BUILD_UNIT_TESTS OFF CACHE INTERNAL "")
-set (BOX2D_BUILD_TESTBED OFF CACHE INTERNAL "")
-set (BOX2D_BUILD_DOCS OFF CACHE INTERNAL "")
-set (BOX2D_USER_SETTINGS OFF CACHE INTERNAL "")
-set (BUILD_SHARED_LIBS OFF CACHE INTERNAL "")
-
-add_subdirectory (box2d)
 
 # Bullet3 lib
 set (USE_DOUBLE_PRECISION OFF CACHE INTERNAL "")
@@ -75,20 +85,10 @@ target_link_libraries(bullet3 Bullet3Collision Bullet3Dynamics LinearMath)
 target_include_directories (bullet3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bullet3/src)
 
 
-if (TRUE) # GLFW
-	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
-		set (GLFW_BUILD_WAYLAND OFF)
-	endif ()
-
-    # GLFW lib
-	add_subdirectory (glfw)
-
-	# ImGui GLFW
-	add_library (imgui_glfw STATIC "imgui/backends/imgui_impl_glfw.cpp")
-	target_link_libraries (imgui_glfw glfw)
-	target_include_directories (imgui_glfw PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
-
-endif ()
+# ImGui SDL2
+add_library (imgui_sdl2 STATIC "imgui/backends/imgui_impl_sdl2.cpp")
+target_link_libraries (imgui_sdl2 PUBLIC sdl2)
+target_include_directories (imgui_sdl2 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/imgui)
 
 # GLAD lib (OpenGL ES 3.2 and every extension; the renderer checks at runtime what it got)
 add_subdirectory (glad)
@@ -164,7 +164,3 @@ set (IMWREN_FETCH_DEPS OFF CACHE BOOL "" FORCE)
 set (IMWREN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set (IMWREN_BUILD_EXAMPLE OFF CACHE BOOL "" FORCE)
 add_subdirectory (ImWren)
-
-# GoogleTest
-set (gtest_force_shared_crt ON)
-add_subdirectory (googletest)

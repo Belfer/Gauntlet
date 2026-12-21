@@ -14,8 +14,8 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 # so one build tree has both executables and the editor can package the game.
 option (GAUNTLET_BUILD_EDITOR "Also build the editor" ON)
 
-# One backend per module: GLFW windows and input, OpenGL ES 3.x graphics (3.2, 3.1 or 3.0,
-# whichever the driver has), Bullet physics and PortAudio audio.
+# One backend per module: SDL2 for the window, input and audio, OpenGL ES 3.x graphics
+# (3.2, 3.1 or 3.0, whichever the driver has) and Bullet physics.
 
 # TODO: Use Platform.hpp for the future
 message ("CMake system name: ${CMAKE_SYSTEM_NAME}")
@@ -105,13 +105,13 @@ set (GAUNTLET_SRCS
 set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm ImWren::Debugger imgui file_embed)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
-	"src/gauntlet/engine/modules/window/backend/window_glfw.cpp"
+	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"
 	"src/gauntlet/engine/modules/graphics/backend/graphics_opengl.cpp"
 	"src/gauntlet/engine/modules/physics/backend/physics_bullet.cpp"
-	"src/gauntlet/engine/modules/audio/backend/audio_portaudio.cpp"
+	"src/gauntlet/engine/modules/audio/backend/audio_sdl.cpp"
 )
 
-set (GAUNTLET_LIBS ${GAUNTLET_LIBS} glfw imgui_glfw glad imgui_opengl3 bullet3 PortAudio stb)
+set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 imgui_sdl2 glad imgui_opengl3 bullet3 stb)
 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS

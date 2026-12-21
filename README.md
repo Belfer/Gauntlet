@@ -191,7 +191,7 @@ Run `out/build/windows/Release/GauntletEditor.exe` and pick Dungeon on the start
 On Linux, install the dependencies first, then use the `linux-debug` or `linux-release` preset:
 
 ```sh
-sudo apt-get install cmake build-essential libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+sudo apt-get install cmake build-essential libsdl2-dev
 cmake --preset linux-release && cmake --build --preset linux-release
 ```
 

@@ -32,7 +32,8 @@ private:
 	static bool Create();
 	static void Destroy();
 
-	static void* GetDevicePtr();
+	static void* GetDevicePtr();  // the SDL_Window
+	static void* GetContextPtr(); // its SDL_GLContext
 
 	static bool IsOpen();
 	static void PollEvents();

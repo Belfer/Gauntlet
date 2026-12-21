@@ -36,7 +36,7 @@ cd Gauntlet-<version>-linux-x64
 ./GauntletEditor
 ```
 
-The editor uses the system's OpenGL, X11 and ALSA libraries, which desktop distributions already have.
+The editor uses the system's SDL2 and OpenGL ES drivers. Desktop distributions usually have SDL2 already; if not, install it (`sudo apt-get install libsdl2-2.0-0` on Debian and Ubuntu).
 
 ## The first start
 

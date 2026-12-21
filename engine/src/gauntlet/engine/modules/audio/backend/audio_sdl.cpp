@@ -9,7 +9,7 @@
 #include <cmath>
 #include <memory>
 #include <mutex>
-#include <portaudio.h>
+#include <SDL.h>
 
 #include <stb_vorbis.c>
 
@@ -44,7 +44,7 @@ struct Voice
     bool isMusic = false;
 };
 
-static PaStream* g_stream = nullptr;
+static SDL_AudioDeviceID g_device = 0;
 static std::mutex g_mutex;              // guards g_voices and g_masterVolume
 static List<Voice> g_voices;
 static f32 g_masterVolume = 0.8f;
@@ -118,14 +118,11 @@ static f32 FadeStep(f32 from, f32 to, f32 seconds)
     return seconds > 0.0f ? std::abs(to - from) / (seconds * SAMPLE_RATE) : 1.0f;
 }
 
-static int AudioCallback(
-    const void* inputBuffer, void* outputBuffer,
-    unsigned long framesPerBuffer,
-    const PaStreamCallbackTimeInfo* timeInfo,
-    PaStreamCallbackFlags statusFlags,
-    void* userData)
+// SDL's audio thread asks for interleaved stereo floats.
+static void SDLCALL AudioCallback(void* userData, Uint8* stream, int len)
 {
-    auto* out = static_cast<f32*>(outputBuffer);
+    const unsigned long framesPerBuffer = (unsigned long)len / (2 * sizeof(f32));
+    auto* out = reinterpret_cast<f32*>(stream);
     std::fill(out, out + framesPerBuffer * 2, 0.0f);
 
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -172,7 +169,6 @@ static int AudioCallback(
     for (unsigned long i = 0; i < framesPerBuffer * 2; ++i)
         out[i] = std::tanh(out[i] * g_masterVolume);
 
-    return paContinue;
 }
 
 bool Audio::Preload(const String& path)
@@ -183,7 +179,7 @@ bool Audio::Preload(const String& path)
 void Audio::Play(const String& path, f32 volume, f32 pitch)
 {
     ClipPtr clip = LoadClip(path);
-    if (!clip || g_stream == nullptr)
+    if (!clip || g_device == 0)
         return;
 
     Voice voice;
@@ -197,7 +193,7 @@ void Audio::Play(const String& path, f32 volume, f32 pitch)
 void Audio::PlayAt(const String& path, const Vec3& position, f32 volume, f32 pitch)
 {
     ClipPtr clip = LoadClip(path);
-    if (!clip || g_stream == nullptr)
+    if (!clip || g_device == 0)
         return;
 
     const Vec3 toSound = position - g_listenerPos;
@@ -224,7 +220,7 @@ void Audio::PlayAt(const String& path, const Vec3& position, f32 volume, f32 pit
 void Audio::PlayMusic(const String& path, f32 volume, f32 fadeSeconds)
 {
     ClipPtr clip = LoadClip(path);
-    if (!clip || g_stream == nullptr)
+    if (!clip || g_device == 0)
         return;
 
     {
@@ -293,58 +289,41 @@ void Audio::SetMasterVolume(f32 volume)
 
 bool Audio::Initialize()
 {
-    PaError err = Pa_Initialize();
-    if (err != paNoError)
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0)
     {
-        GAUNTLET_LOGE("Failed to initialize PortAudio: {}", Pa_GetErrorText(err));
+        GAUNTLET_LOGE("Failed to initialize SDL audio: {}", SDL_GetError());
         return false;
     }
 
-    err = Pa_OpenDefaultStream(
-        &g_stream,
-        0,          // no input channels
-        2,          // stereo output
-        paFloat32,  // interleaved 32-bit float
-        SAMPLE_RATE,
-        256,        // frames per buffer
-        AudioCallback,
-        nullptr);
+    SDL_AudioSpec want{};
+    want.freq = SAMPLE_RATE;
+    want.format = AUDIO_F32SYS;
+    want.channels = 2;
+    want.samples = 256;
+    want.callback = AudioCallback;
 
-    if (err != paNoError)
+    // SDL converts to whatever the device really plays, so the mixer always sees this format.
+    SDL_AudioSpec have{};
+    g_device = SDL_OpenAudioDevice(nullptr, 0, &want, &have, 0);
+    if (g_device == 0)
     {
-        GAUNTLET_LOGE("PortAudio failed to open default stream: {}", Pa_GetErrorText(err));
-        g_stream = nullptr;
+        GAUNTLET_LOGE("Failed to open the audio device: {}", SDL_GetError());
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
         return false;
     }
 
-    err = Pa_StartStream(g_stream);
-    if (err != paNoError)
-    {
-        GAUNTLET_LOGE("PortAudio failed to start stream: {}", Pa_GetErrorText(err));
-        Pa_CloseStream(g_stream);
-        g_stream = nullptr;
-        return false;
-    }
-
+    SDL_PauseAudioDevice(g_device, 0);
     return true;
 }
 
 void Audio::Shutdown()
 {
-    if (g_stream != nullptr)
+    if (g_device != 0)
     {
-        PaError err = Pa_StopStream(g_stream);
-        if (err != paNoError)
-            GAUNTLET_LOGE("PortAudio failed to stop stream: {}", Pa_GetErrorText(err));
-
-        err = Pa_CloseStream(g_stream);
-        if (err != paNoError)
-            GAUNTLET_LOGE("PortAudio failed to close stream: {}", Pa_GetErrorText(err));
-
-        g_stream = nullptr;
+        SDL_CloseAudioDevice(g_device);
+        g_device = 0;
     }
-
-    Pa_Terminate();
+    SDL_QuitSubSystem(SDL_INIT_AUDIO);
 
     g_voices.clear();
     g_clips.clear();

@@ -10,7 +10,7 @@
 #include <cstdlib>
 
 // TODO: Temp should be replaced by Window.hpp completely
-#include <GLFW/glfw3.h>
+#include <SDL.h>
 
 constexpr float MAX_LOAD_FACTOR = 0.75f;
 
@@ -255,7 +255,7 @@ static bool InitializeDebugDraw()
 
 bool Graphics::Initialize(void* device)
 {
-    if (!gladLoadGLES2Loader((GLADloadproc)glfwGetProcAddress))
+    if (!gladLoadGLES2Loader((GLADloadproc)SDL_GL_GetProcAddress))
     {
         GAUNTLET_LOGE("Failed to load OpenGL ES!");
         return false;

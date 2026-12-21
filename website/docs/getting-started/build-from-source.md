@@ -31,10 +31,10 @@ In Visual Studio, open the folder and pick the `windows` preset, or open `out/bu
 
 ## Linux
 
-Install a compiler, CMake and the libraries GLFW and the audio need, then use the `linux-release` (or `linux-debug`) preset. On Debian and Ubuntu:
+Install a compiler, CMake and SDL2 (the window, input and audio library; on Windows it comes with the repository), then use the `linux-release` (or `linux-debug`) preset. On Debian and Ubuntu:
 
 ```sh
-sudo apt-get install cmake build-essential libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+sudo apt-get install cmake build-essential libsdl2-dev
 cmake --preset linux-release
 cmake --build --preset linux-release
 ```

@@ -38,16 +38,23 @@ function (gauntlet_add_executables)
 	add_executable (Gauntlet ${sources})
 	target_link_libraries (Gauntlet PRIVATE gauntlet)
 
-	# The MSVC runtime DLLs, copied next to the player so the editor's packager can ship them.
+	# The DLLs the executables need (SDL2 and the MSVC runtime): SDL2 next to them so they
+	# run from the build tree, and all of them in redist/ so the editor's packager ships them.
 	set (CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
 	include (InstallRequiredSystemLibraries)
-	if (CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS)
+	set (runtime_libs ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS} ${GAUNTLET_SDL2_DLL})
+	if (runtime_libs)
 		add_custom_command (TARGET Gauntlet POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:Gauntlet>/redist"
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS} "$<TARGET_FILE_DIR:Gauntlet>/redist"
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${runtime_libs} "$<TARGET_FILE_DIR:Gauntlet>/redist"
 			VERBATIM)
 	endif ()
-	set (GAUNTLET_RUNTIME_LIBS "${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS}" PARENT_SCOPE)
+	if (GAUNTLET_SDL2_DLL)
+		add_custom_command (TARGET Gauntlet POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${GAUNTLET_SDL2_DLL} "$<TARGET_FILE_DIR:Gauntlet>"
+			VERBATIM)
+	endif ()
+	set (GAUNTLET_RUNTIME_LIBS "${runtime_libs}" PARENT_SCOPE)
 
 	# --- Editor ---
 	if (GAUNTLET_BUILD_EDITOR)
