@@ -2,11 +2,11 @@
 # See: https://github.com/actions/starter-workflows/blob/main/ci/cmake-single-platform.yml
 name: CMake on multiple platforms
 
+# Builds only for releases: release branches (release/x.x.x) and version tags (vX.Y.Z), not main.
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: [ "release/*" ]
+    tags: [ "v*" ]
 
 jobs:
   build:
