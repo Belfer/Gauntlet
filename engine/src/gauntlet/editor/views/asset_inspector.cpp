@@ -75,7 +75,7 @@ static String Num(f64 value, int decimals = 0)
 
 static bool IsTextFile(const String& ext)
 {
-	return ext == "wren" || ext == "shader" || ext == "txt" || ext == "json" || ext == "md";
+	return ext == "wren" || ext == "shader" || ext == "glsl" || ext == "txt" || ext == "json" || ext == "md";
 }
 
 static void Build(const Asset& asset)

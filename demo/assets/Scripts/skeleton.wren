@@ -142,6 +142,7 @@ class Skeleton is Enemy {
     }
 
     onDeath() {
+        System.print(isBoss ? "Boss %(name) defeated" : "%(name) defeated")
         onRemoved()
         destroy()
     }
@@ -422,7 +423,7 @@ class SkeletonMelee is Skeleton {
 
         if (!_struck && _swing >= windup) {
             _struck = true
-            Sfx.at("swing", transform.position, 0.7)
+            Sfx.at("whoosh", transform.position, 0.6, 0.8)
             var fwd = transform.rotation * Vec3.new(0, 0, 1)
             if (target != null && targetDistance < attackDistance + 0.6) {
                 var to = (target.transform.position - transform.position).normalized

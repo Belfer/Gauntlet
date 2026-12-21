@@ -135,7 +135,7 @@ foreign class Texture {
     construct new() { }
 }
 
-// A material: a shader plus values for the properties it declares with "// @property".
+// A material: a shader plus values for the properties it declares with "#pragma property".
 // Material.new(shaderPath) makes one in memory; Material.load(path) opens a .material asset.
 foreign class Material {
     construct new(shaderPath) {}

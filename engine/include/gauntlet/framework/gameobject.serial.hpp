@@ -30,6 +30,8 @@ void save(Archive& ar, const GameObjectData& data)
 	ar(cereal::make_nvp("components", data.components));
 	ar(cereal::make_nvp("asset", data.asset));
 	ar(cereal::make_nvp("properties", data.properties));
+	if (!data.folder.empty())
+		ar(cereal::make_nvp("folder", data.folder));
 	ar(cereal::make_nvp("bounds", data.bounds));
 	ar(cereal::make_nvp("colliderBounds", data.colliderBounds));
 }
@@ -44,6 +46,8 @@ void load(Archive& ar, GameObjectData& data)
 	// Files written before properties existed have neither field.
 	try { ar(cereal::make_nvp("asset", data.asset)); } catch (...) { data.asset.clear(); }
 	try { ar(cereal::make_nvp("properties", data.properties)); } catch (...) { data.properties.clear(); }
+	// Objects at the top of the hierarchy have no folder field.
+	try { ar(cereal::make_nvp("folder", data.folder)); } catch (...) { data.folder.clear(); }
 }
 
 template <>
@@ -66,6 +70,7 @@ public:
 			gameObjWrapper.entity = gameObj->m_entity;
 			gameObjWrapper.asset = gameObj->m_asset;
 			gameObjWrapper.properties = gameObj->m_properties;
+			gameObjWrapper.folder = gameObj->m_folder;
 			if (writeBounds)
 				gameObj->ComputeBounds(gameObjWrapper.bounds, gameObjWrapper.colliderBounds);
 
@@ -79,6 +84,7 @@ public:
 		}
 
 		ar(cereal::make_nvp("gameObjects", gameObjs));
+		ar(cereal::make_nvp("emptyFolders", data.m_emptyFolders));
 	}
 
 	template <class Archive>
@@ -86,6 +92,8 @@ public:
 	{
 		List<GameObjectData> gameObjs;
 		ar(cereal::make_nvp("gameObjects", gameObjs));
+		data.m_emptyFolders.clear();
+		try { ar(cereal::make_nvp("emptyFolders", data.m_emptyFolders)); } catch (...) { data.m_emptyFolders.clear(); }
 
 		for (const auto& gameObj : gameObjs)
 		{

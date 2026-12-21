@@ -80,10 +80,12 @@ Open a script by double-clicking a `.wren` file in the asset browser.
 A shader declares the properties its materials can set. The engine adds the uniforms, and the inspector shows a slider, colour picker or texture slot for each:
 
 ```glsl
-// @property Albedo texture white
-// @property Dissolve float 0 range(0, 1)
-// @property DissolveEdge color (1, 0.45, 0.15, 1)
-// @blend alpha        (optional: @cull, @queue, @depthwrite too)
+#pragma property Albedo texture white
+#pragma property Tint color (1, 0.45, 0.15, 1)
+#pragma property Glow float 0 range(0, 4)
+#pragma blend alpha          // optional; also cull, queue and depthwrite
+
+#include "Include/Lighting.glsl"   // shared code, next to this file or an [assets]/... path
 ```
 
 Scripts can change them per renderer, e.g. `meshRenderer.setFloat("Dissolve", t)`.

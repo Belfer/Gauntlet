@@ -1,7 +1,7 @@
 import "random" for Random
 import "core" for Time
 import "math" for Math, Vec3, Vec4
-import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light
+import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light, AudioSource
 import "fx" for Fx
 import "graphics" for Particles
 
@@ -36,6 +36,22 @@ class InvisibleCollider is GameObject {
     // Components
     transform { _trx }
     collider { _coll }
+
+    start() {}
+    update() {}
+}
+
+class SoundSource is GameObject {
+    construct new(data) {
+        super(data)
+
+        _trx = addComponent(Transform)
+        _audio = addComponent(AudioSource)
+    }
+
+    // Components
+    transform { _trx }
+    audio { _audio }
 
     start() {}
     update() {}

@@ -47,7 +47,7 @@ class Barbarian is Player {
             _queued = false
             _swingHit = false
             _swingTime = 0
-            Sfx.at("swing", transform.position, isFinisher ? 1 : 0.7, isFinisher ? 0.8 : 1)
+            Sfx.at("whoosh", transform.position, isFinisher ? 0.8 : 0.5, isFinisher ? 0.75 : 1 + _combo * 0.05)
         }
     }
 
@@ -412,7 +412,7 @@ class Archer is Shooter {
         bolt.damage = 30
         bolt.knockback = 6
         bolt.onHit = Fn.new { |enemy, dmg| Shooter.landed(this, enemy, dmg, Vec3.new(1, 0.9, 0.6)) }
-        Sfx.at("swing", origin, 0.8, 1.5)
+        Sfx.at("crossbow", origin, 0.9)
         Fx.shake(0.04)
         controller.applyImpulse(-dir * 1.5)
     }

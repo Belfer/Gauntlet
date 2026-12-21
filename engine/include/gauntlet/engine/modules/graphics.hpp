@@ -157,6 +157,13 @@ struct DebugDrawAttribs
 {
 };
 
+// Running totals since start-up: take the difference around a pass to know what it drew.
+struct GraphicsStats
+{
+	u64 drawCalls = 0;
+	u64 triangles = 0;
+};
+
 class Graphics
 {
 public:
@@ -200,6 +207,7 @@ public:
 
 	static void Draw(const DrawAttribs& attribs);
 	static void DrawIndexed(const DrawIndexedAttribs& attribs);
+	static const GraphicsStats& GetStats();
 
 	// Debug draw utilities
 	static void DebugLine(const Vec3& a, const Vec3& b, u32 color = 0xFFFFFFFF, f32 lifespan = 0.0f);

@@ -35,7 +35,7 @@ All of Gauntlet's own files are JSON, with sorted keys so diffs stay small.
 | `.scene` | A scene: its GameObjects, their components and properties, and each object's world `bounds` and `colliderBounds` (written for tools, never read back). |
 | `.gameobject` | A GameObject asset: a script class, components and property values that objects made from it use. |
 | `.material` | A shader and the values of its properties. |
-| `.shader` | GLSL, with `// @property` comments that declare what a material can set. |
+| `.shader` | GLSL ES, with `#pragma property` lines that declare what a material can set. Shared code goes in `.glsl` files that shaders `#include`. |
 | `.mesh`, `.animation` | Imported from a model (`.fbx`, `.glb` and other formats). |
 | `.wren` | A script. |
 

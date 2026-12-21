@@ -4,6 +4,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000000
                 },
@@ -135,6 +136,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000001
                 },
@@ -262,6 +264,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000002
                 },
@@ -389,6 +392,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000003
                 },
@@ -516,6 +520,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000004
                 },
@@ -643,6 +648,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000005
                 },
@@ -770,6 +776,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000006
                 },
@@ -897,6 +904,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000007
                 },
@@ -1024,6 +1032,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000008
                 },
@@ -1151,6 +1160,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000009
                 },
@@ -1278,6 +1288,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000010
                 },
@@ -1405,6 +1416,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000011
                 },
@@ -1532,6 +1544,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000012
                 },
@@ -1659,6 +1672,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000013
                 },
@@ -1786,6 +1800,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000014
                 },
@@ -1913,6 +1928,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000015
                 },
@@ -2040,6 +2056,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000016
                 },
@@ -2167,6 +2184,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000017
                 },
@@ -2294,6 +2312,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000018
                 },
@@ -2421,6 +2440,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000019
                 },
@@ -2548,6 +2568,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000020
                 },
@@ -2675,6 +2696,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000021
                 },
@@ -2802,6 +2824,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000022
                 },
@@ -2929,6 +2952,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000023
                 },
@@ -3056,6 +3080,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000024
                 },
@@ -3183,6 +3208,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000025
                 },
@@ -3310,6 +3336,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000026
                 },
@@ -3437,6 +3464,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000027
                 },
@@ -3564,6 +3592,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000028
                 },
@@ -3691,6 +3720,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000029
                 },
@@ -3818,6 +3848,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000030
                 },
@@ -3945,6 +3976,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000031
                 },
@@ -4072,6 +4104,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000032
                 },
@@ -4199,6 +4232,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000033
                 },
@@ -4326,6 +4360,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000034
                 },
@@ -4453,6 +4488,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000035
                 },
@@ -4580,6 +4616,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000036
                 },
@@ -4707,6 +4744,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000037
                 },
@@ -4834,6 +4872,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000038
                 },
@@ -4961,6 +5000,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000039
                 },
@@ -5088,6 +5128,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000040
                 },
@@ -5215,6 +5256,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000041
                 },
@@ -5342,6 +5384,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000042
                 },
@@ -5469,6 +5512,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000043
                 },
@@ -5596,6 +5640,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000044
                 },
@@ -5723,6 +5768,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000045
                 },
@@ -5850,6 +5896,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000046
                 },
@@ -5977,6 +6024,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000047
                 },
@@ -6104,6 +6152,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000048
                 },
@@ -6231,6 +6280,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000049
                 },
@@ -6358,6 +6408,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000050
                 },
@@ -6485,6 +6536,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000051
                 },
@@ -6612,6 +6664,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000052
                 },
@@ -6739,6 +6792,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000053
                 },
@@ -6866,6 +6920,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000054
                 },
@@ -6993,6 +7048,7 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000055
                 },
@@ -7120,6 +7176,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000056
                 },
@@ -7211,6 +7268,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000057
                 },
@@ -7302,6 +7360,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000058
                 },
@@ -7393,6 +7452,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000059
                 },
@@ -7520,6 +7580,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000060
                 },
@@ -7647,6 +7708,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000061
                 },
@@ -7774,6 +7836,7 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000062
                 },
@@ -7901,6 +7964,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000063
                 },
@@ -7992,6 +8056,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000064
                 },
@@ -8083,6 +8148,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000065
                 },
@@ -8174,6 +8240,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000066
                 },
@@ -8301,6 +8368,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000067
                 },
@@ -8428,6 +8496,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000068
                 },
@@ -8555,6 +8624,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000069
                 },
@@ -8682,6 +8752,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000070
                 },
@@ -8809,6 +8880,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000071
                 },
@@ -8936,6 +9008,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000072
                 },
@@ -9063,6 +9136,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000073
                 },
@@ -9190,6 +9264,7 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000074
                 },
@@ -9317,6 +9392,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000075
                 },
@@ -9408,6 +9484,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000076
                 },
@@ -9499,6 +9576,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000077
                 },
@@ -9590,6 +9668,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000078
                 },
@@ -9717,6 +9796,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000079
                 },
@@ -9844,6 +9924,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000080
                 },
@@ -9971,6 +10052,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000081
                 },
@@ -10098,6 +10180,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000082
                 },
@@ -10225,6 +10308,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000083
                 },
@@ -10352,6 +10436,7 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000084
                 },
@@ -10479,6 +10564,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000085
                 },
@@ -10570,6 +10656,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000086
                 },
@@ -10661,6 +10748,7 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000087
                 },
@@ -10752,6 +10840,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000088
                 },
@@ -10879,6 +10968,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000089
                 },
@@ -11006,6 +11096,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000090
                 },
@@ -11133,6 +11224,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000091
                 },
@@ -11260,6 +11352,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000092
                 },
@@ -11387,6 +11480,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000093
                 },
@@ -11514,6 +11608,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000094
                 },
@@ -11641,6 +11736,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000095
                 },
@@ -11768,6 +11864,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000096
                 },
@@ -11895,6 +11992,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000097
                 },
@@ -12022,6 +12120,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000098
                 },
@@ -12149,6 +12248,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000099
                 },
@@ -12276,6 +12376,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000100
                 },
@@ -12403,6 +12504,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000101
                 },
@@ -12530,6 +12632,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000102
                 },
@@ -12657,6 +12760,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000103
                 },
@@ -12784,6 +12888,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000104
                 },
@@ -12911,6 +13016,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000105
                 },
@@ -13038,6 +13144,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000106
                 },
@@ -13165,6 +13272,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000107
                 },
@@ -13292,6 +13400,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000108
                 },
@@ -13419,6 +13528,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000109
                 },
@@ -13546,6 +13656,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000110
                 },
@@ -13673,6 +13784,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000111
                 },
@@ -13800,6 +13912,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000112
                 },
@@ -13927,6 +14040,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000113
                 },
@@ -14054,6 +14168,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000114
                 },
@@ -14181,6 +14296,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000115
                 },
@@ -14308,6 +14424,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000116
                 },
@@ -14435,6 +14552,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000117
                 },
@@ -14562,6 +14680,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000118
                 },
@@ -14689,6 +14808,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000119
                 },
@@ -14816,6 +14936,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000120
                 },
@@ -14943,6 +15064,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000121
                 },
@@ -15070,6 +15192,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000122
                 },
@@ -15197,6 +15320,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000123
                 },
@@ -15324,6 +15448,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000124
                 },
@@ -15451,6 +15576,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000125
                 },
@@ -15578,6 +15704,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000126
                 },
@@ -15705,6 +15832,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000127
                 },
@@ -15832,6 +15960,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000128
                 },
@@ -15959,6 +16088,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000129
                 },
@@ -16086,6 +16216,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000130
                 },
@@ -16213,6 +16344,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000131
                 },
@@ -16340,6 +16472,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000132
                 },
@@ -16467,6 +16600,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000133
                 },
@@ -16594,6 +16728,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000134
                 },
@@ -16721,6 +16856,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000135
                 },
@@ -16848,6 +16984,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000136
                 },
@@ -16975,6 +17112,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000137
                 },
@@ -17102,6 +17240,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000138
                 },
@@ -17229,6 +17368,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000139
                 },
@@ -17356,6 +17496,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000140
                 },
@@ -17483,6 +17624,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000141
                 },
@@ -17610,6 +17752,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000142
                 },
@@ -17737,6 +17880,7 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
+                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000143
                 },
@@ -17864,6 +18008,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000144
                 },
@@ -17991,6 +18136,7 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000145
                 },
@@ -18118,6 +18264,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000146
                 },
@@ -18209,6 +18356,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000147
                 },
@@ -18300,6 +18448,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000148
                 },
@@ -18391,6 +18540,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000149
                 },
@@ -18482,6 +18632,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000150
                 },
@@ -18573,6 +18724,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000151
                 },
@@ -18664,6 +18816,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000152
                 },
@@ -18755,6 +18908,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000153
                 },
@@ -18846,6 +19000,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000154
                 },
@@ -18937,6 +19092,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000155
                 },
@@ -19028,6 +19184,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000156
                 },
@@ -19119,6 +19276,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000157
                 },
@@ -19210,6 +19368,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000158
                 },
@@ -19301,6 +19460,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000159
                 },
@@ -19392,6 +19552,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000160
                 },
@@ -19483,6 +19644,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000161
                 },
@@ -19574,6 +19736,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000162
                 },
@@ -19665,6 +19828,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000163
                 },
@@ -19756,6 +19920,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000164
                 },
@@ -19847,6 +20012,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000165
                 },
@@ -19938,6 +20104,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000166
                 },
@@ -20029,6 +20196,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000167
                 },
@@ -20120,6 +20288,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000168
                 },
@@ -20211,6 +20380,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000169
                 },
@@ -20302,6 +20472,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000170
                 },
@@ -20393,6 +20564,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000171
                 },
@@ -20484,6 +20656,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000172
                 },
@@ -20575,6 +20748,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000173
                 },
@@ -20666,6 +20840,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000174
                 },
@@ -20757,6 +20932,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000175
                 },
@@ -20848,6 +21024,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000176
                 },
@@ -20939,6 +21116,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000177
                 },
@@ -21030,6 +21208,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000178
                 },
@@ -21121,6 +21300,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000179
                 },
@@ -21212,6 +21392,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000180
                 },
@@ -21303,6 +21484,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000181
                 },
@@ -21394,6 +21576,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000182
                 },
@@ -21485,6 +21668,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000183
                 },
@@ -21576,6 +21760,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000184
                 },
@@ -21667,6 +21852,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000185
                 },
@@ -21758,6 +21944,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000186
                 },
@@ -21849,6 +22036,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000187
                 },
@@ -21940,6 +22128,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000188
                 },
@@ -22031,6 +22220,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000189
                 },
@@ -22122,6 +22312,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000190
                 },
@@ -22213,6 +22404,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000191
                 },
@@ -22304,6 +22496,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000192
                 },
@@ -22395,6 +22588,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000193
                 },
@@ -22486,6 +22680,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000194
                 },
@@ -22577,6 +22772,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000195
                 },
@@ -22668,6 +22864,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000196
                 },
@@ -22759,6 +22956,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000197
                 },
@@ -22850,6 +23048,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000198
                 },
@@ -22941,6 +23140,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000199
                 },
@@ -23032,6 +23232,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000200
                 },
@@ -23123,6 +23324,7 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000201
                 },
@@ -23214,6 +23416,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000202
                 },
@@ -23341,6 +23544,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000203
                 },
@@ -23468,6 +23672,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000204
                 },
@@ -23595,6 +23800,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000205
                 },
@@ -23722,6 +23928,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000206
                 },
@@ -23849,6 +24056,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000207
                 },
@@ -23976,6 +24184,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000208
                 },
@@ -24103,6 +24312,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000209
                 },
@@ -24230,6 +24440,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000210
                 },
@@ -24357,6 +24568,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000211
                 },
@@ -24484,6 +24696,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000212
                 },
@@ -24575,6 +24788,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000213
                 },
@@ -24654,6 +24868,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000214
                 },
@@ -24745,6 +24960,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000215
                 },
@@ -24823,6 +25039,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000216
                 },
@@ -24914,6 +25131,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000217
                 },
@@ -24992,6 +25210,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000218
                 },
@@ -25083,6 +25302,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000219
                 },
@@ -25161,6 +25381,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000220
                 },
@@ -25252,6 +25473,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000221
                 },
@@ -25330,6 +25552,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000222
                 },
@@ -25421,6 +25644,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000223
                 },
@@ -25499,6 +25723,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000224
                 },
@@ -25590,6 +25815,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000225
                 },
@@ -25668,6 +25894,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000226
                 },
@@ -25759,6 +25986,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000227
                 },
@@ -25837,6 +26065,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000228
                 },
@@ -25928,6 +26157,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000229
                 },
@@ -26006,6 +26236,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000230
                 },
@@ -26097,6 +26328,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000231
                 },
@@ -26175,6 +26407,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000232
                 },
@@ -26266,6 +26499,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000233
                 },
@@ -26344,6 +26578,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000234
                 },
@@ -26435,6 +26670,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000235
                 },
@@ -26513,6 +26749,7 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000236
                 },
@@ -26604,6 +26841,7 @@
             {
                 "name": "Torch",
                 "className": "Torch",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000237
                 },
@@ -26682,6 +26920,7 @@
             {
                 "name": "Exit:clear",
                 "className": "Exit",
+                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000238
                 },
@@ -26809,6 +27048,7 @@
             {
                 "name": "ExitLight",
                 "className": "LightSource",
+                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000239
                 },
@@ -26887,6 +27127,7 @@
             {
                 "name": "WarriorSkeleton",
                 "className": "SkeletonWarrior",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000240
                 },
@@ -27082,6 +27323,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000241
                 },
@@ -27209,6 +27451,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000242
                 },
@@ -27336,6 +27579,7 @@
             {
                 "name": "WarriorSkeleton",
                 "className": "SkeletonWarrior",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000243
                 },
@@ -27528,6 +27772,7 @@
             {
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000244
                 },
@@ -27704,6 +27949,7 @@
             {
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000245
                 },
@@ -27880,6 +28126,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000246
                 },
@@ -28007,6 +28254,7 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000247
                 },
@@ -28102,6 +28350,7 @@
             {
                 "name": "LavaGlow",
                 "className": "LavaGlow",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000248
                 },
@@ -28211,6 +28460,7 @@
             {
                 "name": "MinionSkeleton",
                 "className": "SkeletonMinion",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000249
                 },
@@ -28399,6 +28649,7 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000250
                 },
@@ -28494,6 +28745,7 @@
             {
                 "name": "LavaGlow",
                 "className": "LavaGlow",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000251
                 },
@@ -28603,6 +28855,7 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000252
                 },
@@ -28730,6 +28983,7 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000253
                 },
@@ -28825,6 +29079,7 @@
             {
                 "name": "MinionSkeleton",
                 "className": "SkeletonMinion",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000254
                 },
@@ -29013,6 +29268,7 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
+                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000255
                 },
@@ -29108,6 +29364,7 @@
             {
                 "name": "GenDoorway",
                 "className": "StaticModel",
+                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000256
                 },
@@ -29235,6 +29492,7 @@
             {
                 "name": "GateC",
                 "className": "Gate",
+                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000257
                 },
@@ -29362,6 +29620,7 @@
             {
                 "name": "Lever:GateC",
                 "className": "Lever",
+                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000258
                 },
@@ -29489,6 +29748,7 @@
             {
                 "name": "MinionSkeleton",
                 "className": "SkeletonMinion",
+                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000259
                 },
@@ -29677,6 +29937,7 @@
             {
                 "name": "Barbarian",
                 "className": "Player",
+                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000260
                 },
@@ -29885,6 +30146,7 @@
             {
                 "name": "Chest",
                 "className": "Chest",
+                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000261
                 },
@@ -30017,6 +30279,235 @@
                         "x": 40.79999923706055,
                         "y": 0.5999999046325684,
                         "z": 41.60000228881836
+                    }
+                }
+            },
+            {
+                "name": "Ambience",
+                "className": "SoundSource",
+                "folder": "Audio",
+                "entity": {
+                    "id": 7400000000000000262
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484592,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": 2.300000011920929,
+                                    "z": 40.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2147483657,
+                        "polymorphic_name": "AudioSource",
+                        "ptr_wrapper": {
+                            "id": 2147484593,
+                            "data": {
+                                "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
+                                "volume": 0.5,
+                                "pitch": 1.0,
+                                "loop": true,
+                                "playOnStart": true,
+                                "spatial": false,
+                                "minDistance": 2.0,
+                                "maxDistance": 20.0
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LavaRumble",
+                "className": "SoundSource",
+                "folder": "Audio",
+                "entity": {
+                    "id": 7400000000000000263
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484594,
+                            "data": {
+                                "position": {
+                                    "x": 16.0,
+                                    "y": 0.8999999761581421,
+                                    "z": 26.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484595,
+                            "data": {
+                                "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
+                                "volume": 0.5,
+                                "pitch": 0.55,
+                                "loop": true,
+                                "playOnStart": true,
+                                "spatial": true,
+                                "minDistance": 1.5,
+                                "maxDistance": 9.0
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LavaRumble",
+                "className": "SoundSource",
+                "folder": "Audio",
+                "entity": {
+                    "id": 7400000000000000264
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484596,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": 0.8999999761581421,
+                                    "z": 26.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484597,
+                            "data": {
+                                "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
+                                "volume": 0.5,
+                                "pitch": 0.55,
+                                "loop": true,
+                                "playOnStart": true,
+                                "spatial": true,
+                                "minDistance": 1.5,
+                                "maxDistance": 9.0
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
                     }
                 }
             }

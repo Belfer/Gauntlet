@@ -70,11 +70,13 @@ static void PrintGlInfo()
 
     i32 numOfExtensions = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &numOfExtensions);
-    GAUNTLET_LOGD("GL Supported extensions ({}):", numOfExtensions);
+    String extensions;
     for (i32 i = 0; i < numOfExtensions; i++)
     {
-        GAUNTLET_LOGD((const char*)glGetStringi(GL_EXTENSIONS, i));
+        extensions += i ? " " : "";
+        extensions += (const char*)glGetStringi(GL_EXTENSIONS, i);
     }
+    GAUNTLET_LOGD("{} GL extensions: {}", numOfExtensions, extensions);
 }
 
 static void APIENTRY OnGlDebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
@@ -1004,14 +1006,25 @@ void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, GetImpl(buffer, s_buffers).handle);
 }
 
+static GraphicsStats s_stats;
+
 void Graphics::Draw(const DrawAttribs& attribs)
 {
     glDrawArrays(GL_TRIANGLES, 0, attribs.numVertices);
+    s_stats.drawCalls++;
+    s_stats.triangles += attribs.numVertices / 3;
 }
 
 void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
     glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
+    s_stats.drawCalls++;
+    s_stats.triangles += attribs.numIndices / 3;
+}
+
+const GraphicsStats& Graphics::GetStats()
+{
+    return s_stats;
 }
 
 void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, const List<DebugVertex>& vertices)

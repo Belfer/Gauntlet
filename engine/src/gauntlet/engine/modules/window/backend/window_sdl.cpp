@@ -18,11 +18,17 @@
 static SDL_Window* g_window = nullptr;
 static SDL_GLContext g_context = nullptr;
 static bool g_open = false;
+static bool (*g_closeGuard)() = nullptr;
 
 // While the cursor is DISABLED (relative mode) SDL keeps reporting a cursor clamped to the
 // window, so ImGui gets a position that keeps moving with the mouse instead.
 static bool g_relative = false;
 static float g_virtualMouse[2] = { 0.0f, 0.0f };
+
+void Window::SetCloseGuard(bool (*guard)())
+{
+	g_closeGuard = guard;
+}
 
 bool Window::IsOpen()
 {
@@ -207,11 +213,15 @@ void Window::PollEvents()
 		switch (event.type)
 		{
 		case SDL_QUIT:
-			g_open = false;
+			if (!g_closeGuard || g_closeGuard())
+				g_open = false;
 			break;
 		case SDL_WINDOWEVENT:
 			if (event.window.event == SDL_WINDOWEVENT_CLOSE && event.window.windowID == SDL_GetWindowID(g_window))
-				g_open = false;
+			{
+				if (!g_closeGuard || g_closeGuard())
+					g_open = false;
+			}
 			else if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
 			{
 				Screen::SetWidth(event.window.data1);

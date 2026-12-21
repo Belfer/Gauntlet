@@ -1,174 +1,177 @@
 #include "gauntlet/editor/views/console_view.hpp"
 
 #include <gauntlet/engine/core/macros.hpp>
+#include <gauntlet/engine/core/data.hpp>
 
 #include <imgui.h>
 #include <imgui_internal.h>
-#include <misc/cpp/imgui_stdlib.h>
 #include <IconsFontAwesome5.h>
-#include <algorithm>
 
-static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
+#include <algorithm>
+#include <cctype>
+
+// Which levels are shown, kept per user. Debug is off: it is the engine's chatter.
+static bool g_show[4] = { false, true, true, true };
+static char g_filter[128] = {};
+static bool g_initialized = false;
+
+static const char* const LEVEL_KEYS[4] = { "Console Show Debug", "Console Show Info", "Console Show Warnings", "Console Show Errors" };
+
+static ImVec4 LevelColor(LogLevel level)
 {
-    //ExampleAppConsole* console = (ExampleAppConsole*)data->UserData;
-    //return console->TextEditCallback(data);
-    return 0;
+	switch (level)
+	{
+	case LogLevel::LOG_DEBUG: return ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
+	case LogLevel::LOG_WARNING: return ImVec4(0.95f, 0.75f, 0.25f, 1.0f);
+	case LogLevel::LOG_ERROR: return ImVec4(0.95f, 0.38f, 0.35f, 1.0f);
+	default: return ImGui::GetStyleColorVec4(ImGuiCol_Text);
+	}
+}
+
+static const char* LevelIcon(LogLevel level)
+{
+	switch (level)
+	{
+	case LogLevel::LOG_DEBUG: return ICON_FA_BUG;
+	case LogLevel::LOG_WARNING: return ICON_FA_EXCLAMATION_TRIANGLE;
+	case LogLevel::LOG_ERROR: return ICON_FA_TIMES_CIRCLE;
+	default: return ICON_FA_INFO_CIRCLE;
+	}
+}
+
+static bool ContainsNoCase(const String& text, const String& lowerNeedle)
+{
+	if (lowerNeedle.empty())
+		return true;
+	String lower = text;
+	std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+	return lower.find(lowerNeedle) != String::npos;
+}
+
+// A level toggle: its icon and how many entries it has; dim when hidden.
+static void LevelToggle(int level, SizeType count, const char* tip)
+{
+	const LogLevel l = (LogLevel)level;
+	ImGui::PushStyleColor(ImGuiCol_Text, g_show[level] ? LevelColor(l) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+	ImGui::PushStyleColor(ImGuiCol_Button, g_show[level] ? ImGui::GetStyleColorVec4(ImGuiCol_FrameBg) : ImVec4(0, 0, 0, 0));
+	char label[48];
+	snprintf(label, sizeof(label), "%s %u##level%d", LevelIcon(l), (unsigned)count, level);
+	if (ImGui::SmallButton(label))
+	{
+		g_show[level] = !g_show[level];
+		Data::SetBool(LEVEL_KEYS[level], g_show[level], DataTarget::EDITOR);
+	}
+	ImGui::PopStyleColor(2);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("%s (click to %s)", tip, g_show[level] ? "hide" : "show");
+	ImGui::SameLine();
 }
 
 void ConsoleView::Present(bool& show)
 {
-	//ImGui::Begin(ICON_FA_TERMINAL"  Console", &show, ImGuiWindowFlags_NoCollapse);
-	//ImGui::BeginListBox("##ConsoleLog");
-	//for (const auto& entry : Log::GetLogs())
-	//{
-	//	ImGui::Text(entry.message.c_str());
-	//}
-	//ImGui::EndListBox();
-	//ImGui::End();
+	if (!g_initialized)
+	{
+		g_initialized = true;
+		static const char* const tips[4] = { "Debug messages", "Info messages", "Warnings", "Errors" };
+		for (int i = 0; i < 4; ++i)
+		{
+			Data::Declare<bool>(LEVEL_KEYS[i], g_show[i], DataTarget::EDITOR, String("Whether the console shows ") + tips[i] + ".");
+			g_show[i] = Data::GetBool(LEVEL_KEYS[i], g_show[i], DataTarget::EDITOR);
+		}
+	}
 
-    ImGui::SetNextWindowSize(ImVec2(520, 600), ImGuiCond_FirstUseEver);
-    ImGui::Begin(ICON_FA_TERMINAL "  Console###Console", &show, ImGuiWindowFlags_NoCollapse);
-    //if (!ImGui::Begin(title, p_open))
-    //{
-    //    ImGui::End();
-    //    return;
-    //}
+	ImGui::SetNextWindowSize(ImVec2(520, 600), ImGuiCond_FirstUseEver);
+	ImGui::Begin(ICON_FA_TERMINAL "  Console###Console", &show, ImGuiWindowFlags_NoCollapse);
 
-    // As a specific feature guaranteed by the library, after calling Begin() the last Item represent the title bar.
-    // So e.g. IsItemHovered() will return true when hovering the title bar.
-    // Here we create a context menu only available from the title bar.
-    //if (ImGui::BeginPopupContextItem())
-    //{
-    //    if (ImGui::MenuItem("Close Console"))
-    //        *p_open = false;
-    //    ImGui::EndPopup();
-    //}
+	SizeType entryCount = 0;
+	LogEntry* entries = Log::GetLogs(entryCount);
+	SizeType counts[4] = {};
+	for (SizeType i = 0; i < entryCount; ++i)
+		counts[(int)entries[i].level] += entries[i].count;
 
-    //ImGui::TextWrapped(
-    //    "This example implements a console with basic coloring, completion (TAB key) and history (Up/Down keys). A more elaborate "
-    //    "implementation may want to store entries along with extra data such as timestamp, emitter, etc.");
-    //ImGui::TextWrapped("Enter 'HELP' for help.");
+	// Toolbar: clear, copy, the level toggles and a filter.
+	if (ImGui::SmallButton(ICON_FA_TRASH "  Clear"))
+		Log::Clear();
+	ImGui::SameLine();
+	const bool copy = ImGui::SmallButton(ICON_FA_COPY "  Copy");
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("Copies the messages shown");
+	ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x * 3);
+	LevelToggle(3, counts[3], "Errors");
+	LevelToggle(2, counts[2], "Warnings");
+	LevelToggle(1, counts[1], "Info messages");
+	LevelToggle(0, counts[0], "Debug messages");
+	ImGui::SetNextItemWidth(std::max(ImGui::GetFontSize() * 6, ImGui::GetContentRegionAvail().x));
+	ImGui::InputTextWithHint("##filter", ICON_FA_FILTER "  Filter", g_filter, sizeof(g_filter));
+	ImGui::Separator();
 
-    // TODO: display items starting from the bottom
+	String needle = g_filter;
+	std::transform(needle.begin(), needle.end(), needle.begin(), [](unsigned char c) { return (char)std::tolower(c); });
 
-    //if (ImGui::SmallButton("Add Debug Text")) { AddLog("%d some text", Items.Size); AddLog("some more text"); AddLog("display very important message here!"); }
-    //ImGui::SameLine();
-    //if (ImGui::SmallButton("Add Debug Error")) { AddLog("[error] something went wrong"); }
-    //ImGui::SameLine();
-    if (ImGui::SmallButton("Clear")) { Log::Clear(); }
-    ImGui::SameLine();
-    bool copy_to_clipboard = ImGui::SmallButton("Copy");
-    //static float t = 0.0f; if (ImGui::GetTime() - t > 0.02f) { t = ImGui::GetTime(); AddLog("Spam %f", t); }
+	List<SizeType> shown;
+	shown.reserve(entryCount);
+	for (SizeType i = 0; i < entryCount; ++i)
+	{
+		const auto& entry = entries[i];
+		if (g_show[(int)entry.level] && (ContainsNoCase(entry.message, needle) || ContainsNoCase(entry.source, needle)))
+			shown.push_back(i);
+	}
 
-    ImGui::Separator();
+	if (copy)
+	{
+		String text;
+		for (SizeType i : shown)
+		{
+			text += entries[i].message;
+			if (entries[i].count > 1)
+				text += " (x" + std::to_string(entries[i].count) + ")";
+			text += "\n";
+		}
+		ImGui::SetClipboardText(text.c_str());
+	}
 
-    // Options menu
-    //if (ImGui::BeginPopup("Options"))
-    //{
-    //    ImGui::Checkbox("Auto-scroll", &AutoScroll);
-    //    ImGui::EndPopup();
-    //}
+	if (ImGui::BeginChild("##log", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_HorizontalScrollbar))
+	{
+		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6, 2));
+		const float timeW = ImGui::CalcTextSize("0000.00").x;
+		ImGuiListClipper clipper;
+		clipper.Begin((int)shown.size());
+		while (clipper.Step())
+		{
+			for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row)
+			{
+				const auto& entry = entries[shown[row]];
+				ImGui::PushID(row);
+				ImGui::TextDisabled("%7.2f", entry.time);
+				ImGui::SameLine(timeW + ImGui::GetStyle().ItemSpacing.x * 2);
+				ImGui::PushStyleColor(ImGuiCol_Text, LevelColor(entry.level));
+				ImGui::TextUnformatted(LevelIcon(entry.level));
+				ImGui::SameLine();
+				ImGui::TextUnformatted(entry.message.c_str());
+				ImGui::PopStyleColor();
+				if (ImGui::IsItemHovered() && !entry.source.empty())
+					ImGui::SetTooltip("%s", entry.source.c_str());
+				if (ImGui::BeginPopupContextItem("##line"))
+				{
+					if (ImGui::MenuItem(ICON_FA_COPY "  Copy line"))
+						ImGui::SetClipboardText(entry.message.c_str());
+					ImGui::EndPopup();
+				}
+				if (entry.count > 1)
+				{
+					ImGui::SameLine();
+					ImGui::TextDisabled("x%u", entry.count);
+				}
+				ImGui::PopID();
+			}
+		}
+		ImGui::PopStyleVar();
 
-    // Options, Filter
-    //if (ImGui::Button("Options"))
-    //    ImGui::OpenPopup("Options");
-    //ImGui::SameLine();
-    //Filter.Draw("Filter (\"incl,-excl\") (\"error\")", 180);
-    //ImGui::Separator();
+		// Follow new messages while scrolled to the bottom.
+		if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY())
+			ImGui::SetScrollHereY(1.0f);
+	}
+	ImGui::EndChild();
 
-    // Reserve enough left-over height for 1 separator + 1 input text
-    const float footer_height_to_reserve = ImGui::GetStyle().ItemSpacing.y + ImGui::GetFrameHeightWithSpacing();
-    if (ImGui::BeginChild("ScrollingRegion", ImVec2(0, -footer_height_to_reserve), false, ImGuiWindowFlags_HorizontalScrollbar))
-    {
-        if (ImGui::BeginPopupContextWindow())
-        {
-            if (ImGui::Selectable("Clear")) Log::Clear();
-            ImGui::EndPopup();
-        }
-
-        // Display every line as a separate entry so we can change their color or add custom widgets.
-        // If you only want raw text you can use ImGui::TextUnformatted(log.begin(), log.end());
-        // NB- if you have thousands of entries this approach may be too inefficient and may require user-side clipping
-        // to only process visible items. The clipper will automatically measure the height of your first item and then
-        // "seek" to display only items in the visible area.
-        // To use the clipper we can replace your standard loop:
-        //      for (int i = 0; i < Items.Size; i++)
-        //   With:
-        //      ImGuiListClipper clipper;
-        //      clipper.Begin(Items.Size);
-        //      while (clipper.Step())
-        //         for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
-        // - That your items are evenly spaced (same height)
-        // - That you have cheap random access to your elements (you can access them given their index,
-        //   without processing all the ones before)
-        // You cannot this code as-is if a filter is active because it breaks the 'cheap random-access' property.
-        // We would need random-access on the post-filtered list.
-        // A typical application wanting coarse clipping and filtering may want to pre-compute an array of indices
-        // or offsets of items that passed the filtering test, recomputing this array when user changes the filter,
-        // and appending newly elements as they are inserted. This is left as a task to the user until we can manage
-        // to improve this example code!
-        // If your items are of variable height:
-        // - Split them into same height items would be simpler and facilitate random-seeking into your list.
-        // - Consider using manual call to IsRectVisible() and skipping extraneous decoration from your items.
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4, 1)); // Tighten spacing
-        if (copy_to_clipboard)
-            ImGui::LogToClipboard();
-
-        SizeType entryCount = 0;
-        LogEntry* entries = Log::GetLogs(entryCount);
-        for (SizeType i = 0; i < entryCount; ++i)
-        {
-            const auto& entry = entries[i];
-            //if (!Filter.PassFilter(item))
-            //    continue;
-
-            // Normally you would store more information in your item than just a string.
-            // (e.g. make Items[] an array of structure, store color/type etc.)
-            ImVec4 color;
-            bool has_color = false;
-            if (entry.level == LogLevel::LOG_DEBUG) { color = ImVec4(0.6f, 0.6f, 0.6f, 1.0f); has_color = true; }
-            if (entry.level == LogLevel::LOG_INFO) { color = ImVec4(0.4f, 1.0f, 0.4f, 1.0f); has_color = true; }
-            if (entry.level == LogLevel::LOG_WARNING) { color = ImVec4(1.0f, 1.0f, 0.4f, 1.0f); has_color = true; }
-            if (entry.level == LogLevel::LOG_ERROR) { color = ImVec4(1.0f, 0.4f, 0.4f, 1.0f); has_color = true; }
-            //else if (strncmp(item, "# ", 2) == 0) { color = ImVec4(1.0f, 0.8f, 0.6f, 1.0f); has_color = true; }
-            if (has_color)
-                ImGui::PushStyleColor(ImGuiCol_Text, color);
-            ImGui::TextUnformatted(entry.message.c_str());
-            if (has_color)
-                ImGui::PopStyleColor();
-        }
-        if (copy_to_clipboard)
-            ImGui::LogFinish();
-
-        //if (ScrollToBottom || (AutoScroll && ImGui::GetScrollY() >= ImGui::GetScrollMaxY()))
-        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY())
-            ImGui::SetScrollHereY(1.0f);
-        //ScrollToBottom = false;
-
-        ImGui::PopStyleVar();
-    }
-    ImGui::EndChild();
-    ImGui::Separator();
-
-    // Command-line
-    bool reclaim_focus = false;
-    ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_EscapeClearsAll | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_CallbackHistory;
-    static char s_inputBuffer[256];
-    if (ImGui::InputText("Input", s_inputBuffer, GAUNTLET_ARRAYSIZE(s_inputBuffer), input_text_flags, &TextEditCallbackStub, nullptr))
-    {
-        //char* s = s_inputBuffer;
-        GAUNTLET_LOGI(s_inputBuffer);
-        //Strtrim(s);
-        //if (s[0])
-        //    ExecCommand(s);
-        //strcpy(s, "");
-        reclaim_focus = true;
-    }
-
-    // Auto-focus on window apparition
-    ImGui::SetItemDefaultFocus();
-    if (reclaim_focus)
-        ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
-
-    ImGui::End();
+	ImGui::End();
 }

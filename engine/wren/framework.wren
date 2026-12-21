@@ -122,7 +122,23 @@ foreign class AudioListener {
 
 foreign class AudioSource {
     construct new() {}
-    toString {}
+
+    // The Ogg clip, as an [assets] path
+    foreign clip
+    foreign clip=(v)
+
+    foreign volume
+    foreign volume=(v)
+
+    foreign pitch
+    foreign pitch=(v)
+
+    // From the start (again, if it's playing)
+    foreign play()
+    foreign stop()
+    foreign isPlaying
+
+    toString { "[%(clip), %(volume)]" }
 }
 
 foreign class Camera {
@@ -218,7 +234,7 @@ foreign class MeshRenderer {
     foreign layers                                      // bit mask a render pipeline can filter on (default 1)
     foreign layers=(v)
 
-    // Material property values for this renderer only, by the shader's "// @property" name.
+    // Material property values for this renderer only, by the shader's "#pragma property" name.
     foreign setFloat(name, value)
     foreign setColor(name, value)                       // Vec4 rgba
     foreign setVector(name, value)                      // Vec4

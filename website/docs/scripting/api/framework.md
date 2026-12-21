@@ -124,7 +124,7 @@ How the object's meshes are drawn.
 |---|---|
 | `highlight`, `highlight=(v)` | A colour mixed over the object, a `Vec4`: rgb is the colour and a is how much (0 for none). Dungeon uses it for hit flashes and the glow on things you can use. |
 | `layers`, `layers=(v)` | A bit mask a render pipeline can filter on. 1 by default. |
-| `setFloat(name, value)` | Sets a float material property, by the shader's `// @property` name, for this renderer only. |
+| `setFloat(name, value)` | Sets a float material property, by the shader's `#pragma property` name, for this renderer only. |
 | `setColor(name, value)` | Sets a colour property, a `Vec4` (r, g, b, a), for this renderer only. |
 | `setVector(name, value)` | Sets a vector property, a `Vec4`, for this renderer only. |
 | `clearProperty(name)` | Goes back to the material's value for one property. |

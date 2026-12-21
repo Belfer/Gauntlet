@@ -15,11 +15,14 @@ enum struct LogLevel { LOG_DEBUG, LOG_INFO, LOG_WARNING, LOG_ERROR };
 struct LogEntry
 {
 	LogEntry() {}
-	LogEntry(LogLevel level, const String& message)
-		: level(level), message(message) {}
-	
+	LogEntry(LogLevel level, const String& message, const String& source = String(), f64 time = 0.0)
+		: level(level), message(message), source(source), time(time) {}
+
 	LogLevel level{ LogLevel::LOG_INFO };
 	String message;
+	String source;	// "file:line (function)" for engine messages, empty for scripts
+	f64 time = 0.0;	// seconds since the engine started
+	u32 count = 1;	// the same message in a row, shown once
 };
 
 class Log

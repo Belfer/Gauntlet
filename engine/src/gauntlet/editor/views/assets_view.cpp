@@ -16,6 +16,7 @@
 
 #include <gauntlet/framework/gameobject.hpp>
 
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -37,6 +38,34 @@ static TreeNodeId g_openFolderRequest = INVALID_TREENODE_ID; // opened after the
 // Folder history for back / forward, by path: the asset tree is rebuilt when files change.
 static List<String> g_history;
 static SizeType g_historyIndex = 0;
+
+// Reveal: the asset to flash, since when, and whether to scroll to it and bring the panel up.
+static String g_pingPath;
+static f64 g_pingTime = 0.0;
+static bool g_pingScroll = false;
+static bool g_focusRequest = false;
+static bool g_showRequest = false;
+
+static String NormalizePath(String path)
+{
+	std::replace(path.begin(), path.end(), '\\', '/');
+	return path;
+}
+
+static TreeNodeId FindAsset(TreeNodeId nodeId, const String& path)
+{
+	const auto& tree = AssetManager::GetAssetTree();
+	const auto& node = tree.GetNode(nodeId);
+	if (NormalizePath(node.data.path) == path)
+		return nodeId;
+	for (auto child : node.children)
+	{
+		const TreeNodeId found = FindAsset(child, path);
+		if (found != INVALID_TREENODE_ID)
+			return found;
+	}
+	return INVALID_TREENODE_ID;
+}
 
 static TreeNodeId FindFolder(TreeNodeId nodeId, const String& path)
 {
@@ -315,11 +344,12 @@ static const char* GetAssetIcon(bool isDirectory, const String& extension)
 			{ hashFn("material"),	ICON_FA_BOWLING_BALL },
 			{ hashFn("skeleton"),	ICON_FA_SKULL_CROSSBONES },
 			{ hashFn("animation"),	ICON_FA_RUNNING },
-			{ hashFn("scene"),		ICON_FA_LIST },
+			{ hashFn("scene"),		ICON_FA_MAP },
 			{ hashFn("gameobject"),	ICON_FA_CUBES },
 			{ hashFn("wren"),		ICON_FA_CODE },
 			{ hashFn("texture"),	ICON_FA_IMAGE },
 			{ hashFn("shader"),		ICON_FA_YIN_YANG },
+			{ hashFn("glsl"),		ICON_FA_CODE },
 			{ hashFn("audio"),		ICON_FA_MUSIC },
 			{ hashFn("terrain"),	ICON_FA_MOUNTAIN },
 		};
@@ -383,6 +413,29 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 	ImGui::PopStyleVar();
 	ImGui::PopStyleColor(3);
 
+	// A revealed asset: scrolled to, with an outline that fades out.
+	if (!g_pingPath.empty() && NormalizePath(asset.path) == g_pingPath)
+	{
+		if (g_pingScroll)
+		{
+			ImGui::SetScrollHereY(0.5f);
+			g_pingScroll = false;
+		}
+		const f32 t = (f32)(ImGui::GetTime() - g_pingTime);
+		if (t < 2.0f)
+		{
+			const f32 pulse = 0.5f + 0.5f * std::cos(t * 9.0f);
+			const f32 alpha = (1.0f - t / 2.0f) * (0.55f + 0.45f * pulse);
+			const ImVec4 accent = style.Colors[ImGuiCol_DragDropTarget];
+			ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+				ImGui::GetColorU32(ImVec4(accent.x, accent.y, accent.z, alpha)), 6.0f, 0, 2.5f);
+		}
+		else
+		{
+			g_pingPath.clear();
+		}
+	}
+
 	if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 	{
 		if (asset.isDirectory)
@@ -393,7 +446,7 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			Toolbar::OpenScene(asset.path);
 		}
-		else if (asset.extension == "wren" || asset.extension == "shader" || asset.extension == "txt"
+		else if (asset.extension == "wren" || asset.extension == "shader" || asset.extension == "glsl" || asset.extension == "txt"
 			|| asset.extension == "json" || asset.extension == "md")
 		{
 			ScriptView::Open(asset.path);
@@ -640,6 +693,11 @@ void AssetsView::Present(bool& show)
 	static float leftPanelWidth = 200.0f;
 	static bool leftPanelActive = true;
 
+	if (g_focusRequest)
+	{
+		ImGui::SetNextWindowFocus();
+		g_focusRequest = false;
+	}
 	ImGui::Begin(ICON_FA_IMAGES "  Assets###Assets", &show, ImGuiWindowFlags_NoCollapse);
 
 	ImGui::BeginChild("left_panel", ImVec2(leftPanelWidth, 0), true);
@@ -772,4 +830,30 @@ void AssetsView::Present(bool& show)
 	ShowCreatePopup();
 
 	ImGui::End();
+}
+
+void AssetsView::Reveal(const String& path)
+{
+	const String wanted = NormalizePath(path);
+	const TreeNodeId id = FindAsset(AssetManager::GetAssetRootId(), wanted);
+	if (id == INVALID_TREENODE_ID)
+	{
+		GAUNTLET_LOGW("{} isn't in the project's assets", path);
+		return;
+	}
+	const TreeNodeId parent = AssetManager::GetAssetTree().GetNode(id).parent;
+	if (parent != INVALID_TREENODE_ID)
+		OpenFolder(parent);
+	g_pingPath = wanted;
+	g_pingTime = ImGui::GetTime();
+	g_pingScroll = true;
+	g_focusRequest = true;
+	g_showRequest = true;
+}
+
+bool AssetsView::ConsumeShowRequest()
+{
+	const bool show = g_showRequest;
+	g_showRequest = false;
+	return show;
 }

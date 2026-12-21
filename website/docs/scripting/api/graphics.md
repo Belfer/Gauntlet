@@ -60,7 +60,7 @@ All members are static.
 
 ## Material
 
-A shader plus values for the properties it declares with `// @property` comments. Use one in a render pipeline for a full-screen pass or to draw renderers with; to change a property on one object, use `MeshRenderer.setFloat` and the others in the [framework module](framework.md#meshrenderer).
+A shader plus values for the properties it declares with `#pragma property` lines. Use one in a render pipeline for a full-screen pass or to draw renderers with; to change a property on one object, use `MeshRenderer.setFloat` and the others in the [framework module](framework.md#meshrenderer).
 
 | Member | Description |
 |---|---|
@@ -118,12 +118,12 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 
 | Method | Description |
 |---|---|
-| `RenderContext.setGlobalTexture(name, texture)` | Makes a render texture available to blit shaders under `name`. A shader samples it by declaring `// @property <name> texture black`. |
+| `RenderContext.setGlobalTexture(name, texture)` | Makes a render texture available to blit shaders under `name`. A shader samples it by declaring `#pragma property <name> texture black`. |
 | `RenderContext.blit(source, target, material)` | Draws a full-screen pass with `material` into `target`. The shader samples `source` as `Source`. Does nothing if `material` is `null`. |
 
 ## RenderQueue
 
-Which renderers `drawRenderers` draws. A shader is in the translucent queue when it blends (`// @blend`), unless it says otherwise with `// @queue`.
+Which renderers `drawRenderers` draws. A shader is in the translucent queue when it blends (`#pragma blend`), unless it says otherwise with `#pragma queue`.
 
 | Member | Value | Description |
 |---|---|---|

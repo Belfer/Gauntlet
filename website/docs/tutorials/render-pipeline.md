@@ -31,16 +31,16 @@ The scene is drawn into an HDR render texture, in linear colour. The last step, 
 
 ## Write the grading shader
 
-Shaders are plain text files with a `.shader` extension. One file holds both stages: the vertex shader between `#ifdef VERTEX` and `#endif`, the pixel shader between `#ifdef PIXEL` and `#endif`. Comments that start with `// @` tell the engine about the shader; `// @property` lines declare the values a material can set.
+Shaders are plain text files with a `.shader` extension. One file holds both stages: the vertex shader between `#ifdef VERTEX` and `#endif`, the pixel shader between `#ifdef PIXEL` and `#endif`. `#pragma` lines tell the engine about the shader; `#pragma property` lines declare the values a material can set.
 
 Create `assets/Shaders/Post/Grade.shader` in your project with your text editor (make the `Post` folder too):
 
 ```glsl
 // Colour grading and tonemapping: the last pass of GradedPipeline.
-// @property Source texture black
-// @property Exposure float 1.3 range(0.2, 4)
-// @property Saturation float 1 range(0, 2)
-// @property Tint color (1, 1, 1, 1)
+#pragma property Source texture black
+#pragma property Exposure float 1.3 range(0.2, 4)
+#pragma property Saturation float 1 range(0, 2)
+#pragma property Tint color (1, 1, 1, 1)
 
 #ifdef VERTEX
 out vec2 Frag_UV;
@@ -70,7 +70,7 @@ void main()
 #endif
 ```
 
-You don't declare `Source`, `Exposure`, `Saturation` or `Tint` yourself. The engine reads the `// @property` lines and adds the declarations before your code: a `sampler2D` for each texture, and a name for each value. `blit` binds the texture you pass it as `Source`.
+You don't declare `Source`, `Exposure`, `Saturation` or `Tint` yourself. The engine reads the `#pragma property` lines and adds the declarations before your code: a `sampler2D` for each texture, and a name for each value. `blit` binds the texture you pass it as `Source`.
 
 The tonemap is the same curve the built-in pipeline uses, so with `Saturation` at 1 and a white `Tint` the picture looks as it did.
 
@@ -156,10 +156,10 @@ Now a shader for meshes: an unlit surface that glows and pulses. Create `assets/
 
 ```glsl
 // An unlit surface that glows and pulses.
-// @property GlowColor color (1, 0.5, 0.1, 1)
-// @property Brightness float 2 range(0, 10)
-// @property Pulse float 0.5 range(0, 1)
-// @property PulseSpeed float 3 range(0, 20)
+#pragma property GlowColor color (1, 0.5, 0.1, 1)
+#pragma property Brightness float 2 range(0, 10)
+#pragma property Pulse float 0.5 range(0, 1)
+#pragma property PulseSpeed float 3 range(0, 20)
 
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
@@ -227,7 +227,7 @@ Give it to an object: select one in the scene, and drag `Glow.material` from the
 
 ## Change it from a script
 
-A material's values are shared by every object that uses it. To change one object only, a script sets the property on that object's `MeshRenderer`; the name is the one in the `// @property` line. This GameObject class makes an object flare up when the player presses Space:
+A material's values are shared by every object that uses it. To change one object only, a script sets the property on that object's `MeshRenderer`; the name is the one in the `#pragma property` line. This GameObject class makes an object flare up when the player presses Space:
 
 ```wren
 import "core" for Time
@@ -274,18 +274,18 @@ context.blit(across, down, _blur)
 
 ## Shader comments
 
-Every line the engine reads starts with `// @`.
+Every line the engine reads starts with `#pragma`. It removes them before compiling, and `#include "file.glsl"` puts a shared file's code in place (see [shaders](../guides/assets-and-materials.md#includes)).
 
 | Comment | What it does |
 |---|---|
-| `// @property Name float 0.5` | A number. Add `range(0, 1)` at the end for a slider; without it you get a drag field. |
-| `// @property Name color (1, 1, 1, 1)` | A colour, with a colour picker. Missing parts default to 1. |
-| `// @property Name vector (0, 0, 1, 0)` | Four numbers. Missing parts default to 0. |
-| `// @property Name texture white` | A texture slot; `white` or `black` is what it samples when no texture is set. |
-| `// @blend alpha` or `// @blend additive` | The shader blends. Blended materials go in the translucent queue, don't write depth and don't cast shadows. |
-| `// @cull none`, `back` or `front` | Which faces are culled. `back` by default. |
-| `// @queue opaque` or `transparent` | Overrides the queue that `@blend` picks. |
-| `// @depthwrite on` or `off` | Overrides whether the shader writes depth. Blended shaders default to `off`. |
+| `#pragma property Name float 0.5` | A number. Add `range(0, 1)` at the end for a slider; without it you get a drag field. |
+| `#pragma property Name color (1, 1, 1, 1)` | A colour, with a colour picker. Missing parts default to 1. |
+| `#pragma property Name vector (0, 0, 1, 0)` | Four numbers. Missing parts default to 0. |
+| `#pragma property Name texture white` | A texture slot; `white` or `black` is what it samples when no texture is set. |
+| `#pragma blend alpha` or `#pragma blend additive` | The shader blends. Blended materials go in the translucent queue, don't write depth and don't cast shadows. |
+| `#pragma cull none`, `back` or `front` | Which faces are culled. `back` by default. |
+| `#pragma queue geometry` or `transparent` | Overrides the queue that `blend` picks. |
+| `#pragma depthwrite on` or `off` | Overrides whether the shader writes depth. Blended shaders default to `off`. |
 
 In the shader's code, a `float` property is a float, `color` and `vector` properties are `vec4`s, and a `texture` property is a `sampler2D`. A shader can have up to 16 properties besides its textures.
 

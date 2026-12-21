@@ -49,6 +49,8 @@ class Enemy is Character {
         if (state != EnemyState.dead) {
             super.getHit(dir, dmg)
             flash()
+            // Every hit cracks bone, whatever dealt it (blade, arrow or spell).
+            Sfx.at("bones", transform.position + Vec3.new(0, 1, 0), 0.55, 1.35)
             // Getting hit from afar still makes them notice you.
             if (target == null) target = GameState.player
             if (health <= 0) onKilled()

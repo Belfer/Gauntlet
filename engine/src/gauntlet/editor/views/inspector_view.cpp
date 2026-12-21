@@ -1,6 +1,7 @@
 #include "gauntlet/editor/views/inspector_view.hpp"
 
 #include "gauntlet/editor/core/assets.hpp"
+#include "gauntlet/editor/core/asset_picker.hpp"
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
@@ -38,94 +39,14 @@ static String g_selectedMaterialPath;
 static GameObjectData g_selectedAsset;
 static String g_selectedAssetPath;
 
-// An asset reference: a framed box with the asset type's icon and the file's name (no folders),
-// cut short with "..." when it doesn't fit; the full path is in the tooltip. Assets of the type
-// can be dropped on it, and it lights up while one is being dragged. Returns the dropped path.
-// trailingButtons leaves room on the line for that many square buttons after it.
-static const char* AssetIcon(const char* type)
+// The inspector's asset reference: see AssetPicker::Field.
+static const char* AssetField(const char* id, const String& path, const char* type, int trailingButtons = 0, const char* empty = "None", bool allowNone = false)
 {
-	const String t = type;
-	if (t == "mesh") return ICON_FA_CUBE;
-	if (t == "material") return ICON_FA_PALETTE;
-	if (t == "shader") return ICON_FA_CODE;
-	if (t == "texture") return ICON_FA_IMAGE;
-	if (t == "skeleton") return ICON_FA_BONE;
-	if (t == "animation") return ICON_FA_RUNNING;
-	if (t == "gameobject") return ICON_FA_CUBES;
-	if (t == "ogg" || t == "audio") return ICON_FA_MUSIC;
-	return ICON_FA_FILE;
-}
-
-static const char* AssetField(const char* id, const String& path, const char* type, int trailingButtons = 0, const char* empty = "None")
-{
-	const ImGuiStyle& style = ImGui::GetStyle();
-	const float h = ImGui::GetFrameHeight();
-	const float w = std::max(h * 3.0f, ImGui::GetContentRegionAvail().x - trailingButtons * (h + style.ItemSpacing.x));
-	const ImVec2 min = ImGui::GetCursorScreenPos();
-	const ImVec2 max = ImVec2(min.x + w, min.y + h);
-
-	ImGui::InvisibleButton(id, ImVec2(w, h));
-	const bool hovered = ImGui::IsItemHovered();
-	const ImGuiPayload* dragged = ImGui::GetDragDropPayload();
-	const bool fits = dragged && dragged->IsDataType(type);
-
-	ImDrawList* draw = ImGui::GetWindowDrawList();
-	draw->AddRectFilled(min, max, ImGui::GetColorU32(hovered || fits ? ImGuiCol_FrameBgHovered : ImGuiCol_FrameBg), style.FrameRounding);
-	if (fits)
-		draw->AddRect(min, max, ImGui::GetColorU32(ImGuiCol_DragDropTarget), style.FrameRounding, 0, 1.5f);
-
-	// Icon, then the name without folders or extension; the extension follows, dimmed.
-	const float pad = style.FramePadding.x;
-	const float textY = min.y + style.FramePadding.y;
-	const ImU32 dim = ImGui::GetColorU32(ImGuiCol_TextDisabled);
-	const char* icon = AssetIcon(type);
-	draw->AddText(ImVec2(min.x + pad, textY), path.empty() ? dim : ImGui::GetColorU32(ImGuiCol_Text), icon);
-	const float nameX = min.x + pad + ImGui::GetFontSize() * 1.6f;
-
-	if (path.empty())
-	{
-		draw->AddText(ImVec2(nameX, textY), dim, empty);
-	}
-	else
-	{
-		const size_t slash = path.find_last_of("/\\");
-		String name = slash == String::npos ? path : path.substr(slash + 1);
-		String ext;
-		const size_t dot = name.find_last_of('.');
-		if (dot != String::npos && dot > 0)
-		{
-			ext = name.substr(dot);
-			name = name.substr(0, dot);
-		}
-		const float right = max.x - pad;
-		const float extW = ImGui::CalcTextSize(ext.c_str()).x;
-		const float nameW = ImGui::CalcTextSize(name.c_str()).x;
-		if (nameX + nameW + extW <= right)
-		{
-			draw->AddText(ImVec2(nameX, textY), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
-			draw->AddText(ImVec2(nameX + nameW, textY), dim, ext.c_str());
-		}
-		else
-		{
-			ImGui::RenderTextEllipsis(draw, ImVec2(nameX, textY), ImVec2(right, max.y), right, name.c_str(), nullptr, nullptr);
-		}
-	}
-
-	if (hovered && !dragged)
-		ImGui::SetTooltip("%s\nDrop a .%s asset here", path.empty() ? empty : path.c_str(), type);
-
-	static String s_dropped;
-	const char* result = nullptr;
-	if (ImGui::BeginDragDropTarget())
-	{
-		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(type))
-		{
-			s_dropped = (const char*)payload->Data;
-			result = s_dropped.c_str();
-		}
-		ImGui::EndDragDropTarget();
-	}
-	return result;
+	AssetPicker::FieldOptions options;
+	options.trailingButtons = trailingButtons;
+	options.empty = empty;
+	options.allowNone = allowNone;
+	return AssetPicker::Field(id, path, type, options);
 }
 
 // One row per property a script declares with #!property(...). A value set here shows in
@@ -214,7 +135,7 @@ static bool InspectProperties(const String& className, const PropertyAccess& acc
 			break;
 		case GameObjectPropertyType::ASSET:
 		{
-			if (const char* path = AssetField("##v", value.text, decl.ext.empty() ? "gameobject" : decl.ext.c_str(), own ? 1 : 0))
+			if (const char* path = AssetField("##v", value.text, decl.ext.empty() ? "gameobject" : decl.ext.c_str(), own ? 1 : 0, "None", true))
 			{
 				value.text = path;
 				edited = true;
@@ -550,7 +471,19 @@ public:
 		if (ImGui::CollapsingHeader("Audio Source", ImGuiTreeNodeFlags_DefaultOpen))
 		{
 			ImGui::Indent(10);
-			// TODO
+			if (const char* path = AssetField("##AudioClip", cmp.m_clip, "ogg", 0, "No clip", true))
+				cmp.m_clip = path;
+			ImGui::SliderFloat("Volume", &cmp.m_volume, 0.0f, 1.0f);
+			ImGui::DragFloat("Pitch", &cmp.m_pitch, 0.01f, 0.05f, 4.0f);
+			ImGui::Checkbox("Loop", &cmp.m_loop);
+			ImGui::SameLine();
+			ImGui::Checkbox("Play on start", &cmp.m_playOnStart);
+			ImGui::Checkbox("Spatial", &cmp.m_spatial);
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+				ImGui::SetTooltip("Fades with distance from the listener and is panned.\nOff: heard the same everywhere (ambience).");
+			ImGui::BeginDisabled(!cmp.m_spatial);
+			ImGui::DragFloatRange2("Distance", &cmp.m_minDistance, &cmp.m_maxDistance, 0.1f, 0.0f, 500.0f, "Min %.1f m", "Max %.1f m");
+			ImGui::EndDisabled();
 			ImGui::Unindent(10);
 		}
 		ImGui::Spacing();
@@ -1101,7 +1034,7 @@ public:
 				ImGui::EndTable();
 			}
 
-			// One row per property the shader declares with "// @property".
+			// One row per property the shader declares with "#pragma property".
 			if (data.GetShader() && ImGui::BeginTable("##PropertiesTable", 2, ImGuiTableFlags_SizingStretchProp))
 			{
 				ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 90.0f);

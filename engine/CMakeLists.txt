@@ -116,6 +116,7 @@ set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 imgui_sdl2 glad imgui_opengl3 bullet3 s
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/asset_importer.cpp"
+	"src/gauntlet/editor/core/asset_picker.cpp"
 	"src/gauntlet/editor/core/assets.cpp"
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/packager.cpp"

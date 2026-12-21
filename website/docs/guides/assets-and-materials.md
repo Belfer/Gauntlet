@@ -67,28 +67,29 @@ Right-click a `.png` and choose **Import**. It writes a `.texture` with the same
 
 ## Shaders
 
-A `.shader` file is GLSL. One file holds both stages: the engine compiles it twice, with `VERTEX` defined for the vertex shader and `PIXEL` for the pixel shader, after a `#version 460 core` line it adds itself.
+A `.shader` file is GLSL ES. One file holds both stages: the engine compiles it twice, with `VERTEX` defined for the vertex shader and `PIXEL` for the pixel shader, after a `#version 320 es` line it adds itself (`310 es` or `300 es` on devices without OpenGL ES 3.2; `GAUNTLET_GLSL_ES` says which).
 
 ```glsl
-// @property Albedo texture white
-// @property Tint color (1, 1, 1, 1)
+#pragma property Albedo texture white
+#pragma property Tint color (1, 1, 1, 1)
 
 #ifdef VERTEX
 // ... vertex shader ...
 #endif
 
 #ifdef PIXEL
+#include "Include/Lighting.glsl"
 // ... pixel shader ...
 #endif
 ```
 
 The easiest start is to copy a shader from the Dungeon sample's `Shaders` folder, such as `SimpleLit.shader`, and change it. Double-click a shader in the asset browser to edit it in the Script Editor.
 
-### Property comments
+### Shader directives
 
-Comments of the form `// @something` set up the shader. Write them exactly like this, with one space after `//`.
+`#pragma` lines set up the shader. The engine reads and removes them before compiling, so they stay valid GLSL for other tools; other pragmas go to the compiler as usual.
 
-**`// @property <Name> <type> [default] [range(min, max)]`** declares a value that materials can set and the Inspector can edit.
+**`#pragma property <Name> <type> [default] [range(min, max)]`** declares a value that materials can set and the Inspector can edit.
 
 | Type | Default when none is given | In the shader | In the Inspector |
 |---|---|---|---|
@@ -98,20 +99,28 @@ Comments of the form `// @something` set up the shader. Write them exactly like 
 | `texture` | `white`, or `black` | a `sampler2D` | A slot to drop a `.texture` on |
 
 ```glsl
-// @property Albedo texture white
-// @property Dissolve float 0 range(0, 1)
-// @property DissolveEdge color (1, 0.45, 0.15, 1)
+#pragma property Albedo texture white
+#pragma property Glow float 0 range(0, 4)
+#pragma property Tint color (1, 0.45, 0.15, 1)
 ```
 
 The engine declares the uniforms for you, so use the names directly in your code. A shader can have up to 16 properties besides its textures. An unknown type is skipped with a warning in the console.
 
-**`// @blend alpha`** or **`// @blend additive`** draws the shader blended. A blended shader goes in the translucent queue and doesn't write depth, unless you say otherwise.
+**`#pragma blend alpha`** or **`#pragma blend additive`** draws the shader blended. A blended shader goes in the translucent queue and doesn't write depth, unless you say otherwise.
 
-**`// @queue geometry`** or **`// @queue transparent`** sets which queue it's drawn in. A render pipeline draws each queue with `drawRenderers(RenderQueue.geometry, ...)` and `drawRenderers(RenderQueue.translucent, ...)`; see [writing a render pipeline](../tutorials/render-pipeline.md).
+**`#pragma queue geometry`** or **`#pragma queue transparent`** sets which queue it's drawn in. A render pipeline draws each queue with `drawRenderers(RenderQueue.geometry, ...)` and `drawRenderers(RenderQueue.translucent, ...)`; see [writing a render pipeline](../tutorials/render-pipeline.md).
 
-**`// @depthwrite off`** stops it writing depth (`on` turns it back on).
+**`#pragma depthwrite off`** stops it writing depth (`on` turns it back on).
 
-**`// @cull none`** draws both sides of each triangle. **`// @cull front`** culls the front faces instead of the back ones.
+**`#pragma cull none`** draws both sides of each triangle. **`#pragma cull front`** culls the front faces instead of the back ones.
+
+Older shaders used `// @property` comments for these. They aren't read any more: the console warns when it finds one.
+
+### Includes
+
+**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. The path is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Dungeon's `Include/Dissolve.glsl` brings its `Dissolve` and `DissolveEdge` properties with it.
+
+Compiler messages name the file and line as `N:line`: `0` is the shader itself and the console lists which file each other number is.
 
 Select a shader in the asset browser to see its queue, whether it writes depth and its properties.
 

@@ -8,6 +8,9 @@
 class Material;
 class Renderer;
 
+// The scene view's debug views: they replace the render pipeline for that view.
+ENUM(ViewDebugMode, NONE, NORMALS, UVS, WIREFRAME);
+
 // One camera being rendered.
 struct RenderView
 {
@@ -20,6 +23,7 @@ struct RenderView
 	GraphicsHandle target = INVALID_GRAPHICS_HANDLE; // the camera's colour target; INVALID: the window
 	GraphicsHandle depth = INVALID_GRAPHICS_HANDLE;  // its depth buffer, when it can be attached to other targets
 	bool sceneView = false;                          // the editor's scene view
+	ViewDebugMode debugMode = ViewDebugMode::NONE;
 };
 
 ENUM(RenderQueue, ALL, GEOMETRY, TRANSLUCENT);

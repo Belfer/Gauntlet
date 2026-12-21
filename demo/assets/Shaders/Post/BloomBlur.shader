@@ -1,7 +1,7 @@
 // Bloom, second step: a 9-tap Gaussian along Direction (run once across, once down).
-// @property Source texture black
-// @property Direction vector (1, 0, 0, 0)
-// @property Spread float 1.5 range(0.5, 4)
+#pragma property Source texture black
+#pragma property Direction vector (1, 0, 0, 0)
+#pragma property Spread float 1.5 range(0.5, 4)
 
 #ifdef VERTEX
 out vec2 Frag_UV;

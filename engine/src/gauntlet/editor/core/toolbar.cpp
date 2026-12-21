@@ -34,12 +34,14 @@
 
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include "gauntlet/engine/modules/imgui.hpp"
+#include "gauntlet/editor/core/asset_picker.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <implot.h>
 #include <IconsFontAwesome5.h>
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <cstdlib>
@@ -62,6 +64,7 @@ static bool show_debug = false;
 static bool show_package = false;
 static bool show_new_project = false;
 static String g_switchProject; // open this project once the frame ends
+static bool g_quitPrompt = false; // the window was closed with unsaved changes
 
 static float ok_timer = 0.0f;
 static float maximized_hint = 0.0f;
@@ -133,11 +136,13 @@ static void TogglePlay()
 	if (playing)
 	{
 		SaveScene();
+		GAUNTLET_LOGI("Play: {}", SceneName(CurrentScene()));
 		GameView::OnPlay();
 		show_game = true;
 	}
 	else
 	{
+		GAUNTLET_LOGI("Stop");
 		paused = false;
 		GameView::OnStop();
 		Audio::StopAll();
@@ -224,8 +229,24 @@ bool Toolbar::ConsumeNextFrame()
 	return false;
 }
 
+// Closing the window (or File > Exit) with an unsaved scene or scripts asks first.
+static bool HasUnsavedWork()
+{
+	return (!playing && IsSceneModified()) || ScriptView::HasUnsavedChanges();
+}
+
+static bool RequestQuit()
+{
+	if (!HasUnsavedWork())
+		return true;
+	g_quitPrompt = true;
+	return false;
+}
+
 void Toolbar::Initialize()
 {
+	Window::SetCloseGuard(RequestQuit);
+
 	const auto panel = [](const char* name, bool shown, const char* what)
 	{
 		Data::Declare<bool>(String("Toolbar Show ") + name, shown, DataTarget::EDITOR, String("Whether the ") + what + " panel is open.");
@@ -323,6 +344,7 @@ ImFont* Toolbar::GetLargeIconFont()
 
 void Toolbar::Shutdown()
 {
+	Window::SetCloseGuard(nullptr);
 	ImPlot::DestroyContext();
 
 	GameView::Shutdown();
@@ -420,6 +442,49 @@ static float SnapUiScale(float scale)
 
 // ---- Menus ----------------------------------------------------------------------------------
 
+static void QuitPopup()
+{
+	if (g_quitPrompt)
+	{
+		ImGui::OpenPopup("Unsaved changes##quit");
+		g_quitPrompt = false;
+	}
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal("Unsaved changes##quit", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+
+	const bool scene = !playing && IsSceneModified();
+	const int scripts = ScriptView::UnsavedCount();
+	ImGui::Text("Save your changes before closing?");
+	ImGui::Spacing();
+	if (scene)
+		ImGui::BulletText("Scene %s", SceneName(CurrentScene()).c_str());
+	if (scripts > 0)
+		ImGui::BulletText(scripts == 1 ? "1 script" : "%d scripts", scripts);
+	ImGui::Spacing();
+
+	const float w = ImGui::GetFrameHeight() * 4.5f;
+	if (ImGui::Button("Save", ImVec2(w, 0)) || ImGui::IsKeyPressed(ImGuiKey_Enter))
+	{
+		// The scene first: saving a script reloads the scene from disk.
+		if (scene)
+			SaveScene();
+		if (ScriptView::SaveAll())
+			Runtime::Close();
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Don't save", ImVec2(w, 0)))
+	{
+		Runtime::Close();
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel", ImVec2(w, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		ImGui::CloseCurrentPopup();
+	ImGui::EndPopup();
+}
+
 static void NewProjectPopup()
 {
 	if (show_new_project)
@@ -490,7 +555,7 @@ static void MenuFile()
 	if (ImGui::MenuItem(ICON_FA_BOX "  Package game..."))
 		show_package = true;
 	ImGui::Separator();
-	if (ImGui::MenuItem("      Exit"))
+	if (ImGui::MenuItem("      Exit") && RequestQuit())
 		Runtime::Close();
 }
 
@@ -561,8 +626,9 @@ static void PlayBar(float menusEnd)
 	const float h = ImGui::GetFrameHeight();
 	const float buttonW = h * 1.6f;
 
-	const String scene = SceneName(CurrentScene()) + (IsSceneModified() ? " *" : "") + "  " ICON_FA_CARET_DOWN;
-	const float sceneW = ImGui::CalcTextSize(scene.c_str()).x + style.FramePadding.x * 2;
+	// The open scene, as an asset field like the inspector's: click to pick another, or drop one.
+	const char* modified = IsSceneModified() ? " *" : nullptr;
+	const float sceneW = std::clamp(AssetPicker::FieldWidth(CurrentScene(), modified), h * 6.0f, h * 14.0f);
 	const float groupW = buttonW * 3 + 2 * 3 + 12 + sceneW;
 	const float x = Math::Max(menusEnd + 24.0f, std::round((ImGui::GetWindowWidth() - groupW) * 0.5f));
 	ImGui::SetCursorPosX(x);
@@ -576,24 +642,15 @@ static void PlayBar(float menusEnd)
 		next_frame = true;
 
 	ImGui::SameLine(0, 12);
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
-	if (ImGui::Button(scene.c_str()))
-		ImGui::OpenPopup("##scenes");
-	ImGui::PopStyleColor();
-	Tooltip(IsSceneModified() ? "Unsaved changes. Pick a scene to open" : "Pick a scene to open");
+	AssetPicker::FieldOptions options;
+	options.width = sceneW;
+	options.suffix = modified;
+	options.empty = "Untitled";
+	options.tooltip = modified ? "Unsaved changes. Click to open another scene, double-click to show it in Assets, or drop one here" : "Click to open another scene, double-click to show it in Assets, or drop one here";
+	const String picked = [&] { const char* p = AssetPicker::Field("##scene", CurrentScene(), "scene", options); return String(p ? p : ""); }();
 	ImGui::PopStyleVar();
-
-	if (ImGui::IsPopupOpen("##scenes"))
-		ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y + 2));
-	if (ImGui::BeginPopup("##scenes"))
-	{
-		File::FindEach("[assets]", ".scene", [](const String& path, const String& name)
-			{
-				if (ImGui::MenuItem(name.c_str(), nullptr, path == CurrentScene()))
-					OpenScene(path);
-			});
-		ImGui::EndPopup();
-	}
+	if (!picked.empty() && picked != CurrentScene())
+		OpenScene(picked);
 }
 
 // Right side of the bar: reload and error status, then the engine version.
@@ -762,6 +819,7 @@ void Toolbar::Present()
 	if (show_data) DataView::Present(show_data);
 	if (show_profiler) ProfilerView::Present(show_profiler);
 	if (show_inspector) InspectorView::Present(show_inspector);
+	if (AssetsView::ConsumeShowRequest()) show_assets = true;
 	if (show_assets) AssetsView::Present(show_assets);
 	if (show_types) GameObjectView::Present(show_types);
 	if (show_console) ConsoleView::Present(show_console);
@@ -772,6 +830,7 @@ void Toolbar::Present()
 	if (show_debug) ScriptView::PresentDebugger(show_debug);
 
 	NewProjectPopup();
+	QuitPopup();
 
 	ImGui::End();
 

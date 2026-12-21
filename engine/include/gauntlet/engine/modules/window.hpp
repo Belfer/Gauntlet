@@ -25,6 +25,10 @@ public:
 	static void GetSize(int* width, int* height);
 
 	static void SetCursorMode(CursorMode mode);
+
+	// Called when the user closes the window; returning false keeps it open (the editor asks
+	// to save first). nullptr closes straight away.
+	static void SetCloseGuard(bool (*guard)());
 		
 private:
 	friend class Runtime;

@@ -1,15 +1,15 @@
 // Molten rock in a pit: a bright, creamy flow of orange and yellow with soft, slowly drifting
 // patches of cooler skin, flecks of darker crust, and bubbles that swell and pop. Self-lit, so
 // it needs no lights; the hottest parts are above 1 so the pipeline's bloom catches them.
-// @property Deep color (0.78, 0.2, 0.02, 1)
-// @property Hot color (1, 0.45, 0.05, 1)
-// @property Bright color (1, 0.72, 0.18, 1)
-// @property Core color (1, 0.9, 0.55, 1)
-// @property Glow float 0.8 range(0, 10)
-// @property FlowSpeed float 0.1 range(0, 1)
-// @property Scale float 0.32 range(0.1, 3)
-// @property Heave float 0.04 range(0, 0.3)
-// @property Bubbles float 1 range(0, 3)
+#pragma property Deep color (0.78, 0.2, 0.02, 1)
+#pragma property Hot color (1, 0.45, 0.05, 1)
+#pragma property Bright color (1, 0.72, 0.18, 1)
+#pragma property Core color (1, 0.9, 0.55, 1)
+#pragma property Glow float 0.8 range(0, 10)
+#pragma property FlowSpeed float 0.1 range(0, 1)
+#pragma property Scale float 0.32 range(0.1, 3)
+#pragma property Heave float 0.04 range(0, 0.3)
+#pragma property Bubbles float 1 range(0, 3)
 
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;

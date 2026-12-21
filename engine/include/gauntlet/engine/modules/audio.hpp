@@ -23,6 +23,16 @@ public:
 	static void PlayMusic(const String& path, f32 volume, f32 fadeSeconds);
 	static void StopMusic(f32 fadeSeconds);
 
+	// A sound owned by someone (an AudioSource) and steered every frame: returns its handle, or
+	// 0 if the clip can't be played. It starts silent until the first UpdateSource. A source
+	// with spatial set fades between minDistance and maxDistance and is panned; otherwise it
+	// plays at its volume everywhere (an ambience bed).
+	static u32 StartSource(const String& path, f32 volume, f32 pitch, bool loop);
+	static void UpdateSource(u32 source, f32 volume, f32 pitch, bool spatial, const Vec3& position, f32 minDistance, f32 maxDistance);
+	static void StopSource(u32 source, f32 fadeSeconds);
+	// False once a one-shot source has finished, or after StopSource.
+	static bool IsSourcePlaying(u32 source);
+
 	// Stops every sound, used when leaving play mode in the editor.
 	static void StopAll();
 

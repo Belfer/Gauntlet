@@ -566,10 +566,25 @@ void ScriptView::Open(const String& path, i32 line)
 
 bool ScriptView::HasUnsavedChanges()
 {
+	return UnsavedCount() > 0;
+}
+
+int ScriptView::UnsavedCount()
+{
+	int count = 0;
 	for (auto& d : S().docs)
 		if (Dirty(*d))
-			return true;
-	return false;
+			++count;
+	return count;
+}
+
+bool ScriptView::SaveAll()
+{
+	bool ok = true;
+	for (auto& d : S().docs)
+		if (Dirty(*d) && !SaveDoc(*d))
+			ok = false;
+	return ok;
 }
 
 void ScriptView::Update(bool& showEditor, bool& showDebugger)

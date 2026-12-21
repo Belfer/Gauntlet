@@ -42,6 +42,10 @@ struct Voice
     f32 fadeStep = 0.0f;
     bool stopAfterFade = false;
     bool isMusic = false;
+
+    u32 source = 0;          // an AudioSource's handle, 0 for fire-and-forget sounds
+    f32 targetL = 0.7071f;   // sources move their gains smoothly towards these
+    f32 targetR = 0.7071f;
 };
 
 static SDL_AudioDeviceID g_device = 0;
@@ -53,6 +57,24 @@ static f32 g_masterVolume = 0.8f;
 static HashMap<String, ClipPtr> g_clips;
 static Vec3 g_listenerPos = Vec3(0, 0, 0);
 static Vec3 g_listenerRight = Vec3(1, 0, 0);
+static u32 g_nextSource = 1;
+
+// Distance attenuation (squared, so it falls off softly) and a constant-power pan, never
+// fully one-sided.
+static f32 Attenuation(const Vec3& position, f32 minDistance, f32 maxDistance, f32& gainL, f32& gainR)
+{
+    const Vec3 toSound = position - g_listenerPos;
+    const f32 distance = std::sqrt(Vec3::Dot(toSound, toSound));
+    const f32 range = std::max(maxDistance - minDistance, 0.001f);
+    f32 attenuation = 1.0f - std::min(std::max((distance - minDistance) / range, 0.0f), 1.0f);
+    attenuation *= attenuation;
+
+    const f32 pan = distance > 0.001f ? Vec3::Dot(toSound * (1.0f / distance), g_listenerRight) * 0.75f : 0.0f;
+    const f32 angle = (pan + 1.0f) * 0.25f * 3.14159265f;
+    gainL = std::cos(angle);
+    gainR = std::sin(angle);
+    return attenuation;
+}
 
 static ClipPtr LoadClip(const String& path)
 {
@@ -105,7 +127,7 @@ static void AddVoice(Voice&& voice)
     if (g_voices.size() >= MAX_VOICES)
     {
         // Steal the oldest one-shot rather than dropping the new sound.
-        auto it = std::find_if(g_voices.begin(), g_voices.end(), [](const Voice& v) { return !v.isMusic; });
+        auto it = std::find_if(g_voices.begin(), g_voices.end(), [](const Voice& v) { return !v.isMusic && v.source == 0; });
         if (it == g_voices.end())
             return;
         g_voices.erase(it);
@@ -148,6 +170,13 @@ static void SDLCALL AudioCallback(void* userData, Uint8* stream, int len)
             const SizeType i0 = (SizeType)voice.cursor;
             const f32 t = (f32)(voice.cursor - i0);
             const f32 s = samples[i0] * (1.0f - t) + samples[i0 + 1] * t;
+
+            if (voice.source != 0)
+            {
+                // About 10 ms to settle, so a moving source or listener doesn't click.
+                voice.gainL += (voice.targetL - voice.gainL) * 0.002f;
+                voice.gainR += (voice.targetR - voice.gainR) * 0.002f;
+            }
 
             out[i * 2 + 0] += s * voice.volume * voice.gainL;
             out[i * 2 + 1] += s * voice.volume * voice.gainR;
@@ -196,24 +225,17 @@ void Audio::PlayAt(const String& path, const Vec3& position, f32 volume, f32 pit
     if (!clip || g_device == 0)
         return;
 
-    const Vec3 toSound = position - g_listenerPos;
-    const f32 distance = std::sqrt(Vec3::Dot(toSound, toSound));
-
-    f32 attenuation = 1.0f - std::min(std::max((distance - FALLOFF_MIN) / (FALLOFF_MAX - FALLOFF_MIN), 0.0f), 1.0f);
-    attenuation *= attenuation;
+    f32 gainL = 0.0f, gainR = 0.0f;
+    const f32 attenuation = Attenuation(position, FALLOFF_MIN, FALLOFF_MAX, gainL, gainR);
     if (attenuation <= 0.001f)
         return;
-
-    // Constant-power pan, never fully one-sided.
-    f32 pan = distance > 0.001f ? Vec3::Dot(toSound * (1.0f / distance), g_listenerRight) * 0.75f : 0.0f;
-    const f32 angle = (pan + 1.0f) * 0.25f * 3.14159265f;
 
     Voice voice;
     voice.clip = clip;
     voice.pitch = std::max(pitch, 0.05f);
     voice.volume = voice.fadeTarget = volume * attenuation;
-    voice.gainL = std::cos(angle);
-    voice.gainR = std::sin(angle);
+    voice.gainL = voice.targetL = gainL;
+    voice.gainR = voice.targetR = gainR;
     AddVoice(std::move(voice));
 }
 
@@ -267,6 +289,65 @@ void Audio::StopMusic(f32 fadeSeconds)
         voice.fadeStep = FadeStep(voice.volume, 0.0f, fadeSeconds);
         voice.stopAfterFade = true;
     }
+}
+
+u32 Audio::StartSource(const String& path, f32 volume, f32 pitch, bool loop)
+{
+    ClipPtr clip = LoadClip(path);
+    if (!clip || g_device == 0)
+        return 0;
+
+    Voice voice;
+    voice.clip = clip;
+    voice.source = g_nextSource++;
+    voice.loop = loop;
+    voice.pitch = std::max(pitch, 0.05f);
+    voice.volume = voice.fadeTarget = volume;
+    voice.gainL = voice.gainR = voice.targetL = voice.targetR = 0.0f;
+    const u32 source = voice.source;
+    AddVoice(std::move(voice));
+    return source;
+}
+
+void Audio::UpdateSource(u32 source, f32 volume, f32 pitch, bool spatial, const Vec3& position, f32 minDistance, f32 maxDistance)
+{
+    f32 gainL = 0.7071f, gainR = 0.7071f;
+    const f32 attenuation = spatial ? Attenuation(position, minDistance, maxDistance, gainL, gainR) : 1.0f;
+
+    std::lock_guard<std::mutex> lock(g_mutex);
+    for (auto& voice : g_voices)
+    {
+        if (voice.source != source || voice.stopAfterFade)
+            continue;
+        voice.pitch = std::max(pitch, 0.05f);
+        voice.fadeTarget = volume;
+        voice.fadeStep = FadeStep(voice.volume, volume, 0.05f);
+        voice.targetL = gainL * attenuation;
+        voice.targetR = gainR * attenuation;
+        return;
+    }
+}
+
+void Audio::StopSource(u32 source, f32 fadeSeconds)
+{
+    std::lock_guard<std::mutex> lock(g_mutex);
+    for (auto& voice : g_voices)
+    {
+        if (voice.source != source)
+            continue;
+        voice.fadeTarget = 0.0f;
+        voice.fadeStep = FadeStep(voice.volume, 0.0f, fadeSeconds);
+        voice.stopAfterFade = true;
+    }
+}
+
+bool Audio::IsSourcePlaying(u32 source)
+{
+    std::lock_guard<std::mutex> lock(g_mutex);
+    for (const auto& voice : g_voices)
+        if (voice.source == source && !voice.stopAfterFade)
+            return true;
+    return false;
 }
 
 void Audio::StopAll()

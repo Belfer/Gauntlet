@@ -49,6 +49,7 @@ public:
 private:
 	void DrawCommandList(bool blended);
 	void RenderBuiltinPipeline();
+	void RenderDebugView(ViewDebugMode mode);
 
 	void Initialize() override;
 	void Shutdown() override;

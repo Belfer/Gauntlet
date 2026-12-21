@@ -907,7 +907,9 @@ void Renderer::RenderView(const ::RenderView& view)
     RenderContext::Begin(this, view);
 
     const String& pipeline = Data::GetString("Render Pipeline", "", DataTarget::GAME);
-    if (pipeline.empty() || !Script::RenderPipeline(pipeline))
+    if (view.debugMode != ViewDebugMode::NONE)
+        RenderDebugView(view.debugMode);
+    else if (pipeline.empty() || !Script::RenderPipeline(pipeline))
         RenderBuiltinPipeline();
 
     RenderContext::End();
@@ -921,9 +923,9 @@ void Renderer::RenderBuiltinPipeline()
     if (!s_tonemap.IsValid())
     {
         static const char* TONEMAP_SRC = R"(
-// @property Source texture black
-// @property Exposure float 1.3
-// @property Vignette float 0.35
+#pragma property Source texture black
+#pragma property Exposure float 1.3
+#pragma property Vignette float 0.35
 #ifdef VERTEX
 out vec2 Frag_UV;
 void main()
@@ -965,6 +967,89 @@ void main()
     RenderContext::DrawParticles();
     RenderContext::DrawGizmos();
     RenderContext::Blit(hdr, INVALID_GRAPHICS_HANDLE, s_tonemap.GetData());
+}
+
+// The scene view's debug views, straight into the view's (display) target: every renderer
+// drawn with one material that shows its normals or a UV checker, or nothing but the
+// gizmo lines (the scene view adds the meshes' edges for the wireframe).
+void Renderer::RenderDebugView(ViewDebugMode mode)
+{
+    static Resource<Material> s_debug[2];
+    if (!s_debug[0].IsValid())
+    {
+        static const char* SRC = R"(
+#pragma cull none
+#ifdef VERTEX
+layout (location = 0) in vec3 Position;
+layout (location = 2) in vec3 Normal;
+layout (location = 4) in vec2 UV;
+layout (location = 5) in ivec4 Bones;
+layout (location = 6) in vec4 Weights;
+layout (std140) uniform ConstantBuffer { mat4 ViewMtx; mat4 ProjMtx; mat4 ViewProjMtx; vec4 FrameParams; };
+layout (std140) uniform ModelBuffer { mat4 WorldMtx; mat4 MeshMtx; ivec4 LightIndices; vec4 ModelParams; vec4 ModelHighlight; };
+layout (std140) uniform Animation { mat4 BoneMtx[100]; };
+out vec3 Frag_Normal;
+out vec2 Frag_UV;
+out vec3 Frag_View;
+void main()
+{
+    mat4 skin = mat4(1.0);
+    float total = Weights.x + Weights.y + Weights.z + Weights.w;
+    if (total > 0.01)
+    {
+        skin = mat4(0.0);
+        for (int i = 0; i < 4; ++i)
+            if (Bones[i] >= 0 && Bones[i] < 100)
+                skin += Weights[i] * BoneMtx[Bones[i]];
+    }
+    mat4 world = WorldMtx * skin * MeshMtx;
+    Frag_Normal = (world * vec4(Normal, 0.0)).xyz;
+    Frag_UV = UV;
+    Frag_View = -vec3(ViewMtx[0].z, ViewMtx[1].z, ViewMtx[2].z);
+    gl_Position = ViewProjMtx * world * vec4(Position, 1.0);
+}
+#endif
+#ifdef PIXEL
+in vec3 Frag_Normal;
+in vec2 Frag_UV;
+in vec3 Frag_View;
+layout (location = 0) out vec4 Out_Color;
+void main()
+{
+    vec3 n = normalize(Frag_Normal);
+#if DEBUG_MODE == 0
+    Out_Color = vec4(n * 0.5 + 0.5, 1.0);
+#else
+    vec2 cell = floor(Frag_UV * 8.0);
+    float check = mod(cell.x + cell.y, 2.0);
+    vec3 tint = vec3(fract(Frag_UV), 0.35);
+    float facing = 0.55 + 0.45 * abs(dot(n, normalize(Frag_View)));
+    Out_Color = vec4(mix(tint * 0.55, tint, check) * facing, 1.0);
+#endif
+}
+#endif
+)";
+        const char* names[2] = { "Normals", "Uvs" };
+        for (int i = 0; i < 2; ++i)
+        {
+            Shader shader;
+            shader.Build(String("#define DEBUG_MODE ") + std::to_string(i) + "\n" + SRC);
+            Resource<Shader> shaderRes(Resource<Shader>::MakeHandle(String("[engine]/Debug") + names[i] + ".shader"), shader);
+            Material material;
+            material.SetShader(shaderRes);
+            s_debug[i] = Resource<Material>(Resource<Material>::MakeHandle(String("[engine]/Debug") + names[i] + ".material"), material);
+        }
+    }
+
+    RenderContext::SetTarget(INVALID_GRAPHICS_HANDLE);
+    RenderContext::Clear(Vec4(0.13f, 0.13f, 0.15f, 1.0f), true);
+    RenderContext::SetupCamera();
+    if (mode == ViewDebugMode::NORMALS || mode == ViewDebugMode::UVS)
+    {
+        const Material& material = s_debug[mode == ViewDebugMode::NORMALS ? 0 : 1].GetData();
+        RenderContext::DrawRenderers(RenderQueue::ALL, ~0u, &material);
+    }
+    RenderContext::DrawGizmos();
 }
 
 void Renderer::Render()

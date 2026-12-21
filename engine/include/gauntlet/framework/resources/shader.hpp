@@ -8,11 +8,11 @@
 ENUM(ShaderPropertyType, FLOAT, COLOR, VECTOR, TEXTURE);
 ENUM(ShaderQueue, GEOMETRY, TRANSLUCENT); // not OPAQUE/TRANSPARENT: wingdi.h defines those
 
-// Declared in the shader source with annotations, e.g.
-//   // @property Tint color (1, 1, 1, 1)
-//   // @property Glow float 0.5 range(0, 4)
-//   // @property Scroll vector (0, 0, 1, 0)
-//   // @property Albedo texture white
+// Declared in the shader source with #pragma lines, e.g.
+//   #pragma property Tint color (1, 1, 1, 1)
+//   #pragma property Glow float 0.5 range(0, 4)
+//   #pragma property Scroll vector (0, 0, 1, 0)
+//   #pragma property Albedo texture white
 // The engine declares them for the shader: values live in a MaterialBuffer uniform block
 // (Tint, Glow, ... are #defines into it) and textures are samplers. Materials set the values.
 struct ShaderProperty
@@ -37,13 +37,13 @@ public:
 	GraphicsHandle GetVertex() const { return m_vertex; }
 	GraphicsHandle GetPixel() const { return m_pixel; }
 
-	// Set by a "// @blend alpha" or "// @blend additive" line in the shader source.
+	// Set by a "#pragma blend alpha" or "#pragma blend additive" line in the shader source.
 	// Blended materials draw after opaque geometry and don't cast shadows.
 	bool IsBlended() const { return m_blended; }
 	PipelineBlend GetBlend() const { return m_blend; }
 
-	// "// @cull none|back|front" (default back), "// @queue opaque|transparent" (blended shaders default to transparent),
-	// "// @depthwrite on|off" (blended shaders default to off).
+	// "#pragma cull none|back|front" (default back), "#pragma queue geometry|transparent" (blended shaders
+	// default to transparent), "#pragma depthwrite on|off" (blended shaders default to off).
 	PipelineFaceCull GetCull() const { return m_cull; }
 	ShaderQueue GetQueue() const { return m_queue; }
 	bool GetDepthWrite() const { return m_depthWrite; }
@@ -51,8 +51,12 @@ public:
 	const List<ShaderProperty>& GetProperties() const { return m_properties; }
 	const ShaderProperty* FindProperty(const String& name) const;
 
-	// Reads the annotations and builds the shader stages. Also used to hot-reload.
-	bool Build(const String& source);
+	// Reads the #pragma lines, puts in the files #include "file.glsl" lines name (next to path,
+	// or an [assets]/... path; each file once) and builds the shader stages.
+	bool Build(const String& source, const String& path = "");
+
+	// The shader's file, then each file it included, in the order the compiler numbers them.
+	const List<String>& GetSources() const { return m_includes; }
 
 private:
 	template <typename T>
