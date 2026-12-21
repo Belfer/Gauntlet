@@ -509,6 +509,11 @@ namespace
 
 void ScriptView::Initialize()
 {
+	Data::Declare<float>("Script Font Size", 14.0f, DataTarget::EDITOR, "The script editor's text size (Ctrl + mouse wheel).");
+	Data::Declare<bool>("Script Break On Error", true, DataTarget::EDITOR, "Whether a script error pauses the game in the debugger.");
+	Data::Declare<String>("Script Breakpoints", "", DataTarget::EDITOR, "The debugger's breakpoints, one file|line per line.");
+	Data::Declare<String>("Script Open Files", "", DataTarget::EDITOR, "The scripts open in the script editor.");
+
 	auto& s = S();
 	// The engine's classes are coloured like Wren's own
 	ImWren::AddClassNames({ "Time", "Log", "Data", "Input", "Key", "MouseButton", "Screen", "Math", "Vec2", "Vec3", "Vec4",

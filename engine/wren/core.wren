@@ -46,6 +46,16 @@ class Data {
     foreign static setFloat(name, value, target)
     foreign static setDouble(name, value, target)
     foreign static setString(name, value, target)
+
+    // Declare the settings a script owns, in Game.config(): the editor's Settings panel then
+    // shows their description and doesn't list them as unused.
+    //   Data.declareFloat("Music Volume", 0.8, DataTarget.system, "Music volume, 0 to 1")
+    foreign static declareBool(name, value, target, description)
+    foreign static declareInt(name, value, target, description)
+    foreign static declareUInt(name, value, target, description)
+    foreign static declareFloat(name, value, target, description)
+    foreign static declareDouble(name, value, target, description)
+    foreign static declareString(name, value, target, description)
 }
 
 class File {

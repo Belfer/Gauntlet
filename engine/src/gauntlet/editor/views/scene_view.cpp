@@ -93,6 +93,14 @@ static List<SceneDrawCommandData> g_drawCmds;
 
 void SceneView::Initialize()
 {
+    for (const char* axis : { "X", "Y", "Z" })
+    {
+        Data::Declare<float>(String("Scene View Cam Pos ") + axis, 0.0f, DataTarget::EDITOR, "Where the scene view's camera was left.");
+        Data::Declare<float>(String("Scene View Cam Rot ") + axis, 0.0f, DataTarget::EDITOR, "Where the scene view's camera was left looking, in degrees.");
+    }
+    Data::Declare<float>("Scene View Cam Look Speed", 0.5f, DataTarget::EDITOR, "How fast the fly camera turns with the mouse.");
+    Data::Declare<float>("Scene View Cam Move Speed", 25.0f, DataTarget::EDITOR, "How fast the fly camera moves, in metres a second (the mouse wheel scales it while flying).");
+
     f32 cpx = Data::GetFloat("Scene View Cam Pos X", 0, DataTarget::EDITOR);
     f32 cpy = Data::GetFloat("Scene View Cam Pos Y", 0, DataTarget::EDITOR);
     f32 cpz = Data::GetFloat("Scene View Cam Pos Z", 0, DataTarget::EDITOR);

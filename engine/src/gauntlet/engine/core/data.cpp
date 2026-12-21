@@ -295,3 +295,113 @@ const String& Data::GetFilepath(DataTarget target)
 	default: return no_path;
 	}
 }
+
+// ---------------------------------------------------------------------------------------------
+// Declarations
+
+namespace
+{
+	HashMap<String, SettingInfo>& Declarations()
+	{
+		static HashMap<String, SettingInfo> declarations;
+		return declarations;
+	}
+
+	String DeclarationKey(DataTarget target, DataType type, const String& name)
+	{
+		String key;
+		key.reserve(name.size() + 2);
+		key += (char)('0' + (int)target);
+		key += (char)('0' + (int)type);
+		key += name;
+		return key;
+	}
+
+	template <typename T>
+	bool GetTyped(DataTarget target, const String& name, DataValue& out)
+	{
+		const auto& storage = Data::GetDatabase(target).GetStorage<T>();
+		const auto it = storage.find(name);
+		if (it == storage.end())
+			return false;
+		out = it->second;
+		return true;
+	}
+}
+
+void Data::DeclareValue(const String& name, DataValue defaultValue, DataTarget target, const String& description,
+	std::initializer_list<const char*> oldNames)
+{
+	const DataType type = GetDataType(defaultValue);
+
+	// A renamed setting keeps the value saved under its old name.
+	for (const char* oldName : oldNames)
+	{
+		DataValue value;
+		if (!GetValue(target, type, oldName, value))
+			continue;
+		DataValue current;
+		if (!GetValue(target, type, name, current))
+		{
+			SetValue(target, name, value);
+			GAUNTLET_LOGI("Setting '{}' is now called '{}'.", oldName, name);
+		}
+		Remove(target, type, oldName);
+	}
+
+	DataValue current;
+	if (!GetValue(target, type, name, current))
+		SetValue(target, name, defaultValue);
+
+	SettingInfo& info = Declarations()[DeclarationKey(target, type, name)];
+	info.name = name;
+	info.target = target;
+	info.defaultValue = std::move(defaultValue);
+	info.description = description;
+}
+
+const SettingInfo* Data::FindSetting(DataTarget target, DataType type, const String& name)
+{
+	const auto& declarations = Declarations();
+	const auto it = declarations.find(DeclarationKey(target, type, name));
+	return it == declarations.end() ? nullptr : &it->second;
+}
+
+bool Data::TracksUsage(DataTarget target)
+{
+	return target != DataTarget::NONE && target != DataTarget::PLAYER;
+}
+
+bool Data::GetValue(DataTarget target, DataType type, const String& name, DataValue& out)
+{
+	switch (type)
+	{
+	case DataType::BOOL: return GetTyped<bool>(target, name, out);
+	case DataType::INT: return GetTyped<int>(target, name, out);
+	case DataType::UINT: return GetTyped<unsigned>(target, name, out);
+	case DataType::FLOAT: return GetTyped<float>(target, name, out);
+	case DataType::DOUBLE: return GetTyped<double>(target, name, out);
+	case DataType::STRING: return GetTyped<String>(target, name, out);
+	default: return false;
+	}
+}
+
+void Data::SetValue(DataTarget target, const String& name, const DataValue& value)
+{
+	std::visit([&](const auto& v) { Set<std::decay_t<decltype(v)>>(name, v, target); }, value);
+}
+
+void Data::Remove(DataTarget target, DataType type, const String& name)
+{
+	auto& db = GetDatabase(target);
+	switch (type)
+	{
+	case DataType::BOOL: db.GetStorage<bool>().erase(name); break;
+	case DataType::INT: db.GetStorage<int>().erase(name); break;
+	case DataType::UINT: db.GetStorage<unsigned>().erase(name); break;
+	case DataType::FLOAT: db.GetStorage<float>().erase(name); break;
+	case DataType::DOUBLE: db.GetStorage<double>().erase(name); break;
+	case DataType::STRING: db.GetStorage<String>().erase(name); break;
+	default: break;
+	}
+}

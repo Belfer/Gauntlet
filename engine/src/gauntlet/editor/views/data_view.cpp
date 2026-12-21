@@ -11,6 +11,8 @@
 #include <misc/cpp/imgui_stdlib.h>
 #include <IconsFontAwesome5.h>
 #include <algorithm>
+#include <cstdio>
+#include <variant>
 
 #if defined(GAUNTLET_PLATFORM_PC)
 #include <windows.h>
@@ -113,11 +115,10 @@ static void OpenFolder(const String& folder)
 }
 
 // A setting changed in this panel, so it can be undone. Settings aren't part of the scene.
-template <typename T>
 struct SettingEdit : public ICommand
 {
-	SettingEdit(DataTarget target, const String& key, T before, T after)
-		: target(target), key(key), before(std::move(before)), after(std::move(after)), label("setting " + key)
+	SettingEdit(DataTarget target, const String& key, DataValue before, DataValue after, const String& verb = "setting ")
+		: target(target), key(key), before(std::move(before)), after(std::move(after)), label(verb + key)
 	{}
 
 	void Do() override { Apply(after); }
@@ -125,16 +126,45 @@ struct SettingEdit : public ICommand
 	const String& GetLabel() const override { return label; }
 	bool ChangesScene() const override { return false; }
 
-	void Apply(const T& value)
+	void Apply(const DataValue& value)
 	{
-		Data::Set<T>(key, value, target);
+		Data::SetValue(target, key, value);
 		g_edited[target] = true;
 	}
 
 	DataTarget target;
 	String key;
-	T before;
-	T after;
+	DataValue before;
+	DataValue after;
+	String label;
+};
+
+// Unused settings taken out of their file; undo puts them back.
+struct SettingsRemove : public ICommand
+{
+	SettingsRemove(DataTarget target, List<std::pair<String, DataValue>> removed)
+		: target(target), removed(std::move(removed))
+	{
+		label = this->removed.size() == 1 ? "remove setting " + this->removed.front().first : "remove unused settings";
+	}
+
+	void Do() override
+	{
+		for (const auto& [key, value] : removed)
+			Data::Remove(target, GetDataType(value), key);
+		g_edited[target] = true;
+	}
+	void Undo() override
+	{
+		for (const auto& [key, value] : removed)
+			Data::SetValue(target, key, value);
+		g_edited[target] = true;
+	}
+	const String& GetLabel() const override { return label; }
+	bool ChangesScene() const override { return false; }
+
+	DataTarget target;
+	List<std::pair<String, DataValue>> removed;
 	String label;
 };
 
@@ -156,13 +186,53 @@ static PendingEdit<T>& Pending()
 	return pending;
 }
 
+static String Describe(const DataValue& value)
+{
+	return std::visit([](const auto& v) -> String
+	{
+		using T = std::decay_t<decltype(v)>;
+		if constexpr (std::is_same_v<T, String>) return v.empty() ? String("(empty)") : "\"" + v + "\"";
+		else if constexpr (std::is_same_v<T, bool>) return v ? "on" : "off";
+		else if constexpr (std::is_same_v<T, float> || std::is_same_v<T, double>) { char buf[32]; snprintf(buf, sizeof(buf), "%g", (double)v); return buf; }
+		else return std::to_string(v);
+	}, value);
+}
+
+// What a row asks for, done after the table is drawn.
+struct RowAction
+{
+	enum Kind { NONE, RESET, REMOVE, REMOVE_ALL } kind = NONE;
+	String key;
+	DataType type = DataType::NONE;
+};
+
 template <typename T>
-static bool EditRow(DataTarget target, HashMap<String, T>& storage, const String& key)
+static bool EditRow(DataTarget target, HashMap<String, T>& storage, const String& key, const SettingInfo* pInfo, bool unused, RowAction& action)
 {
 	ImGui::TableNextRow();
 	ImGui::TableNextColumn();
 	ImGui::AlignTextToFramePadding();
-	ImGui::TextUnformatted(key.c_str());
+	if (unused)
+		ImGui::TextDisabled("%s", key.c_str());
+	else
+		ImGui::TextUnformatted(key.c_str());
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+	{
+		ImGui::BeginTooltip();
+		ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+		if (pInfo)
+		{
+			ImGui::TextUnformatted(pInfo->description.c_str());
+			ImGui::TextDisabled("Default: %s", Describe(pInfo->defaultValue).c_str());
+		}
+		else
+		{
+			ImGui::TextUnformatted("Nothing in the engine, the editor or the game's scripts declares this setting, so this version doesn't use it. It stays in the file until you remove it.");
+		}
+		ImGui::PopTextWrapPos();
+		ImGui::EndTooltip();
+	}
+
 	ImGui::TableNextColumn();
 	ImGui::SetNextItemWidth(-FLT_MIN);
 	const String id = "##" + key;
@@ -184,42 +254,120 @@ static bool EditRow(DataTarget target, HashMap<String, T>& storage, const String
 	{
 		pending.open = false;
 		if (!(value == pending.before))
-			CommandHistory::Add(new SettingEdit<T>(target, key, pending.before, value));
+			CommandHistory::Add(new SettingEdit(target, key, DataValue(pending.before), DataValue(value)));
+	}
+
+	ImGui::TableNextColumn();
+	if (unused)
+	{
+		if (ImGui::SmallButton((ICON_FA_TRASH_ALT + id).c_str()))
+			action = { RowAction::REMOVE, key, Data::GetType<T>() };
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("Remove it from the file");
+	}
+	else if (pInfo && !(DataValue(value) == pInfo->defaultValue))
+	{
+		if (ImGui::SmallButton((ICON_FA_UNDO + id).c_str()))
+			action = { RowAction::RESET, key, Data::GetType<T>() };
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("Reset to the default: %s", Describe(pInfo->defaultValue).c_str());
 	}
 	return changed;
 }
 
-// Every setting of a target in one A-Z list, whatever its type.
+static bool DrawRow(DataTarget target, const String& key, DataType type, bool unused, RowAction& action)
+{
+	auto& db = Data::GetDatabase(target);
+	const SettingInfo* pInfo = Data::FindSetting(target, type, key);
+	switch (type)
+	{
+	case DataType::BOOL: return EditRow(target, db.GetStorage<bool>(), key, pInfo, unused, action);
+	case DataType::INT: return EditRow(target, db.GetStorage<int>(), key, pInfo, unused, action);
+	case DataType::UINT: return EditRow(target, db.GetStorage<unsigned>(), key, pInfo, unused, action);
+	case DataType::FLOAT: return EditRow(target, db.GetStorage<float>(), key, pInfo, unused, action);
+	case DataType::DOUBLE: return EditRow(target, db.GetStorage<double>(), key, pInfo, unused, action);
+	default: return EditRow(target, db.GetStorage<String>(), key, pInfo, unused, action);
+	}
+}
+
+// Every setting of a target in one A-Z list, whatever its type; the ones nothing declares last.
 static bool InspectDatabase(DataTarget target, const ImGuiTextFilter& filter)
 {
 	auto& db = Data::GetDatabase(target);
 
-	List<std::pair<String, int>> rows;
-	const auto collect = [&](const auto& storage, int type)
+	List<std::pair<String, DataType>> used;
+	List<std::pair<String, DataType>> unused;
+	const auto collect = [&](const auto& storage, DataType type)
 	{
 		for (const auto& entry : storage)
-			if (filter.PassFilter(entry.first.c_str()))
-				rows.emplace_back(entry.first, type);
+		{
+			if (!filter.PassFilter(entry.first.c_str()))
+				continue;
+			const bool isUnused = Data::TracksUsage(target) && !Data::FindSetting(target, type, entry.first);
+			(isUnused ? unused : used).emplace_back(entry.first, type);
+		}
 	};
-	collect(db.GetStorage<bool>(), 0);
-	collect(db.GetStorage<int>(), 1);
-	collect(db.GetStorage<unsigned>(), 2);
-	collect(db.GetStorage<float>(), 3);
-	collect(db.GetStorage<double>(), 4);
-	collect(db.GetStorage<String>(), 5);
-	std::sort(rows.begin(), rows.end());
+	collect(db.GetStorage<bool>(), DataType::BOOL);
+	collect(db.GetStorage<int>(), DataType::INT);
+	collect(db.GetStorage<unsigned>(), DataType::UINT);
+	collect(db.GetStorage<float>(), DataType::FLOAT);
+	collect(db.GetStorage<double>(), DataType::DOUBLE);
+	collect(db.GetStorage<String>(), DataType::STRING);
+	std::sort(used.begin(), used.end());
+	std::sort(unused.begin(), unused.end());
 
 	bool changed = false;
-	for (const auto& [key, type] : rows)
+	RowAction action;
+	for (const auto& [key, type] : used)
+		changed |= DrawRow(target, key, type, false, action);
+
+	if (!unused.empty())
 	{
-		switch (type)
+		ImGui::TableNextRow();
+		ImGui::TableNextColumn();
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextDisabled("Unused (%d)", (int)unused.size());
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("Settings saved in this file that nothing declares anymore.");
+		ImGui::TableNextColumn();
+		ImGui::TableNextColumn();
+		if (ImGui::SmallButton(ICON_FA_TRASH_ALT "##all"))
+			action = { RowAction::REMOVE_ALL, "", DataType::NONE };
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("Remove every unused setting%s", filter.IsActive() ? " the filter shows" : "");
+
+		for (const auto& [key, type] : unused)
+			changed |= DrawRow(target, key, type, true, action);
+	}
+
+	// Rows are drawn: now change the storage they were drawn from.
+	if (action.kind == RowAction::RESET)
+	{
+		const SettingInfo* pInfo = Data::FindSetting(target, action.type, action.key);
+		DataValue before;
+		if (pInfo && Data::GetValue(target, action.type, action.key, before))
 		{
-		case 0: changed |= EditRow(target, db.GetStorage<bool>(), key); break;
-		case 1: changed |= EditRow(target, db.GetStorage<int>(), key); break;
-		case 2: changed |= EditRow(target, db.GetStorage<unsigned>(), key); break;
-		case 3: changed |= EditRow(target, db.GetStorage<float>(), key); break;
-		case 4: changed |= EditRow(target, db.GetStorage<double>(), key); break;
-		default: changed |= EditRow(target, db.GetStorage<String>(), key); break;
+			auto* pCmd = new SettingEdit(target, action.key, before, pInfo->defaultValue, "reset ");
+			pCmd->Do();
+			CommandHistory::Add(pCmd);
+		}
+	}
+	else if (action.kind == RowAction::REMOVE || action.kind == RowAction::REMOVE_ALL)
+	{
+		List<std::pair<String, DataValue>> removed;
+		for (const auto& [key, type] : unused)
+		{
+			if (action.kind == RowAction::REMOVE && (key != action.key || type != action.type))
+				continue;
+			DataValue value;
+			if (Data::GetValue(target, type, key, value))
+				removed.emplace_back(key, value);
+		}
+		if (!removed.empty())
+		{
+			auto* pCmd = new SettingsRemove(target, std::move(removed));
+			pCmd->Do();
+			CommandHistory::Add(pCmd);
 		}
 	}
 	return changed;
@@ -270,10 +418,11 @@ static void InspectTarget(const char* title, const char* about, DataTarget targe
 		{
 			ImGui::TextDisabled("No settings yet.");
 		}
-		else if (ImGui::BeginTable("##settings", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable))
+		else if (ImGui::BeginTable("##settings", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable))
 		{
 			ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.45f);
 			ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.55f);
+			ImGui::TableSetupColumn("##actions", ImGuiTableColumnFlags_WidthFixed, ImGui::GetFrameHeight());
 
 			const bool changed = InspectDatabase(target, filter);
 			edited |= changed;

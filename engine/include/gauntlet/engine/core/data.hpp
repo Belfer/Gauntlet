@@ -6,6 +6,9 @@
 #include "gauntlet/engine/containers/list.hpp"
 #include "gauntlet/engine/containers/hash_map.hpp"
 
+#include <initializer_list>
+#include <variant>
+
 // TODO: This whole things needs to be redone, it was taken from Bojan's xs project
 // but it needs to be reworked whilst keeping the original intent of functionality.
 // Aka, a central data storage for various kinds of settings.
@@ -49,6 +52,23 @@ struct DataRecord
 
 	inline bool operator <(const DataRecord& other) const { return (name < other.name); }
 	template <class Archive> void serialize(Archive& archive) { archive(name, target, type, active); }
+};
+
+// Any setting's value, whatever its type: the variant's index is its DataType minus one.
+using DataValue = std::variant<bool, int, unsigned, float, double, String>;
+
+inline DataType GetDataType(const DataValue& value) { return (DataType)(value.index() + 1); }
+
+// A setting the code knows about: declared once by the code that owns it, so the Settings panel
+// can describe it, reset it to its default and tell it apart from settings nothing uses anymore.
+struct SettingInfo
+{
+	String name;
+	DataTarget target = DataTarget::NONE;
+	DataValue defaultValue;
+	String description;
+
+	DataType GetType() const { return GetDataType(defaultValue); }
 };
 
 class Database
@@ -111,6 +131,37 @@ public:
 
 	template <typename T>
 	static DataType GetType();
+
+	// Declares a setting: its default (stored when the file doesn't have it yet) and what it's for.
+	// Call it from the init of the code that owns the setting, after the settings are loaded.
+	// A setting that was renamed keeps its value: list its old names.
+	template <typename T>
+	static void Declare(const String& name, T defaultValue, DataTarget target, const String& description,
+		std::initializer_list<const char*> oldNames = {})
+	{
+		DeclareValue(name, DataValue(std::move(defaultValue)), target, description, oldNames);
+	}
+	static void DeclareValue(const String& name, DataValue defaultValue, DataTarget target, const String& description,
+		std::initializer_list<const char*> oldNames = {});
+
+	// The declaration of a setting of this type, or nullptr: a stored setting nothing declares is unused.
+	static const SettingInfo* FindSetting(DataTarget target, DataType type, const String& name);
+	// Whether the Settings panel calls a target's undeclared settings unused (not save games, whose
+	// keys are up to the game's scripts).
+	static bool TracksUsage(DataTarget target);
+
+	// Any type, for tools: reads a stored value (false when missing), stores one, removes one.
+	static bool GetValue(DataTarget target, DataType type, const String& name, DataValue& out);
+	static void SetValue(DataTarget target, const String& name, const DataValue& value);
+	static void Remove(DataTarget target, DataType type, const String& name);
+
+	// For scripts: Data.declareBool(name, default, target, description) and so on.
+	static void DeclareBool(const String& name, bool value, DataTarget target, const String& description) { Declare<bool>(name, value, target, description); }
+	static void DeclareInt(const String& name, int value, DataTarget target, const String& description) { Declare<int>(name, value, target, description); }
+	static void DeclareUInt(const String& name, unsigned value, DataTarget target, const String& description) { Declare<unsigned>(name, value, target, description); }
+	static void DeclareFloat(const String& name, float value, DataTarget target, const String& description) { Declare<float>(name, value, target, description); }
+	static void DeclareDouble(const String& name, double value, DataTarget target, const String& description) { Declare<double>(name, value, target, description); }
+	static void DeclareString(const String& name, String value, DataTarget target, const String& description) { Declare<String>(name, std::move(value), target, description); }
 
 	template <typename T>
 	static T& Get(const String& name, T value, DataTarget target)

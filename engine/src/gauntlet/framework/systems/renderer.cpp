@@ -348,6 +348,8 @@ static GraphicsHandle CreateShadowPipeline(GraphicsHandle vertShader, GraphicsHa
 
 void Renderer::Initialize()
 {
+    Data::Declare<String>("Render Pipeline", "", DataTarget::GAME, "The Wren RenderPipeline class that draws each frame. Empty: the built-in forward renderer.");
+
     m_impl = new Renderer::Impl();
 
     m_impl->constantBuffer = CreateUniformBuffer();

@@ -83,6 +83,12 @@ bool Window::Create()
 #endif
 	int width = Data::GetInt("Width", Data::GetInt("Window Width", 1280, DataTarget::GAME), DataTarget::SYSTEM);
 	int height = Data::GetInt("Height", Data::GetInt("Window Height", 720, DataTarget::GAME), DataTarget::SYSTEM);
+	// Declared after reading them: the player's size starts out as the project's.
+	Data::Declare<String>("Title", "Gauntlet", DataTarget::GAME, "The game's name: the window title, the packaged executable and the save folder (%APPDATA%/<Title>).");
+	Data::Declare<int>("Window Width", 1280, DataTarget::GAME, "The window's width the first time the game runs. After that it opens at the player's last size.");
+	Data::Declare<int>("Window Height", 720, DataTarget::GAME, "The window's height the first time the game runs. After that it opens at the player's last size.");
+	Data::Declare<int>("Width", width, DataTarget::SYSTEM, "The window's width when it was last closed.");
+	Data::Declare<int>("Height", height, DataTarget::SYSTEM, "The window's height when it was last closed.");
 	if (startScreen)
 	{
 		width = 960;

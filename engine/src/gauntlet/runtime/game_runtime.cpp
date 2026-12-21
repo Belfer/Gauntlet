@@ -126,6 +126,7 @@ bool Runtime::Initialize()
 	if (!File::IsPackaged() && !File::SetProject(s_project))
 		return false;
 	Data::Initialize();
+	Data::Declare<String>("Main Scene", "[assets]/main.scene", DataTarget::GAME, "The scene the game starts in.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	ResourceManager::Initialize();
 

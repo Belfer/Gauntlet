@@ -1067,6 +1067,14 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Data::SetFloat), &Data::SetFloat>(true, "setFloat(_,_,_)");
 			Script::BindFunction<decltype(&Data::SetDouble), &Data::SetDouble>(true, "setDouble(_,_,_)");
 			Script::BindFunction<decltype(&Data::SetString), &Data::SetString>(true, "setString(_,_,_)");
+
+			// Declared settings show in the editor with their description, and aren't listed as unused.
+			Script::BindFunction<decltype(&Data::DeclareBool), &Data::DeclareBool>(true, "declareBool(_,_,_,_)");
+			Script::BindFunction<decltype(&Data::DeclareInt), &Data::DeclareInt>(true, "declareInt(_,_,_,_)");
+			Script::BindFunction<decltype(&Data::DeclareUInt), &Data::DeclareUInt>(true, "declareUInt(_,_,_,_)");
+			Script::BindFunction<decltype(&Data::DeclareFloat), &Data::DeclareFloat>(true, "declareFloat(_,_,_,_)");
+			Script::BindFunction<decltype(&Data::DeclareDouble), &Data::DeclareDouble>(true, "declareDouble(_,_,_,_)");
+			Script::BindFunction<decltype(&Data::DeclareString), &Data::DeclareString>(true, "declareString(_,_,_,_)");
 		}
 		Script::EndClass();
 

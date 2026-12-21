@@ -285,6 +285,8 @@ bool Runtime::Initialize()
 	if (!File::SetProject(s_project))
 		return false;
 	Data::Initialize();
+	Data::Declare<String>("Main Scene", "[assets]/main.scene", DataTarget::GAME, "The scene the game starts in.");
+	Data::Declare<String>("Current Scene", "", DataTarget::EDITOR, "The scene open in the editor.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	ResourceManager::Initialize();
 

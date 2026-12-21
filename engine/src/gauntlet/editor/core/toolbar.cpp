@@ -220,6 +220,27 @@ bool Toolbar::ConsumeNextFrame()
 
 void Toolbar::Initialize()
 {
+	const auto panel = [](const char* name, bool shown, const char* what)
+	{
+		Data::Declare<bool>(String("Toolbar Show ") + name, shown, DataTarget::EDITOR, String("Whether the ") + what + " panel is open.");
+	};
+	Data::Declare<float>("Toolbar UI Scale", 1.0f, DataTarget::EDITOR, "The size of the editor's text and widgets (View > UI scale).");
+	panel("Types", false, "Types");
+	panel("Game", true, "Game");
+	panel("Scene", true, "Scene");
+	panel("Inspector", true, "Inspector");
+	panel("Assets", true, "Assets");
+	panel("Console", true, "Console");
+	Data::Declare<bool>("Toolbar Show Settings", false, DataTarget::EDITOR, "Whether the Settings panel is open.", { "Toolbar Show Data" });
+	panel("Profiler", false, "Profiler");
+	panel("Script", false, "Script Editor");
+	panel("Debugger", false, "Debugger");
+	Data::Declare<bool>("Toolbar Theme", Projects::GetLightTheme(), DataTarget::EDITOR, "Light theme (on) or dark (off).");
+	// File > Package game
+	Data::Declare<String>("Package Exclude", "*.fbx;*.png", DataTarget::GAME, "Asset files left out of packages, separated by ';' (source files the game doesn't load).");
+	Data::Declare<String>("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR, "Where File > Package game writes the package.");
+	Data::Declare<bool>("Package Zip", true, DataTarget::EDITOR, "Whether File > Package game also zips the package.");
+
 	ui_scale = Data::GetFloat("Toolbar UI Scale", 1.0f, DataTarget::EDITOR);
 
 	show_types = Data::GetBool("Toolbar Show Types", false, DataTarget::EDITOR);
@@ -228,7 +249,7 @@ void Toolbar::Initialize()
 	show_inspector = Data::GetBool("Toolbar Show Inspector", true, DataTarget::EDITOR);
 	show_assets = Data::GetBool("Toolbar Show Assets", true, DataTarget::EDITOR);
 	show_console = Data::GetBool("Toolbar Show Console", true, DataTarget::EDITOR);
-	show_data = Data::GetBool("Toolbar Show Data", false, DataTarget::EDITOR);
+	show_data = Data::GetBool("Toolbar Show Settings", false, DataTarget::EDITOR);
 	show_profiler = Data::GetBool("Toolbar Show Profiler", false, DataTarget::EDITOR);
 	show_script = Data::GetBool("Toolbar Show Script", false, DataTarget::EDITOR);
 	show_debug = Data::GetBool("Toolbar Show Debugger", false, DataTarget::EDITOR);
@@ -305,7 +326,7 @@ void Toolbar::Shutdown()
 	Data::SetBool("Toolbar Show Inspector", show_inspector, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Assets", show_assets, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Console", show_console, DataTarget::EDITOR);
-	Data::SetBool("Toolbar Show Data", show_data, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Settings", show_data, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Profiler", show_profiler, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Script", show_script, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Debugger", show_debug, DataTarget::EDITOR);
