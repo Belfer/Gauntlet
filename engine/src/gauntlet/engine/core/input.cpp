@@ -12,12 +12,16 @@ static GLFWgamepadstate prev_gamepad_state;
 static constexpr int nr_keys = 350;
 static bool keys_down[nr_keys];
 static bool prev_keys_down[nr_keys];
-static bool keys_down_changed[nr_keys];
+// State as the callbacks last reported it, and whether a press arrived since the last Poll.
+// Poll reads both, so a press and release within one frame still shows as down for one frame.
+static bool keys_latest[nr_keys];
+static bool keys_pressed_latch[nr_keys];
 
 static constexpr int nr_mousebuttons = 8;
 static bool mousebuttons_down[nr_mousebuttons];
 static bool prev_mousebuttons_down[nr_mousebuttons];
-static bool mousebuttons_down_changed[nr_mousebuttons];
+static bool mousebuttons_latest[nr_mousebuttons];
+static bool mousebuttons_pressed_latch[nr_mousebuttons];
 
 static float mousepos[2];
 static bool gamepad_connected;
@@ -44,8 +48,13 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 	if (key < 0 || key >= nr_keys)
 		return;
 
-	if (action == GLFW_PRESS || action == GLFW_RELEASE)
-		keys_down_changed[key] = true;
+	if (action == GLFW_PRESS)
+	{
+		keys_latest[key] = true;
+		keys_pressed_latch[key] = true;
+	}
+	else if (action == GLFW_RELEASE)
+		keys_latest[key] = false;
 }
 
 void mousebutton_callback(GLFWwindow* window, int button, int action, int mods)
@@ -53,8 +62,25 @@ void mousebutton_callback(GLFWwindow* window, int button, int action, int mods)
 	if (button < 0 || button >= nr_mousebuttons)
 		return;
 
-	if (action == GLFW_PRESS || action == GLFW_RELEASE)
-		mousebuttons_down_changed[button] = true;
+	if (action == GLFW_PRESS)
+	{
+		mousebuttons_latest[button] = true;
+		mousebuttons_pressed_latch[button] = true;
+	}
+	else if (action == GLFW_RELEASE)
+		mousebuttons_latest[button] = false;
+}
+
+void window_focus_callback(GLFWwindow* window, int focused)
+{
+	// Releases that happen while another window has focus never reach us, so drop everything
+	// held when focus leaves; otherwise a key let go after alt-tabbing away stays down.
+	if (focused)
+		return;
+	for (int i = 0; i < nr_keys; ++i)
+		keys_latest[i] = false;
+	for (int i = 0; i < nr_mousebuttons; ++i)
+		mousebuttons_latest[i] = false;
 }
 
 void Input::Initialize(void* device)
@@ -64,6 +90,7 @@ void Input::Initialize(void* device)
 	glfwSetCursorPosCallback(glfwWindow, cursor_position_callback);
 	glfwSetKeyCallback(glfwWindow, key_callback);
 	glfwSetMouseButtonCallback(glfwWindow, mousebutton_callback);
+	glfwSetWindowFocusCallback(glfwWindow, window_focus_callback);
 
 	Poll();
 }
@@ -81,21 +108,15 @@ void Input::Poll()
 	for (int i = 0; i < nr_keys; ++i)
 	{
 		prev_keys_down[i] = keys_down[i];
-		if (keys_down_changed[i])
-		{
-			keys_down[i] = !keys_down[i];
-			keys_down_changed[i] = false;
-		}
+		keys_down[i] = keys_latest[i] || keys_pressed_latch[i];
+		keys_pressed_latch[i] = false;
 	}
 
 	for (int i = 0; i < nr_mousebuttons; ++i)
 	{
 		prev_mousebuttons_down[i] = mousebuttons_down[i];
-		if (mousebuttons_down_changed[i])
-		{
-			mousebuttons_down[i] = !mousebuttons_down[i];
-			mousebuttons_down_changed[i] = false;
-		}
+		mousebuttons_down[i] = mousebuttons_latest[i] || mousebuttons_pressed_latch[i];
+		mousebuttons_pressed_latch[i] = false;
 	}
 
 	prev_gamepad_state = gamepad_state;
