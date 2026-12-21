@@ -1,4 +1,5 @@
 #include "gauntlet/editor/core/assets.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/thread.hpp>
@@ -94,6 +95,7 @@ void AssetManager::Shutdown()
 
 void AssetManager::Refresh()
 {
+    PROFILE_FUNCTION_IN(ProfileCategory::EDITOR);
     bool ready;
     {
         std::lock_guard<std::mutex> lock(g_mtx);

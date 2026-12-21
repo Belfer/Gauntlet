@@ -341,7 +341,7 @@ void Graphics::Shutdown()
 
 void Graphics::NewFrame()
 {
-    PROFILE_FUNCTION();
+    PROFILE_FUNCTION_IN(ProfileCategory::RENDER);
 
     i32 width, height;
     Window::GetSize(&width, &height);
@@ -360,7 +360,7 @@ void Graphics::NewFrame()
 
 void Graphics::EndFrame()
 {
-    PROFILE_FUNCTION();
+    PROFILE_FUNCTION_IN(ProfileCategory::RENDER);
 
     RebalanceMap(s_shaders);
     RebalanceMap(s_buffers);

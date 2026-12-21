@@ -1,4 +1,5 @@
 #include "gauntlet/editor/views/scene_view.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/core/command.hpp"
@@ -564,6 +565,7 @@ static void ShowOverlayBar()
 
 void SceneView::Present(bool& show)
 {
+    PROFILE_SECTION("Scene View");
     ObjectRef selected = Selection::GetSelected();
     EntityId deletedId = INVALID_ENTITY_ID;
 

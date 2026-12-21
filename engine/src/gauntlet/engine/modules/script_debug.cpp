@@ -1,4 +1,5 @@
 #include "gauntlet/engine/modules/script_debug.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include "gauntlet/engine/core/file.hpp"
 #include "gauntlet/engine/core/math.hpp"
@@ -143,6 +144,7 @@ bool ScriptDebug::Call(WrenVM* vm, WrenHandle* method, bool debuggable)
 
 void ScriptDebug::Tick()
 {
+	PROFILE_FUNCTION_IN(ProfileCategory::SCRIPTS);
 	if (Dbg().VM() != nullptr && Dbg().ResumePending())
 		Dbg().Resume();
 }

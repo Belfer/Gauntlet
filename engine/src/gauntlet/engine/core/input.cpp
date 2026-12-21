@@ -77,7 +77,7 @@ void Input::Shutdown(void* device)
 
 void Input::Poll()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::INPUT);
 	for (int i = 0; i < nr_keys; ++i)
 	{
 		prev_keys_down[i] = keys_down[i];

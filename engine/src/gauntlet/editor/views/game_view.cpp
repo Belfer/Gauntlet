@@ -1,4 +1,5 @@
 #include "gauntlet/editor/views/game_view.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include <gauntlet/engine/core/input.hpp>
 #include <gauntlet/engine/core/math.hpp>
@@ -136,6 +137,7 @@ void GameView::OnStop()
 
 void GameView::Present(bool& show, bool playing, bool paused)
 {
+	PROFILE_SECTION("Game View");
 	if (g_focusRequest)
 	{
 		ImGui::SetNextWindowFocus();

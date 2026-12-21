@@ -1,4 +1,5 @@
 #include "gauntlet/framework/systems/dynamics.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include "gauntlet/framework/components/transform.hpp"
 #include "gauntlet/framework/components/collider.hpp"
@@ -15,6 +16,7 @@ void Dynamics::Shutdown()
 
 void Dynamics::Update()
 {
+    PROFILE_SCOPE("Dynamics", ProfileCategory::PHYSICS);
     EntityManager::ForEach<Transform>(
         [&](Entity entity, Transform& trx)
         {
@@ -69,5 +71,6 @@ void Dynamics::Update()
 
 void Dynamics::Render()
 {
+	PROFILE_SCOPE("Physics Debug Draw", ProfileCategory::PHYSICS);
 	Physics::DebugDraw();
 }

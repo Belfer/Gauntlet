@@ -4,6 +4,7 @@
 #include "gauntlet/engine/core/guard.hpp"
 #include "gauntlet/engine/core/file.hpp"
 #include "gauntlet/engine/core/profiler.hpp"
+#include "gauntlet/engine/core/time.hpp"
 #include "gauntlet/engine/containers/pool.hpp"
 
 #include <utility>

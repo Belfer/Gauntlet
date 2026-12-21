@@ -1,4 +1,5 @@
 #include "gauntlet/framework/gameobject.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/core/file.hpp>
@@ -604,6 +605,7 @@ Scene& Scene::GetCurrent()
 
 void Scene::Update()
 {
+	PROFILE_SCOPE("GameObjects", ProfileCategory::SCRIPTS);
 	// Ensure all gameobjects are started before update
 	List<GameObjectBase*> added = m_pendingAdded;
 	while (!added.empty())

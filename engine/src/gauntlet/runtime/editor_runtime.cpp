@@ -223,9 +223,9 @@ int Runtime::Launch(int argc, char** argv)
 
 	while (IsRunning())
 	{
-		PROFILE_SECTION("Application");
+		// Closes the last frame's profile before any of this frame's scopes open.
+		Profiler::NewFrame();
 
-		Profiler::Update();
 		Script::CollectGarbage();
 		Time::Update();
 		Window::PollEvents();

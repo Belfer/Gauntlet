@@ -177,13 +177,13 @@ void* Window::GetDevicePtr()
 
 void Window::PollEvents()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::INPUT);
 	glfwPollEvents();
 }
 
 void Window::Display()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::PRESENT);
 
 #ifdef GAUNTLET_GRAPHICS_OPENGL_BACKEND
 	glfwSwapBuffers(pWindow);

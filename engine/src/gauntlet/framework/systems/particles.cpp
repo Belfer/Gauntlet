@@ -1,4 +1,5 @@
 #include "gauntlet/framework/systems/particles.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 #include "gauntlet/framework/systems/render_context.hpp"
 
 #include <gauntlet/engine/containers/list.hpp>
@@ -201,6 +202,7 @@ void Particles::Clear()
 
 void Particles::Update(f32 deltaTime)
 {
+    PROFILE_SCOPE("Particles", ProfileCategory::PARTICLES);
     if (g_particles == nullptr)
         return;
 

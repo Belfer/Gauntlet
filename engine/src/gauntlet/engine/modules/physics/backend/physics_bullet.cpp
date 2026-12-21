@@ -1,4 +1,5 @@
 #include "gauntlet/engine/modules/physics.hpp"
+#include "gauntlet/engine/core/profiler.hpp"
 
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/time.hpp"
@@ -197,6 +198,7 @@ void Physics::Shutdown()
 
 void Physics::Tick()
 {
+	PROFILE_SCOPE("Physics Step", ProfileCategory::PHYSICS);
     //g_accumulator += Time::GetDeltaTime();
     //while (g_accumulator >= g_fixedTimeStep)
     {

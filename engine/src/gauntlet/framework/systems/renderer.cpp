@@ -503,6 +503,7 @@ void Renderer::Shutdown()
 
 void Renderer::UpdateAnimators()
 {
+    PROFILE_SCOPE("Animators", ProfileCategory::ANIMATION);
     EntityManager::ForEach<Animator>(
         [&](Entity entity, Animator& anim)
         {
@@ -548,6 +549,7 @@ void Renderer::ClearOutput()
 
 void Renderer::UpdateCameras()
 {
+    PROFILE_SECTION("Cameras");
     m_impl->views.clear();
 
     EntityManager::ForEach<Transform, Camera>(
@@ -572,6 +574,7 @@ void Renderer::UpdateCameras()
 
 void Renderer::UpdateLights()
 {
+    PROFILE_SECTION("Lights");
     m_impl->lights.clear();
 
     EntityManager::ForEach<Transform, Light>(
@@ -596,6 +599,7 @@ void Renderer::UpdateLights()
 
 void Renderer::Update()
 {
+    PROFILE_FUNCTION_IN(ProfileCategory::RENDER);
     UpdateAnimators();
     UpdateCameras();
     UpdateLights();
@@ -605,6 +609,7 @@ void Renderer::Update()
 
 void Renderer::CollectDrawCommands()
 {
+    PROFILE_SECTION("Collect Draws");
     m_impl->drawCmds.clear();
 
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
@@ -896,6 +901,7 @@ void Renderer::BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat
 
 void Renderer::RenderView(const ::RenderView& view)
 {
+    PROFILE_SECTION("View");
     RenderContext::Begin(this, view);
 
     const String& pipeline = Data::GetString("Render Pipeline", "", DataTarget::GAME);
@@ -961,6 +967,7 @@ void main()
 
 void Renderer::Render()
 {
+    PROFILE_FUNCTION_IN(ProfileCategory::RENDER);
     CollectDrawCommands();
     Graphics::UpdateDebugLines();
 
@@ -1165,12 +1172,14 @@ void RenderContext::Clear(const Vec4& color, bool depth)
 
 void RenderContext::ClearBackground()
 {
+    PROFILE_SECTION("Clear");
     const Vec3 hdr = DisplayToHdr(Vec3(CLEAR_COLOR[0], CLEAR_COLOR[1], CLEAR_COLOR[2]));
     Clear(Vec4(hdr.x, hdr.y, hdr.z, 1.0f), true);
 }
 
 void RenderContext::DrawShadows()
 {
+    PROFILE_SECTION("Shadows");
     if (!s_renderer)
         return;
     s_renderer->RenderShadows(s_view.position);
@@ -1185,23 +1194,27 @@ void RenderContext::SetupCamera()
 
 void RenderContext::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial)
 {
+    PROFILE_SECTION("Draw Renderers");
     if (s_renderer)
         s_renderer->DrawRenderers(queue, layerMask, overrideMaterial);
 }
 
 void RenderContext::DrawSky()
 {
+    PROFILE_SECTION("Sky");
     if (s_renderer)
         s_renderer->DrawSky(s_view.position, s_view.viewProjMtx);
 }
 
 void RenderContext::DrawParticles()
 {
+    PROFILE_SCOPE("Draw Particles", ProfileCategory::PARTICLES);
     Particles::Render(s_view.viewMtx, s_view.viewProjMtx);
 }
 
 void RenderContext::DrawGizmos()
 {
+    PROFILE_SECTION("Gizmos");
     Graphics::DrawDebugLines(s_view.viewProjMtx);
 }
 
@@ -1212,6 +1225,7 @@ void RenderContext::SetGlobalTexture(const String& name, GraphicsHandle texture)
 
 void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Material& material)
 {
+    PROFILE_SECTION("Blit");
     if (!s_renderer)
         return;
 

@@ -565,7 +565,7 @@ void Script::Shutdown()
 
 void Script::Update()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::SCRIPTS);
 
 	if (s_initialized && !s_error && s_gameClass && !ScriptDebug::IsPaused())
 	{
@@ -577,7 +577,7 @@ void Script::Update()
 
 void Script::Render()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::SCRIPTS);
 
 	if (s_initialized && !s_error && s_gameClass && !ScriptDebug::IsPaused())
 	{
@@ -589,13 +589,14 @@ void Script::Render()
 
 void Script::CollectGarbage()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::SCRIPTS);
 	if (!ScriptDebug::IsPaused())
 		wrenCollectGarbage(s_vm);
 }
 
 bool Script::RenderPipeline(const String& className)
 {
+	PROFILE_SECTION("Render Pipeline");
 	if (!s_vm || !s_initialized || s_error || ScriptDebug::IsPaused() || !s_pipelineRenderMethod || !s_renderContextClass)
 		return false;
 

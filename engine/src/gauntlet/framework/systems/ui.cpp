@@ -1,4 +1,5 @@
 #include "gauntlet/framework/systems/ui.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/macros.hpp>
@@ -335,6 +336,7 @@ void UI::SetCamera(const Mat4& viewProj, f32 viewportWidth, f32 viewportHeight)
 
 void UI::Render()
 {
+    PROFILE_SCOPE("Game UI", ProfileCategory::UI);
     if (g_ui == nullptr || g_ui->batch.empty() || g_ui->pipeline == INVALID_GRAPHICS_HANDLE)
     {
         Clear();

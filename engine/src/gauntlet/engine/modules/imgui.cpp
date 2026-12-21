@@ -114,6 +114,7 @@ void ImGuiImpl::Shutdown()
 
 void ImGuiImpl::NewFrame()
 {
+	PROFILE_FUNCTION_IN(ProfileCategory::UI);
     ImGui_ImplGlfw_NewFrame();
     ImGui_ImplOpenGL3_NewFrame();
     ImGui::NewFrame();
@@ -121,6 +122,7 @@ void ImGuiImpl::NewFrame()
 
 void ImGuiImpl::EndFrame()
 {
+	PROFILE_FUNCTION_IN(ProfileCategory::UI);
     GraphicsHandle renderTarget = Graphics::GetCurrentBackBufferRT();
     GraphicsHandle depthStencil = Graphics::GetDepthBuffer();
     Graphics::SetRenderTarget(renderTarget, depthStencil);
@@ -1835,6 +1837,7 @@ void ImGuiImpl::Shutdown()
 
 void ImGuiImpl::NewFrame()
 {
+	PROFILE_FUNCTION_IN(ProfileCategory::UI);
     //ImGuiImpl_WindowNewFrame();
     //
     //// Start the Dear ImGui frame
@@ -1843,6 +1846,7 @@ void ImGuiImpl::NewFrame()
 
 void ImGuiImpl::EndFrame()
 {
+	PROFILE_FUNCTION_IN(ProfileCategory::UI);
     //int w, h;
     //Window::GetSize(&w, &h);
     //

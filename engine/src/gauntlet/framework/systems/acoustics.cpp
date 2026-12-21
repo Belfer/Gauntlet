@@ -1,4 +1,5 @@
 #include "gauntlet/framework/systems/acoustics.hpp"
+#include <gauntlet/engine/core/profiler.hpp>
 
 #include "gauntlet/framework/components/audio_listener.hpp"
 #include "gauntlet/framework/components/transform.hpp"
@@ -15,6 +16,7 @@ void Acoustics::Shutdown()
 
 void Acoustics::Update()
 {
+    PROFILE_SCOPE("Acoustics", ProfileCategory::AUDIO);
     // The (first) entity with an AudioListener is the ears of the scene.
     bool found = false;
     EntityManager::ForEach<AudioListener, Transform>(

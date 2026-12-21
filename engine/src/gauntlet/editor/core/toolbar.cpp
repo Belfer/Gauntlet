@@ -633,7 +633,7 @@ static void Shortcuts()
 
 void Toolbar::Present()
 {
-	PROFILE_FUNCTION();
+	PROFILE_FUNCTION_IN(ProfileCategory::EDITOR);
 
 	ok_timer -= Time::GetUnscaledDeltaTime();
 	maximized_hint -= Time::GetUnscaledDeltaTime();
