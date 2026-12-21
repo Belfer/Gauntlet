@@ -102,7 +102,7 @@ namespace
 	// The engine's own script API is shown read-only.
 	bool IsEngineModule(const String& path)
 	{
-		static const String root = Norm(String(GAUNTLET_PATH) + "/wren/");
+		static const String root = Norm(File::GetEngineDir() + "/wren/");
 		return path.rfind(root, 0) == 0;
 	}
 

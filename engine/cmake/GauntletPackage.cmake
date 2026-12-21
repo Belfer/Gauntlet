@@ -6,6 +6,15 @@
 #       GauntletEditor  the editor (when GAUNTLET_BUILD_EDITOR is on): GauntletEditor <path/Name.project>,
 #                       or the start screen without one
 #
+#   gauntlet_install_editor (<path/Name.project>)
+#       Install rules (component "editor") for a release of the engine itself, with that
+#       project as its sample; CPack makes the Windows installer from them (see the top
+#       CMakeLists.txt and .github/workflows/build.yml):
+#           <prefix>/GauntletEditor[.exe], Gauntlet[.exe]   the editor and the player it packages
+#           <prefix>/engine/{resources,wren,fonts}          the engine's own files (File::GetEngineDir)
+#           <prefix>/samples/<Name>/                         the sample project (File::GetDefaultProject)
+#           <prefix>/LICENSE.txt, README.md
+#
 #   gauntlet_package_project (<path/Name.project>)
 #       Install rules for one project, so CMake can package it too:
 #           cmake --workflow --preset package
@@ -106,4 +115,29 @@ function (gauntlet_package_project PROJECT_FILE)
 	set (CPACK_COMPONENTS_ALL game PARENT_SCOPE)
 	set (CPACK_ARCHIVE_COMPONENT_INSTALL ON PARENT_SCOPE)
 	set (CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE PARENT_SCOPE)
+endfunction ()
+
+function (gauntlet_install_editor PROJECT_FILE)
+	get_filename_component (project_dir "${PROJECT_FILE}" DIRECTORY)
+	get_filename_component (project_name "${PROJECT_FILE}" NAME_WE)
+	set (engine_dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/..")
+
+	install (TARGETS GauntletEditor Gauntlet RUNTIME DESTINATION . COMPONENT editor)
+	# The MSVC runtime: next to the editor so it runs without a redistributable, and in
+	# redist/ for the packager to ship with games.
+	if (GAUNTLET_RUNTIME_LIBS)
+		install (PROGRAMS ${GAUNTLET_RUNTIME_LIBS} DESTINATION . COMPONENT editor)
+		install (PROGRAMS ${GAUNTLET_RUNTIME_LIBS} DESTINATION redist COMPONENT editor)
+	endif ()
+
+	install (DIRECTORY "${engine_dir}/resources" "${engine_dir}/wren" DESTINATION engine COMPONENT editor
+		PATTERN "CMakeLists.txt" EXCLUDE PATTERN "*.rc" EXCLUDE)
+	install (FILES ${GAUNTLET_EDITOR_FONTS} DESTINATION engine/fonts COMPONENT editor)
+
+	# The sample, without its per-user editor state or packaged games.
+	install (FILES "${PROJECT_FILE}" DESTINATION "samples/${project_name}" COMPONENT editor)
+	install (DIRECTORY "${project_dir}/assets" DESTINATION "samples/${project_name}" COMPONENT editor)
+
+	install (FILES "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION . RENAME LICENSE.txt COMPONENT editor)
+	install (FILES "${CMAKE_SOURCE_DIR}/README.md" DESTINATION . COMPONENT editor)
 endfunction ()

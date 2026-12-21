@@ -6,6 +6,8 @@ My C++ game engine, with an integrated editor, Wren scripting and a script debug
 
 <br clear="left">
 
+**[Website, docs and tutorials](https://belfer.github.io/Gauntlet/)** · **[Download](https://belfer.github.io/Gauntlet/download)** (Windows installer or portable zip, Linux)
+
 The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), which gave the engine its name.
 
 ![Gameplay](docs/media/gameplay.gif)
@@ -168,10 +170,11 @@ New projects start with an empty main scene and the engine's built-in render pip
 
 | Folder | What |
 |---|---|
-| `engine/` | The engine, the editor and their libraries (`engine/extern`, submodules; Wren comes with ImWren) |
+| `engine/` | The engine, the editor and their libraries (`engine/extern`, submodules) |
 | `demo/` | Dungeon, the demo project, and the tools that generate its levels and music |
 | `tools/` | `make_icon.py`, which draws the app icon |
 | `docs/` | Screenshots for this page |
+| `website/` | The website: docs, tutorials and the download page ([Docusaurus](https://docusaurus.io)) |
 
 ## Build
 
@@ -191,6 +194,12 @@ On Linux, install the dependencies first, then use the `linux-debug` or `linux-r
 sudo apt-get install cmake build-essential libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
 cmake --preset linux-release && cmake --build --preset linux-release
 ```
+
+## Releases
+
+Pushing a version tag (`git tag -a v1.0.0 -m "..."`, then `git push origin v1.0.0`) builds Windows and Linux on GitHub Actions ([release.yml](.github/workflows/release.yml)) and publishes a release with the Windows installer and portable zip, the Linux archive and their checksums. The tag must match `project(Gauntlet VERSION ...)` in `CMakeLists.txt`. The website redeploys after it, so the download page lists the new version.
+
+A release folder holds `GauntletEditor`, `Gauntlet`, `engine/` (the editor's resources, the engine's Wren modules and fonts) and `samples/Dungeon/`; `cmake --install <build> --config Release --component editor --prefix <folder>` makes one.
 
 ## Packaging
 
@@ -216,7 +225,7 @@ Edit any of them in the editor's Settings panel. The files are plain JSON with s
 
 ## Notes
 
-- The engine started from the version that shipped with the game's v0.1.1 release. Wren and its debugger come from ImWren, a submodule like the other libraries.
+- The engine started from the version that shipped with the game's v0.1.1 release. Wren is the [Belfer/wren](https://github.com/Belfer/wren) fork (branch `debugger-hooks`), and the script editor and debugger come from [ImWren](https://github.com/Belfer/ImWren); both are submodules like the other libraries.
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
-- Linux and Raspberry Pi builds are a work in progress.
+- Releases are built for Windows and Linux. Raspberry Pi (OpenGL ES) builds are a work in progress.

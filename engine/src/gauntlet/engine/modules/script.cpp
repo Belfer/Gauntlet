@@ -362,7 +362,7 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 }
 
 #if defined GAUNTLET_DEBUG_BUILD || defined GAUNTLET_EDITOR_BUILD
-#define LOAD_ENGINE_MODULE(ModuleName) { ScriptDebug::NoteModule(#ModuleName, GAUNTLET_PATH"/wren/"#ModuleName".wren", false); String src = File::ReadTextFile(GAUNTLET_PATH"/wren/"#ModuleName".wren"); WrenCompile(s_vm, #ModuleName, src.c_str()); }
+#define LOAD_ENGINE_MODULE(ModuleName) { const String path = File::GetEngineDir() + "/wren/" #ModuleName ".wren"; ScriptDebug::NoteModule(#ModuleName, path, false); String src = File::ReadTextFile(path); WrenCompile(s_vm, #ModuleName, src.c_str()); }
 
 #else
 extern "C" {

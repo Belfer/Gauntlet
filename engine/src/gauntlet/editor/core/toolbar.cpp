@@ -39,6 +39,7 @@
 #include <IconsFontAwesome5.h>
 
 #include <cmath>
+#include <filesystem>
 #include <cstdlib>
 #include <cstring>
 
@@ -261,6 +262,13 @@ void Toolbar::Initialize()
 	InspectorView::Initialize();
 	ScriptView::Initialize();
 }
+// An editor font: engine/fonts/ in a release, else where the build found it.
+static String FontFile(const char* builtPath)
+{
+	const String installed = File::GetEngineDir() + "/fonts/" + std::filesystem::u8path(builtPath).filename().u8string();
+	return File::Exists(installed) ? installed : String(builtPath);
+}
+
 
 void Toolbar::InitializeStyle(bool lightTheme)
 {
@@ -276,31 +284,31 @@ void Toolbar::InitializeStyle(bool lightTheme)
 	ImFontConfig config;
 	config.OversampleH = 8;
 	config.OversampleV = 8;
-	io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS, fontSize * uiScale, &config);
+	io.Fonts->AddFontFromFileTTF(FontFile(FREE_FONTS_DROID_SANS).c_str(), fontSize * uiScale, &config);
 
 	static const ImWchar icons_ranges[] = { ICON_MIN_FA, ICON_MAX_FA, 0 }; // will not be copied by AddFont* so keep in scope.
 	config.MergeMode = true;
 	config.OversampleH = 8;
 	config.OversampleV = 8;
-	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &config, icons_ranges);
+	io.Fonts->AddFontFromFileTTF(FontFile(FONT_AWESOME_6_FREE_SOLID_900).c_str(), iconSize * uiScale, &config, icons_ranges);
 
 	// Large icons are rasterized at their display size instead of scaling the small font up.
 	ImFontConfig largeConfig;
 	largeConfig.OversampleH = 2;
 	largeConfig.OversampleV = 2;
-	g_largeIconFont = io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, 44.0f * uiScale, &largeConfig, icons_ranges);
+	g_largeIconFont = io.Fonts->AddFontFromFileTTF(FontFile(FONT_AWESOME_6_FREE_SOLID_900).c_str(), 44.0f * uiScale, &largeConfig, icons_ranges);
 
 	// Code fonts for the script editor (each with the icons merged in)
 	ImFontConfig codeConfig;
 	codeConfig.OversampleH = 4;
 	codeConfig.OversampleV = 4;
-	g_monoFont = io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS_MONO, 14.0f * uiScale, &codeConfig);
+	g_monoFont = io.Fonts->AddFontFromFileTTF(FontFile(FREE_FONTS_DROID_SANS_MONO).c_str(), 14.0f * uiScale, &codeConfig);
 	codeConfig.MergeMode = true;
-	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &codeConfig, icons_ranges);
+	io.Fonts->AddFontFromFileTTF(FontFile(FONT_AWESOME_6_FREE_SOLID_900).c_str(), iconSize * uiScale, &codeConfig, icons_ranges);
 	codeConfig.MergeMode = false;
-	g_boldFont = io.Fonts->AddFontFromFileTTF(FREE_FONTS_DROID_SANS_BOLD, fontSize * uiScale, &codeConfig);
+	g_boldFont = io.Fonts->AddFontFromFileTTF(FontFile(FREE_FONTS_DROID_SANS_BOLD).c_str(), fontSize * uiScale, &codeConfig);
 	codeConfig.MergeMode = true;
-	io.Fonts->AddFontFromFileTTF(FONT_AWESOME_6_FREE_SOLID_900, iconSize * uiScale, &codeConfig, icons_ranges);
+	io.Fonts->AddFontFromFileTTF(FontFile(FONT_AWESOME_6_FREE_SOLID_900).c_str(), iconSize * uiScale, &codeConfig, icons_ranges);
 }
 
 ImFont* Toolbar::GetLargeIconFont()

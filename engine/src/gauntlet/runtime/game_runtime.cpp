@@ -71,10 +71,8 @@ int Runtime::Launch(int argc, char** argv)
 	// A packaged game reads the data next to it. Otherwise: Gauntlet <path/Name.project>,
 	// or the demo when started without one.
 	s_project = FindProjectArgument(argc, argv);
-#ifdef GAUNTLET_DEFAULT_PROJECT
 	if (s_project.empty())
-		s_project = GAUNTLET_DEFAULT_PROJECT;
-#endif
+		s_project = File::GetDefaultProject();
 
 	if (!Initialize())
 		return EXIT_FAILURE;

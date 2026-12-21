@@ -155,6 +155,15 @@ if (GAUNTLET_BUILD_EDITOR)
 	target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS_BOLD="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans/TTF/DroidSans-Bold.ttf")
 	target_compile_definitions (FreeFonts INTERFACE FREE_FONTS_DROID_SANS_MONO="${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans Mono/TTF/DroidSansMono.ttf")
 
+	# The fonts the editor loads, for a release (engine/fonts, see gauntlet_install_editor).
+	set (GAUNTLET_EDITOR_FONTS
+		"${CMAKE_CURRENT_SOURCE_DIR}/Font-Awesome/otfs/Font Awesome 6 Free-Solid-900.otf"
+		"${CMAKE_CURRENT_SOURCE_DIR}/Font-Awesome/LICENSE.txt"
+		"${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans/TTF/DroidSans.ttf"
+		"${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans/TTF/DroidSans-Bold.ttf"
+		"${CMAKE_CURRENT_SOURCE_DIR}/free-fonts/Droid/Droid Sans Mono/TTF/DroidSansMono.ttf"
+		CACHE INTERNAL "")
+
 endif ()
 
 # Wren: the wren submodule, Belfer/wren on branch debugger-hooks (upstream Wren plus the

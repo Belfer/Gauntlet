@@ -84,6 +84,11 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	add_compile_definitions (GAUNTLET_PLATFORM_LINUX)
 endif ()
 
+# The version, from project(Gauntlet VERSION ...) (see core/version.hpp).
+if (DEFINED Gauntlet_VERSION_MAJOR)
+	add_compile_definitions (GAUNTLET_VERSION_MAJOR=${Gauntlet_VERSION_MAJOR} GAUNTLET_VERSION_MINOR=${Gauntlet_VERSION_MINOR} GAUNTLET_VERSION_DEV=${Gauntlet_VERSION_PATCH})
+endif ()
+
 # Per configuration, so multi-config generators (Visual Studio) get it right too.
 add_compile_definitions ($<IF:$<CONFIG:Debug>,GAUNTLET_DEBUG_BUILD,GAUNTLET_RELEASE_BUILD>)
 

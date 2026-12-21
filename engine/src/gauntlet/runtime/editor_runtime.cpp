@@ -53,14 +53,13 @@ String Runtime::RunLauncher()
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	Projects::Load();
 
-#ifdef GAUNTLET_DEFAULT_PROJECT
-	// A fresh checkout lists the demo.
-	if (Projects::GetRecent().empty() && File::Exists(GAUNTLET_DEFAULT_PROJECT))
+	// A fresh checkout or install lists the demo.
+	const String demo = File::GetDefaultProject();
+	if (Projects::GetRecent().empty() && !demo.empty())
 	{
-		Projects::AddRecent(GAUNTLET_DEFAULT_PROJECT);
+		Projects::AddRecent(demo);
 		Projects::Save();
 	}
-#endif
 
 	if (!Window::Create())
 		return "";
