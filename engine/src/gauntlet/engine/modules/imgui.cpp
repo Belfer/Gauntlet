@@ -13,6 +13,20 @@
 #include <backends/imgui_impl_sdl2.h>
 #include <backends/imgui_impl_opengl3.h>
 
+static float s_dpiScale = 1.0f;
+
+float ImGuiImpl::GetDpiScale()
+{
+    return s_dpiScale;
+}
+
+void ImGuiImpl::ApplyDpiScale()
+{
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.ScaleAllSizes(s_dpiScale);
+    style.FontScaleDpi = s_dpiScale; // fonts are rasterized at the scaled size, so they stay sharp
+}
+
 bool ImGuiImpl::Initialize(void* device)
 {
     SDL_Window* sdlWindow = (SDL_Window*)device;
@@ -45,6 +59,10 @@ bool ImGuiImpl::Initialize(void* device)
         GAUNTLET_LOGE("Failed to initialize ImGui SDL2 backend!");
         return false;
     }
+
+    s_dpiScale = ImGui_ImplSDL2_GetContentScaleForWindow(sdlWindow);
+    GAUNTLET_LOGI("UI scale for the monitor's DPI: {}", s_dpiScale);
+    ApplyDpiScale();
 
     // GLSL ES 3.00 runs on every context the window can make (ES 3.0 and newer).
     if (!ImGui_ImplOpenGL3_Init("#version 300 es\n"))

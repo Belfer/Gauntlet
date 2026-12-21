@@ -9,13 +9,20 @@
 #include <algorithm>
 #include <iterator>
 
+// Events update the *_held arrays as they arrive (before Poll); Poll then moves last frame's
+// state into prev and takes the new one. A press is latched, so a key pressed and released
+// between two frames still counts as down for one frame.
 static constexpr int nr_keys = 350;
 static bool keys_down[nr_keys];
 static bool prev_keys_down[nr_keys];
+static bool keys_held[nr_keys];
+static bool keys_pressed[nr_keys];
 
 static constexpr int nr_mousebuttons = 8;
 static bool mousebuttons_down[nr_mousebuttons];
 static bool prev_mousebuttons_down[nr_mousebuttons];
+static bool mousebuttons_held[nr_mousebuttons];
+static bool mousebuttons_pressed[nr_mousebuttons];
 
 static float mousepos[2];
 
@@ -141,7 +148,10 @@ void Input::HandleEvent(const void* pEvent)
 	{
 		const int key = ToKey(event.key.keysym.scancode);
 		if (key >= 0 && key < nr_keys)
-			keys_down[key] = event.type == SDL_KEYDOWN;
+		{
+			keys_held[key] = event.type == SDL_KEYDOWN;
+			keys_pressed[key] |= event.type == SDL_KEYDOWN;
+		}
 		break;
 	}
 	case SDL_MOUSEBUTTONDOWN:
@@ -149,7 +159,10 @@ void Input::HandleEvent(const void* pEvent)
 	{
 		const int button = ToMouseButton(event.button.button);
 		if (button >= 0 && button < nr_mousebuttons)
-			mousebuttons_down[button] = event.type == SDL_MOUSEBUTTONDOWN;
+		{
+			mousebuttons_held[button] = event.type == SDL_MOUSEBUTTONDOWN;
+			mousebuttons_pressed[button] |= event.type == SDL_MOUSEBUTTONDOWN;
+		}
 		break;
 	}
 	case SDL_MOUSEMOTION:
@@ -180,8 +193,8 @@ void Input::HandleEvent(const void* pEvent)
 		// Keys held while the window loses focus never see their release.
 		if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
 		{
-			std::fill(std::begin(keys_down), std::end(keys_down), false);
-			std::fill(std::begin(mousebuttons_down), std::end(mousebuttons_down), false);
+			std::fill(std::begin(keys_held), std::end(keys_held), false);
+			std::fill(std::begin(mousebuttons_held), std::end(mousebuttons_held), false);
 		}
 		break;
 	default:
@@ -192,8 +205,18 @@ void Input::HandleEvent(const void* pEvent)
 void Input::Poll()
 {
 	PROFILE_FUNCTION_IN(ProfileCategory::INPUT);
-	std::copy(std::begin(keys_down), std::end(keys_down), std::begin(prev_keys_down));
-	std::copy(std::begin(mousebuttons_down), std::end(mousebuttons_down), std::begin(prev_mousebuttons_down));
+	for (int i = 0; i < nr_keys; ++i)
+	{
+		prev_keys_down[i] = keys_down[i];
+		keys_down[i] = keys_held[i] || keys_pressed[i];
+		keys_pressed[i] = false;
+	}
+	for (int i = 0; i < nr_mousebuttons; ++i)
+	{
+		prev_mousebuttons_down[i] = mousebuttons_down[i];
+		mousebuttons_down[i] = mousebuttons_held[i] || mousebuttons_pressed[i];
+		mousebuttons_pressed[i] = false;
+	}
 	std::copy(std::begin(buttons), std::end(buttons), std::begin(prev_buttons));
 
 	if (!gamepad)
