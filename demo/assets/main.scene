@@ -12954,7 +12954,7 @@
             },
             {
                 "name": "WallArched",
-                "className": "InvisibleCollider",
+                "className": "StaticModel",
                 "entity": {
                     "id": 7400000000000000101
                 },
@@ -12963,101 +12963,6 @@
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
                             "id": 2147484060,
-                            "data": {
-                                "position": {
-                                    "x": 6.998618125915527,
-                                    "y": 5.000048637390137,
-                                    "z": -0.9999998211860657
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": -0.7069846987724304,
-                                    "z": 0.0,
-                                    "w": 0.7072288393974304
-                                },
-                                "scale": {
-                                    "x": 0.014999331906437874,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999308735132218
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 7,
-                        "ptr_wrapper": {
-                            "id": 2147484061,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": -1.5,
-                                    "y": 4.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 1.5,
-                                    "y": 4.0,
-                                    "z": 0.5
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": false
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 6.49758243560791,
-                        "y": 5.000048637390137,
-                        "z": -4.000172138214111
-                    },
-                    "max": {
-                        "x": 7.498618125915527,
-                        "y": 13.000048637390137,
-                        "z": -0.9998272657394409
-                    }
-                }
-            },
-            {
-                "name": "WallArched",
-                "className": "StaticModel",
-                "entity": {
-                    "id": 7400000000000000102
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484062,
                             "data": {
                                 "position": {
                                     "x": 5.00275993347168,
@@ -13081,7 +12986,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484063,
+                            "id": 2147484061,
                             "data": {
                                 "meshes": [
                                     {
@@ -13095,7 +13000,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484064,
+                            "id": 2147484062,
                             "data": {
                                 "materials": [
                                     {
@@ -13113,7 +13018,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484065,
+                            "id": 2147484063,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -13178,13 +13083,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000103
+                    "id": 7400000000000000102
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484066,
+                            "id": 2147484064,
                             "data": {
                                 "position": {
                                     "x": -19.0,
@@ -13208,7 +13113,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484067,
+                            "id": 2147484065,
                             "data": {
                                 "meshes": [
                                     {
@@ -13222,7 +13127,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484068,
+                            "id": 2147484066,
                             "data": {
                                 "materials": [
                                     {
@@ -13240,7 +13145,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484069,
+                            "id": 2147484067,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -13305,13 +13210,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000104
+                    "id": 7400000000000000103
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484070,
+                            "id": 2147484068,
                             "data": {
                                 "position": {
                                     "x": -11.0,
@@ -13335,7 +13240,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484071,
+                            "id": 2147484069,
                             "data": {
                                 "meshes": [
                                     {
@@ -13349,7 +13254,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484072,
+                            "id": 2147484070,
                             "data": {
                                 "materials": [
                                     {
@@ -13367,7 +13272,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484073,
+                            "id": 2147484071,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -13425,6 +13330,133 @@
                         "x": -9.0,
                         "y": 1.0500003099441529,
                         "z": 32.0
+                    }
+                }
+            },
+            {
+                "name": "FloorTileLarge",
+                "className": "StaticModel",
+                "entity": {
+                    "id": 7400000000000000104
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484072,
+                            "data": {
+                                "position": {
+                                    "x": -23.0,
+                                    "y": 1.0,
+                                    "z": 26.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484073,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484074,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 7,
+                        "ptr_wrapper": {
+                            "id": 2147484075,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 2.0,
+                                    "y": 0.05000000074505806,
+                                    "z": 2.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -25.0,
+                        "y": 0.8999996781349182,
+                        "z": 24.0
+                    },
+                    "max": {
+                        "x": -21.0,
+                        "y": 1.0500003099441529,
+                        "z": 28.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": -25.0,
+                        "y": 0.8999996781349182,
+                        "z": 24.0
+                    },
+                    "max": {
+                        "x": -21.0,
+                        "y": 1.0500003099441529,
+                        "z": 28.0
                     }
                 }
             },
@@ -13438,12 +13470,12 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484074,
+                            "id": 2147484076,
                             "data": {
                                 "position": {
                                     "x": -23.0,
                                     "y": 1.0,
-                                    "z": 26.0
+                                    "z": 30.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -13462,7 +13494,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484075,
+                            "id": 2147484077,
                             "data": {
                                 "meshes": [
                                     {
@@ -13476,7 +13508,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484076,
+                            "id": 2147484078,
                             "data": {
                                 "materials": [
                                     {
@@ -13494,7 +13526,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484077,
+                            "id": 2147484079,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -13534,24 +13566,24 @@
                     "min": {
                         "x": -25.0,
                         "y": 0.8999996781349182,
-                        "z": 24.0
+                        "z": 28.0
                     },
                     "max": {
                         "x": -21.0,
                         "y": 1.0500003099441529,
-                        "z": 28.0
+                        "z": 32.0
                     }
                 },
                 "colliderBounds": {
                     "min": {
                         "x": -25.0,
                         "y": 0.8999996781349182,
-                        "z": 24.0
+                        "z": 28.0
                     },
                     "max": {
                         "x": -21.0,
                         "y": 1.0500003099441529,
-                        "z": 28.0
+                        "z": 32.0
                     }
                 }
             },
@@ -13565,134 +13597,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484078,
-                            "data": {
-                                "position": {
-                                    "x": -23.0,
-                                    "y": 1.0,
-                                    "z": 30.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147484079,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
                             "id": 2147484080,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 7,
-                        "ptr_wrapper": {
-                            "id": 2147484081,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 2.0,
-                                    "y": 0.05000000074505806,
-                                    "z": 2.0
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": -25.0,
-                        "y": 0.8999996781349182,
-                        "z": 28.0
-                    },
-                    "max": {
-                        "x": -21.0,
-                        "y": 1.0500003099441529,
-                        "z": 32.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": -25.0,
-                        "y": 0.8999996781349182,
-                        "z": 28.0
-                    },
-                    "max": {
-                        "x": -21.0,
-                        "y": 1.0500003099441529,
-                        "z": 32.0
-                    }
-                }
-            },
-            {
-                "name": "FloorTileLarge",
-                "className": "StaticModel",
-                "entity": {
-                    "id": 7400000000000000107
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484082,
                             "data": {
                                 "position": {
                                     "x": -7.0,
@@ -13716,7 +13621,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484083,
+                            "id": 2147484081,
                             "data": {
                                 "meshes": [
                                     {
@@ -13730,7 +13635,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484084,
+                            "id": 2147484082,
                             "data": {
                                 "materials": [
                                     {
@@ -13748,7 +13653,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484085,
+                            "id": 2147484083,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -13813,13 +13718,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000108
+                    "id": 7400000000000000107
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484086,
+                            "id": 2147484084,
                             "data": {
                                 "position": {
                                     "x": -7.0,
@@ -13843,7 +13748,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484087,
+                            "id": 2147484085,
                             "data": {
                                 "meshes": [
                                     {
@@ -13857,7 +13762,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484088,
+                            "id": 2147484086,
                             "data": {
                                 "materials": [
                                     {
@@ -13875,7 +13780,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484089,
+                            "id": 2147484087,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -13940,13 +13845,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000109
+                    "id": 7400000000000000108
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484090,
+                            "id": 2147484088,
                             "data": {
                                 "position": {
                                     "x": -23.0,
@@ -13970,7 +13875,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484091,
+                            "id": 2147484089,
                             "data": {
                                 "meshes": [
                                     {
@@ -13984,7 +13889,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484092,
+                            "id": 2147484090,
                             "data": {
                                 "materials": [
                                     {
@@ -14002,7 +13907,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484093,
+                            "id": 2147484091,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14067,13 +13972,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000110
+                    "id": 7400000000000000109
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484094,
+                            "id": 2147484092,
                             "data": {
                                 "position": {
                                     "x": -19.0,
@@ -14097,7 +14002,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484095,
+                            "id": 2147484093,
                             "data": {
                                 "meshes": [
                                     {
@@ -14111,7 +14016,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484096,
+                            "id": 2147484094,
                             "data": {
                                 "materials": [
                                     {
@@ -14129,7 +14034,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484097,
+                            "id": 2147484095,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14194,13 +14099,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000111
+                    "id": 7400000000000000110
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484098,
+                            "id": 2147484096,
                             "data": {
                                 "position": {
                                     "x": -15.0,
@@ -14224,7 +14129,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484099,
+                            "id": 2147484097,
                             "data": {
                                 "meshes": [
                                     {
@@ -14238,7 +14143,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484100,
+                            "id": 2147484098,
                             "data": {
                                 "materials": [
                                     {
@@ -14256,7 +14161,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484101,
+                            "id": 2147484099,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14321,13 +14226,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000112
+                    "id": 7400000000000000111
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484102,
+                            "id": 2147484100,
                             "data": {
                                 "position": {
                                     "x": -11.0,
@@ -14351,7 +14256,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484103,
+                            "id": 2147484101,
                             "data": {
                                 "meshes": [
                                     {
@@ -14365,7 +14270,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484104,
+                            "id": 2147484102,
                             "data": {
                                 "materials": [
                                     {
@@ -14383,7 +14288,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484105,
+                            "id": 2147484103,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14448,13 +14353,13 @@
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000113
+                    "id": 7400000000000000112
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484106,
+                            "id": 2147484104,
                             "data": {
                                 "position": {
                                     "x": -7.0,
@@ -14478,7 +14383,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484107,
+                            "id": 2147484105,
                             "data": {
                                 "meshes": [
                                     {
@@ -14492,7 +14397,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484108,
+                            "id": 2147484106,
                             "data": {
                                 "materials": [
                                     {
@@ -14510,7 +14415,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484109,
+                            "id": 2147484107,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14575,13 +14480,13 @@
                 "name": "StaticModel",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000114
+                    "id": 7400000000000000113
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484110,
+                            "id": 2147484108,
                             "data": {
                                 "position": {
                                     "x": -7.170111656188965,
@@ -14605,7 +14510,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484111,
+                            "id": 2147484109,
                             "data": {
                                 "meshes": [
                                     {
@@ -14619,7 +14524,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484112,
+                            "id": 2147484110,
                             "data": {
                                 "materials": [
                                     {
@@ -14637,7 +14542,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484113,
+                            "id": 2147484111,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14702,13 +14607,13 @@
                 "name": "StaticModel",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000115
+                    "id": 7400000000000000114
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484114,
+                            "id": 2147484112,
                             "data": {
                                 "position": {
                                     "x": -7.425765037536621,
@@ -14732,7 +14637,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484115,
+                            "id": 2147484113,
                             "data": {
                                 "meshes": [
                                     {
@@ -14746,7 +14651,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484116,
+                            "id": 2147484114,
                             "data": {
                                 "materials": [
                                     {
@@ -14764,7 +14669,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484117,
+                            "id": 2147484115,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14829,13 +14734,13 @@
                 "name": "StaticModel",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000116
+                    "id": 7400000000000000115
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484118,
+                            "id": 2147484116,
                             "data": {
                                 "position": {
                                     "x": -22.535329818725587,
@@ -14859,7 +14764,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484119,
+                            "id": 2147484117,
                             "data": {
                                 "meshes": [
                                     {
@@ -14873,7 +14778,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484120,
+                            "id": 2147484118,
                             "data": {
                                 "materials": [
                                     {
@@ -14891,7 +14796,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484121,
+                            "id": 2147484119,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -14956,13 +14861,13 @@
                 "name": "StaticModel",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000117
+                    "id": 7400000000000000116
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484122,
+                            "id": 2147484120,
                             "data": {
                                 "position": {
                                     "x": -23.110397338867189,
@@ -14986,7 +14891,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484123,
+                            "id": 2147484121,
                             "data": {
                                 "meshes": [
                                     {
@@ -15000,7 +14905,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484124,
+                            "id": 2147484122,
                             "data": {
                                 "materials": [
                                     {
@@ -15018,7 +14923,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484125,
+                            "id": 2147484123,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -15083,13 +14988,13 @@
                 "name": "StaticModel",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000118
+                    "id": 7400000000000000117
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484126,
+                            "id": 2147484124,
                             "data": {
                                 "position": {
                                     "x": -18.40133285522461,
@@ -15113,7 +15018,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484127,
+                            "id": 2147484125,
                             "data": {
                                 "meshes": [
                                     {
@@ -15127,7 +15032,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484128,
+                            "id": 2147484126,
                             "data": {
                                 "materials": [
                                     {
@@ -15145,7 +15050,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484129,
+                            "id": 2147484127,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -15210,13 +15115,13 @@
                 "name": "StaticModel",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000119
+                    "id": 7400000000000000118
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484130,
+                            "id": 2147484128,
                             "data": {
                                 "position": {
                                     "x": -11.905553817749024,
@@ -15240,7 +15145,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484131,
+                            "id": 2147484129,
                             "data": {
                                 "meshes": [
                                     {
@@ -15254,7 +15159,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484132,
+                            "id": 2147484130,
                             "data": {
                                 "materials": [
                                     {
@@ -15272,7 +15177,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484133,
+                            "id": 2147484131,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -15337,13 +15242,13 @@
                 "name": "WallArched",
                 "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000120
+                    "id": 7400000000000000119
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484134,
+                            "id": 2147484132,
                             "data": {
                                 "position": {
                                     "x": 4.995856761932373,
@@ -15367,7 +15272,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484135,
+                            "id": 2147484133,
                             "data": {
                                 "meshes": [
                                     {
@@ -15381,7 +15286,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484136,
+                            "id": 2147484134,
                             "data": {
                                 "materials": [
                                     {
@@ -15399,7 +15304,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484137,
+                            "id": 2147484135,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -15461,111 +15366,16 @@
                 }
             },
             {
-                "name": "WallArched",
-                "className": "InvisibleCollider",
-                "entity": {
-                    "id": 7400000000000000121
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484138,
-                            "data": {
-                                "position": {
-                                    "x": 2.9986186027526857,
-                                    "y": 5.000048637390137,
-                                    "z": -0.9986181259155273
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": -0.7069846987724304,
-                                    "z": 0.0,
-                                    "w": 0.7072288393974304
-                                },
-                                "scale": {
-                                    "x": 0.014999331906437874,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999308735132218
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 7,
-                        "ptr_wrapper": {
-                            "id": 2147484139,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": -1.5,
-                                    "y": 4.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 1.5,
-                                    "y": 4.0,
-                                    "z": 0.5
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": false
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 2.4975829124450685,
-                        "y": 5.000048637390137,
-                        "z": -3.998790740966797
-                    },
-                    "max": {
-                        "x": 3.4986186027526857,
-                        "y": 13.000048637390137,
-                        "z": -0.9984456300735474
-                    }
-                }
-            },
-            {
                 "name": "LightSource",
                 "className": "LightSource",
                 "entity": {
-                    "id": 7400000000000000122
+                    "id": 7400000000000000120
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484140,
+                            "id": 2147484136,
                             "data": {
                                 "position": {
                                     "x": 12.84058952331543,
@@ -15590,7 +15400,7 @@
                         "polymorphic_id": 2147483657,
                         "polymorphic_name": "Light",
                         "ptr_wrapper": {
-                            "id": 2147484141,
+                            "id": 2147484137,
                             "data": {
                                 "intensity": 6.0,
                                 "constant": 1.0,
@@ -15601,6 +15411,162 @@
                                 "color": {
                                     "x": 1.0,
                                     "y": 0.41999998688697817,
+                                    "z": 0.23999999463558198
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LightSource",
+                "className": "LightSource",
+                "entity": {
+                    "id": 7400000000000000121
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484138,
+                            "data": {
+                                "position": {
+                                    "x": -0.016036957502365114,
+                                    "y": 10.186250686645508,
+                                    "z": -11.700434684753418
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484139,
+                            "data": {
+                                "intensity": 6.0,
+                                "constant": 1.0,
+                                "linear": 0.20000000298023225,
+                                "quadratic": 0.05999999865889549,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 0.5799999833106995,
+                                    "z": 0.23999999463558198
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LightSource",
+                "className": "LightSource",
+                "entity": {
+                    "id": 7400000000000000122
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484140,
+                            "data": {
+                                "position": {
+                                    "x": -19.876665115356447,
+                                    "y": 6.399075984954834,
+                                    "z": 13.855814933776856
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484141,
+                            "data": {
+                                "intensity": 6.0,
+                                "constant": 1.0,
+                                "linear": 0.20000000298023225,
+                                "quadratic": 0.05999999865889549,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 0.5799999833106995,
                                     "z": 0.23999999463558198
                                 }
                             }
@@ -15647,162 +15613,6 @@
                             "id": 2147484142,
                             "data": {
                                 "position": {
-                                    "x": -0.016036957502365114,
-                                    "y": 10.186250686645508,
-                                    "z": -11.700434684753418
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 9,
-                        "ptr_wrapper": {
-                            "id": 2147484143,
-                            "data": {
-                                "intensity": 6.0,
-                                "constant": 1.0,
-                                "linear": 0.20000000298023225,
-                                "quadratic": 0.05999999865889549,
-                                "cutoff": 0.0,
-                                "outerCutoff": 0.0,
-                                "color": {
-                                    "x": 1.0,
-                                    "y": 0.5799999833106995,
-                                    "z": 0.23999999463558198
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                }
-            },
-            {
-                "name": "LightSource",
-                "className": "LightSource",
-                "entity": {
-                    "id": 7400000000000000124
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484144,
-                            "data": {
-                                "position": {
-                                    "x": -19.876665115356447,
-                                    "y": 6.399075984954834,
-                                    "z": 13.855814933776856
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 9,
-                        "ptr_wrapper": {
-                            "id": 2147484145,
-                            "data": {
-                                "intensity": 6.0,
-                                "constant": 1.0,
-                                "linear": 0.20000000298023225,
-                                "quadratic": 0.05999999865889549,
-                                "cutoff": 0.0,
-                                "outerCutoff": 0.0,
-                                "color": {
-                                    "x": 1.0,
-                                    "y": 0.5799999833106995,
-                                    "z": 0.23999999463558198
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                }
-            },
-            {
-                "name": "LightSource",
-                "className": "LightSource",
-                "entity": {
-                    "id": 7400000000000000125
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484146,
-                            "data": {
-                                "position": {
                                     "x": -10.013931274414063,
                                     "y": 5.957555770874023,
                                     "z": 17.956960678100587
@@ -15824,7 +15634,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484147,
+                            "id": 2147484143,
                             "data": {
                                 "intensity": 6.0,
                                 "constant": 1.0,
@@ -15872,13 +15682,13 @@
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
                 "entity": {
-                    "id": 7400000000000000126
+                    "id": 7400000000000000124
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484148,
+                            "id": 2147484144,
                             "data": {
                                 "position": {
                                     "x": 1.7174574136734009,
@@ -15902,7 +15712,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484149,
+                            "id": 2147484145,
                             "data": {
                                 "meshes": [
                                     {
@@ -15940,7 +15750,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484150,
+                            "id": 2147484146,
                             "data": {
                                 "materials": [
                                     {
@@ -15958,7 +15768,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484151,
+                            "id": 2147484147,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -15996,7 +15806,7 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147484152,
+                            "id": 2147484148,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -16012,7 +15822,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484153,
+                            "id": 2147484149,
                             "data": {}
                         }
                     }
@@ -16048,13 +15858,13 @@
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
                 "entity": {
-                    "id": 7400000000000000127
+                    "id": 7400000000000000125
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484154,
+                            "id": 2147484150,
                             "data": {
                                 "position": {
                                     "x": 9.812482833862305,
@@ -16078,7 +15888,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484155,
+                            "id": 2147484151,
                             "data": {
                                 "meshes": [
                                     {
@@ -16116,7 +15926,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484156,
+                            "id": 2147484152,
                             "data": {
                                 "materials": [
                                     {
@@ -16134,7 +15944,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484157,
+                            "id": 2147484153,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -16172,7 +15982,7 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147484158,
+                            "id": 2147484154,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -16188,7 +15998,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484159,
+                            "id": 2147484155,
                             "data": {}
                         }
                     }
@@ -16224,13 +16034,13 @@
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
                 "entity": {
-                    "id": 7400000000000000128
+                    "id": 7400000000000000126
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484160,
+                            "id": 2147484156,
                             "data": {
                                 "position": {
                                     "x": 0.38014721870422366,
@@ -16254,7 +16064,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484161,
+                            "id": 2147484157,
                             "data": {
                                 "meshes": [
                                     {
@@ -16292,7 +16102,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484162,
+                            "id": 2147484158,
                             "data": {
                                 "materials": [
                                     {
@@ -16310,7 +16120,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484163,
+                            "id": 2147484159,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -16348,7 +16158,7 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147484164,
+                            "id": 2147484160,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -16364,7 +16174,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484165,
+                            "id": 2147484161,
                             "data": {}
                         }
                     }
@@ -16400,13 +16210,13 @@
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
                 "entity": {
-                    "id": 7400000000000000129
+                    "id": 7400000000000000127
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484166,
+                            "id": 2147484162,
                             "data": {
                                 "position": {
                                     "x": -9.575711250305176,
@@ -16430,7 +16240,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484167,
+                            "id": 2147484163,
                             "data": {
                                 "meshes": [
                                     {
@@ -16468,7 +16278,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484168,
+                            "id": 2147484164,
                             "data": {
                                 "materials": [
                                     {
@@ -16486,7 +16296,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484169,
+                            "id": 2147484165,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -16524,7 +16334,7 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147484170,
+                            "id": 2147484166,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -16540,7 +16350,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484171,
+                            "id": 2147484167,
                             "data": {}
                         }
                     }
@@ -16576,13 +16386,13 @@
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
                 "entity": {
-                    "id": 7400000000000000130
+                    "id": 7400000000000000128
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484172,
+                            "id": 2147484168,
                             "data": {
                                 "position": {
                                     "x": -17.27128028869629,
@@ -16606,7 +16416,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484173,
+                            "id": 2147484169,
                             "data": {
                                 "meshes": [
                                     {
@@ -16644,7 +16454,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484174,
+                            "id": 2147484170,
                             "data": {
                                 "materials": [
                                     {
@@ -16662,7 +16472,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484175,
+                            "id": 2147484171,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -16700,7 +16510,7 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147484176,
+                            "id": 2147484172,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -16716,7 +16526,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484177,
+                            "id": 2147484173,
                             "data": {}
                         }
                     }
@@ -16752,13 +16562,13 @@
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
                 "entity": {
-                    "id": 7400000000000000131
+                    "id": 7400000000000000129
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484178,
+                            "id": 2147484174,
                             "data": {
                                 "position": {
                                     "x": -12.891708374023438,
@@ -16782,7 +16592,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484179,
+                            "id": 2147484175,
                             "data": {
                                 "meshes": [
                                     {
@@ -16820,7 +16630,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484180,
+                            "id": 2147484176,
                             "data": {
                                 "materials": [
                                     {
@@ -16838,7 +16648,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484181,
+                            "id": 2147484177,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -16876,7 +16686,7 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147484182,
+                            "id": 2147484178,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -16892,7 +16702,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484183,
+                            "id": 2147484179,
                             "data": {}
                         }
                     }
@@ -16925,270 +16735,16 @@
                 }
             },
             {
-                "name": "GenBarrier",
-                "className": "StaticModel",
-                "entity": {
-                    "id": 7400000000000000132
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484184,
-                            "data": {
-                                "position": {
-                                    "x": 3.0,
-                                    "y": 5.000009536743164,
-                                    "z": -5.998358249664307
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 1.0,
-                                    "z": 0.0,
-                                    "w": 6.123234262925839e-17
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147484185,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/barrier_colum_half_barrier_colum_half_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
-                            "id": 2147484186,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 7,
-                        "ptr_wrapper": {
-                            "id": 2147484187,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 1.0,
-                        "y": 5.000009536743164,
-                        "z": -6.348358154296875
-                    },
-                    "max": {
-                        "x": 3.3499999046325685,
-                        "y": 6.400009632110596,
-                        "z": -5.64835786819458
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 1.0,
-                        "y": 5.000009536743164,
-                        "z": -6.348358154296875
-                    },
-                    "max": {
-                        "x": 3.3499999046325685,
-                        "y": 6.400009632110596,
-                        "z": -5.64835786819458
-                    }
-                }
-            },
-            {
-                "name": "GenBarrier",
-                "className": "StaticModel",
-                "entity": {
-                    "id": 7400000000000000133
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484188,
-                            "data": {
-                                "position": {
-                                    "x": 7.0,
-                                    "y": 5.000009536743164,
-                                    "z": -5.998358249664307
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147484189,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/barrier_colum_half_barrier_colum_half_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
-                            "id": 2147484190,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 7,
-                        "ptr_wrapper": {
-                            "id": 2147484191,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 6.650000095367432,
-                        "y": 5.000009536743164,
-                        "z": -6.348358631134033
-                    },
-                    "max": {
-                        "x": 9.0,
-                        "y": 6.400009632110596,
-                        "z": -5.648358345031738
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 6.650000095367432,
-                        "y": 5.000009536743164,
-                        "z": -6.348358631134033
-                    },
-                    "max": {
-                        "x": 9.0,
-                        "y": 6.400009632110596,
-                        "z": -5.648358345031738
-                    }
-                }
-            },
-            {
                 "name": "Lever:GateA",
                 "className": "Lever",
                 "entity": {
-                    "id": 7400000000000000134
+                    "id": 7400000000000000130
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484192,
+                            "id": 2147484180,
                             "data": {
                                 "position": {
                                     "x": 13.0,
@@ -17212,7 +16768,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484193,
+                            "id": 2147484181,
                             "data": {
                                 "meshes": [
                                     {
@@ -17226,7 +16782,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484194,
+                            "id": 2147484182,
                             "data": {
                                 "materials": [
                                     {
@@ -17244,7 +16800,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484195,
+                            "id": 2147484183,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -17309,13 +16865,13 @@
                 "name": "GateA",
                 "className": "Gate",
                 "entity": {
-                    "id": 7400000000000000135
+                    "id": 7400000000000000131
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484196,
+                            "id": 2147484184,
                             "data": {
                                 "position": {
                                     "x": -14.0,
@@ -17339,7 +16895,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484197,
+                            "id": 2147484185,
                             "data": {
                                 "meshes": [
                                     {
@@ -17353,7 +16909,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484198,
+                            "id": 2147484186,
                             "data": {
                                 "materials": [
                                     {
@@ -17371,7 +16927,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484199,
+                            "id": 2147484187,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -17436,13 +16992,13 @@
                 "name": "GateA",
                 "className": "Gate",
                 "entity": {
-                    "id": 7400000000000000136
+                    "id": 7400000000000000132
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484200,
+                            "id": 2147484188,
                             "data": {
                                 "position": {
                                     "x": -16.0,
@@ -17466,7 +17022,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484201,
+                            "id": 2147484189,
                             "data": {
                                 "meshes": [
                                     {
@@ -17480,7 +17036,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484202,
+                            "id": 2147484190,
                             "data": {
                                 "materials": [
                                     {
@@ -17498,7 +17054,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484203,
+                            "id": 2147484191,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -17563,13 +17119,13 @@
                 "name": "Chest",
                 "className": "Chest",
                 "entity": {
-                    "id": 7400000000000000137
+                    "id": 7400000000000000133
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484204,
+                            "id": 2147484192,
                             "data": {
                                 "position": {
                                     "x": 9.5,
@@ -17593,7 +17149,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484205,
+                            "id": 2147484193,
                             "data": {
                                 "meshes": [
                                     {
@@ -17607,7 +17163,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484206,
+                            "id": 2147484194,
                             "data": {
                                 "materials": [
                                     {
@@ -17625,7 +17181,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484207,
+                            "id": 2147484195,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -17690,13 +17246,13 @@
                 "name": "Chest",
                 "className": "Chest",
                 "entity": {
-                    "id": 7400000000000000138
+                    "id": 7400000000000000134
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484208,
+                            "id": 2147484196,
                             "data": {
                                 "position": {
                                     "x": -19.600000381469728,
@@ -17720,7 +17276,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484209,
+                            "id": 2147484197,
                             "data": {
                                 "meshes": [
                                     {
@@ -17734,7 +17290,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484210,
+                            "id": 2147484198,
                             "data": {
                                 "materials": [
                                     {
@@ -17752,7 +17308,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484211,
+                            "id": 2147484199,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -17828,13 +17384,13 @@
                 "name": "Chest",
                 "className": "Chest",
                 "entity": {
-                    "id": 7400000000000000139
+                    "id": 7400000000000000135
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484212,
+                            "id": 2147484200,
                             "data": {
                                 "position": {
                                     "x": 11.5,
@@ -17858,7 +17414,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484213,
+                            "id": 2147484201,
                             "data": {
                                 "meshes": [
                                     {
@@ -17872,7 +17428,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484214,
+                            "id": 2147484202,
                             "data": {
                                 "materials": [
                                     {
@@ -17890,7 +17446,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484215,
+                            "id": 2147484203,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -17955,13 +17511,13 @@
                 "name": "Exit",
                 "className": "Exit",
                 "entity": {
-                    "id": 7400000000000000140
+                    "id": 7400000000000000136
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484216,
+                            "id": 2147484204,
                             "data": {
                                 "position": {
                                     "x": -15.0,
@@ -17985,7 +17541,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484217,
+                            "id": 2147484205,
                             "data": {
                                 "meshes": [
                                     {
@@ -17999,7 +17555,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484218,
+                            "id": 2147484206,
                             "data": {
                                 "materials": [
                                     {
@@ -18017,7 +17573,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484219,
+                            "id": 2147484207,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -18082,13 +17638,13 @@
                 "name": "ExitLight",
                 "className": "LightSource",
                 "entity": {
-                    "id": 7400000000000000141
+                    "id": 7400000000000000137
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484220,
+                            "id": 2147484208,
                             "data": {
                                 "position": {
                                     "x": -15.0,
@@ -18112,7 +17668,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484221,
+                            "id": 2147484209,
                             "data": {
                                 "intensity": 7.0,
                                 "constant": 1.0,
@@ -18160,13 +17716,13 @@
                 "name": "GenTorchMount",
                 "className": "Item",
                 "entity": {
-                    "id": 7400000000000000142
+                    "id": 7400000000000000138
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484222,
+                            "id": 2147484210,
                             "data": {
                                 "position": {
                                     "x": -13.0,
@@ -18190,7 +17746,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484223,
+                            "id": 2147484211,
                             "data": {
                                 "meshes": [
                                     {
@@ -18204,7 +17760,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484224,
+                            "id": 2147484212,
                             "data": {
                                 "materials": [
                                     {
@@ -18251,13 +17807,13 @@
                 "name": "Torch",
                 "className": "Torch",
                 "entity": {
-                    "id": 7400000000000000143
+                    "id": 7400000000000000139
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484225,
+                            "id": 2147484213,
                             "data": {
                                 "position": {
                                     "x": -13.0,
@@ -18281,7 +17837,345 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484226,
+                            "id": 2147484214,
+                            "data": {
+                                "intensity": 5.5,
+                                "constant": 1.0,
+                                "linear": 0.20000000298023225,
+                                "quadratic": 0.05999999865889549,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 0.41999998688697817,
+                                    "z": 0.23999999463558198
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "GenTorchMount",
+                "className": "Item",
+                "entity": {
+                    "id": 7400000000000000140
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484215,
+                            "data": {
+                                "position": {
+                                    "x": -5.0,
+                                    "y": 2.5999999046325685,
+                                    "z": 0.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484216,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484217,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 0,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -5.275136470794678,
+                        "y": 2.2191929817199709,
+                        "z": 0.49999988079071047
+                    },
+                    "max": {
+                        "x": -4.724853038787842,
+                        "y": 3.2816596031188967,
+                        "z": 1.1158405542373658
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "Torch",
+                "className": "Torch",
+                "entity": {
+                    "id": 7400000000000000141
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484218,
+                            "data": {
+                                "position": {
+                                    "x": -5.0,
+                                    "y": 3.3499999046325685,
+                                    "z": 1.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484219,
+                            "data": {
+                                "intensity": 5.5,
+                                "constant": 1.0,
+                                "linear": 0.20000000298023225,
+                                "quadratic": 0.05999999865889549,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 0.41999998688697817,
+                                    "z": 0.23999999463558198
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Torch.gameobject",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "GenTorchMount",
+                "className": "Item",
+                "entity": {
+                    "id": 7400000000000000142
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484220,
+                            "data": {
+                                "position": {
+                                    "x": 11.0,
+                                    "y": 2.5999999046325685,
+                                    "z": 0.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484221,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484222,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 0,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 10.724863052368164,
+                        "y": 2.2191929817199709,
+                        "z": 0.49999988079071047
+                    },
+                    "max": {
+                        "x": 11.275146484375,
+                        "y": 3.2816596031188967,
+                        "z": 1.1158405542373658
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "Torch",
+                "className": "Torch",
+                "entity": {
+                    "id": 7400000000000000143
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484223,
+                            "data": {
+                                "position": {
+                                    "x": 11.0,
+                                    "y": 3.3499999046325685,
+                                    "z": 1.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484224,
                             "data": {
                                 "intensity": 5.5,
                                 "constant": 1.0,
@@ -18335,18 +18229,18 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484227,
+                            "id": 2147484225,
                             "data": {
                                 "position": {
-                                    "x": -5.0,
+                                    "x": 3.0,
                                     "y": 2.5999999046325685,
-                                    "z": 0.5
+                                    "z": 11.5
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 0.0,
+                                    "y": 1.0,
                                     "z": 0.0,
-                                    "w": 1.0
+                                    "w": 6.123234262925839e-17
                                 },
                                 "scale": {
                                     "x": 0.009999999776482582,
@@ -18359,7 +18253,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484228,
+                            "id": 2147484226,
                             "data": {
                                 "meshes": [
                                     {
@@ -18373,7 +18267,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484229,
+                            "id": 2147484227,
                             "data": {
                                 "materials": [
                                     {
@@ -18393,14 +18287,14 @@
                 "properties": [],
                 "bounds": {
                     "min": {
-                        "x": -5.275136470794678,
+                        "x": 2.724853277206421,
                         "y": 2.2191929817199709,
-                        "z": 0.49999988079071047
+                        "z": 10.884159088134766
                     },
                     "max": {
-                        "x": -4.724853038787842,
+                        "x": 3.2751364707946779,
                         "y": 3.2816596031188967,
-                        "z": 1.1158405542373658
+                        "z": 11.5
                     }
                 },
                 "colliderBounds": {
@@ -18426,12 +18320,12 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484230,
+                            "id": 2147484228,
                             "data": {
                                 "position": {
-                                    "x": -5.0,
+                                    "x": 3.0,
                                     "y": 3.3499999046325685,
-                                    "z": 1.0
+                                    "z": 11.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -18450,7 +18344,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484231,
+                            "id": 2147484229,
                             "data": {
                                 "intensity": 5.5,
                                 "constant": 1.0,
@@ -18504,18 +18398,18 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484232,
+                            "id": 2147484230,
                             "data": {
                                 "position": {
                                     "x": 11.0,
                                     "y": 2.5999999046325685,
-                                    "z": 0.5
+                                    "z": 11.5
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 0.0,
+                                    "y": 1.0,
                                     "z": 0.0,
-                                    "w": 1.0
+                                    "w": 6.123234262925839e-17
                                 },
                                 "scale": {
                                     "x": 0.009999999776482582,
@@ -18528,7 +18422,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484233,
+                            "id": 2147484231,
                             "data": {
                                 "meshes": [
                                     {
@@ -18542,7 +18436,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484234,
+                            "id": 2147484232,
                             "data": {
                                 "materials": [
                                     {
@@ -18562,14 +18456,14 @@
                 "properties": [],
                 "bounds": {
                     "min": {
-                        "x": 10.724863052368164,
+                        "x": 10.724853515625,
                         "y": 2.2191929817199709,
-                        "z": 0.49999988079071047
+                        "z": 10.884159088134766
                     },
                     "max": {
-                        "x": 11.275146484375,
+                        "x": 11.275136947631836,
                         "y": 3.2816596031188967,
-                        "z": 1.1158405542373658
+                        "z": 11.5
                     }
                 },
                 "colliderBounds": {
@@ -18595,12 +18489,12 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484235,
+                            "id": 2147484233,
                             "data": {
                                 "position": {
                                     "x": 11.0,
                                     "y": 3.3499999046325685,
-                                    "z": 1.0
+                                    "z": 11.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -18619,7 +18513,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484236,
+                            "id": 2147484234,
                             "data": {
                                 "intensity": 5.5,
                                 "constant": 1.0,
@@ -18673,18 +18567,18 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484237,
+                            "id": 2147484235,
                             "data": {
                                 "position": {
-                                    "x": 3.0,
+                                    "x": -20.5,
                                     "y": 2.5999999046325685,
-                                    "z": 11.5
+                                    "z": 18.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 1.0,
+                                    "y": 0.7071067690849304,
                                     "z": 0.0,
-                                    "w": 6.123234262925839e-17
+                                    "w": 0.7071067690849304
                                 },
                                 "scale": {
                                     "x": 0.009999999776482582,
@@ -18697,7 +18591,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484238,
+                            "id": 2147484236,
                             "data": {
                                 "meshes": [
                                     {
@@ -18711,7 +18605,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484239,
+                            "id": 2147484237,
                             "data": {
                                 "materials": [
                                     {
@@ -18731,14 +18625,14 @@
                 "properties": [],
                 "bounds": {
                     "min": {
-                        "x": 2.724853277206421,
+                        "x": -20.5,
                         "y": 2.2191929817199709,
-                        "z": 10.884159088134766
+                        "z": 17.724853515625
                     },
                     "max": {
-                        "x": 3.2751364707946779,
+                        "x": -19.884159088134767,
                         "y": 3.2816596031188967,
-                        "z": 11.5
+                        "z": 18.275136947631837
                     }
                 },
                 "colliderBounds": {
@@ -18764,12 +18658,12 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484240,
+                            "id": 2147484238,
                             "data": {
                                 "position": {
-                                    "x": 3.0,
+                                    "x": -20.0,
                                     "y": 3.3499999046325685,
-                                    "z": 11.0
+                                    "z": 18.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -18788,7 +18682,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484241,
+                            "id": 2147484239,
                             "data": {
                                 "intensity": 5.5,
                                 "constant": 1.0,
@@ -18842,18 +18736,18 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484242,
+                            "id": 2147484240,
                             "data": {
                                 "position": {
-                                    "x": 11.0,
-                                    "y": 2.5999999046325685,
-                                    "z": 11.5
+                                    "x": -0.5,
+                                    "y": 6.599999904632568,
+                                    "z": -12.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 1.0,
+                                    "y": 0.7071067690849304,
                                     "z": 0.0,
-                                    "w": 6.123234262925839e-17
+                                    "w": 0.7071067690849304
                                 },
                                 "scale": {
                                     "x": 0.009999999776482582,
@@ -18866,7 +18760,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484243,
+                            "id": 2147484241,
                             "data": {
                                 "meshes": [
                                     {
@@ -18880,7 +18774,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484244,
+                            "id": 2147484242,
                             "data": {
                                 "materials": [
                                     {
@@ -18900,14 +18794,14 @@
                 "properties": [],
                 "bounds": {
                     "min": {
-                        "x": 10.724853515625,
-                        "y": 2.2191929817199709,
-                        "z": 10.884159088134766
+                        "x": -0.5000001192092896,
+                        "y": 6.219192981719971,
+                        "z": -12.275146484375
                     },
                     "max": {
-                        "x": 11.275136947631836,
-                        "y": 3.2816596031188967,
-                        "z": 11.5
+                        "x": 0.11584049463272095,
+                        "y": 7.2816596031188969,
+                        "z": -11.724863052368164
                     }
                 },
                 "colliderBounds": {
@@ -18933,12 +18827,12 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484245,
+                            "id": 2147484243,
                             "data": {
                                 "position": {
-                                    "x": 11.0,
-                                    "y": 3.3499999046325685,
-                                    "z": 11.0
+                                    "x": 0.0,
+                                    "y": 7.349999904632568,
+                                    "z": -12.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -18957,7 +18851,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484246,
+                            "id": 2147484244,
                             "data": {
                                 "intensity": 5.5,
                                 "constant": 1.0,
@@ -19011,345 +18905,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484247,
-                            "data": {
-                                "position": {
-                                    "x": -20.5,
-                                    "y": 2.5999999046325685,
-                                    "z": 18.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.7071067690849304,
-                                    "z": 0.0,
-                                    "w": 0.7071067690849304
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147484248,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
-                            "id": 2147484249,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 0,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": -20.5,
-                        "y": 2.2191929817199709,
-                        "z": 17.724853515625
-                    },
-                    "max": {
-                        "x": -19.884159088134767,
-                        "y": 3.2816596031188967,
-                        "z": 18.275136947631837
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                }
-            },
-            {
-                "name": "Torch",
-                "className": "Torch",
-                "entity": {
-                    "id": 7400000000000000153
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484250,
-                            "data": {
-                                "position": {
-                                    "x": -20.0,
-                                    "y": 3.3499999046325685,
-                                    "z": 18.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 9,
-                        "ptr_wrapper": {
-                            "id": 2147484251,
-                            "data": {
-                                "intensity": 5.5,
-                                "constant": 1.0,
-                                "linear": 0.20000000298023225,
-                                "quadratic": 0.05999999865889549,
-                                "cutoff": 0.0,
-                                "outerCutoff": 0.0,
-                                "color": {
-                                    "x": 1.0,
-                                    "y": 0.41999998688697817,
-                                    "z": 0.23999999463558198
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                }
-            },
-            {
-                "name": "GenTorchMount",
-                "className": "Item",
-                "entity": {
-                    "id": 7400000000000000154
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484252,
-                            "data": {
-                                "position": {
-                                    "x": -0.5,
-                                    "y": 6.599999904632568,
-                                    "z": -12.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.7071067690849304,
-                                    "z": 0.0,
-                                    "w": 0.7071067690849304
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147484253,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
-                            "id": 2147484254,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 0,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": -0.5000001192092896,
-                        "y": 6.219192981719971,
-                        "z": -12.275146484375
-                    },
-                    "max": {
-                        "x": 0.11584049463272095,
-                        "y": 7.2816596031188969,
-                        "z": -11.724863052368164
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                }
-            },
-            {
-                "name": "Torch",
-                "className": "Torch",
-                "entity": {
-                    "id": 7400000000000000155
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484255,
-                            "data": {
-                                "position": {
-                                    "x": 0.0,
-                                    "y": 7.349999904632568,
-                                    "z": -12.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 9,
-                        "ptr_wrapper": {
-                            "id": 2147484256,
-                            "data": {
-                                "intensity": 5.5,
-                                "constant": 1.0,
-                                "linear": 0.20000000298023225,
-                                "quadratic": 0.05999999865889549,
-                                "cutoff": 0.0,
-                                "outerCutoff": 0.0,
-                                "color": {
-                                    "x": 1.0,
-                                    "y": 0.41999998688697817,
-                                    "z": 0.23999999463558198
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "properties": [],
-                "bounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "max": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                }
-            },
-            {
-                "name": "GenTorchMount",
-                "className": "Item",
-                "entity": {
-                    "id": 7400000000000000156
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484257,
+                            "id": 2147484245,
                             "data": {
                                 "position": {
                                     "x": 10.5,
@@ -19373,7 +18929,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484258,
+                            "id": 2147484246,
                             "data": {
                                 "meshes": [
                                     {
@@ -19387,7 +18943,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484259,
+                            "id": 2147484247,
                             "data": {
                                 "materials": [
                                     {
@@ -19434,13 +18990,13 @@
                 "name": "Torch",
                 "className": "Torch",
                 "entity": {
-                    "id": 7400000000000000157
+                    "id": 7400000000000000153
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484260,
+                            "id": 2147484248,
                             "data": {
                                 "position": {
                                     "x": 10.0,
@@ -19464,7 +19020,7 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484261,
+                            "id": 2147484249,
                             "data": {
                                 "intensity": 5.5,
                                 "constant": 1.0,

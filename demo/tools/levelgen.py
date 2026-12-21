@@ -501,11 +501,10 @@ def patch_hall(objs):
         to_barrier(o, BARRIER_CORNER if parts(o)[3].startswith("wall_corner") else BARRIER)
 
     # The sloped caps on the stairwell walls stood 8 m over the hall floor, right in front of
-    # the camera. The stairs mesh has its own side walls, so only their colliders stay.
-    for o in objs:
-        if parts(o)[3].startswith("wall_half_endcap_sloped"):
-            o.class_name = "InvisibleCollider"
-            o.components = [(t, d) for t, d in o.components if t in ("Transform", "Collider")]
+    # the camera, and their colliders floated over the stairs. The stairs mesh has its own side
+    # walls, so they go, along with what earlier runs left of them (bare colliders named WallArched).
+    objs[:] = [o for o in objs if not parts(o)[3].startswith("wall_half_endcap_sloped")
+               and not (o.class_name == "InvisibleCollider" and o.name == "WallArched")]
 
     for o in objs:
         if o.class_name in ("SkeletonMage", "SkeletonMinion", "SkeletonWarrior"):
