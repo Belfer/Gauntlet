@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "e98a441c-1928-8513-86b8-d437847ca5c0",
+        "uuid": "c543766f-2a3d-8aa4-8989-d6bd32a56e94",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "a922df55-a401-4d1f-8362-e6c6b7db065f",
             "path": "[assets]/Models/Characters/Objects/shield_round_color.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/shield_round_color.fbx.meta"
+        }
     },
     "material": {
         "shader": {

@@ -1,26 +1,24 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "5703de1c-4268-8651-a2b9-0eb7571b55c5",
+        "uuid": "88e63673-81f9-83c1-ba32-a33b8e13a2ff",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "ffaea80b-7e31-42c3-acf6-f3401209d7f2",
             "path": "[assets]/Models/Characters/Rogue/Rogue.fbx",
             "key": "material/_Gear"
-        },
-        "import": "[assets]/Models/Characters/Rogue/Rogue.fbx.meta"
+        }
     },
     "material": {
         "shader": {
-            "uuid": "bbe85e28-dcf4-4ce9-96c1-b44195ef5bbb",
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
             "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "84f3122e-b7ae-8a4b-81b0-95950fc0c65f",
+                    "uuid": "dfcdee56-dd5f-8616-83f0-0fc21c0cc559",
                     "path": "[assets]/Models/Characters/Textures/rogue_texture.texture"
                 }
             }

@@ -1,20 +1,20 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "5a4f09b0-ea01-4875-b610-cc41490af4e8",
+        "uuid": "edbb7b40-4c8b-47f7-b08c-af04c5316b84",
         "type": "Material",
         "version": 1
     },
     "material": {
         "shader": {
-            "uuid": "d4f72a5b-4274-45d0-8cf2-2785ddefdfe2",
+            "uuid": "e8338aee-7003-465b-b948-a8d21319bf1e",
             "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "7883f659-63cc-420d-b995-e1fa43016074",
+                    "uuid": "d0a56fb9-42f8-44fa-bf40-4a81dcaf6005",
                     "path": "[assets]/Models/Characters/Textures/highlander_texture.texture"
                 }
             }

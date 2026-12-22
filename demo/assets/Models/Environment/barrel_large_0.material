@@ -1,26 +1,24 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "809eb0e9-120d-8b54-bbca-c897c00f6ebf",
+        "uuid": "cf8e3747-b1ee-824c-aee7-c21f9d1ab17e",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "1b4f8830-b0ef-4a21-b56a-7364701df635",
             "path": "[assets]/Models/Environment/barrel_large.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/barrel_large.fbx.meta"
+        }
     },
     "material": {
         "shader": {
-            "uuid": "bbe85e28-dcf4-4ce9-96c1-b44195ef5bbb",
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
             "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "363c7995-9004-8891-be97-f190cbb01033",
+                    "uuid": "72e7859d-4896-8cff-88d4-9872d56bb257",
                     "path": "[assets]/Models/Environment/Textures/dungeon_texture.texture"
                 }
             }

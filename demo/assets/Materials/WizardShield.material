@@ -1,13 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "9682be1e-c881-498a-bffc-19d3116b0fd5",
+        "uuid": "6c856bde-883c-435b-984f-19f6950e8187",
         "type": "Material",
         "version": 1
     },
     "material": {
         "shader": {
-            "uuid": "7a82f82e-4a7c-4ebf-b405-9051e302d13c",
+            "uuid": "9476e674-01b6-493f-aede-43b2d294065a",
             "path": "[assets]/Shaders/Shield.shader"
         },
         "textures": []

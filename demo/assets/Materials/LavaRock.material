@@ -1,20 +1,20 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "2d63f0ba-0c0b-43b5-b02d-a95d4fdc43f8",
+        "uuid": "46ab7357-46df-46d2-848e-d0c52c9e9f84",
         "type": "Material",
         "version": 1
     },
     "material": {
         "shader": {
-            "uuid": "dfcb8429-1981-4058-9a8d-1f526c7481d1",
+            "uuid": "ba284cdc-e78a-49a7-b0f3-3fba28529d03",
             "path": "[assets]/Shaders/LavaRock.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "363c7995-9004-8891-be97-f190cbb01033",
+                    "uuid": "72e7859d-4896-8cff-88d4-9872d56bb257",
                     "path": "[assets]/Models/Environment/Textures/dungeon_texture.texture"
                 }
             }

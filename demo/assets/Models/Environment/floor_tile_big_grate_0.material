@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "9dd34e5b-f5b3-80da-b5d9-52eac4629c39",
+        "uuid": "804b9b12-80e4-8409-ada0-dd45f4d13e29",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "a0095fb4-7338-4cee-894e-054c3fa51fa7",
             "path": "[assets]/Models/Environment/floor_tile_big_grate.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/floor_tile_big_grate.fbx.meta"
+        }
     },
     "material": {
         "shader": {

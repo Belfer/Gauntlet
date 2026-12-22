@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "d7a65d76-97f3-8a79-b34c-20bb117d58e1",
+        "uuid": "7a73659c-d575-86c4-9322-766c277b5aef",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "08ab1dc4-5f3c-4f01-8a0c-ba646f6184bd",
             "path": "[assets]/Models/Environment/sword_shield_broken.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/sword_shield_broken.fbx.meta"
+        }
     },
     "material": {
         "shader": {

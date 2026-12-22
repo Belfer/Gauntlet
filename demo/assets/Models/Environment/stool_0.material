@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "07cc3bf1-73f2-8982-ab0c-2db61e57c6a2",
+        "uuid": "9b06ac77-6b0a-8f0c-89d3-1478a113805c",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "b0a0d188-1357-43fe-9ae8-8beadc1108b7",
             "path": "[assets]/Models/Environment/stool.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/stool.fbx.meta"
+        }
     },
     "material": {
         "shader": {

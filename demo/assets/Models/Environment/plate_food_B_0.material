@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "3985d1bb-dd12-8a2e-8893-9d7aa8280b13",
+        "uuid": "3e90efcc-4963-8ad3-ac72-d7dd9d65f514",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "d5d725f3-047e-4f45-8e64-a83237cea2d2",
             "path": "[assets]/Models/Environment/plate_food_B.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/plate_food_B.fbx.meta"
+        }
     },
     "material": {
         "shader": {

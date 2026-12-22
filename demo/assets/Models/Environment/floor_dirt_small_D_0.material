@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "b4347e02-129d-8ed0-a609-a1d2584eacb2",
+        "uuid": "66557e93-c0f6-8f8e-82bb-ef4d19c5cc9f",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "ea214f37-4b46-40dd-bdfb-42c6ddc612c5",
             "path": "[assets]/Models/Environment/floor_dirt_small_D.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/floor_dirt_small_D.fbx.meta"
+        }
     },
     "material": {
         "shader": {

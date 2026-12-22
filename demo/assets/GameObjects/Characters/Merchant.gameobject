@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "537e4749-7452-495e-9ebb-29eac743b47f",
+        "uuid": "a9e43f4e-d7c2-4073-a547-9609cd0dc374",
         "type": "GameObject",
         "version": 1
     },
@@ -45,31 +45,31 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "b63eb10d-fd66-8cb8-9381-2b5b4b3179d5",
+                                "uuid": "2950961f-2e01-814c-9cf9-9e9e38d83276",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
                             },
                             {
-                                "uuid": "bb26adf2-f5eb-82af-9b4e-cb1a9078bf32",
+                                "uuid": "d5665533-c81b-86a1-a6ef-55288a73dca4",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
                             },
                             {
-                                "uuid": "b23e7661-17a1-8ca4-898a-117440801015",
+                                "uuid": "4bcbe10e-5ed0-82f1-8fef-80b58578c276",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
                             },
                             {
-                                "uuid": "472c876e-5744-8ca4-971e-078af4dc488a",
+                                "uuid": "45373a02-7c84-8be3-828f-4151a15f9f65",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
                             },
                             {
-                                "uuid": "a86c2bfd-b1b9-8473-9059-191949408e0d",
+                                "uuid": "039a2423-8bd2-8104-b4fe-84c359544067",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
                             },
                             {
-                                "uuid": "29a482cd-7962-80ef-b6cb-8f6d58c99f39",
+                                "uuid": "7efc2cf5-77d8-899a-ac0e-c22bdec6f694",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
                             },
                             {
-                                "uuid": "b9898de0-012b-83b5-acb5-b2f8f09d1c1c",
+                                "uuid": "26b0079c-6045-831f-ba2d-4ee0c68c818d",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
                             }
                         ]
@@ -84,7 +84,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "f36275c6-8420-8135-847b-73b78b35b44f",
+                                "uuid": "40c4243b-dffd-85b9-a1c4-74b5ce1d0047",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
                             }
                         ],
@@ -102,24 +102,24 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "uuid": "4c4596bd-e006-8f42-bf14-6717698a5b2d",
+                            "uuid": "84633eec-6764-8136-89ce-f3472212dcbd",
                             "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
                         },
                         "animations": [
                             {
-                                "uuid": "e14f36a8-a8cf-8b10-9a26-d6db0d5a81a6",
+                                "uuid": "f10904d7-19c9-89ca-8b60-d98666660b97",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
                             },
                             {
-                                "uuid": "5ce85fa6-2163-833c-aca2-2400fe46c0bf",
+                                "uuid": "e2839735-6a48-8b20-bfe9-b8c66685253e",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
                             },
                             {
-                                "uuid": "ff7b880d-798e-8943-9272-ed365d0314b1",
+                                "uuid": "605ff102-75ae-8cbb-9cad-77f8e40c55c7",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
                             },
                             {
-                                "uuid": "9081c5b6-6be4-8a2e-9264-d699299792ba",
+                                "uuid": "851a5084-8201-8ea6-92d5-ca7ac6bfd0f7",
                                 "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
                             }
                         ]

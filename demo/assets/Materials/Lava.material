@@ -1,13 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "05f46fcf-b681-4831-9cfc-168805b898c1",
+        "uuid": "33ee52ba-7501-49d5-ae67-fbd97bf03f6b",
         "type": "Material",
         "version": 1
     },
     "material": {
         "shader": {
-            "uuid": "079e9272-ef8f-4e2f-9099-cf1e54cd2a68",
+            "uuid": "7b2fafe3-33cb-497f-8c17-614645d5d766",
             "path": "[assets]/Shaders/Lava.shader"
         },
         "textures": [],

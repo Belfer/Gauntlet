@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "bcc3c10c-090d-815e-a001-9c9577abe3a0",
+        "uuid": "8af98aff-1e5c-894b-b422-99445ec5313c",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "338df08c-ea42-46d6-be70-67615e0d816c",
             "path": "[assets]/Models/Environment/floor_tile_small_broken_B.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/floor_tile_small_broken_B.fbx.meta"
+        }
     },
     "material": {
         "shader": {

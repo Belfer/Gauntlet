@@ -25,7 +25,6 @@ const char* AssetProblemKindName(AssetProblemKind kind)
 	case AssetProblemKind::MISSING_REFERENCE: return "Missing reference";
 	case AssetProblemKind::MISSING_PATH: return "Missing path";
 	case AssetProblemKind::DUPLICATE_ID: return "Duplicate id";
-	case AssetProblemKind::ORPHAN_SIDECAR: return "Orphan sidecar";
 	case AssetProblemKind::MISSING_SOURCE: return "Missing source";
 	case AssetProblemKind::BAD_HEADER: return "Bad header";
 	case AssetProblemKind::PATH_LOOKUP_FAILED: return "Path lookup failed";
@@ -37,7 +36,7 @@ const char* AssetProblemKindName(AssetProblemKind kind)
 namespace
 {
 	constexpr const char* ASSETS_ROOT = "[assets]";
-	constexpr i64 CACHE_FORMAT = 1;
+	constexpr i64 CACHE_FORMAT = 2;
 
 	struct ExtInfo
 	{
@@ -78,8 +77,7 @@ namespace
 	{
 		u64 mtime = 0;
 		u64 size = 0;
-		u64 sidecarMtime = 0;
-		bool operator==(const Stamp& o) const { return mtime == o.mtime && size == o.size && sidecarMtime == o.sidecarMtime; }
+		bool operator==(const Stamp& o) const { return mtime == o.mtime && size == o.size; }
 	};
 
 	struct RegistryState
@@ -95,14 +93,12 @@ namespace
 	};
 	using StatePtr = std::shared_ptr<const RegistryState>;
 
-	// A change the editor makes on disk after a scan.
+	// A change the editor makes on disk after a scan: new ids for a file that lost a duplicate.
 	struct Fix
 	{
-		enum class Kind { DUPLICATE, ADOPT } kind = Kind::DUPLICATE;
-		String path;					// DUPLICATE: the losing file; ADOPT: the source that lost its sidecar
+		String path;
 		AssetHeaderKind headerKind = AssetHeaderKind::NONE;
-		List<AssetId> ids;				// DUPLICATE: the ids the file must give up
-		String orphanSidecar;			// ADOPT
+		List<AssetId> ids;				// the ids the file must give up
 	};
 
 	struct ScanResult
@@ -302,19 +298,9 @@ namespace
 			break;
 		}
 
-		case AssetHeaderKind::SIDECAR:
+		case AssetHeaderKind::EXTERNAL:
 		{
-			fs::path sidecar = full;
-			sidecar += AssetFile::SIDECAR_EXT;
-			std::error_code ec;
-			if (fs::exists(sidecar, ec))
-			{
-				rec.hasSidecar = true;
-				const JsonDocument doc = JsonDocument::Parse(ReadText(sidecar));
-				hasHeader = doc && AssetHeader::Read(doc.Root()["meta"], header);
-				if (!hasHeader)
-					problems.push_back({ AssetProblemKind::BAD_HEADER, AssetId(), path + AssetFile::SIDECAR_EXT, "The sidecar has no valid header" });
-			}
+			// No header: found by its path. Scripts may load other files by literal paths.
 			if (ExtOf(path) == ".wren")
 				CollectScriptPaths(ReadText(full), rec);
 			break;
@@ -329,13 +315,12 @@ namespace
 			rec.id = header.id;
 			if (!header.type.empty())
 				rec.type = header.type;
-			rec.sourceId = header.sourceId;
 			rec.sourcePath = header.sourcePath;
 			rec.sourceKey = header.sourceKey;
 		}
 		else
 		{
-			rec.legacy = true;
+			rec.legacy = ext.kind != AssetHeaderKind::EXTERNAL;
 			rec.id = AssetId::FromLegacyPath(path);
 		}
 
@@ -388,7 +373,7 @@ namespace
 				if (!fs::exists(fs::u8path(File::GetPath(path)), ec))
 					state.problems.push_back({ AssetProblemKind::MISSING_PATH, AssetId(), rec.DisplayPath(), "Refers to " + path + ", which doesn't exist" });
 			}
-			if (rec.sourceId.IsValid() && state.records.find(rec.sourceId) == state.records.end())
+			if (!rec.sourcePath.empty() && state.byPath.find(rec.sourcePath) == state.byPath.end())
 				state.problems.push_back({ AssetProblemKind::MISSING_SOURCE, id, rec.path, "Imported from " + rec.sourcePath + ", which is gone" });
 		}
 		for (auto& [id, list] : state.referencedBy)
@@ -411,9 +396,6 @@ namespace
 
 		const String rootText = root.generic_u8string();
 		List<AssetRecord> scanned;
-		std::unordered_set<String> sidecars;
-		std::unordered_set<String> seen;
-		List<String> sourcesWithoutSidecar;
 
 		for (fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, ec), end; it != end; it.increment(ec))
 		{
@@ -427,27 +409,15 @@ namespace
 			String rel = full.generic_u8string();
 			rel = rel.size() > rootText.size() ? rel.substr(rootText.size() + 1) : String();
 			const String path = String(ASSETS_ROOT) + "/" + rel;
-			if (AssetFile::IsSidecar(path))
-			{
-				sidecars.insert(path.substr(0, path.size() - 5));
-				continue;
-			}
 			const ExtInfo* ext = FindExt(path);
 			if (!ext || ext->kind == AssetHeaderKind::NONE)
 				continue;
-			seen.insert(path);
 
 			// The directory entry already has the time and size (no extra call per file on Windows).
 			Stamp stamp;
 			const auto writeTime = it->last_write_time(ec);
 			stamp.mtime = ec ? 0 : static_cast<u64>(writeTime.time_since_epoch().count());
 			stamp.size = static_cast<u64>(it->file_size(ec));
-			if (ext->kind == AssetHeaderKind::SIDECAR)
-			{
-				fs::path sidecar = full;
-				sidecar += AssetFile::SIDECAR_EXT;
-				stamp.sidecarMtime = FileTime(sidecar);
-			}
 			state.stamps[path] = stamp;
 
 			// Unchanged since the last scan (or the cache): keep what was read then.
@@ -474,49 +444,9 @@ namespace
 
 			result.changed = true;
 			ScanFile(path, full, *ext, stamp, scanned, state.scanProblems);
-			if (ext->kind == AssetHeaderKind::SIDECAR && !scanned.empty() && scanned.back().path == path && !scanned.back().hasSidecar)
-				sourcesWithoutSidecar.push_back(path);
 		}
 		if (previous->stamps.size() != state.stamps.size())
 			result.changed = true;
-
-		// Sidecars whose file is gone, and sources that lost theirs (moved outside the editor).
-		List<String> orphans;
-		for (const String& source : sidecars)
-		{
-			if (seen.count(source))
-				continue;
-			if (fs::exists(fs::u8path(File::GetPath(source)), ec))
-				continue;	// a file type that isn't an asset
-			orphans.push_back(source);
-		}
-		std::sort(orphans.begin(), orphans.end());
-		if (!orphans.empty() && !sourcesWithoutSidecar.empty())
-		{
-			HashMap<String, String> orphanByHash;
-			for (const String& orphan : orphans)
-			{
-				const JsonDocument doc = JsonDocument::ParseFile(AssetFile::SidecarPath(orphan));
-				const String hash = doc.Root()["import"]["sourceHash"].GetString();
-				if (!hash.empty())
-					orphanByHash[hash] = orphan;
-			}
-			for (const String& source : sourcesWithoutSidecar)
-			{
-				const auto it = orphanByHash.find(AssetFile::ContentHash(source));
-				if (it == orphanByHash.end())
-					continue;
-				Fix fix;
-				fix.kind = Fix::Kind::ADOPT;
-				fix.path = source;
-				fix.orphanSidecar = AssetFile::SidecarPath(it->second);
-				result.fixes.push_back(fix);
-				orphans.erase(std::remove(orphans.begin(), orphans.end(), it->second), orphans.end());
-				orphanByHash.erase(it);
-			}
-		}
-		for (const String& orphan : orphans)
-			state.scanProblems.push_back({ AssetProblemKind::ORPHAN_SIDECAR, AssetId(), AssetFile::SidecarPath(orphan), "Its file " + orphan + " is gone" });
 
 		// Group by id. A file copied outside the editor shares its ids with the original: the one
 		// the registry last saw at that id keeps it, otherwise the alphabetically first path.
@@ -559,7 +489,6 @@ namespace
 			if (!losers.count(rec.path))
 				continue;
 			Fix& fix = loserFixes[rec.path];
-			fix.kind = Fix::Kind::DUPLICATE;
 			fix.path = rec.path;
 			fix.headerKind = rec.kind;
 			fix.ids.push_back(rec.id);
@@ -597,16 +526,13 @@ namespace
 			obj.Set("parent", rec.parent.ToString());
 			obj.Set("name", rec.name);
 		}
-		if (rec.sourceId.IsValid() || !rec.sourcePath.empty())
+		if (!rec.sourcePath.empty())
 		{
-			obj.Set("sourceUuid", rec.sourceId.ToString());
 			obj.Set("sourcePath", rec.sourcePath);
 			obj.Set("sourceKey", rec.sourceKey);
 		}
 		if (rec.legacy)
 			obj.Set("legacy", true);
-		if (rec.hasSidecar)
-			obj.Set("sidecar", true);
 		if (!rec.references.empty())
 		{
 			JsonMutValue refs = obj.AddArray("refs");
@@ -629,11 +555,9 @@ namespace
 		rec.kind = static_cast<AssetHeaderKind>(obj["kind"].GetInt());
 		AssetId::Parse(obj["parent"].GetStringView(), rec.parent);
 		rec.name = obj["name"].GetString();
-		AssetId::Parse(obj["sourceUuid"].GetStringView(), rec.sourceId);
 		rec.sourcePath = obj["sourcePath"].GetString();
 		rec.sourceKey = obj["sourceKey"].GetString();
 		rec.legacy = obj["legacy"].GetBool();
-		rec.hasSidecar = obj["sidecar"].GetBool();
 		obj["refs"].ForEachElement([&](JsonValue v) { AssetId id; if (AssetId::Parse(v.GetStringView(), id)) rec.references.push_back(id); });
 		obj["pathRefs"].ForEachElement([&](JsonValue v) { rec.pathReferences.push_back(v.GetString()); });
 		return true;
@@ -654,7 +578,6 @@ namespace
 			Stamp stamp;
 			stamp.mtime = file["mtime"].GetUint();
 			stamp.size = file["size"].GetUint();
-			stamp.sidecarMtime = file["sidecarMtime"].GetUint();
 			List<AssetId> ids;
 			file["records"].ForEachElement([&](JsonValue r)
 			{
@@ -707,8 +630,6 @@ namespace
 			file.Set("path", filePath);
 			file.Set("mtime", stamp.mtime);
 			file.Set("size", stamp.size);
-			if (stamp.sidecarMtime)
-				file.Set("sidecarMtime", stamp.sidecarMtime);
 			JsonMutValue records = file.AddArray("records");
 			for (const AssetId& id : ids->second)
 			{
@@ -767,26 +688,12 @@ namespace
 		return std::make_shared<RegistryState>(*s_state);
 	}
 
-	// Writes new ids into the files that lost a duplicate, and moves adopted sidecars.
+	// Writes new ids into the files that lost a duplicate.
 	bool ApplyFixes(const List<Fix>& fixes)
 	{
 		bool any = false;
 		for (const Fix& fix : fixes)
 		{
-			if (fix.kind == Fix::Kind::ADOPT)
-			{
-				std::error_code ec;
-				fs::rename(fs::u8path(File::GetPath(fix.orphanSidecar)), fs::u8path(File::GetPath(AssetFile::SidecarPath(fix.path))), ec);
-				if (ec)
-					GAUNTLET_LOGW("Couldn't move {} next to {}: {}", fix.orphanSidecar, fix.path, ec.message());
-				else
-				{
-					GAUNTLET_LOGI("{} was moved without its sidecar; found it and moved it along, so it keeps its id", fix.path);
-					any = true;
-				}
-				continue;
-			}
-
 			if (fix.headerKind == AssetHeaderKind::JSON)
 			{
 				// Every id the file owns (its own and its subresources') appears as text in it,
@@ -852,12 +759,6 @@ namespace
 			Stamp stamp;
 			stamp.mtime = FileTime(full);
 			stamp.size = static_cast<u64>(fs::file_size(full, ec));
-			if (ext->kind == AssetHeaderKind::SIDECAR)
-			{
-				fs::path sidecar = full;
-				sidecar += AssetFile::SIDECAR_EXT;
-				stamp.sidecarMtime = FileTime(sidecar);
-			}
 			List<AssetRecord> scanned;
 			ScanFile(path, full, *ext, stamp, scanned, state->scanProblems);
 			for (AssetRecord& rec : scanned)
@@ -1066,7 +967,7 @@ String AssetRegistry::PersistentId(const String& path)
 	if (path.empty())
 		return String();
 	const AssetRecord* rec = FindByPath(path);
-	return rec && !rec->legacy && !rec->IsSubresource() ? rec->id.ToString() : String();
+	return rec && !rec->IsPathBased() && !rec->IsSubresource() ? rec->id.ToString() : String();
 }
 
 String AssetRegistry::FollowId(const String& uuid, const String& pathHint)
@@ -1119,17 +1020,8 @@ AssetHeader AssetRegistry::HeaderForSave(const String& path, const String& type)
 	if (rec && !rec->legacy)
 	{
 		header.id = rec->id;
-		header.sourceId = rec->sourceId;
 		header.sourcePath = rec->sourcePath;
 		header.sourceKey = rec->sourceKey;
-		if (rec->sourceId.IsValid())
-		{
-			const String sourcePath = GetPath(rec->sourceId);
-			if (!sourcePath.empty())
-				header.sourcePath = sourcePath;
-		}
-		if (!header.sourcePath.empty())
-			header.import = AssetFile::SidecarPath(header.sourcePath);
 	}
 	else
 	{
@@ -1160,20 +1052,8 @@ bool AssetRegistry::Move(const String& from, const String& to)
 		GAUNTLET_LOGW("Couldn't move {} to {}: {}", src, dst, ec.message());
 		return false;
 	}
-	if (!isDirectory)
-	{
-		fs::path srcSidecar = srcFull, dstSidecar = dstFull;
-		srcSidecar += AssetFile::SIDECAR_EXT;
-		dstSidecar += AssetFile::SIDECAR_EXT;
-		if (fs::exists(srcSidecar, ec))
-		{
-			fs::rename(srcSidecar, dstSidecar, ec);
-			if (ec)
-				GAUNTLET_LOGW("Moved {} but not its sidecar: {}", src, ec.message());
-		}
-	}
-
-	// Same ids, new paths: nothing that refers to them changes.
+	// Same ids, new paths: nothing that refers to them by id changes. Files found by their path
+	// (someone else's formats, plain text, unconverted files) get the id of their new path.
 	auto state = CopyState();
 	auto remap = [&](const String& path, String& out) -> bool
 	{
@@ -1187,16 +1067,46 @@ bool AssetRegistry::Move(const String& from, const String& to)
 	};
 	bool legacyMoved = false;
 	List<std::pair<String, String>> movedFiles;
+	List<AssetRecord> rekeyed;
+	for (auto it = state->records.begin(); it != state->records.end();)
+	{
+		AssetRecord& rec = it->second;
+		String moved;
+		if (!remap(rec.path, moved))
+		{
+			++it;
+			continue;
+		}
+		if (!rec.IsSubresource())
+			movedFiles.emplace_back(rec.path, moved);
+		rec.path = moved;
+		legacyMoved |= rec.legacy;
+		if (rec.IsPathBased() && !rec.IsSubresource())
+		{
+			rec.id = AssetId::FromLegacyPath(moved);
+			rekeyed.push_back(rec);
+			it = state->records.erase(it);
+			continue;
+		}
+		++it;
+	}
+	for (const AssetRecord& rec : rekeyed)
+		state->records[rec.id] = rec;
+
+	// Imported outputs name their source by path: point the ones whose source moved at its new place.
 	for (auto& [id, rec] : state->records)
 	{
 		String moved;
-		if (remap(rec.path, moved))
-		{
-			if (!rec.IsSubresource())
-				movedFiles.emplace_back(rec.path, moved);
-			rec.path = moved;
-			legacyMoved |= rec.legacy;
-		}
+		if (rec.sourcePath.empty() || rec.IsSubresource() || !remap(rec.sourcePath, moved))
+			continue;
+		AssetHeader header;
+		if (!AssetFile::ReadHeader(rec.path, rec.kind, header))
+			continue;
+		header.sourcePath = moved;
+		if (AssetFile::RewriteHeader(rec.path, rec.kind, header))
+			rec.sourcePath = moved;
+		else
+			GAUNTLET_LOGW("Couldn't point {} at its moved source {}", rec.path, moved);
 	}
 
 	// Scripts that load a moved file by a literal path won't find it any more: say which.
@@ -1220,7 +1130,7 @@ bool AssetRegistry::Move(const String& from, const String& to)
 	Publish(state);
 
 	if (legacyMoved)
-		GAUNTLET_LOGW("Moved {}: files without a header are still found by path, so references to them may break until the project is converted", src);
+		GAUNTLET_LOGW("Moved {}: files without a header yet are found by path, so references to them may break until the project is converted", src);
 	std::sort(movedFiles.begin(), movedFiles.end());
 	for (const auto& listener : s_moveListeners)
 		for (const auto& [oldPath, newPath] : movedFiles)
@@ -1243,11 +1153,6 @@ void AssetRegistry::NotifySaved(const String& path)
 void AssetRegistry::NotifyDeleted(const String& path)
 {
 	const String normal = NormalizePath(path);
-	std::error_code ec;
-	const fs::path sidecar = fs::u8path(File::GetPath(AssetFile::SidecarPath(normal)));
-	if (fs::exists(sidecar, ec))
-		fs::remove(sidecar, ec);
-
 	auto state = CopyState();
 	for (auto it = state->records.begin(); it != state->records.end();)
 	{

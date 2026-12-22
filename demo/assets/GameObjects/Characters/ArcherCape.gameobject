@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "6a662a3f-7aa2-4f3b-a25b-8cec871a36c8",
+        "uuid": "b69126c9-6103-4b14-ad86-0dc9a4b65efa",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "0756cb7e-a13d-8f4d-a767-197bc182a44e",
+                                "uuid": "2faf6d7f-1d06-86d0-8cfc-72edb9f6c0e6",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_Cape_6.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "5703de1c-4268-8651-a2b9-0eb7571b55c5",
+                                "uuid": "88e63673-81f9-83c1-ba32-a33b8e13a2ff",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Gear.material"
                             }
                         ],

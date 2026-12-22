@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "cbcac58f-b370-8cd1-9b01-a1f38b010c6e",
+        "uuid": "4bbe1e46-55a1-8d2f-bb59-eb6558e3c377",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "fb62a282-190e-45e0-9b4b-debc16335967",
             "path": "[assets]/Models/Environment/wall_crossing.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_crossing.fbx.meta"
+        }
     },
     "material": {
         "shader": {

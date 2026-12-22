@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "86247880-850f-4e7e-865c-284f719a9f72",
+        "uuid": "75b484cf-6a8a-4aec-8073-7a252b6ec289",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "5df8731f-3ac9-8683-9543-a94c5bd7c908",
+                                "uuid": "17b8097c-ca90-8285-b308-5bd41bfef2bc",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Hat_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "0ab4c613-851c-8671-97a8-b0000cbf29da",
+                                "uuid": "789ffa29-ef5e-887f-beff-5bdd078b87f4",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1.material"
                             }
                         ],

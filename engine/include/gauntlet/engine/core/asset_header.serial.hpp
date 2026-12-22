@@ -21,7 +21,6 @@ struct AssetHeaderSourceNvp
 template <class Archive>
 void save(Archive& ar, const AssetHeaderSourceNvp& value)
 {
-	ar(cereal::make_nvp("uuid", value.header.sourceId.ToString()));
 	ar(cereal::make_nvp("path", value.header.sourcePath));
 	if (!value.header.sourceKey.empty())
 		ar(cereal::make_nvp("key", value.header.sourceKey));
@@ -37,6 +36,4 @@ void save(Archive& ar, const AssetHeaderNvp& value)
 	ar(cereal::make_nvp("version", h.version));
 	if (h.HasSource())
 		ar(cereal::make_nvp("source", AssetHeaderSourceNvp{ h }));
-	if (!h.import.empty())
-		ar(cereal::make_nvp("import", h.import));
 }

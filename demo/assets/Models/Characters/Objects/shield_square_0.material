@@ -1,26 +1,24 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+        "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "9a514775-ca0f-4fa7-b3da-1cb9529f7294",
             "path": "[assets]/Models/Characters/Objects/shield_square.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/shield_square.fbx.meta"
+        }
     },
     "material": {
         "shader": {
-            "uuid": "bbe85e28-dcf4-4ce9-96c1-b44195ef5bbb",
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
             "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "cf00168b-846c-8398-b255-7d9806323405",
+                    "uuid": "82784ccc-6621-8173-a481-2fec0c1152ec",
                     "path": "[assets]/Models/Characters/Textures/barbarian_texture.texture"
                 }
             }

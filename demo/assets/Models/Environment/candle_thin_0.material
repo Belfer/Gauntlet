@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "70d4a30f-981b-8636-ad18-c6f218fd78ae",
+        "uuid": "66095e97-6b9f-8128-a90b-fd4463badae0",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "58defd16-aee3-48fd-a1d3-450f9a73fc2e",
             "path": "[assets]/Models/Environment/candle_thin.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/candle_thin.fbx.meta"
+        }
     },
     "material": {
         "shader": {

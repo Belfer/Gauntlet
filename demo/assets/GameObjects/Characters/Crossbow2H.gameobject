@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "f4713ae5-23b8-4c34-9064-ecfc7eb39885",
+        "uuid": "d4460d34-e538-42bc-bb26-08690b54175e",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "2658dff9-ab7d-86fa-8d3a-20f31c48d055",
+                                "uuid": "f29ff5b9-e52a-830c-8706-6f8a7f89e03b",
                                 "path": "[assets]/Models/Characters/Objects/crossbow_2handed_crossbow_2handed_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "0e9947dc-60ec-8ee3-864a-aacf3766d251",
+                                "uuid": "ac8dd98c-3610-8d39-8621-bc9d9cb65b00",
                                 "path": "[assets]/Models/Characters/Objects/crossbow_2handed_0.material"
                             }
                         ],

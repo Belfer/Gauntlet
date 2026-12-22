@@ -180,7 +180,7 @@ static void ShowNavigationBar()
 			{
 				const String from = (const char*)payload->Data;
 				const String name = from.substr(from.find_last_of("\\/") + 1);
-				// The registry moves its sidecar too and keeps its id, so references hold.
+				// The registry keeps its id, so references hold.
 				AssetRegistry::Move(from, node.data.path + "/" + name);
 			}
 			ImGui::EndDragDropTarget();
@@ -520,7 +520,7 @@ static void ShowAssetLabel(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			// Apply changes
 			String newPath = asset.path.substr(0, asset.path.find_last_of("\\/")) + "\\" + g_fileEditName;
-			// Renaming keeps the asset's id (and moves its sidecar), so references hold.
+			// Renaming keeps the asset's id, so references hold.
 			AssetRegistry::Move(asset.path, newPath);
 
 			g_fileEditNode = INVALID_TREENODE_ID;

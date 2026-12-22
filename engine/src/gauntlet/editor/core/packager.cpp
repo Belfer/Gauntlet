@@ -174,9 +174,8 @@ namespace
 			if (ec) break;
 			if (!it->is_regular_file()) continue;
 			if (Excluded(it->path(), excludes)) { skipped++; continue; }
-			// Sidecars and the editor's registry are for the editor: the package gets its own registry.json.
-			const String name = it->path().filename().string();
-			if (AssetFile::IsSidecar(name) || name == "registry.json") continue;
+			// The package gets its own registry.json, written below.
+			if (it->path().filename() == "registry.json") continue;
 			copies.push_back({ it->path(), packageDir / "assets" / fs::relative(it->path(), assetsDir) });
 		}
 		if (ec)

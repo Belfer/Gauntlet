@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "5c796a97-ef19-48c8-bc28-2bec2dbd4c9e",
+        "uuid": "f3658553-ac60-4394-8e2c-b11109bfb723",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "734100f3-44c9-840c-adc2-fa9c39af049b",
+                                "uuid": "7b67a2f4-0ed9-8f4c-bcd1-db31f87b04d1",
                                 "path": "[assets]/Models/Characters/Objects/sword_1handed_sword_1handed_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "023b85fc-66fb-8362-b709-1b58e9603950",
+                                "uuid": "398c58ec-5f99-8d11-a8d9-612fa6b1a3e2",
                                 "path": "[assets]/Models/Characters/Objects/sword_1handed_0.material"
                             }
                         ],

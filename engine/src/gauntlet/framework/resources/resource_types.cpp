@@ -47,14 +47,15 @@ void RegisterResourceTypes()
 	AssetRegistry::RegisterExtension(".scene", "Scene", AssetHeaderKind::JSON);
 	AssetRegistry::RegisterExtension(".inputmap", "InputMap", AssetHeaderKind::JSON);
 
-	// Someone else's formats: a .meta sidecar holds the header and the import settings.
+	// Someone else's formats and plain text files: no header, found by their path. The engine's
+	// own formats are made from them by importing (.fbx -> .mesh, .png -> .texture).
 	for (const char* ext : { ".fbx", ".obj", ".gltf", ".glb", ".dae", ".blend" })
-		AssetRegistry::RegisterExtension(ext, "Model", AssetHeaderKind::SIDECAR);
+		AssetRegistry::RegisterExtension(ext, "Model", AssetHeaderKind::EXTERNAL);
 	for (const char* ext : { ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".psd", ".hdr" })
-		AssetRegistry::RegisterExtension(ext, "Image", AssetHeaderKind::SIDECAR);
-	AssetRegistry::RegisterExtension(".ogg", "Audio", AssetHeaderKind::SIDECAR);
-	AssetRegistry::RegisterExtension(".ttf", "Font", AssetHeaderKind::SIDECAR);
-	AssetRegistry::RegisterExtension(".otf", "Font", AssetHeaderKind::SIDECAR);
-	AssetRegistry::RegisterExtension(".wren", "Script", AssetHeaderKind::SIDECAR);
-	AssetRegistry::RegisterExtension(".glsl", "ShaderInclude", AssetHeaderKind::SIDECAR);
+		AssetRegistry::RegisterExtension(ext, "Image", AssetHeaderKind::EXTERNAL);
+	AssetRegistry::RegisterExtension(".ogg", "Audio", AssetHeaderKind::EXTERNAL);
+	AssetRegistry::RegisterExtension(".ttf", "Font", AssetHeaderKind::EXTERNAL);
+	AssetRegistry::RegisterExtension(".otf", "Font", AssetHeaderKind::EXTERNAL);
+	AssetRegistry::RegisterExtension(".wren", "Script", AssetHeaderKind::EXTERNAL);
+	AssetRegistry::RegisterExtension(".glsl", "ShaderInclude", AssetHeaderKind::EXTERNAL);
 }

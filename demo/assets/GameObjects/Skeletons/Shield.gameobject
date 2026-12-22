@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "857be4f4-89cd-4962-b224-880d257254d7",
+        "uuid": "28b6cf99-631f-4af7-bfce-2f72b2c8076b",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "9895f8e4-fdc0-861b-94de-930ae60e1761",
+                                "uuid": "af73befe-ed2a-83ec-80d2-93fd1cd19c7a",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_A_Skeleton_Shield_Large_A_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "7db250d1-46da-8a17-8118-725711ee1df5",
+                                "uuid": "d84a9072-8875-8044-80e9-6e57a119a8ca",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_A_0.material"
                             }
                         ],

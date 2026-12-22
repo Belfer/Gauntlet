@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "8f5ed5fb-ad0f-8534-96f4-9ffe4d21b2a6",
+        "uuid": "b47a7de9-8896-8b64-a1a2-fc3a5f539a7f",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "f306bf54-15f2-4dca-9923-b09bafe64747",
             "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Half.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Half.fbx.meta"
+        }
     },
     "material": {
         "shader": {

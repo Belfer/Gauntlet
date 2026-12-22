@@ -319,7 +319,7 @@ bool Runtime::Initialize()
 	Data::Declare<String>("Current Scene", "", DataTarget::EDITOR, "The scene open in the editor.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	RegisterResourceTypes();
-	// The editor may fix asset files on disk (duplicate ids after a copy, a moved sidecar).
+	// The editor may fix asset files on disk (duplicate ids after a copy).
 	AssetRegistry::SetWritable(true);
 	AssetRegistry::Initialize();
 	// Moving an asset keeps its id, so references by id hold; these hold paths instead.

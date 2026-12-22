@@ -1,4 +1,4 @@
-// meta: {"format":2,"uuid":"dfcb8429-1981-4058-9a8d-1f526c7481d1","type":"Shader","version":1}
+// meta: {"format":2,"uuid":"ba284cdc-e78a-49a7-b0f3-3fba28529d03","type":"Shader","version":1}
 // Rock lining a lava pit: SimpleLit, scorched dark basalt glowing hot towards the lava below.
 // The glow fades with height above LavaLevel (world y of the lava surface), breaks up along
 // slowly crawling veins, and is well above 1 near the bottom so the pipeline's bloom catches it.

@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "26c39a5b-d0a3-84ec-8f5d-83f1e16f62b2",
+        "uuid": "6641a075-07eb-87f6-a0be-8261b7583ec2",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "22bb00d5-349e-477c-aebb-e60932593694",
             "path": "[assets]/Models/Environment/wall_archedwindow_gated_scaffold.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_archedwindow_gated_scaffold.fbx.meta"
+        }
     },
     "material": {
         "shader": {

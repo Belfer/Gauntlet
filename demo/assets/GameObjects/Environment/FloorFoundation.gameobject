@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "0b578800-0d7d-4c2a-acf9-a498105026df",
+        "uuid": "0ce33bc8-b329-4fda-b088-f80c8957da4f",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "4a93fc67-dc74-8e87-b015-b5c9bcf9df76",
+                                "uuid": "89ed7b60-72b7-8389-b30d-902337bbb059",
                                 "path": "[assets]/Models/Environment/floor_foundation_front_and_sides_floor_foundation_front_and_sides_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
                                 "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],

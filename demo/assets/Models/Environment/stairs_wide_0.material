@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "05f27df6-68f7-87cd-9cf8-b76b5b53d4da",
+        "uuid": "c8e16da0-29a5-873d-8315-441e83510bdc",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "8c7ca0b1-efe1-446c-900e-e1bf496e36f9",
             "path": "[assets]/Models/Environment/stairs_wide.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/stairs_wide.fbx.meta"
+        }
     },
     "material": {
         "shader": {

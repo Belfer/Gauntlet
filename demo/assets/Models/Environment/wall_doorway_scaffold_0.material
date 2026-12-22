@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "b394168c-3228-89a8-8e72-e1128e4d39d5",
+        "uuid": "6f9e85e5-0506-8841-b756-1126bfb615b9",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "04055f89-b719-407d-93c3-0cbc2d38907f",
             "path": "[assets]/Models/Environment/wall_doorway_scaffold.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_doorway_scaffold.fbx.meta"
+        }
     },
     "material": {
         "shader": {

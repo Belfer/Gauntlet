@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "c566e8a5-c624-4785-8403-39b7822dfb67",
+        "uuid": "caae4703-a5be-429b-a874-acf5000fd9a0",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "8b655a8b-1735-873f-bece-0b5957fab0d9",
+                                "uuid": "c2b4e1ee-8bc7-83fa-ba37-64f6ac2cfc38",
                                 "path": "[assets]/Models/Environment/ceiling_tile_ceiling_tile_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
                                 "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],

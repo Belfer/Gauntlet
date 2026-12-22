@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "8b8e1a42-ca9b-4c62-8f9b-e0057e063310",
+        "uuid": "7df43852-3f53-40a2-942d-a524fab9960c",
         "type": "GameObject",
         "version": 1
     },
@@ -55,7 +55,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "dc0251c5-dd52-8daa-ae62-d3d460c85cf9",
+                                "uuid": "f779dd6c-441d-81d6-bbfb-72a6a4d5d088",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
                             }
                         ],
@@ -73,12 +73,12 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "uuid": "5c6b81d0-475d-8246-ba6f-94705b7dfa47",
+                            "uuid": "41ab0de2-f9b9-8217-92d6-9452a0c3782f",
                             "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
                         },
                         "animations": [
                             {
-                                "uuid": "8a5f5e00-d392-85dc-aefb-80fe89bb6725",
+                                "uuid": "5d197a92-6291-811a-8bf9-eae0b653201a",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_41.animation"
                             }
                         ]

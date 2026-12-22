@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "194735ef-88c5-82bb-9cfa-54885b92a929",
+        "uuid": "b82a8ea8-0e57-840d-b7ec-5b01f723a926",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "82ccdcc5-7864-4ae8-9745-8ea1897b2e63",
             "path": "[assets]/Models/Environment/chest_gold.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/chest_gold.fbx.meta"
+        }
     },
     "material": {
         "shader": {

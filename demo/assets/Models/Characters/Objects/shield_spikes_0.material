@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "9f9bfbad-86e3-81ff-b79c-fea7cb20cb66",
+        "uuid": "1ce26b69-42ee-898e-a6e0-f38939a16cb4",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "5980c0e4-13e0-4ce4-b251-7301246fca00",
             "path": "[assets]/Models/Characters/Objects/shield_spikes.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/shield_spikes.fbx.meta"
+        }
     },
     "material": {
         "shader": {

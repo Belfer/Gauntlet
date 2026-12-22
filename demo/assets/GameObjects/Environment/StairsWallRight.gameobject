@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "e111f9f9-ec61-43e6-8a6f-7ce8fa876380",
+        "uuid": "89d6e953-abbd-427d-89e7-debad8b1250e",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "df523a51-d65e-879e-bdbb-7900bdd0ed1a",
+                                "uuid": "9ea3e3e8-a8e5-8427-8d45-3a3e4b0e3075",
                                 "path": "[assets]/Models/Environment/stairs_wall_right_stairs_wall_right_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                 "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],

@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "fcac1371-f629-8e68-b1c7-f972a34e8586",
+        "uuid": "0ac5ec44-e16d-8d8a-9b48-60bad535e940",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "165ada55-8d34-4463-a566-498fd170ef3e",
             "path": "[assets]/Models/Environment/wall_corner_scaffold.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_corner_scaffold.fbx.meta"
+        }
     },
     "material": {
         "shader": {

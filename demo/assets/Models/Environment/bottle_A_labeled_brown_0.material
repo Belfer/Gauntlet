@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "68a9c97c-7ef0-8464-a63c-e9fddaf0b2e7",
+        "uuid": "4c7fe46d-b0d8-88e6-b566-43aeed8b6479",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "5724054c-88df-40b9-8e88-f9de49f97b37",
             "path": "[assets]/Models/Environment/bottle_A_labeled_brown.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/bottle_A_labeled_brown.fbx.meta"
+        }
     },
     "material": {
         "shader": {

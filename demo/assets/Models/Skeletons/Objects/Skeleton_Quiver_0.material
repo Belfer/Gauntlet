@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "55ecd2c8-e4b1-88de-9cec-194e893f2a65",
+        "uuid": "8a2767b2-0df1-8046-a6e8-aa415dc007c2",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "6a2e2053-031e-4fd7-935c-0bca644e1e57",
             "path": "[assets]/Models/Skeletons/Objects/Skeleton_Quiver.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Quiver.fbx.meta"
+        }
     },
     "material": {
         "shader": {

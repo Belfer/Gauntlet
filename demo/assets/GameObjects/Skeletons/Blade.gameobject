@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "11240600-6af1-4910-a3d2-ce44d0cd5243",
+        "uuid": "94ab6358-e320-4eab-ad99-9e668264aa04",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "9eb599fb-379d-8a5f-8b0c-d51ba3fb90a1",
+                                "uuid": "ef86a33f-cec8-8f51-8fdf-d478fa054fb8",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Blade_Skeleton_Blade_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "98f920ac-b3a9-8e72-8a2e-f56d88f31d27",
+                                "uuid": "b4db93cd-b266-856d-8184-badf76914a70",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Blade_0.material"
                             }
                         ],

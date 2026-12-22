@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "6d32dd48-8cbc-8e9c-88aa-53bfc3092677",
+        "uuid": "b70c1f7b-2987-82c9-83a9-6f6fed5007b3",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "9f088357-5326-438d-b9e4-c8080f5eba91",
             "path": "[assets]/Models/Characters/Objects/smokebomb.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/smokebomb.fbx.meta"
+        }
     },
     "material": {
         "shader": {

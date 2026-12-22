@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "289ad22e-c3bd-883d-8c96-77150ca7af93",
+        "uuid": "acc7fba5-ee09-84e9-a549-e044cb93383f",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "f90477e8-a4ae-4d4d-8079-36c3fef93f25",
             "path": "[assets]/Models/Environment/bed_frame.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/bed_frame.fbx.meta"
+        }
     },
     "material": {
         "shader": {

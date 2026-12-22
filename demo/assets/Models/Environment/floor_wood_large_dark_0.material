@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "16372a01-aa1b-8758-b6fe-a9d13cd4f966",
+        "uuid": "d9c894c6-a25e-8eae-acd4-a2af724a6145",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "27aa2c87-e71c-4ab2-b53d-9422895fe8ab",
             "path": "[assets]/Models/Environment/floor_wood_large_dark.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/floor_wood_large_dark.fbx.meta"
+        }
     },
     "material": {
         "shader": {

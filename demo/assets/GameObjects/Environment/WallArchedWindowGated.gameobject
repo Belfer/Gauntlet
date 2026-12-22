@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "f6d33138-ba34-47e3-b9a1-79c16cbabea1",
+        "uuid": "ca0d0c1c-c3fd-4024-9323-bd979458f9cb",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "fa4ef052-ca48-8419-98a7-53867b066905",
+                                "uuid": "7da9da87-f627-8113-85f1-d3e9317119d2",
                                 "path": "[assets]/Models/Environment/wall_archedwindow_gated_wall_archedwindow_gated_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                 "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],

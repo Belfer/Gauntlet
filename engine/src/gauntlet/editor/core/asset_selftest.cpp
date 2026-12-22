@@ -1,5 +1,4 @@
 #include "gauntlet/editor/core/asset_selftest.hpp"
-#include "gauntlet/editor/core/asset_importer.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
@@ -87,10 +86,8 @@ namespace
 		AssetHeader header;
 		header.id = AssetId::Generate();
 		header.type = "Mesh";
-		header.sourceId = AssetId::Generate();
 		header.sourcePath = "[assets]/x.fbx";
 		header.sourceKey = "mesh/_Body_0";
-		header.import = "[assets]/x.fbx.meta";
 
 		String json = "{\r\n    \"material\": {\r\n        \"x\": 1\r\n    }\r\n}";
 		Check(AssetFile::SpliceJsonHeader(json, header), "splice a header into JSON");
@@ -216,28 +213,42 @@ namespace
 		Check(ResourceCache::GetData(handle, Type<Material>::Id()) == nullptr, "Collect unloads them, and the old handle reads as nothing");
 	}
 
-	void TestSidecars()
+	void TestExternalFiles()
 	{
-		GAUNTLET_LOGI("Sidecars");
+		GAUNTLET_LOGI("Someone else's files and plain text");
 		const String source = ROOT + "/art/picture.png";
-		Write(source, "not really a png, but unique bytes " + AssetId::Generate().ToString());
+		const String script = ROOT + "/art/tool.wren";
+		const String output = ROOT + "/art/picture.texture";
+		Write(source, "not really a png");
+		Write(script, "System.print(\"hi\")");
+		Write(output, String("PAYLOAD", 7));
 		AssetHeader header;
 		header.id = AssetId::Generate();
-		header.type = "Image";
-		Check(AssetImporter::WriteSidecar(source, header, "Image", {}), "write a sidecar");
-		Check(AssetRegistry::Resolve(source) == header.id, "the source has its sidecar's id");
-
-		// Moved in Explorer without its sidecar: the scan recognises it by content and moves it.
-		std::error_code ec;
-		fs::create_directories(Full(ROOT + "/elsewhere"), ec);
-		fs::rename(Full(source), Full(ROOT + "/elsewhere/picture.png"), ec);
+		header.type = "Texture";
+		header.sourcePath = source;
+		header.sourceKey = "texture/";
+		AssetFile::RewriteHeader(output, AssetHeaderKind::BINARY, header);
 		AssetRegistry::Scan();
-		Check(File::Exists(ROOT + "/elsewhere/picture.png.meta") && !File::Exists(source + ".meta"), "the orphan sidecar was moved next to it");
-		Check(AssetRegistry::Resolve(ROOT + "/elsewhere/picture.png") == header.id, "so it keeps its id");
 
-		// Moved in the editor: the sidecar goes along.
-		Check(AssetRegistry::Move(ROOT + "/elsewhere/picture.png", ROOT + "/art/renamed.png"), "move it in the editor");
-		Check(File::Exists(ROOT + "/art/renamed.png.meta") && AssetRegistry::Resolve(ROOT + "/art/renamed.png") == header.id, "its sidecar moved too");
+		const AssetRecord* rec = AssetRegistry::FindByPath(source);
+		Check(rec && rec->IsExternal() && !rec->legacy, "an image is found by its path and needs no converting");
+		Check(AssetRegistry::Resolve(source) == AssetId::FromLegacyPath(source) && AssetRegistry::PersistentId(source).empty(), "its id comes from its path, so references keep only the path");
+		const AssetRecord* code = AssetRegistry::FindByPath(script);
+		Check(code && code->IsExternal(), "a script is plain text, found by its path");
+		bool sourceMissing = false;
+		for (const AssetProblem& problem : AssetRegistry::GetProblems())
+			sourceMissing |= problem.kind == AssetProblemKind::MISSING_SOURCE && problem.path == output;
+		Check(!sourceMissing, "the output finds its source");
+
+		Check(AssetRegistry::Move(source, ROOT + "/art/renamed.png"), "move the source in the editor");
+		AssetHeader moved;
+		Check(AssetFile::ReadHeader(output, AssetHeaderKind::BINARY, moved) && moved.sourcePath == ROOT + "/art/renamed.png" && moved.id == header.id, "the output now names the moved source and keeps its id");
+		Check(AssetRegistry::Resolve(ROOT + "/art/renamed.png") == AssetId::FromLegacyPath(ROOT + "/art/renamed.png"), "the moved source is found at its new path");
+
+		bool second = false;
+		for (const auto& entry : fs::recursive_directory_iterator(Full(ROOT)))
+			second |= entry.path().extension() == ".meta";
+		Check(!second, "no file anywhere has a second file next to it");
 	}
 }
 
@@ -253,7 +264,7 @@ bool RunAssetSelfTest()
 	TestIds();
 	TestHeaders();
 	TestRegistryAndReferences();
-	TestSidecars();
+	TestExternalFiles();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

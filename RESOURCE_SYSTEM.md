@@ -17,7 +17,7 @@ tracking, inline subresources and an editor view of all of it.
 - The importer writes `<fbx>_<name>_<i>.mesh/.material/.skeleton/.animation` next to the source with
   no import settings and no record of where an output came from. Reimporting is by hand.
 - Scripts load by path strings, several built at runtime (`"[assets]/GameObjects/Props/%(file).gameobject"`).
-- Neither devl/Lighthouse nor bx-old2 has persistent ids, sidecars, a scanned registry or
+- Neither devl/Lighthouse nor bx-old2 has persistent ids, a scanned registry or
   subresources. Lighthouse's runtime core has the right *handle* ideas (typed id separate from
   strong handle, registry that outlives shutdown, debug leak report, a planned index+generation
   slot table and residency states); bx-old2 had an inline `{metadata, data}` header. We take those
@@ -34,11 +34,10 @@ Demo data to migrate: 760 .animation, 359 .mesh, 271 .material, 65 .gameobject, 
   still used for entities) is too close to collisions once assets are copied between projects.
 - Text form is the canonical lower-case `8-4-4-4-12`. In memory it is two `u64`s, hashable and
   trivially copyable. The nil id means "no asset".
-- **Derived ids for imported outputs.** An output's id is a version-8 UUID made from a hash of
-  (source id, output key), where the key is the importer's stable name for it, such as
-  `mesh/Rogue_Head` or `anim/Idle`. Reimporting therefore always gives every mesh and animation the
-  same id, even if the outputs list is lost. This is what lets references to imported data survive
-  reimport, which neither of the other engines can do.
+- **Ids for imported outputs.** A new output's id is a version-8 UUID made from a hash of
+  (source path, output key), where the key is the importer's stable name for it, such as
+  `mesh/Rogue_Head` or `anim/Idle`. Reimporting keeps the id an output already has, so references to
+  imported data survive reimport, which neither of the other engines can do.
 - References are stored by id only. Paths are for display, lookup (scripts, project settings) and
   recovery.
 
@@ -53,48 +52,34 @@ read it without cereal, so it outlives cereal in the devl port:
     "uuid": "6f1c2a9e-3b4d-4e8f-9a01-7c2d5e6f8a9b",
     "type": "Mesh",
     "version": 1,
-    "source": { "uuid": "0d3e…", "path": "[assets]/Models/Characters/Rogue.fbx", "key": "mesh/Rogue_Head" },
-    "import": "[assets]/Models/Characters/Rogue.fbx.meta"
+    "source": { "path": "[assets]/Models/Characters/Rogue.fbx", "key": "mesh/Rogue_Head" }
 }
 ```
 
 - `format` is the header format and `version` is the type's own payload version, for upgrades.
-- `source` names the file this asset was made from. Only imported outputs have it. `path` is a
-  hint; `uuid` decides.
-- `import` says where the import settings live: always the source's sidecar.
+- `source` names the file this asset was made from. Only imported outputs have it. Sources are
+  someone else's format, so they are named by path; moving a source in the editor updates the
+  `source` of its outputs. Import settings, when importers get them, go here too.
 
-Where the header goes depends on who defines the file format:
+**Only our own formats have a header, and always inside the file.** There are never two files for
+one asset. Where the header goes depends on the format:
 
 | Kind | Files | Header |
 |---|---|---|
 | Our JSON formats | .material .gameobject .scene .inputmap | top-level `"meta"` member, written first |
 | Our binary formats | .mesh .texture .animation .skeleton | `GRES` magic, u32 little-endian length, the same JSON header, then the cereal payload |
 | Our text formats | .shader | first line `// meta: { … }`; the shader compiler skips it |
-| Someone else's format | .fbx .png .ogg .ttf .wren .glsl | sidecar `<file>.meta` with the header plus import settings |
+| Someone else's format, plain text | .fbx .png .ogg .ttf .wren .glsl | none: found by its path |
 
-A sidecar:
-
-```json
-{
-    "meta": { "format": 2, "uuid": "0d3e…", "type": "Model", "version": 1 },
-    "import": {
-        "importer": "Model",
-        "settings": { "scale": 1.0, "importAnimations": true, "maxBones": 4 },
-        "sourceHash": "xxh64:9a3f…",
-        "outputs": [
-            { "key": "mesh/Rogue_Head", "type": "Mesh", "uuid": "…", "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_Head_3.mesh" }
-        ]
-    }
-}
-```
-
-`sourceHash` lets the editor tell that a source changed (reimport) or that a sidecar was separated
-from its file (see section 4). Wren scripts get sidecars but keep loading by module name, so the
-scripts themselves stay clean.
+Someone else's files are inputs. Models and images are imported into our formats (.mesh,
+.texture, ...), which is what the game packages. Audio and fonts are still used raw for now; our own
+audio format will replace .ogg the way .texture replaced images. Plain text files (Wren scripts,
+GLSL includes) are data and stay as they are. A file found by its path gets an id made from that
+path, so references to it keep only the path (`{"uuid": "", "path": "..."}`).
 
 ## 3. The registry: id → where
 
-`AssetRegistry` maps each id to a record: path, type, parent (for subresources), source id, the ids
+`AssetRegistry` maps each id to a record: path, type, parent (for subresources), source path, the ids
 the asset references, mtime and size. It also keeps the reverse indexes path → id and
 "referenced by".
 
@@ -114,17 +99,14 @@ the asset references, mtime and size. It also keeps the reverse indexes path →
 
 ## 4. Moves, renames, missing files, duplicates
 
-- **Move or rename in the editor:** the file moves together with its `.meta` sidecar, and the
-  registry updates its path. Nothing that references the asset is rewritten, because references are
+- **Move or rename in the editor:** the file moves and the registry updates its path. Nothing that references the asset is rewritten, because references are
   ids. Path hints in referencing files go stale and are refreshed whenever that file is next saved.
   An *Update path hints* command uses the referenced-by index to refresh them all at once, for clean
   diffs. Moving a folder moves everything in it the same way.
-- **Moves outside the editor (Explorer, git):** a file with an inline header carries its id with
-  it. If a source file moves without its sidecar, the next scan finds an orphan `.meta` (its source
-  is gone) and a source with no sidecar. When the new file's content hash equals the orphan's
-  `sourceHash`, the sidecar is adopted (moved next to it), so the source keeps its id and its
-  outputs stay linked. Otherwise the new file gets a fresh sidecar, and the orphan is listed as a
-  problem in the resource view.
+- **Moves outside the editor (Explorer, git):** our files carry their id inside them, so moving
+  them anywhere keeps it. Someone else's files are found by path: moving one outside the editor
+  breaks path references to it, and the resource view lists them. (Imported outputs keep their own
+  ids, so references to a mesh or texture survive even if its .fbx moves.)
 - **Missing files:** references to an id the registry doesn't know become *missing* entries. The
   resource view lists every one with the files that hold it and its last path hint. If a file now
   exists at that hint (for example, deleted and recreated), the view offers *Relink*.
@@ -222,35 +204,33 @@ A new **Resources** window with four tabs:
 - **Registry:** every known asset, loaded or not, with the same detail panel. It answers "who
   uses this?" before a delete.
 - **Problems:** missing references (with the files holding them), failed loads, duplicate ids
-  that were resolved, orphan sidecars, outputs whose source is gone, and path lookups by scripts
+  that were resolved, outputs whose source is gone, and path lookups by scripts
   that failed. The *Relink* and *Update path hints* actions live here.
 - **History:** the event log, filterable by asset or owner.
 
-The asset inspector also shows each asset's header: id, type, source and import settings.
+The asset inspector also shows each asset's header: id, type and source.
 
 ## 9. Migration and packaging
 
 - **Converter.** The converter lives in the editor, so other people's projects on the
   source-available engine can upgrade too. Opening a project whose assets have no headers offers
   to convert it, and `GauntletEditor --migrate-assets <project>` converts without a window. It
-  works in five passes:
-  1. Every source file gets a sidecar with a fresh id.
-  2. Every imported output is matched to its source by the importer's naming convention (same
-     folder, `<source stem>_…`). It is given the derived id for its key and the `source` header,
-     and listed in the source's `outputs`.
-  3. Every other native asset gets a fresh id. Binary payloads are not re-encoded; the header is
+  works in four passes, and never touches someone else's files:
+  1. Every imported output is matched to its source by the importer's naming convention (same
+     folder, `<source stem>_…`). It is given the derived id for its key and the `source` header.
+  2. Every other native asset gets a fresh id. Binary payloads are not re-encoded; the header is
      prepended in front of them.
-  4. Every reference is rewritten from `{storage, filename}` to `{uuid, path}`. This covers
+  3. Every reference is rewritten from `{storage, filename}` to `{uuid, path}`. This covers
      components, materials, a GameObject's `asset` field, asset-type `#!property` values and the
      project's "Main Scene" and "Input Map".
-  5. A report lists anything it couldn't resolve.
+  4. A report lists anything it couldn't resolve.
 
   Wren path literals are left alone: path lookup keeps them working. The scan also records
   `"[assets]/…"` literals found in scripts as *path references*, so moving one of those assets
   shows a warning in the editor.
 - **Packaging.** The packager resolves the whole reference graph first and refuses to package
-  with missing references (or warns, as a setting). It writes `registry.json`, leaves out `.meta`
-  sidecars along with the excluded sources (.fbx, .png), and lists assets nothing references. A
+  with missing references (or warns, as a setting). It writes `registry.json`, leaves out the
+  excluded sources (.fbx, .png), and lists assets nothing references. A
   cooker (compression, packed archives) can later plug in at the same point, as devl's packaging
   script plans.
 
@@ -259,7 +239,7 @@ The asset inspector also shows each asset's header: id, type, source and import 
 The core of the system has no Gauntlet framework dependencies, so it can become a devl module:
 `AssetId`, header read/write, `AssetRegistry`, `ResourceCache`, tracking and `ResourceTypeInfo`.
 
-- Headers, sidecars, the registry cache and `registry.json` are read and written with yyjson
+- Headers, the registry cache and `registry.json` are read and written with yyjson
   through a small `json.hpp` reader/writer. It's the same library as devl's serialization module,
   vendored at the same revision as a new submodule under `engine/extern/yyjson`.
 - Payloads stay cereal on this branch. The header and reference shapes are plain JSON, so the devl
@@ -277,23 +257,24 @@ The core of the system has no Gauntlet framework dependencies, so it can become 
   so a project upgrades gradually even without the converter.
 - **No reference** is written as `{"uuid": "", "path": ""}`, so cereal reads every reference the same way.
 - A missing id keeps its reference: the handle is in the cache as *missing*, and saving writes it back.
-- `GauntletEditor <project> --asset-selftest` checks ids, headers, moves, duplicates, adopted
-  sidecars, references by id and by old path, missing assets and deferred unloading in a scratch
+- `GauntletEditor <project> --asset-selftest` checks ids, headers, moves, duplicates, files
+  found by their path, references by id and by old path, missing assets and deferred unloading in a scratch
   folder.
 - A cold scan of Dungeon takes about 360 ms; with the cache, about 40 ms.
 
 **Step 2, converting Dungeon, is done.** `GauntletEditor <project> --migrate-assets` (or File >
 Convert to asset ids... in the editor, offered when a project has files without a header) gave
-Dungeon's 1831 assets ids: 333 sidecars for sources, 1401 imported outputs linked to their source
-with derived ids, 97 other assets with new ids, and 12539 references in 349 files rewritten to
-`{uuid, path}`.
+Dungeon's 1498 own assets ids: 1401 imported outputs linked to their source with derived ids and
+97 other assets with new ids, and 12539 references in 349 files rewritten to `{uuid, path}`. Its 333
+.fbx, .png, .ogg, .ttf, .wren and .glsl files are untouched and have no second file.
 
 - Imported outputs are matched to the source in the same folder with the longest matching stem.
 - A .gameobject's `asset` and asset-type properties also carry an id (`assetUuid`, `uuid`), so a
   scene finds a moved .gameobject.
 - Moving an asset in the editor updates the open scene's path, cached .gameobjects and settings that
   name the old path, and warns about scripts that load the moved path by a literal.
-- Packages ship `assets/registry.json` and no sidecars.
+- Moving a source in the editor points its outputs' `source` at the new path.
+- Packages ship `assets/registry.json`.
 - Comment headers keep the file's line endings.
 
 ## Build order

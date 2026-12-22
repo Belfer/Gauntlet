@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "2bc19e78-c160-4ce5-ba49-b7af5d3cc8e4",
+        "uuid": "85017507-78f0-489e-88c6-b8fd79eed395",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "6f33e5de-8c7f-8973-b8bf-7e576605a1ca",
+                                "uuid": "924870b4-c072-87b5-b2ec-eeaced50edcf",
                                 "path": "[assets]/Models/Characters/Mage/Mage_Mage_Hat_11.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "36e23f96-072a-87be-87d2-a141dc501e9e",
+                                "uuid": "c7c42e49-3a19-82c1-82d8-5e9fd0758058",
                                 "path": "[assets]/Models/Characters/Mage/Mage_Gear.material"
                             }
                         ],

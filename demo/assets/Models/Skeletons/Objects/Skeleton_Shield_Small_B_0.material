@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "42443691-049f-80b2-88b2-db5d59128190",
+        "uuid": "26716bc5-13ca-8969-ab2c-b9b26fe8222e",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "595a3021-e57d-4ddb-9deb-b2f4f3467dd0",
             "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Small_B.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Small_B.fbx.meta"
+        }
     },
     "material": {
         "shader": {

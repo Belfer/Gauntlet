@@ -1,26 +1,24 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "03e8b42d-066e-877f-a3d0-46d96e38372d",
+        "uuid": "a18ec29b-5a49-80ff-a05d-6d3dfba62e94",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "be5aed9e-d54a-4315-bed0-c1b4e28aa314",
             "path": "[assets]/Models/Skeletons/Objects/Skeleton_Axe.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Axe.fbx.meta"
+        }
     },
     "material": {
         "shader": {
-            "uuid": "47e61f3a-a056-4626-8f58-1cfcefff6a61",
+            "uuid": "9668b9ae-67a9-46fa-aa4d-ef53a1a6be8c",
             "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "uuid": "2f3dd1dd-0a84-8965-99d7-a1a1a1740e5e",
                     "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }

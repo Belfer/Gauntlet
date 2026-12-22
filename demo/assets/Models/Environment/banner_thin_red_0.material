@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "61074b7b-882d-8a0f-9677-8a4689793173",
+        "uuid": "5c8a1d0f-a69f-80d9-92a4-8b6d6c6bdf23",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "0ad827e3-42ee-4abc-9a8d-7177d854238d",
             "path": "[assets]/Models/Environment/banner_thin_red.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/banner_thin_red.fbx.meta"
+        }
     },
     "material": {
         "shader": {

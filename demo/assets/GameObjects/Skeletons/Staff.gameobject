@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "2d070c98-4a4c-432c-a770-1651d1fea949",
+        "uuid": "b013645d-005f-4dbd-a7ab-64c128356c94",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "d4c84f57-2e7e-8129-9c45-4258e37594fd",
+                                "uuid": "6635a554-5d50-8d2e-a1b7-956a9ab7ee16",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Staff_Skeleton_Staff_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "3ec5b16c-ee9a-8f28-8ed0-edc59739b20c",
+                                "uuid": "7bd94d63-930d-8d57-8e45-18b6778405b9",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Staff_0.material"
                             }
                         ],

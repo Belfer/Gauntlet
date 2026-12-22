@@ -187,14 +187,6 @@ namespace
 		return count;
 	}
 
-	struct SourcePlan
-	{
-		String path;
-		AssetHeader header;
-		String importer;
-		List<AssetImportOutput> outputs;
-		bool write = false;		// it has no sidecar yet (or gains outputs)
-	};
 }
 
 SizeType AssetMigration::CountLegacy()
@@ -229,51 +221,31 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		return name.substr(0, name.find_last_of('.'));
 	};
 
-	// 1. Sources: their id (a new one unless they already have a sidecar).
-	HashMap<String, SourcePlan> sources;
+	// 1. Sources (someone else's formats) keep no header: imported outputs name them by path.
 	HashMap<String, List<String>> sourcesByFolder;
+	HashMap<String, bool> external;
 	for (const AssetRecord& rec : records)
 	{
-		if (rec.kind != AssetHeaderKind::SIDECAR)
+		if (!rec.IsExternal())
 			continue;
-		SourcePlan plan;
-		plan.path = rec.path;
-		plan.importer = rec.type;
-		if (!rec.legacy && AssetFile::ReadHeader(rec.path, AssetHeaderKind::SIDECAR, plan.header))
-		{
-			const JsonDocument sidecar = JsonDocument::ParseFile(AssetFile::SidecarPath(rec.path));
-			sidecar.Root()["import"]["outputs"].ForEachElement([&](JsonValue o)
-			{
-				plan.outputs.push_back({ o["key"].GetString(), o["type"].GetString(), AssetId::FromString(o["uuid"].GetStringView()), o["path"].GetString() });
-			});
-		}
-		else
-		{
-			plan.header = AssetHeader();
-			plan.header.id = AssetId::Generate();
-			plan.header.type = rec.type;
-			plan.write = true;
-		}
-		sources[rec.path] = plan;
+		external[rec.path] = true;
 		if (rec.type == "Model" || rec.type == "Image")
 			sourcesByFolder[folderOf(rec.path)].push_back(rec.path);
 	}
 
-	// 2. Every other asset without a header: an imported output (linked to the source in its
+	// 2. Every one of our assets without a header: an imported output (linked to the source in its
 	// folder whose name its own starts with, the longest such) or an asset of its own.
 	HashMap<String, AssetHeader> headers;	// new headers, by path
 	HashMap<String, String> idByPath;
 	for (const AssetRecord& rec : records)
 	{
+		if (rec.IsExternal())
+			continue;
 		if (!rec.legacy)
-			idByPath[rec.path] = rec.id.ToString();
-		if (rec.kind == AssetHeaderKind::SIDECAR)
 		{
-			idByPath[rec.path] = sources[rec.path].header.id.ToString();
+			idByPath[rec.path] = rec.id.ToString();
 			continue;
 		}
-		if (!rec.legacy)
-			continue;
 
 		AssetHeader header;
 		header.type = rec.type;
@@ -292,15 +264,11 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		}
 		if (best)
 		{
-			SourcePlan& plan = sources[*best];
-			const String key = AssetImporter::OutputKey(rec.type, plan.path, rec.path);
-			header.id = AssetId::Derive(plan.header.id, key);
-			header.sourceId = plan.header.id;
-			header.sourcePath = plan.path;
+			// The id the importer would give it, so a reimport keeps it.
+			const String key = AssetImporter::OutputKey(rec.type, *best, rec.path);
+			header.id = AssetId::Derive(AssetId::FromLegacyPath(*best), key);
+			header.sourcePath = *best;
 			header.sourceKey = key;
-			header.import = AssetFile::SidecarPath(plan.path);
-			plan.outputs.push_back({ key, rec.type, header.id, rec.path });
-			plan.write = true;
 			report.outputs++;
 		}
 		else
@@ -315,9 +283,12 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	HashMap<String, bool> unresolvedSeen;
 	const IdForPath idForPath = [&](const String& path) -> String
 	{
-		const auto it = idByPath.find(AssetRegistry::NormalizePath(path));
+		const String normal = AssetRegistry::NormalizePath(path);
+		const auto it = idByPath.find(normal);
 		if (it != idByPath.end())
 			return it->second;
+		if (external.find(normal) != external.end())
+			return String();	// found by its path, so the reference keeps only that
 		if (!unresolvedSeen[path])
 		{
 			unresolvedSeen[path] = true;
@@ -327,7 +298,7 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	};
 
 	// 3. Write: JSON files get their references rewritten and their header in one go; binary and
-	// text files get their header in front; sources get their sidecars.
+	// text files get their header in front. Someone else's files are never touched.
 	for (const AssetRecord& rec : records)
 	{
 		const auto header = headers.find(rec.path);
@@ -361,27 +332,11 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		}
 	}
 
-	List<String> sourcePaths;
-	for (const auto& [path, plan] : sources)
-		sourcePaths.push_back(path);
-	std::sort(sourcePaths.begin(), sourcePaths.end());
-	for (const String& path : sourcePaths)
-	{
-		SourcePlan& plan = sources[path];
-		if (!plan.write)
-			continue;
-		std::sort(plan.outputs.begin(), plan.outputs.end(), [](const AssetImportOutput& a, const AssetImportOutput& b) { return a.key < b.key; });
-		if (AssetImporter::WriteSidecar(plan.path, plan.header, plan.importer, plan.outputs))
-			report.sources++;
-		else
-			report.failures.push_back(AssetFile::SidecarPath(plan.path));
-	}
-
 	AssetRegistry::Scan();
 
 	const f64 seconds = std::chrono::duration<f64>(std::chrono::steady_clock::now() - start).count();
-	GAUNTLET_LOGI("Converted the project to asset ids in {:.1f} s: {} sidecars, {} imported outputs linked to their source, {} other assets, {} references in {} files",
-		seconds, report.sources, report.outputs, report.assets, report.references, report.files);
+	GAUNTLET_LOGI("Converted the project to asset ids in {:.1f} s: {} imported outputs linked to their source, {} other assets, {} references in {} files",
+		seconds, report.outputs, report.assets, report.references, report.files);
 	for (const String& path : report.unresolved)
 		GAUNTLET_LOGW("  A reference to {}, which doesn't exist, was kept as a path", path);
 	for (const String& path : report.failures)

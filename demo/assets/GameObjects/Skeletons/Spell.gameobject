@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "02d47128-38b9-4fe2-be08-658462fe8c2d",
+        "uuid": "c15b3b5f-144a-4bba-8c6b-7ce35a28a44e",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "61390fa2-802c-8c76-9123-e8f02d7cf61d",
+                                "uuid": "707cd1f1-4b1c-820f-ac0a-330f1b9e626d",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "8108c1c2-83de-8882-9798-ce2910ddbb40",
+                                "uuid": "d125b4f2-b89c-8d44-997f-49fcb2b175a8",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Material_0.material"
                             }
                         ],

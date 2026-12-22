@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "eb816eda-7733-8904-8b7f-35cb9adb50d4",
+        "uuid": "d0e55ec2-6995-846c-84f5-099ceae7b0fe",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "5fa99245-c4bb-472f-ae61-89c9aaa7e506",
             "path": "[assets]/Models/Characters/Objects/mug_empty.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/mug_empty.fbx.meta"
+        }
     },
     "material": {
         "shader": {

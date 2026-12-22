@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "9433a75e-ba38-8196-8689-ff8f84120983",
+        "uuid": "0061e362-e3e6-8f11-8ad2-800126301d95",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "d200116f-d483-423c-b04a-2b448c7b5891",
             "path": "[assets]/Models/Environment/coin.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/coin.fbx.meta"
+        }
     },
     "material": {
         "shader": {

@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "819d27e9-ea3e-421a-8d31-23871d02f5b7",
+        "uuid": "fb04771a-180f-4395-8ae5-4234086a2658",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "a723437a-10b0-83d6-99b1-8d55436c07ad",
+                                "uuid": "b2fdbb37-544e-83d6-a007-22c219b2adfd",
                                 "path": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
                                 "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],

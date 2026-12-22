@@ -19,12 +19,12 @@ struct AssetRecord
 	String name;
 
 	// Imported outputs: the file they were made from.
-	AssetId sourceId;
 	String sourcePath;
 	String sourceKey;
 
-	bool legacy = false;			// no header yet: the id is derived from the path until converted
-	bool hasSidecar = false;		// a source file whose .meta exists
+	// One of our formats without a header yet: the id is derived from the path until converted.
+	// (Someone else's formats and plain text files never have a header: see IsExternal.)
+	bool legacy = false;
 
 	u64 mtime = 0;
 	u64 size = 0;
@@ -34,6 +34,10 @@ struct AssetRecord
 	List<AssetId> subresources;
 
 	bool IsSubresource() const { return parent.IsValid(); }
+	// Someone else's format (.fbx, .png, .ogg) or a plain text file (.wren): found by its path.
+	bool IsExternal() const { return kind == AssetHeaderKind::EXTERNAL; }
+	// Found by its path rather than by an id in the file.
+	bool IsPathBased() const { return legacy || IsExternal(); }
 	// "[assets]/x.material", or "[assets]/x.gameobject#Glow" for a subresource.
 	String DisplayPath() const { return IsSubresource() ? path + "#" + name : path; }
 };
@@ -43,7 +47,6 @@ enum class AssetProblemKind : u8
 	MISSING_REFERENCE,		// an id nothing in the project has
 	MISSING_PATH,			// a path reference (old reference, script literal) to no file
 	DUPLICATE_ID,			// two files claimed one id; the loser got a new one (or would, in the editor)
-	ORPHAN_SIDECAR,			// a .meta whose file is gone
 	MISSING_SOURCE,			// an imported output whose source file is gone
 	BAD_HEADER,				// a header that doesn't parse
 	PATH_LOOKUP_FAILED,		// a script or setting asked for a path that isn't there
@@ -82,7 +85,7 @@ public:
 	// and applies a finished one. Cheap to call every frame.
 	static void Update(f64 minSeconds = 2.0);
 
-	// The editor may fix files on disk (duplicate ids, adopting moved sidecars); a game never does.
+	// The editor may fix files on disk (duplicate ids); a game never does.
 	static void SetWritable(bool writable);
 
 	static const AssetRecord* Find(const AssetId& id);
@@ -113,7 +116,7 @@ public:
 	static AssetHeader HeaderForSave(const String& path, const String& type);
 
 	// Editor operations keep the registry in step with the disk.
-	static bool Move(const String& from, const String& to);	// file or folder, with sidecars
+	static bool Move(const String& from, const String& to);	// file or folder
 
 	// Called for every file a Move moved, after the registry has it at [to]: for what holds paths
 	// rather than ids (project settings, the open scene's path, objects already loaded).

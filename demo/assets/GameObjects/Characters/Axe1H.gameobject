@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "5128d2fe-c898-4cdd-98cc-2b3bf4b3536e",
+        "uuid": "02e4623b-111d-4ed7-aadc-74aaf11aa5e3",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "2c6e0abe-7c58-8609-b2fb-16facd1f66ae",
+                                "uuid": "bddf0a07-813e-8e52-9f42-899beff4396e",
                                 "path": "[assets]/Models/Characters/Objects/axe_1handed_axe_1handed_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "97c8908b-7d3a-8137-a8b8-b635b21914ae",
+                                "uuid": "fac975e6-6ac2-8107-866b-f47e2a166a04",
                                 "path": "[assets]/Models/Characters/Objects/axe_1handed_0.material"
                             }
                         ],

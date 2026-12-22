@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "36946c3e-cfd8-495e-95cd-339cff382445",
+        "uuid": "92f19600-dca0-45fe-8e01-440c66928f59",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "61390fa2-802c-8c76-9123-e8f02d7cf61d",
+                                "uuid": "707cd1f1-4b1c-820f-ac0a-330f1b9e626d",
                                 "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "9682be1e-c881-498a-bffc-19d3116b0fd5",
+                                "uuid": "6c856bde-883c-435b-984f-19f6950e8187",
                                 "path": "[assets]/Materials/WizardShield.material"
                             }
                         ],

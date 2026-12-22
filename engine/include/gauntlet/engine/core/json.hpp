@@ -7,7 +7,7 @@
 #include <memory>
 #include <string_view>
 
-// A small reader and writer over yyjson for plain JSON: asset headers, sidecars, the asset
+// A small reader and writer over yyjson for plain JSON: asset headers, the asset
 // registry's cache and the package registry. Deliberately independent of cereal, so the files it
 // writes keep their shape when the devl port drops cereal.
 

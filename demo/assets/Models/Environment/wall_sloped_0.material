@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "0d3f4955-8b24-897a-a2a0-2428ef3423a4",
+        "uuid": "bdd0b5af-36f7-83cf-80ff-876ba24925fd",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "79de6504-b554-433a-b41b-bdf669a68563",
             "path": "[assets]/Models/Environment/wall_sloped.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_sloped.fbx.meta"
+        }
     },
     "material": {
         "shader": {

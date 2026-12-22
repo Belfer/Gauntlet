@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "572454d3-b2b7-8aa2-8c5b-1362f4a69f39",
+        "uuid": "f0ed0968-2ac1-8233-bac1-46750caf0837",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "387cfef6-7ab6-484f-9de0-2265e8f3c453",
             "path": "[assets]/Models/Environment/table_medium_broken.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/table_medium_broken.fbx.meta"
+        }
     },
     "material": {
         "shader": {

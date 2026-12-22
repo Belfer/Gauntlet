@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "c6a21c52-e625-849b-be9a-fe1c8e86b253",
+        "uuid": "e2672179-d044-8850-8df7-410c0730b344",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "fba986b6-06a9-47e1-b590-7db992451cc2",
             "path": "[assets]/Models/Environment/wall_Tsplit_sloped.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_Tsplit_sloped.fbx.meta"
+        }
     },
     "material": {
         "shader": {

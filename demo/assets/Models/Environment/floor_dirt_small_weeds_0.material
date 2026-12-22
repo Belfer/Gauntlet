@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "df706357-bcac-8b53-a4bc-3a1b0c8885b5",
+        "uuid": "1c7b243f-3838-80e3-8fd6-e9b0096cb060",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "404918bf-5b76-4c3a-bc0a-d00708a39255",
             "path": "[assets]/Models/Environment/floor_dirt_small_weeds.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/floor_dirt_small_weeds.fbx.meta"
+        }
     },
     "material": {
         "shader": {

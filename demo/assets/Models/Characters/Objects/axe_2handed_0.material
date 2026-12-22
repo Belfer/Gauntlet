@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "c5d51f5d-c97b-8622-a888-dcc4bee51dd7",
+        "uuid": "644621d8-46dd-8ee5-8a08-f488b6732c93",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "b416016e-a8e4-45b8-8cf8-97ce2afb014f",
             "path": "[assets]/Models/Characters/Objects/axe_2handed.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/axe_2handed.fbx.meta"
+        }
     },
     "material": {
         "shader": {

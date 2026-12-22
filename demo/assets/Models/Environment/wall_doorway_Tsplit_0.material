@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "c8f6cf51-0a8e-878f-8277-0fb4f5e9807b",
+        "uuid": "0c628cb3-c70e-87a9-91a8-fc09657f2223",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "8a9ea93b-17b8-4772-850f-6efccf20cbed",
             "path": "[assets]/Models/Environment/wall_doorway_Tsplit.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_doorway_Tsplit.fbx.meta"
+        }
     },
     "material": {
         "shader": {

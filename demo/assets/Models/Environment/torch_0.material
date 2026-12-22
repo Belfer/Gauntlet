@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "f1f91dd9-a180-8f03-88e7-59ec26c6165a",
+        "uuid": "6657f2df-15ef-86b6-a94a-b8995e055efa",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "59d55aa7-b095-4e8b-94a1-167b5630e99d",
             "path": "[assets]/Models/Environment/torch.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/torch.fbx.meta"
+        }
     },
     "material": {
         "shader": {

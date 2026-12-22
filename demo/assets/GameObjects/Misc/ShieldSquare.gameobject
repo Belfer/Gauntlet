@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "1a25c8e5-b458-466b-89df-b623f747a885",
+        "uuid": "6903a206-dc7a-42ea-a705-d79fa967040f",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "b427051f-10d8-871c-9f48-7356d1d47823",
+                                "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
                                 "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+                                "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
                                 "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                             }
                         ],

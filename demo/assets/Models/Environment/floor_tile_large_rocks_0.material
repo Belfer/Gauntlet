@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "4bd38289-2e3d-887d-9e56-73beccf67d52",
+        "uuid": "a3cf91dc-7599-881d-a9fb-037200d055aa",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "d7b4b1b1-70b0-4949-bbd9-78a6169c58a8",
             "path": "[assets]/Models/Environment/floor_tile_large_rocks.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/floor_tile_large_rocks.fbx.meta"
+        }
     },
     "material": {
         "shader": {

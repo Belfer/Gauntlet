@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "ad5e0b25-e559-8ca4-8ebc-f84ac8bce451",
+        "uuid": "d2048e40-c8f6-86a4-b6bd-b316cb8e52cc",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "65a59312-562b-405e-aad3-8021c0ec1ef2",
             "path": "[assets]/Models/Environment/wall_endcap.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/wall_endcap.fbx.meta"
+        }
     },
     "material": {
         "shader": {

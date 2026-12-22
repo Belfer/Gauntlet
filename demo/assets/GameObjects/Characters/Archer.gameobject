@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "fd2a3070-d844-489a-9549-0064c19fde31",
+        "uuid": "137f9c64-ecaf-430c-b48e-9fc3182c55a6",
         "type": "GameObject",
         "version": 1
     },
@@ -45,27 +45,27 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "60e79452-03ed-83b2-8965-9e7d40608466",
+                                "uuid": "5991fe69-16b4-8ad0-82b7-54d341a8bc68",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_Head_3.mesh"
                             },
                             {
-                                "uuid": "d58acc45-3afb-854d-aab8-326e8413e05d",
+                                "uuid": "1877c60a-8cd8-8ca2-9539-dd170bdb03a4",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_Body_2.mesh"
                             },
                             {
-                                "uuid": "1485a8f8-876d-8cd8-905d-319f2ce4c739",
+                                "uuid": "89e372fa-13e2-8ef6-9e49-9370cc280118",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_ArmLeft_0.mesh"
                             },
                             {
-                                "uuid": "81626928-cd28-8b09-a4d1-57928846d556",
+                                "uuid": "663cdf4b-e61d-89a2-a001-64635ddf830a",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_ArmRight_1.mesh"
                             },
                             {
-                                "uuid": "bfe09ed5-49f9-85d2-8c9a-2c8741537396",
+                                "uuid": "8cbe6440-e00e-8fa7-9917-e4d04092a9a1",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_LegLeft_4.mesh"
                             },
                             {
-                                "uuid": "38ff217c-19c0-8775-847e-533092b3d763",
+                                "uuid": "aab6fba6-25b1-8626-b2c6-e5c751dd7b4f",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_LegRight_5.mesh"
                             }
                         ]
@@ -80,7 +80,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "858b8fee-e059-8386-822e-43056d2109a2",
+                                "uuid": "021aed2c-25d1-8af9-9734-c3362451049e",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_0.material"
                             }
                         ],
@@ -98,64 +98,64 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "uuid": "9f6db16b-05f1-8962-994e-2bb838d2123d",
+                            "uuid": "bef13fc5-c9ab-8f74-8aff-34dcd0561e1c",
                             "path": "[assets]/Models/Characters/Rogue/Rogue_0.skeleton"
                         },
                         "animations": [
                             {
-                                "uuid": "6d14f2ef-4bf4-86c5-84ea-fd9671c505af",
+                                "uuid": "39956ff7-3e92-8052-a9ce-bc67dd8a1ccc",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Idle_1.animation"
                             },
                             {
-                                "uuid": "3ab16958-d7d1-8262-ae7f-1fe2d8085dcd",
+                                "uuid": "f537d9df-e71b-8c0b-9552-312e572f4d01",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_2H_Ranged_Aiming_56.animation"
                             },
                             {
-                                "uuid": "6d1a7284-3ef2-80ec-8119-9bf26bdc53e2",
+                                "uuid": "c6696241-2ee9-8070-b077-7411cd776261",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Running_A_6.animation"
                             },
                             {
-                                "uuid": "141a8dbc-8554-87b5-87b7-d88dd98bfe23",
+                                "uuid": "ebeb7d1b-63e0-88a2-b759-4aad42f3a449",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Running_Strafe_Left_9.animation"
                             },
                             {
-                                "uuid": "94a12865-a99f-806b-9496-664ff975735b",
+                                "uuid": "324a8497-933a-8f56-8e09-1c588c65fff1",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Running_Strafe_Right_8.animation"
                             },
                             {
-                                "uuid": "f2cd5d34-30c7-84f0-a4ee-fffc38b41519",
+                                "uuid": "1e5029ea-900d-873d-8b73-27b6c88378a1",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Walking_Backwards_5.animation"
                             },
                             {
-                                "uuid": "aca30c64-8709-8b98-a2da-332978339b1f",
+                                "uuid": "b497fd15-a372-8208-96fe-e33049c49956",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_2H_Ranged_Shoot_57.animation"
                             },
                             {
-                                "uuid": "d0df1236-8208-87b7-918d-473d2f65f245",
+                                "uuid": "504058be-93e2-8aa4-a14a-52dae9de2432",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_2H_Ranged_Reload_59.animation"
                             },
                             {
-                                "uuid": "9b2ba897-a14b-8ac9-880e-f437e3aa9ec9",
+                                "uuid": "e9616ea1-5475-8d70-b33c-382068a96e34",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Hit_A_24.animation"
                             },
                             {
-                                "uuid": "61935c34-619e-80ac-8f97-f2d726adf6dc",
+                                "uuid": "41d04f83-0710-89ce-8c28-b3eb8fadda1a",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Death_A_26.animation"
                             },
                             {
-                                "uuid": "5871e7f5-9038-83c3-b26b-fc307f8f05aa",
+                                "uuid": "78c003fb-900a-8938-8109-3e4b40d2438b",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Dodge_Forward_15.animation"
                             },
                             {
-                                "uuid": "846fb22b-5f70-8afb-a9ae-5d98c12e5692",
+                                "uuid": "55cb7f88-a6d9-85d2-ab53-695fdf971d55",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Dodge_Backward_16.animation"
                             },
                             {
-                                "uuid": "879e3602-276b-89b8-8f9b-1ff6e66fe372",
+                                "uuid": "a33f1414-5dea-88e2-95d1-502aa6b18786",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Dodge_Left_18.animation"
                             },
                             {
-                                "uuid": "3f05aad3-df73-855d-862c-ec862e959aaa",
+                                "uuid": "0b11ff74-f71e-8834-b616-ff7afad1bbdf",
                                 "path": "[assets]/Models/Characters/Rogue/Rogue_Dodge_Right_17.animation"
                             }
                         ]

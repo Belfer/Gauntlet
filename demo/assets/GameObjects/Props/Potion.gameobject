@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "556f928d-66d9-4012-af5b-b9d021ab0935",
+        "uuid": "dcc85249-1630-4585-9e6f-2f5952516984",
         "type": "GameObject",
         "version": 1
     },
@@ -45,7 +45,7 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "430bde87-4c0d-8a71-8d1d-1aef7f66469d",
+                                "uuid": "34e9358c-f8e8-8f93-bbc9-bb8d570c0e03",
                                 "path": "[assets]/Models/Environment/bottle_A_green_bottle_A_green_0.mesh"
                             }
                         ]
@@ -60,7 +60,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                 "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],

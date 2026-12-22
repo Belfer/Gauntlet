@@ -1,26 +1,24 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "f61712a8-1c2f-816b-bd46-d0b799e510e8",
+        "uuid": "45f760f4-0c4c-8701-9a63-23bea20ef939",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "554b93e1-aa70-42a5-ac13-aedb6c083e5b",
             "path": "[assets]/Models/Characters/Objects/arrow.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/arrow.fbx.meta"
+        }
     },
     "material": {
         "shader": {
-            "uuid": "bbe85e28-dcf4-4ce9-96c1-b44195ef5bbb",
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
             "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "84f3122e-b7ae-8a4b-81b0-95950fc0c65f",
+                    "uuid": "dfcdee56-dd5f-8616-83f0-0fc21c0cc559",
                     "path": "[assets]/Models/Characters/Textures/rogue_texture.texture"
                 }
             }

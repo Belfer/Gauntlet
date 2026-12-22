@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "f94e3ccb-5c4a-8709-86a5-187e57ea5a4b",
+        "uuid": "28579b6b-7902-8419-942a-e3f4addc861f",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "16d7da22-f5d7-4be9-b950-fdd19906a96e",
             "path": "[assets]/Models/Environment/table_small_decorated_A.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/table_small_decorated_A.fbx.meta"
+        }
     },
     "material": {
         "shader": {

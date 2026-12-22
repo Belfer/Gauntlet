@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "65ddf84a-497a-8ee2-b773-e46a3aeb68fb",
+        "uuid": "13b31995-cb4d-8e28-b2d2-7ae797814ed8",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "ef9c957f-4afe-4633-9a7e-b00522ee1081",
             "path": "[assets]/Models/Environment/stairs_wood_decorated.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/stairs_wood_decorated.fbx.meta"
+        }
     },
     "material": {
         "shader": {

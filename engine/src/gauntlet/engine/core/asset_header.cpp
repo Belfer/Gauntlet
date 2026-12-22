@@ -18,13 +18,10 @@ void AssetHeader::Write(JsonMutValue& object) const
 	if (HasSource())
 	{
 		JsonMutValue source = object.AddObject("source");
-		source.Set("uuid", sourceId.ToString());
 		source.Set("path", sourcePath);
 		if (!sourceKey.empty())
 			source.Set("key", sourceKey);
 	}
-	if (!import.empty())
-		object.Set("import", import);
 }
 
 bool AssetHeader::Read(const JsonValue& object, AssetHeader& out)
@@ -39,11 +36,9 @@ bool AssetHeader::Read(const JsonValue& object, AssetHeader& out)
 	const JsonValue source = object["source"];
 	if (source.IsObject())
 	{
-		AssetId::Parse(source["uuid"].GetStringView(), out.sourceId);
 		out.sourcePath = source["path"].GetString();
 		out.sourceKey = source["key"].GetString();
 	}
-	out.import = object["import"].GetString();
 	return out.id.IsValid();
 }
 
@@ -301,12 +296,6 @@ bool AssetFile::ReadHeader(const String& path, AssetHeaderKind kind, AssetHeader
 		return ReadCommentHeader(line, out);
 	}
 
-	case AssetHeaderKind::SIDECAR:
-	{
-		const JsonDocument doc = JsonDocument::ParseFile(SidecarPath(path));
-		return doc && AssetHeader::Read(doc.Root()["meta"], out);
-	}
-
 	default:
 		return false;
 	}
@@ -372,40 +361,7 @@ bool AssetFile::RewriteHeader(const String& path, AssetHeaderKind kind, const As
 		return WriteFileAtomic(path, CommentHeaderLine(header, newline) + text.substr(payloadStart));
 	}
 
-	case AssetHeaderKind::SIDECAR:
-	{
-		const String sidecar = SidecarPath(path);
-		String text = File::Exists(sidecar) ? ReadAll(sidecar) : String("{}");
-		if (!SpliceJsonHeader(text, header))
-			text = "{\n    " + HeaderMember(header, "\n") + "\n}";
-		if (text.empty() || text.back() != '\n')
-			text += "\n";
-		return WriteFileAtomic(sidecar, text);
-	}
-
 	default:
 		return false;
 	}
-}
-
-String AssetFile::ContentHash(const String& path)
-{
-	std::ifstream stream(File::GetPath(path), std::ios::binary);
-	if (!stream)
-		return String();
-	u64 hash = 14695981039346656037ULL;
-	char buffer[64 * 1024];
-	while (stream)
-	{
-		stream.read(buffer, sizeof(buffer));
-		const std::streamsize count = stream.gcount();
-		for (std::streamsize i = 0; i < count; i++)
-		{
-			hash ^= static_cast<u8>(buffer[i]);
-			hash *= 1099511628211ULL;
-		}
-	}
-	char text[32];
-	std::snprintf(text, sizeof(text), "fnv1a64:%016llx", static_cast<unsigned long long>(hash));
-	return text;
 }

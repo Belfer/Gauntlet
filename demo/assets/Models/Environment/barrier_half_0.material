@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "cc80e163-38c1-8a25-a177-d056f1725a8d",
+        "uuid": "4c2be0e2-5d31-816e-9a5d-f453460fb0da",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "7f6995ee-fdfe-4a93-8539-aa00abb5c9a0",
             "path": "[assets]/Models/Environment/barrier_half.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/barrier_half.fbx.meta"
+        }
     },
     "material": {
         "shader": {

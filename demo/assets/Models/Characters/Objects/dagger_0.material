@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "12e5fac9-cb03-8a35-b6b8-35ec419dad11",
+        "uuid": "cec349d4-6591-8811-adcb-c100796a2f85",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "659143f2-e06f-43a1-91df-25c91ceed20d",
             "path": "[assets]/Models/Characters/Objects/dagger.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/dagger.fbx.meta"
+        }
     },
     "material": {
         "shader": {

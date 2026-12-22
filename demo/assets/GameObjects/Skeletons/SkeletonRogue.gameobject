@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "e265a919-8918-4e3b-a578-180874a4aef1",
+        "uuid": "3269cc06-cfc9-486f-b36e-200b05bf1341",
         "type": "GameObject",
         "version": 1
     },
@@ -45,39 +45,39 @@
                     "data": {
                         "meshes": [
                             {
-                                "uuid": "ad0ef576-65e3-8dcb-a4d4-94b9954ecace",
+                                "uuid": "ced589b6-9fb8-851d-b8bd-0f4f924c7765",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Hood_1.mesh"
                             },
                             {
-                                "uuid": "ef8b7c4c-505d-8286-8fe3-47aaccfe0148",
+                                "uuid": "7b0c58b2-1743-8a04-a3b1-00ce9cb46b28",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Head_6.mesh"
                             },
                             {
-                                "uuid": "d92430c9-e760-8fab-b5b6-02ea7e78c230",
+                                "uuid": "c3e881d5-416b-84bd-bba3-64925dec99c0",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Jaw_7.mesh"
                             },
                             {
-                                "uuid": "fda92643-0419-875c-9586-78717732e741",
+                                "uuid": "2542f545-a76e-878b-890f-eb92db471353",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Body_4.mesh"
                             },
                             {
-                                "uuid": "f06fb3bd-ea56-8b44-97ca-da69a5a10cd5",
+                                "uuid": "ce65d965-e893-81e8-8179-7671f58492f6",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmLeft_2.mesh"
                             },
                             {
-                                "uuid": "ddcc03d3-c434-880c-9a10-dbaca897832b",
+                                "uuid": "d0ba3e87-dcaf-8884-8d9b-9e397849f64f",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmRight_3.mesh"
                             },
                             {
-                                "uuid": "2104fc00-64ad-8c38-9f47-31d2c173e03f",
+                                "uuid": "6ef28a39-e958-88b9-bb3b-576470962f84",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegLeft_8.mesh"
                             },
                             {
-                                "uuid": "fd0cc2a9-8045-8ed3-9dd0-de715347d420",
+                                "uuid": "b4f043aa-dc6e-83bc-93b5-af55f121f93d",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegRight_9.mesh"
                             },
                             {
-                                "uuid": "9433cf27-d88f-8043-8b30-23dc3fb4c1b2",
+                                "uuid": "437f3315-4df4-884d-97cc-a1f31d1ec368",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Cape_0.mesh"
                             }
                         ]
@@ -92,7 +92,7 @@
                     "data": {
                         "materials": [
                             {
-                                "uuid": "ee34866a-f813-8d3d-9006-3c6995f333f2",
+                                "uuid": "3c4dd710-910f-85ee-9e1e-72b9fe772575",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.material"
                             }
                         ],
@@ -110,40 +110,40 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "uuid": "9a88d97a-6a52-8aae-9dae-1852022c0b58",
+                            "uuid": "82476e77-9e6c-8f56-8862-c4794461bd2d",
                             "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.skeleton"
                         },
                         "animations": [
                             {
-                                "uuid": "8e4d7842-9c38-8fb8-98c3-074882d80911",
+                                "uuid": "2354bf95-30e4-81a0-8139-c277c58de4e2",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Idle_41.animation"
                             },
                             {
-                                "uuid": "e41f4169-a00c-8e2d-ae5f-acfccce6d0f5",
+                                "uuid": "96a3aa40-b4a4-8127-97d1-bc05a69efa42",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_D_Skeletons_93.animation"
                             },
                             {
-                                "uuid": "daee59ed-63b4-8809-90d8-d9244ad732c5",
+                                "uuid": "a4315c64-0e86-8e17-ad0f-c2dcc7534e4c",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Hit_A_39.animation"
                             },
                             {
-                                "uuid": "e532e540-e423-8ccb-8c22-e8c97910c44d",
+                                "uuid": "8c60f2c5-1305-8ba8-a1a2-3d544a764381",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_A_25.animation"
                             },
                             {
-                                "uuid": "97e521f7-62c1-8352-a663-e59cfca176a0",
+                                "uuid": "c4c41d20-8677-81dc-85c9-65efcfbbfe47",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Stab_38.animation"
                             },
                             {
-                                "uuid": "0c46ad63-fc6a-835a-bba7-7186c653abef",
+                                "uuid": "7e556582-5140-8669-a1c0-06602429e94c",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Cheer_24.animation"
                             },
                             {
-                                "uuid": "b23929cd-3b03-88ed-b7a3-50723588449b",
+                                "uuid": "f105cccf-0cac-8b10-8740-6671def453a7",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_B_55.animation"
                             },
                             {
-                                "uuid": "ea5e5d57-4a48-8bd1-b3e8-895800758f4a",
+                                "uuid": "4e4623c7-660e-81b7-8988-252548b91741",
                                 "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Slice_37.animation"
                             }
                         ]

@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "00024051-dc4d-864a-be0d-05d4eb0db685",
+        "uuid": "5ecc5155-d6bc-8ae9-9799-cf0e6e3a7c7f",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "50ed7132-742d-4683-ba8a-743cbe57226a",
             "path": "[assets]/Models/Characters/Knight/Knight.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Knight/Knight.fbx.meta"
+        }
     },
     "material": {
         "shader": {

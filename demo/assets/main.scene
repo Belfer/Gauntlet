@@ -1,7 +1,7 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "27586c76-188a-4cb4-8352-4ec01d52c47e",
+        "uuid": "2243e15e-8aae-46a6-b6a4-910315877ba6",
         "type": "Scene",
         "version": 1
     },
@@ -47,27 +47,27 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9bb3e343-04fc-8b33-b3fc-c2d0c078355f",
+                                        "uuid": "9dc9ae99-6bd8-81f8-b706-a03909fcda93",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Head_3.mesh"
                                     },
                                     {
-                                        "uuid": "03827153-8ebc-864a-a91d-824e0ae95781",
+                                        "uuid": "01d568dc-13c7-88a5-b0e2-f4f33b57f113",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Body_2.mesh"
                                     },
                                     {
-                                        "uuid": "dfc4001f-612b-83e3-9c59-65e4d146022f",
+                                        "uuid": "93291df9-f631-8fcd-b809-ac1ec5dcc4b0",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmLeft_0.mesh"
                                     },
                                     {
-                                        "uuid": "afe3c941-cc47-8ff8-803f-b781eb256349",
+                                        "uuid": "430d1bb0-4575-8aa0-99cb-ef02ab0a2655",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmRight_1.mesh"
                                     },
                                     {
-                                        "uuid": "e1b1112b-f31e-8134-aec9-b9b65e556f46",
+                                        "uuid": "c5957e12-fdcf-8cf7-a66e-a6618947c889",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegLeft_4.mesh"
                                     },
                                     {
-                                        "uuid": "ec23c896-b013-89ff-b0f8-563a1b4224a9",
+                                        "uuid": "6dbcefc0-bf75-817c-b0cb-6c33a62858ce",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegRight_5.mesh"
                                     }
                                 ]
@@ -82,7 +82,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "a3d9d40f-9619-8f13-bc98-c012b1ed36ab",
+                                        "uuid": "5c9500a0-3a60-8635-b37d-cfe762cfc88b",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.material"
                                     }
                                 ],
@@ -100,68 +100,68 @@
                             "id": 2147483652,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "021e21af-131f-8cb0-b7e6-973ae1551a3f",
+                                    "uuid": "c492a736-c5c6-8fd9-bb03-a424546261c9",
                                     "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "3e12ee36-06d7-825a-b090-f0124912c664",
+                                        "uuid": "5ea876b7-ae66-81f2-a685-c1a612df8cd3",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Idle_1.animation"
                                     },
                                     {
-                                        "uuid": "a392a0a1-1670-8740-a519-08fa96827ceb",
+                                        "uuid": "5c73556d-607d-86cc-84e3-631b66d55e5a",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_2H_Melee_Idle_34.animation"
                                     },
                                     {
-                                        "uuid": "ef7c7877-302f-8a3d-89d4-7f1bc41d770b",
+                                        "uuid": "4e23bee4-211e-85de-8079-9f7786cf210a",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_A_6.animation"
                                     },
                                     {
-                                        "uuid": "b20ef989-00af-8a5b-89cc-b6d3c217439b",
+                                        "uuid": "d652fe11-1505-89db-9c59-b01c3c419e63",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Left_9.animation"
                                     },
                                     {
-                                        "uuid": "b9d98787-9037-8d80-836e-ae246233d6b0",
+                                        "uuid": "48ba6eee-f41f-898f-aaec-32d3e2d3e1bd",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Right_8.animation"
                                     },
                                     {
-                                        "uuid": "d5eb525e-aeb2-88fa-b8f9-1ee9e215d0dd",
+                                        "uuid": "c6ca3d04-07d7-854b-939d-e449e0af949d",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
                                     },
                                     {
-                                        "uuid": "28ba951a-289c-8172-b343-bd7585b2723f",
+                                        "uuid": "f024b15a-a2a1-8598-8eb7-efc421c72ad2",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Attack_51.animation"
                                     },
                                     {
-                                        "uuid": "2768a498-c994-8bef-9209-8acf0b7d62b8",
+                                        "uuid": "f2b55bc0-a39c-8eb4-a1b3-db867f3f59c9",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Diagonal_31.animation"
                                     },
                                     {
-                                        "uuid": "c4c2991b-c3a7-8ddc-8c4f-563a34cf9f14",
+                                        "uuid": "b9675b9a-2710-88c8-8e6b-27ff503a3c19",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Chop_30.animation"
                                     },
                                     {
-                                        "uuid": "4b278432-ce74-84ce-9000-df73143e8f81",
+                                        "uuid": "4c20ebf6-1195-873d-ac60-bbf50ce6ba84",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Horizontal_32.animation"
                                     },
                                     {
-                                        "uuid": "f026c028-ef44-8535-8797-35b1adcc5970",
+                                        "uuid": "ad6929bd-97cb-8c73-b7b8-cd3a27847599",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Stab_33.animation"
                                     },
                                     {
-                                        "uuid": "34bb3c19-c135-81ab-9833-6c94d3e2b365",
+                                        "uuid": "4a815634-2392-809a-ba05-4e9939b768ae",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Blocking_49.animation"
                                     },
                                     {
-                                        "uuid": "55e18d9c-d15d-8bf8-ac0d-eacbdfb9222a",
+                                        "uuid": "d9df98e7-bc2f-8e8b-97ba-4c90492c5223",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Hit_50.animation"
                                     },
                                     {
-                                        "uuid": "9e7334de-be02-8fca-9b75-cb86e0a60107",
+                                        "uuid": "bbdd4fc2-0a41-84a7-8997-6d654c8a9dbb",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Hit_A_24.animation"
                                     },
                                     {
-                                        "uuid": "0f70368e-02cb-863b-a636-501e170753da",
+                                        "uuid": "c70ba277-032a-8b23-8003-36c4ead79ae2",
                                         "path": "[assets]/Models/Characters/Barbarian/Barbarian_Death_B_28.animation"
                                     }
                                 ]
@@ -260,7 +260,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -274,7 +274,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -390,7 +390,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -404,7 +404,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -519,7 +519,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -533,7 +533,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -648,7 +648,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -662,7 +662,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -777,7 +777,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -791,7 +791,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -906,7 +906,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -920,7 +920,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1035,7 +1035,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -1049,7 +1049,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1164,7 +1164,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -1178,7 +1178,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1293,7 +1293,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -1307,7 +1307,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1422,7 +1422,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -1436,7 +1436,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1551,7 +1551,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -1565,7 +1565,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1680,7 +1680,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -1694,7 +1694,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1809,7 +1809,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -1823,7 +1823,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -1938,7 +1938,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -1952,7 +1952,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -2067,7 +2067,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -2081,7 +2081,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -2196,7 +2196,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -2210,7 +2210,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -2325,7 +2325,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -2339,7 +2339,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -2454,7 +2454,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -2468,7 +2468,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -2583,7 +2583,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "3cc61d78-7354-8d4c-8657-77ee57b9ccbb",
+                                        "uuid": "5c112f1b-1bc5-8878-95aa-02d056c22fb4",
                                         "path": "[assets]/Models/Environment/keg_keg_0.mesh"
                                     }
                                 ]
@@ -2597,7 +2597,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                        "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
                                         "path": "[assets]/Models/Environment/banner_blue_0.material"
                                     }
                                 ],
@@ -2647,7 +2647,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
-                "assetUuid": "1475bf5f-665d-4a1c-b5af-de77ce9a2e12",
+                "assetUuid": "1ccaed82-e10f-493d-997f-343cfce6ac40",
                 "properties": [],
                 "folder": "Props",
                 "bounds": {
@@ -2713,7 +2713,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "58772258-5038-8ee7-bde8-970a340125a1",
+                                        "uuid": "95b16179-ffdc-865b-a676-a4cfbd980ba2",
                                         "path": "[assets]/Models/Environment/candle_triple_candle_triple_0.mesh"
                                     }
                                 ]
@@ -2727,7 +2727,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                        "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
                                         "path": "[assets]/Models/Environment/banner_blue_0.material"
                                     }
                                 ],
@@ -2842,7 +2842,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -2856,7 +2856,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -2971,7 +2971,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -2985,7 +2985,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -3100,7 +3100,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -3114,7 +3114,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -3229,7 +3229,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -3243,7 +3243,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -3358,7 +3358,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "a6291df0-8d8f-8b7c-8b9a-72e39ea780f1",
+                                        "uuid": "42d28cd7-a7b4-8adc-9d29-d03a55fecbf0",
                                         "path": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
                                     }
                                 ]
@@ -3372,7 +3372,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "809eb0e9-120d-8b54-bbca-c897c00f6ebf",
+                                        "uuid": "cf8e3747-b1ee-824c-aee7-c21f9d1ab17e",
                                         "path": "[assets]/Models/Environment/barrel_large_0.material"
                                     }
                                 ],
@@ -3422,7 +3422,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
-                "assetUuid": "1475bf5f-665d-4a1c-b5af-de77ce9a2e12",
+                "assetUuid": "1ccaed82-e10f-493d-997f-343cfce6ac40",
                 "properties": [],
                 "folder": "Props",
                 "bounds": {
@@ -3488,7 +3488,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -3502,7 +3502,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -3617,7 +3617,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -3631,7 +3631,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -3746,7 +3746,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -3760,7 +3760,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -3875,7 +3875,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -3889,7 +3889,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4004,7 +4004,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b257e54e-62be-832b-ad89-eea1bae2e7e9",
+                                        "uuid": "a58662c9-7d12-84ac-9cc6-44d099283278",
                                         "path": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
                                     }
                                 ]
@@ -4018,7 +4018,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4133,7 +4133,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -4147,7 +4147,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4262,7 +4262,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                        "uuid": "ace6eefc-d592-876d-80a5-e9c00bae3257",
                                         "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                                     }
                                 ]
@@ -4276,7 +4276,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4391,7 +4391,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -4405,7 +4405,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4520,7 +4520,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -4534,7 +4534,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4649,7 +4649,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -4663,7 +4663,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4778,7 +4778,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -4792,7 +4792,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -4907,7 +4907,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -4921,7 +4921,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5036,7 +5036,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -5050,7 +5050,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5165,7 +5165,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -5179,7 +5179,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5294,7 +5294,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -5308,7 +5308,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5423,7 +5423,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -5437,7 +5437,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5552,7 +5552,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -5566,7 +5566,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5681,7 +5681,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -5695,7 +5695,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5810,7 +5810,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -5824,7 +5824,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -5939,7 +5939,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -5953,7 +5953,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6068,7 +6068,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -6082,7 +6082,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6197,7 +6197,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -6211,7 +6211,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6326,7 +6326,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -6340,7 +6340,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6455,7 +6455,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -6469,7 +6469,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6584,7 +6584,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -6598,7 +6598,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6713,7 +6713,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -6727,7 +6727,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -6842,7 +6842,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b427051f-10d8-871c-9f48-7356d1d47823",
+                                        "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                                     }
                                 ]
@@ -6856,7 +6856,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+                                        "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                                     }
                                 ],
@@ -6979,7 +6979,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b427051f-10d8-871c-9f48-7356d1d47823",
+                                        "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                                     }
                                 ]
@@ -6993,7 +6993,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+                                        "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                                     }
                                 ],
@@ -7115,7 +7115,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b427051f-10d8-871c-9f48-7356d1d47823",
+                                        "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                                     }
                                 ]
@@ -7129,7 +7129,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+                                        "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                                     }
                                 ],
@@ -7251,7 +7251,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b427051f-10d8-871c-9f48-7356d1d47823",
+                                        "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                                     }
                                 ]
@@ -7265,7 +7265,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+                                        "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                                     }
                                 ],
@@ -7387,7 +7387,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b427051f-10d8-871c-9f48-7356d1d47823",
+                                        "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                                     }
                                 ]
@@ -7401,7 +7401,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "6ad1c9ef-42e0-84c2-b993-c0eff95f0766",
+                                        "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
                                         "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                                     }
                                 ],
@@ -7523,7 +7523,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -7537,7 +7537,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -7652,7 +7652,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -7666,7 +7666,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -7781,7 +7781,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -7795,7 +7795,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -7910,7 +7910,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -7924,7 +7924,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8039,7 +8039,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8053,7 +8053,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8168,7 +8168,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8182,7 +8182,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8297,7 +8297,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8311,7 +8311,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8426,7 +8426,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8440,7 +8440,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8555,7 +8555,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8569,7 +8569,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8684,7 +8684,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8698,7 +8698,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8813,7 +8813,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8827,7 +8827,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -8942,7 +8942,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -8956,7 +8956,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9071,7 +9071,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9085,7 +9085,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9200,7 +9200,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9214,7 +9214,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9329,7 +9329,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9343,7 +9343,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9458,7 +9458,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9472,7 +9472,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9587,7 +9587,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9601,7 +9601,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9716,7 +9716,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9730,7 +9730,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9845,7 +9845,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9859,7 +9859,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -9974,7 +9974,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -9988,7 +9988,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -10103,7 +10103,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -10117,7 +10117,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -10232,7 +10232,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -10246,7 +10246,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -10361,7 +10361,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -10375,7 +10375,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -10490,7 +10490,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                        "uuid": "ace6eefc-d592-876d-80a5-e9c00bae3257",
                                         "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                                     }
                                 ]
@@ -10504,7 +10504,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "43952c47-de0f-8904-a0dc-1e49d5a2cd17",
+                                        "uuid": "3d1e37d6-4e51-8f60-a40a-1370d75a93d2",
                                         "path": "[assets]/Models/Environment/wall_corner_0.material"
                                     }
                                 ],
@@ -10619,7 +10619,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -10633,7 +10633,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -10748,7 +10748,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -10762,7 +10762,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -10877,7 +10877,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "e26677bb-c265-87ba-8b75-c482036f8cc3",
+                                        "uuid": "8eec0445-7696-8e4f-961f-3452fc814097",
                                         "path": "[assets]/Models/Environment/barrier_column_barrier_column_0.mesh"
                                     }
                                 ]
@@ -10891,7 +10891,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11006,7 +11006,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "f8bc9648-4255-82c3-b828-fab7467cc59c",
+                                        "uuid": "886d5ea7-3c6b-8ce1-85de-a41a10934aea",
                                         "path": "[assets]/Models/Environment/barrier_corner_barrier_corner_0.mesh"
                                     }
                                 ]
@@ -11020,7 +11020,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11135,7 +11135,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11149,7 +11149,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11264,7 +11264,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11278,7 +11278,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11393,7 +11393,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11407,7 +11407,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11522,7 +11522,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11536,7 +11536,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11651,7 +11651,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11665,7 +11665,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11780,7 +11780,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11794,7 +11794,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -11909,7 +11909,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "uuid": "c727e13f-40b4-83ac-aaf5-05670f80b7c4",
                                         "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
@@ -11923,7 +11923,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12038,7 +12038,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                        "uuid": "ace6eefc-d592-876d-80a5-e9c00bae3257",
                                         "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                                     }
                                 ]
@@ -12052,7 +12052,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12167,7 +12167,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                        "uuid": "ace6eefc-d592-876d-80a5-e9c00bae3257",
                                         "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                                     }
                                 ]
@@ -12181,7 +12181,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12296,7 +12296,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -12310,7 +12310,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12425,7 +12425,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -12439,7 +12439,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12554,7 +12554,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -12568,7 +12568,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12683,7 +12683,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -12697,7 +12697,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12812,7 +12812,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "687f7643-d464-8cd8-b10f-58d33d01f9c9",
+                                        "uuid": "f2bdbaa4-b2a5-81e6-b036-adce9338e1ee",
                                         "path": "[assets]/Models/Environment/pillar_pillar_0.mesh"
                                     }
                                 ]
@@ -12826,7 +12826,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -12941,7 +12941,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "687f7643-d464-8cd8-b10f-58d33d01f9c9",
+                                        "uuid": "f2bdbaa4-b2a5-81e6-b036-adce9338e1ee",
                                         "path": "[assets]/Models/Environment/pillar_pillar_0.mesh"
                                     }
                                 ]
@@ -12955,7 +12955,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13070,7 +13070,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b257e54e-62be-832b-ad89-eea1bae2e7e9",
+                                        "uuid": "a58662c9-7d12-84ac-9cc6-44d099283278",
                                         "path": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
                                     }
                                 ]
@@ -13084,7 +13084,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13199,7 +13199,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "687f7643-d464-8cd8-b10f-58d33d01f9c9",
+                                        "uuid": "f2bdbaa4-b2a5-81e6-b036-adce9338e1ee",
                                         "path": "[assets]/Models/Environment/pillar_pillar_0.mesh"
                                     }
                                 ]
@@ -13213,7 +13213,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13328,7 +13328,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -13342,7 +13342,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13457,7 +13457,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -13471,7 +13471,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13586,7 +13586,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -13600,7 +13600,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13715,7 +13715,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -13729,7 +13729,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13844,7 +13844,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -13858,7 +13858,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -13973,7 +13973,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -13987,7 +13987,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -14102,7 +14102,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -14116,7 +14116,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -14231,7 +14231,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -14245,7 +14245,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -14360,7 +14360,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -14374,7 +14374,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -14489,7 +14489,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -14503,7 +14503,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -14618,7 +14618,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "uuid": "1567afc9-485e-8ba5-88ac-0d06c882519b",
                                         "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
@@ -14632,7 +14632,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -14747,7 +14747,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                                        "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
                                         "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                                     }
                                 ]
@@ -14761,7 +14761,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                                        "uuid": "f1d2eba6-244f-8fa2-89c7-42f39f7c7ace",
                                         "path": "[assets]/Models/Environment/rubble_large_0.material"
                                     }
                                 ],
@@ -14876,7 +14876,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                                        "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
                                         "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                                     }
                                 ]
@@ -14890,7 +14890,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                                        "uuid": "f1d2eba6-244f-8fa2-89c7-42f39f7c7ace",
                                         "path": "[assets]/Models/Environment/rubble_large_0.material"
                                     }
                                 ],
@@ -15005,7 +15005,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                                        "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
                                         "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                                     }
                                 ]
@@ -15019,7 +15019,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                                        "uuid": "f1d2eba6-244f-8fa2-89c7-42f39f7c7ace",
                                         "path": "[assets]/Models/Environment/rubble_large_0.material"
                                     }
                                 ],
@@ -15134,7 +15134,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                                        "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
                                         "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                                     }
                                 ]
@@ -15148,7 +15148,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                                        "uuid": "f1d2eba6-244f-8fa2-89c7-42f39f7c7ace",
                                         "path": "[assets]/Models/Environment/rubble_large_0.material"
                                     }
                                 ],
@@ -15263,7 +15263,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                                        "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
                                         "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                                     }
                                 ]
@@ -15277,7 +15277,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                                        "uuid": "f1d2eba6-244f-8fa2-89c7-42f39f7c7ace",
                                         "path": "[assets]/Models/Environment/rubble_large_0.material"
                                     }
                                 ],
@@ -15392,7 +15392,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                                        "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
                                         "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                                     }
                                 ]
@@ -15406,7 +15406,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                                        "uuid": "f1d2eba6-244f-8fa2-89c7-42f39f7c7ace",
                                         "path": "[assets]/Models/Environment/rubble_large_0.material"
                                     }
                                 ],
@@ -15521,7 +15521,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "b98fb2e9-98b0-83ff-ad4f-293c5c108073",
+                                        "uuid": "8d1d3b77-a6a0-8f15-8f5e-df74bce954d9",
                                         "path": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
                                     }
                                 ]
@@ -15535,7 +15535,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -15971,31 +15971,31 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                        "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                                     },
                                     {
-                                        "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                        "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                                     },
                                     {
-                                        "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                        "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                                     },
                                     {
-                                        "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                        "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                                     },
                                     {
-                                        "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                        "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                                     },
                                     {
-                                        "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                        "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                                     },
                                     {
-                                        "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                        "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                                     }
                                 ]
@@ -16009,7 +16009,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                        "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                                     }
                                 ],
@@ -16026,32 +16026,32 @@
                             "id": 2147484147,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                                    "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
                                     "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                        "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                                     },
                                     {
-                                        "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                        "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                                     },
                                     {
-                                        "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                        "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                                     },
                                     {
-                                        "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                        "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                                     },
                                     {
-                                        "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                        "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                                     },
                                     {
-                                        "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                        "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                                     }
                                 ]
@@ -16083,7 +16083,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
-                "assetUuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+                "assetUuid": "dd479c10-6e17-43d6-9037-558dd8b4ad0b",
                 "properties": [],
                 "folder": "Enemies",
                 "bounds": {
@@ -16149,31 +16149,31 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                        "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                                     },
                                     {
-                                        "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                        "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                                     },
                                     {
-                                        "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                        "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                                     },
                                     {
-                                        "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                        "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                                     },
                                     {
-                                        "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                        "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                                     },
                                     {
-                                        "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                        "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                                     },
                                     {
-                                        "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                        "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                                     }
                                 ]
@@ -16187,7 +16187,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                        "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                                     }
                                 ],
@@ -16204,32 +16204,32 @@
                             "id": 2147484153,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                                    "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
                                     "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                        "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                                     },
                                     {
-                                        "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                        "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                                     },
                                     {
-                                        "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                        "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                                     },
                                     {
-                                        "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                        "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                                     },
                                     {
-                                        "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                        "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                                     },
                                     {
-                                        "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                        "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                                     }
                                 ]
@@ -16261,7 +16261,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
-                "assetUuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+                "assetUuid": "dd479c10-6e17-43d6-9037-558dd8b4ad0b",
                 "properties": [],
                 "folder": "Enemies",
                 "bounds": {
@@ -16327,31 +16327,31 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                        "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                                     },
                                     {
-                                        "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                        "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                                     },
                                     {
-                                        "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                        "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                                     },
                                     {
-                                        "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                        "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                                     },
                                     {
-                                        "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                        "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                                     },
                                     {
-                                        "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                        "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                                     },
                                     {
-                                        "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                        "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                                     }
                                 ]
@@ -16365,7 +16365,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                        "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                                     }
                                 ],
@@ -16382,32 +16382,32 @@
                             "id": 2147484159,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                                    "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
                                     "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                        "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                                     },
                                     {
-                                        "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                        "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                                     },
                                     {
-                                        "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                        "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                                     },
                                     {
-                                        "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                        "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                                     },
                                     {
-                                        "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                        "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                                     },
                                     {
-                                        "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                        "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                                     }
                                 ]
@@ -16439,7 +16439,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
-                "assetUuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+                "assetUuid": "dd479c10-6e17-43d6-9037-558dd8b4ad0b",
                 "properties": [],
                 "folder": "Enemies",
                 "bounds": {
@@ -16505,31 +16505,31 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                        "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                                     },
                                     {
-                                        "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                        "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                                     },
                                     {
-                                        "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                        "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                                     },
                                     {
-                                        "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                        "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                                     },
                                     {
-                                        "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                        "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                                     },
                                     {
-                                        "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                        "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                                     },
                                     {
-                                        "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                        "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                                     }
                                 ]
@@ -16543,7 +16543,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                        "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                                     }
                                 ],
@@ -16560,32 +16560,32 @@
                             "id": 2147484165,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                                    "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
                                     "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                        "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                                     },
                                     {
-                                        "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                        "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                                     },
                                     {
-                                        "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                        "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                                     },
                                     {
-                                        "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                        "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                                     },
                                     {
-                                        "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                        "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                                     },
                                     {
-                                        "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                        "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                                     }
                                 ]
@@ -16617,7 +16617,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
-                "assetUuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+                "assetUuid": "dd479c10-6e17-43d6-9037-558dd8b4ad0b",
                 "properties": [],
                 "folder": "Enemies",
                 "bounds": {
@@ -16683,31 +16683,31 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                        "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                                     },
                                     {
-                                        "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                        "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                                     },
                                     {
-                                        "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                        "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                                     },
                                     {
-                                        "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                        "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                                     },
                                     {
-                                        "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                        "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                                     },
                                     {
-                                        "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                        "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                                     },
                                     {
-                                        "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                        "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                                     }
                                 ]
@@ -16721,7 +16721,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                        "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                                     }
                                 ],
@@ -16738,32 +16738,32 @@
                             "id": 2147484171,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                                    "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
                                     "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                        "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                                     },
                                     {
-                                        "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                        "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                                     },
                                     {
-                                        "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                        "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                                     },
                                     {
-                                        "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                        "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                                     },
                                     {
-                                        "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                        "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                                     },
                                     {
-                                        "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                        "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                                     }
                                 ]
@@ -16795,7 +16795,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
-                "assetUuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+                "assetUuid": "dd479c10-6e17-43d6-9037-558dd8b4ad0b",
                 "properties": [],
                 "folder": "Enemies",
                 "bounds": {
@@ -16861,31 +16861,31 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                        "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                                     },
                                     {
-                                        "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                        "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                                     },
                                     {
-                                        "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                        "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                                     },
                                     {
-                                        "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                        "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                                     },
                                     {
-                                        "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                        "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                                     },
                                     {
-                                        "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                        "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                                     },
                                     {
-                                        "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                        "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                                     }
                                 ]
@@ -16899,7 +16899,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                        "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                                     }
                                 ],
@@ -16916,32 +16916,32 @@
                             "id": 2147484177,
                             "data": {
                                 "skeleton": {
-                                    "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                                    "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
                                     "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                        "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                                     },
                                     {
-                                        "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                        "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                                     },
                                     {
-                                        "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                        "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                                     },
                                     {
-                                        "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                        "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                                     },
                                     {
-                                        "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                        "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                                     },
                                     {
-                                        "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                        "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
                                         "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                                     }
                                 ]
@@ -16973,7 +16973,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
-                "assetUuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+                "assetUuid": "dd479c10-6e17-43d6-9037-558dd8b4ad0b",
                 "properties": [],
                 "folder": "Enemies",
                 "bounds": {
@@ -17116,7 +17116,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "1c28525e-d199-8b6b-83f5-54f88f721e3a",
+                                        "uuid": "35b83773-185d-8ddc-bf78-0525313050f4",
                                         "path": "[assets]/Models/Environment/column_column_0.mesh"
                                     }
                                 ]
@@ -17130,7 +17130,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -17245,7 +17245,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "be220dd7-7cd3-8512-be30-092747ea4b1c",
+                                        "uuid": "8262d8b9-cc14-866a-8bbe-b3d0acdde3b8",
                                         "path": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_door_1.mesh"
                                     }
                                 ]
@@ -17259,7 +17259,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -17374,7 +17374,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "be220dd7-7cd3-8512-be30-092747ea4b1c",
+                                        "uuid": "8262d8b9-cc14-866a-8bbe-b3d0acdde3b8",
                                         "path": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_door_1.mesh"
                                     }
                                 ]
@@ -17388,7 +17388,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -17503,7 +17503,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ede8d2fb-722d-8b17-9e92-30df77d6b69d",
+                                        "uuid": "7667de32-f196-8c36-b7b7-d0829b68c38c",
                                         "path": "[assets]/Models/Environment/chest_chest_0.mesh"
                                     }
                                 ]
@@ -17517,7 +17517,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -17567,7 +17567,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Chest.gameobject",
-                "assetUuid": "d1a71ccc-ff95-42b0-90c5-bb936560c022",
+                "assetUuid": "1e4d4bb6-ca4d-4731-bd2e-47d752d0b8f2",
                 "properties": [],
                 "folder": "Gameplay",
                 "bounds": {
@@ -17633,7 +17633,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ede8d2fb-722d-8b17-9e92-30df77d6b69d",
+                                        "uuid": "7667de32-f196-8c36-b7b7-d0829b68c38c",
                                         "path": "[assets]/Models/Environment/chest_chest_0.mesh"
                                     }
                                 ]
@@ -17647,7 +17647,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -17697,7 +17697,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Chest.gameobject",
-                "assetUuid": "d1a71ccc-ff95-42b0-90c5-bb936560c022",
+                "assetUuid": "1e4d4bb6-ca4d-4731-bd2e-47d752d0b8f2",
                 "properties": [
                     {
                         "name": "hasPotion",
@@ -17774,7 +17774,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "ede8d2fb-722d-8b17-9e92-30df77d6b69d",
+                                        "uuid": "7667de32-f196-8c36-b7b7-d0829b68c38c",
                                         "path": "[assets]/Models/Environment/chest_chest_0.mesh"
                                     }
                                 ]
@@ -17788,7 +17788,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -17838,7 +17838,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Chest.gameobject",
-                "assetUuid": "d1a71ccc-ff95-42b0-90c5-bb936560c022",
+                "assetUuid": "1e4d4bb6-ca4d-4731-bd2e-47d752d0b8f2",
                 "properties": [],
                 "folder": "Gameplay",
                 "bounds": {
@@ -17904,7 +17904,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "460199a6-dde5-8ca9-ae0c-ce321fcc912b",
+                                        "uuid": "5e47661b-8c23-8e3d-aea2-e711aa1286e0",
                                         "path": "[assets]/Models/Environment/floor_tile_big_grate_floor_tile_big_grate_0.mesh"
                                     }
                                 ]
@@ -17918,7 +17918,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -18113,7 +18113,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -18127,7 +18127,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -18220,7 +18220,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -18286,7 +18286,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -18300,7 +18300,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -18393,7 +18393,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -18459,7 +18459,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -18473,7 +18473,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -18566,7 +18566,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -18632,7 +18632,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -18646,7 +18646,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -18739,7 +18739,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -18805,7 +18805,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -18819,7 +18819,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -18912,7 +18912,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -18978,7 +18978,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -18992,7 +18992,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -19085,7 +19085,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -19151,7 +19151,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -19165,7 +19165,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -19258,7 +19258,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {
@@ -19324,7 +19324,7 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "uuid": "aacbff4f-8184-80cf-8ece-456bd45e300b",
+                                        "uuid": "5655ec29-49f2-8585-a767-58b761e17e91",
                                         "path": "[assets]/Models/Environment/torch_mounted_torch_mounted_0.mesh"
                                     }
                                 ]
@@ -19338,7 +19338,7 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
                                         "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
@@ -19431,7 +19431,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
-                "assetUuid": "5d125963-9d84-402c-a7e6-39ebe95b77a7",
+                "assetUuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
                 "properties": [],
                 "folder": "Lights",
                 "bounds": {

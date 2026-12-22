@@ -5,15 +5,16 @@
 #include <gauntlet/engine/containers/string.hpp>
 
 // Converts a project from path references to asset ids (RESOURCE_SYSTEM.md, section 9): every
-// source file gets a sidecar, every imported output the id derived from its source and the source
-// in its header, every other asset a fresh id, and every { storage, filename } reference becomes
-// { uuid, path }. Binary payloads are not re-encoded: the header goes in front of them.
+// imported output gets the id derived from its source and the source's path in its header, every
+// other asset of ours a fresh id, and every { storage, filename } reference becomes { uuid, path }.
+// Someone else's files (.fbx, .png, .ogg) and plain text files are left alone: they have no header
+// and references to them keep only their path. Binary payloads are not re-encoded: the header goes
+// in front of them.
 //
 // Runs from the editor (Assets > Convert to asset ids, offered when a project needs it) or as
 // GauntletEditor <project> --migrate-assets.
 struct AssetMigrationReport
 {
-	SizeType sources = 0;		// sidecars written
 	SizeType outputs = 0;		// imported outputs linked to their source
 	SizeType assets = 0;		// other assets given an id
 	SizeType files = 0;			// JSON files whose references were rewritten

@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "37f73fa5-9cbf-893d-8c8d-4427c0a1cc37",
+        "uuid": "e5cec819-635f-8bf5-b8bb-31c478fe1977",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "1ee84aaf-ba81-4f4d-993d-1c036402bf5e",
             "path": "[assets]/Models/Environment/pillar_decorated.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Environment/pillar_decorated.fbx.meta"
+        }
     },
     "material": {
         "shader": {

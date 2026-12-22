@@ -1,15 +1,13 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "678409ea-4f23-851c-ae4f-39ab071f9db2",
+        "uuid": "b0141c67-2d7e-8f79-aa51-4b74a42d569a",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "53284c1f-7168-4fea-ae5b-f6cc72dfe041",
             "path": "[assets]/Models/Characters/Objects/shield_badge_color.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Characters/Objects/shield_badge_color.fbx.meta"
+        }
     },
     "material": {
         "shader": {

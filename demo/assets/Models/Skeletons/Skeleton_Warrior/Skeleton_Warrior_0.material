@@ -1,26 +1,24 @@
 {
     "meta": {
         "format": 2,
-        "uuid": "575503fe-15f8-8307-8355-cf4163dcc8fa",
+        "uuid": "7580a810-89ab-8573-85ad-31b47f432fea",
         "type": "Material",
         "version": 1,
         "source": {
-            "uuid": "aa60aca9-d39d-49bf-80eb-d61df82947a3",
             "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior.fbx",
             "key": "material/_0"
-        },
-        "import": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior.fbx.meta"
+        }
     },
     "material": {
         "shader": {
-            "uuid": "d4f72a5b-4274-45d0-8cf2-2785ddefdfe2",
+            "uuid": "e8338aee-7003-465b-b948-a8d21319bf1e",
             "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "uuid": "2f3dd1dd-0a84-8965-99d7-a1a1a1740e5e",
                     "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }
