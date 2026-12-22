@@ -15,6 +15,10 @@ public:
 	// The editor's Game panel: while set, the game sees the panel's size, not the window's.
 	static void SetOverride(int width, int height);
 	static void ClearOverride();
+
+	// A script asked to quit: the game closes, the editor stops playing.
+	static void RequestQuit();
+	static bool ConsumeQuitRequest();
 };
 
 ENUM(CursorMode, NORMAL, HIDDEN, DISABLED, CAPTURED);

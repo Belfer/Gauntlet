@@ -46,6 +46,19 @@ foreign class Key {
     foreign static space
     foreign static escape
     foreign static enter
+    foreign static tab
+    foreign static backspace
+    foreign static backquote // ` (opens consoles)
+    foreign static digit0
+    foreign static digit1
+    foreign static digit2
+    foreign static digit3
+    foreign static digit4
+    foreign static digit5
+    foreign static digit6
+    foreign static digit7
+    foreign static digit8
+    foreign static digit9
 
     foreign static a
     foreign static b
@@ -104,4 +117,6 @@ class Input {
 class Screen {
     foreign static width
     foreign static height
+    // Closes the game (in the editor, stops playing).
+    foreign static quit()
 }

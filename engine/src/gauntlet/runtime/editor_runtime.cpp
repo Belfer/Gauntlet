@@ -240,6 +240,8 @@ int Runtime::Launch(int argc, char** argv)
 			Scene::GetCurrent().Update();
 			Script::Update();
 			Scene::ApplyPendingLoad();
+			if (Screen::ConsumeQuitRequest())
+				Toolbar::StopPlaying();
 		}
 
 		Graphics::NewFrame();

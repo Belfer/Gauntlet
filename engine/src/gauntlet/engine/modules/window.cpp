@@ -33,6 +33,20 @@ void Screen::ClearOverride()
 	overrideWidth = overrideHeight = 0;
 }
 
+static bool quitRequested = false;
+
+void Screen::RequestQuit()
+{
+	quitRequested = true;
+}
+
+bool Screen::ConsumeQuitRequest()
+{
+	const bool requested = quitRequested;
+	quitRequested = false;
+	return requested;
+}
+
 void Screen::SetWidth(int width)
 {
 	screenWidth = width;
