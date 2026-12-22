@@ -81,7 +81,11 @@ jobs:
           set -e
           name="Gauntlet-${VERSION:-dev}-${PLATFORM}"
           out="dist/$name"
-          cmake --install build --config Release --component editor --prefix "$out"
+          # Linux binaries ship without their symbol tables (a third of their size); MSVC builds
+          # keep symbols in .pdb files, removed below.
+          strip=""
+          if [[ "$PLATFORM" == linux-* ]]; then strip="--strip"; fi
+          cmake --install build --config Release --component editor --prefix "$out" $strip
           editor="$out/GauntletEditor"
           if [ -f "$editor.exe" ]; then editor="$editor.exe"; fi
           if [ ! -f "$editor" ]; then echo "::error::The editor wasn't installed"; exit 1; fi
