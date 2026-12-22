@@ -3,6 +3,8 @@
 
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
+layout (location = 5) in ivec4 Bones;
+layout (location = 6) in vec4 Weights;
 
 layout (std140) uniform ConstantBuffer
 {
@@ -21,9 +23,23 @@ layout (std140) uniform ModelBuffer
     vec4 ModelHighlight;
 };
 
+// The animated pose, so the outline follows the character. Static meshes have no weights.
+layout (std140) uniform Animation
+{
+    mat4 BoneMtx[100];
+};
+
 void main()
 {
-    gl_Position = ViewProjMtx * WorldMtx * MeshMtx * vec4(Position, 1.0);
+    mat4 skin = mat4(1.0);
+    if (Weights.x + Weights.y + Weights.z + Weights.w > 0.01)
+    {
+        skin = mat4(0.0);
+        for (int i = 0; i < 4; i++)
+            if (Bones[i] >= 0 && Bones[i] < 100)
+                skin += Weights[i] * BoneMtx[Bones[i]];
+    }
+    gl_Position = ViewProjMtx * WorldMtx * skin * MeshMtx * vec4(Position, 1.0);
 }
 #endif
 

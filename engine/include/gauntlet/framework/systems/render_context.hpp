@@ -9,7 +9,7 @@ class Material;
 class Renderer;
 
 // The scene view's debug views: they replace the render pipeline for that view.
-ENUM(ViewDebugMode, NONE, NORMALS, UVS, WIREFRAME);
+ENUM(ViewDebugMode, NONE, NORMALS, UVS, WIREFRAME, UNSHADED, COLLIDERS);
 
 // One camera being rendered.
 struct RenderView

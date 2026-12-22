@@ -55,7 +55,9 @@ public:
 
 	// Used by RenderContext.
 	void SetViewFrustum(const Mat4& viewProjMtx, const Vec3& viewPos); // culling and sorting for DrawRenderers
-	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);
+	// With ownTextures, an override material's shader also gets each renderer's own material
+	// textures by name (the editor's unshaded view reads their Albedo).
+	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial, bool ownTextures = false);
 	GraphicsHandle GetGlobalResources() const;
 	GraphicsHandle GetMaterialBuffer() const;
 

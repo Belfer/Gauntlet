@@ -475,6 +475,9 @@ class SecretWall is Interactable {
 
 // The way out. "Exit" needs nothing; "Exit:clear" needs every enemy defeated first;
 // "Exit:vaults" is the hidden stair from the crypt into the Forgotten Vaults.
+// A locked exit stands dark: its light low and only a few grey motes drifting up. When the
+// last guardian falls it wakes (light drawn in from all round, then a flare and a burst) and
+// then shows its usual column of violet light.
 class Exit is Interactable {
     construct new(data) {
         super(data)
@@ -493,10 +496,35 @@ class Exit is Interactable {
     start() {
         super.start()
         _age = 0
+        _state = null   // "off", "waking" or "on"; decided on the first update
+        _wake = 0       // seconds into waking
+        _light = null
+    }
+
+    locked { GameState.targetOf(name) == "clear" && GameState.aliveEnemies > 0 }
+
+    static wakeTime { 2.4 }   // the whole wake-up, burst included
+    static burstAt { 1.3 }    // when the gathered light bursts
+
+    // The ExitLight standing over this exit, if there is one.
+    light {
+        if (_light == null) {
+            var p = transform.position
+            var best = 3
+            for (l in GameState.find("ExitLight")) {
+                var d = l.transform.position - p
+                d.y = 0
+                if (d.magnitude < best) {
+                    best = d.magnitude
+                    _light = l
+                }
+            }
+        }
+        return _light
     }
 
     interact(player) {
-        if (GameState.targetOf(name) == "clear" && GameState.aliveEnemies > 0) {
+        if (locked) {
             Sfx.play("denied")
             Director.toast("The guardians still stand")
             return
@@ -513,13 +541,92 @@ class Exit is Interactable {
 
     update() {
         super.update()
-        _age = _age + Time.deltaTime
+        var dt = Time.deltaTime
+        _age = _age + dt
         var p = transform.position
-        // A slow column of violet light marks the exit.
-        if (Fx.rng.float() < Time.deltaTime * 14) {
+
+        if (locked) {
+            // Guardians can turn up after the level starts (a boss): go dark again, quietly.
+            _state = "off"
+        } else if (_state == null) {
+            _state = "on"
+        } else if (_state == "off") {
+            _state = "waking"
+            _wake = 0
+            Sfx.at("spell_cast", p, 1, 0.6)
+            Director.toast("The way down opens")
+        }
+
+        if (_state == "off") {
+            updateOff(p, dt)
+        } else if (_state == "waking") {
+            updateWaking(p, dt)
+        } else {
+            if (light != null) light.scale = 1
+            updateOn(p, dt, 1)
+        }
+    }
+
+    // Dark: the light down low and a few grey motes.
+    updateOff(p, dt) {
+        if (light != null) light.scale = 0.06
+        if (Fx.rng.float() < dt * 3) {
+            var a = Fx.rng.float(0, Num.pi * 2)
+            var r = Fx.rng.float(0.2, 1.1)
+            Fx.emit(p + Vec3.new(a.cos * r, 0.05, a.sin * r), Vec3.up * 0.25, 0.15, 1,
+                Vec4.new(0.45, 0.42, 0.5, 0.5), Vec4.new(0.3, 0.3, 0.35, 0), 0.07, 1.6, 0.1, false)
+        }
+    }
+
+    // Light drawn in from all round into a tightening spiral, a flare and a burst, then the
+    // usual column, busy at first and settling.
+    updateWaking(p, dt) {
+        var before = _wake
+        _wake = _wake + dt
+        var t0 = Exit.burstAt
+        var violet = Vec4.new(0.7, 0.45, 1, 1)
+        var white = Vec4.new(0.95, 0.85, 1, 1)
+
+        if (_wake < t0) {
+            var k = _wake / t0                       // 0..1 through the gathering
+            if (light != null) light.scale = 0.06 + k * k * 1.2
+            // Motes on a ring that shrinks and spins faster, flowing in and up.
+            var r = 3.2 * (1 - k) + 0.35
+            var spin = _wake * (3 + k * 9)
+            for (i in 0...3) {
+                var a = spin + i * Num.pi * 2 / 3 + Fx.rng.float(-0.2, 0.2)
+                var at = p + Vec3.new(a.cos * r, 0.15 + k * 1.2, a.sin * r)
+                var inward = Vec3.new(-a.cos, 0.4, -a.sin) * (1.5 + k * 2)
+                Fx.emit(at, inward, 0.1, 1, violet, Vec4.new(0.5, 0.3, 1, 0), 0.1 + k * 0.06, 0.45, 0, true)
+            }
+            Fx.shake(0.01 + k * 0.03)
+        } else {
+            if (before < t0) {
+                // The burst: a flare, a ring along the floor and a fountain up the middle.
+                Sfx.at("spell_hit", p, 1, 0.7)
+                Fx.shake(0.12)
+                if (light != null) light.scale = 3
+                for (i in 0...36) {
+                    var a = i * Num.pi * 2 / 36
+                    var dir = Vec3.new(a.cos, 0.15, a.sin)
+                    Fx.emit(p + Vec3.up * 0.2, dir * 6, 0.15, 1, white, Vec4.new(0.6, 0.35, 1, 0), 0.14, 0.6, 0, true)
+                }
+                Fx.emit(p + Vec3.up * 0.3, Vec3.up * 7, 0.9, 40, white, Vec4.new(0.6, 0.3, 1, 0), 0.12, 1.1, -4, true)
+                Fx.glow(p + Vec3.up * 0.2, violet, 30)
+            }
+            var k = (_wake - t0) / (Exit.wakeTime - t0) // 0..1 through the settling
+            if (light != null) light.scale = 1 + 2 * (1 - k) * (1 - k)
+            updateOn(p, dt, 1 + 5 * (1 - k))
+            if (_wake >= Exit.wakeTime) _state = "on"
+        }
+    }
+
+    // The usual slow column of violet light; busier than usual while it wakes.
+    updateOn(p, dt, busy) {
+        if (Fx.rng.float() < dt * 14 * busy) {
             var a = Fx.rng.float(0, Num.pi * 2)
             var r = Fx.rng.float(0.2, 1.2)
-            Fx.glow(p + Vec3.new(a.cos * r, 0.1, a.sin * r), Vec4.new(0.7, 0.45, 1, 0.9), 1)
+            Fx.glow(p + Vec3.new(a.cos * r, 0.1, a.sin * r), Vec4.new(0.7, 0.45, 1, 0.9), busy > 1 ? 2 : 1)
         }
     }
 }
