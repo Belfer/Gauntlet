@@ -29,12 +29,17 @@ public:
 	// The matrix follows position, rotation and scale as soon as they change, so an object
 	// moved or spawned by a script this frame is drawn where it now is, not where it was.
 	inline const Mat4& GetMatrix() const { Refresh(); return m_matrix; }
-	inline const Mat4& GetInvMatrix() const { Refresh(); return m_invMatrix; }
+	inline const Mat4& GetInvMatrix() const
+	{
+		Refresh();
+		if (m_invStale) { m_invMatrix = m_matrix.Inverse(); m_invStale = false; }
+		return m_invMatrix;
+	}
 
 	inline void SetMatrix(const Mat4& matrix)
 	{
 		m_matrix = matrix;
-		m_invMatrix = m_matrix.Inverse();
+		m_invStale = true; // the inverse is only worked out when asked for
 		m_matrixStale = false;
 		m_isDirty = true; // moved: physics updates its collider next frame
 
@@ -47,7 +52,6 @@ public:
 	inline void Update()
 	{
 		m_wasDirty = m_isDirty;
-		if (m_isDirty) m_matrixStale = true;
 		m_isDirty = false;
 		Refresh();
 	}
@@ -64,7 +68,7 @@ private:
 		if (!m_matrixStale) return;
 		m_matrixStale = false;
 		m_matrix = Mat4::TRS(m_position, m_rotation, m_scale);
-		m_invMatrix = m_matrix.Inverse();
+		m_invStale = true; // the inverse is only worked out when asked for
 	}
 
 	bool m_isDirty = true;
@@ -77,4 +81,5 @@ private:
 	mutable bool m_matrixStale = true;
 	mutable Mat4 m_matrix = Mat4::Identity();
 	mutable Mat4 m_invMatrix = Mat4::Identity();
+	mutable bool m_invStale = false;
 };

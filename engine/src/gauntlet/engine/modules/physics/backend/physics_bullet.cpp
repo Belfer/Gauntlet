@@ -554,6 +554,17 @@ void Physics::SetColliderMatrix(const PhysicsHandle collider, const Mat4& matrix
     g_dynamicsWorld->updateSingleAabb(collider_impl.collisionObject);
 }
 
+void Physics::SetColliderPose(const PhysicsHandle collider, const Vec3& position, const Quat& rotation)
+{
+    auto& collider_impl = GetImpl(collider, g_colliders);
+
+    if (collider_impl.collisionObject == nullptr)
+        return;
+
+    collider_impl.collisionObject->setWorldTransform(btTransform(ConvertQuat(rotation), ConvertVec3(position)));
+    g_dynamicsWorld->updateSingleAabb(collider_impl.collisionObject);
+}
+
 PhysicsHandle Physics::CreateRigidBody(const RigidBodyInfo& info)
 {
     const auto& collider_impl = GetImpl(info.collider, g_colliders);
@@ -595,6 +606,14 @@ Mat4 Physics::GetRigidBodyMatrix(const PhysicsHandle rigidBody)
     const auto& rigidBody_impl = GetImpl(rigidBody, g_rigidBodies);
     const auto& trx = rigidBody_impl.rigidBody->getWorldTransform();
     return ConvertMat4(trx);
+}
+
+void Physics::GetRigidBodyPose(const PhysicsHandle rigidBody, Vec3& position, Quat& rotation)
+{
+    const auto& rigidBody_impl = GetImpl(rigidBody, g_rigidBodies);
+    const auto& trx = rigidBody_impl.rigidBody->getWorldTransform();
+    position = ConvertVec3(trx.getOrigin());
+    rotation = ConvertQuat(trx.getRotation());
 }
 
 void Physics::SetRigidBodyMatrix(const PhysicsHandle rigidBody, const Mat4& matrix, bool forceAwake)
@@ -709,6 +728,20 @@ void Physics::SetCharacterControllerMatrix(const PhysicsHandle characterControll
 {
     const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
     characterController_impl.ghostObject->setWorldTransform(ConvertMat4(matrix));
+}
+
+void Physics::GetCharacterControllerPose(const PhysicsHandle characterController, Vec3& position, Quat& rotation)
+{
+    const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
+    const auto& trx = characterController_impl.ghostObject->getWorldTransform();
+    position = ConvertVec3(trx.getOrigin());
+    rotation = ConvertQuat(trx.getRotation());
+}
+
+void Physics::SetCharacterControllerPose(const PhysicsHandle characterController, const Vec3& position, const Quat& rotation)
+{
+    const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
+    characterController_impl.ghostObject->setWorldTransform(btTransform(ConvertQuat(rotation), ConvertVec3(position)));
 }
 
 void Physics::SetCharacterControllerMove(const PhysicsHandle characterController, const Vec3& move)

@@ -3,39 +3,21 @@
 
 #include <gauntlet/engine/core/time.hpp>
 
+#include <algorithm>
+
 Animator::Animator()
 {
 	// Dummy so compiler doesn't optimize away this source file
 }
 
-static SizeType GetPositionIndex(const Animation::Keyframes& keys, f32 time)
+// The pair of keys to blend between at a time: the last key at or before it (n >= 2 keys, in
+// time order). A binary search: long clips have many keys.
+template <typename TKey>
+static SizeType FindKey(const List<TKey>& keys, f32 time)
 {
-    for (SizeType index = 0; index < keys.positionKeys.size() - 1; ++index)
-    {
-        if (time < keys.positionKeys[index + 1].timeStamp)
-            return index;
-    }
-    return keys.positionKeys.size() - 2;
-}
-
-static SizeType GetRotationIndex(const Animation::Keyframes& keys, f32 time)
-{
-    for (SizeType index = 0; index < keys.rotationKeys.size() - 1; ++index)
-    {
-        if (time < keys.rotationKeys[index + 1].timeStamp)
-            return index;
-    }
-    return keys.rotationKeys.size() - 2;
-}
-
-static SizeType GetScaleIndex(const Animation::Keyframes& keys, f32 time)
-{
-    for (SizeType index = 0; index < keys.scaleKeys.size() - 1; ++index)
-    {
-        if (time < keys.scaleKeys[index + 1].timeStamp)
-            return index;
-    }
-    return keys.scaleKeys.size() - 2;
+    const auto it = std::upper_bound(keys.begin() + 1, keys.end() - 1, time,
+        [](f32 t, const TKey& key) { return t < key.timeStamp; });
+    return (SizeType)(it - (keys.begin() + 1));
 }
 
 static f32 GetScaleFactor(f32 time, f32 lastTimeStamp, f32 nextTimeStamp)
@@ -57,51 +39,57 @@ struct BonePose
 
 static Vec3 SamplePosition(const Animation::Keyframes& keys, f32 time)
 {
+    if (keys.positionKeys.empty())
+        return Vec3(0, 0, 0);
     if (keys.positionKeys.size() == 1)
         return keys.positionKeys[0].position;
 
-    const SizeType i0 = GetPositionIndex(keys, time);
+    const SizeType i0 = FindKey(keys.positionKeys, time);
     const f32 t = GetScaleFactor(time, keys.positionKeys[i0].timeStamp, keys.positionKeys[i0 + 1].timeStamp);
     return Vec3::Lerp(keys.positionKeys[i0].position, keys.positionKeys[i0 + 1].position, t);
 }
 
 static Quat SampleRotation(const Animation::Keyframes& keys, f32 time)
 {
+    if (keys.rotationKeys.empty())
+        return Quat(0, 0, 0, 1);
     if (keys.rotationKeys.size() == 1)
         return keys.rotationKeys[0].rotation;
 
-    const SizeType i0 = GetRotationIndex(keys, time);
+    const SizeType i0 = FindKey(keys.rotationKeys, time);
     const f32 t = GetScaleFactor(time, keys.rotationKeys[i0].timeStamp, keys.rotationKeys[i0 + 1].timeStamp);
     return Quat::Slerp(keys.rotationKeys[i0].rotation, keys.rotationKeys[i0 + 1].rotation, t);
 }
 
 static Vec3 SampleScale(const Animation::Keyframes& keys, f32 time)
 {
+    if (keys.scaleKeys.empty())
+        return Vec3(1, 1, 1);
     if (keys.scaleKeys.size() == 1)
         return keys.scaleKeys[0].scale;
 
-    const SizeType i0 = GetScaleIndex(keys, time);
+    const SizeType i0 = FindKey(keys.scaleKeys, time);
     const f32 t = GetScaleFactor(time, keys.scaleKeys[i0].timeStamp, keys.scaleKeys[i0 + 1].timeStamp);
     return Vec3::Lerp(keys.scaleKeys[i0].scale, keys.scaleKeys[i0 + 1].scale, t);
 }
 
 // Returns false when the clip doesn't animate this bone (it keeps its bind pose).
-static bool SamplePose(const Animation& anim, const String& boneName, f32 time, BonePose& pose)
+static bool SamplePose(const Animation::Keyframes* keys, f32 time, BonePose& pose)
 {
-    auto it = anim.GetChannels().find(boneName);
-    if (it == anim.GetChannels().end())
+    if (!keys)
         return false;
 
-    pose.position = SamplePosition(it->second, time);
-    pose.rotation = SampleRotation(it->second, time);
-    pose.scale = SampleScale(it->second, time);
+    pose.position = SamplePosition(*keys, time);
+    pose.rotation = SampleRotation(*keys, time);
+    pose.scale = SampleScale(*keys, time);
     return true;
 }
 
 static Mat4 ComposePose(const BonePose& pose)
 {
-    Quat rotation = pose.rotation;
-    return Mat4::Translate(pose.position) * Mat4::Rotate(rotation.Normalized()) * Mat4::Scale(pose.scale);
+    // Translate * Rotate * Scale, in one go.
+    Quat rotation = pose.rotation; // Normalized isn't const
+    return Mat4::TRS(pose.position, rotation.Normalized(), pose.scale);
 }
 
 // Advances a clip's playhead in ticks; returns true when a non-looping clip has reached its end.
@@ -135,15 +123,20 @@ struct TrackFrame
     const Animation* current = nullptr;
     const Animation* previous = nullptr;
     f32 weight = 1.0f; // of the current clip against the previous one
+
+    // Each clip's channel per bone, in the skeleton's flat order (see Animation::GetBoneChannels)
+    const List<const Animation::Keyframes*>* currentChannels = nullptr;
+    const List<const Animation::Keyframes*>* previousChannels = nullptr;
 };
 
-static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Animation>>& clips, f32 blendTime)
+static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Animation>>& clips, f32 blendTime, const Skeleton& skeleton)
 {
     TrackFrame frame;
     if (track.current == -1 || track.current >= clips.size() || !clips[track.current])
         return frame;
 
     frame.current = &clips[track.current].GetData();
+    frame.currentChannels = &frame.current->GetBoneChannels(skeleton);
     if (AdvanceTime(*frame.current, track.time, track.speed, track.looping))
         track.hasEnded = true;
 
@@ -151,6 +144,7 @@ static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Anima
     if (track.blend < 1.0f && track.previous != -1 && track.previous < clips.size() && clips[track.previous])
     {
         frame.previous = &clips[track.previous].GetData();
+        frame.previousChannels = &frame.previous->GetBoneChannels(skeleton);
         AdvanceTime(*frame.previous, track.previousTime, track.speed, track.previousLooping);
         track.blend = blendTime > 0.0f ? Math::Min(track.blend + Time::GetDeltaTime() / blendTime, 1.0f) : 1.0f;
     }
@@ -165,15 +159,16 @@ static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Anima
     return frame;
 }
 
-// One bone's pose from a track; false if neither of its clips animates the bone.
-static bool SampleTrack(const TrackFrame& frame, const Animator::Track& track, const String& bone, BonePose& pose)
+// One bone's pose from a track (the bone's index in the skeleton's flat order); false if neither
+// of its clips animates the bone.
+static bool SampleTrack(const TrackFrame& frame, const Animator::Track& track, SizeType flatIndex, BonePose& pose)
 {
     if (!frame.current)
         return false;
 
     BonePose cur, prev;
-    const bool hasCur = SamplePose(*frame.current, bone, track.time, cur);
-    const bool hasPrev = frame.previous && SamplePose(*frame.previous, bone, track.previousTime, prev);
+    const bool hasCur = SamplePose((*frame.currentChannels)[flatIndex], track.time, cur);
+    const bool hasPrev = frame.previous && SamplePose((*frame.previousChannels)[flatIndex], track.previousTime, prev);
 
     if (hasCur && hasPrev)
         pose = BlendPose(prev, cur, frame.weight);
@@ -196,7 +191,8 @@ void Animator::Update()
     if (!m_skeleton || m_base.current == -1)
         return;
 
-    const TrackFrame base = AdvanceTrack(m_base, m_animations, m_blendTime);
+    const auto& skelData = m_skeleton.GetData();
+    const TrackFrame base = AdvanceTrack(m_base, m_animations, m_blendTime, skelData);
     if (!base.current)
         return;
 
@@ -208,47 +204,54 @@ void Animator::Update()
 
     TrackFrame layer;
     if (m_layerWeight > 0.0f)
-        layer = AdvanceTrack(m_layer, m_animations, m_blendTime);
+        layer = AdvanceTrack(m_layer, m_animations, m_blendTime, skelData);
     const f32 layerWeight = Smooth(m_layerWeight);
 
-    const auto& skelData = m_skeleton.GetData();
-    const auto& boneTree = skelData.GetBoneTree();
-    const auto& boneMap = skelData.GetBoneMap();
+    const auto& flat = skelData.GetFlat().bones;
     const auto& bones = skelData.GetBones();
 
-    // Walks the hierarchy with the parent's world matrix and whether the parent is under the mask.
-    struct Walk
+    // The bone the layer applies from (with everything under it), found once per frame.
+    SizeType maskBone = (SizeType)-1;
+    if (layer.current)
     {
-        Mat4 matrix;
-        bool masked;
-    };
+        const auto it = skelData.GetBoneMap().find(m_layerMask);
+        if (it != skelData.GetBoneMap().end())
+            maskBone = it->second;
+    }
 
-    // Compute hierarchy and animation transforms
-    boneTree.RecurseParam<Walk>(Walk{ Mat4::Identity(), false }, boneTree.GetRoot(),
-        [&](const Walk& parent, TreeNodeId nodeId, const TreeNode<String>& node)
+    // Compute hierarchy and animation transforms: the flat list has parents before children, so
+    // each bone's parent matrix is already worked out.
+    static List<Mat4> s_world;
+    static List<u8> s_masked;
+    s_world.resize(flat.size());
+    s_masked.resize(flat.size());
+    for (SizeType i = 0; i < flat.size(); ++i)
+    {
+        const auto& fb = flat[i];
+        const auto& bone = bones[fb.bone];
+        const bool masked = (fb.parent >= 0 && s_masked[fb.parent]) || fb.bone == maskBone;
+
+        BonePose pose;
+        bool hasPose = SampleTrack(base, m_base, i, pose);
+
+        BonePose layerPose;
+        if (masked && layer.current && SampleTrack(layer, m_layer, i, layerPose))
         {
-            auto nodeBoneIdx = boneMap.find(node.data)->second;
-            const auto& bone = bones[nodeBoneIdx];
-            const bool masked = parent.masked || node.data == m_layerMask;
+            pose = hasPose ? BlendPose(pose, layerPose, layerWeight) : layerPose;
+            hasPose = true;
+        }
 
-            BonePose pose;
-            bool hasPose = SampleTrack(base, m_base, node.data, pose);
+        const Mat4 boneMatrix = hasPose ? ComposePose(pose) : bone.local;
+        const Mat4 worldMatrix = fb.parent >= 0 ? s_world[fb.parent] * boneMatrix : boneMatrix;
+        s_world[i] = worldMatrix;
+        s_masked[i] = masked ? 1 : 0;
 
-            BonePose layerPose;
-            if (masked && layer.current && SampleTrack(layer, m_layer, node.data, layerPose))
-            {
-                pose = hasPose ? BlendPose(pose, layerPose, layerWeight) : layerPose;
-                hasPose = true;
-            }
-
-            const Mat4 boneMatrix = hasPose ? ComposePose(pose) : bone.local;
-            const Mat4 worldMatrix = parent.matrix * boneMatrix;
-
-            m_boneMatrices[nodeBoneIdx] = worldMatrix * bone.offset;
-            m_boneMatrices2[nodeBoneIdx] = worldMatrix;
-
-            return Walk{ worldMatrix, masked };
-        });
+        if (fb.bone < m_boneMatrices.size())
+        {
+            m_boneMatrices[fb.bone] = worldMatrix * bone.offset;
+            m_boneMatrices2[fb.bone] = worldMatrix;
+        }
+    }
 
     // Update graphics buffers
     if (m_resources == INVALID_GRAPHICS_HANDLE)
