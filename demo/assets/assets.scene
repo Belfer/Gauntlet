@@ -99,11 +99,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 25.0,
+                        "y": 0.8999996781349182,
+                        "z": 28.0
+                    },
+                    "max": {
+                        "x": 29.0,
+                        "y": 1.0500003099441529,
+                        "z": 32.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 25.0,
+                        "y": 0.949999988079071,
+                        "z": 28.0
+                    },
+                    "max": {
+                        "x": 29.0,
+                        "y": 1.0499999523162842,
+                        "z": 32.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -200,11 +227,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_stairs_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 63.5,
+                        "y": 3.0,
+                        "z": -6.000000953674316
+                    },
+                    "max": {
+                        "x": 68.5,
+                        "y": 8.100000381469727,
+                        "z": -2.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 63.5,
+                        "y": 3.0,
+                        "z": -6.0
+                    },
+                    "max": {
+                        "x": 68.5,
+                        "y": 8.100000381469727,
+                        "z": -2.0
+                    }
+                }
             },
             {
                 "name": "Keg",
@@ -300,11 +354,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 59.35475158691406,
+                        "y": 1.000000238418579,
+                        "z": 29.000946044921876
+                    },
+                    "max": {
+                        "x": 61.15475082397461,
+                        "y": 3.050724744796753,
+                        "z": 31.000946044921876
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 59.00475311279297,
+                        "y": 0.75,
+                        "z": 28.72655487060547
+                    },
+                    "max": {
+                        "x": 61.50475311279297,
+                        "y": 3.25,
+                        "z": 31.22655487060547
+                    }
+                }
             },
             {
                 "name": "CandleTriple",
@@ -400,11 +481,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 46.36416244506836,
+                        "y": 1.0,
+                        "z": 26.80300521850586
+                    },
+                    "max": {
+                        "x": 46.86534118652344,
+                        "y": 1.8729820251464844,
+                        "z": 27.192930221557618
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 46.13134765625,
+                        "y": 0.8999999761581421,
+                        "z": 26.487531661987306
+                    },
+                    "max": {
+                        "x": 47.13134765625,
+                        "y": 1.899999976158142,
+                        "z": 27.487531661987306
+                    }
+                }
             },
             {
                 "name": "ThirdPersonCamera",
@@ -444,21 +552,39 @@
                             "id": 2147483666,
                             "data": {
                                 "fov": 60.0,
-                                "aspect": 1.8591140508651734,
+                                "aspect": 1.6930091381072999,
                                 "zNear": 0.009999999776482582,
                                 "zFar": 1000.0
                             }
                         }
-                    },
-                    {
-                        "polymorphic_id": 2147483654,
-                        "polymorphic_name": "AudioListener",
-                        "ptr_wrapper": {
-                            "id": 2147483667,
-                            "data": {}
-                        }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
             },
             {
                 "name": "ThirdPersonCamera",
@@ -470,7 +596,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483668,
+                            "id": 2147483667,
                             "data": {
                                 "position": {
                                     "x": 0.0,
@@ -494,23 +620,42 @@
                     {
                         "polymorphic_id": 5,
                         "ptr_wrapper": {
-                            "id": 2147483669,
+                            "id": 2147483668,
                             "data": {
                                 "fov": 60.0,
-                                "aspect": 1.8591140508651734,
+                                "aspect": 1.6930091381072999,
                                 "zNear": 0.009999999776482582,
                                 "zFar": 1000.0
                             }
                         }
-                    },
-                    {
-                        "polymorphic_id": 6,
-                        "ptr_wrapper": {
-                            "id": 2147483670,
-                            "data": {}
-                        }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
             },
             {
                 "name": "BarrelLarge",
@@ -522,7 +667,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483671,
+                            "id": 2147483669,
                             "data": {
                                 "position": {
                                     "x": 49.583709716796878,
@@ -546,7 +691,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483672,
+                            "id": 2147483670,
                             "data": {
                                 "meshes": [
                                     {
@@ -560,7 +705,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483673,
+                            "id": 2147483671,
                             "data": {
                                 "materials": [
                                     {
@@ -578,7 +723,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483674,
+                            "id": 2147483672,
                             "data": {
                                 "shape": {
                                     "value0": 3
@@ -606,11 +751,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 48.68370819091797,
+                        "y": 5.0282301902771,
+                        "z": 32.05339813232422
+                    },
+                    "max": {
+                        "x": 50.48371124267578,
+                        "y": 7.028230667114258,
+                        "z": 33.85340118408203
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 48.333709716796878,
+                        "y": 4.778229236602783,
+                        "z": 31.703399658203126
+                    },
+                    "max": {
+                        "x": 50.833709716796878,
+                        "y": 7.278229236602783,
+                        "z": 34.203399658203128
+                    }
+                }
             },
             {
                 "name": "WallCrossing",
@@ -622,7 +794,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483675,
+                            "id": 2147483673,
                             "data": {
                                 "position": {
                                     "x": 4.0,
@@ -646,7 +818,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483676,
+                            "id": 2147483674,
                             "data": {
                                 "meshes": [
                                     {
@@ -660,7 +832,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483677,
+                            "id": 2147483675,
                             "data": {
                                 "materials": [
                                     {
@@ -678,7 +850,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483678,
+                            "id": 2147483676,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -707,11 +879,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 2.0,
+                        "y": -3.000000238418579,
+                        "z": 45.0
+                    },
+                    "max": {
+                        "x": 6.0,
+                        "y": 1.0000004768371583,
+                        "z": 49.00006103515625
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 2.0,
+                        "y": -3.0,
+                        "z": 45.0
+                    },
+                    "max": {
+                        "x": 6.0,
+                        "y": 1.0,
+                        "z": 49.00006103515625
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -723,7 +922,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483679,
+                            "id": 2147483677,
                             "data": {
                                 "position": {
                                     "x": 4.249109268188477,
@@ -747,7 +946,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483680,
+                            "id": 2147483678,
                             "data": {
                                 "meshes": [
                                     {
@@ -761,7 +960,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483681,
+                            "id": 2147483679,
                             "data": {
                                 "materials": [
                                     {
@@ -779,7 +978,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483682,
+                            "id": 2147483680,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -808,11 +1007,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_corner_small_wall_corner_small_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 3.7434115409851076,
+                        "y": -3.000716209411621,
+                        "z": 51.96521759033203
+                    },
+                    "max": {
+                        "x": 5.2519426345825199,
+                        "y": 0.9993102550506592,
+                        "z": 53.47382736206055
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 3.743419647216797,
+                        "y": -3.000716209411621,
+                        "z": 51.96522521972656
+                    },
+                    "max": {
+                        "x": 5.251925945281982,
+                        "y": 0.9993202686309815,
+                        "z": 53.47382354736328
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -824,7 +1050,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483683,
+                            "id": 2147483681,
                             "data": {
                                 "position": {
                                     "x": -2.9799599647521974,
@@ -848,7 +1074,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483684,
+                            "id": 2147483682,
                             "data": {
                                 "meshes": [
                                     {
@@ -862,7 +1088,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483685,
+                            "id": 2147483683,
                             "data": {
                                 "materials": [
                                     {
@@ -880,7 +1106,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483686,
+                            "id": 2147483684,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -909,11 +1135,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -4.981076240539551,
+                        "y": -3.0017402172088625,
+                        "z": 53.00533676147461
+                    },
+                    "max": {
+                        "x": -2.4797842502593996,
+                        "y": 0.9984796047210693,
+                        "z": 55.5062141418457
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": -4.9810638427734379,
+                        "y": -3.0017406940460207,
+                        "z": 53.005348205566409
+                    },
+                    "max": {
+                        "x": -2.4797873497009279,
+                        "y": 0.9984796047210693,
+                        "z": 55.50621032714844
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -925,7 +1178,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483687,
+                            "id": 2147483685,
                             "data": {
                                 "position": {
                                     "x": 20.020723342895509,
@@ -949,7 +1202,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483688,
+                            "id": 2147483686,
                             "data": {
                                 "meshes": [
                                     {
@@ -963,7 +1216,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483689,
+                            "id": 2147483687,
                             "data": {
                                 "materials": [
                                     {
@@ -981,7 +1234,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483690,
+                            "id": 2147483688,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -1009,11 +1262,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 19.52003288269043,
+                        "y": -3.0,
+                        "z": 43.99636459350586
+                    },
+                    "max": {
+                        "x": 20.521413803100587,
+                        "y": 1.0,
+                        "z": 47.996707916259769
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 19.52003288269043,
+                        "y": -3.0,
+                        "z": 43.99636459350586
+                    },
+                    "max": {
+                        "x": 20.521413803100587,
+                        "y": 1.0,
+                        "z": 47.996707916259769
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1025,7 +1305,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483691,
+                            "id": 2147483689,
                             "data": {
                                 "position": {
                                     "x": -2.0231552124023439,
@@ -1049,7 +1329,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483692,
+                            "id": 2147483690,
                             "data": {
                                 "meshes": [
                                     {
@@ -1063,7 +1343,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483693,
+                            "id": 2147483691,
                             "data": {
                                 "materials": [
                                     {
@@ -1081,7 +1361,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483694,
+                            "id": 2147483692,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1110,11 +1390,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_doorway_Tsplit_wall_doorway_Tsplit_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -6.0238494873046879,
+                        "y": -1.0000263452529908,
+                        "z": 71.49756622314453
+                    },
+                    "max": {
+                        "x": 1.9770216941833497,
+                        "y": 2.99997615814209,
+                        "z": 74.0003890991211
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": -6.02384614944458,
+                        "y": -1.0000267028808594,
+                        "z": 71.49756622314453
+                    },
+                    "max": {
+                        "x": 1.977017879486084,
+                        "y": 2.99997615814209,
+                        "z": 74.0003890991211
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1126,7 +1433,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483695,
+                            "id": 2147483693,
                             "data": {
                                 "position": {
                                     "x": 2.020381450653076,
@@ -1150,7 +1457,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483696,
+                            "id": 2147483694,
                             "data": {
                                 "meshes": [
                                     {
@@ -1164,7 +1471,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483697,
+                            "id": 2147483695,
                             "data": {
                                 "materials": [
                                     {
@@ -1182,7 +1489,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483698,
+                            "id": 2147483696,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -1210,11 +1517,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 1.5204161405563355,
+                        "y": -2.9999513626098635,
+                        "z": 57.00017166137695
+                    },
+                    "max": {
+                        "x": 2.5207159519195558,
+                        "y": 1.0000486373901368,
+                        "z": 58.06737518310547
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 1.5203814506530762,
+                        "y": -2.9999513626098635,
+                        "z": 57.00017166137695
+                    },
+                    "max": {
+                        "x": 2.5207266807556154,
+                        "y": 1.0000486373901368,
+                        "z": 58.00051498413086
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1226,7 +1560,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483699,
+                            "id": 2147483697,
                             "data": {
                                 "position": {
                                     "x": -3.97892689704895,
@@ -1250,7 +1584,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483700,
+                            "id": 2147483698,
                             "data": {
                                 "meshes": [
                                     {
@@ -1264,7 +1598,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483701,
+                            "id": 2147483699,
                             "data": {
                                 "materials": [
                                     {
@@ -1282,7 +1616,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483702,
+                            "id": 2147483700,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1311,11 +1645,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_half_endcap_sloped_wall_half_endcap_sloped_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -4.479582786560059,
+                        "y": -2.9999513626098635,
+                        "z": 57.00232696533203
+                    },
+                    "max": {
+                        "x": -3.4789609909057619,
+                        "y": 1.0000486373901368,
+                        "z": 59.00258255004883
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": -4.479617595672607,
+                        "y": -2.9999513626098635,
+                        "z": 57.00223922729492
+                    },
+                    "max": {
+                        "x": -3.47892689704895,
+                        "y": 1.0000486373901368,
+                        "z": 59.00258255004883
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1327,7 +1688,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483703,
+                            "id": 2147483701,
                             "data": {
                                 "position": {
                                     "x": -0.979273796081543,
@@ -1351,7 +1712,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483704,
+                            "id": 2147483702,
                             "data": {
                                 "meshes": [
                                     {
@@ -1365,7 +1726,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483705,
+                            "id": 2147483703,
                             "data": {
                                 "materials": [
                                     {
@@ -1383,7 +1744,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483706,
+                            "id": 2147483704,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -1411,11 +1772,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -1.4799296855926514,
+                        "y": -2.9999513626098635,
+                        "z": 56.00128936767578
+                    },
+                    "max": {
+                        "x": -0.47930777072906496,
+                        "y": 1.0000486373901368,
+                        "z": 58.00154495239258
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": -1.479964256286621,
+                        "y": -2.9999513626098635,
+                        "z": 56.00120162963867
+                    },
+                    "max": {
+                        "x": -0.47927385568618777,
+                        "y": 1.0000486373901368,
+                        "z": 58.00154495239258
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1427,7 +1815,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483707,
+                            "id": 2147483705,
                             "data": {
                                 "position": {
                                     "x": 46.0,
@@ -1451,7 +1839,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483708,
+                            "id": 2147483706,
                             "data": {
                                 "meshes": [
                                     {
@@ -1465,7 +1853,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483709,
+                            "id": 2147483707,
                             "data": {
                                 "materials": [
                                     {
@@ -1483,7 +1871,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483710,
+                            "id": 2147483708,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1512,11 +1900,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 47.0,
+                        "y": 3.0,
+                        "z": 3.9999992847442629
+                    },
+                    "max": {
+                        "x": 48.5,
+                        "y": 8.100000381469727,
+                        "z": 8.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 47.0,
+                        "y": 3.0,
+                        "z": 4.0
+                    },
+                    "max": {
+                        "x": 48.5,
+                        "y": 8.100000381469727,
+                        "z": 8.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1528,7 +1943,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483711,
+                            "id": 2147483709,
                             "data": {
                                 "position": {
                                     "x": 43.0,
@@ -1552,7 +1967,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483712,
+                            "id": 2147483710,
                             "data": {
                                 "meshes": [
                                     {
@@ -1566,7 +1981,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483713,
+                            "id": 2147483711,
                             "data": {
                                 "materials": [
                                     {
@@ -1584,7 +1999,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483714,
+                            "id": 2147483712,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1613,11 +2028,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 41.0,
+                        "y": 3.0,
+                        "z": -6.000000953674316
+                    },
+                    "max": {
+                        "x": 45.0,
+                        "y": 8.100000381469727,
+                        "z": -2.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 41.0,
+                        "y": 3.0,
+                        "z": -6.0
+                    },
+                    "max": {
+                        "x": 45.0,
+                        "y": 8.100000381469727,
+                        "z": -2.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1629,7 +2071,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483715,
+                            "id": 2147483713,
                             "data": {
                                 "position": {
                                     "x": 37.0,
@@ -1653,7 +2095,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483716,
+                            "id": 2147483714,
                             "data": {
                                 "meshes": [
                                     {
@@ -1667,7 +2109,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483717,
+                            "id": 2147483715,
                             "data": {
                                 "materials": [
                                     {
@@ -1685,7 +2127,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483718,
+                            "id": 2147483716,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1714,11 +2156,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 34.5,
+                        "y": 3.0,
+                        "z": -6.000000953674316
+                    },
+                    "max": {
+                        "x": 39.5,
+                        "y": 7.000000476837158,
+                        "z": -2.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 34.5,
+                        "y": 3.0,
+                        "z": -6.0
+                    },
+                    "max": {
+                        "x": 39.5,
+                        "y": 7.0,
+                        "z": -2.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1730,7 +2199,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483719,
+                            "id": 2147483717,
                             "data": {
                                 "position": {
                                     "x": 53.0,
@@ -1754,7 +2223,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483720,
+                            "id": 2147483718,
                             "data": {
                                 "meshes": [
                                     {
@@ -1768,7 +2237,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483721,
+                            "id": 2147483719,
                             "data": {
                                 "materials": [
                                     {
@@ -1786,7 +2255,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483722,
+                            "id": 2147483720,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1815,11 +2284,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_wall_left_stairs_wall_left_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 51.0,
+                        "y": 3.0,
+                        "z": 2.4999990463256838
+                    },
+                    "max": {
+                        "x": 55.0,
+                        "y": 8.100000381469727,
+                        "z": 7.5
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 51.0,
+                        "y": 3.0,
+                        "z": 2.5
+                    },
+                    "max": {
+                        "x": 55.0,
+                        "y": 8.100000381469727,
+                        "z": 7.5
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1831,7 +2327,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483723,
+                            "id": 2147483721,
                             "data": {
                                 "position": {
                                     "x": 66.0,
@@ -1855,7 +2351,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483724,
+                            "id": 2147483722,
                             "data": {
                                 "meshes": [
                                     {
@@ -1869,7 +2365,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483725,
+                            "id": 2147483723,
                             "data": {
                                 "materials": [
                                     {
@@ -1887,7 +2383,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483726,
+                            "id": 2147483724,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -1916,11 +2412,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_wall_right_stairs_wall_right_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 64.0,
+                        "y": 3.0,
+                        "z": 2.4999990463256838
+                    },
+                    "max": {
+                        "x": 68.0,
+                        "y": 8.100000381469727,
+                        "z": 7.5
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 64.0,
+                        "y": 3.0,
+                        "z": 2.5
+                    },
+                    "max": {
+                        "x": 68.0,
+                        "y": 8.100000381469727,
+                        "z": 7.5
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -1932,7 +2455,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483727,
+                            "id": 2147483725,
                             "data": {
                                 "position": {
                                     "x": 50.0,
@@ -1956,7 +2479,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483728,
+                            "id": 2147483726,
                             "data": {
                                 "meshes": [
                                     {
@@ -1970,7 +2493,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483729,
+                            "id": 2147483727,
                             "data": {
                                 "materials": [
                                     {
@@ -1988,7 +2511,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483730,
+                            "id": 2147483728,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2017,11 +2540,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_wide_stairs_wide_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 46.5,
+                        "y": 3.0,
+                        "z": -6.000000953674316
+                    },
+                    "max": {
+                        "x": 53.5,
+                        "y": 8.100000381469727,
+                        "z": -2.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 46.5,
+                        "y": 3.0,
+                        "z": -6.0
+                    },
+                    "max": {
+                        "x": 53.5,
+                        "y": 8.100000381469727,
+                        "z": -2.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2033,7 +2583,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483731,
+                            "id": 2147483729,
                             "data": {
                                 "position": {
                                     "x": 59.0,
@@ -2057,7 +2607,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483732,
+                            "id": 2147483730,
                             "data": {
                                 "meshes": [
                                     {
@@ -2071,7 +2621,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483733,
+                            "id": 2147483731,
                             "data": {
                                 "materials": [
                                     {
@@ -2089,7 +2639,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483734,
+                            "id": 2147483732,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2118,11 +2668,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_wood_stairs_wood_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 57.349998474121097,
+                        "y": 3.0,
+                        "z": -7.000000476837158
+                    },
+                    "max": {
+                        "x": 60.650001525878909,
+                        "y": 7.05000114440918,
+                        "z": -1.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 57.349998474121097,
+                        "y": 3.0,
+                        "z": -7.0
+                    },
+                    "max": {
+                        "x": 60.650001525878909,
+                        "y": 7.050000190734863,
+                        "z": -1.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2134,7 +2711,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483735,
+                            "id": 2147483733,
                             "data": {
                                 "position": {
                                     "x": 36.0,
@@ -2158,7 +2735,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483736,
+                            "id": 2147483734,
                             "data": {
                                 "meshes": [
                                     {
@@ -2172,7 +2749,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483737,
+                            "id": 2147483735,
                             "data": {
                                 "materials": [
                                     {
@@ -2190,7 +2767,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483738,
+                            "id": 2147483736,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2219,11 +2796,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_long_modular_center_stairs_long_modular_center_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 35.0,
+                        "y": 3.0,
+                        "z": 3.9999992847442629
+                    },
+                    "max": {
+                        "x": 37.0,
+                        "y": 7.000001430511475,
+                        "z": 12.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 35.0,
+                        "y": 3.0,
+                        "z": 4.0
+                    },
+                    "max": {
+                        "x": 37.0,
+                        "y": 7.0,
+                        "z": 12.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2235,7 +2839,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483739,
+                            "id": 2147483737,
                             "data": {
                                 "position": {
                                     "x": 35.0,
@@ -2259,7 +2863,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483740,
+                            "id": 2147483738,
                             "data": {
                                 "meshes": [
                                     {
@@ -2273,7 +2877,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483741,
+                            "id": 2147483739,
                             "data": {
                                 "materials": [
                                     {
@@ -2291,7 +2895,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483742,
+                            "id": 2147483740,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2320,11 +2924,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_long_modular_left_stairs_long_modular_left_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 32.5,
+                        "y": 3.0,
+                        "z": 3.9999990463256838
+                    },
+                    "max": {
+                        "x": 34.0,
+                        "y": 8.100001335144043,
+                        "z": 12.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 32.5,
+                        "y": 3.0,
+                        "z": 3.999999761581421
+                    },
+                    "max": {
+                        "x": 34.0,
+                        "y": 8.100000381469727,
+                        "z": 12.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2336,7 +2967,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483743,
+                            "id": 2147483741,
                             "data": {
                                 "position": {
                                     "x": 37.0,
@@ -2360,7 +2991,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483744,
+                            "id": 2147483742,
                             "data": {
                                 "meshes": [
                                     {
@@ -2374,7 +3005,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483745,
+                            "id": 2147483743,
                             "data": {
                                 "materials": [
                                     {
@@ -2392,7 +3023,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483746,
+                            "id": 2147483744,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2421,11 +3052,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_long_modular_right_stairs_long_modular_right_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 38.0,
+                        "y": 3.0,
+                        "z": 3.9999992847442629
+                    },
+                    "max": {
+                        "x": 39.5,
+                        "y": 8.100001335144043,
+                        "z": 12.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 38.0,
+                        "y": 3.0,
+                        "z": 4.0
+                    },
+                    "max": {
+                        "x": 39.5,
+                        "y": 8.100000381469727,
+                        "z": 12.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2437,7 +3095,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483747,
+                            "id": 2147483745,
                             "data": {
                                 "position": {
                                     "x": 73.0,
@@ -2461,7 +3119,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483748,
+                            "id": 2147483746,
                             "data": {
                                 "meshes": [
                                     {
@@ -2475,7 +3133,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483749,
+                            "id": 2147483747,
                             "data": {
                                 "materials": [
                                     {
@@ -2493,7 +3151,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483750,
+                            "id": 2147483748,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2522,11 +3180,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_long_stairs_long_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 70.5,
+                        "y": 3.0,
+                        "z": -9.000000953674317
+                    },
+                    "max": {
+                        "x": 75.5,
+                        "y": 8.100001335144043,
+                        "z": -1.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 70.5,
+                        "y": 3.0,
+                        "z": -9.0
+                    },
+                    "max": {
+                        "x": 75.5,
+                        "y": 8.100000381469727,
+                        "z": -1.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2538,7 +3223,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483751,
+                            "id": 2147483749,
                             "data": {
                                 "position": {
                                     "x": 45.0,
@@ -2562,7 +3247,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483752,
+                            "id": 2147483750,
                             "data": {
                                 "meshes": [
                                     {
@@ -2576,7 +3261,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483753,
+                            "id": 2147483751,
                             "data": {
                                 "materials": [
                                     {
@@ -2594,7 +3279,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483754,
+                            "id": 2147483752,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2623,11 +3308,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_modular_center_stairs_modular_center_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 44.0,
+                        "y": 3.0,
+                        "z": 3.9999992847442629
+                    },
+                    "max": {
+                        "x": 46.0,
+                        "y": 7.000000476837158,
+                        "z": 8.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 44.0,
+                        "y": 3.0,
+                        "z": 4.0
+                    },
+                    "max": {
+                        "x": 46.0,
+                        "y": 7.0,
+                        "z": 8.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2639,7 +3351,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483755,
+                            "id": 2147483753,
                             "data": {
                                 "position": {
                                     "x": 44.0,
@@ -2663,7 +3375,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483756,
+                            "id": 2147483754,
                             "data": {
                                 "meshes": [
                                     {
@@ -2677,7 +3389,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483757,
+                            "id": 2147483755,
                             "data": {
                                 "materials": [
                                     {
@@ -2695,7 +3407,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483758,
+                            "id": 2147483756,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -2724,11 +3436,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_modular_left_stairs_modular_left_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 41.5,
+                        "y": 3.0,
+                        "z": 3.9999990463256838
+                    },
+                    "max": {
+                        "x": 43.0,
+                        "y": 8.100000381469727,
+                        "z": 8.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 41.5,
+                        "y": 3.0,
+                        "z": 4.0
+                    },
+                    "max": {
+                        "x": 43.0,
+                        "y": 8.100000381469727,
+                        "z": 8.0
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2740,7 +3479,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483759,
+                            "id": 2147483757,
                             "data": {
                                 "position": {
                                     "x": 28.00863265991211,
@@ -2764,7 +3503,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483760,
+                            "id": 2147483758,
                             "data": {
                                 "meshes": [
                                     {
@@ -2778,7 +3517,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483761,
+                            "id": 2147483759,
                             "data": {
                                 "materials": [
                                     {
@@ -2796,7 +3535,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483762,
+                            "id": 2147483760,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -2824,11 +3563,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 26.008079528808595,
+                        "y": 4.750047206878662,
+                        "z": 20.99076271057129
+                    },
+                    "max": {
+                        "x": 30.009185791015626,
+                        "y": 5.10004997253418,
+                        "z": 24.99196434020996
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 26.00794219970703,
+                        "y": 4.900048732757568,
+                        "z": 20.990673065185548
+                    },
+                    "max": {
+                        "x": 30.009323120117189,
+                        "y": 5.100048542022705,
+                        "z": 24.992053985595704
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2840,7 +3606,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483763,
+                            "id": 2147483761,
                             "data": {
                                 "position": {
                                     "x": 8.008636474609375,
@@ -2864,7 +3630,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483764,
+                            "id": 2147483762,
                             "data": {
                                 "meshes": [
                                     {
@@ -2878,7 +3644,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483765,
+                            "id": 2147483763,
                             "data": {
                                 "materials": [
                                     {
@@ -2896,7 +3662,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483766,
+                            "id": 2147483764,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -2924,11 +3690,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 6.908332824707031,
+                        "y": 5.000048637390137,
+                        "z": 21.89797592163086
+                    },
+                    "max": {
+                        "x": 9.008947372436524,
+                        "y": 7.000048637390137,
+                        "z": 24.098602294921876
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 7.008291244506836,
+                        "y": 5.000048637390137,
+                        "z": 21.997926712036134
+                    },
+                    "max": {
+                        "x": 9.008981704711914,
+                        "y": 7.000048637390137,
+                        "z": 23.99861717224121
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -2940,7 +3733,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483767,
+                            "id": 2147483765,
                             "data": {
                                 "position": {
                                     "x": 14.007598876953125,
@@ -2964,7 +3757,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483768,
+                            "id": 2147483766,
                             "data": {
                                 "meshes": [
                                     {
@@ -2978,7 +3771,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483769,
+                            "id": 2147483767,
                             "data": {
                                 "materials": [
                                     {
@@ -2996,7 +3789,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483770,
+                            "id": 2147483768,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3024,11 +3817,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.907329559326172,
+                        "y": 5.000048637390137,
+                        "z": 18.99586296081543
+                    },
+                    "max": {
+                        "x": 15.107868194580079,
+                        "y": 7.000048637390137,
+                        "z": 20.99653434753418
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 13.007253646850586,
+                        "y": 5.000048637390137,
+                        "z": 18.995853424072267
+                    },
+                    "max": {
+                        "x": 15.007944107055664,
+                        "y": 7.000048637390137,
+                        "z": 20.996543884277345
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3040,7 +3860,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483771,
+                            "id": 2147483769,
                             "data": {
                                 "position": {
                                     "x": 18.005870819091798,
@@ -3064,7 +3884,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483772,
+                            "id": 2147483770,
                             "data": {
                                 "meshes": [
                                     {
@@ -3078,7 +3898,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483773,
+                            "id": 2147483771,
                             "data": {
                                 "materials": [
                                     {
@@ -3096,7 +3916,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483774,
+                            "id": 2147483772,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3124,11 +3944,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 17.0052490234375,
+                        "y": 4.02004861831665,
+                        "z": 12.994560241699219
+                    },
+                    "max": {
+                        "x": 19.006492614746095,
+                        "y": 5.050048828125,
+                        "z": 16.995073318481447
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 17.00518035888672,
+                        "y": 4.000048637390137,
+                        "z": 12.994471549987793
+                    },
+                    "max": {
+                        "x": 19.006561279296876,
+                        "y": 5.000048637390137,
+                        "z": 16.995162963867189
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3140,7 +3987,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483775,
+                            "id": 2147483773,
                             "data": {
                                 "position": {
                                     "x": 45.905364990234378,
@@ -3164,7 +4011,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483776,
+                            "id": 2147483774,
                             "data": {
                                 "meshes": [
                                     {
@@ -3178,7 +4025,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483777,
+                            "id": 2147483775,
                             "data": {
                                 "materials": [
                                     {
@@ -3196,7 +4043,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483778,
+                            "id": 2147483776,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3224,11 +4071,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 45.813167572021487,
+                        "y": 5.000051021575928,
+                        "z": 31.37245750427246
+                    },
+                    "max": {
+                        "x": 46.003475189208987,
+                        "y": 6.0511322021484379,
+                        "z": 31.565704345703126
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 45.80533218383789,
+                        "y": 5.000051021575928,
+                        "z": 31.369047164916993
+                    },
+                    "max": {
+                        "x": 46.00539779663086,
+                        "y": 6.000051021575928,
+                        "z": 31.569116592407228
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3240,7 +4114,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483779,
+                            "id": 2147483777,
                             "data": {
                                 "position": {
                                     "x": 9.006217956542969,
@@ -3264,7 +4138,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483780,
+                            "id": 2147483778,
                             "data": {
                                 "meshes": [
                                     {
@@ -3278,7 +4152,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483781,
+                            "id": 2147483779,
                             "data": {
                                 "materials": [
                                     {
@@ -3296,7 +4170,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483782,
+                            "id": 2147483780,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -3325,11 +4199,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/floor_foundation_diagonal_corner_floor_foundation_diagonal_corner_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 7.905914306640625,
+                        "y": 5.000048637390137,
+                        "z": 14.89763069152832
+                    },
+                    "max": {
+                        "x": 10.006494522094727,
+                        "y": 7.000048637390137,
+                        "z": 16.998262405395509
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 7.9058380126953129,
+                        "y": 5.000048637390137,
+                        "z": 14.897581100463868
+                    },
+                    "max": {
+                        "x": 10.006563186645508,
+                        "y": 7.000048637390137,
+                        "z": 16.998306274414064
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3341,7 +4242,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483783,
+                            "id": 2147483781,
                             "data": {
                                 "position": {
                                     "x": 23.01036262512207,
@@ -3365,7 +4266,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483784,
+                            "id": 2147483782,
                             "data": {
                                 "meshes": [
                                     {
@@ -3379,7 +4280,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483785,
+                            "id": 2147483783,
                             "data": {
                                 "materials": [
                                     {
@@ -3397,7 +4298,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483786,
+                            "id": 2147483784,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3425,11 +4326,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 22.010086059570314,
+                        "y": 4.90004825592041,
+                        "z": 26.992788314819337
+                    },
+                    "max": {
+                        "x": 24.010639190673829,
+                        "y": 5.050048828125,
+                        "z": 28.993391036987306
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 22.01001739501953,
+                        "y": 4.900048732757568,
+                        "z": 26.99274444580078
+                    },
+                    "max": {
+                        "x": 24.01070785522461,
+                        "y": 5.050048351287842,
+                        "z": 28.99343490600586
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3441,7 +4369,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483787,
+                            "id": 2147483785,
                             "data": {
                                 "position": {
                                     "x": 45.010704040527347,
@@ -3465,7 +4393,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483788,
+                            "id": 2147483786,
                             "data": {
                                 "meshes": [
                                     {
@@ -3479,7 +4407,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483789,
+                            "id": 2147483787,
                             "data": {
                                 "materials": [
                                     {
@@ -3497,7 +4425,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483790,
+                            "id": 2147483788,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3525,11 +4453,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 44.78608703613281,
+                        "y": 3.8037118911743166,
+                        "z": 28.645618438720704
+                    },
+                    "max": {
+                        "x": 45.169795989990237,
+                        "y": 5.023244857788086,
+                        "z": 29.325382232666017
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 44.76053237915039,
+                        "y": 3.7500486373901369,
+                        "z": 28.48540496826172
+                    },
+                    "max": {
+                        "x": 45.2608757019043,
+                        "y": 4.750048637390137,
+                        "z": 29.485576629638673
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3541,7 +4496,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483791,
+                            "id": 2147483789,
                             "data": {
                                 "position": {
                                     "x": 77.99895477294922,
@@ -3565,7 +4520,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483792,
+                            "id": 2147483790,
                             "data": {
                                 "meshes": [
                                     {
@@ -3579,7 +4534,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483793,
+                            "id": 2147483791,
                             "data": {
                                 "materials": [
                                     {
@@ -3597,7 +4552,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483794,
+                            "id": 2147483792,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -3626,11 +4581,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/stairs_wood_decorated_stairs_wood_decorated_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 76.34902954101563,
+                        "y": 5.000048637390137,
+                        "z": -5.026478290557861
+                    },
+                    "max": {
+                        "x": 79.65095520019531,
+                        "y": 9.050049781799317,
+                        "z": 0.9742484092712402
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 76.34895324707031,
+                        "y": 5.000048637390137,
+                        "z": -5.026477336883545
+                    },
+                    "max": {
+                        "x": 79.6510238647461,
+                        "y": 9.050048828125,
+                        "z": 0.9746618270874023
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3642,7 +4624,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483795,
+                            "id": 2147483793,
                             "data": {
                                 "position": {
                                     "x": 55.011741638183597,
@@ -3666,7 +4648,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483796,
+                            "id": 2147483794,
                             "data": {
                                 "meshes": [
                                     {
@@ -3680,7 +4662,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483797,
+                            "id": 2147483795,
                             "data": {
                                 "materials": [
                                     {
@@ -3698,7 +4680,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483798,
+                            "id": 2147483796,
                             "data": {
                                 "shape": {
                                     "value0": 2
@@ -3726,11 +4708,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 53.14999771118164,
+                        "y": 4.0000481605529789,
+                        "z": 30.231101989746095
+                    },
+                    "max": {
+                        "x": 56.78569412231445,
+                        "y": 7.308954238891602,
+                        "z": 33.70747756958008
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 53.011051177978519,
+                        "y": 3.2500486373901369,
+                        "z": 29.981346130371095
+                    },
+                    "max": {
+                        "x": 57.01243209838867,
+                        "y": 7.250048637390137,
+                        "z": 33.98272705078125
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3742,7 +4751,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483799,
+                            "id": 2147483797,
                             "data": {
                                 "position": {
                                     "x": 53.01036071777344,
@@ -3766,7 +4775,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483800,
+                            "id": 2147483798,
                             "data": {
                                 "meshes": [
                                     {
@@ -3780,7 +4789,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483801,
+                            "id": 2147483799,
                             "data": {
                                 "materials": [
                                     {
@@ -3798,7 +4807,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483802,
+                            "id": 2147483800,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3826,11 +4835,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 52.155731201171878,
+                        "y": 4.0000481605529789,
+                        "z": 27.370670318603517
+                    },
+                    "max": {
+                        "x": 53.64339065551758,
+                        "y": 5.482880115509033,
+                        "z": 28.860984802246095
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 52.46017074584961,
+                        "y": 4.000048637390137,
+                        "z": 27.432537078857423
+                    },
+                    "max": {
+                        "x": 53.560550689697269,
+                        "y": 5.500048637390137,
+                        "z": 28.532917022705079
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3842,7 +4878,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483803,
+                            "id": 2147483801,
                             "data": {
                                 "position": {
                                     "x": 56.010013580322269,
@@ -3866,7 +4902,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483804,
+                            "id": 2147483802,
                             "data": {
                                 "meshes": [
                                     {
@@ -3880,7 +4916,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483805,
+                            "id": 2147483803,
                             "data": {
                                 "materials": [
                                     {
@@ -3898,7 +4934,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483806,
+                            "id": 2147483804,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -3926,11 +4962,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 55.5098762512207,
+                        "y": 4.000048637390137,
+                        "z": 26.48154067993164
+                    },
+                    "max": {
+                        "x": 56.51015090942383,
+                        "y": 5.000048637390137,
+                        "z": 27.481842041015626
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 55.50984191894531,
+                        "y": 4.000048637390137,
+                        "z": 26.481517791748048
+                    },
+                    "max": {
+                        "x": 56.51018524169922,
+                        "y": 5.000048637390137,
+                        "z": 27.48186492919922
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -3942,7 +5005,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483807,
+                            "id": 2147483805,
                             "data": {
                                 "position": {
                                     "x": 60.010013580322269,
@@ -3966,7 +5029,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483808,
+                            "id": 2147483806,
                             "data": {
                                 "meshes": [
                                     {
@@ -3980,7 +5043,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483809,
+                            "id": 2147483807,
                             "data": {
                                 "materials": [
                                     {
@@ -3998,7 +5061,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483810,
+                            "id": 2147483808,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4026,11 +5089,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 59.25141906738281,
+                        "y": 3.2070505619049074,
+                        "z": 26.895511627197267
+                    },
+                    "max": {
+                        "x": 60.6771125793457,
+                        "y": 5.169347763061523,
+                        "z": 27.23172378540039
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 59.260013580322269,
+                        "y": 3.2500486373901369,
+                        "z": 26.980051040649415
+                    },
+                    "max": {
+                        "x": 60.76008224487305,
+                        "y": 4.750048637390137,
+                        "z": 27.180570602416993
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4042,7 +5132,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483811,
+                            "id": 2147483809,
                             "data": {
                                 "position": {
                                     "x": 62.010009765625,
@@ -4066,7 +5156,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483812,
+                            "id": 2147483810,
                             "data": {
                                 "meshes": [
                                     {
@@ -4080,7 +5170,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483813,
+                            "id": 2147483811,
                             "data": {
                                 "materials": [
                                     {
@@ -4098,7 +5188,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483814,
+                            "id": 2147483812,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4126,11 +5216,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 60.8940315246582,
+                        "y": 3.185037136077881,
+                        "z": 26.89466667175293
+                    },
+                    "max": {
+                        "x": 63.12604904174805,
+                        "y": 4.852483749389648,
+                        "z": 27.231157302856447
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 61.260009765625,
+                        "y": 3.2500486373901369,
+                        "z": 26.979360580444337
+                    },
+                    "max": {
+                        "x": 62.76007843017578,
+                        "y": 4.750048637390137,
+                        "z": 27.179880142211915
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4142,7 +5259,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483815,
+                            "id": 2147483813,
                             "data": {
                                 "position": {
                                     "x": 68.01104736328125,
@@ -4166,7 +5283,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483816,
+                            "id": 2147483814,
                             "data": {
                                 "meshes": [
                                     {
@@ -4180,7 +5297,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483817,
+                            "id": 2147483815,
                             "data": {
                                 "materials": [
                                     {
@@ -4198,7 +5315,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483818,
+                            "id": 2147483816,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4226,11 +5343,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 66.61956787109375,
+                        "y": 4.0000481605529789,
+                        "z": 27.801321029663087
+                    },
+                    "max": {
+                        "x": 69.0301742553711,
+                        "y": 5.266317367553711,
+                        "z": 32.206363677978519
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 67.0103530883789,
+                        "y": 4.000048637390137,
+                        "z": 27.977201461791993
+                    },
+                    "max": {
+                        "x": 69.0117416381836,
+                        "y": 5.000048637390137,
+                        "z": 31.97789192199707
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4242,7 +5386,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483819,
+                            "id": 2147483817,
                             "data": {
                                 "position": {
                                     "x": 72.01104736328125,
@@ -4266,7 +5410,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483820,
+                            "id": 2147483818,
                             "data": {
                                 "meshes": [
                                     {
@@ -4280,7 +5424,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483821,
+                            "id": 2147483819,
                             "data": {
                                 "materials": [
                                     {
@@ -4298,7 +5442,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483822,
+                            "id": 2147483820,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4326,11 +5470,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 71.01039123535156,
+                        "y": 4.0000481605529789,
+                        "z": 27.950885772705079
+                    },
+                    "max": {
+                        "x": 73.0116958618164,
+                        "y": 6.7676167488098148,
+                        "z": 31.976369857788087
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 71.0103530883789,
+                        "y": 4.000048637390137,
+                        "z": 27.97581672668457
+                    },
+                    "max": {
+                        "x": 73.0117416381836,
+                        "y": 6.500048637390137,
+                        "z": 31.97650718688965
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4342,7 +5513,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483823,
+                            "id": 2147483821,
                             "data": {
                                 "position": {
                                     "x": 5.020383834838867,
@@ -4366,7 +5537,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483824,
+                            "id": 2147483822,
                             "data": {
                                 "meshes": [
                                     {
@@ -4380,7 +5551,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483825,
+                            "id": 2147483823,
                             "data": {
                                 "materials": [
                                     {
@@ -4398,7 +5569,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483826,
+                            "id": 2147483824,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4426,11 +5597,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 4.270145893096924,
+                        "y": -2.9999516010284426,
+                        "z": 56.24909973144531
+                    },
+                    "max": {
+                        "x": 5.770597457885742,
+                        "y": 1.0000486373901368,
+                        "z": 57.749515533447269
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 4.520211219787598,
+                        "y": -2.9999513626098635,
+                        "z": 56.49913787841797
+                    },
+                    "max": {
+                        "x": 5.520556449890137,
+                        "y": 1.0000486373901368,
+                        "z": 57.499481201171878
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4442,7 +5640,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483827,
+                            "id": 2147483825,
                             "data": {
                                 "position": {
                                     "x": -5.0,
@@ -4466,7 +5664,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483828,
+                            "id": 2147483826,
                             "data": {
                                 "meshes": [
                                     {
@@ -4480,7 +5678,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483829,
+                            "id": 2147483827,
                             "data": {
                                 "materials": [
                                     {
@@ -4498,7 +5696,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483830,
+                            "id": 2147483828,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -4527,11 +5725,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -7.0,
+                        "y": 0.9999020099639893,
+                        "z": 66.49996185302735
+                    },
+                    "max": {
+                        "x": -2.999983072280884,
+                        "y": 4.999920845031738,
+                        "z": 67.50004577636719
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": -7.0,
+                        "y": 0.9999021291732788,
+                        "z": 66.5
+                    },
+                    "max": {
+                        "x": -2.999983072280884,
+                        "y": 4.999920845031738,
+                        "z": 67.50000762939453
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4543,7 +5768,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483831,
+                            "id": 2147483829,
                             "data": {
                                 "position": {
                                     "x": 20.022796630859376,
@@ -4567,7 +5792,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483832,
+                            "id": 2147483830,
                             "data": {
                                 "meshes": [
                                     {
@@ -4581,7 +5806,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483833,
+                            "id": 2147483831,
                             "data": {
                                 "materials": [
                                     {
@@ -4599,7 +5824,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483834,
+                            "id": 2147483832,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4627,11 +5852,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 19.522106170654298,
+                        "y": -3.0,
+                        "z": 49.99636459350586
+                    },
+                    "max": {
+                        "x": 20.523487091064454,
+                        "y": 1.0,
+                        "z": 53.996707916259769
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 19.522106170654298,
+                        "y": -3.0,
+                        "z": 49.99636459350586
+                    },
+                    "max": {
+                        "x": 20.523487091064454,
+                        "y": 1.0,
+                        "z": 53.996707916259769
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4643,7 +5895,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483835,
+                            "id": 2147483833,
                             "data": {
                                 "position": {
                                     "x": 20.024524688720704,
@@ -4667,7 +5919,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483836,
+                            "id": 2147483834,
                             "data": {
                                 "meshes": [
                                     {
@@ -4681,7 +5933,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483837,
+                            "id": 2147483835,
                             "data": {
                                 "materials": [
                                     {
@@ -4699,7 +5951,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483838,
+                            "id": 2147483836,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4727,11 +5979,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 19.523834228515626,
+                        "y": -3.0,
+                        "z": 54.99636459350586
+                    },
+                    "max": {
+                        "x": 20.52521514892578,
+                        "y": 1.0,
+                        "z": 58.996707916259769
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 19.523834228515626,
+                        "y": -3.0,
+                        "z": 54.99636459350586
+                    },
+                    "max": {
+                        "x": 20.52521514892578,
+                        "y": 1.0,
+                        "z": 58.996707916259769
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4743,7 +6022,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483839,
+                            "id": 2147483837,
                             "data": {
                                 "position": {
                                     "x": 20.02625274658203,
@@ -4767,7 +6046,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483840,
+                            "id": 2147483838,
                             "data": {
                                 "meshes": [
                                     {
@@ -4781,7 +6060,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483841,
+                            "id": 2147483839,
                             "data": {
                                 "materials": [
                                     {
@@ -4799,7 +6078,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483842,
+                            "id": 2147483840,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4827,11 +6106,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 19.525562286376954,
+                        "y": -3.0,
+                        "z": 59.99636459350586
+                    },
+                    "max": {
+                        "x": 20.52694320678711,
+                        "y": 1.0,
+                        "z": 63.996707916259769
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 19.525562286376954,
+                        "y": -3.0,
+                        "z": 59.99636459350586
+                    },
+                    "max": {
+                        "x": 20.52694320678711,
+                        "y": 1.0,
+                        "z": 63.996707916259769
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4843,7 +6149,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483843,
+                            "id": 2147483841,
                             "data": {
                                 "position": {
                                     "x": 20.02798080444336,
@@ -4867,7 +6173,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483844,
+                            "id": 2147483842,
                             "data": {
                                 "meshes": [
                                     {
@@ -4881,7 +6187,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483845,
+                            "id": 2147483843,
                             "data": {
                                 "materials": [
                                     {
@@ -4899,7 +6205,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483846,
+                            "id": 2147483844,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -4927,11 +6233,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 19.52729034423828,
+                        "y": -3.0,
+                        "z": 64.99636840820313
+                    },
+                    "max": {
+                        "x": 20.528671264648439,
+                        "y": 1.0,
+                        "z": 68.9967041015625
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 19.52729034423828,
+                        "y": -3.0,
+                        "z": 64.9963607788086
+                    },
+                    "max": {
+                        "x": 20.528671264648439,
+                        "y": 1.0,
+                        "z": 68.99671173095703
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -4943,7 +6276,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483847,
+                            "id": 2147483845,
                             "data": {
                                 "position": {
                                     "x": 20.029708862304689,
@@ -4967,7 +6300,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483848,
+                            "id": 2147483846,
                             "data": {
                                 "meshes": [
                                     {
@@ -4981,7 +6314,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483849,
+                            "id": 2147483847,
                             "data": {
                                 "materials": [
                                     {
@@ -4999,7 +6332,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483850,
+                            "id": 2147483848,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -5028,11 +6361,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_Tsplit_wall_Tsplit_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 18.028959274291993,
+                        "y": -3.0,
+                        "z": 69.99636840820313
+                    },
+                    "max": {
+                        "x": 20.5304012298584,
+                        "y": 1.0000004768371583,
+                        "z": 73.99722290039063
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 18.02895736694336,
+                        "y": -3.0,
+                        "z": 69.9963607788086
+                    },
+                    "max": {
+                        "x": 20.530399322509767,
+                        "y": 1.0,
+                        "z": 73.99722290039063
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5044,7 +6404,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483851,
+                            "id": 2147483849,
                             "data": {
                                 "position": {
                                     "x": 20.031782150268556,
@@ -5068,7 +6428,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483852,
+                            "id": 2147483850,
                             "data": {
                                 "meshes": [
                                     {
@@ -5082,7 +6442,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483853,
+                            "id": 2147483851,
                             "data": {
                                 "materials": [
                                     {
@@ -5100,7 +6460,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483854,
+                            "id": 2147483852,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -5129,11 +6489,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_Tsplit_sloped_wall_Tsplit_sloped_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 18.03109359741211,
+                        "y": -3.0,
+                        "z": 75.99636840820313
+                    },
+                    "max": {
+                        "x": 20.532474517822267,
+                        "y": 1.0000004768371583,
+                        "z": 79.99722290039063
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 18.031091690063478,
+                        "y": -3.0,
+                        "z": 75.9963607788086
+                    },
+                    "max": {
+                        "x": 20.532472610473634,
+                        "y": 1.0,
+                        "z": 79.99722290039063
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5145,7 +6532,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483855,
+                            "id": 2147483853,
                             "data": {
                                 "position": {
                                     "x": 20.033510208129884,
@@ -5169,7 +6556,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483856,
+                            "id": 2147483854,
                             "data": {
                                 "meshes": [
                                     {
@@ -5183,7 +6570,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483857,
+                            "id": 2147483855,
                             "data": {
                                 "materials": [
                                     {
@@ -5201,7 +6588,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483858,
+                            "id": 2147483856,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -5230,11 +6617,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_sloped_wall_sloped_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 19.532819747924806,
+                        "y": -3.0,
+                        "z": 80.99636840820313
+                    },
+                    "max": {
+                        "x": 20.53420066833496,
+                        "y": 1.0,
+                        "z": 84.9967041015625
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 19.532819747924806,
+                        "y": -3.0,
+                        "z": 80.9963607788086
+                    },
+                    "max": {
+                        "x": 20.53420066833496,
+                        "y": 1.0,
+                        "z": 84.99671173095703
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5246,7 +6660,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483859,
+                            "id": 2147483857,
                             "data": {
                                 "position": {
                                     "x": 13.021076202392579,
@@ -5270,7 +6684,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483860,
+                            "id": 2147483858,
                             "data": {
                                 "meshes": [
                                     {
@@ -5284,7 +6698,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483861,
+                            "id": 2147483859,
                             "data": {
                                 "materials": [
                                     {
@@ -5302,7 +6716,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483862,
+                            "id": 2147483860,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -5330,11 +6744,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.152786254882813,
+                        "y": -3.0,
+                        "z": 44.998783111572269
+                    },
+                    "max": {
+                        "x": 13.521766662597657,
+                        "y": 1.0,
+                        "z": 48.99925231933594
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.5203857421875,
+                        "y": -3.0,
+                        "z": 44.998783111572269
+                    },
+                    "max": {
+                        "x": 13.521766662597657,
+                        "y": 1.0,
+                        "z": 48.99912643432617
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5346,7 +6787,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483863,
+                            "id": 2147483861,
                             "data": {
                                 "position": {
                                     "x": 13.023148536682129,
@@ -5370,7 +6811,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483864,
+                            "id": 2147483862,
                             "data": {
                                 "meshes": [
                                     {
@@ -5384,7 +6825,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483865,
+                            "id": 2147483863,
                             "data": {
                                 "materials": [
                                     {
@@ -5402,7 +6843,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483866,
+                            "id": 2147483864,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -5430,11 +6871,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.52245807647705,
+                        "y": -3.0,
+                        "z": 50.998783111572269
+                    },
+                    "max": {
+                        "x": 13.523838996887207,
+                        "y": 1.0,
+                        "z": 54.99912643432617
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.52245807647705,
+                        "y": -3.0,
+                        "z": 50.998783111572269
+                    },
+                    "max": {
+                        "x": 13.523838996887207,
+                        "y": 1.0,
+                        "z": 54.99912643432617
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5446,7 +6914,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483867,
+                            "id": 2147483865,
                             "data": {
                                 "position": {
                                     "x": 13.02522087097168,
@@ -5470,7 +6938,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483868,
+                            "id": 2147483866,
                             "data": {
                                 "meshes": [
                                     {
@@ -5484,7 +6952,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483869,
+                            "id": 2147483867,
                             "data": {
                                 "materials": [
                                     {
@@ -5502,7 +6970,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483870,
+                            "id": 2147483868,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -5530,11 +6998,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.274531364440918,
+                        "y": -3.000000238418579,
+                        "z": 56.998695373535159
+                    },
+                    "max": {
+                        "x": 13.775911331176758,
+                        "y": 1.0,
+                        "z": 60.99921417236328
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.524530410766602,
+                        "y": -3.0,
+                        "z": 56.998783111572269
+                    },
+                    "max": {
+                        "x": 13.525911331176758,
+                        "y": 1.0,
+                        "z": 60.99912643432617
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5546,7 +7041,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483871,
+                            "id": 2147483869,
                             "data": {
                                 "position": {
                                     "x": 13.026947975158692,
@@ -5570,7 +7065,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483872,
+                            "id": 2147483870,
                             "data": {
                                 "meshes": [
                                     {
@@ -5584,7 +7079,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483873,
+                            "id": 2147483871,
                             "data": {
                                 "materials": [
                                     {
@@ -5602,7 +7097,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483874,
+                            "id": 2147483872,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -5631,11 +7126,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_open_scaffold_wall_open_scaffold_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.526257514953614,
+                        "y": -3.0,
+                        "z": 61.998783111572269
+                    },
+                    "max": {
+                        "x": 13.52763843536377,
+                        "y": 1.0,
+                        "z": 65.9991226196289
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.526257514953614,
+                        "y": -3.0,
+                        "z": 61.998783111572269
+                    },
+                    "max": {
+                        "x": 13.52763843536377,
+                        "y": 1.0,
+                        "z": 65.99913024902344
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5647,7 +7169,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483875,
+                            "id": 2147483873,
                             "data": {
                                 "position": {
                                     "x": 13.029020309448243,
@@ -5671,7 +7193,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483876,
+                            "id": 2147483874,
                             "data": {
                                 "meshes": [
                                     {
@@ -5685,7 +7207,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483877,
+                            "id": 2147483875,
                             "data": {
                                 "materials": [
                                     {
@@ -5703,7 +7225,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483878,
+                            "id": 2147483876,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -5731,11 +7253,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.529020309448243,
+                        "y": -3.0,
+                        "z": 69.998779296875
+                    },
+                    "max": {
+                        "x": 13.529711723327637,
+                        "y": 1.0,
+                        "z": 71.9991226196289
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.529020309448243,
+                        "y": -3.0,
+                        "z": 69.998779296875
+                    },
+                    "max": {
+                        "x": 13.52971076965332,
+                        "y": 1.0,
+                        "z": 71.99913024902344
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5747,7 +7296,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483879,
+                            "id": 2147483877,
                             "data": {
                                 "position": {
                                     "x": 13.031092643737793,
@@ -5771,7 +7320,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483880,
+                            "id": 2147483878,
                             "data": {
                                 "meshes": [
                                     {
@@ -5785,7 +7334,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483881,
+                            "id": 2147483879,
                             "data": {
                                 "materials": [
                                     {
@@ -5803,7 +7352,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483882,
+                            "id": 2147483880,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -5832,11 +7381,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_doorway_wall_doorway_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.530402183532715,
+                        "y": -3.0,
+                        "z": 73.99878692626953
+                    },
+                    "max": {
+                        "x": 13.531783103942871,
+                        "y": 1.0,
+                        "z": 77.9991226196289
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.530402183532715,
+                        "y": -3.0,
+                        "z": 73.998779296875
+                    },
+                    "max": {
+                        "x": 13.531783103942871,
+                        "y": 1.0,
+                        "z": 77.99913024902344
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5848,7 +7424,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483883,
+                            "id": 2147483881,
                             "data": {
                                 "position": {
                                     "x": 13.033164978027344,
@@ -5872,7 +7448,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483884,
+                            "id": 2147483882,
                             "data": {
                                 "meshes": [
                                     {
@@ -5886,7 +7462,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483885,
+                            "id": 2147483883,
                             "data": {
                                 "materials": [
                                     {
@@ -5904,7 +7480,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483886,
+                            "id": 2147483884,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -5932,11 +7508,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.532474517822266,
+                        "y": -3.0,
+                        "z": 79.99878692626953
+                    },
+                    "max": {
+                        "x": 13.533855438232422,
+                        "y": 1.0,
+                        "z": 83.9991226196289
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.532474517822266,
+                        "y": -3.0,
+                        "z": 79.998779296875
+                    },
+                    "max": {
+                        "x": 13.533855438232422,
+                        "y": 1.0,
+                        "z": 83.99913024902344
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -5948,7 +7551,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483887,
+                            "id": 2147483885,
                             "data": {
                                 "position": {
                                     "x": 13.035237312316895,
@@ -5972,7 +7575,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483888,
+                            "id": 2147483886,
                             "data": {
                                 "meshes": [
                                     {
@@ -5986,7 +7589,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483889,
+                            "id": 2147483887,
                             "data": {
                                 "materials": [
                                     {
@@ -6004,7 +7607,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483890,
+                            "id": 2147483888,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -6033,11 +7636,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_doorway_sides_wall_doorway_sides_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 11.03437614440918,
+                        "y": -3.000000238418579,
+                        "z": 85.4982681274414
+                    },
+                    "max": {
+                        "x": 15.036099433898926,
+                        "y": 1.0000004768371583,
+                        "z": 90.49964141845703
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 11.034374237060547,
+                        "y": -3.0,
+                        "z": 85.49826049804688
+                    },
+                    "max": {
+                        "x": 15.036100387573243,
+                        "y": 1.0,
+                        "z": 90.49964904785156
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -6049,7 +7679,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483891,
+                            "id": 2147483889,
                             "data": {
                                 "position": {
                                     "x": 13.037309646606446,
@@ -6073,7 +7703,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483892,
+                            "id": 2147483890,
                             "data": {
                                 "meshes": [
                                     {
@@ -6087,7 +7717,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483893,
+                            "id": 2147483891,
                             "data": {
                                 "materials": [
                                     {
@@ -6105,7 +7735,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483894,
+                            "id": 2147483892,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -6133,11 +7763,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 12.406925201416016,
+                        "y": -3.0,
+                        "z": 91.99874114990235
+                    },
+                    "max": {
+                        "x": 13.667695045471192,
+                        "y": 1.0,
+                        "z": 95.9991683959961
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 12.536619186401368,
+                        "y": -3.0,
+                        "z": 91.998779296875
+                    },
+                    "max": {
+                        "x": 13.538000106811524,
+                        "y": 1.0,
+                        "z": 95.99913024902344
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -6149,7 +7806,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483895,
+                            "id": 2147483893,
                             "data": {
                                 "position": {
                                     "x": 13.039381980895996,
@@ -6173,7 +7830,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483896,
+                            "id": 2147483894,
                             "data": {
                                 "meshes": [
                                     {
@@ -6187,7 +7844,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483897,
+                            "id": 2147483895,
                             "data": {
                                 "materials": [
                                     {
@@ -6205,7 +7862,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483898,
+                            "id": 2147483896,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -6234,11 +7891,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_corner_scaffold_wall_corner_scaffold_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 11.0386323928833,
+                        "y": -3.0,
+                        "z": 97.99878692626953
+                    },
+                    "max": {
+                        "x": 13.539554595947266,
+                        "y": 1.0000004768371583,
+                        "z": 100.49964141845703
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 11.038630485534668,
+                        "y": -3.0,
+                        "z": 97.998779296875
+                    },
+                    "max": {
+                        "x": 13.539554595947266,
+                        "y": 1.0,
+                        "z": 100.49964904785156
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -6250,7 +7934,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483899,
+                            "id": 2147483897,
                             "data": {
                                 "position": {
                                     "x": 8.039381980895996,
@@ -6274,7 +7958,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483900,
+                            "id": 2147483898,
                             "data": {
                                 "meshes": [
                                     {
@@ -6288,7 +7972,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483901,
+                            "id": 2147483899,
                             "data": {
                                 "materials": [
                                     {
@@ -6306,7 +7990,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483902,
+                            "id": 2147483900,
                             "data": {
                                 "shape": {
                                     "value0": 4
@@ -6335,11 +8019,38 @@
                                 "mesh": {
                                     "storage": 1,
                                     "filename": "[assets]/Models/Environment/wall_corner_gated_wall_corner_gated_0.mesh"
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 6.038632392883301,
+                        "y": -3.0,
+                        "z": 98.0005111694336
+                    },
+                    "max": {
+                        "x": 8.539554595947266,
+                        "y": 1.0000004768371583,
+                        "z": 100.50138092041016
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 6.038630485534668,
+                        "y": -3.0,
+                        "z": 98.00050354003906
+                    },
+                    "max": {
+                        "x": 8.539554595947266,
+                        "y": 1.0,
+                        "z": 100.50138854980469
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -6351,7 +8062,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483903,
+                            "id": 2147483901,
                             "data": {
                                 "position": {
                                     "x": 8.037309646606446,
@@ -6375,7 +8086,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483904,
+                            "id": 2147483902,
                             "data": {
                                 "meshes": [
                                     {
@@ -6389,7 +8100,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483905,
+                            "id": 2147483903,
                             "data": {
                                 "materials": [
                                     {
@@ -6407,7 +8118,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483906,
+                            "id": 2147483904,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -6435,11 +8146,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 7.536619663238525,
+                        "y": -3.0,
+                        "z": 92.0005111694336
+                    },
+                    "max": {
+                        "x": 8.538000106811524,
+                        "y": 1.0,
+                        "z": 96.00084686279297
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 7.536619186401367,
+                        "y": -3.0,
+                        "z": 92.00050354003906
+                    },
+                    "max": {
+                        "x": 8.538000106811524,
+                        "y": 1.0,
+                        "z": 96.0008544921875
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -6451,7 +8189,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483907,
+                            "id": 2147483905,
                             "data": {
                                 "position": {
                                     "x": 8.035237312316895,
@@ -6475,7 +8213,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483908,
+                            "id": 2147483906,
                             "data": {
                                 "meshes": [
                                     {
@@ -6489,7 +8227,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483909,
+                            "id": 2147483907,
                             "data": {
                                 "materials": [
                                     {
@@ -6507,7 +8245,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483910,
+                            "id": 2147483908,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -6535,11 +8273,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 7.534547328948975,
+                        "y": -3.0,
+                        "z": 86.0005111694336
+                    },
+                    "max": {
+                        "x": 8.535927772521973,
+                        "y": 1.0,
+                        "z": 90.00084686279297
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 7.534546852111816,
+                        "y": -3.0,
+                        "z": 86.00050354003906
+                    },
+                    "max": {
+                        "x": 8.535927772521973,
+                        "y": 1.0,
+                        "z": 90.0008544921875
+                    }
+                }
             },
             {
                 "name": "WallArched",
@@ -6551,7 +8316,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483911,
+                            "id": 2147483909,
                             "data": {
                                 "position": {
                                     "x": 8.033164978027344,
@@ -6575,7 +8340,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483912,
+                            "id": 2147483910,
                             "data": {
                                 "meshes": [
                                     {
@@ -6589,7 +8354,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483913,
+                            "id": 2147483911,
                             "data": {
                                 "materials": [
                                     {
@@ -6607,7 +8372,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147483914,
+                            "id": 2147483912,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -6635,11 +8400,38 @@
                                 "isConcave": false,
                                 "mesh": {
                                     "storage": 0
-                                }
+                                },
+                                "fitToMesh": false
                             }
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 7.532474994659424,
+                        "y": -3.0,
+                        "z": 80.0005111694336
+                    },
+                    "max": {
+                        "x": 8.533855438232422,
+                        "y": 1.0,
+                        "z": 84.00084686279297
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 7.532474517822266,
+                        "y": -3.0,
+                        "z": 80.00050354003906
+                    },
+                    "max": {
+                        "x": 8.533855438232422,
+                        "y": 1.0,
+                        "z": 84.0008544921875
+                    }
+                }
             },
             {
                 "name": "Barbarian",
@@ -6651,7 +8443,7 @@
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147483915,
+                            "id": 2147483913,
                             "data": {
                                 "position": {
                                     "x": -14.640850067138672,
@@ -6675,7 +8467,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147483916,
+                            "id": 2147483914,
                             "data": {
                                 "meshes": [
                                     {
@@ -6709,7 +8501,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147483917,
+                            "id": 2147483915,
                             "data": {
                                 "materials": [
                                     {
@@ -6725,10 +8517,10 @@
                         }
                     },
                     {
-                        "polymorphic_id": 2147483655,
+                        "polymorphic_id": 2147483654,
                         "polymorphic_name": "Animator",
                         "ptr_wrapper": {
-                            "id": 2147483918,
+                            "id": 2147483916,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -6764,10 +8556,10 @@
                         }
                     },
                     {
-                        "polymorphic_id": 2147483656,
+                        "polymorphic_id": 2147483655,
                         "polymorphic_name": "CharacterController",
                         "ptr_wrapper": {
-                            "id": 2147483919,
+                            "id": 2147483917,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -6781,15 +8573,121 @@
                         }
                     },
                     {
-                        "polymorphic_id": 2147483657,
+                        "polymorphic_id": 2147483656,
                         "polymorphic_name": "Attributes",
                         "ptr_wrapper": {
-                            "id": 2147483920,
+                            "id": 2147483918,
                             "data": {}
                         }
                     }
-                ]
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": -15.61210823059082,
+                        "y": 22.810483932495118,
+                        "z": 28.571985244750978
+                    },
+                    "max": {
+                        "x": -13.669601440429688,
+                        "y": 24.996828079223634,
+                        "z": 29.558162689208986
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LightSource",
+                "className": "LightSource",
+                "entity": {
+                    "id": 7721929242496608188
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147483919,
+                            "data": {
+                                "position": {
+                                    "x": 72.87345123291016,
+                                    "y": 8.227287292480469,
+                                    "z": 3.5307722091674806
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2147483657,
+                        "polymorphic_name": "Light",
+                        "ptr_wrapper": {
+                            "id": 2147483920,
+                            "data": {
+                                "intensity": 100000.0,
+                                "constant": 310.0,
+                                "linear": 324.1000061035156,
+                                "quadratic": 242.00999450683595,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Misc/Sun.gameobject",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
             }
-        ]
+        ],
+        "emptyFolders": []
     }
 }

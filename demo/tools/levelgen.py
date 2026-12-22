@@ -268,7 +268,8 @@ def lava_glow(pos, half_x, half_z):
                       properties=[prop("halfX", half_x), prop("halfZ", half_z), prop("depth", LAVA_DEPTH + 0.9)])
 
 
-AMBIENCE = "[assets]/Audio/Music/dungeon_ambience.ogg"
+AMBIENCE = "[assets]/Audio/Music/MerchantManala_Ambient.ogg"
+RUMBLE = "[assets]/Audio/Music/dungeon_ambience.ogg"
 
 
 def sound_source(name, pos, clip, volume=1.0, pitch=1.0, spatial=True, min_distance=2.0, max_distance=20.0):
@@ -281,13 +282,20 @@ def sound_source(name, pos, clip, volume=1.0, pitch=1.0, spatial=True, min_dista
 def add_sounds(objs):
     """The level's ambience over the player's start and, over each lava pit, a low rumble."""
     if any(o.class_name == "SoundSource" for o in objs):
+        # A level loaded from disk keeps its sources, brought up to the current clips.
+        for o in objs:
+            src = dict(o.components).get("AudioSource") if o.class_name == "SoundSource" else None
+            if src is not None and o.name == "Ambience":
+                src["clip"], src["volume"] = AMBIENCE, 0.3
+            elif src is not None and o.name == "LavaRumble":
+                src["clip"] = RUMBLE
         return objs
     start = next(dict(o.components)["Transform"]["position"] for o in objs if o.class_name == "Player")
-    out = objs + [sound_source("Ambience", (start["x"], start["y"] + 2.0, start["z"]), AMBIENCE, 0.5, spatial=False)]
+    out = objs + [sound_source("Ambience", (start["x"], start["y"] + 2.0, start["z"]), AMBIENCE, 0.3, spatial=False)]
     for o in objs:
         if o.class_name == "LavaGlow":
             p = dict(o.components)["Transform"]["position"]
-            out.append(sound_source("LavaRumble", (p["x"], p["y"], p["z"]), AMBIENCE, 0.5, 0.55, True, 1.5, 9.0))
+            out.append(sound_source("LavaRumble", (p["x"], p["y"], p["z"]), RUMBLE, 0.5, 0.55, True, 1.5, 9.0))
     return out
 
 

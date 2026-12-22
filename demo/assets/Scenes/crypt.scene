@@ -32869,8 +32869,8 @@
                         "ptr_wrapper": {
                             "id": 2147484678,
                             "data": {
-                                "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
-                                "volume": 0.5,
+                                "clip": "[assets]/Audio/Music/MerchantManala_Ambient.ogg",
+                                "volume": 0.30000001192092898,
                                 "pitch": 1.0,
                                 "loop": true,
                                 "playOnStart": true,
