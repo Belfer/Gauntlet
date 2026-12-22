@@ -232,7 +232,9 @@ class GameState {
     // --- Progress kept between sessions (the player save) ---
 
     // Story runs won, counting a run that ends with the demigod.
-    static runsFinished { Data.getInt("Runs Finished", 0, DataTarget.player) }
+    // A demo build can start further along (the "Demo Runs Won" project setting): the count never
+    // reads below it.
+    static runsFinished { Math.max(Data.getInt("Runs Finished", 0, DataTarget.player), Data.getInt("Demo Runs Won", 0, DataTarget.game)) }
     static runsFinished=(v) { Data.setInt("Runs Finished", v, DataTarget.player) }
 
     // Whether the demigod has ever been beaten: the true ending.
