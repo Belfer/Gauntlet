@@ -52,9 +52,13 @@ class Highlander is Player {
     // How wide the arc is (dot with facing); the finisher spins all the way round.
     swingArc { isFinisher ? -1.1 : 0.05 }
     swingSpeed { isFinisher ? 1.1 : 1.3 }
-    // The pause after a swing before the next in the combo can start: he swings at full speed
-    // but takes his time between blows.
-    comboGap { isFinisher ? 0.5 : 0.4 }
+    // A click during a swing chains the next one this far into it (fraction of the swing),
+    // with no pause; the finisher can't be cut short.
+    chainAt { 0.6 }
+    // After a swing ends there's this long to click for the next one...
+    chainGrace { 0.2 }
+    // ...after which (and always after the finisher) he hauls the blade back up, unable to act.
+    recoveryTime { isFinisher ? 0.6 : 0.5 }
     isFinisher { _combo == comboLength - 1 }
 
     start() {
@@ -63,7 +67,8 @@ class Highlander is Player {
         _queued = false
         _swingTime = 0
         _struck = []
-        _timer = 0
+        _grace = 0
+        _recover = 0
         _whirlT = 0
         _whirlCd = 0
         _tick = 0
@@ -105,8 +110,9 @@ class Highlander is Player {
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
         if (newState == PlayerState.attack) {
-            _timer = animator.duration(swing_anim + _combo) / swingSpeed + comboGap
             _queued = false
+            _grace = 0
+            _recover = 0
             _swingTime = 0
             _struck = []
             Sfx.at("swing", transform.position, isFinisher ? 1 : 0.8, isFinisher ? 0.7 : 0.85)
@@ -179,6 +185,9 @@ class Highlander is Player {
             move = Vec3.new(0, 0, 0)
         }
 
+        // The blade turns spells in its arc back at their casters, as the swing comes round.
+        if (t > 0.1 && t < 0.85) parrySpells()
+
         // The blade's strike: every skeleton in the arc, once each.
         var from = isFinisher ? 0.2 : 0.3
         var to = isFinisher ? 0.8 : 0.62
@@ -215,27 +224,67 @@ class Highlander is Player {
             }
         }
 
-        if (attacked) _queued = true
-        if (_wantWhirl > 0 && _whirlCd <= 0 && t > 0.5) {
+        if (_wantWhirl > 0 && _whirlCd <= 0 && (t > 0.5 || _recover > 0)) {
             _wantWhirl = 0
             _combo = 0
             state = PlayerState.special
             return
         }
-        _timer = _timer - Time.deltaTime
-        if (_timer <= 0 && _queued) {
-            _combo = (_combo + 1) % comboLength
-            state = PlayerState.attack
-        } else if (animator.hasEnded && _queued) {
-            // Getting the blade back up for the next blow.
+
+        // Recovering: the blade comes back up, and clicks wait until it's there.
+        if (_recover > 0) {
+            if (attacked) _queued = true
+            move = Vec3.new(0, 0, 0)
             animator.speed = 1
             animator.looping = true
             animator.current = idle_anim
-        } else if (animator.hasEnded) {
-            move = Vec3.new(0, 0, 0)
-            moveSpeed = runSpeed
-            state = PlayerState.idle
-            _combo = 0
+            _recover = _recover - Time.deltaTime
+            if (_recover <= 0) {
+                _combo = 0
+                moveSpeed = runSpeed
+                if (_queued) {
+                    state = PlayerState.attack
+                } else {
+                    state = PlayerState.idle
+                }
+            }
+            return
+        }
+
+        // Keeping the combo going: a click lets the next swing cut in before this one ends.
+        if (attacked) _queued = true
+        if (_queued && !isFinisher && (t >= chainAt || animator.hasEnded)) {
+            _combo = _combo + 1
+            state = PlayerState.attack
+            return
+        }
+        if (animator.hasEnded) {
+            _grace = _grace + Time.deltaTime
+            if (isFinisher || _grace > chainGrace) {
+                _queued = false
+                _recover = recoveryTime
+            }
+        }
+    }
+
+    // A swing knocks incoming spells in its arc back: at their caster if it still stands,
+    // else the way they came.
+    parrySpells() {
+        var fwd = forward
+        var chest = transform.position + Vec3.up
+        for (p in GameState.projectiles.toList) {
+            if (!p.reflected && p.target != Enemy) {
+                var d = p.transform.position - chest
+                var flat = Vec3.new(d.x, 0, d.z)
+                var m = flat.magnitude
+                if (d.magnitude < swingReach && (m < 0.3 || Vec3.dot(flat / m, fwd) > swingArc)) {
+                    var back = p.owner != null && p.owner.isValid && p.owner.health > 0 ? p.owner.transform.position + Vec3.up - p.transform.position : p.direction * -1
+                    p.deflect(back, Enemy)
+                    guard(guardTime)
+                    Fx.sparks(p.transform.position, back.normalized)
+                    Sfx.at("block", chest, 0.8, 1.2)
+                }
+            }
         }
     }
 
