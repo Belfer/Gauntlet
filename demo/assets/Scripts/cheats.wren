@@ -174,6 +174,7 @@ class Cheats {
             ["restart", "", "start this level again"],
             ["win", "", "finish this level as if the exit was reached"],
             ["god", "", "take no damage (again to turn off)"],
+            ["hero", "[name]", "list the heroes, or swap to one where you stand: hero highlander"],
             ["heal", "", "restore full health"],
             ["gold", "[amount]", "add gold (100)"],
             ["potions", "[amount]", "add potions (3)"],
@@ -222,6 +223,8 @@ class Cheats {
             Director.warpTo(GameState.level)
         } else if (cmd == "god") {
             toggleGod()
+        } else if (cmd == "hero") {
+            swapHero(args.count > 0 ? args[0] : null)
         } else if (cmd == "heal") {
             heal()
         } else if (cmd == "gold") {
@@ -329,6 +332,37 @@ class Cheats {
     static dim { Vec4.new(0.6, 0.56, 0.52, 1) }
     static good { Vec4.new(0.6, 1, 0.65, 1) }
     static bad { Vec4.new(1, 0.45, 0.4, 1) }
+
+    // Lists the heroes, or swaps the one in play for another (by id or name prefix) where they
+    // stand, keeping health and everything carried; locked heroes are allowed.
+    static swapHero(name) {
+        var heroes = GameState.heroes
+        if (name == null) {
+            for (h in heroes) {
+                var tags = (h == GameState.hero ? "  (playing)" : "") + (h.unlocked ? "" : "  (locked)")
+                say("%(h.id)  -  %(h.name), %(h.title)" + tags, h == GameState.hero ? bright : normal)
+            }
+            return
+        }
+        var pick = null
+        for (h in heroes) {
+            if (pick == null && (h.id.startsWith(name) || h.name.startsWith(name))) pick = h
+        }
+        if (pick == null) return say("no hero called %(name)   (hero lists them)", bad)
+        var old = GameState.player
+        if (old == null || GameState.hero == null) return say("pick a hero on the start screen first", bad)
+        if (pick == GameState.hero) return say("already the %(pick.name)", normal)
+        var pos = old.transform.position.copy
+        var rot = old.transform.rotation
+        GameState.health = Math.min(old.health, GameState.maxHealth)
+        GameState.hero = pick
+        var obj = GameState.spawnHero(pick)
+        obj.transform.position = pos
+        obj.transform.rotation = rot
+        Fx.bigDust(pos, 16)
+        Sfx.play("confirm")
+        say("now playing the %(pick.name)", good)
+    }
 
     static say(text, color) {
         __log.add([text, color])
