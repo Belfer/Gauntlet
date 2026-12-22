@@ -158,10 +158,14 @@ struct DebugDrawAttribs
 };
 
 // Running totals since start-up: take the difference around a pass to know what it drew.
+// Running totals since start; diff two reads for a frame's worth.
 struct GraphicsStats
 {
 	u64 drawCalls = 0;
 	u64 triangles = 0;
+	u64 bufferUploads = 0; // UpdateBuffer calls
+	u64 pipelineBinds = 0; // shader program changes
+	u64 resourceBinds = 0; // uniform buffer and texture bindings actually sent to the driver
 };
 
 class Graphics
@@ -208,6 +212,13 @@ public:
 	static void Draw(const DrawAttribs& attribs);
 	static void DrawIndexed(const DrawIndexedAttribs& attribs);
 	static const GraphicsStats& GetStats();
+	static const char* GetDeviceName(); // the GPU, as the driver names it
+
+	// Binds part of a uniform buffer: offset must be a multiple of GetUniformBufferAlignment().
+	static void BindResourceRange(const GraphicsHandle resources, const char* name, GraphicsHandle buffer, u32 offset, u32 size);
+	static u32 GetUniformBufferAlignment();
+	// Forget what the backend thinks is bound, after drawing with the API directly (ImGui).
+	static void InvalidateState();
 
 	// Debug draw utilities
 	static void DebugLine(const Vec3& a, const Vec3& b, u32 color = 0xFFFFFFFF, f32 lifespan = 0.0f);

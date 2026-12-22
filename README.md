@@ -124,7 +124,19 @@ class ForwardPipeline is RenderPipeline {
 }
 ```
 
-If there is no pipeline, or it fails, the engine falls back to a built-in one.
+If there is no pipeline, or it fails, the engine falls back to a built-in one. `drawShadows` is also available as steps (`beginShadows`, `shadowCasters`, `setShadowCaster`, `drawShadowFace`, `endShadows`), so a pipeline can run the shadow pass itself while the engine does the spatial work in C++; Dungeon's pipeline does.
+
+## Performance and benchmarks
+
+The renderer culls against the camera and each shadow face, sorts opaque draws front to back, gives each object only the lights near it, packs per-object data into one buffer per frame and skips GL calls that would change nothing. Wren uses a pooled allocator.
+
+To measure a machine, run the game with `--bench` and a number of seconds per area:
+
+```
+Dungeon --bench 8
+```
+
+It plays through four areas with VSync off and writes `bench.txt` to the save folder (`%APPDATA%\Dungeon` on Windows, `~/.local/share/Dungeon` on Linux): frame times, draw calls and where the time went. On first launch the game picks a graphics preset from the GPU's name (Low for Chromebook and mobile GPUs, Medium for Intel, High otherwise); the Settings menu changes it.
 
 ## GameObjects and their scripts
 

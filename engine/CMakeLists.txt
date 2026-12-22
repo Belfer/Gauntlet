@@ -52,6 +52,7 @@ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 # Setup common engine sources
 set (GAUNTLET_SRCS
 	"src/gauntlet/engine/core/crash.cpp"
+	"src/gauntlet/engine/core/benchmark.cpp"
 	"src/gauntlet/engine/core/data.cpp"
 	"src/gauntlet/engine/core/ecs.cpp"
 	"src/gauntlet/engine/core/file.cpp"

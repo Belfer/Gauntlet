@@ -30,7 +30,9 @@
 #include <mach-o/dyld.h>
 #endif
 
+#include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -489,11 +491,11 @@ u64 File::LastWrite(const String& filename)
 	return 0;
 }
 
-bool File::ListFiles(const String& root, List<FileHandle>& files)
+static bool ListFilesUnsorted(const String& root, List<FileHandle>& files)
 {
 #if defined(GAUNTLET_PLATFORM_PC)
 
-	String rootPath = GetPath(root);
+	String rootPath = File::GetPath(root);
 
 	if (rootPath.size() > (MAX_PATH - 3))
 		return false;
@@ -536,7 +538,7 @@ bool File::ListFiles(const String& root, List<FileHandle>& files)
 
 #elif defined(GAUNTLET_PLATFORM_LINUX)
 
-	String rootPath = GetPath(root);
+	String rootPath = File::GetPath(root);
 
 	DIR* dir = opendir(rootPath.c_str());
 	if (dir == NULL)
@@ -549,7 +551,14 @@ bool File::ListFiles(const String& root, List<FileHandle>& files)
 		fh.filepath = root + "/" + ent->d_name;
 		fh.filename = ent->d_name;
 
-		if (ent->d_type == DT_DIR)
+		bool isDir = ent->d_type == DT_DIR;
+		if (ent->d_type == DT_UNKNOWN) // some file systems don't fill d_type
+		{
+			struct stat st;
+			isDir = stat((rootPath + "/" + ent->d_name).c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+		}
+
+		if (isDir)
 		{
 			if (strcmp(ent->d_name, ".") == 0) continue;
 			if (strcmp(ent->d_name, "..") == 0) continue;
@@ -573,6 +582,32 @@ bool File::ListFiles(const String& root, List<FileHandle>& files)
 	return false;
 
 #endif
+}
+
+// Sorted by name, ignoring case, the way Windows lists NTFS folders. Linux's readdir has no order,
+// and scripts are compiled in this order, so it must be the same everywhere: an import cycle can
+// depend on which module loads first.
+bool File::ListFiles(const String& root, List<FileHandle>& files)
+{
+	const size_t first = files.size();
+	if (!ListFilesUnsorted(root, files))
+		return false;
+
+	std::sort(files.begin() + first, files.end(), [](const FileHandle& a, const FileHandle& b)
+	{
+		const size_t n = (std::min)(a.filename.size(), b.filename.size());
+		for (size_t i = 0; i < n; ++i)
+		{
+			const int ca = std::toupper((unsigned char)a.filename[i]);
+			const int cb = std::toupper((unsigned char)b.filename[i]);
+			if (ca != cb)
+				return ca < cb;
+		}
+		if (a.filename.size() != b.filename.size())
+			return a.filename.size() < b.filename.size();
+		return a.filename < b.filename;
+	});
+	return true;
 }
 
 bool File::Find(const String& root, const String& filename, String& filepath)

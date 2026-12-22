@@ -1,5 +1,6 @@
 #include "gauntlet/runtime/runtime.hpp"
 
+#include <gauntlet/engine/core/benchmark.hpp>
 #include <gauntlet/engine/core/memory.hpp>
 #include <gauntlet/engine/core/log.hpp>
 #include <gauntlet/engine/core/time.hpp>
@@ -24,6 +25,7 @@
 #include <gauntlet/framework/gameobject.hpp>
 
 static bool s_running = true;
+static u64 s_frames = 0;
 static String s_project;
 
 int main(int argc, char** argv)
@@ -73,6 +75,7 @@ int Runtime::Launch(int argc, char** argv)
 	s_project = FindProjectArgument(argc, argv);
 	if (s_project.empty())
 		s_project = File::GetDefaultProject();
+	Benchmark::Configure(argc, argv);
 
 	if (!Initialize())
 		return EXIT_FAILURE;
@@ -86,8 +89,13 @@ int Runtime::Launch(int argc, char** argv)
 	{
 		// Closes the last frame's profile before any of this frame's scopes open.
 		Profiler::NewFrame();
+		Benchmark::OnFrame();
 
-		Script::CollectGarbage();
+		// A full Wren collection marks every live object (about 0.75 ms here) and then sweeps the
+		// garbage (about 0.2 ms per frame's worth). Every frame paid the marking each time; every
+		// 4th frame keeps the spike small (no judder on slow machines) at under half the cost.
+		if (++s_frames % 4 == 0)
+			Script::CollectGarbage();
 		Time::Update();
 		Window::PollEvents();
 		Input::Poll();

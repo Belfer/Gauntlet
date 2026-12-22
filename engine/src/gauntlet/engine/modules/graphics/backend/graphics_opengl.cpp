@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <cstdlib>
 
 // TODO: Temp should be replaced by Window.hpp completely
@@ -31,7 +32,56 @@ struct GlCaps
 };
 static GlCaps s_caps;
 static String s_glslHeader;
-static const PipelineImpl* s_currentPipeline = nullptr;
+static PipelineImpl* s_currentPipeline = nullptr;
+static GraphicsHandle s_currentPipelineHandle = INVALID_GRAPHICS_HANDLE;
+
+// What the driver has bound, so calls that would change nothing are never sent. On drivers
+// behind a translation layer (Chrome OS, ANGLE, virtualised GL) every call costs real time.
+// UNKNOWN entries are always sent; InvalidateState marks everything unknown.
+static constexpr GLuint UNKNOWN = 0xFFFFFFFFu;
+static constexpr u32 MAX_UBO_SLOTS = 72;
+static constexpr u32 MAX_TEXTURE_UNITS = 32;
+struct GlState
+{
+    GLuint cull, frontFace, depthTest, depthMask, blend, blendDst, program, vao, copyWrite;
+    GLuint ubo[MAX_UBO_SLOTS];
+    GLuint uboOffset[MAX_UBO_SLOTS];
+    GLuint uboSize[MAX_UBO_SLOTS];
+    GLuint activeUnit;
+    GLuint texture[MAX_TEXTURE_UNITS];
+    GLuint sampler[MAX_TEXTURE_UNITS];
+};
+static GlState s_gl;
+static HashMap<String, GLint> s_blockSlots; // uniform block name -> binding point, for every shader
+static GLint s_maxUboSlots = 24;
+static GLint s_maxTextureUnits = 16;
+
+static void InvalidateGlState()
+{
+    memset(&s_gl, 0xFF, sizeof(s_gl));
+    s_currentPipeline = nullptr;
+    s_currentPipelineHandle = INVALID_GRAPHICS_HANDLE;
+}
+
+// Texture uploads bind on the active unit; whatever was cached there is gone.
+static void ForgetActiveTexture()
+{
+    if (s_gl.activeUnit < MAX_TEXTURE_UNITS)
+        s_gl.texture[s_gl.activeUnit] = UNKNOWN;
+}
+
+static void SetCap(GLenum cap, GLuint& cached, bool on)
+{
+    if (cached == (GLuint)on)
+        return;
+    cached = on;
+    on ? glEnable(cap) : glDisable(cap);
+}
+
+void Graphics::InvalidateState()
+{
+    InvalidateGlState();
+}
 
 static GLuint g_debugVao = 0;
 static GLuint g_debugVbo = 0;
@@ -270,6 +320,12 @@ bool Graphics::Initialize(void* device)
 
     PrintGlInfo();
     DetectCaps();
+    glGetIntegerv(GL_MAX_UNIFORM_BUFFER_BINDINGS, &s_maxUboSlots);
+    glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &s_maxTextureUnits);
+    s_maxUboSlots = std::min<GLint>(s_maxUboSlots, MAX_UBO_SLOTS);
+    s_maxTextureUnits = std::min<GLint>(s_maxTextureUnits, MAX_TEXTURE_UNITS);
+    InvalidateGlState();
+    glDisable(GL_DITHER);
 
     InitializeDebugDraw();
 
@@ -302,6 +358,7 @@ void Graphics::Shutdown()
 void Graphics::NewFrame()
 {
     PROFILE_FUNCTION_IN(ProfileCategory::RENDER);
+    InvalidateGlState(); // ImGui and others drew since the last frame
 
     i32 width, height;
     Window::GetSize(&width, &height);
@@ -407,6 +464,7 @@ void Graphics::ClearRenderTarget(const GraphicsHandle rt, const float clearColor
 void Graphics::ClearDepthStencil(const GraphicsHandle dt, GraphicsClearFlags flags, float depth, int stencil)
 {
     glDepthMask(GL_TRUE);
+    s_gl.depthMask = 1;
     glClearDepthf(depth);
     glClear(GL_DEPTH_BUFFER_BIT);
 }
@@ -524,6 +582,7 @@ static GraphicsHandle CreateDepthTexture(const TextureInfo& info)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
     glBindTexture(GL_TEXTURE_2D, 0);
+    ForgetActiveTexture();
 
     glGenFramebuffers(1, &texture_impl.fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, texture_impl.fbo);
@@ -555,6 +614,7 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info)
         glGenSamplers(1, &texture_impl.sampler);
         SetSampling(texture_impl.texture, texture_impl.sampler, linear, linear);
         glBindTexture(GL_TEXTURE_2D, 0);
+        ForgetActiveTexture();
     }
 
     if (info.flags & TextureFlags::RENDER_TARGET)
@@ -592,6 +652,7 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info, const BufferData
     glGenSamplers(1, &texture_impl.sampler);
     SetSampling(texture_impl.texture, texture_impl.sampler, linear, linear);
     glBindTexture(GL_TEXTURE_2D, 0);
+    ForgetActiveTexture();
 
     if (info.flags & TextureFlags::RENDER_TARGET)
     {
@@ -608,6 +669,15 @@ void Graphics::DestroyTexture(const GraphicsHandle texture)
         return;
 
     auto& texture_impl = it->second;
+
+    // Deleting unbinds it, and the driver may hand the name out again.
+    for (u32 unit = 0; unit < MAX_TEXTURE_UNITS; ++unit)
+    {
+        if (s_gl.texture[unit] == texture_impl.texture)
+            s_gl.texture[unit] = UNKNOWN;
+        if (s_gl.sampler[unit] == texture_impl.sampler)
+            s_gl.sampler[unit] = UNKNOWN;
+    }
 
     if (texture_impl.texture != 0)
         glDeleteTextures(1, &texture_impl.texture);
@@ -661,10 +731,39 @@ void Graphics::BindResource(const GraphicsHandle resources, const char* name, Gr
         ResourceBindingImpl::Data data;
         data.handle = resource;
         resource_impl.resources.insert(std::make_pair(name, data));
+        resource_impl.version++;
         return;
     }
 
     it->second.handle = resource;
+    it->second.offset = 0;
+    it->second.size = 0;
+}
+
+void Graphics::BindResourceRange(const GraphicsHandle resources, const char* name, GraphicsHandle buffer, u32 offset, u32 size)
+{
+    auto& resource_impl = GetImpl(resources, s_resources);
+    auto it = resource_impl.resources.find(name);
+    if (it == resource_impl.resources.end())
+    {
+        BindResource(resources, name, buffer);
+        it = resource_impl.resources.find(name);
+    }
+    it->second.handle = buffer;
+    it->second.offset = offset;
+    it->second.size = size;
+}
+
+u32 Graphics::GetUniformBufferAlignment()
+{
+    static GLint alignment = 0;
+    if (alignment == 0)
+    {
+        glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &alignment);
+        if (alignment <= 0)
+            alignment = 256;
+    }
+    return (u32)alignment;
 }
 
 static GLenum GetValueType(GraphicsValueType vt)
@@ -758,6 +857,7 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
         relativeOffset += elem.numComponents * GetValueSize(elem.valueType);
     }
     glBindVertexArray(0);
+    s_gl.vao = 0;
 
     PipelineImpl pipeline_impl;
     pipeline_impl.program = program_handle;
@@ -781,79 +881,182 @@ void Graphics::DestroyPipeline(const GraphicsHandle pipeline)
         return;
 
     if (s_currentPipeline == &it->second)
+    {
         s_currentPipeline = nullptr;
+        s_currentPipelineHandle = INVALID_GRAPHICS_HANDLE;
+    }
+    if (s_gl.program == it->second.program)
+        s_gl.program = UNKNOWN;
+    if (s_gl.vao == it->second.vao)
+        s_gl.vao = UNKNOWN;
     glDeleteProgram(it->second.program);
     glDeleteVertexArrays(1, &it->second.vao);
     s_pipelines.erase(it);
 }
 
+static GraphicsStats s_stats;
+
 void Graphics::SetPipeline(const GraphicsHandle pipeline)
 {
+    if (pipeline == s_currentPipelineHandle && s_currentPipeline)
+        return;
     auto& pipeline_impl = GetImpl(pipeline, s_pipelines);
-    pipeline_impl.bufferCount = 0;
-    pipeline_impl.textureCount = 0;
 
-    pipeline_impl.cullEnable ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
-    glFrontFace(pipeline_impl.frontFace);
+    SetCap(GL_CULL_FACE, s_gl.cull, pipeline_impl.cullEnable);
+    if (s_gl.frontFace != pipeline_impl.frontFace)
+    {
+        s_gl.frontFace = pipeline_impl.frontFace;
+        glFrontFace(pipeline_impl.frontFace);
+    }
+    SetCap(GL_DEPTH_TEST, s_gl.depthTest, pipeline_impl.depthEnable);
+    if (s_gl.depthMask != (GLuint)pipeline_impl.depthWrite)
+    {
+        s_gl.depthMask = pipeline_impl.depthWrite;
+        glDepthMask(pipeline_impl.depthWrite ? GL_TRUE : GL_FALSE);
+    }
+    SetCap(GL_BLEND, s_gl.blend, pipeline_impl.blendEnable);
+    if (pipeline_impl.blendEnable && s_gl.blendDst != pipeline_impl.blendDst)
+    {
+        s_gl.blendDst = pipeline_impl.blendDst;
+        glBlendFunc(GL_SRC_ALPHA, pipeline_impl.blendDst);
+    }
 
-    pipeline_impl.depthEnable ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
-    glDepthMask(pipeline_impl.depthWrite ? GL_TRUE : GL_FALSE);
-    pipeline_impl.blendEnable ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, pipeline_impl.blendDst);
-
-    glDisable(GL_DITHER);
-
-    glUseProgram(pipeline_impl.program);
-    glBindVertexArray(pipeline_impl.vao);
+    if (s_gl.program != pipeline_impl.program)
+    {
+        s_gl.program = pipeline_impl.program;
+        glUseProgram(pipeline_impl.program);
+        s_stats.pipelineBinds++;
+    }
+    if (s_gl.vao != pipeline_impl.vao)
+    {
+        s_gl.vao = pipeline_impl.vao;
+        glBindVertexArray(pipeline_impl.vao);
+    }
     s_currentPipeline = &pipeline_impl;
+    s_currentPipelineHandle = pipeline;
+}
+
+// The binding point every shader uses for a uniform block of this name.
+static GLint BlockSlot(const String& name)
+{
+    auto it = s_blockSlots.find(name);
+    if (it != s_blockSlots.end())
+        return it->second;
+    const GLint slot = (GLint)s_blockSlots.size();
+    if (slot >= s_maxUboSlots)
+    {
+        GAUNTLET_LOGE("More uniform block names than the driver's {} binding points: {}", s_maxUboSlots, name);
+        return -1;
+    }
+    s_blockSlots.insert(std::make_pair(name, slot));
+    return slot;
+}
+
+static GLint ResolveSlot(PipelineImpl& pipeline_impl, const String& name, ResourceBindingType type)
+{
+    if (type == ResourceBindingType::UNIFORM_BUFFER)
+    {
+        auto it = pipeline_impl.blockSlots.find(name);
+        if (it != pipeline_impl.blockSlots.end())
+            return it->second;
+        GLint slot = -1;
+        const GLuint index = glGetUniformBlockIndex(pipeline_impl.program, name.c_str());
+        if (index != GL_INVALID_INDEX)
+        {
+            slot = BlockSlot(name);
+            if (slot >= 0)
+                glUniformBlockBinding(pipeline_impl.program, index, (GLuint)slot);
+        }
+        pipeline_impl.blockSlots.insert(std::make_pair(name, slot));
+        return slot;
+    }
+
+    if (type == ResourceBindingType::TEXTURE)
+    {
+        auto it = pipeline_impl.textureSlots.find(name);
+        if (it != pipeline_impl.textureSlots.end())
+            return it->second;
+        GLint slot = -1;
+        const GLint location = glGetUniformLocation(pipeline_impl.program, name.c_str());
+        if (location >= 0 && (GLint)pipeline_impl.textureCount < s_maxTextureUnits)
+        {
+            slot = (GLint)pipeline_impl.textureCount++;
+            // The sampler's unit is program state: set it once, with the program bound.
+            if (s_gl.program != pipeline_impl.program)
+            {
+                s_gl.program = pipeline_impl.program;
+                glUseProgram(pipeline_impl.program);
+            }
+            glUniform1i(location, slot);
+        }
+        pipeline_impl.textureSlots.insert(std::make_pair(name, slot));
+        return slot;
+    }
+    return -1;
 }
 
 void Graphics::CommitResources(const GraphicsHandle pipeline, const GraphicsHandle resources)
 {
-    auto& pipeline_impl = GetImpl(pipeline, s_pipelines);
+    auto& pipeline_impl = (pipeline == s_currentPipelineHandle && s_currentPipeline) ? *s_currentPipeline : GetImpl(pipeline, s_pipelines);
     const auto& resource_impl = GetImpl(resources, s_resources);
 
-    for (const auto& entry : resource_impl.resources)
+    // Which of this binding's entries the shader uses, and where: worked out once.
+    auto& resolved = pipeline_impl.resolved[resources];
+    if (resolved.version != resource_impl.version)
     {
-        switch (entry.second.type)
+        resolved.version = resource_impl.version;
+        resolved.entries.clear();
+        for (const auto& entry : resource_impl.resources)
         {
-        case ResourceBindingType::UNIFORM_BUFFER:
-        {
-            if (entry.second.handle != INVALID_GRAPHICS_HANDLE)
-            {
-                const auto& buffer_impl = GetImpl(entry.second.handle, s_buffers);
-
-                // Skip blocks this shader doesn't declare (avoids GL_INVALID_VALUE).
-                GLuint location = glGetUniformBlockIndex(pipeline_impl.program, entry.first.c_str());
-                if (location == GL_INVALID_INDEX)
-                    break;
-
-                GLuint binding = pipeline_impl.bufferCount++;
-
-                glUniformBlockBinding(pipeline_impl.program, location, binding);
-                glBindBufferBase(GL_UNIFORM_BUFFER, binding, buffer_impl.handle);
-            }
-            break;
+            const GLint slot = ResolveSlot(pipeline_impl, entry.first, entry.second.type);
+            if (slot >= 0)
+                resolved.entries.push_back(ResolvedResource{ &entry.second, slot });
         }
+    }
 
-        case ResourceBindingType::TEXTURE:
+    for (const ResolvedResource& r : resolved.entries)
+    {
+        const auto& data = *r.data;
+        if (data.handle == INVALID_GRAPHICS_HANDLE)
+            continue;
+
+        if (data.type == ResourceBindingType::UNIFORM_BUFFER)
         {
-            if (entry.second.handle != INVALID_GRAPHICS_HANDLE)
+            const GLuint handle = GetImpl(data.handle, s_buffers).handle;
+            const GLuint slot = (GLuint)r.slot;
+            if (s_gl.ubo[slot] == handle && s_gl.uboOffset[slot] == data.offset && s_gl.uboSize[slot] == data.size)
+                continue;
+            s_gl.ubo[slot] = handle;
+            s_gl.uboOffset[slot] = data.offset;
+            s_gl.uboSize[slot] = data.size;
+            if (data.size > 0)
+                glBindBufferRange(GL_UNIFORM_BUFFER, slot, handle, data.offset, data.size);
+            else
+                glBindBufferBase(GL_UNIFORM_BUFFER, slot, handle);
+            s_stats.resourceBinds++;
+        }
+        else if (data.type == ResourceBindingType::TEXTURE)
+        {
+            const auto& texture_impl = GetImpl(data.handle, s_textures);
+            const GLuint unit = (GLuint)r.slot;
+            if (s_gl.texture[unit] == texture_impl.texture && s_gl.sampler[unit] == texture_impl.sampler)
+                continue;
+            if (s_gl.activeUnit != unit)
             {
-                const auto& texture_impl = GetImpl(entry.second.handle, s_textures);
-
-                GLint location = glGetUniformLocation(pipeline_impl.program, entry.first.c_str());
-                if (location < 0)
-                    break;
-
-                const GLuint unit = pipeline_impl.textureCount++;
+                s_gl.activeUnit = unit;
                 glActiveTexture(GL_TEXTURE0 + unit);
-                glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
-                glBindSampler(unit, texture_impl.sampler);
-                glUniform1i(location, (GLint)unit);
             }
-            break;
-        }
+            if (s_gl.texture[unit] != texture_impl.texture)
+            {
+                s_gl.texture[unit] = texture_impl.texture;
+                glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
+            }
+            if (s_gl.sampler[unit] != texture_impl.sampler)
+            {
+                s_gl.sampler[unit] = texture_impl.sampler;
+                glBindSampler(unit, texture_impl.sampler);
+            }
+            s_stats.resourceBinds++;
         }
     }
 }
@@ -862,9 +1065,12 @@ void Graphics::CommitResources(const GraphicsHandle pipeline, const GraphicsHand
 // change the element buffer of whichever vertex array is bound.
 static void UploadBuffer(GLuint buffer, const BufferData& data, GLenum usage)
 {
-    glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
+    if (s_gl.copyWrite != buffer)
+    {
+        s_gl.copyWrite = buffer;
+        glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
+    }
     glBufferData(GL_COPY_WRITE_BUFFER, data.dataSize, data.pData, usage);
-    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 }
 
 static bool GetBufferInfo(const BufferInfo& info, GLenum& target, GLenum& usage)
@@ -962,7 +1168,21 @@ void Graphics::DestroyBuffer(const GraphicsHandle buffer)
     if (it == s_buffers.end())
         return;
 
-    glDeleteBuffers(1, &it->second.handle);
+    const GLuint handle = it->second.handle;
+    if (s_gl.copyWrite == handle)
+        s_gl.copyWrite = UNKNOWN;
+    for (GLuint& ubo : s_gl.ubo)
+        if (ubo == handle)
+            ubo = UNKNOWN;
+    for (auto& pipeline : s_pipelines)
+    {
+        for (GLuint& vb : pipeline.second.vertexBuffers)
+            if (vb == handle)
+                vb = 0;
+        if (pipeline.second.indexBuffer == handle)
+            pipeline.second.indexBuffer = 0;
+    }
+    glDeleteBuffers(1, &handle);
     s_buffers.erase(it);
 }
 
@@ -970,6 +1190,7 @@ void Graphics::UpdateBuffer(const GraphicsHandle buffer, const BufferData& data)
 {
     const auto& buffer_impl = GetImpl(buffer, s_buffers);
     UploadBuffer(buffer_impl.handle, data, buffer_impl.usage);
+    s_stats.bufferUploads++;
 }
 
 void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers, const u64* offset)
@@ -977,6 +1198,14 @@ void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers
     for (i32 k = 0; k < count; k++)
     {
         const auto& buffer_impl = GetImpl(pBuffers[k], s_buffers);
+        // Vertex buffer bindings belong to the pipeline's vertex array: skip one it already has.
+        if (s_currentPipeline && i + k < MAX_BOUND_VERTEX_BUFFERS)
+        {
+            GLuint& bound = s_currentPipeline->vertexBuffers[i + k];
+            if (bound == buffer_impl.handle)
+                continue;
+            bound = buffer_impl.handle;
+        }
         if (s_caps.attribBinding)
         {
             glBindVertexBuffer(i + k, buffer_impl.handle, 0, buffer_impl.stride);
@@ -1003,10 +1232,15 @@ void Graphics::SetVertexBuffers(i32 i, i32 count, const GraphicsHandle* pBuffers
 
 void Graphics::SetIndexBuffer(const GraphicsHandle buffer, i32 i)
 {
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, GetImpl(buffer, s_buffers).handle);
+    const GLuint handle = GetImpl(buffer, s_buffers).handle;
+    if (s_currentPipeline)
+    {
+        if (s_currentPipeline->indexBuffer == handle)
+            return;
+        s_currentPipeline->indexBuffer = handle;
+    }
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, handle);
 }
-
-static GraphicsStats s_stats;
 
 void Graphics::Draw(const DrawAttribs& attribs)
 {
@@ -1025,6 +1259,12 @@ void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 const GraphicsStats& Graphics::GetStats()
 {
     return s_stats;
+}
+
+const char* Graphics::GetDeviceName()
+{
+    const GLubyte* name = glGetString(GL_RENDERER);
+    return name ? (const char*)name : "unknown";
 }
 
 void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, const List<DebugVertex>& vertices)
@@ -1052,4 +1292,5 @@ void Graphics::DebugDraw(const Mat4& viewProj, const DebugDrawAttribs& attribs, 
 
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
+    InvalidateGlState();
 }

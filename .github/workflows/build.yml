@@ -8,6 +8,11 @@ on:
     branches: [main, 'release/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version in the file names (for example 1.0.0).
+        type: string
+        required: false
   workflow_call:
     inputs:
       version:

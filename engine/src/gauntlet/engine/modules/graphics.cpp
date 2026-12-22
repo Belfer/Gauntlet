@@ -51,6 +51,8 @@ void Graphics::UpdateDebugLines()
 
 void Graphics::DrawDebugLines(const Mat4& viewProj)
 {
+    if (g_debugVertices.empty())
+        return;
     DebugDrawAttribs attribs;
     DebugDraw(viewProj, attribs, g_debugVertices);
 }

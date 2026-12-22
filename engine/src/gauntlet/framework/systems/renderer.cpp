@@ -21,6 +21,7 @@
 #include <gauntlet/framework/resources/material.hpp>
 
 #include <algorithm>
+#include <cstring>
 #include <cmath>
 
 struct ViewData
@@ -82,6 +83,50 @@ struct ShadowData
     Mat4 faceMtx[SHADOW_CASTERS * 6];
     Vec4 params = Vec4(0, 0, 0, 0); // x: far distance, y/z: atlas texel size
 };
+
+// A light adds nothing beyond this (LIGHT_RANGE in Lighting.glsl). Each object is shaded by the
+// lights that reach its bounding sphere, at most MAX_OBJECT_LIGHTS of them (packed four to an int
+// in ModelData::lightIndices); as long as no more than that overlap, it looks the same as shading
+// every light per pixel, without the cost.
+static constexpr f32 LIGHT_RANGE = 11.0f;
+static constexpr u32 MAX_OBJECT_LIGHTS = 16;
+static constexpr f32 UNBOUNDED_RADIUS = 1.0e6f; // meshes without bounds: never culled
+
+static u32 AlignUp(u32 value, u32 alignment)
+{
+    return (value + alignment - 1) / alignment * alignment;
+}
+
+// Planes of the view frustum (inward normals), from a column-major view-projection matrix.
+static void ExtractFrustum(const Mat4& m, Vec4 planes[6])
+{
+    const f32* d = m.data;
+    auto row = [d](int r) { return Vec4(d[r], d[4 + r], d[8 + r], d[12 + r]); };
+    const Vec4 r0 = row(0), r1 = row(1), r2 = row(2), r3 = row(3);
+    const Vec4 p[6] =
+    {
+        Vec4(r3.x + r0.x, r3.y + r0.y, r3.z + r0.z, r3.w + r0.w),
+        Vec4(r3.x - r0.x, r3.y - r0.y, r3.z - r0.z, r3.w - r0.w),
+        Vec4(r3.x + r1.x, r3.y + r1.y, r3.z + r1.z, r3.w + r1.w),
+        Vec4(r3.x - r1.x, r3.y - r1.y, r3.z - r1.z, r3.w - r1.w),
+        Vec4(r3.x + r2.x, r3.y + r2.y, r3.z + r2.z, r3.w + r2.w),
+        Vec4(r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w),
+    };
+    for (int i = 0; i < 6; ++i)
+    {
+        const f32 len = std::sqrt(p[i].x * p[i].x + p[i].y * p[i].y + p[i].z * p[i].z);
+        const f32 inv = len > 0.0f ? 1.0f / len : 0.0f;
+        planes[i] = Vec4(p[i].x * inv, p[i].y * inv, p[i].z * inv, p[i].w * inv);
+    }
+}
+
+static bool SphereInFrustum(const Vec4 planes[6], const Vec3& c, f32 r)
+{
+    for (int i = 0; i < 6; ++i)
+        if (planes[i].x * c.x + planes[i].y * c.y + planes[i].z * c.z + planes[i].w < -r)
+            return false;
+    return true;
+}
 
 static const char* SHADOW_VERTEX_SRC = R"(
 layout (location = 0) in vec3 Position;
@@ -280,7 +325,20 @@ struct DrawCommandData
     bool blended = false; // transparent material, drawn after the sky
     u32 layers = 1;
 
-    HashMap<String, Vec4> overrides; // the renderer's property overrides, for override materials
+    // The renderer's property overrides, for override materials (null: none). Draw commands
+    // only live for the frame, while the renderers they point at can't change.
+    const HashMap<String, Vec4>* overrides = nullptr;
+
+    Vec3 center = Vec3(0, 0, 0); // world bounding sphere
+    f32 radius = UNBOUNDED_RADIUS;
+    u32 modelOffset = 0;    // where its ModelData and MaterialData are in this frame's arenas
+    u32 materialOffset = 0;
+};
+
+struct DrawOrder
+{
+    f32 key;
+    u32 index;
 };
 
 class Renderer::Impl
@@ -312,6 +370,31 @@ public:
     List<LightData> lights;
     List<u32> lightShadowIgnore; // per light, MeshRenderer layers that cast no shadow from it
     List<DrawCommandData> drawCmds;
+
+    // Every draw's ModelData and MaterialData go up once a frame, into one buffer each; draws
+    // bind their range. Override materials (an outline mask) pack theirs per call.
+    GraphicsHandle modelArena = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle materialArena = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle overrideArena = INVALID_GRAPHICS_HANDLE;
+    List<u8> modelStaging;
+    List<u8> materialStaging;
+    List<u8> overrideStaging;
+    u32 modelStride = 256;
+    u32 materialStride = 256;
+    List<DrawOrder> order;
+
+    // The view being drawn, for culling and sorting.
+    Vec4 frustum[6];
+    Vec3 viewPos = Vec3(0, 0, 0);
+    bool hasFrustum = false;
+
+    // The shadow pass in progress (BeginShadows .. EndShadows).
+    ShadowData shadowData;
+    GraphicsHandle passArena = INVALID_GRAPHICS_HANDLE;
+    List<u8> passStaging;
+    u32 passStride = 256;
+    i32 slotLight[SHADOW_CASTERS] = { -1, -1, -1, -1 };
+    List<u32> slotCasters[SHADOW_CASTERS]; // draws near each caster that cast shadows from it
 };
 
 static GraphicsHandle CreateUniformBuffer()
@@ -362,6 +445,15 @@ void Renderer::Initialize()
     m_impl->shadowBuffer = CreateUniformBuffer();
     m_impl->materialBuffer = CreateUniformBuffer();
     m_impl->shadowPassBuffer = CreateUniformBuffer();
+    m_impl->modelArena = CreateUniformBuffer();
+    m_impl->materialArena = CreateUniformBuffer();
+    m_impl->overrideArena = CreateUniformBuffer();
+    m_impl->passArena = CreateUniformBuffer();
+    const u32 alignment = Graphics::GetUniformBufferAlignment();
+    m_impl->modelStride = AlignUp(sizeof(ModelData), alignment);
+    m_impl->materialStride = AlignUp(sizeof(MaterialData), alignment);
+    m_impl->passStride = AlignUp(sizeof(ShadowPassData), alignment);
+    m_impl->passStaging.resize(m_impl->passStride * SHADOW_CASTERS * 6);
 
     // Shadow atlas
     {
@@ -483,6 +575,10 @@ void Renderer::Shutdown()
     Graphics::DestroyBuffer(m_impl->shadowBuffer);
     Graphics::DestroyBuffer(m_impl->materialBuffer);
     Graphics::DestroyBuffer(m_impl->shadowPassBuffer);
+    Graphics::DestroyBuffer(m_impl->modelArena);
+    Graphics::DestroyBuffer(m_impl->materialArena);
+    Graphics::DestroyBuffer(m_impl->overrideArena);
+    Graphics::DestroyBuffer(m_impl->passArena);
 
     Graphics::DestroyPipeline(m_impl->shadowPipeline);
     Graphics::DestroyPipeline(m_impl->shadowSkinnedPipeline);
@@ -620,7 +716,8 @@ void Renderer::Update()
 void Renderer::CollectDrawCommands()
 {
     PROFILE_SECTION("Collect Draws");
-    m_impl->drawCmds.clear();
+    auto& cmds = m_impl->drawCmds;
+    cmds.clear();
 
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
         [&](Entity entity, const Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
@@ -641,7 +738,8 @@ void Renderer::CollectDrawCommands()
             }
 
             const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
-            const f32 lightCount = static_cast<f32>(m_impl->lights.size());
+            const HashMap<String, Vec4>* overrides = mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides();
+            const Mat4& worldMtx = trx.GetMatrix();
 
             SizeType index = 0;
             for (const auto& mesh : mf.GetMeshes())
@@ -654,13 +752,14 @@ void Renderer::CollectDrawCommands()
                 const auto& meshData = mesh.GetData();
                 const auto& materialData = material.GetData();
 
-                DrawCommandData cmd;
+                cmds.emplace_back();
+                DrawCommandData& cmd = cmds.back();
                 cmd.model.meshMtx = meshData.GetMatrix();
-                cmd.model.worldMtx = trx.GetMatrix();
-                cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, lightCount, 0, 0);
+                cmd.model.worldMtx = worldMtx;
+                cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0.0f, 0, 0);
                 cmd.model.highlight = mr.GetHighlight();
-                materialData.Pack(cmd.material.params, mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides());
-                cmd.overrides = mr.GetPropertyOverrides();
+                materialData.Pack(cmd.material.params, overrides);
+                cmd.overrides = overrides;
                 cmd.layers = mr.GetLayers();
 
                 cmd.vbuffers = meshData.GetVertexBuffers();
@@ -674,9 +773,88 @@ void Renderer::CollectDrawCommands()
                 cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
                 cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
 
-                m_impl->drawCmds.emplace_back(cmd);
+                // World bounding sphere. Skinned meshes move away from their bind pose: pad them.
+                const Mat4 m = worldMtx * cmd.model.meshMtx;
+                const f32* d = m.data;
+                if (meshData.GetBoundsRadius() > 0.0f)
+                {
+                    const Vec3& c = meshData.GetBoundsCenter();
+                    cmd.center = Vec3(d[0] * c.x + d[4] * c.y + d[8] * c.z + d[12],
+                                      d[1] * c.x + d[5] * c.y + d[9] * c.z + d[13],
+                                      d[2] * c.x + d[6] * c.y + d[10] * c.z + d[14]);
+                    const f32 sx = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+                    const f32 sy = d[4] * d[4] + d[5] * d[5] + d[6] * d[6];
+                    const f32 sz = d[8] * d[8] + d[9] * d[9] + d[10] * d[10];
+                    cmd.radius = meshData.GetBoundsRadius() * std::sqrt(Math::Max(sx, Math::Max(sy, sz)));
+                    if (animResources != INVALID_GRAPHICS_HANDLE)
+                        cmd.radius = cmd.radius * 1.5f + 0.5f;
+                }
+                else
+                {
+                    cmd.center = Vec3(d[12], d[13], d[14]);
+                    cmd.radius = UNBOUNDED_RADIUS;
+                }
             }
         });
+
+    // Each draw's lights: those whose range reaches its bounds, nearest first if too many.
+    const auto& lights = m_impl->lights;
+    for (auto& cmd : cmds)
+    {
+        f32 dist[MAX_OBJECT_LIGHTS];
+        i32 found[MAX_OBJECT_LIGHTS];
+        u32 count = 0;
+        for (SizeType i = 0; i < lights.size(); ++i)
+        {
+            const Vec3 delta = Vec3(lights[i].position.x - cmd.center.x, lights[i].position.y - cmd.center.y, lights[i].position.z - cmd.center.z);
+            const f32 d2 = Vec3::Dot(delta, delta);
+            const f32 reach = LIGHT_RANGE + cmd.radius;
+            if (d2 > reach * reach)
+                continue;
+            if (count < MAX_OBJECT_LIGHTS)
+            {
+                dist[count] = d2;
+                found[count++] = (i32)i;
+                continue;
+            }
+            u32 farthest = 0;
+            for (u32 k = 1; k < count; ++k)
+                if (dist[k] > dist[farthest])
+                    farthest = k;
+            if (d2 < dist[farthest])
+            {
+                dist[farthest] = d2;
+                found[farthest] = (i32)i;
+            }
+        }
+        i32 packed[4] = { 0, 0, 0, 0 };
+        for (u32 k = 0; k < count; ++k)
+            packed[k >> 2] |= found[k] << ((k & 3) * 8);
+        cmd.model.lightIndices = Vec4i(packed[0], packed[1], packed[2], packed[3]);
+        cmd.model.params.y = (f32)count;
+    }
+
+    // One upload each for every draw's model and material data.
+    const u32 modelStride = m_impl->modelStride;
+    const u32 materialStride = m_impl->materialStride;
+    m_impl->modelStaging.resize((SizeType)modelStride * Math::Max<SizeType>(cmds.size(), 1));
+    m_impl->materialStaging.resize((SizeType)materialStride * Math::Max<SizeType>(cmds.size(), 1));
+    for (SizeType i = 0; i < cmds.size(); ++i)
+    {
+        cmds[i].modelOffset = (u32)i * modelStride;
+        cmds[i].materialOffset = (u32)i * materialStride;
+        memcpy(m_impl->modelStaging.data() + cmds[i].modelOffset, &cmds[i].model, sizeof(ModelData));
+        memcpy(m_impl->materialStaging.data() + cmds[i].materialOffset, &cmds[i].material, sizeof(MaterialData));
+    }
+    Graphics::UpdateBuffer(m_impl->modelArena, BufferData(m_impl->modelStaging.data(), (u32)m_impl->modelStaging.size()));
+    Graphics::UpdateBuffer(m_impl->materialArena, BufferData(m_impl->materialStaging.data(), (u32)m_impl->materialStaging.size()));
+}
+
+void Renderer::SetViewFrustum(const Mat4& viewProjMtx, const Vec3& viewPos)
+{
+    ExtractFrustum(viewProjMtx, m_impl->frustum);
+    m_impl->viewPos = viewPos;
+    m_impl->hasFrustum = true;
 }
 
 void Renderer::DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count)
@@ -720,34 +898,58 @@ void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* o
         overrideMaterial->BindTextures();
     }
 
-    MaterialData overrideParams;
-    for (const auto& cmd : m_impl->drawCmds)
+    // What the camera can see, sorted: opaque front to back (the depth test then skips hidden
+    // pixels), blended back to front (so they layer correctly).
+    const auto& cmds = m_impl->drawCmds;
+    auto& order = m_impl->order;
+    order.clear();
+    const Vec3 eye = m_impl->viewPos;
+    for (SizeType i = 0; i < cmds.size(); ++i)
     {
+        const auto& cmd = cmds[i];
         if (!cmd.visible || (cmd.layers & layerMask) == 0)
             continue;
         if (queue == RenderQueue::GEOMETRY && cmd.blended)
             continue;
         if (queue == RenderQueue::TRANSLUCENT && !cmd.blended)
             continue;
+        if (m_impl->hasFrustum && !SphereInFrustum(m_impl->frustum, cmd.center, cmd.radius))
+            continue;
+        const Vec3 delta = Vec3(cmd.center.x - eye.x, cmd.center.y - eye.y, cmd.center.z - eye.z);
+        const f32 d2 = Vec3::Dot(delta, delta);
+        order.push_back(DrawOrder{ cmd.blended ? -d2 : d2, (u32)i });
+    }
+    std::sort(order.begin(), order.end(), [](const DrawOrder& a, const DrawOrder& b) { return a.key < b.key; });
+    if (order.empty())
+        return;
 
-        BufferData bufferData;
-        bufferData.dataSize = sizeof(ModelData);
-        bufferData.pData = &cmd.model;
-        Graphics::UpdateBuffer(m_impl->modelBuffer, bufferData);
+    // An override material packs its parameters (with each renderer's overrides) for this call.
+    GraphicsHandle materialArena = m_impl->materialArena;
+    if (overrideMaterial)
+    {
+        const u32 stride = m_impl->materialStride;
+        m_impl->overrideStaging.resize((SizeType)stride * order.size());
+        MaterialData params;
+        for (SizeType k = 0; k < order.size(); ++k)
+        {
+            overrideMaterial->Pack(params.params, cmds[order[k].index].overrides);
+            memcpy(m_impl->overrideStaging.data() + k * stride, &params, sizeof(MaterialData));
+        }
+        Graphics::UpdateBuffer(m_impl->overrideArena, BufferData(m_impl->overrideStaging.data(), (u32)m_impl->overrideStaging.size()));
+        materialArena = m_impl->overrideArena;
+    }
 
-        if (overrideMaterial)
-        {
-            overrideMaterial->Pack(overrideParams.params, cmd.overrides.empty() ? nullptr : &cmd.overrides);
-            Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&overrideParams, sizeof(MaterialData)));
-        }
-        else
-        {
-            Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&cmd.material, sizeof(MaterialData)));
-        }
+    const GraphicsHandle resources = m_impl->resources;
+    for (SizeType k = 0; k < order.size(); ++k)
+    {
+        const auto& cmd = cmds[order[k].index];
+        Graphics::BindResourceRange(resources, "ModelBuffer", m_impl->modelArena, cmd.modelOffset, sizeof(ModelData));
+        Graphics::BindResourceRange(resources, "MaterialBuffer", materialArena,
+            overrideMaterial ? (u32)k * m_impl->materialStride : cmd.materialOffset, sizeof(MaterialData));
 
         GraphicsHandle resourceBindings[]
         {
-            m_impl->resources,
+            resources,
             overrideMaterial ? overrideMaterial->GetResources() : cmd.matResources,
             cmd.animResources
         };
@@ -757,6 +959,10 @@ void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* o
 
         DrawCommand(overrideMaterial ? overridePipeline : cmd.pipeline, 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
     }
+
+    // Blits and others fill these buffers whole.
+    Graphics::BindResource(resources, "ModelBuffer", m_impl->modelBuffer);
+    Graphics::BindResource(resources, "MaterialBuffer", m_impl->materialBuffer);
 }
 
 GraphicsHandle Renderer::GetGlobalResources() const
@@ -802,8 +1008,21 @@ static bool InShadowFace(const Vec3& toObject, const ShadowFace& face, f32 radiu
 
 void Renderer::RenderShadows(const Vec3& viewPos, u32 casters, u32 faceSize, bool soft)
 {
-    auto& lights = m_impl->lights;
-    casters = Math::Min<u32>(casters, SHADOW_CASTERS);
+    BeginShadows(faceSize);
+    i32 lights[SHADOW_CASTERS];
+    f32 strengths[SHADOW_CASTERS];
+    const u32 count = FindShadowCasters(viewPos, casters, lights, strengths);
+    for (u32 slot = 0; slot < count; ++slot)
+    {
+        SetShadowCaster(slot, lights[slot], strengths[slot]);
+        for (u32 face = 0; face < 6; ++face)
+            DrawShadowFace(slot, face);
+    }
+    EndShadows(soft);
+}
+
+void Renderer::BeginShadows(u32 faceSize)
+{
     faceSize = Math::Clamp<u32>(faceSize, 128, 1024);
 
     // A new face size: a new atlas, bound where the old one was.
@@ -820,91 +1039,144 @@ void Renderer::RenderShadows(const Vec3& viewPos, u32 casters, u32 faceSize, boo
         Graphics::BindResource(m_impl->resources, "ShadowMap", m_impl->shadowMap);
     }
 
-    // Pick the lights closest to the viewer as shadow casters.
-    List<std::pair<f32, i32>> byDistance;
-    for (SizeType i = 0; i < lights.size(); ++i)
+    for (auto& light : m_impl->lights)
     {
-        lights[i].shadowMapIndex = -1;
-        lights[i].shadowStrength = 0.0f;
-        const Vec3 delta = lights[i].position - viewPos;
-        byDistance.emplace_back(Vec3::Dot(delta, delta), static_cast<i32>(i));
+        light.shadowMapIndex = -1;
+        light.shadowStrength = 0.0f;
     }
-    std::sort(byDistance.begin(), byDistance.end());
-
-    const u32 numCasters = static_cast<u32>(Math::Min<SizeType>(byDistance.size(), casters));
-    const Mat4 faceProj = Mat4::Perspective(90.0f, 1.0f, 0.05f, SHADOW_FAR);
-
-    ShadowData shadowData;
-    shadowData.params = Vec4(SHADOW_FAR, 1.0f / (s_shadowFaceSize * 6), 1.0f / (s_shadowFaceSize * SHADOW_CASTERS), soft ? 1.0f : 0.0f);
-
-    // As the viewer moves, the closest lights change. A caster's shadow fades out as it
-    // nears the distance of the first light without one, so when they swap places neither
-    // has any shadow to pop: no flicker while the camera moves.
-    const f32 nextDistance = byDistance.size() > numCasters ? std::sqrt(byDistance[numCasters].first) : 0.0f;
-    for (u32 slot = 0; slot < numCasters; ++slot)
+    for (u32 slot = 0; slot < SHADOW_CASTERS; ++slot)
     {
-        LightData& light = lights[byDistance[slot].second];
-        light.shadowMapIndex = static_cast<i32>(slot);
-        if (byDistance.size() > numCasters)
-        {
-            const f32 band = Math::Max(nextDistance * 0.25f, 0.5f); // fade over the last quarter
-            const f32 t = Math::Clamp((nextDistance - std::sqrt(byDistance[slot].first)) / band, 0.0f, 1.0f);
-            light.shadowStrength = t * t * (3.0f - 2.0f * t);
-        }
-        else
-        {
-            light.shadowStrength = 1.0f;
-        }
-        for (u32 face = 0; face < 6; ++face)
-        {
-            const Mat4 view = Mat4::LookAt(light.position, light.position + SHADOW_FACES[face].dir, SHADOW_FACES[face].up);
-            shadowData.faceMtx[slot * 6 + face] = faceProj * view;
-        }
+        m_impl->slotLight[slot] = -1;
+        m_impl->slotCasters[slot].clear();
     }
-
-    Graphics::UpdateBuffer(m_impl->lightBuffer, BufferData(lights.data(), static_cast<u32>(sizeof(LightData) * lights.size())));
-    Graphics::UpdateBuffer(m_impl->shadowBuffer, BufferData(&shadowData, sizeof(ShadowData)));
 
     Graphics::SetRenderTarget(m_impl->shadowMap, INVALID_GRAPHICS_HANDLE);
     Graphics::ClearDepthStencil(m_impl->shadowMap, GraphicsClearFlags::DEPTH, 1.0f, 0);
+}
 
-    for (u32 slot = 0; slot < numCasters; ++slot)
+u32 Renderer::FindShadowCasters(const Vec3& position, u32 count, i32* outLights, f32* outStrengths) const
+{
+    const auto& lights = m_impl->lights;
+    count = Math::Min<u32>(count, SHADOW_CASTERS);
+
+    // The nearest count + 1 lights: the one after the last caster sets where shadows fade.
+    std::pair<f32, i32> nearest[SHADOW_CASTERS + 1];
+    u32 found = 0;
+    for (SizeType i = 0; i < lights.size(); ++i)
     {
-        const LightData& light = lights[byDistance[slot].second];
-        const u32 ignoreLayers = m_impl->lightShadowIgnore[byDistance[slot].second];
+        const Vec3 delta = Vec3(lights[i].position.x - position.x, lights[i].position.y - position.y, lights[i].position.z - position.z);
+        const std::pair<f32, i32> entry(Vec3::Dot(delta, delta), (i32)i);
+        if (found < count + 1)
+            nearest[found++] = entry;
+        else if (entry < nearest[found - 1])
+            nearest[found - 1] = entry;
+        else
+            continue;
+        std::sort(nearest, nearest + found);
+    }
 
-        for (u32 face = 0; face < 6; ++face)
+    // As the viewer moves, the closest lights change. A caster's shadow fades out as it nears
+    // the distance of the first light without one, so when they swap places neither has any
+    // shadow to pop: no flicker while the camera moves.
+    const u32 casters = Math::Min(found, count);
+    const bool more = found > casters;
+    const f32 nextDistance = more ? std::sqrt(nearest[casters].first) : 0.0f;
+    for (u32 slot = 0; slot < casters; ++slot)
+    {
+        outLights[slot] = nearest[slot].second;
+        if (more)
         {
-            const f32 viewport[] = { (f32)(face * s_shadowFaceSize), (f32)(slot * s_shadowFaceSize), (f32)s_shadowFaceSize, (f32)s_shadowFaceSize };
-            Graphics::SetViewport(viewport);
-
-            ShadowPassData pass;
-            pass.viewProjMtx = shadowData.faceMtx[slot * 6 + face];
-            pass.light = Vec4(light.position.x, light.position.y, light.position.z, SHADOW_FAR);
-            Graphics::UpdateBuffer(m_impl->shadowPassBuffer, BufferData(&pass, sizeof(ShadowPassData)));
-
-            for (const auto& cmd : m_impl->drawCmds)
-            {
-                if (!cmd.castShadows || (cmd.layers & ignoreLayers) != 0)
-                    continue;
-
-                const f32* m = cmd.model.worldMtx.data;
-                const Vec3 toObject = Vec3(m[12], m[13], m[14]) - light.position;
-                if (Vec3::Dot(toObject, toObject) > (SHADOW_FAR + SHADOW_CULL_RADIUS) * (SHADOW_FAR + SHADOW_CULL_RADIUS))
-                    continue;
-                if (!InShadowFace(toObject, SHADOW_FACES[face], SHADOW_CULL_RADIUS))
-                    continue;
-
-                Graphics::UpdateBuffer(m_impl->modelBuffer, BufferData(&cmd.model, sizeof(ModelData)));
-
-                const bool skinned = cmd.animResources != INVALID_GRAPHICS_HANDLE;
-                const GraphicsHandle resourceBindings[] = { m_impl->shadowResources, cmd.animResources };
-                const u64 offset = 0;
-                DrawCommand(skinned ? m_impl->shadowSkinnedPipeline : m_impl->shadowPipeline,
-                    skinned ? 2 : 1, resourceBindings, 1, &cmd.vbuffers, &offset, cmd.ibuffer, cmd.numIndices);
-            }
+            const f32 band = Math::Max(nextDistance * 0.25f, 0.5f); // fade over the last quarter
+            const f32 t = Math::Clamp((nextDistance - std::sqrt(nearest[slot].first)) / band, 0.0f, 1.0f);
+            outStrengths[slot] = t * t * (3.0f - 2.0f * t);
+        }
+        else
+        {
+            outStrengths[slot] = 1.0f;
         }
     }
+    return casters;
+}
+
+void Renderer::SetShadowCaster(u32 slot, i32 lightIndex, f32 strength)
+{
+    auto& lights = m_impl->lights;
+    if (slot >= SHADOW_CASTERS || lightIndex < 0 || lightIndex >= (i32)lights.size())
+        return;
+
+    LightData& light = lights[lightIndex];
+    light.shadowMapIndex = (i32)slot;
+    light.shadowStrength = Math::Clamp(strength, 0.0f, 1.0f);
+    m_impl->slotLight[slot] = lightIndex;
+
+    // The six face cameras, for the pass and for the lit shaders.
+    const Mat4 faceProj = Mat4::Perspective(90.0f, 1.0f, 0.05f, SHADOW_FAR);
+    for (u32 face = 0; face < 6; ++face)
+    {
+        const Mat4 view = Mat4::LookAt(light.position, light.position + SHADOW_FACES[face].dir, SHADOW_FACES[face].up);
+        const Mat4 viewProj = faceProj * view;
+        m_impl->shadowData.faceMtx[slot * 6 + face] = viewProj;
+
+        ShadowPassData pass;
+        pass.viewProjMtx = viewProj;
+        pass.light = Vec4(light.position.x, light.position.y, light.position.z, SHADOW_FAR);
+        memcpy(m_impl->passStaging.data() + (slot * 6 + face) * m_impl->passStride, &pass, sizeof(ShadowPassData));
+    }
+    Graphics::UpdateBuffer(m_impl->passArena, BufferData(m_impl->passStaging.data(), (u32)m_impl->passStaging.size()));
+
+    // The draws this light can reach, once; each face then only tests these.
+    auto& casters = m_impl->slotCasters[slot];
+    casters.clear();
+    const u32 ignoreLayers = m_impl->lightShadowIgnore[lightIndex];
+    const auto& cmds = m_impl->drawCmds;
+    for (SizeType i = 0; i < cmds.size(); ++i)
+    {
+        const auto& cmd = cmds[i];
+        if (!cmd.castShadows || (cmd.layers & ignoreLayers) != 0)
+            continue;
+        const Vec3 delta = Vec3(cmd.center.x - light.position.x, cmd.center.y - light.position.y, cmd.center.z - light.position.z);
+        const f32 reach = SHADOW_FAR + Math::Min(cmd.radius, SHADOW_FAR);
+        if (Vec3::Dot(delta, delta) > reach * reach)
+            continue;
+        casters.push_back((u32)i);
+    }
+}
+
+void Renderer::DrawShadowFace(u32 slot, u32 face)
+{
+    if (slot >= SHADOW_CASTERS || face >= 6 || m_impl->slotLight[slot] < 0)
+        return;
+    const LightData& light = m_impl->lights[m_impl->slotLight[slot]];
+
+    const f32 viewport[] = { (f32)(face * s_shadowFaceSize), (f32)(slot * s_shadowFaceSize), (f32)s_shadowFaceSize, (f32)s_shadowFaceSize };
+    Graphics::SetViewport(viewport);
+
+    const GraphicsHandle resources = m_impl->shadowResources;
+    Graphics::BindResourceRange(resources, "ShadowPassBuffer", m_impl->passArena, (slot * 6 + face) * m_impl->passStride, sizeof(ShadowPassData));
+
+    const auto& cmds = m_impl->drawCmds;
+    for (u32 i : m_impl->slotCasters[slot])
+    {
+        const auto& cmd = cmds[i];
+        const Vec3 toObject = Vec3(cmd.center.x - light.position.x, cmd.center.y - light.position.y, cmd.center.z - light.position.z);
+        if (cmd.radius < SHADOW_FAR && !InShadowFace(toObject, SHADOW_FACES[face], cmd.radius))
+            continue;
+
+        Graphics::BindResourceRange(resources, "ModelBuffer", m_impl->modelArena, cmd.modelOffset, sizeof(ModelData));
+        const bool skinned = cmd.animResources != INVALID_GRAPHICS_HANDLE;
+        const GraphicsHandle resourceBindings[] = { resources, cmd.animResources };
+        const u64 offset = 0;
+        DrawCommand(skinned ? m_impl->shadowSkinnedPipeline : m_impl->shadowPipeline,
+            skinned ? 2 : 1, resourceBindings, 1, &cmd.vbuffers, &offset, cmd.ibuffer, cmd.numIndices);
+    }
+}
+
+void Renderer::EndShadows(bool soft)
+{
+    m_impl->shadowData.params = Vec4(SHADOW_FAR, 1.0f / (s_shadowFaceSize * 6), 1.0f / (s_shadowFaceSize * SHADOW_CASTERS), soft ? 1.0f : 0.0f);
+    auto& lights = m_impl->lights;
+    Graphics::UpdateBuffer(m_impl->lightBuffer, BufferData(lights.data(), static_cast<u32>(sizeof(LightData) * lights.size())));
+    Graphics::UpdateBuffer(m_impl->shadowBuffer, BufferData(&m_impl->shadowData, sizeof(ShadowData)));
 }
 
 const f32* Renderer::GetClearColor()
@@ -1170,6 +1442,7 @@ void RenderContext::Begin(Renderer* renderer, const ::RenderView& view)
 {
     s_renderer = renderer;
     s_view = view;
+    renderer->SetViewFrustum(view.viewProjMtx, view.position);
     s_currentTarget = INVALID_GRAPHICS_HANDLE;
     s_globals.clear();
 }
@@ -1315,6 +1588,38 @@ void RenderContext::DrawShadows(u32 lights, u32 faceSize, bool soft)
     if (!s_renderer)
         return;
     s_renderer->RenderShadows(s_view.position, lights, faceSize, soft);
+    SetTarget(s_currentTarget);
+}
+
+void RenderContext::BeginShadows(u32 faceSize)
+{
+    if (s_renderer)
+        s_renderer->BeginShadows(faceSize);
+}
+
+u32 RenderContext::FindShadowCasters(const Vec3& position, u32 count, i32* outLights, f32* outStrengths)
+{
+    return s_renderer ? s_renderer->FindShadowCasters(position, count, outLights, outStrengths) : 0;
+}
+
+void RenderContext::SetShadowCaster(u32 slot, i32 light, f32 strength)
+{
+    if (s_renderer)
+        s_renderer->SetShadowCaster(slot, light, strength);
+}
+
+void RenderContext::DrawShadowFace(u32 slot, u32 face)
+{
+    PROFILE_SECTION("Shadow Face");
+    if (s_renderer)
+        s_renderer->DrawShadowFace(slot, face);
+}
+
+void RenderContext::EndShadows(bool soft)
+{
+    if (!s_renderer)
+        return;
+    s_renderer->EndShadows(soft);
     SetTarget(s_currentTarget);
 }
 

@@ -1,4 +1,4 @@
-import "core" for Time, Data, DataTarget
+import "core" for Time, Data, DataTarget, Benchmark
 import "device" for Input, Key, MouseButton, Screen
 import "math" for Math, Vec3, Vec4
 import "graphics" for UI
@@ -207,6 +207,58 @@ class Director {
         if (item == "Quit") Screen.quit()
     }
 
+    // --- Benchmark: started with --bench (see Benchmark in core.wren) ---
+    // The Barbarian, deathless, stands in each of these levels while the dead come for him;
+    // each is measured for Benchmark.seconds once it has played for two seconds.
+
+    static benchStops { [["Great Hall", "main", 0], ["Crypt", "main", 1], ["Bone Sanctum", "main", 2], ["The Breach", "deep", 0]] }
+
+    static updateBenchmark(dt) {
+        if (__bench == null) {
+            __bench = 0
+            __benchT = 0
+            __benchOn = false
+            __benchWarped = 0
+            GameState.god = true
+            Screen.vsync = false // measure the frame, not the display's refresh
+            Benchmark.note("Settings: %(Settings.summary) (VSync off while measuring)")
+        }
+        if (__state == "title" || __state == "select") {
+            // Once the title has the hero standing in the hall, start the run with them.
+            __pick = 0
+            if (__t > 1 && __shown == 0) startRun()
+            return
+        }
+        if (__state != "play") {
+            __benchT = 0
+            return
+        }
+        __benchT = __benchT + dt
+        var stop = benchStops[__bench]
+        if (!__benchOn) {
+            // The first stop is the hall the title shows; the others are warped to.
+            if (__benchWarped != __bench) {
+                __benchWarped = __bench
+                warpTo(GameState.campaignById(stop[1]).levels[stop[2]])
+                return
+            }
+            if (__benchT > 2) {
+                Benchmark.begin(stop[0])
+                __benchOn = true
+                __benchT = 0
+            }
+        } else if (__benchT > Benchmark.seconds) {
+            Benchmark.end()
+            __benchOn = false
+            __benchT = 0
+            __bench = __bench + 1
+            if (__bench >= benchStops.count) {
+                __bench = benchStops.count - 1
+                Benchmark.finish()
+            }
+        }
+    }
+
     // --- Settings (graphics options for slower machines, see settings.wren) ---
 
     static settingsWidth { 640 }
@@ -403,6 +455,7 @@ class Director {
 
         Fx.update(dt, (__state != "play" && __state != "fadeIn") || GameState.consoleOpen)
         updateGloom(dt)
+        if (Benchmark.requested) updateBenchmark(dt)
 
         if (__state == "fadeOut") {
             drawWorldHud(dt)

@@ -68,6 +68,10 @@ public:
 	inline const List<u32>& GetTriangles() const { return m_triangles; }
 	inline void SetTriangles(const List<u32>& triangles) { m_triangles = triangles; }
 
+	// Bounding sphere of the vertices, before GetMatrix(); radius 0: not known (never culled).
+	inline const Vec3& GetBoundsCenter() const { return m_boundsCenter; }
+	inline f32 GetBoundsRadius() const { return m_boundsRadius; }
+
 	inline GraphicsHandle GetVertexBuffers() const { return m_vbuffers; }
 	inline GraphicsHandle GetIndexBuffer() const { return m_ibuffer; }
 
@@ -87,6 +91,9 @@ private:
 	List<Vec4i> m_bones;
 	List<Vec4> m_weights;
 	List<u32> m_triangles;
+
+	Vec3 m_boundsCenter = Vec3(0, 0, 0);
+	f32 m_boundsRadius = 0.0f;
 
 	GraphicsHandle m_vbuffers = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_ibuffer = INVALID_GRAPHICS_HANDLE;

@@ -59,8 +59,18 @@ struct ResourceBindingImpl
         ResourceBindingAccess access = ResourceBindingAccess::STATIC;
 
         GraphicsHandle handle = INVALID_GRAPHICS_HANDLE;
+        u32 offset = 0; // uniform buffers: the bound range (size 0: the whole buffer)
+        u32 size = 0;
     };
     HashMap<String, Data> resources;
+    u32 version = 0; // bumped when a name is added, so pipelines re-resolve their slots
+};
+
+// A pipeline's slot for one entry of a resource binding: resolved once, then reused every draw.
+struct ResolvedResource
+{
+    const ResourceBindingImpl::Data* data = nullptr;
+    GLint slot = -1; // uniform buffer binding point or texture unit; -1: not in this shader
 };
 
 // One vertex input, kept for contexts without ES 3.1's separate attribute format, where
@@ -90,8 +100,17 @@ struct PipelineImpl
     bool blendEnable = true;
     GLenum blendDst = GL_ONE_MINUS_SRC_ALPHA;
 
-    GLuint bufferCount = 0;
+    // Slots the shader uses, by name: binding points (shared by every pipeline, so a buffer
+    // bound once serves them all) and texture units (this shader's own). -1: not declared.
+    HashMap<String, GLint> blockSlots;
+    HashMap<String, GLint> textureSlots;
     GLuint textureCount = 0;
+    struct Resolved { u32 version = ~0u; List<ResolvedResource> entries; };
+    HashMap<GraphicsHandle, Resolved> resolved; // per resource binding
+
+    // Vertex array state, kept with the pipeline that owns the array.
+    GLuint vertexBuffers[MAX_BOUND_VERTEX_BUFFERS] = {};
+    GLuint indexBuffer = 0;
 };
 
 class GraphicsOpenGL

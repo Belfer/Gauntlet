@@ -102,6 +102,31 @@ Whole text files. Paths can start with a prefix such as `[assets]`, `[project]` 
 | `File.writeTextFile(filename, text)` | Writes `text` to the file, replacing it. Returns whether it worked. |
 | `File.exists(filename)` | Whether the file exists. |
 
+## Benchmark
+
+Timed runs for comparing machines and settings. Start the game with `--bench [seconds]` (for example `Dungeon --bench 8`); a script then walks through the parts it wants measured. `finish()` writes the report to the log and to `[save]/bench.txt` and quits. The report has the GPU, your notes and, for each part, the frame times (average, p50, p95, p99, max), draw calls, triangles, buffer uploads and binds per frame, time per profiler category and the slowest profiler scopes. All members are static.
+
+| Member | Description |
+|---|---|
+| `Benchmark.requested` | Whether the game was started with `--bench`. |
+| `Benchmark.seconds` | How long to measure each part: the number after `--bench`, or 10. |
+| `Benchmark.begin(name)` | Starts measuring a part called `name`. |
+| `Benchmark.end()` | Stops measuring the current part. |
+| `Benchmark.note(text)` | Adds a line to the report's header, such as the settings used. |
+| `Benchmark.finish()` | Writes the report and quits. |
+
+```wren
+if (Benchmark.requested) {
+    Benchmark.note("Shadows: 2 lights")
+    Benchmark.begin("Great Hall")
+    // ... Benchmark.seconds later:
+    Benchmark.end()
+    Benchmark.finish()
+}
+```
+
+Dungeon's benchmark (in [director.wren](https://github.com/Belfer/Gauntlet/blob/main/demo/assets/Scripts/director.wren)) starts a run with god mode on and VSync off, and measures the Great Hall, the Crypt, the Bone Sanctum and The Breach.
+
 ## Timer
 
 A stopwatch on the real clock, not affected by `Time.scale`.

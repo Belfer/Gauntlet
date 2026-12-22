@@ -58,6 +58,18 @@ class Data {
     foreign static declareString(name, value, target, description)
 }
 
+// Repeatable performance runs. Start the game with --bench [seconds]: the game's scripts
+// measure the parts they choose between begin and end, and finish writes [save]/bench.txt
+// (frame times, time per category, the costliest scopes, GPU work) and quits.
+class Benchmark {
+    foreign static requested               // the game was started with --bench
+    foreign static seconds                 // how long to measure each part (default 10)
+    foreign static begin(name)
+    foreign static end()
+    foreign static finish()
+    foreign static note(text)              // a line for the report's header, e.g. the settings used
+}
+
 class File {
     foreign static readTextFile(filename)
     foreign static writeTextFile(filename, text)

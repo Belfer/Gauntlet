@@ -65,6 +65,13 @@ public:
 	// Torch shadow maps for the nearest lights (at most 4; 0 turns them off), each cube face
 	// faceSize pixels square (128 to 1024), with soft (PCF) or hard edges.
 	static void DrawShadows(u32 lights = 4, u32 faceSize = 512, bool soft = true);
+	// The same, step by step, for pipelines that choose their own casters (see Renderer):
+	// BeginShadows, then per caster SetShadowCaster and DrawShadowFace for its faces, then EndShadows.
+	static void BeginShadows(u32 faceSize);
+	static u32 FindShadowCasters(const Vec3& position, u32 count, i32* outLights, f32* outStrengths);
+	static void SetShadowCaster(u32 slot, i32 light, f32 strength);
+	static void DrawShadowFace(u32 slot, u32 face);
+	static void EndShadows(bool soft); // also binds the target that was bound before
 	static void SetupCamera();
 	// Mesh renderers whose layers share a bit with layerMask; overrideMaterial replaces their materials.
 	static void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);

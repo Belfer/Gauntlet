@@ -2,6 +2,7 @@
 // ambient and distance fog. Include it in the PIXEL part, after these inputs:
 //   in vec3 Frag_Position; in float Frag_ViewDist;
 //   flat in vec4 Frag_FrameParams; flat in float Frag_ReceiveShadows; flat in float Frag_LightCount;
+//   flat in ivec4 Frag_LightIndices; (the lights that reach the object, from ModelBuffer)
 
 struct Light
 {
@@ -100,11 +101,12 @@ float Flicker(int index)
 vec3 ShadeLights(vec3 N, vec3 albedo)
 {
     vec3 Lo = vec3(0.0);
-    // Every active light is shaded per pixel, so lighting stays continuous across
-    // neighbouring objects (a per-object light list leaves seams between tiles).
-    int count = min(int(Frag_LightCount + 0.5), NUM_LIGHTS);
-    for (int index = 0; index < count; index++)
+    // The lights whose range reaches this object (the renderer finds them, up to 16, packed four
+    // to an int). All of them, not the nearest few, so neighbouring objects never show seams.
+    int count = min(int(Frag_LightCount + 0.5), 16);
+    for (int i = 0; i < count; i++)
     {
+        int index = (Frag_LightIndices[i >> 2] >> ((i & 3) * 8)) & 255;
         Light light = Lights[index];
 
         vec3 toLight = light.position - Frag_Position;

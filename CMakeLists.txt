@@ -1,6 +1,6 @@
 cmake_minimum_required (VERSION 3.22)
 
-project (Gauntlet VERSION 1.0.0 LANGUAGES C CXX)
+project (Gauntlet VERSION 1.0.1 LANGUAGES C CXX)
 
 # The project the player runs when started without one, and the one the start screen lists
 # on a fresh checkout.

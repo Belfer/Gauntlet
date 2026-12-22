@@ -6,6 +6,7 @@
 
 #include <cereal/archives/json.hpp>
 #include <cereal/archives/portable_binary.hpp>
+#include <cmath>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -36,6 +37,26 @@ bool Resource<Mesh>::Load(const String& filename, Mesh& data)
 
     cereal::PortableBinaryInputArchive archive(stream);
     archive(cereal::make_nvp("mesh", data));
+
+    // Bounding sphere: the box's centre, and the farthest vertex from it.
+    if (!data.m_vertices.empty())
+    {
+        Vec3 lo = data.m_vertices[0], hi = data.m_vertices[0];
+        for (const Vec3& p : data.m_vertices)
+        {
+            lo = Vec3(Math::Min(lo.x, p.x), Math::Min(lo.y, p.y), Math::Min(lo.z, p.z));
+            hi = Vec3(Math::Max(hi.x, p.x), Math::Max(hi.y, p.y), Math::Max(hi.z, p.z));
+        }
+        const Vec3 c = Vec3((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f, (lo.z + hi.z) * 0.5f);
+        f32 r2 = 0.0f;
+        for (const Vec3& p : data.m_vertices)
+        {
+            const Vec3 d = Vec3(p.x - c.x, p.y - c.y, p.z - c.z);
+            r2 = Math::Max(r2, Vec3::Dot(d, d));
+        }
+        data.m_boundsCenter = c;
+        data.m_boundsRadius = Math::Max(std::sqrt(r2), 0.001f);
+    }
 
     // Build graphic components
     List<Mesh::Vertex> vertices;

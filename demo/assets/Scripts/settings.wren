@@ -1,5 +1,6 @@
 import "core" for Data, DataTarget
 import "device" for Screen
+import "graphics" for Graphics
 import "render" for ForwardPipeline
 import "fx" for Fx
 import "math" for Math
@@ -62,6 +63,31 @@ class Settings {
     }
 
     static set(i, v) { Data.setInt(options[i][1], v, DataTarget.player) }
+
+    // On the first launch, a preset to suit the graphics chip: Low on the integrated and mobile
+    // GPUs Chromebooks and small laptops have, and on software renderers; Medium on other Intel.
+    static detect() {
+        if (Data.getBool("Graphics Detected", false, DataTarget.player)) return
+        Data.setBool("Graphics Detected", true, DataTarget.player)
+        var k = suggested(Graphics.deviceName)
+        for (j in 0..3) set(j + 1, presets[k][j])
+    }
+
+    static suggested(device) {
+        var weak = ["virgl", "llvmpipe", "softpipe", "SwiftShader", "Mali", "PowerVR", "Adreno", "Vivante", "VideoCore", "V3D", "UHD Graphics 6", "HD Graphics 5", "HD Graphics 4", "Bay Trail", "Gemini Lake", "Jasper Lake", "GLK", "JSL", "APL"]
+        for (w in weak) {
+            if (device.contains(w)) return 0
+        }
+        if (device.contains("Intel")) return 1
+        return 2
+    }
+
+    // A one-line summary, for benchmark reports.
+    static summary {
+        var parts = []
+        for (i in 0...count) parts.add("%(name(i)) %(label(i))")
+        return parts.join(", ")
+    }
 
     // Puts every setting into effect: at start (game.wren) and after each change.
     static apply() {

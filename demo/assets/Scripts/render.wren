@@ -42,10 +42,27 @@ class ForwardPipeline is RenderPipeline {
         _outlineMask = Material.new("[assets]/Shaders/Post/OutlineMask.shader")
     }
 
+    // Torch shadows. The engine finds the nearest lights and culls what each cube face draws;
+    // the pipeline decides how many cast and at what quality. With none, the atlas is still
+    // cleared and the lit shaders told so.
+    drawShadows(context) {
+        context.beginShadows(ForwardPipeline.shadowSize)
+        if (ForwardPipeline.shadowLights > 0) {
+            var casters = context.shadowCasters(context.viewPosition, ForwardPipeline.shadowLights)
+            var slot = 0
+            while (slot * 2 < casters.count) {
+                context.setShadowCaster(slot, casters[slot * 2], casters[slot * 2 + 1])
+                for (face in 0...6) context.drawShadowFace(slot, face)
+                slot = slot + 1
+            }
+        }
+        context.endShadows(ForwardPipeline.shadowSoft)
+    }
+
     render(context, camera) {
         var hdr = context.temporary(camera.isSceneView ? 1 : ForwardPipeline.renderScale, true)
 
-        context.drawShadows(ForwardPipeline.shadowLights, ForwardPipeline.shadowSize, ForwardPipeline.shadowSoft)
+        drawShadows(context)
         context.setTarget(hdr)
         context.clearBackground()
         context.setupCamera()

@@ -55,6 +55,7 @@ All members are static.
 | Method | Description |
 |---|---|
 | `Graphics.debugLine(a, b, color, lifespan)` | Draws a line from `a` to `b` (`Vec3`) for `lifespan` seconds. `color` is a packed 32-bit number, such as `0xFFFFFFFF` for white. Pipelines draw debug lines with `RenderContext.drawGizmos()`. |
+| `Graphics.deviceName` | The GPU, as its driver names it, such as `"NVIDIA GeForce RTX 2070"` or `"virgl"`. The demo uses it to pick a quality preset on first launch. |
 | `Graphics.getColorBufferFormat()` | The colour buffer's format, a `TextureFormat`. |
 | `Graphics.getDepthBufferFormat()` | The depth buffer's format, a `TextureFormat`. |
 
@@ -114,6 +115,33 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 | `RenderContext.drawSky()` | Draws the sky. |
 | `RenderContext.drawParticles()` | Draws the particles. |
 | `RenderContext.drawGizmos()` | Draws debug lines. |
+
+### Shadow steps
+
+`drawShadows` is built from these steps, so a pipeline can run the shadow pass itself: pick which lights cast, skip faces, or use its own rules. The spatial work (finding lights, culling casters per face) runs in C++; a script only makes a few calls per light.
+
+| Method | Description |
+|---|---|
+| `RenderContext.viewPosition` | The camera's position, a `Vec3`. |
+| `RenderContext.beginShadows(faceSize)` | Sizes the shadow atlas to `faceSize` pixels per cube face (128 to 1024), binds it and clears it. Call it every frame, even with no casters, so last frame's shadows are gone. |
+| `RenderContext.shadowCasters(position, count)` | The `count` lights (at most 4) nearest `position` that cast shadows, as a flat list `[light, strength, light, strength, ...]`. `strength` fades a light's shadow out as it leaves the set, so shadows don't pop. |
+| `RenderContext.setShadowCaster(slot, light, strength)` | Makes `light` the caster in atlas row `slot` (0 to 3), and finds the renderers in its range. |
+| `RenderContext.drawShadowFace(slot, face)` | Draws one cube face (0 to 5: +X, -X, +Y, -Y, +Z, -Z) of the light in `slot`, culling renderers outside that face. |
+| `RenderContext.endShadows(soft)` | Sends the casters to the lit shaders, with soft or hard edges, and rebinds the last target. |
+
+```wren
+drawShadows(context) {
+    context.beginShadows(512)
+    var casters = context.shadowCasters(context.viewPosition, 2)
+    var slot = 0
+    while (slot * 2 < casters.count) {
+        context.setShadowCaster(slot, casters[slot * 2], casters[slot * 2 + 1])
+        for (face in 0...6) context.drawShadowFace(slot, face)
+        slot = slot + 1
+    }
+    context.endShadows(true)
+}
+```
 
 ### Full-screen passes
 

@@ -6,6 +6,7 @@
 #include "gauntlet/engine/core/input.hpp"
 #include "gauntlet/engine/core/data.hpp"
 #include "gauntlet/engine/core/profiler.hpp"
+#include "gauntlet/engine/core/benchmark.hpp"
 #include "gauntlet/engine/core/file.hpp"
 #include "gauntlet/engine/core/math.hpp"
 #include "gauntlet/engine/core/ecs.hpp"
@@ -240,6 +241,112 @@ static void WrenError(WrenVM* vm, WrenErrorType errorType, const char* module, c
 	s_error = true;
 }
 
+// Wren's allocator. Scripts make many small, short-lived objects (a Vec3 from each maths
+// operation), and every collection frees them all; the C allocator made both slow. Blocks up to
+// 256 bytes come from free lists of 16-byte size classes, carved from 64 KB chunks that are kept
+// for reuse. A 16-byte header holds the class (and the size of larger blocks, which go to malloc).
+namespace WrenHeap
+{
+	constexpr size_t HEADER = 16;
+	constexpr size_t STEP = 16;
+	constexpr u32 CLASSES = 16;
+	constexpr u8 LARGE = 0xFF;
+	constexpr size_t CHUNK = 64 * 1024;
+
+	struct FreeBlock { FreeBlock* next; };
+	FreeBlock* s_free[CLASSES] = {};
+
+	void* AllocSmall(u32 c)
+	{
+		if (!s_free[c])
+		{
+			const size_t block = HEADER + (c + 1) * STEP;
+			u8* chunk = static_cast<u8*>(malloc(CHUNK));
+			if (!chunk)
+				return nullptr;
+			for (size_t at = 0; at + block <= CHUNK; at += block)
+			{
+				FreeBlock* b = reinterpret_cast<FreeBlock*>(chunk + at);
+				b->next = s_free[c];
+				s_free[c] = b;
+			}
+		}
+		FreeBlock* b = s_free[c];
+		s_free[c] = b->next;
+		u8* base = reinterpret_cast<u8*>(b);
+		base[0] = (u8)c;
+		return base + HEADER;
+	}
+
+	size_t Usable(void* p)
+	{
+		const u8* base = static_cast<u8*>(p) - HEADER;
+		if (base[0] == LARGE)
+			return *reinterpret_cast<const size_t*>(base + 8);
+		return (base[0] + 1) * STEP;
+	}
+
+	void Free(void* p)
+	{
+		u8* base = static_cast<u8*>(p) - HEADER;
+		if (base[0] == LARGE)
+		{
+			free(base);
+			return;
+		}
+		const u8 c = base[0]; // read before the link below overwrites it
+		FreeBlock* b = reinterpret_cast<FreeBlock*>(base);
+		b->next = s_free[c];
+		s_free[c] = b;
+	}
+
+	void* Reallocate(void* ptr, size_t newSize, void*)
+	{
+		if (newSize == 0)
+		{
+			if (ptr)
+				Free(ptr);
+			return nullptr;
+		}
+
+		size_t usable = 0;
+		if (ptr)
+		{
+			usable = Usable(ptr);
+			if (newSize <= usable)
+				return ptr;
+			u8* base = static_cast<u8*>(ptr) - HEADER;
+			if (base[0] == LARGE)
+			{
+				u8* grown = static_cast<u8*>(realloc(base, HEADER + newSize));
+				if (!grown)
+					return nullptr;
+				*reinterpret_cast<size_t*>(grown + 8) = newSize;
+				return grown + HEADER;
+			}
+		}
+
+		void* q = nullptr;
+		if (newSize <= CLASSES * STEP)
+			q = AllocSmall((u32)((newSize - 1) / STEP));
+		else
+		{
+			u8* base = static_cast<u8*>(malloc(HEADER + newSize));
+			if (!base)
+				return nullptr;
+			base[0] = LARGE;
+			*reinterpret_cast<size_t*>(base + 8) = newSize;
+			q = base + HEADER;
+		}
+		if (ptr && q)
+		{
+			memcpy(q, ptr, usable < newSize ? usable : newSize);
+			Free(ptr);
+		}
+		return q;
+	}
+}
+
 void Script::CreateVm()
 {
 	s_nativeBases.clear();
@@ -253,6 +360,7 @@ void Script::CreateVm()
 	config.bindForeignClassFn = WrenBindForeignClass;
 	config.bindForeignMethodFn = WrenBindForeignMethod;
 	config.loadModuleFn = WrenLoadModule;
+	config.reallocateFn = WrenHeap::Reallocate;
 	config.initialHeapSize = 1024LL * 1024 * 32;
 	config.minHeapSize = 1024LL * 1024 * 16;
 	config.heapGrowthPercent = 80;
@@ -1042,6 +1150,17 @@ void Script::BindApi()
 
 	Script::BeginModule("core");
 	{
+		Script::BeginClass("Benchmark");
+		{
+			Script::BindCFunction(true, "requested", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Benchmark::IsRequested()); });
+			Script::BindCFunction(true, "seconds", [](WrenVM* vm) { ScriptArg<f32>::Set(vm, 0, Benchmark::GetSeconds()); });
+			Script::BindCFunction(true, "begin(_)", [](WrenVM* vm) { Benchmark::Begin(ScriptArg<String>::Get(vm, 1)); });
+			Script::BindCFunction(true, "end()", [](WrenVM* vm) { Benchmark::End(); });
+			Script::BindCFunction(true, "finish()", [](WrenVM* vm) { Benchmark::Finish(); });
+			Script::BindCFunction(true, "note(_)", [](WrenVM* vm) { Benchmark::Note(ScriptArg<String>::Get(vm, 1)); });
+		}
+		Script::EndClass();
+
 		Script::BeginClass("Time");
 		{
 			Script::BindFunction<decltype(&Time::GetTime), &Time::GetTime>(true, "time");
@@ -1436,6 +1555,7 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Graphics::GetDepthBufferFormat), &Graphics::GetDepthBufferFormat>(true, "getDepthBufferFormat()");
 
 			Script::BindFunction<decltype(&Graphics::DebugLine), &Graphics::DebugLine>(true, "debugLine(_,_,_,_)");
+			Script::BindCFunction(true, "deviceName", [](WrenVM* vm) { ScriptArg<String>::Set(vm, 0, String(Graphics::GetDeviceName())); });
 		}
 		Script::EndClass();
 
@@ -1554,6 +1674,33 @@ void Script::BindApi()
 				{
 					RenderContext::SetGlobalTexture(ScriptArg<String>::Get(vm, 1), GetTarget(vm, 2));
 				});
+			// The shadow pass, step by step (RenderContext.drawShadows does all of it at once).
+			Script::BindCFunction(true, "viewPosition", [](WrenVM* vm) { ScriptArg<Vec3>::Set(vm, 0, RenderContext::GetView().position); });
+			Script::BindCFunction(true, "beginShadows(_)", [](WrenVM* vm) { RenderContext::BeginShadows((u32)ScriptArg<f32>::Get(vm, 1)); });
+			Script::BindCFunction(true, "shadowCasters(_,_)", [](WrenVM* vm)
+				{
+					i32 lights[4];
+					f32 strengths[4];
+					const u32 count = RenderContext::FindShadowCasters(ScriptArg<Vec3>::Get(vm, 1), (u32)ScriptArg<f32>::Get(vm, 2), lights, strengths);
+					wrenEnsureSlots(vm, 2);
+					wrenSetSlotNewList(vm, 0);
+					for (u32 i = 0; i < count; ++i)
+					{
+						wrenSetSlotDouble(vm, 1, (double)lights[i]);
+						wrenInsertInList(vm, 0, -1, 1);
+						wrenSetSlotDouble(vm, 1, (double)strengths[i]);
+						wrenInsertInList(vm, 0, -1, 1);
+					}
+				});
+			Script::BindCFunction(true, "setShadowCaster(_,_,_)", [](WrenVM* vm)
+				{
+					RenderContext::SetShadowCaster((u32)ScriptArg<f32>::Get(vm, 1), (i32)ScriptArg<f32>::Get(vm, 2), ScriptArg<f32>::Get(vm, 3));
+				});
+			Script::BindCFunction(true, "drawShadowFace(_,_)", [](WrenVM* vm)
+				{
+					RenderContext::DrawShadowFace((u32)ScriptArg<f32>::Get(vm, 1), (u32)ScriptArg<f32>::Get(vm, 2));
+				});
+			Script::BindCFunction(true, "endShadows(_)", [](WrenVM* vm) { RenderContext::EndShadows(ScriptArg<bool>::Get(vm, 1)); });
 			Script::BindCFunction(true, "blit(_,_,_)", [](WrenVM* vm)
 				{
 					const Material* material = GetMaterial(vm, 3);

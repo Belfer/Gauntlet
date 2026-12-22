@@ -79,6 +79,7 @@ foreign class CpuAccessFlags {
 }
 
 class Graphics {
+    foreign static deviceName                  // the GPU, as its driver names it
     foreign static getColorBufferFormat()
     foreign static getDepthBufferFormat()
     
@@ -175,6 +176,21 @@ class RenderContext {
 
     foreign static drawShadows()                        // torch shadow maps; call before drawing lit geometry
     foreign static drawShadows(lights, faceSize, soft)  // the same, for the nearest lights (0 to 4; 0: none), faces 128 to 1024 px, soft or hard edges
+    // The shadow pass step by step, for pipelines that pick their own casters:
+    //   context.beginShadows(512)
+    //   var casters = context.shadowCasters(context.viewPosition, 2) // [light, strength, light, strength...]
+    //   for (slot in 0...casters.count / 2) {
+    //       context.setShadowCaster(slot, casters[slot * 2], casters[slot * 2 + 1])
+    //       for (face in 0...6) context.drawShadowFace(slot, face)
+    //   }
+    //   context.endShadows(true)
+    // Finding the lights and culling what each face draws happen in the engine.
+    foreign static viewPosition                         // the camera's position
+    foreign static beginShadows(faceSize)               // binds and clears the shadow atlas
+    foreign static shadowCasters(position, count)       // the nearest lights (at most 4) and how strongly each casts
+    foreign static setShadowCaster(slot, light, strength) // the light that casts into atlas row slot (0 to 3)
+    foreign static drawShadowFace(slot, face)           // one cube face (0 to 5: +X -X +Y -Y +Z -Z)
+    foreign static endShadows(soft)                     // sends the casters to the lit shaders; rebinds the last target
     foreign static setupCamera()
     foreign static drawRenderers(queue, layerMask, material) // material: null, or one to draw them all with
     foreign static drawSky()

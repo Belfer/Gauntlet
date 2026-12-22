@@ -24,7 +24,19 @@ public:
 
 	// Renders torch shadow maps for the lights nearest viewPos. Call after
 	// UpdateLights and CollectDrawCommands, before binding the view's target.
+	// The steps it takes, which render pipelines can also take themselves (RenderContext):
 	void RenderShadows(const Vec3& viewPos, u32 casters, u32 faceSize, bool soft);
+	// Binds and clears the shadow atlas (remade if faceSize changed); no light casts yet.
+	void BeginShadows(u32 faceSize);
+	// The count (at most 4) lights nearest position, nearest first, and how strongly each should
+	// cast: shadows fade out as a light nears the distance of the next one, so they never pop.
+	u32 FindShadowCasters(const Vec3& position, u32 count, i32* outLights, f32* outStrengths) const;
+	// Makes a light cast into atlas row slot: its face cameras, and the draws it can reach.
+	void SetShadowCaster(u32 slot, i32 light, f32 strength);
+	// Draws one cube face of a slot's light (0..5: +X -X +Y -Y +Z -Z), culled to that face.
+	void DrawShadowFace(u32 slot, u32 face);
+	// Sends the casters to the lit shaders. soft: 3x3 filtered edges.
+	void EndShadows(bool soft);
 
 	void BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight);
 
@@ -42,6 +54,7 @@ public:
 	static void ClearOutput();
 
 	// Used by RenderContext.
+	void SetViewFrustum(const Mat4& viewProjMtx, const Vec3& viewPos); // culling and sorting for DrawRenderers
 	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);
 	GraphicsHandle GetGlobalResources() const;
 	GraphicsHandle GetMaterialBuffer() const;

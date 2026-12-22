@@ -108,5 +108,11 @@ void ImGuiImpl::EndFrame()
     Graphics::SetRenderTarget(renderTarget, depthStencil);
 
     ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    // Nothing to draw (the game, most frames): skip the backend, which reads back and restores
+    // the whole GL state; on virtualised drivers every read waits for the GPU.
+    ImDrawData* drawData = ImGui::GetDrawData();
+    if (!drawData || drawData->TotalVtxCount == 0)
+        return;
+    ImGui_ImplOpenGL3_RenderDrawData(drawData);
+    Graphics::InvalidateState(); // it changed GL state behind the backend's back
 }
