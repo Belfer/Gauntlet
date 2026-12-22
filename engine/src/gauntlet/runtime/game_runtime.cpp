@@ -190,13 +190,15 @@ void Runtime::Shutdown()
 
 	Script::Shutdown();
 	ImGuiImpl::Shutdown();
+	// Meshes, textures and sounds free their GPU and audio objects, so this goes while the GL
+	// context and the audio device still exist (Mesa crashes on GL calls without a context).
+	ResourceManager::Shutdown();
 	Graphics::Shutdown();
 	Physics::Shutdown();
 	Audio::Shutdown();
 	Input::Shutdown(Window::GetDevicePtr());
 	Window::Destroy();
 	Data::Shutdown();
-	ResourceManager::Shutdown();
 
 #ifdef MEMORY_CUSTOM_CONTAINERS
 	Memory::Shutdown();
