@@ -4,6 +4,7 @@ import "graphics" for Graphics
 import "render" for ForwardPipeline
 import "fx" for Fx
 import "math" for Math
+import "dressing" for Dresser
 
 // Graphics settings for slower machines, chosen in the Settings menu (title screen and pause
 // menu, see Director) and kept in the player's save. Each option is a list of choices; the
@@ -17,12 +18,14 @@ class Settings {
             ["Resolution", "Render Scale", ["50\%", "75\%", "100\%"], 2, "Draws the scene smaller and scales it up. Big savings on weak graphics chips."],
             ["Bloom", "Bloom", ["Off", "On"], 1, "The glow around fire, magic and bright lights."],
             ["Particles", "Particles", ["Low", "Medium", "High"], 2, "Embers, sparks, dust and smoke."],
+            ["Detail", "Detail", ["Low", "Medium", "High"], 2, "Clutter around the levels: candles, crates, shelves, rubble."],
             ["VSync", "VSync", ["Off", "On"], 1, "Waits for the screen's refresh: no tearing, but caps the frame rate."]
         ]
     }
 
-    // The quality options each preset picks (Shadows, Resolution, Bloom, Particles).
-    static presets { [[1, 1, 0, 0], [2, 2, 1, 1], [3, 2, 1, 2]] }
+    // The quality options each preset picks (Shadows, Resolution, Bloom, Particles, Detail).
+    static presets { [[1, 1, 0, 0, 0], [2, 2, 1, 1, 1], [3, 2, 1, 2, 2]] }
+    static quality { presets[0].count }
 
     static count { options.count }
     static name(i) { options[i][0] }
@@ -41,7 +44,7 @@ class Settings {
         var p = presets
         for (k in 0...p.count) {
             var same = true
-            for (j in 0..3) {
+            for (j in 0...quality) {
                 if (value(j + 1) != p[k][j]) same = false
             }
             if (same) return k
@@ -55,7 +58,7 @@ class Settings {
         if (i == 0) {
             // Custom is only ever what the options add up to, never a choice of its own.
             var k = (preset == 3 ? (dir > 0 ? 0 : 2) : (preset + dir + 3) % 3)
-            for (j in 0..3) set(j + 1, presets[k][j])
+            for (j in 0...quality) set(j + 1, presets[k][j])
         } else {
             set(i, (value(i) + dir + n) % n)
         }
@@ -67,10 +70,23 @@ class Settings {
     // On the first launch, a preset to suit the graphics chip: Low on the integrated and mobile
     // GPUs Chromebooks and small laptops have, and on software renderers; Medium on other Intel.
     static detect() {
+        // Saves from before Detail existed: give it the detail of the preset the rest matches.
+        if (Data.getInt("Detail", -1, DataTarget.player) < 0) {
+            var k = 2
+            var p = presets
+            for (i in 0...p.count) {
+                var same = true
+                for (j in 0...quality - 1) {
+                    if (value(j + 1) != p[i][j]) same = false
+                }
+                if (same) k = i
+            }
+            Data.setInt("Detail", p[k][quality - 1], DataTarget.player)
+        }
         if (Data.getBool("Graphics Detected", false, DataTarget.player)) return
         Data.setBool("Graphics Detected", true, DataTarget.player)
         var k = suggested(Graphics.deviceName)
-        for (j in 0..3) set(j + 1, presets[k][j])
+        for (j in 0...quality) set(j + 1, presets[k][j])
     }
 
     static suggested(device) {
@@ -98,6 +114,7 @@ class Settings {
         ForwardPipeline.renderScale = [0.5, 0.75, 1][value(2)]
         ForwardPipeline.bloom = value(3) == 1
         Fx.particleScale = [0.35, 0.65, 1][value(4)]
-        Screen.vsync = value(5) == 1
+        Dresser.detail = value(5)
+        Screen.vsync = value(6) == 1
     }
 }
