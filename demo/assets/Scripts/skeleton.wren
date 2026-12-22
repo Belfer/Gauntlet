@@ -2,7 +2,7 @@ import "random" for Random
 import "core" for Time
 import "device" for Input, Key
 import "math" for Math, Vec3, Quat, Mat4
-import "physics" for Physics, CollisionFlags
+import "physics" for Physics, CollisionFlags, Navigation
 import "framework" for GameObject, Transform, Camera, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 import "enemy" for Enemy, EnemyState
 import "player" for Player, PlayerState
@@ -69,6 +69,37 @@ class Skeleton is Enemy {
         }
     }
 
+    // The way towards goal along the navigation mesh, as a flat unit direction: the path is asked
+    // for a couple of times a second (or when the goal moves), and followed corner by corner.
+    // Without a mesh (or a way), it heads straight at the goal.
+    steerTo(goal) {
+        var pos = transform.position
+        _pathTimer = (_pathTimer == null ? 0 : _pathTimer) - Time.deltaTime
+        if (_path == null || _pathTimer <= 0 || (_pathGoal - goal).magnitude > 1.5) {
+            _pathTimer = 0.4 + __rng.float() * 0.2 // spread the skeletons' requests over frames
+            _pathGoal = goal
+            _path = Navigation.findPath(pos, goal)
+            _pathIndex = 1 // the first point is where it stands
+        }
+        while (_pathIndex < _path.count) {
+            var d = _path[_pathIndex] - pos
+            d.y = 0
+            if (d.magnitude > 0.5) break
+            _pathIndex = _pathIndex + 1
+        }
+        var next = _pathIndex < _path.count ? _path[_pathIndex] : goal
+        var dir = next - pos
+        dir.y = 0
+        return dir.magnitude > 0.05 ? dir.normalized : Vec3.new(0, 0, 0)
+    }
+
+    // A reachable spot a few metres away to wander to, or a random heading without a mesh.
+    pickRoam() {
+        _roamGoal = Navigation.randomPoint(transform.position, 5)
+        _path = null
+        move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
+    }
+
     faceTarget() {
         if (target != null) {
             var d = target.transform.position - transform.position
@@ -84,9 +115,7 @@ class Skeleton is Enemy {
             _timer = __rng.float()
 
             state = __rng.int(EnemyState.idle, EnemyState.roaming + 1)
-            if (state == EnemyState.roaming) {
-                move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
-            }
+            if (state == EnemyState.roaming) pickRoam()
          }
          // A player who walks up gets noticed even while idling.
          super.update_roaming()
@@ -104,8 +133,14 @@ class Skeleton is Enemy {
                 move = Vec3.new(0, 0, 0)
 
             } else if (state == EnemyState.roaming) {
-                move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
+                pickRoam()
             }
+        }
+
+        if (state == EnemyState.roaming && _roamGoal != null) {
+            var left = _roamGoal - transform.position
+            left.y = 0
+            move = left.magnitude > 0.5 ? steerTo(_roamGoal) : Vec3.new(0, 0, 0)
         }
 
         alignToMove()
@@ -114,10 +149,7 @@ class Skeleton is Enemy {
     update_seeking() {
         super.update_seeking()
 
-        if (target != null) {
-            move = (target.transform.position - transform.position).normalized
-            move.y = 0
-        }
+        if (target != null) move = steerTo(target.transform.position)
 
         alignToMove()
     }
@@ -446,10 +478,13 @@ class SkeletonMelee is Skeleton {
         }
 
         if (target != null) {
-            move = target.transform.position - transform.position
-            move.y = 0
-            move = targetDistance < attackDistance * 0.8 ? Vec3.new(0, 0, 0) : move.normalized
-            faceTarget()
+            // Around walls and lava along the navigation mesh; close in, it squares up to the hero.
+            move = targetDistance < attackDistance * 0.8 ? Vec3.new(0, 0, 0) : steerTo(target.transform.position)
+            if (targetDistance < 3) {
+                faceTarget()
+            } else {
+                alignToMove()
+            }
         }
 
         animator.looping = true
