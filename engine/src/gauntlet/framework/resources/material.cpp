@@ -192,7 +192,7 @@ void Material::BuildPipeline()
 }
 
 template<>
-bool Resource<Material>::Save(const String& filename, const Material& data)
+bool Resource<Material>::Save(const String& filename, const Material& data, const AssetHeader& header)
 {
     // Serialize data
     std::ofstream stream(File::GetPath(filename));
@@ -200,6 +200,7 @@ bool Resource<Material>::Save(const String& filename, const Material& data)
         return false;
 
     cereal::JSONOutputArchive archive(stream);
+    archive(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
     archive(cereal::make_nvp("material", data));
 
     return true;

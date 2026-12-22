@@ -1247,10 +1247,10 @@ void main()
 )";
         Shader shader;
         shader.Build(TONEMAP_SRC);
-        Resource<Shader> shaderRes(Resource<Shader>::MakeHandle("[engine]/BuiltinTonemap.shader"), shader);
+        Resource<Shader> shaderRes = Resource<Shader>::Create(shader, "[engine]/BuiltinTonemap.shader");
         Material material;
         material.SetShader(shaderRes);
-        s_tonemap = Resource<Material>(Resource<Material>::MakeHandle("[engine]/BuiltinTonemap.material"), material);
+        s_tonemap = Resource<Material>::Create(material, "[engine]/BuiltinTonemap.material");
     }
 
     const GraphicsHandle hdr = RenderContext::GetTemporary(1.0f, true);
@@ -1331,10 +1331,10 @@ void main()
         {
             Shader shader;
             shader.Build(String("#define DEBUG_MODE ") + std::to_string(i) + "\n" + SRC);
-            Resource<Shader> shaderRes(Resource<Shader>::MakeHandle(String("[engine]/Debug") + names[i] + ".shader"), shader);
+            Resource<Shader> shaderRes = Resource<Shader>::Create(shader, String("[engine]/Debug") + names[i] + ".shader");
             Material material;
             material.SetShader(shaderRes);
-            s_debug[i] = Resource<Material>(Resource<Material>::MakeHandle(String("[engine]/Debug") + names[i] + ".material"), material);
+            s_debug[i] = Resource<Material>::Create(material, String("[engine]/Debug") + names[i] + ".material");
         }
     }
 

@@ -11,12 +11,14 @@
 #include <sstream>
 
 template<>
-bool Resource<Skeleton>::Save(const String& filename, const Skeleton& data)
+bool Resource<Skeleton>::Save(const String& filename, const Skeleton& data, const AssetHeader& header)
 {
     // Serialize data
     std::ofstream stream(File::GetPath(filename), std::ios::binary);
     if (stream.fail())
         return false;
+
+    AssetFile::WriteBinaryHeader(stream, header);
 
     cereal::PortableBinaryOutputArchive archive(stream);
     archive(cereal::make_nvp("skeleton", data));
@@ -31,6 +33,9 @@ bool Resource<Skeleton>::Load(const String& filename, Skeleton& data)
     std::ifstream stream(File::GetPath(filename), std::ios::binary);
     if (stream.fail())
         return false;
+
+    // Skips the header; files from before headers have none.
+    AssetFile::ReadBinaryHeader(stream, nullptr);
 
     cereal::PortableBinaryInputArchive archive(stream);
     archive(cereal::make_nvp("skeleton", data));

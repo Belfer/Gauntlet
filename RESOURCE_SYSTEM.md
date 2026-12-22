@@ -266,6 +266,22 @@ The core of the system has no Gauntlet framework dependencies, so it can become 
   port can replace cereal without touching the on-disk identity format.
 - Framework types (Mesh, Material, …) and the editor view sit on top as consumers.
 
+## Status
+
+**Step 1, the core, is done:** `asset_id`, `json` (yyjson), `asset_header`, `asset_registry` and the new
+`resource` (cache) in `engine/core`, and the types registered in `framework/resources/resource_types.cpp`.
+
+- **Files without a header keep working.** Until a project is converted, such a file gets an id derived
+  from its path, references to it are written as `{"uuid": "", "path": "..."}` and found by path, and
+  moving it warns that references to it may break. Saving such a file gives it its first header,
+  so a project upgrades gradually even without the converter.
+- **No reference** is written as `{"uuid": "", "path": ""}`, so cereal reads every reference the same way.
+- A missing id keeps its reference: the handle is in the cache as *missing*, and saving writes it back.
+- `GauntletEditor <project> --asset-selftest` checks ids, headers, moves, duplicates, adopted
+  sidecars, references by id and by old path, missing assets and deferred unloading in a scratch
+  folder.
+- A cold scan of Dungeon takes about 360 ms; with the cache, about 40 ms.
+
 ## Build order
 
 1. **Core:** AssetId, yyjson and json.hpp, headers, registry and scan cache, ResourceCache with slot

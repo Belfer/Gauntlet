@@ -1,0 +1,267 @@
+#include "gauntlet/editor/core/asset_selftest.hpp"
+#include "gauntlet/editor/core/asset_importer.hpp"
+
+#include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/json.hpp>
+#include <gauntlet/engine/core/macros.hpp>
+#include <gauntlet/engine/core/resource.hpp>
+#include <gauntlet/engine/core/resource.serial.hpp>
+
+#include <gauntlet/framework/resources/material.hpp>
+#include <gauntlet/framework/resources/material.serial.hpp>
+#include <gauntlet/framework/resources/texture.hpp>
+
+#include <cereal/archives/json.hpp>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace fs = std::filesystem;
+
+namespace
+{
+	const String ROOT = "[assets]/.asset-selftest";
+	int s_failures = 0;
+	int s_checks = 0;
+
+	void Check(bool ok, const String& what)
+	{
+		s_checks++;
+		if (ok)
+			GAUNTLET_LOGI("  ok    {}", what);
+		else
+		{
+			s_failures++;
+			GAUNTLET_LOGE("  FAIL  {}", what);
+		}
+	}
+
+	fs::path Full(const String& path)
+	{
+		return fs::u8path(File::GetPath(path));
+	}
+
+	String Read(const String& path)
+	{
+		std::ifstream stream(Full(path), std::ios::binary);
+		std::stringstream buffer;
+		buffer << stream.rdbuf();
+		return buffer.str();
+	}
+
+	void Write(const String& path, const String& text)
+	{
+		std::error_code ec;
+		fs::create_directories(Full(path).parent_path(), ec);
+		std::ofstream stream(Full(path), std::ios::binary | std::ios::trunc);
+		stream << text;
+	}
+
+	// A JSON file shaped like a .gameobject, holding one material reference.
+	String HolderJson(const String& uuid, const String& path)
+	{
+		return "{\n    \"gameobject\": {\n        \"material\": { \"uuid\": \"" + uuid + "\", \"path\": \"" + path + "\" }\n    }\n}\n";
+	}
+
+	void TestIds()
+	{
+		GAUNTLET_LOGI("Asset ids");
+		const AssetId a = AssetId::Generate();
+		const AssetId b = AssetId::Generate();
+		Check(a.IsValid() && a != b, "fresh ids are valid and distinct");
+		const String text = a.ToString();
+		Check(text.size() == 36 && text[14] == '4', "text form is 8-4-4-4-12, version 4");
+		Check(AssetId::FromString(text) == a, "text round trip");
+		Check(!AssetId::FromString("not-an-id").IsValid(), "malformed text gives nil");
+		const AssetId d1 = AssetId::Derive(a, "mesh/Body_0");
+		Check(d1 == AssetId::Derive(a, "mesh/Body_0") && d1 != AssetId::Derive(a, "mesh/Body_1") && d1 != AssetId::Derive(b, "mesh/Body_0"),
+			"derived ids are stable and depend on base and key");
+		Check(d1.ToString()[14] == '8', "derived ids are version 8");
+		Check(AssetId::FromLegacyPath("[assets]\\a.mesh") == AssetId::FromLegacyPath("[assets]/a.mesh"), "legacy ids ignore the separator");
+	}
+
+	void TestHeaders()
+	{
+		GAUNTLET_LOGI("Headers");
+		AssetHeader header;
+		header.id = AssetId::Generate();
+		header.type = "Mesh";
+		header.sourceId = AssetId::Generate();
+		header.sourcePath = "[assets]/x.fbx";
+		header.sourceKey = "mesh/_Body_0";
+		header.import = "[assets]/x.fbx.meta";
+
+		String json = "{\r\n    \"material\": {\r\n        \"x\": 1\r\n    }\r\n}";
+		Check(AssetFile::SpliceJsonHeader(json, header), "splice a header into JSON");
+		AssetHeader back;
+		Check(AssetFile::ReadJsonHeader(json, back) && back.id == header.id && back.sourceKey == header.sourceKey, "read the spliced header back");
+		Check(json.find("\"material\"") != String::npos && JsonDocument::Parse(json).Root()["material"]["x"].GetInt() == 1, "the rest of the document is intact");
+		header.id = AssetId::Generate();
+		AssetFile::SpliceJsonHeader(json, header);
+		Check(AssetFile::ReadJsonHeader(json, back) && back.id == header.id && json.find("\"meta\"") == json.rfind("\"meta\""), "splicing again replaces the header");
+		Check(json.find("\r\n") != String::npos && json.find("\n") == json.find("\r\n") + 1, "line endings are kept");
+
+		const String bin = ROOT + "/payload.texture";
+		Write(bin, String("PAYLOAD\0BYTES", 13));
+		Check(AssetFile::RewriteHeader(bin, AssetHeaderKind::BINARY, header), "add a header to a binary file");
+		Check(AssetFile::ReadHeader(bin, AssetHeaderKind::BINARY, back) && back.id == header.id, "read the binary header");
+		header.id = AssetId::Generate();
+		AssetFile::RewriteHeader(bin, AssetHeaderKind::BINARY, header);
+		std::ifstream stream(Full(bin), std::ios::binary);
+		AssetFile::ReadBinaryHeader(stream, &back);
+		std::stringstream rest;
+		rest << stream.rdbuf();
+		Check(back.id == header.id && rest.str() == String("PAYLOAD\0BYTES", 13), "rewriting keeps the payload byte for byte");
+
+		header.id = AssetId::Generate();
+		const String text = ROOT + "/x.shader";
+		Write(text, "#pragma property A float 1\nvoid main() {}\n");
+		AssetFile::RewriteHeader(text, AssetHeaderKind::COMMENT, header);
+		SizeType start = 0;
+		const String shader = Read(text);
+		Check(AssetFile::ReadCommentHeader(shader, back, &start) && back.id == header.id && shader.substr(start) == "#pragma property A float 1\nvoid main() {}\n",
+			"comment header on a text file");
+	}
+
+	void TestRegistryAndReferences()
+	{
+		GAUNTLET_LOGI("Registry and references");
+
+		// A material saved through the cache gets a header with a fresh id.
+		Resource<Material> made = Resource<Material>::Create(Material(), "selftest material");
+		const String matPath = ROOT + "/a.material";
+		Check(made.Save(matPath), "save a memory material to a file");
+		AssetHeader header;
+		Check(AssetFile::ReadHeader(matPath, AssetHeaderKind::JSON, header) && header.type == "Material", "the saved file has a header");
+		const AssetId id = header.id;
+		Check(made.GetId() == id && made.GetOrigin() == ResourceOrigin::FILE, "the memory resource became the file's");
+		Check(AssetRegistry::Resolve(matPath) == id, "the registry knows it by path");
+
+		const String holder = ROOT + "/holder.gameobject";
+		Write(holder, HolderJson(id.ToString(), matPath));
+		AssetRegistry::Scan();
+		const List<AssetId> users = AssetRegistry::GetReferencedBy(id);
+		const AssetRecord* holderRec = AssetRegistry::FindByPath(holder);
+		Check(holderRec && std::find(users.begin(), users.end(), holderRec->id) != users.end(), "referenced-by finds the file that refers to it");
+
+		// Moving keeps the id, so the reference by id still resolves.
+		const String moved = ROOT + "/sub/b.material";
+		fs::create_directories(Full(ROOT + "/sub"));
+		Check(AssetRegistry::Move(matPath, moved), "move the material");
+		const AssetRecord* rec = AssetRegistry::Find(id);
+		Check(rec && rec->path == moved, "the id now points at the new path");
+		Check(made.GetPath() == moved, "a loaded handle shows the new path");
+		Resource<Material> byId(id, matPath);
+		Check(byId.IsValid() && byId == made, "a reference by id still finds it");
+		AssetRegistry::Scan();
+		Check(AssetRegistry::Find(id) && AssetRegistry::Find(id)->path == moved, "a rescan agrees");
+
+		// Saving a reference writes the id and the current path.
+		{
+			std::ostringstream out;
+			{
+				cereal::JSONOutputArchive ar(out);
+				ar(cereal::make_nvp("material", byId));
+			}
+			const JsonDocument doc = JsonDocument::Parse(out.str());
+			Check(doc.Root()["material"]["uuid"].GetString() == id.ToString() && doc.Root()["material"]["path"].GetString() == moved,
+				"a reference is written as { uuid, path } with the new path");
+		}
+
+		// Old-style references still load.
+		{
+			std::istringstream in("{ \"material\": { \"storage\": 1, \"filename\": \"" + moved + "\" } }");
+			cereal::JSONInputArchive ar(in);
+			Resource<Material> legacy;
+			ar(cereal::make_nvp("material", legacy));
+			Check(legacy.IsValid() && legacy.GetId() == id, "an old { storage, filename } reference loads");
+		}
+
+		// A copy made outside the editor has the same id: the editor gives the copy a new one.
+		std::error_code ec;
+		fs::copy_file(Full(moved), Full(ROOT + "/copy.material"), ec);
+		AssetRegistry::Scan();
+		const AssetRecord* copy = AssetRegistry::FindByPath(ROOT + "/copy.material");
+		AssetHeader copyHeader;
+		AssetFile::ReadHeader(ROOT + "/copy.material", AssetHeaderKind::JSON, copyHeader);
+		Check(AssetRegistry::Find(id) && AssetRegistry::Find(id)->path == moved, "the original keeps its id");
+		Check(copy && copy->id != id && copyHeader.id == copy->id, "the copy got a new id, written into its file");
+
+		// A missing id keeps its reference, so saving doesn't lose it.
+		const AssetId gone = AssetId::Generate();
+		Resource<Material> missing(gone, "[assets]/nowhere.material");
+		Check(!missing.IsValid() && missing.HasReference() && missing.GetState() == ResourceState::MISSING, "a missing id gives a missing handle");
+		{
+			std::ostringstream out;
+			{
+				cereal::JSONOutputArchive ar(out);
+				ar(cereal::make_nvp("material", missing));
+			}
+			Check(JsonDocument::Parse(out.str()).Root()["material"]["uuid"].GetString() == gone.ToString(), "saving keeps the missing reference");
+		}
+		Write(ROOT + "/broken.gameobject", HolderJson(gone.ToString(), "[assets]/nowhere.material"));
+		AssetRegistry::Scan();
+		bool listed = false;
+		for (const AssetProblem& p : AssetRegistry::GetProblems())
+			listed |= p.kind == AssetProblemKind::MISSING_REFERENCE && p.id == gone;
+		Check(listed, "the missing reference is listed as a problem");
+
+		// Unreferenced resources stay until Collect().
+		const ResourceHandle handle = byId.GetHandle();
+		made = Resource<Material>();
+		byId = Resource<Material>();
+		Check(ResourceCache::GetData(handle, Type<Material>::Id()) != nullptr, "released resources stay loaded until Collect");
+		ResourceCache::Collect();
+		Check(ResourceCache::GetData(handle, Type<Material>::Id()) == nullptr, "Collect unloads them, and the old handle reads as nothing");
+	}
+
+	void TestSidecars()
+	{
+		GAUNTLET_LOGI("Sidecars");
+		const String source = ROOT + "/art/picture.png";
+		Write(source, "not really a png, but unique bytes " + AssetId::Generate().ToString());
+		AssetHeader header;
+		header.id = AssetId::Generate();
+		header.type = "Image";
+		Check(AssetImporter::WriteSidecar(source, header, "Image", {}), "write a sidecar");
+		Check(AssetRegistry::Resolve(source) == header.id, "the source has its sidecar's id");
+
+		// Moved in Explorer without its sidecar: the scan recognises it by content and moves it.
+		std::error_code ec;
+		fs::create_directories(Full(ROOT + "/elsewhere"), ec);
+		fs::rename(Full(source), Full(ROOT + "/elsewhere/picture.png"), ec);
+		AssetRegistry::Scan();
+		Check(File::Exists(ROOT + "/elsewhere/picture.png.meta") && !File::Exists(source + ".meta"), "the orphan sidecar was moved next to it");
+		Check(AssetRegistry::Resolve(ROOT + "/elsewhere/picture.png") == header.id, "so it keeps its id");
+
+		// Moved in the editor: the sidecar goes along.
+		Check(AssetRegistry::Move(ROOT + "/elsewhere/picture.png", ROOT + "/art/renamed.png"), "move it in the editor");
+		Check(File::Exists(ROOT + "/art/renamed.png.meta") && AssetRegistry::Resolve(ROOT + "/art/renamed.png") == header.id, "its sidecar moved too");
+	}
+}
+
+bool RunAssetSelfTest()
+{
+	s_failures = 0;
+	s_checks = 0;
+	std::error_code ec;
+	fs::remove_all(Full(ROOT), ec);
+	fs::create_directories(Full(ROOT), ec);
+
+	GAUNTLET_LOGI("Resource system self-test in {}", ROOT);
+	TestIds();
+	TestHeaders();
+	TestRegistryAndReferences();
+	TestSidecars();
+
+	ResourceCache::Collect();
+	fs::remove_all(Full(ROOT), ec);
+	AssetRegistry::Scan();
+
+	if (s_failures == 0)
+		GAUNTLET_LOGI("Resource system self-test: all {} checks passed", s_checks);
+	else
+		GAUNTLET_LOGE("Resource system self-test: {} of {} checks failed", s_failures, s_checks);
+	return s_failures == 0;
+}

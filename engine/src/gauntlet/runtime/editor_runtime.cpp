@@ -17,6 +17,7 @@
 #include <gauntlet/engine/core/module.hpp>
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/resource.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/application.hpp>
 #include <gauntlet/engine/modules/window.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
@@ -30,11 +31,13 @@
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
 #include <gauntlet/framework/gameobject.hpp>
+#include <gauntlet/framework/resources/resource_types.hpp>
 
 #include "gauntlet/editor/core/assets.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/profiler_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
+#include "gauntlet/editor/core/asset_selftest.hpp"
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
@@ -149,6 +152,16 @@ int Runtime::Launch(int argc, char** argv)
 	if (!Initialize())
 		return EXIT_FAILURE;
 
+	// GauntletEditor <project> --asset-selftest: check the resource system and exit.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--asset-selftest")
+			continue;
+		const bool ok = RunAssetSelfTest();
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
 	// GauntletEditor --package <folder> [--no-zip]: package the game and exit.
 	for (int i = 1; i + 1 < argc; i++)
 	{
@@ -261,6 +274,9 @@ int Runtime::Launch(int argc, char** argv)
 		Window::Display();
 
 		AssetManager::Refresh();
+		AssetRegistry::Update();
+		// Unload what nothing refers to any more.
+		ResourceCache::Collect();
 	}
 
 	SceneView::Shutdown();
@@ -290,6 +306,10 @@ bool Runtime::Initialize()
 	Data::Declare<String>("Main Scene", "[assets]/main.scene", DataTarget::GAME, "The scene the game starts in.");
 	Data::Declare<String>("Current Scene", "", DataTarget::EDITOR, "The scene open in the editor.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
+	RegisterResourceTypes();
+	// The editor may fix asset files on disk (duplicate ids after a copy, a moved sidecar).
+	AssetRegistry::SetWritable(true);
+	AssetRegistry::Initialize();
 	ResourceManager::Initialize();
 
 	Script::CreateVm();
@@ -353,6 +373,7 @@ void Runtime::Shutdown()
 	// Meshes, textures and sounds free their GPU and audio objects, so this goes while the GL
 	// context and the audio device still exist (Mesa crashes on GL calls without a context).
 	ResourceManager::Shutdown();
+	AssetRegistry::Shutdown();
 	Graphics::Shutdown();
 	Physics::Shutdown();
 	Audio::Shutdown();

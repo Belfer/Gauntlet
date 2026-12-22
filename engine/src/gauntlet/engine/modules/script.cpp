@@ -65,7 +65,7 @@ struct ScriptMaterial
 		static u32 s_count = 0;
 		Material material;
 		material.SetShader(Resource<Shader>(shaderPath));
-		res = Resource<Material>(Resource<Material>::MakeHandle("[script]/material_" + std::to_string(++s_count)), material);
+		res = Resource<Material>::Create(material, "Script material " + std::to_string(++s_count) + " (" + shaderPath + ")");
 	}
 	Resource<Material> res;
 };

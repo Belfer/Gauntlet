@@ -1,6 +1,8 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/json.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/containers/list.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
@@ -20,16 +22,114 @@
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <cctype>
 #include <cstring>
 #include <fstream>
 #include <sstream>
 
-template <typename T>
-static Resource<T> ImportResource(const String& filename, const T& data)
+// One source being imported: its header (from its sidecar) and the outputs written so far, which
+// go into the sidecar at the end.
+struct ImportSession
 {
-    auto res = Resource<T>(Resource<T>::MakeHandle(filename), data);
-    res.Save(filename);
-    return res;
+    String sourcePath;
+    String importer;
+    AssetHeader source;
+    List<AssetImportOutput> outputs;
+};
+
+static ImportSession BeginImport(const String& sourcePath, const String& type)
+{
+    ImportSession session;
+    session.sourcePath = AssetRegistry::NormalizePath(sourcePath);
+    session.importer = type;
+    // A source keeps its id across reimports; a new one gets an id now.
+    if (!AssetFile::ReadHeader(session.sourcePath, AssetHeaderKind::SIDECAR, session.source))
+    {
+        session.source = AssetHeader();
+        session.source.id = AssetId::Generate();
+    }
+    session.source.type = type;
+    return session;
+}
+
+template <typename T>
+static bool ImportResource(ImportSession& session, const String& filename, const String& typeName, const T& data)
+{
+    const String path = AssetRegistry::NormalizePath(filename);
+    const String key = AssetImporter::OutputKey(typeName, session.sourcePath, path);
+
+    // The id comes from the source's id and the output's key, so reimporting gives every output
+    // the same id and references to it survive. An output that already has an id keeps it.
+    AssetHeader header;
+    header.type = typeName;
+    header.id = AssetId::Derive(session.source.id, key);
+    if (const AssetRecord* rec = AssetRegistry::FindByPath(path); rec && !rec->legacy && !rec->IsSubresource())
+        header.id = rec->id;
+    header.sourceId = session.source.id;
+    header.sourcePath = session.sourcePath;
+    header.sourceKey = key;
+    header.import = AssetFile::SidecarPath(session.sourcePath);
+
+    const bool ok = Resource<T>::Create(data, path).Save(path, &header);
+    if (ok)
+        session.outputs.push_back({ key, typeName, header.id, path });
+    return ok;
+}
+
+static bool EndImport(const ImportSession& session)
+{
+    return AssetImporter::WriteSidecar(session.sourcePath, session.source, session.importer, session.outputs);
+}
+
+String AssetImporter::OutputKey(const String& typeName, const String& sourcePath, const String& outputPath)
+{
+    // Outputs are written as "<source without extension><suffix><ext>": the suffix names it.
+    const String stem = File::RemoveExt(sourcePath);
+    String suffix = File::RemoveExt(outputPath);
+    if (suffix.rfind(stem, 0) == 0)
+        suffix = suffix.substr(stem.size());
+    else
+        suffix = suffix.substr(suffix.find_last_of('/') + 1);
+    String type = typeName;
+    for (char& c : type)
+        c = (char)std::tolower((unsigned char)c);
+    return type + "/" + suffix;
+}
+
+bool AssetImporter::WriteSidecar(const String& sourcePath, const AssetHeader& source, const String& importer, const List<AssetImportOutput>& outputs)
+{
+    const String sidecar = AssetFile::SidecarPath(sourcePath);
+    const JsonDocument old = File::Exists(sidecar) ? JsonDocument::ParseFile(sidecar) : JsonDocument();
+
+    JsonWriter writer;
+    JsonMutValue root = writer.Root();
+    JsonMutValue meta = root.AddObject("meta");
+    source.Write(meta);
+    JsonMutValue import = root.AddObject("import");
+    import.Set("importer", importer);
+    // Settings people set stay as they were.
+    const JsonValue settings = old.Root()["import"]["settings"];
+    if (settings.IsObject())
+        import.SetCopy("settings", settings);
+    else
+        import.AddObject("settings");
+    import.Set("sourceHash", AssetFile::ContentHash(sourcePath));
+    JsonMutValue list = import.AddArray("outputs");
+    for (const AssetImportOutput& output : outputs)
+    {
+        JsonMutValue entry = list.PushObject();
+        entry.Set("key", output.key);
+        entry.Set("type", output.type);
+        entry.Set("uuid", output.id.ToString());
+        entry.Set("path", output.path);
+    }
+    if (!writer.WriteFile(sidecar))
+    {
+        GAUNTLET_LOGE("Failed to write {}", sidecar);
+        return false;
+    }
+    AssetRegistry::NotifySaved(sourcePath);
+    return true;
 }
 
 bool AssetImporter::ImportTexture(const String& filename)
@@ -48,8 +148,9 @@ bool AssetImporter::ImportTexture(const String& filename)
     memcpy(texture.pixels.data(), pData, texture.pixels.size());
     stbi_image_free(pData);
 
-    auto res = ImportResource(File::RemoveExt(filename) + ".texture", texture);
-    return res.IsValid();
+    ImportSession session = BeginImport(filename, "Image");
+    const bool ok = ImportResource(session, File::RemoveExt(filename) + ".texture", "Texture", texture);
+    return EndImport(session) && ok;
 }
 
 template <typename TData>
@@ -432,6 +533,7 @@ bool AssetImporter::ImportModel(const String& filename)
     }
 
     ModelData data{};
+    ImportSession session = BeginImport(filename, "Model");
     
     // Extract textures
     if (pScene->HasTextures())
@@ -446,7 +548,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.textures.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.textures[i].name + "_" + std::to_string(i) + ".texture";
-            auto res = ImportResource(name, data.textures[i].data);
+            ImportResource(session, name, "Texture", data.textures[i].data);
         }
     }
 
@@ -463,7 +565,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.materials.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.materials[i].name + "_" + std::to_string(i) + ".material";
-            auto res = ImportResource(name, data.materials[i].data);
+            ImportResource(session, name, "Material", data.materials[i].data);
         }
     }
 
@@ -480,7 +582,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.skeletons.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.skeletons[i].name + "_" + std::to_string(i) + ".skeleton";
-            auto res = ImportResource(name, data.skeletons[i].data);
+            ImportResource(session, name, "Skeleton", data.skeletons[i].data);
         }
     }
 
@@ -497,7 +599,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.meshes.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.meshes[i].name + "_" + std::to_string(i) + ".mesh";
-            auto res = ImportResource(name, data.meshes[i].data);
+            ImportResource(session, name, "Mesh", data.meshes[i].data);
         }
     }
 
@@ -514,9 +616,9 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.animations.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.animations[i].name + "_" + std::to_string(i) + ".animation";
-            auto res = ImportResource(name, data.animations[i].data);
+            ImportResource(session, name, "Animation", data.animations[i].data);
         }
     }
 
-    return true;
+    return EndImport(session);
 }

@@ -16,16 +16,13 @@
 #include <sstream>
 
 template<>
-bool Resource<Shader>::Save(const String& filename, const Shader& data)
+bool Resource<Shader>::Save(const String& filename, const Shader& data, const AssetHeader& header)
 {
-    std::ofstream stream(File::GetPath(filename));
-    if (stream.fail())
+    // The shader's text is the file itself (edited in the script view): saving only writes its
+    // header line, keeping the source as it is.
+    if (!File::Exists(filename))
         return false;
-
-    cereal::JSONOutputArchive archive(stream);
-    archive(data);
-
-    return true;
+    return AssetFile::RewriteHeader(filename, AssetHeaderKind::COMMENT, header);
 }
 
 namespace
@@ -333,8 +330,15 @@ bool Resource<Shader>::Load(const String& filename, Shader& data)
 
     std::stringstream ss;
     ss << stream.rdbuf();
+    String text = ss.str();
 
-    if (!data.Build(ss.str(), filename))
+    // The "// meta:" header line becomes an empty line, so error line numbers stay right.
+    AssetHeader header;
+    SizeType payloadStart = 0;
+    if (AssetFile::ReadCommentHeader(text, header, &payloadStart) && payloadStart > 0)
+        text.replace(0, payloadStart, "\n");
+
+    if (!data.Build(text, filename))
         GAUNTLET_LOGE("Shader {} failed to compile.", filename);
     return true;
 }

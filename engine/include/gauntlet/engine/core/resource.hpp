@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gauntlet/engine/core/asset_id.hpp"
+#include "gauntlet/engine/core/asset_header.hpp"
 #include "gauntlet/engine/core/guard.hpp"
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/type.hpp"
@@ -7,291 +9,240 @@
 #include "gauntlet/engine/containers/list.hpp"
 #include "gauntlet/engine/containers/hash_map.hpp"
 
-using ResourceHandle = SizeType;
-constexpr ResourceHandle RESOURCE_HANDLE_INVALID = 0;
+#include <functional>
 
-enum struct ResourceStorage { NONE, DISK, MEMORY };
+// Resources: loaded asset data shared by everything that refers to it, kept in one ResourceCache.
+// See RESOURCE_SYSTEM.md. A Resource<T> is a strong, refcounted handle; the asset it names is
+// identified by its AssetId (persistent, stored in files), and the handle itself is a slot in the
+// cache (index + generation), so getting the data is an array index, and a stale handle reads as
+// nothing instead of another resource's data.
 
-//class IResource;
+enum class ResourceState : u8
+{
+	UNLOADED,	// known, data not loaded (never seen by users of a handle)
+	LOADED,
+	FAILED,		// the file is there, its loader failed
+	MISSING,	// no asset has this id (or path); the reference is kept so saving doesn't lose it
+};
 
-template <typename TData>
-class Resource;
+enum class ResourceOrigin : u8
+{
+	FILE,			// an asset file
+	SUBRESOURCE,	// inline in another asset's file
+	MEMORY,			// made at runtime (engine materials, script materials); never saved by reference
+};
 
-class ResourceManager
+const char* ResourceStateName(ResourceState state);
+const char* ResourceOriginName(ResourceOrigin origin);
+
+struct ResourceHandle
+{
+	u32 index = 0;
+	u32 generation = 0;	// 0: no resource
+
+	constexpr bool IsValid() const { return generation != 0; }
+	constexpr bool operator==(const ResourceHandle& o) const { return index == o.index && generation == o.generation; }
+	constexpr bool operator!=(const ResourceHandle& o) const { return !(*this == o); }
+};
+
+// Who holds a reference, for the editor's resource view: "Scene main.scene / Barbarian",
+// "GameObject Barrel.gameobject", "Script render.wren". 0 is "unknown".
+using ResourceOwner = u32;
+
+// Everything the cache needs to know about a resource type. Resource<T>::MakeTypeInfo fills the
+// functions from the type's Load/Save/Unload; RegisterResourceType adds it to the cache and its
+// extensions to the asset registry.
+struct ResourceTypeInfo
+{
+	TypeId typeId = INVALID_TYPEID;
+	String name;					// "Mesh"; also the header's "type"
+	List<String> extensions;		// ".mesh"
+	AssetHeaderKind headerKind = AssetHeaderKind::NONE;
+	bool inlineable = false;		// its payload is JSON, so it can live inline in another asset
+
+	void* (*create)() = nullptr;
+	void (*destroy)(void* data) = nullptr;
+	bool (*load)(const String& path, void* data) = nullptr;
+	bool (*save)(const String& path, const void* data, const AssetHeader& header) = nullptr;
+	void (*unload)(void* data) = nullptr;
+	SizeType (*memory)(const void* data) = nullptr;	// optional estimate in bytes
+};
+
+// A snapshot of one cache entry, for views.
+struct ResourceInfo
+{
+	ResourceHandle handle;
+	AssetId id;
+	String type;
+	String path;				// display path, or the name of a memory resource
+	ResourceState state = ResourceState::UNLOADED;
+	ResourceOrigin origin = ResourceOrigin::FILE;
+	u32 refCount = 0;
+	List<std::pair<ResourceOwner, u32>> holders;
+	f64 loadedAt = 0.0;			// seconds since the cache started
+	f64 loadMs = 0.0;
+	SizeType bytes = 0;
+	bool pendingUnload = false;	// unreferenced, goes at the next Collect()
+};
+
+struct ResourceEvent
+{
+	enum class Kind : u8 { LOAD, UNLOAD, FAIL, MISSING, RELOAD, SAVE, CREATE, LEAK };
+
+	Kind kind = Kind::LOAD;
+	f64 time = 0.0;
+	u64 frame = 0;
+	AssetId id;
+	String type;
+	String path;
+	ResourceOwner owner = 0;
+	f64 ms = 0.0;
+};
+
+const char* ResourceEventKindName(ResourceEvent::Kind kind);
+
+class ResourceCache
 {
 public:
 	static void Initialize();
+	// Unloads everything (GPU objects go while the context exists). Handles released later are
+	// ignored: the cache itself is never freed.
 	static void Shutdown();
 
-private:
-	//friend class IResource;
+	// Unloads what nothing refers to any more. Called at the end of every frame, so a scene change
+	// (old objects released, new ones acquiring the same meshes in the same frame) reloads nothing.
+	static void Collect();
 
-	static void IncreaseRefCount(ResourceHandle handle);
-	static bool DecreaseRefCount(ResourceHandle handle);
+	static void RegisterType(const ResourceTypeInfo& info);
+	static const ResourceTypeInfo* FindType(TypeId typeId);
+	static const ResourceTypeInfo* FindTypeByName(const String& name);
+	static List<const ResourceTypeInfo*> GetTypes();
 
-private:
-	template <typename T>
-	friend class Resource;
+	// Takes a reference to the asset [id] as a [typeId], loading it if needed. [pathHint] is kept
+	// for display when the id is missing. Always gives a handle for a valid id, even a missing one.
+	static ResourceHandle Acquire(TypeId typeId, const AssetId& id, const String& pathHint, ResourceOwner owner);
+	// By path or "uuid:..." text, resolved through the asset registry.
+	static ResourceHandle AcquirePath(TypeId typeId, const String& pathOrId, ResourceOwner owner);
+	// A resource made at runtime; the cache takes [data] (made by the type's create function).
+	static ResourceHandle CreateMemory(TypeId typeId, void* data, const String& name, ResourceOwner owner);
 
-	static HashMap<ResourceHandle, SizeType>& GetRefCountMap();
+	static void AddRef(ResourceHandle handle, ResourceOwner owner);
+	static void Release(ResourceHandle handle, ResourceOwner owner);
 
+	// The data, or null when the handle is stale or the resource isn't loaded (or is another type).
+	static void* GetData(ResourceHandle handle, TypeId typeId);
+	static ResourceState GetState(ResourceHandle handle);
+	static ResourceOrigin GetOrigin(ResourceHandle handle);
+	static AssetId GetId(ResourceHandle handle);
+	static String GetPath(ResourceHandle handle);
+
+	// Saves the resource's data to [path] with its header. Saving a file resource to its own path
+	// keeps its id; to another path, writes a copy with a new id. A memory resource becomes that
+	// file's resource. [header] overrides the header (the importer's derived ids).
+	static bool Save(ResourceHandle handle, const String& path, const AssetHeader* header = nullptr);
+
+	// Loads the asset's file again into the same entry, so every handle sees the new data.
+	static bool Reload(const AssetId& id);
+
+	// Owners -------------------------------------------------------------------
+	static ResourceOwner GetOwner(const String& name);
+	static const String& GetOwnerName(ResourceOwner owner);
+	static ResourceOwner GetCurrentOwner();
+	static void PushOwner(ResourceOwner owner);
+	static void PopOwner();
+
+	// Views ---------------------------------------------------------------------
+	static void ForEach(const std::function<void(const ResourceInfo&)>& fn);
+	static SizeType GetCount();
+	static List<ResourceEvent> GetEvents();	// oldest first, up to the last 4096
+	static u64 GetRevision();					// bumped on every load, unload and save
+	static u64 GetFrame();
 };
 
-template <typename TData>
-struct ResourceData
-{
-	ResourceData() {}
-	ResourceData(ResourceStorage storage, const String& filename, const TData& data)
-		: storage(storage)
-		, filename(filename)
-		, data(data)
-	{}
-
-	SizeType refCount = 0;
-	ResourceStorage storage = ResourceStorage::NONE;
-	String filename;
-	TData data;
-};
-
-class IResourceDatabase
-{
-public:
-	IResourceDatabase()
-	{
-		GetDatabaseRecord().emplace_back(this);
-	}
-
-	virtual ~IResourceDatabase() {}
-
-	virtual void Shutdown() = 0;
-
-private:
-	friend class ResourceManager;
-
-	static List<IResourceDatabase*>& GetDatabaseRecord()
-	{
-		static List<IResourceDatabase*> databases;
-		return databases;
-	}
-};
-
-template <typename TData>
-class ResourceDatabase : public IResourceDatabase
+// Everything a Resource<T> acquired while this lives is attributed to [name].
+class ResourceOwnerScope
 {
 public:
-	using LoadFn = bool(*)(const String&, TData&);
-	using SaveFn = bool(*)(const String&, const TData&);
-	using UnloadFn = void(*)(const TData&);
+	explicit ResourceOwnerScope(const String& name) { ResourceCache::PushOwner(ResourceCache::GetOwner(name)); }
+	explicit ResourceOwnerScope(ResourceOwner owner) { ResourceCache::PushOwner(owner); }
+	~ResourceOwnerScope() { ResourceCache::PopOwner(); }
+	ResourceOwnerScope(const ResourceOwnerScope&) = delete;
+	ResourceOwnerScope& operator=(const ResourceOwnerScope&) = delete;
+};
 
-	inline void Shutdown() override
-	{
-		m_database.clear();
-		s_closed = true;
-	}
-
-	~ResourceDatabase() override { s_closed = true; }
-
-	// After Shutdown, or once this (function-local static) database is destroyed at exit, a Resource
-	// still alive somewhere (a static, a component nobody destroyed) has nothing left to release:
-	// it must not touch the map, which is empty or gone (libstdc++ crashed on exit).
-	static inline bool s_closed = false;
-
-	inline TData& GetData(ResourceHandle handle)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-		auto it = m_database.find(handle);
-		GAUNTLET_ENSURE(it != m_database.end());
-		return it->second.data;
-	}
-
-	inline TData* GetDataPtr(ResourceHandle handle)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-		auto it = m_database.find(handle);
-		GAUNTLET_ENSURE(it != m_database.end());
-		return &it->second.data;
-	}
-
-	inline const ResourceData<TData>& GetResourceData(ResourceHandle handle)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-		auto it = m_database.find(handle);
-		GAUNTLET_ENSURE(it != m_database.end());
-		return it->second;
-	}
-
-	inline bool IsLoaded(ResourceHandle handle)
-	{
-		return handle != RESOURCE_HANDLE_INVALID
-			&& m_database.find(handle) != m_database.end();
-	}
-
-	inline bool Load(ResourceHandle handle, const String& filename, LoadFn loadFn)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-		TData data{};
-		
-		auto it = m_database.find(handle);
-		if (it != m_database.end())
-			return true;
-
-		if (!loadFn(filename, data))
-		{
-			GAUNTLET_LOGE("Failed to load resource ({} | {})", handle, filename);
-			return false;
-		}
-
-		auto entry = ResourceData<TData>(ResourceStorage::DISK, filename, data);
-		m_database.insert(std::make_pair(handle, entry));
-
-		GAUNTLET_LOGD("Loaded resource ({} | {})", handle, filename);
-		return true;
-	}
-
-	inline void LoadData(ResourceHandle handle, const TData& data)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-
-		auto it = m_database.find(handle);
-		if (it != m_database.end())
-			return;
-
-		auto entry = ResourceData<TData>(ResourceStorage::MEMORY, "", data);
-		m_database.insert(std::make_pair(handle, entry));
-
-		GAUNTLET_LOGD("Loaded resource ({})", handle);
-	}
-
-	inline void Save(ResourceHandle handle, const String& filename, SaveFn saveFn)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-
-		auto it = m_database.find(handle);
-		GAUNTLET_ASSERT(it != m_database.end(), "Data for handle not found!");
-
-		if (!saveFn(filename, it->second.data))
-		{
-			GAUNTLET_LOGE("Failed to save resource ({} | {})", handle, filename);
-			return;
-		}
-
-		it->second.storage = ResourceStorage::DISK;
-		it->second.filename = filename;
-
-		GAUNTLET_LOGD("Saved resource ({} | {})", handle, filename);
-	}
-
-	inline void Unload(ResourceHandle handle, UnloadFn unloadFn)
-	{
-		GAUNTLET_ASSERT(handle != RESOURCE_HANDLE_INVALID, "Resource handle is invalid!");
-
-		auto it = m_database.find(handle);
-		if (it == m_database.end())
-			return;
-
-		unloadFn(it->second.data);
-
-		m_database.erase(it);
-		GAUNTLET_LOGD("Unloaded resource ({})", handle);
-	}
-
-	inline void IncreaseRefCount(ResourceHandle handle)
-	{
-		GAUNTLET_ENSURE(handle != RESOURCE_HANDLE_INVALID);
-
-		auto it = m_database.find(handle);
-		GAUNTLET_ENSURE(it != m_database.end());
-
-		it->second.refCount++;
-		GAUNTLET_LOGD("Resource ({}) increment ref count {}", handle, it->second.refCount);
-	}
-
-	inline void DecreaseRefCount(ResourceHandle handle, UnloadFn unloadFn)
-	{
-		GAUNTLET_ENSURE(handle != RESOURCE_HANDLE_INVALID);
-		if (s_closed)
-			return;
-
-		auto it = m_database.find(handle);
-		GAUNTLET_ENSURE(it != m_database.end());
-		if (it == m_database.end())
-			return;
-
-		GAUNTLET_ENSURE(it->second.refCount > 0);
-		it->second.refCount--;
-		GAUNTLET_LOGD("Resource ({}) decrement ref count {}", handle, it->second.refCount);
-
-		if (it->second.refCount == 0)
-		{
-			Unload(handle, unloadFn);
-		}
-	}
-
-private:
-	HashMap<ResourceHandle, ResourceData<TData>> m_database;
+// Kept for the runtimes' start-up and shutdown order.
+class ResourceManager
+{
+public:
+	static void Initialize() { ResourceCache::Initialize(); }
+	static void Shutdown() { ResourceCache::Shutdown(); }
 };
 
 template <typename TData>
 class Resource
 {
 public:
-	Resource() {}
+	Resource() = default;
 
-	Resource(const String& filename)
-		: m_handle(MakeHandle(filename))
+	// By path ("[assets]/x.mesh"), "uuid:<id>" or a bare id. Missing assets give a handle that
+	// isn't valid but remembers what it named.
+	Resource(const String& pathOrId)
+		: m_owner(ResourceCache::GetCurrentOwner())
 	{
-		if (IsValid())
-		{
-			if (!Load(filename))
-			{
-				m_handle = RESOURCE_HANDLE_INVALID;
-				return;
-			}
-
-			IncreaseRefCount();
-		}
+		if (!pathOrId.empty())
+			m_handle = ResourceCache::AcquirePath(Type<TData>::Id(), pathOrId, m_owner);
 	}
 
-	Resource(ResourceHandle handle, const TData& data)
-		: m_handle(handle)
+	Resource(const char* pathOrId) : Resource(String(pathOrId ? pathOrId : "")) {}
+
+	explicit Resource(const AssetId& id, const String& pathHint = String())
+		: m_owner(ResourceCache::GetCurrentOwner())
 	{
-		if (IsValid())
-		{
-			LoadData(data);
-			IncreaseRefCount();
-		}
+		if (id.IsValid())
+			m_handle = ResourceCache::Acquire(Type<TData>::Id(), id, pathHint, m_owner);
+	}
+
+	// A resource made at runtime from [data], shown as [name] in the resource view.
+	static Resource Create(const TData& data, const String& name = String())
+	{
+		Resource res;
+		res.m_owner = ResourceCache::GetCurrentOwner();
+		res.m_handle = ResourceCache::CreateMemory(Type<TData>::Id(), new TData(data), name, res.m_owner);
+		return res;
 	}
 
 	~Resource()
 	{
-		if (IsValid())
-			DecreaseRefCount();
+		if (m_handle.IsValid())
+			ResourceCache::Release(m_handle, m_owner);
 	}
 
 	Resource(const Resource& other)
 		: m_handle(other.m_handle)
+		, m_owner(OwnerForCopy(other))
 	{
-		if (IsValid())
-			IncreaseRefCount();
+		if (m_handle.IsValid())
+			ResourceCache::AddRef(m_handle, m_owner);
 	}
 
 	Resource(Resource&& other) noexcept
 		: m_handle(other.m_handle)
+		, m_owner(other.m_owner)
 	{
-		other.m_handle = RESOURCE_HANDLE_INVALID;
+		other.m_handle = ResourceHandle();
 	}
 
 	Resource& operator=(const Resource& other)
 	{
-		if (m_handle != other.m_handle)
+		if (this != &other)
 		{
-			if (IsValid())
-				DecreaseRefCount();
-
+			const ResourceOwner owner = OwnerForCopy(other);
+			if (other.m_handle.IsValid())
+				ResourceCache::AddRef(other.m_handle, owner);
+			if (m_handle.IsValid())
+				ResourceCache::Release(m_handle, m_owner);
 			m_handle = other.m_handle;
-
-			if (IsValid())
-				IncreaseRefCount();
+			m_owner = owner;
 		}
 		return *this;
 	}
@@ -300,97 +251,85 @@ public:
 	{
 		if (this != &other)
 		{
-			if (IsValid())
-				DecreaseRefCount();
-
+			if (m_handle.IsValid())
+				ResourceCache::Release(m_handle, m_owner);
 			m_handle = other.m_handle;
-			other.m_handle = RESOURCE_HANDLE_INVALID;
+			m_owner = other.m_owner;
+			other.m_handle = ResourceHandle();
 		}
 		return *this;
 	}
 
 	inline ResourceHandle GetHandle() const { return m_handle; }
-	inline bool IsValid() const { return m_handle != RESOURCE_HANDLE_INVALID; }
+	inline ResourceOwner GetOwner() const { return m_owner; }
+
+	// The asset this names, even when it's missing or failed; nil for no reference.
+	inline AssetId GetId() const { return ResourceCache::GetId(m_handle); }
+	// Display path ("[assets]/x.mesh", "[assets]/y.gameobject#Glow"), or a memory resource's name.
+	inline String GetPath() const { return ResourceCache::GetPath(m_handle); }
+	inline ResourceState GetState() const { return ResourceCache::GetState(m_handle); }
+	inline ResourceOrigin GetOrigin() const { return ResourceCache::GetOrigin(m_handle); }
+
+	// True when it names something, loaded or not.
+	inline bool HasReference() const { return m_handle.IsValid(); }
+	// True when the data is loaded and usable.
+	inline bool IsValid() const { return GetDataPtr() != nullptr; }
+	inline bool IsLoaded() const { return IsValid(); }
+	inline explicit operator bool() const { return IsValid(); }
 
 	inline bool operator==(const Resource& other) const { return m_handle == other.m_handle; }
-	//inline bool operator==(const IResource& other) const { return m_handle == other.m_handle; }
+	inline bool operator!=(const Resource& other) const { return m_handle != other.m_handle; }
 
-	// Utility operators for ease of use
-	inline operator bool() const { return IsValid() && IsLoaded(); }
-	inline const TData* operator->() const { return GetDataPtr(); }
+	inline TData* GetDataPtr() const
+	{
+		return static_cast<TData*>(ResourceCache::GetData(m_handle, Type<TData>::Id()));
+	}
 
 	inline TData& GetData() const
 	{
-		return GetDatabase().GetData(m_handle);
+		TData* data = GetDataPtr();
+		GAUNTLET_ASSERT(data != nullptr, "Resource is not loaded!");
+		return *data;
 	}
 
-	inline const TData* GetDataPtr() const
+	inline const TData* operator->() const { return GetDataPtr(); }
+
+	inline bool Save(const String& path, const AssetHeader* header = nullptr) const
 	{
-		return GetDatabase().GetDataPtr(m_handle);
+		return ResourceCache::Save(m_handle, path, header);
 	}
 
-	inline const ResourceData<TData>& GetResourceData() const
-	{
-		return GetDatabase().GetResourceData(m_handle);
-	}
-
-	inline bool IsLoaded() const
-	{
-		return GetDatabase().IsLoaded(m_handle);
-	}
-
-	inline void Save(const String& filename) const
-	{
-		GetDatabase().Save(m_handle, filename, &Resource::Save);
-	}
-
-private:
-	inline bool Load(const String& filename) const
-	{
-		return GetDatabase().Load(m_handle, filename, &Resource::Load);
-	}
-
-	inline void LoadData(const TData& data) const
-	{
-		return GetDatabase().LoadData(m_handle, data);
-	}
-
-	inline void Unload() const
-	{
-		GetDatabase().Unload(m_handle, &Resource::Unload);
-	}
-
-	inline void IncreaseRefCount() const
-	{
-		GetDatabase().IncreaseRefCount(m_handle);
-	}
-
-	inline void DecreaseRefCount() const
-	{
-		GetDatabase().DecreaseRefCount(m_handle, &Resource::Unload);
-	}
-
-public:
-	static ResourceHandle MakeHandle(const String& filename)
-	{
-		static const Hash<String> s_stringHashFn;
-		return Type<TData>::Id() ^ s_stringHashFn(filename);
-	}
-
-	static bool Save(const String& filename, const TData& data);
+	// Each resource type specialises these. Load gets the file path (the payload follows the
+	// header, which binary and comment loaders skip); Save writes [header] then the payload.
 	static bool Load(const String& filename, TData& data);
+	static bool Save(const String& filename, const TData& data, const AssetHeader& header);
 	static void Unload(const TData& data);
 
-private:
-	template <typename T>
-	friend class Serial;
-
-	static ResourceDatabase<TData>& GetDatabase()
+	static ResourceTypeInfo MakeTypeInfo(const String& name, const List<String>& extensions, AssetHeaderKind headerKind,
+		bool inlineable = false, SizeType (*memory)(const void*) = nullptr)
 	{
-		static ResourceDatabase<TData> database;
-		return database;
+		ResourceTypeInfo info;
+		info.typeId = Type<TData>::Id();
+		info.name = name;
+		info.extensions = extensions;
+		info.headerKind = headerKind;
+		info.inlineable = inlineable;
+		info.create = []() -> void* { return new TData(); };
+		info.destroy = [](void* data) { delete static_cast<TData*>(data); };
+		info.load = [](const String& path, void* data) { return Load(path, *static_cast<TData*>(data)); };
+		info.save = [](const String& path, const void* data, const AssetHeader& header) { return Save(path, *static_cast<const TData*>(data), header); };
+		info.unload = [](void* data) { Unload(*static_cast<TData*>(data)); };
+		info.memory = memory;
+		return info;
 	}
 
 private:
-	ResourceHandle m_handle = RESOURCE_HANDLE_INVALID;
+	static ResourceOwner OwnerForCopy(const Resource& other)
+	{
+		const ResourceOwner current = ResourceCache::GetCurrentOwner();
+		return current != 0 ? current : other.m_owner;
+	}
+
+	ResourceHandle m_handle;
+	ResourceOwner m_owner = 0;
 };

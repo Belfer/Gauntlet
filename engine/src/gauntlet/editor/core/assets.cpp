@@ -1,6 +1,7 @@
 #include "gauntlet/editor/core/assets.hpp"
 #include <gauntlet/engine/core/profiler.hpp>
 
+#include <gauntlet/engine/core/asset_header.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/thread.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
@@ -22,6 +23,10 @@ static void CacheDirectory(Tree<Asset>& assetTree, TreeNodeId nodeIndex)
     File::ListFiles(assetTree.GetNode(nodeIndex).data.path, files);
     for (const auto& file : files)
     {
+        // Sidecars (.meta) belong to the file next to them; half-written files aren't assets.
+        if (!file.isDirectory && (AssetFile::IsSidecar(file.filename) || File::GetExt(file.filename) == "tmp"))
+            continue;
+
         const auto& node = assetTree.GetNode(nodeIndex);
 
         Asset child;

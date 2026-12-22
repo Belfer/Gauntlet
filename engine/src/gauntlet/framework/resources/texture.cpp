@@ -11,7 +11,7 @@
 #include <sstream>
 
 template<>
-bool Resource<Texture>::Save(const String& filename, const Texture& data)
+bool Resource<Texture>::Save(const String& filename, const Texture& data, const AssetHeader& header)
 {
     // TODO: Use astc compression: https://developer.nvidia.com/astc-texture-compression-for-game-assets
     // Possibly using this lib: https://github.com/ARM-software/astc-encoder
@@ -19,6 +19,8 @@ bool Resource<Texture>::Save(const String& filename, const Texture& data)
     std::ofstream stream(File::GetPath(filename), std::ios::binary);
     if (stream.fail())
         return false;
+
+    AssetFile::WriteBinaryHeader(stream, header);
 
     cereal::PortableBinaryOutputArchive archive(stream);
     archive(cereal::make_nvp("texture", data));
@@ -33,6 +35,9 @@ bool Resource<Texture>::Load(const String& filename, Texture& data)
     std::ifstream stream(File::GetPath(filename), std::ios::binary);
     if (stream.fail())
         return false;
+
+    // Skips the header; files from before headers have none.
+    AssetFile::ReadBinaryHeader(stream, nullptr);
 
     cereal::PortableBinaryInputArchive archive(stream);
     archive(cereal::make_nvp("texture", data));

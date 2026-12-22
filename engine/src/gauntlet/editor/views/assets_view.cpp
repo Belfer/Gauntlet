@@ -6,6 +6,7 @@
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/time.hpp>
 #include <gauntlet/engine/core/data.hpp>
@@ -179,7 +180,8 @@ static void ShowNavigationBar()
 			{
 				const String from = (const char*)payload->Data;
 				const String name = from.substr(from.find_last_of("\\/") + 1);
-				File::Move(from, node.data.path + "/" + name);
+				// The registry moves its sidecar too and keeps its id, so references hold.
+				AssetRegistry::Move(from, node.data.path + "/" + name);
 			}
 			ImGui::EndDragDropTarget();
 		}
@@ -465,6 +467,7 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		if (ImGui::MenuItem("Delete"))
 		{
 			File::Delete(asset.path);
+			AssetRegistry::NotifyDeleted(asset.path);
 		}
 		ImGui::EndPopup();
 	}
@@ -485,15 +488,15 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 	{
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(0, ImGuiDragDropFlags_AcceptBeforeDelivery))
+			// Drop an asset on a folder to move it there.
+			const ImGuiPayload* payload = ImGui::GetDragDropPayload();
+			if (payload && payload->Data && payload->DataType[0] != '\0' && std::strcmp(payload->DataType, "entity") != 0
+				&& ImGui::AcceptDragDropPayload(payload->DataType))
 			{
-				if (payload->IsDelivery() && payload->SourceId == fileSourceId)
-				{
-					//payload->SourceId
-					auto path = (const char*)payload->Data;
-					String newPath = asset.path.c_str();
-					//File::Move(path, newPath);
-				}
+				const String from = (const char*)payload->Data;
+				const String name = from.substr(from.find_last_of("\\/") + 1);
+				if (from != asset.path && from.rfind(asset.path + "/", 0) != 0)
+					AssetRegistry::Move(from, asset.path + "/" + name);
 			}
 			ImGui::EndDragDropTarget();
 		}
@@ -517,10 +520,8 @@ static void ShowAssetLabel(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			// Apply changes
 			String newPath = asset.path.substr(0, asset.path.find_last_of("\\/")) + "\\" + g_fileEditName;
-			if (File::Move(asset.path, newPath))
-			{
-				// TODO: Handle failed rename?
-			}
+			// Renaming keeps the asset's id (and moves its sidecar), so references hold.
+			AssetRegistry::Move(asset.path, newPath);
 
 			g_fileEditNode = INVALID_TREENODE_ID;
 			g_fileEditFocused = false;

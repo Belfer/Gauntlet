@@ -4,6 +4,9 @@
 
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/asset_header.serial.hpp>
+#include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/core/application.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
 
@@ -58,6 +61,7 @@ GameObjectData GameObjectData::Load(const String& filepath)
 {
 	GameObjectData gameObjData;
 
+	ResourceOwnerScope owner("GameObject " + filepath);
 	std::ifstream stream(File::GetPath(filepath));
 	cereal::JSONInputArchive ar(stream);
 	ar(cereal::make_nvp("gameobject", gameObjData));
@@ -67,9 +71,14 @@ GameObjectData GameObjectData::Load(const String& filepath)
 
 void GameObjectData::Save(const String& filepath, const GameObjectData& data)
 {
-	std::ofstream stream(File::GetPath(filepath));
-	cereal::JSONOutputArchive ar(stream);
-	ar(cereal::make_nvp("gameobject", data));
+	const AssetHeader header = AssetRegistry::HeaderForSave(filepath, "GameObject");
+	{
+		std::ofstream stream(File::GetPath(filepath));
+		cereal::JSONOutputArchive ar(stream);
+		ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
+		ar(cereal::make_nvp("gameobject", data));
+	}
+	AssetRegistry::NotifySaved(filepath);
 }
 
 GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObjectBindObjectFn bindObjFn, GameObjectStartFn startFn, GameObjectUpdateFn updateFn)
@@ -565,6 +574,7 @@ void Scene::LoadFromString(const String& text)
 	g_currentScene.m_pendingRemoved.clear();
 	try
 	{
+		ResourceOwnerScope owner("Scene " + g_currentScenePath);
 		std::istringstream stream(text);
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", g_currentScene));
@@ -613,6 +623,7 @@ void Scene::Load(Scene& scene, const String& filename)
 	const auto start = std::chrono::steady_clock::now();
 	try
 	{
+		ResourceOwnerScope owner("Scene " + filename);
 		std::ifstream stream(File::GetPath(filename));
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", scene));
@@ -628,16 +639,19 @@ void Scene::Load(Scene& scene, const String& filename)
 
 void Scene::Save(const Scene& scene, const String& filename)
 {
+	const AssetHeader header = AssetRegistry::HeaderForSave(filename, "Scene");
 	try
 	{
 		std::ofstream stream(File::GetPath(filename));
 		cereal::JSONOutputArchive ar(stream);
+		ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
 		ar(cereal::make_nvp("scene", scene));
 	}
 	catch (cereal::Exception& e)
 	{
 		GAUNTLET_LOGW("Failed to save scene ({}): {}", filename, e.what());
 	}
+	AssetRegistry::NotifySaved(filename);
 }
 
 Scene& Scene::GetCurrent()

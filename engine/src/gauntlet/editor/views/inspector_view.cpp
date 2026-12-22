@@ -368,7 +368,7 @@ public:
 
 				ImGui::TableNextColumn();
 				const auto& skeleton = cmp.GetSkeleton();
-				if (const char* path = AssetField("##AssetSkeleton", skeleton ? skeleton.GetResourceData().filename : String(), "skeleton", 0))
+				if (const char* path = AssetField("##AssetSkeleton", skeleton ? skeleton.GetPath() : String(), "skeleton", 0))
 				{
 					cmp.SetSkeleton(Resource<Skeleton>(path));
 				}
@@ -400,7 +400,7 @@ public:
 						}
 
 						ImGui::TableNextColumn();
-						if (const char* path = AssetField((String("##AssetAnimation") + std::to_string(index)).c_str(), anim ? anim.GetResourceData().filename : String(), "animation", 1))
+						if (const char* path = AssetField((String("##AssetAnimation") + std::to_string(index)).c_str(), anim ? anim.GetPath() : String(), "animation", 1))
 						{
 							cmp.SetAnimation(index, Resource<Animation>(path));
 						}
@@ -625,7 +625,7 @@ public:
 					}
 
 					ImGui::TableNextColumn();
-					if (const char* path = AssetField("##AssetColliderMesh", cmp.m_mesh ? cmp.m_mesh.GetResourceData().filename : String(), "mesh", 1))
+					if (const char* path = AssetField("##AssetColliderMesh", cmp.m_mesh ? cmp.m_mesh.GetPath() : String(), "mesh", 1))
 					{
 						cmp.m_mesh = Resource<Mesh>(path);
 						cmp.m_isDirty = true;
@@ -716,7 +716,7 @@ public:
 					}
 
 					ImGui::TableNextColumn();
-					if (const char* path = AssetField((String("##AssetMesh") + std::to_string(index)).c_str(), mesh ? mesh.GetResourceData().filename : String(), "mesh", 1))
+					if (const char* path = AssetField((String("##AssetMesh") + std::to_string(index)).c_str(), mesh ? mesh.GetPath() : String(), "mesh", 1))
 					{
 						cmp.SetMesh(index, Resource<Mesh>(path));
 					}
@@ -793,7 +793,7 @@ public:
 						}
 
 						ImGui::TableNextColumn();
-						if (const char* path = AssetField((String("##AssetMaterial") + std::to_string(index)).c_str(), material ? material.GetResourceData().filename : String(), "material", 1))
+						if (const char* path = AssetField((String("##AssetMaterial") + std::to_string(index)).c_str(), material ? material.GetPath() : String(), "material", 1))
 						{
 							cmp.SetMaterial(index, Resource<Material>(path));
 						}
@@ -1031,7 +1031,7 @@ public:
 
 				ImGui::TableNextColumn();
 				const auto& shader = data.GetShader();
-				if (const char* path = AssetField("##AssetShader", shader ? shader.GetResourceData().filename : String(), "shader", 0))
+				if (const char* path = AssetField("##AssetShader", shader ? shader.GetPath() : String(), "shader", 0))
 				{
 					data.SetShader(Resource<Shader>(path));
 					changed = true;
@@ -1081,7 +1081,7 @@ public:
 					{
 						auto it = data.GetTextures().find(prop.name);
 						const bool hasTexture = it != data.GetTextures().end() && it->second.IsValid();
-						const String texturePath = hasTexture ? it->second.GetResourceData().filename : String();
+						const String texturePath = hasTexture ? it->second.GetPath() : String();
 						if (const char* path = AssetField("##v", texturePath, "texture", overridden ? 1 : 0, prop.value.x > 0.5f ? "White" : "Black"))
 						{
 							data.GetTexture(prop.name) = Resource<Texture>(path);
@@ -1210,7 +1210,7 @@ void InspectorView::Present(bool& show)
 			{
 				g_selectedMaterial = Resource<Material>(node.data.path);
 				g_selectedMaterialPath = node.data.path;
-				if (Inspector<Material>::Inspect(g_selectedMaterial.GetData()))
+				if (g_selectedMaterial && Inspector<Material>::Inspect(g_selectedMaterial.GetData()))
 				{
 					g_selectedMaterial.Save(g_selectedMaterialPath);
 				}
