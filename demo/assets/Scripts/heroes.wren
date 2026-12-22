@@ -231,9 +231,23 @@ class Barbarian is Player {
         }
     }
 
+    // How fast the barbarian walks behind the shield, as a share of running.
+    blockMoveScale { 0.4 }
+
     update_block() {
         faceAim()
-        move = Vec3.new(0, 0, 0)
+        // Shield up, still walking: slowly, facing the cursor.
+        if (move.sqrMagnitude > 0) {
+            move = screenMove
+            moveSpeed = runSpeed * blockMoveScale
+            _blockStep = (_blockStep == null ? 0 : _blockStep) - Time.deltaTime
+            if (_blockStep <= 0) {
+                _blockStep = 0.5
+                Sfx.at("step", transform.position, 0.2)
+            }
+        } else {
+            move = Vec3.new(0, 0, 0)
+        }
 
         if (_blocked) {
             animator.speed = 1
@@ -251,6 +265,7 @@ class Barbarian is Player {
 
         if (!altHeld) {
             _blocked = false
+            moveSpeed = runSpeed
             state = PlayerState.idle
         }
     }
