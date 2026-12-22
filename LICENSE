@@ -1,21 +1,58 @@
-MIT License
+Gauntlet Engine Licence 1.0
 
-Copyright (c) 2024 ConorDamery
+Copyright (c) 2024-2026 Conor Damery. All rights reserved, except as granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+"The Software" is the Gauntlet engine and editor in this repository: its source code,
+scripts, shaders, tools, documentation and the binaries built from them. "Your Game" is a
+game, demo or other application you make with the Software, whose own content (levels,
+scripts, art, sound) is substantially yours.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   a. Read, study and learn from the Software.
+   b. Use and modify the Software, privately, to make Your Game.
+   c. Distribute Your Game, for free or for money, including the parts of the Software it
+      needs to run (the player executable, its libraries and engine resources), as part of
+      Your Game. You own Your Game's content.
+   d. Fork this repository on GitHub and send changes back as pull requests. By sending a
+      contribution you agree it may be included in the Software under this licence.
+
+2. What you may not do
+
+   a. Distribute the Software itself, in source or binary form, modified or not, other than
+      as part of Your Game as allowed in 1c. This includes the editor, and re-hosting,
+      mirroring or publishing the source outside a GitHub fork made under 1d.
+   b. Use the Software, or substantial parts of it, to make or offer another game engine,
+      editor, framework or development tool.
+   c. Remove or change this licence or the copyright notices in the Software, or present the
+      Software, or work derived from it, as your own.
+   d. Use the name "Gauntlet", or the Software's logos, to name or promote anything derived
+      from the Software. Saying that Your Game was "made with the Gauntlet engine" is fine.
+
+3. Credit
+
+   Your Game must include, in its credits, documentation or licence file:
+   "Made with the Gauntlet engine, Copyright (c) Conor Damery".
+
+4. Third-party components
+
+   Libraries under engine/extern/ and assets under demo/assets/ that come with their own
+   licence files (for example the CC0 KayKit and Kenney packs, and the Apache 2.0 fonts)
+   stay under those licences. This licence does not restrict them.
+
+5. Ending
+
+   If you break these terms, your rights under this licence end. They come back if you fix
+   the breach within 30 days of being told about it, the first time it happens.
+
+6. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDERS BE LIABLE
+   FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+For anything this licence doesn't allow, such as a different arrangement for a commercial
+engine or redistribution, ask: https://github.com/Belfer

@@ -102,8 +102,9 @@ export default function Download() {
               )}
             </p>
             <p className={styles.note}>
-              Gauntlet is free and open source under the <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>, and
-              provided as is, without warranty.
+              Gauntlet is free to make and sell games with, under the <a href={`${repo}/blob/main/LICENSE`}>Gauntlet
+              Engine Licence</a>: the source is open to read, the engine itself isn't for redistribution. Provided as
+              is, without warranty.
             </p>
           </section>
         )}

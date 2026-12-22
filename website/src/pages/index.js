@@ -71,7 +71,7 @@ export default function Home() {
         <p className={styles.tagline}>A small 3D game engine with an editor, Wren scripting and a script debugger.</p>
         <ul className={styles.facts}>
           <li>Windows and Linux</li>
-          <li>Open source, MIT licence</li>
+          <li>Source available, free to make games with</li>
           <li>Comes with a whole sample game</li>
         </ul>
         <div className={styles.buttons}>

@@ -4,7 +4,7 @@ sidebar_label: Introduction
 slug: /
 ---
 
-Gauntlet is a small 3D game engine with an integrated editor, scripted in [Wren](https://wren.io). It runs on Windows and Linux, and it's open source under the MIT licence.
+Gauntlet is a small 3D game engine with an integrated editor, scripted in [Wren](https://wren.io). It runs on Windows and Linux, and its source is available: free to read, and free to make and sell games with (see the licence).
 
 ![The Gauntlet editor](/media/editor.jpg)
 

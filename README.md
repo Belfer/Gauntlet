@@ -241,3 +241,7 @@ Edit any of them in the editor's Settings panel. The files are plain JSON with s
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
 - Releases are built for Windows and Linux. The renderer is OpenGL ES 3.0 and newer (it uses 3.1 and 3.2 features when the driver has them), so the same code runs on desktops and boards like the Raspberry Pi.
+
+## Licence
+
+Gauntlet is source-available under the [Gauntlet Engine Licence](LICENSE): read it, learn from it, and make and sell your own games with it (games ship the player and credit the engine). Redistributing the engine or editor itself, or building another engine from it, is not allowed. Third-party libraries and the sample's CC0 and Apache 2.0 assets keep their own licences.
