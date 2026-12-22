@@ -112,7 +112,7 @@ set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/audio/backend/audio_sdl.cpp"
 )
 
-set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 imgui_sdl2 glad imgui_opengl3 bullet3 stb)
+set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net imgui_sdl2 glad imgui_opengl3 bullet3 stb)
 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS

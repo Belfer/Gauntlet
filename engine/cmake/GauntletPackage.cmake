@@ -38,7 +38,7 @@ function (gauntlet_add_executables)
 	add_executable (Gauntlet ${sources})
 	target_link_libraries (Gauntlet PRIVATE gauntlet)
 
-	# The DLLs the executables need (SDL2 and the MSVC runtime): SDL2 next to them so they
+	# The DLLs the executables need (SDL2, SDL2_net and the MSVC runtime): the SDL ones next to them so they
 	# run from the build tree, and all of them in redist/ so the editor's packager ships them.
 	set (CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
 	include (InstallRequiredSystemLibraries)

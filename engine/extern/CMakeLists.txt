@@ -43,6 +43,29 @@ endif ()
 # Gauntlet has its own main().
 target_compile_definitions (sdl2 INTERFACE SDL_MAIN_HANDLED)
 
+# SDL2_net 2.2.0: UDP sockets for the LAN network transport, the same copy devl uses. Windows
+# uses the official development package (SDL2_net.dll ships next to SDL2.dll); elsewhere it is
+# built from the vendored source into the executables, so players need no extra package (Ubuntu
+# 22.04 only has 2.0.1 anyway).
+add_library (sdl2_net INTERFACE)
+if (WIN32)
+	set (SDL2_net_DIR "${CMAKE_CURRENT_SOURCE_DIR}/SDL2_net/cmake")
+	find_package (SDL2_net REQUIRED CONFIG)
+	target_link_libraries (sdl2_net INTERFACE SDL2_net::SDL2_net)
+	set (GAUNTLET_SDL2_DLL "${GAUNTLET_SDL2_DLL};${CMAKE_CURRENT_SOURCE_DIR}/SDL2_net/lib/x64/SDL2_net.dll" CACHE INTERNAL "")
+else ()
+	add_library (sdl2_net_static STATIC
+		"SDL2_net/src/SDLnet.c"
+		"SDL2_net/src/SDLnetTCP.c"
+		"SDL2_net/src/SDLnetUDP.c"
+		"SDL2_net/src/SDLnetselect.c")
+	target_include_directories (sdl2_net_static PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SDL2_net/include")
+	target_link_libraries (sdl2_net_static PRIVATE sdl2)
+	set_target_properties (sdl2_net_static PROPERTIES POSITION_INDEPENDENT_CODE ON C_VISIBILITY_PRESET hidden)
+	target_link_libraries (sdl2_net INTERFACE sdl2_net_static)
+endif ()
+target_link_libraries (sdl2_net INTERFACE sdl2)
+
 
 # ImGui lib
 set (imgui_src STATIC
