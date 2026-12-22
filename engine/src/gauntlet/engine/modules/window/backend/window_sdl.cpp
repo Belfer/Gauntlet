@@ -46,6 +46,40 @@ void Window::SetVSync(bool on)
 		SDL_GL_SetSwapInterval(on ? 1 : 0);
 }
 
+void Window::SetFullscreen(bool on)
+{
+#ifdef GAUNTLET_EDITOR_BUILD
+	(void)on; // the editor owns the window; the game plays in its Game panel
+#else
+	if (g_window && on != IsFullscreen())
+		SDL_SetWindowFullscreen(g_window, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+#endif
+}
+
+bool Window::IsFullscreen()
+{
+	return g_window && (SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN) != 0;
+}
+
+void Window::SetMouseRect(int x, int y, int width, int height)
+{
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+	const SDL_Rect rect = { x, y, width, height };
+	if (g_window)
+		SDL_SetWindowMouseRect(g_window, &rect);
+#else
+	(void)x; (void)y; (void)width; (void)height;
+#endif
+}
+
+void Window::ClearMouseRect()
+{
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+	if (g_window)
+		SDL_SetWindowMouseRect(g_window, nullptr);
+#endif
+}
+
 void Window::SetCursorMode(CursorMode mode)
 {
 	const bool relative = mode == CursorMode::DISABLED;

@@ -262,7 +262,7 @@ class Director {
     // --- Settings (graphics options for slower machines, see settings.wren) ---
 
     static settingsWidth { 640 }
-    static settingsY(i) { UI.height * 0.26 + i * 54 }
+    static settingsY(i) { UI.height * 0.22 + i * 52 }
 
     static openSettings(back) {
         __settingsBack = back

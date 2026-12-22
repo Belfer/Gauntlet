@@ -143,4 +143,8 @@ class Screen {
     foreign static quit()
     // Wait for the display's refresh before each frame (true by default).
     foreign static vsync=(on)
+    // Fill the screen (borderless, at the desktop's resolution) or play in a window. Ignored in
+    // the editor, which keeps the game in its Game panel; there fullscreen reads false.
+    foreign static fullscreen=(on)
+    foreign static fullscreen
 }

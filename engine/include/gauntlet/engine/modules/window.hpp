@@ -33,6 +33,15 @@ public:
 	// Waits for the display's refresh before showing each frame (on by default).
 	static void SetVSync(bool on);
 
+	// Fills the screen (borderless, at the desktop's resolution) or goes back to a window.
+	// The editor ignores this: there the editor owns the window.
+	static void SetFullscreen(bool on);
+	static bool IsFullscreen();
+
+	// Keeps the mouse inside this part of the window (window coordinates), while it has focus.
+	static void SetMouseRect(int x, int y, int width, int height);
+	static void ClearMouseRect();
+
 	// Called when the user closes the window; returning false keeps it open (the editor asks
 	// to save first). nullptr closes straight away.
 	static void SetCloseGuard(bool (*guard)());

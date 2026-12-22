@@ -1403,6 +1403,8 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Screen::GetHeight), &Screen::GetHeight>(true, "height");
 			Script::BindFunction<decltype(&Screen::RequestQuit), &Screen::RequestQuit>(true, "quit()");
 			Script::BindCFunction(true, "vsync=(_)", [](WrenVM* vm) { Window::SetVSync(ScriptArg<bool>::Get(vm, 1)); });
+			Script::BindCFunction(true, "fullscreen=(_)", [](WrenVM* vm) { Window::SetFullscreen(ScriptArg<bool>::Get(vm, 1)); });
+			Script::BindFunction<decltype(&Window::IsFullscreen), &Window::IsFullscreen>(true, "fullscreen");
 		}
 		Script::EndClass();
 	}

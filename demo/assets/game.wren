@@ -21,6 +21,7 @@ class Game {
         Data.declareInt("Bloom", 1, DataTarget.player, "Glow around bright light: 0 off, 1 on.")
         Data.declareInt("Particles", 2, DataTarget.player, "Particle amount: 0 low, 1 medium, 2 high.")
         Data.declareInt("VSync", 1, DataTarget.player, "Wait for the screen's refresh: 0 off, 1 on.")
+        Data.declareInt("Fullscreen", 0, DataTarget.player, "Fill the whole screen: 0 off (a window), 1 on. Ignored in the editor.")
         Data.declareBool("Graphics Detected", false, DataTarget.player, "Whether the first launch has picked a quality preset for this computer's graphics (Settings.detect).")
     }
     
