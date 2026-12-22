@@ -904,7 +904,7 @@ void Renderer::DrawCommandList(bool blended)
     DrawRenderers(blended ? RenderQueue::TRANSLUCENT : RenderQueue::GEOMETRY, ~0u, nullptr);
 }
 
-void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial)
+void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial, bool ownTextures)
 {
     GraphicsHandle overridePipeline = INVALID_GRAPHICS_HANDLE;
     if (overrideMaterial)
@@ -964,17 +964,20 @@ void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* o
         Graphics::BindResourceRange(resources, "MaterialBuffer", materialArena,
             overrideMaterial ? (u32)k * m_impl->materialStride : cmd.materialOffset, sizeof(MaterialData));
 
+        // The override's own textures go first, as defaults the renderer's material replaces.
+        const bool own = overrideMaterial && ownTextures;
         GraphicsHandle resourceBindings[]
         {
             resources,
             overrideMaterial ? overrideMaterial->GetResources() : cmd.matResources,
+            own ? cmd.matResources : cmd.animResources,
             cmd.animResources
         };
 
         const u64 offset = 0;
         GraphicsHandle pBuffs[] = { cmd.vbuffers };
 
-        DrawCommand(overrideMaterial ? overridePipeline : cmd.pipeline, 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
+        DrawCommand(overrideMaterial ? overridePipeline : cmd.pipeline, own ? 4 : 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
     }
 
     // Blits and others fill these buffers whole.
@@ -1284,15 +1287,17 @@ void main()
 }
 
 // The scene view's debug views, straight into the view's (display) target: every renderer
-// drawn with one material that shows its normals or a UV checker, or nothing but the
-// gizmo lines (the scene view adds the meshes' edges for the wireframe).
+// drawn with one material that shows its normals, a UV checker, its surface colour without
+// lighting (its material's Albedo texture), or flat grey under the physics shapes; or nothing
+// but the gizmo lines (the scene view adds the meshes' edges for the wireframe).
 void Renderer::RenderDebugView(ViewDebugMode mode)
 {
-    static Resource<Material> s_debug[2];
+    static Resource<Material> s_debug[4];
     if (!s_debug[0].IsValid())
     {
         static const char* SRC = R"(
 #pragma cull none
+#pragma property Albedo texture white
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
 layout (location = 2) in vec3 Normal;
@@ -1331,20 +1336,24 @@ layout (location = 0) out vec4 Out_Color;
 void main()
 {
     vec3 n = normalize(Frag_Normal);
+    float facing = 0.55 + 0.45 * abs(dot(n, normalize(Frag_View)));
 #if DEBUG_MODE == 0
     Out_Color = vec4(n * 0.5 + 0.5, 1.0);
+#elif DEBUG_MODE == 2
+    Out_Color = vec4(texture(Albedo, Frag_UV).rgb, 1.0);
+#elif DEBUG_MODE == 3
+    Out_Color = vec4(vec3(0.3) * facing, 1.0);
 #else
     vec2 cell = floor(Frag_UV * 8.0);
     float check = mod(cell.x + cell.y, 2.0);
     vec3 tint = vec3(fract(Frag_UV), 0.35);
-    float facing = 0.55 + 0.45 * abs(dot(n, normalize(Frag_View)));
     Out_Color = vec4(mix(tint * 0.55, tint, check) * facing, 1.0);
 #endif
 }
 #endif
 )";
-        const char* names[2] = { "Normals", "Uvs" };
-        for (int i = 0; i < 2; ++i)
+        const char* names[4] = { "Normals", "Uvs", "Unshaded", "Colliders" };
+        for (int i = 0; i < 4; ++i)
         {
             Shader shader;
             shader.Build(String("#define DEBUG_MODE ") + std::to_string(i) + "\n" + SRC);
@@ -1358,10 +1367,19 @@ void main()
     RenderContext::SetTarget(INVALID_GRAPHICS_HANDLE);
     RenderContext::Clear(Vec4(0.13f, 0.13f, 0.15f, 1.0f), true);
     RenderContext::SetupCamera();
-    if (mode == ViewDebugMode::NORMALS || mode == ViewDebugMode::UVS)
+    int index = -1;
+    switch (mode)
     {
-        const Material& material = s_debug[mode == ViewDebugMode::NORMALS ? 0 : 1].GetData();
-        RenderContext::DrawRenderers(RenderQueue::ALL, ~0u, &material);
+    case ViewDebugMode::NORMALS: index = 0; break;
+    case ViewDebugMode::UVS: index = 1; break;
+    case ViewDebugMode::UNSHADED: index = 2; break;
+    case ViewDebugMode::COLLIDERS: index = 3; break;
+    default: break;
+    }
+    if (index >= 0)
+    {
+        const Material& material = s_debug[index].GetData();
+        DrawRenderers(RenderQueue::ALL, ~0u, &material, mode == ViewDebugMode::UNSHADED);
     }
     RenderContext::DrawGizmos();
 }
