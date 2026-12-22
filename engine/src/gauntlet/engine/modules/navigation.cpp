@@ -12,6 +12,7 @@
 #include <chrono>
 #include <cmath>
 #include <cfloat>
+#include <cstring>
 #include <random>
 
 using Clock = std::chrono::steady_clock;
@@ -52,6 +53,9 @@ namespace
 
 		f32 lastBuildMs = 0.0f;
 		int tileCount = 0;
+
+		List<u8> cache;              // tiles saved with the scene, used while the geometry matches
+		u64 geometryHash = 0;        // of the triangles and settings the last full build used
 	};
 
 	State s;
@@ -293,9 +297,116 @@ namespace
 			}
 	}
 
+	constexpr u32 CACHE_MAGIC = 0x56414E47;      // "GNAV"
+	constexpr u32 CACHE_VERSION = 1;
+
+	// What a full build depends on: the triangles (in any order, since the physics engine lists
+	// them in the order the colliders were made) and the settings.
+	u64 GeometryHash(const List<Vec3>& vertices, const List<u32>& indices, const Settings& set)
+	{
+		auto mix = [](u64 h, u64 v)
+		{
+			h ^= v + 0x9E3779B97F4A7C15ull + (h << 6) + (h >> 2);
+			return h * 0xFF51AFD7ED558CCDull;
+		};
+		auto quantize = [](f32 v) { return (u64)(i64)std::llround((double)v * 1024.0); };
+
+		u64 sum = 0;
+		for (SizeType i = 0; i + 2 < indices.size(); i += 3)
+		{
+			u64 h = 0xCBF29CE484222325ull;
+			for (int k = 0; k < 3; k++)
+			{
+				const Vec3& v = vertices[indices[i + k]];
+				h = mix(h, quantize(v.x));
+				h = mix(h, quantize(v.y));
+				h = mix(h, quantize(v.z));
+			}
+			sum += h;
+		}
+
+		u64 h = mix(sum, indices.size());
+		for (f32 v : { set.radius, set.height, set.climb, set.slope, set.cellSize, set.cellHeight })
+			h = mix(h, quantize(v));
+		h = mix(h, (u64)TILE_CELLS);
+		h = mix(h, (u64)DT_NAVMESH_VERSION);
+		return h;
+	}
+
+	struct CacheHeader
+	{
+		u32 magic;
+		u32 version;
+		u64 hash;
+		PhysicsBox bounds;
+		f32 tileWorld;
+		i32 tilesX, tilesZ;
+		dtNavMeshParams params;
+		u32 tileCount;
+	};
+
+	template <typename T>
+	bool ReadValue(const List<u8>& bytes, SizeType& at, T& out)
+	{
+		if (at + sizeof(T) > bytes.size())
+			return false;
+		std::memcpy(&out, bytes.data() + at, sizeof(T));
+		at += sizeof(T);
+		return true;
+	}
+
+	template <typename T>
+	void WriteValue(List<u8>& bytes, const T& value)
+	{
+		const u8* p = reinterpret_cast<const u8*>(&value);
+		bytes.insert(bytes.end(), p, p + sizeof(T));
+	}
+
+	// Sets the mesh up from the scene's saved tiles if they were built from this geometry.
+	bool LoadFromCache(u64 hash)
+	{
+		CacheHeader header;
+		SizeType at = 0;
+		if (!ReadValue(s.cache, at, header) || header.magic != CACHE_MAGIC || header.version != CACHE_VERSION || header.hash != hash)
+			return false;
+
+		s.bounds = header.bounds;
+		s.tileWorld = header.tileWorld;
+		s.tilesX = header.tilesX;
+		s.tilesZ = header.tilesZ;
+		s.mesh = dtAllocNavMesh();
+		s.query = dtAllocNavMeshQuery();
+		if (dtStatusFailed(s.mesh->init(&header.params)) || dtStatusFailed(s.query->init(s.mesh, 2048)))
+		{
+			Free();
+			return false;
+		}
+
+		for (u32 i = 0; i < header.tileCount; i++)
+		{
+			u32 size = 0;
+			if (!ReadValue(s.cache, at, size) || at + size > s.cache.size())
+			{
+				Free();
+				return false;
+			}
+			u8* data = (u8*)dtAlloc(size, DT_ALLOC_PERM);
+			std::memcpy(data, s.cache.data() + at, size);
+			at += size;
+			if (dtStatusFailed(s.mesh->addTile(data, (int)size, DT_TILE_FREE_DATA, 0, nullptr)))
+			{
+				dtFree(data);
+				Free();
+				return false;
+			}
+			s.tileCount++;
+		}
+		return true;
+	}
+
 	void BuildAll()
 	{
-		PROFILE_SCOPE("Navigation build");
+		PROFILE_SECTION("Navigation build");
 		const auto start = Clock::now();
 		Free();
 		s.built = true;
@@ -312,6 +423,18 @@ namespace
 		Physics::GetStaticTriangles(vertices, indices);
 		if (indices.empty())
 			return;
+
+		s.geometryHash = GeometryHash(vertices, indices, s.settings);
+		if (!s.cache.empty())
+		{
+			if (LoadFromCache(s.geometryHash))
+			{
+				s.lastBuildMs = std::chrono::duration<f32, std::milli>(Clock::now() - start).count();
+				GAUNTLET_LOGI("Navigation mesh: {} tiles from the scene in {:.1f} ms", s.tileCount, s.lastBuildMs);
+				return;
+			}
+			GAUNTLET_LOGI("Navigation mesh: the scene's saved one is out of date, building it");
+		}
 
 		s.bounds = bounds;
 		s.bounds.min = Vec3(bounds.min.x - 1, bounds.min.y - 1, bounds.min.z - 1);
@@ -374,7 +497,7 @@ namespace
 		else if (!s.pending.empty() && std::chrono::duration<f32>(Clock::now() - s.lastChange).count() >= SETTLE_SECONDS)
 		{
 			// Moved pieces (a gate) rebuild only their tiles, once they've stopped moving.
-			PROFILE_SCOPE("Navigation update");
+			PROFILE_SECTION("Navigation update");
 			PhysicsBox area = s.pending[0];
 			for (const auto& c : s.pending)
 			{
@@ -490,6 +613,53 @@ bool Navigation::RandomPoint(const Vec3& center, f32 radius, Vec3& out)
 
 void Navigation::Invalidate()
 {
+	s.built = false;
+}
+
+bool Navigation::SaveCache(List<u8>& bytes)
+{
+	PROFILE_FUNCTION();
+	// Built fresh for the colliders as they are now, so the hash matches what's saved.
+	Physics::ConsumeStaticChanges(s.pending);
+	BuildAll();
+	if (!s.mesh)
+		return false;
+
+	const dtNavMesh* mesh = s.mesh;
+	CacheHeader header = {};
+	header.magic = CACHE_MAGIC;
+	header.version = CACHE_VERSION;
+	header.hash = s.geometryHash;
+	header.bounds = s.bounds;
+	header.tileWorld = s.tileWorld;
+	header.tilesX = s.tilesX;
+	header.tilesZ = s.tilesZ;
+	header.params = *mesh->getParams();
+	for (int i = 0; i < mesh->getMaxTiles(); i++)
+	{
+		const dtMeshTile* tile = mesh->getTile(i);
+		if (tile && tile->header && tile->data)
+			header.tileCount++;
+	}
+
+	bytes.clear();
+	WriteValue(bytes, header);
+	for (int i = 0; i < mesh->getMaxTiles(); i++)
+	{
+		const dtMeshTile* tile = mesh->getTile(i);
+		if (!tile || !tile->header || !tile->data)
+			continue;
+		WriteValue(bytes, (u32)tile->dataSize);
+		bytes.insert(bytes.end(), tile->data, tile->data + tile->dataSize);
+	}
+	s.cache = bytes;
+	return true;
+}
+
+void Navigation::LoadCache(const List<u8>* bytes)
+{
+	// A new scene: build (or take the saved tiles) on the next query.
+	s.cache = bytes ? *bytes : List<u8>();
 	s.built = false;
 }
 

@@ -168,6 +168,8 @@ bool Runtime::Initialize()
 
 	Physics::Initialize();
 	Audio::Initialize();
+	// The navigation mesh is saved in the scene, and rebuilt on load only if the level changed.
+	Scene::RegisterPayload("navmesh", { Navigation::SaveCache, Navigation::LoadCache });
 
 	Module::Initialize();
 	Script::Initialize();

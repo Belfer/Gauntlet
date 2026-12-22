@@ -30,6 +30,13 @@ public:
 	// Builds it again on the next query (after changing the agent settings).
 	static void Invalidate();
 
+	// The mesh as bytes to keep in the scene file, built fresh for the colliders as they are.
+	// False when nothing is walkable.
+	static bool SaveCache(List<u8>& bytes);
+	// The bytes a scene was saved with (null for none). The next query uses them if the scene's
+	// colliders and the settings still match what they were built from, and builds otherwise.
+	static void LoadCache(const List<u8>* bytes);
+
 	// The mesh's polygon edges as line segments (two points each), building it first if needed:
 	// for the editor's overlay. Edges with nothing walkable past them go to outline, the rest to
 	// inner. False when there's nothing walkable.
