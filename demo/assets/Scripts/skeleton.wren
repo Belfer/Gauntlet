@@ -235,6 +235,11 @@ class SkeletonMage is Skeleton {
 
     update_seeking() {
         super.update_seeking()
+        // Too close to cast in peace: back off if there's room, otherwise stand and fight.
+        if (state == EnemyState.fleeing) {
+            _fleeCheck = 0
+            if (fleeDirection() == null) state = EnemyState.attack
+        }
 
         animator.looping = true
         animator.current = walking_anim
@@ -242,9 +247,46 @@ class SkeletonMage is Skeleton {
 
     update_fleeing() {
         super.update_fleeing()
+        if (state != EnemyState.fleeing) return
+
+        // Looks for a way out a few times a second; cornered, it turns and casts.
+        _fleeCheck = (_fleeCheck == null ? 0 : _fleeCheck) - Time.deltaTime
+        if (_fleeCheck <= 0) {
+            _fleeCheck = 0.25
+            _fleeDir = fleeDirection()
+        }
+        if (_fleeDir == null) {
+            state = EnemyState.attack
+            return
+        }
+        move = _fleeDir
+        alignToMove()
 
         animator.looping = true
         animator.current = walking_anim
+    }
+
+    // Angles (degrees off straight away from the hero) tried when backing off.
+    static fleeAngles {
+        if (__fleeAngles == null) __fleeAngles = [0, 45, -45, 90, -90]
+        return __fleeAngles
+    }
+
+    // A clear way to back off from the hero (straight away, or up to 90 degrees to a side, with
+    // room to take a few steps), or null when walls, props or lava are in the way.
+    fleeDirection() {
+        if (target == null) return null
+        var away = transform.position - target.transform.position
+        away.y = 0
+        if (away.sqrMagnitude < 0.0001) return null
+        away = away.normalized
+        var walls = CollisionFlags.default | CollisionFlags.Static
+        var eye = transform.position + Vec3.up
+        for (angle in SkeletonMage.fleeAngles) {
+            var dir = Quat.euler(0, angle, 0) * away
+            if (!Physics.sphereCast(eye, dir, 2.5, 0.4, walls, walls).hasHit) return dir
+        }
+        return null
     }
 
     staffTip { _staff.transform.position + Vec3.up * 0.6 }
