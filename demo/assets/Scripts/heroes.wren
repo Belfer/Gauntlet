@@ -6,6 +6,7 @@ import "player" for Player, PlayerState
 import "enemy" for Enemy
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "interactables" for Barrel
 
 // Axe and shield: a four-hit combo, a shield block, and swings that knock spells back.
 class Barbarian is Player {
@@ -188,6 +189,11 @@ class Barbarian is Player {
                     }
                 }
             }
+        }
+        // Barrels in the swing's path break whether or not a skeleton is hit.
+        var swingT = _swingTime * comboSpeed / animator.duration(attack_chop_anim + _combo)
+        if (swingT > 0.25 && swingT < 0.65 && Barrel.smashArc(transform.position, forward, isFinisher ? 2.4 : 1.9, 0.35)) {
+            Fx.hitStop(0.04)
         }
         if (enemy != null) {
             var dmg = attackDamage

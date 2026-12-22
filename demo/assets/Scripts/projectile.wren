@@ -4,6 +4,7 @@ import "physics" for Physics, CollisionFlags
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "interactables" for Barrel
 
 class Projectile is GameObject {
     construct new(init) {
@@ -141,7 +142,15 @@ class Projectile is GameObject {
         var hit = Physics.sphereCast(origin, direction, 0.1, 0.5, CollisionFlags.default, CollisionFlags.all)
         if (hit.hasHit) {
             var struck = hit.gameObject
-            if (struck != null) hurt(struck, direction)
+            if (struck != null) {
+                // Any shot breaks a barrel it runs into, a skeleton's spell as much as a bolt.
+                if (struck is Barrel) {
+                    struck.smash(direction)
+                } else {
+                    hurt(struck, direction)
+                }
+            }
+            if (_burst > 0) Barrel.smashAround(transform.position, _burst, direction)
             if (_burst > 0) {
                 // The blast catches everything else around the impact.
                 for (e in GameState.enemies.toList) {

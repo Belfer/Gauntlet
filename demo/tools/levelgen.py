@@ -13,7 +13,7 @@
 
 Map key: # rock, . floor, P start, n/m/w minion/mage/warrior, c chest with a potion, C chest,
 L/K levers (opening gates[ch]), G/H gates in a doorway, S seal (all break -> gates["S"]),
-X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrel,
+X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrels (2-3 that break),
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
 r rogue, ^ spike trap, M the merchant (gold for upgrades).
 
@@ -331,6 +331,33 @@ def chest(pos, facing, potion=False):
                       GAMEOBJECTS + "Props/Chest.gameobject", [prop("hasPotion", 1)] if potion else [])
 
 
+BARREL_MESHES = ("barrel_large_barrel_large_0.mesh", "barrel_small_barrel_small_0.mesh", "keg_keg_0.mesh")
+
+
+def barrel(pos, facing=0.0, mesh=BARREL_MESHES[0]):
+    """A barrel the hero's attacks smash for coins, a potion or a lurking minion (Barrel in interactables.wren)."""
+    return GameObject("Barrel", "Barrel", [transform(pos, yaw(facing), (S, S, S)), mesh_filter(ENV + mesh), mesh_renderer(),
+                                           collider("box", (0, 0.5, 0), (0.5, 0.5, 0.5))],
+                      GAMEOBJECTS + "Props/Barrel.gameobject")
+
+
+def barrel_cluster(pos, wall_dir, seed):
+    """Two or three barrels huddled against a wall (wall_dir: unit (dx, dz) towards it, or (0, 0)).
+    Its own random stream, so adding barrels to a map leaves everything else where it was."""
+    rng = random.Random(seed)
+    x, y, z = pos
+    wx, wz = wall_dir
+    along = (wz, wx) if (wx or wz) else (1.0, 0.0)  # runs along the wall
+    x, z = x + wx * 1.1, z + wz * 1.1
+    out = []
+    count = rng.choice((2, 3, 3))
+    for i, k in enumerate((0.0, 0.95, -0.95)[:count]):
+        mesh = BARREL_MESHES[0] if i == 0 else rng.choice(BARREL_MESHES)
+        jx, jz = rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15)
+        out.append(barrel((x + along[0] * k + jx, y, z + along[1] * k + jz), rng.uniform(0, 360), mesh))
+    return out
+
+
 def lever(pos, facing, target):
     return GameObject("Lever:" + target, "Lever", [transform(pos, yaw(facing), (0.008, 0.006, 0.008)),
                                                    mesh_filter(ENV + "column_column_0.mesh"), mesh_renderer(),
@@ -606,6 +633,10 @@ def write_gameobject_assets(templates):
     obj = torch((0, 0, 0), 0)[1]
     obj.asset = ""
     keep_values(obj, os.path.join(props, "Torch.gameobject"))
+    obj = barrel((0, 0, 0))
+    obj.asset = ""
+    fit_colliders([obj])
+    keep_values(obj, os.path.join(props, "Barrel.gameobject"))
 
 
 def write_boss_assets(templates):
@@ -764,6 +795,10 @@ def patch_hall(objs):
     # Drop the cameras saved into the scene (the player makes its own) and anything we added last time.
     objs = [o for o in objs if o.class_name != "ThirdPersonCamera" and o.class_name not in GEN_CLASSES
             and not o.name.startswith("Gen") and o.name != "ExitLight"]
+    # The hall's hand-placed barrel and keg break like the generated ones.
+    for o in objs:
+        if o.class_name == "StaticModel" and o.name in ("BarrelLarge", "Keg"):
+            o.name, o.class_name, o.asset = "Barrel", "Barrel", GAMEOBJECTS + "Props/Barrel.gameobject"
 
     tiles = []
     for o in objs:
@@ -1046,8 +1081,8 @@ class MapBuilder:
                             run += 1
                         self.objs.append(lava_glow((x, y + 0.9, z + (run - 1) * self.CELL * 0.5), 1.8, run * 2.0 - 0.2))
                 elif ch == "b":
-                    self.objs.append(static("Barrel", "barrel_large_barrel_large_0.mesh", jitter[:1] + (y,) + jitter[2:],
-                                            col=collider("capsule", (0, 1, 0), (1, 1, 1), 0.5, 0.5)))
+                    _, off = self.against_wall(r, c)
+                    self.objs += barrel_cluster(p, off, r * 1000 + c)
         return self.objs
 
     def face_open(self, r, c):
@@ -1075,13 +1110,13 @@ CRYPT = [
     "#M..############",
     "#.P.#.......####",
     "#.C...S.m.S.####",
-    "#...#.......####",
+    "#b..#.......####",
     "##.##.n.....####",
     "##.##.S..m..####",
     "#...#####H######",
     "#.n.#...n..#...#",
     "#.c.#..X...Z.V.#",
-    "#...#......#.c.#",
+    "#...#b.....#.c.#",
     "################",
 ]
 
@@ -1089,13 +1124,13 @@ SANCTUM = [
     "#############",
     "#####...#####",
     "#####.X.#####",
-    "##.........##",
+    "##........b##",
     "##.w.o.o.w.##",
     "##.m.....m.##",
     "##.o~.n.~o.##",
     "##..~.N.~..##",
     "######G######",
-    "#..L#...#.M.#",
+    "#b.L#...#.M.#",
     "#.n.....P.c.#",
     "#############",
 ]
@@ -1153,7 +1188,7 @@ DEEP_TORCH = (0.45, 0.55, 1.0)
 # Where you land: the trader has followed you down. A lever past the lava opens the way on.
 BREACH = [
     "###############",
-    "#...#####.....#",
+    "#...#####....b#",
     "#.P.M####.r.r.#",
     "#.c.......~...#",
     "#...####..~.L.#",
@@ -1162,14 +1197,14 @@ BREACH = [
     "#..r..^^..###.#",
     "#.....^^..#...#",
     "#.n...r...#.X.#",
-    "#.........#...#",
+    "#b........#...#",
     "###############",
 ]
 
 # Three seals among the spikes open the gallery gate; spikes guard the stair below.
 GALLERIES = [
     "#################",
-    "#...#...........#",
+    "#...#..........b#",
     "#.P.#.S.^^^.m.S.#",
     "#.M.....^^^.....#",
     "#...#.r.^^^..r..#",
@@ -1177,7 +1212,7 @@ GALLERIES = [
     "##.######H#######",
     "##.###.......####",
     "#.c.##.^^^^^.####",
-    "#...##.r...r.####",
+    "#b..##.r...r.####",
     "######.^^^^^.####",
     "#######..X..#####",
     "#################",
@@ -1188,7 +1223,7 @@ HEART = [
     "###############",
     "######...######",
     "######.X.######",
-    "##...........##",
+    "##b.........b##",
     "##...o.r.o...##",
     "##..r..W..r..##",
     "##.o.m.^.m.o.##",
@@ -1333,7 +1368,7 @@ def build_training(templates):
 # Three seals open the way down to the exit.
 OSSUARY = [
     "###############",
-    "#...#.....#...#",
+    "#..b#.....#...#",
     "#.P.#.n.S.#.c.#",
     "#.C...........#",
     "#...#.m...#.n.#",
@@ -1364,7 +1399,7 @@ CINDERS = [
     "###########H#####",
     "#########.....###",
     "#########..X..###",
-    "#########.c...###",
+    "#########.c..b###",
     "#################",
 ]
 
@@ -1373,7 +1408,7 @@ THRONE = [
     "###############",
     "######...######",
     "######.X.######",
-    "##...........##",
+    "##b.........b##",
     "##.w.o...o.w.##",
     "##...........##",
     "##.o.m.w.m.o.##",
