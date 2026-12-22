@@ -1,0 +1,111 @@
+{
+    "gameobject": {
+        "name": "Demigod",
+        "className": "Demigod",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": []
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "storage": 1,
+                            "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_41.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.6,
+                            "z": 0.0
+                        },
+                        "width": 0.8,
+                        "height": 1.6,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

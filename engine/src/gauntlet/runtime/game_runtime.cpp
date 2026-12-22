@@ -96,6 +96,8 @@ int Runtime::Launch(int argc, char** argv)
 		Scene::GetCurrent().Update();
 		Script::Update();
 		Scene::ApplyPendingLoad();
+		if (Screen::ConsumeQuitRequest())
+			s_running = false;
 		
 		Graphics::NewFrame();
 		ImGuiImpl::NewFrame();

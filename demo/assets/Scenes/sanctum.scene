@@ -4,7 +4,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000000
                 },
@@ -108,6 +107,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -136,7 +136,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000001
                 },
@@ -236,6 +235,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -264,7 +264,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000002
                 },
@@ -364,6 +363,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.5,
@@ -392,7 +392,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000003
                 },
@@ -492,6 +491,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -520,7 +520,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000004
                 },
@@ -620,6 +619,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -648,7 +648,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000005
                 },
@@ -748,6 +747,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -776,7 +776,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000006
                 },
@@ -876,6 +875,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -904,7 +904,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000007
                 },
@@ -1004,6 +1003,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.5,
@@ -1032,7 +1032,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000008
                 },
@@ -1132,6 +1131,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -1160,7 +1160,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000009
                 },
@@ -1260,6 +1259,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.649999618530275,
@@ -1288,7 +1288,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000010
                 },
@@ -1388,6 +1387,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -1416,7 +1416,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000011
                 },
@@ -1516,6 +1515,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -1544,7 +1544,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000012
                 },
@@ -1644,6 +1643,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.649999618530275,
@@ -1672,7 +1672,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000013
                 },
@@ -1772,6 +1771,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -1800,7 +1800,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000014
                 },
@@ -1900,6 +1899,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -1928,7 +1928,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000015
                 },
@@ -2028,6 +2027,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999046325684,
@@ -2056,7 +2056,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000016
                 },
@@ -2156,6 +2155,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -2184,7 +2184,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000017
                 },
@@ -2284,6 +2283,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -2312,7 +2312,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000018
                 },
@@ -2412,6 +2411,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -2440,7 +2440,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000019
                 },
@@ -2540,6 +2539,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -2568,7 +2568,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000020
                 },
@@ -2668,6 +2667,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -2696,7 +2696,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000021
                 },
@@ -2796,6 +2795,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -2824,7 +2824,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000022
                 },
@@ -2924,6 +2923,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -2952,7 +2952,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000023
                 },
@@ -3052,6 +3051,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -3080,7 +3080,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000024
                 },
@@ -3180,6 +3179,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -3208,7 +3208,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000025
                 },
@@ -3308,6 +3307,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -3336,7 +3336,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000026
                 },
@@ -3436,6 +3435,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -3464,7 +3464,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000027
                 },
@@ -3564,6 +3563,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -3592,7 +3592,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000028
                 },
@@ -3692,6 +3691,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -3720,7 +3720,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000029
                 },
@@ -3820,6 +3819,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.370304107666019,
@@ -3848,7 +3848,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000030
                 },
@@ -3948,6 +3947,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -3976,7 +3976,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000031
                 },
@@ -4076,6 +4075,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -4104,7 +4104,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000032
                 },
@@ -4204,6 +4203,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -4232,7 +4232,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000033
                 },
@@ -4332,6 +4331,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -4360,7 +4360,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000034
                 },
@@ -4460,6 +4459,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -4488,7 +4488,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000035
                 },
@@ -4588,6 +4587,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -4616,7 +4616,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000036
                 },
@@ -4716,6 +4715,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -4744,7 +4744,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000037
                 },
@@ -4844,6 +4843,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -4872,7 +4872,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000038
                 },
@@ -4972,6 +4971,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -5000,7 +5000,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000039
                 },
@@ -5100,6 +5099,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -5128,7 +5128,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000040
                 },
@@ -5228,6 +5227,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.5,
@@ -5256,7 +5256,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000041
                 },
@@ -5356,6 +5355,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -5384,7 +5384,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000042
                 },
@@ -5484,6 +5483,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -5512,7 +5512,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000043
                 },
@@ -5612,6 +5611,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -5640,7 +5640,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000044
                 },
@@ -5740,6 +5739,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -5768,7 +5768,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000045
                 },
@@ -5868,6 +5867,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -5896,7 +5896,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000046
                 },
@@ -5996,6 +5995,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -6024,7 +6024,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000047
                 },
@@ -6124,6 +6123,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -6152,7 +6152,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000048
                 },
@@ -6252,6 +6251,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -6280,7 +6280,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000049
                 },
@@ -6380,6 +6379,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -6408,7 +6408,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000050
                 },
@@ -6508,6 +6507,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -6536,7 +6536,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000051
                 },
@@ -6636,6 +6635,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.5,
@@ -6664,7 +6664,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000052
                 },
@@ -6764,6 +6763,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -6792,7 +6792,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000053
                 },
@@ -6892,6 +6891,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -6920,7 +6920,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000054
                 },
@@ -7020,6 +7019,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -7048,7 +7048,6 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000055
                 },
@@ -7148,6 +7147,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -7176,7 +7176,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000056
                 },
@@ -7240,6 +7239,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -7268,7 +7268,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000057
                 },
@@ -7332,6 +7331,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 13.84999942779541,
@@ -7360,7 +7360,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000058
                 },
@@ -7424,6 +7423,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 17.999998092651368,
@@ -7452,7 +7452,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000059
                 },
@@ -7552,6 +7551,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -7580,7 +7580,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000060
                 },
@@ -7680,6 +7679,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -7708,7 +7708,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000061
                 },
@@ -7808,6 +7807,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -7836,7 +7836,6 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000062
                 },
@@ -7936,6 +7935,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -7964,7 +7964,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000063
                 },
@@ -8028,6 +8027,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -8056,7 +8056,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000064
                 },
@@ -8120,6 +8119,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 29.850000381469728,
@@ -8148,7 +8148,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000065
                 },
@@ -8212,6 +8211,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -8240,7 +8240,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000066
                 },
@@ -8340,6 +8339,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -8368,7 +8368,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000067
                 },
@@ -8468,6 +8467,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -8496,7 +8496,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000068
                 },
@@ -8596,6 +8595,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.5,
@@ -8624,7 +8624,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000069
                 },
@@ -8724,6 +8723,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -8752,7 +8752,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000070
                 },
@@ -8852,6 +8851,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -8880,7 +8880,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000071
                 },
@@ -8980,6 +8979,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -9008,7 +9008,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000072
                 },
@@ -9108,6 +9107,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -9136,7 +9136,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000073
                 },
@@ -9236,6 +9235,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -9264,7 +9264,6 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000074
                 },
@@ -9364,6 +9363,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -9392,7 +9392,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000075
                 },
@@ -9456,6 +9455,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -9484,7 +9484,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000076
                 },
@@ -9548,6 +9547,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 13.84999942779541,
@@ -9576,7 +9576,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000077
                 },
@@ -9640,6 +9639,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 17.999998092651368,
@@ -9668,7 +9668,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000078
                 },
@@ -9768,6 +9767,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -9796,7 +9796,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000079
                 },
@@ -9896,6 +9895,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -9924,7 +9924,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000080
                 },
@@ -10024,6 +10023,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -10052,7 +10052,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000081
                 },
@@ -10152,6 +10151,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -10180,7 +10180,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000082
                 },
@@ -10280,6 +10279,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -10308,7 +10308,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000083
                 },
@@ -10408,6 +10407,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -10436,7 +10436,6 @@
             {
                 "name": "LavaPool",
                 "className": "StaticModel",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000084
                 },
@@ -10536,6 +10535,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -10564,7 +10564,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000085
                 },
@@ -10628,6 +10627,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -10656,7 +10656,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000086
                 },
@@ -10720,6 +10719,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 29.850000381469728,
@@ -10748,7 +10748,6 @@
             {
                 "name": "LavaPitWall",
                 "className": "Item",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000087
                 },
@@ -10812,6 +10811,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -10840,7 +10840,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000088
                 },
@@ -10940,6 +10939,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -10968,7 +10968,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000089
                 },
@@ -11068,6 +11067,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -11096,7 +11096,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000090
                 },
@@ -11196,6 +11195,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -11224,7 +11224,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000091
                 },
@@ -11324,6 +11323,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -11352,7 +11352,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000092
                 },
@@ -11452,6 +11451,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -11480,7 +11480,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000093
                 },
@@ -11580,6 +11579,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.370304107666019,
@@ -11608,7 +11608,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000094
                 },
@@ -11708,6 +11707,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -11736,7 +11736,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000095
                 },
@@ -11836,6 +11835,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.649999618530275,
@@ -11864,7 +11864,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000096
                 },
@@ -11964,6 +11963,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 25.649999618530275,
@@ -11992,7 +11992,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000097
                 },
@@ -12092,6 +12091,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 2.0,
@@ -12120,7 +12120,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000098
                 },
@@ -12220,6 +12219,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 2.0,
@@ -12248,7 +12248,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000099
                 },
@@ -12348,6 +12347,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.499999761581421,
@@ -12376,7 +12376,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000100
                 },
@@ -12476,6 +12475,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -12504,7 +12504,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000101
                 },
@@ -12604,6 +12603,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -12632,7 +12632,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000102
                 },
@@ -12732,6 +12731,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -12760,7 +12760,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000103
                 },
@@ -12860,6 +12859,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -12888,7 +12888,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000104
                 },
@@ -12988,6 +12987,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.649999618530274,
@@ -13016,7 +13016,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000105
                 },
@@ -13116,6 +13115,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -13144,7 +13144,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000106
                 },
@@ -13244,6 +13243,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -13272,7 +13272,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000107
                 },
@@ -13372,6 +13371,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.649999618530275,
@@ -13400,7 +13400,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000108
                 },
@@ -13500,6 +13499,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -13528,7 +13528,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000109
                 },
@@ -13628,6 +13627,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -13656,7 +13656,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000110
                 },
@@ -13756,6 +13755,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -13784,7 +13784,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000111
                 },
@@ -13884,6 +13883,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.649999618530275,
@@ -13912,7 +13912,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000112
                 },
@@ -14012,6 +14011,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -14040,7 +14040,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000113
                 },
@@ -14140,6 +14139,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -14168,7 +14168,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000114
                 },
@@ -14268,6 +14267,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.650001525878909,
@@ -14296,7 +14296,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000115
                 },
@@ -14396,6 +14395,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -14424,7 +14424,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000116
                 },
@@ -14524,6 +14523,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -14552,7 +14552,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000117
                 },
@@ -14652,6 +14651,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -14680,7 +14680,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000118
                 },
@@ -14780,6 +14779,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -14808,7 +14808,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000119
                 },
@@ -14908,6 +14907,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.5,
@@ -14936,7 +14936,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000120
                 },
@@ -15036,6 +15035,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 2.0,
@@ -15064,7 +15064,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000121
                 },
@@ -15164,6 +15163,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 2.0,
@@ -15192,7 +15192,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000122
                 },
@@ -15292,6 +15291,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.4999990463256837,
@@ -15320,7 +15320,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000123
                 },
@@ -15420,6 +15419,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -15448,7 +15448,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000124
                 },
@@ -15548,6 +15547,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -15576,7 +15576,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000125
                 },
@@ -15676,6 +15675,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -15704,7 +15704,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000126
                 },
@@ -15804,6 +15803,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -15832,7 +15832,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000127
                 },
@@ -15932,6 +15931,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -15960,7 +15960,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000128
                 },
@@ -16060,6 +16059,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -16088,7 +16088,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000129
                 },
@@ -16188,6 +16187,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -16216,7 +16216,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000130
                 },
@@ -16316,6 +16315,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -16344,7 +16344,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000131
                 },
@@ -16444,6 +16443,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -16472,7 +16472,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000132
                 },
@@ -16572,6 +16571,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -16600,7 +16600,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000133
                 },
@@ -16700,6 +16699,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -16728,7 +16728,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000134
                 },
@@ -16828,6 +16827,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -16856,7 +16856,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000135
                 },
@@ -16956,6 +16955,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -16984,7 +16984,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000136
                 },
@@ -17084,6 +17083,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -17112,7 +17112,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000137
                 },
@@ -17212,6 +17211,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -17240,7 +17240,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000138
                 },
@@ -17340,6 +17339,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -17368,7 +17368,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000139
                 },
@@ -17468,6 +17467,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -17496,7 +17496,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000140
                 },
@@ -17596,6 +17595,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -17624,7 +17624,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000141
                 },
@@ -17724,6 +17723,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -17752,7 +17752,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000142
                 },
@@ -17852,6 +17851,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -17880,7 +17880,6 @@
             {
                 "name": "FloorTileLarge",
                 "className": "StaticModel",
-                "folder": "Level/Floors",
                 "entity": {
                     "id": 7400000000000000143
                 },
@@ -17980,6 +17979,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -18008,7 +18008,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000144
                 },
@@ -18108,6 +18107,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -18136,7 +18136,6 @@
             {
                 "name": "Wall",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000145
                 },
@@ -18236,6 +18235,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.5,
@@ -18264,7 +18264,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000146
                 },
@@ -18328,6 +18327,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -18356,7 +18356,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000147
                 },
@@ -18420,6 +18419,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -18448,7 +18448,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000148
                 },
@@ -18512,6 +18511,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.979999542236329,
@@ -18540,7 +18540,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000149
                 },
@@ -18604,6 +18603,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 25.979999542236329,
@@ -18632,7 +18632,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000150
                 },
@@ -18696,6 +18695,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -18724,7 +18724,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000151
                 },
@@ -18788,6 +18787,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -18816,7 +18816,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000152
                 },
@@ -18880,6 +18879,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -18908,7 +18908,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000153
                 },
@@ -18972,6 +18971,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19000,7 +19000,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000154
                 },
@@ -19064,6 +19063,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.980000019073486,
@@ -19092,7 +19092,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000155
                 },
@@ -19156,6 +19155,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 9.979999542236329,
@@ -19184,7 +19184,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000156
                 },
@@ -19248,6 +19247,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -19276,7 +19276,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000157
                 },
@@ -19340,6 +19339,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -19368,7 +19368,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000158
                 },
@@ -19432,6 +19431,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -19460,7 +19460,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000159
                 },
@@ -19524,6 +19523,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -19552,7 +19552,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000160
                 },
@@ -19616,6 +19615,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -19644,7 +19644,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000161
                 },
@@ -19708,6 +19707,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19736,7 +19736,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000162
                 },
@@ -19800,6 +19799,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -19828,7 +19828,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000163
                 },
@@ -19892,6 +19891,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19920,7 +19920,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000164
                 },
@@ -19984,6 +19983,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -20012,7 +20012,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000165
                 },
@@ -20076,6 +20075,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20104,7 +20104,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000166
                 },
@@ -20168,6 +20167,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -20196,7 +20196,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000167
                 },
@@ -20260,6 +20259,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20288,7 +20288,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000168
                 },
@@ -20352,6 +20351,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -20380,7 +20380,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000169
                 },
@@ -20444,6 +20443,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20472,7 +20472,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000170
                 },
@@ -20536,6 +20535,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -20564,7 +20564,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000171
                 },
@@ -20628,6 +20627,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": -2.0199999809265138,
@@ -20656,7 +20656,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000172
                 },
@@ -20720,6 +20719,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20748,7 +20748,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000173
                 },
@@ -20812,6 +20811,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.980000019073486,
@@ -20840,7 +20840,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000174
                 },
@@ -20904,6 +20903,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 9.979999542236329,
@@ -20932,7 +20932,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000175
                 },
@@ -20996,6 +20995,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -21024,7 +21024,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000176
                 },
@@ -21088,6 +21087,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -21116,7 +21116,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000177
                 },
@@ -21180,6 +21179,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 25.979999542236329,
@@ -21208,7 +21208,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000178
                 },
@@ -21272,6 +21271,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -21300,7 +21300,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000179
                 },
@@ -21364,6 +21363,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -21392,7 +21392,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000180
                 },
@@ -21456,6 +21455,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -21484,7 +21484,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000181
                 },
@@ -21548,6 +21547,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -21576,7 +21576,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000182
                 },
@@ -21640,6 +21639,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.97999954223633,
@@ -21668,7 +21668,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000183
                 },
@@ -21732,6 +21731,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": -2.0199999809265138,
@@ -21760,7 +21760,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000184
                 },
@@ -21824,6 +21823,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -21852,7 +21852,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000185
                 },
@@ -21916,6 +21915,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -21944,7 +21944,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000186
                 },
@@ -22008,6 +22007,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.97999954223633,
@@ -22036,7 +22036,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000187
                 },
@@ -22100,6 +22099,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": -2.0199999809265138,
@@ -22128,7 +22128,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000188
                 },
@@ -22192,6 +22191,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.97999954223633,
@@ -22220,7 +22220,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000189
                 },
@@ -22284,6 +22283,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": -2.0199999809265138,
@@ -22312,7 +22312,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000190
                 },
@@ -22376,6 +22375,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -22404,7 +22404,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000191
                 },
@@ -22468,6 +22467,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.980000019073486,
@@ -22496,7 +22496,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000192
                 },
@@ -22560,6 +22559,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 9.979999542236329,
@@ -22588,7 +22588,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000193
                 },
@@ -22652,6 +22651,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -22680,7 +22680,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000194
                 },
@@ -22744,6 +22743,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -22772,7 +22772,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000195
                 },
@@ -22836,6 +22835,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.979999542236329,
@@ -22864,7 +22864,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000196
                 },
@@ -22928,6 +22927,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 25.979999542236329,
@@ -22956,7 +22956,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000197
                 },
@@ -23020,6 +23019,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -23048,7 +23048,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000198
                 },
@@ -23112,6 +23111,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -23140,7 +23140,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000199
                 },
@@ -23204,6 +23203,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -23232,7 +23232,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000200
                 },
@@ -23296,6 +23295,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -23324,7 +23324,6 @@
             {
                 "name": "GenCap",
                 "className": "WallCap",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000201
                 },
@@ -23388,6 +23387,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.97999954223633,
@@ -23416,7 +23416,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000202
                 },
@@ -23516,6 +23515,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.249988555908204,
@@ -23544,7 +23544,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000203
                 },
@@ -23644,6 +23643,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.249988555908204,
@@ -23672,7 +23672,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000204
                 },
@@ -23772,6 +23771,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.249988079071045,
@@ -23800,7 +23800,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000205
                 },
@@ -23900,6 +23899,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.2499885559082,
@@ -23928,7 +23928,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000206
                 },
@@ -24028,6 +24027,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.249988079071045,
@@ -24056,7 +24056,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000207
                 },
@@ -24156,6 +24155,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.2499885559082,
@@ -24184,7 +24184,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000208
                 },
@@ -24284,6 +24283,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.2499879598617554,
@@ -24312,7 +24312,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000209
                 },
@@ -24412,6 +24411,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.2499885559082,
@@ -24440,7 +24440,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000210
                 },
@@ -24540,6 +24539,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.2499879598617554,
@@ -24568,7 +24568,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000211
                 },
@@ -24668,6 +24667,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.2499885559082,
@@ -24696,7 +24696,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000212
                 },
@@ -24760,6 +24759,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 43.724853515625,
@@ -24788,7 +24788,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000213
                 },
@@ -24840,6 +24839,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -24868,7 +24868,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000214
                 },
@@ -24932,6 +24931,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 15.724853515625,
@@ -24960,7 +24960,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000215
                 },
@@ -25011,6 +25010,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -25039,7 +25039,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000216
                 },
@@ -25103,6 +25102,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 2.499999761581421,
@@ -25131,7 +25131,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000217
                 },
@@ -25182,6 +25181,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -25210,7 +25210,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000218
                 },
@@ -25274,6 +25273,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 40.884159088134769,
@@ -25302,7 +25302,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000219
                 },
@@ -25353,6 +25352,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -25381,7 +25381,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000220
                 },
@@ -25445,6 +25444,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 28.884159088134767,
@@ -25473,7 +25473,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000221
                 },
@@ -25524,6 +25523,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -25552,7 +25552,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000222
                 },
@@ -25616,6 +25615,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 40.884159088134769,
@@ -25644,7 +25644,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000223
                 },
@@ -25695,6 +25694,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -25723,7 +25723,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000224
                 },
@@ -25787,6 +25786,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 35.724853515625,
@@ -25815,7 +25815,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000225
                 },
@@ -25866,6 +25865,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -25894,7 +25894,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000226
                 },
@@ -25958,6 +25957,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 23.724853515625,
@@ -25986,7 +25986,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000227
                 },
@@ -26037,6 +26036,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26065,7 +26065,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000228
                 },
@@ -26129,6 +26128,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 40.884159088134769,
@@ -26157,7 +26157,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000229
                 },
@@ -26208,6 +26207,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26236,7 +26236,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000230
                 },
@@ -26300,6 +26299,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 6.5,
@@ -26328,7 +26328,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000231
                 },
@@ -26379,6 +26378,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26407,7 +26407,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000232
                 },
@@ -26471,6 +26470,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 6.5,
@@ -26499,7 +26499,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000233
                 },
@@ -26550,6 +26549,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26578,7 +26578,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000234
                 },
@@ -26642,6 +26641,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 18.5,
@@ -26670,7 +26670,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000235
                 },
@@ -26721,6 +26720,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26749,7 +26749,6 @@
             {
                 "name": "GenTorchMount",
                 "className": "Item",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000236
                 },
@@ -26813,6 +26812,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 6.5,
@@ -26841,7 +26841,6 @@
             {
                 "name": "Torch",
                 "className": "Torch",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000237
                 },
@@ -26892,6 +26891,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26920,7 +26920,6 @@
             {
                 "name": "Exit:clear",
                 "className": "Exit",
-                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000238
                 },
@@ -27020,6 +27019,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -27048,7 +27048,6 @@
             {
                 "name": "ExitLight",
                 "className": "LightSource",
-                "folder": "Lights",
                 "entity": {
                     "id": 7400000000000000239
                 },
@@ -27099,6 +27098,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -27127,7 +27127,6 @@
             {
                 "name": "WarriorSkeleton",
                 "className": "SkeletonWarrior",
-                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000240
                 },
@@ -27295,6 +27294,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonWarrior.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 10.785933494567871,
@@ -27323,7 +27323,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000241
                 },
@@ -27423,6 +27422,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 19.249988555908204,
@@ -27451,7 +27451,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000242
                 },
@@ -27551,6 +27550,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 27.249988555908204,
@@ -27579,7 +27579,6 @@
             {
                 "name": "WarriorSkeleton",
                 "className": "SkeletonWarrior",
-                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000243
                 },
@@ -27744,6 +27743,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonWarrior.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 34.78593444824219,
@@ -27772,7 +27772,6 @@
             {
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
-                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000244
                 },
@@ -27921,6 +27920,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 10.9413480758667,
@@ -27949,7 +27949,6 @@
             {
                 "name": "MageSkeleton",
                 "className": "SkeletonMage",
-                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000245
                 },
@@ -28098,6 +28097,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 35.78616714477539,
@@ -28126,7 +28126,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000246
                 },
@@ -28226,6 +28225,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 11.249987602233887,
@@ -28254,7 +28254,6 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000247
                 },
@@ -28322,6 +28321,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -28350,7 +28350,6 @@
             {
                 "name": "LavaGlow",
                 "className": "LavaGlow",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000248
                 },
@@ -28432,6 +28431,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -28460,7 +28460,6 @@
             {
                 "name": "MinionSkeleton",
                 "className": "SkeletonMinion",
-                "folder": "Enemies",
                 "entity": {
                     "id": 7400000000000000249
                 },
@@ -28621,6 +28620,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 23.562231063842775,
@@ -28649,7 +28649,6 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000250
                 },
@@ -28717,6 +28716,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -28745,7 +28745,6 @@
             {
                 "name": "LavaGlow",
                 "className": "LavaGlow",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000251
                 },
@@ -28827,6 +28826,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -28855,7 +28855,6 @@
             {
                 "name": "Pillar",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000252
                 },
@@ -28955,6 +28954,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 35.2499885559082,
@@ -28983,7 +28983,6 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000253
                 },
@@ -29051,6 +29050,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -29077,9 +29077,8 @@
                 }
             },
             {
-                "name": "MinionSkeleton",
-                "className": "SkeletonMinion",
-                "folder": "Enemies",
+                "name": "Captive",
+                "className": "Captive",
                 "entity": {
                     "id": 7400000000000000254
                 },
@@ -29209,6 +29208,14 @@
                                     {
                                         "storage": 1,
                                         "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_1H_Melee_Attack_Slice_Diagonal_3.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Death_C_Skeletons_Resurrect_31.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Raise_76.animation"
                                     }
                                 ]
                             }
@@ -29238,8 +29245,9 @@
                         }
                     }
                 ],
-                "asset": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
+                "asset": "[assets]/GameObjects/Skeletons/Captive.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 23.80512809753418,
@@ -29268,7 +29276,6 @@
             {
                 "name": "LavaBlocker",
                 "className": "InvisibleCollider",
-                "folder": "Level/Lava",
                 "entity": {
                     "id": 7400000000000000255
                 },
@@ -29336,6 +29343,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -29364,7 +29372,6 @@
             {
                 "name": "GenDoorway",
                 "className": "StaticModel",
-                "folder": "Level/Walls",
                 "entity": {
                     "id": 7400000000000000256
                 },
@@ -29464,6 +29471,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -29492,7 +29500,6 @@
             {
                 "name": "GateC",
                 "className": "Gate",
-                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000257
                 },
@@ -29592,6 +29599,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 23.0,
@@ -29620,7 +29628,6 @@
             {
                 "name": "Lever:GateC",
                 "className": "Lever",
-                "folder": "Gameplay",
                 "entity": {
                     "id": 7400000000000000258
                 },
@@ -29720,6 +29727,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 11.720000267028809,
@@ -29746,9 +29754,8 @@
                 }
             },
             {
-                "name": "MinionSkeleton",
-                "className": "SkeletonMinion",
-                "folder": "Enemies",
+                "name": "Merchant",
+                "className": "Merchant",
                 "entity": {
                     "id": 7400000000000000259
                 },
@@ -29757,6 +29764,487 @@
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
                             "id": 2147484576,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": 0.0,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484577,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484578,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 6,
+                        "ptr_wrapper": {
+                            "id": 2147484579,
+                            "data": {
+                                "skeleton": {
+                                    "storage": 1,
+                                    "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
+                                },
+                                "animations": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484580,
+                            "data": {
+                                "shape": {
+                                    "value0": 3
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "radius": 0.44999998807907107,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": false
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Characters/Merchant.gameobject",
+                "properties": [],
+                "folder": "Gameplay",
+                "bounds": {
+                    "min": {
+                        "x": 39.02874755859375,
+                        "y": -0.8786001801490784,
+                        "z": 34.832550048828128
+                    },
+                    "max": {
+                        "x": 40.97125244140625,
+                        "y": 2.2512404918670656,
+                        "z": 35.98914337158203
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 39.04999923706055,
+                        "y": 0.050000011920928958,
+                        "z": 34.45000076293945
+                    },
+                    "max": {
+                        "x": 40.95000076293945,
+                        "y": 1.9500000476837159,
+                        "z": 36.35000228881836
+                    }
+                }
+            },
+            {
+                "name": "MerchantLamp",
+                "className": "LightSource",
+                "entity": {
+                    "id": 7400000000000000260
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484581,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": 2.5999999046325685,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 5,
+                        "ptr_wrapper": {
+                            "id": 2147484582,
+                            "data": {
+                                "intensity": 4.5,
+                                "constant": 1.0,
+                                "linear": 0.1599999964237213,
+                                "quadratic": 0.05000000074505806,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 0.6600000262260437,
+                                    "z": 0.3199999928474426
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Lights",
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "MerchantChest",
+                "className": "StaticModel",
+                "entity": {
+                    "id": 7400000000000000261
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484583,
+                            "data": {
+                                "position": {
+                                    "x": 41.29999923706055,
+                                    "y": 0.0,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484584,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/chest_gold_chest_gold_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484585,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484586,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Props",
+                "bounds": {
+                    "min": {
+                        "x": 40.5,
+                        "y": -3.361710412264074e-7,
+                        "z": 34.79999923706055
+                    },
+                    "max": {
+                        "x": 42.099998474121097,
+                        "y": 1.0406724214553834,
+                        "z": 36.04580307006836
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 40.5,
+                        "y": -3.5762786865234377e-7,
+                        "z": 34.79999923706055
+                    },
+                    "max": {
+                        "x": 42.099998474121097,
+                        "y": 1.0406723022460938,
+                        "z": 36.04580307006836
+                    }
+                }
+            },
+            {
+                "name": "MerchantCoins",
+                "className": "Item",
+                "entity": {
+                    "id": 7400000000000000262
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484587,
+                            "data": {
+                                "position": {
+                                    "x": 38.79999923706055,
+                                    "y": 0.0,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484588,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/coin_stack_large_coin_stack_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484589,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Props",
+                "bounds": {
+                    "min": {
+                        "x": 38.08069610595703,
+                        "y": -1.3287474587286852e-7,
+                        "z": 34.58442306518555
+                    },
+                    "max": {
+                        "x": 39.51719665527344,
+                        "y": 1.156888723373413,
+                        "z": 36.24310302734375
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "MinionSkeleton",
+                "className": "SkeletonMinion",
+                "entity": {
+                    "id": 7400000000000000263
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484590,
                             "data": {
                                 "position": {
                                     "x": 7.70754337310791,
@@ -29780,7 +30268,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484577,
+                            "id": 2147484591,
                             "data": {
                                 "meshes": [
                                     {
@@ -29822,7 +30310,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484578,
+                            "id": 2147484592,
                             "data": {
                                 "materials": [
                                     {
@@ -29840,7 +30328,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484579,
+                            "id": 2147484593,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -29886,7 +30374,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484580,
+                            "id": 2147484594,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -29902,13 +30390,14 @@
                     {
                         "polymorphic_id": 8,
                         "ptr_wrapper": {
-                            "id": 2147484581,
+                            "id": 2147484595,
                             "data": {}
                         }
                     }
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 6.9320454597473148,
@@ -29937,15 +30426,14 @@
             {
                 "name": "Barbarian",
                 "className": "Player",
-                "folder": "Gameplay",
                 "entity": {
-                    "id": 7400000000000000260
+                    "id": 7400000000000000264
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484582,
+                            "id": 2147484596,
                             "data": {
                                 "position": {
                                     "x": 32.0,
@@ -29969,7 +30457,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484583,
+                            "id": 2147484597,
                             "data": {
                                 "meshes": [
                                     {
@@ -30003,7 +30491,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484584,
+                            "id": 2147484598,
                             "data": {
                                 "materials": [
                                     {
@@ -30021,7 +30509,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484585,
+                            "id": 2147484599,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -30095,7 +30583,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484586,
+                            "id": 2147484600,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -30111,13 +30599,14 @@
                     {
                         "polymorphic_id": 8,
                         "ptr_wrapper": {
-                            "id": 2147484587,
+                            "id": 2147484601,
                             "data": {}
                         }
                     }
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 31.473819732666017,
@@ -30146,15 +30635,14 @@
             {
                 "name": "Chest",
                 "className": "Chest",
-                "folder": "Gameplay",
                 "entity": {
-                    "id": 7400000000000000261
+                    "id": 7400000000000000265
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484588,
+                            "id": 2147484602,
                             "data": {
                                 "position": {
                                     "x": 40.0,
@@ -30178,7 +30666,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484589,
+                            "id": 2147484603,
                             "data": {
                                 "meshes": [
                                     {
@@ -30192,7 +30680,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484590,
+                            "id": 2147484604,
                             "data": {
                                 "materials": [
                                     {
@@ -30210,7 +30698,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484591,
+                            "id": 2147484605,
                             "data": {
                                 "shape": {
                                     "value0": 1
@@ -30257,6 +30745,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 39.20000076293945,
@@ -30285,19 +30774,18 @@
             {
                 "name": "Ambience",
                 "className": "SoundSource",
-                "folder": "Audio",
                 "entity": {
-                    "id": 7400000000000000262
+                    "id": 7400000000000000266
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484592,
+                            "id": 2147484606,
                             "data": {
                                 "position": {
                                     "x": 32.0,
-                                    "y": 2.300000011920929,
+                                    "y": 2.299999952316284,
                                     "z": 40.0
                                 },
                                 "rotation": {
@@ -30318,7 +30806,7 @@
                         "polymorphic_id": 2147483657,
                         "polymorphic_name": "AudioSource",
                         "ptr_wrapper": {
-                            "id": 2147484593,
+                            "id": 2147484607,
                             "data": {
                                 "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
                                 "volume": 0.5,
@@ -30334,6 +30822,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Audio",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -30362,15 +30851,14 @@
             {
                 "name": "LavaRumble",
                 "className": "SoundSource",
-                "folder": "Audio",
                 "entity": {
-                    "id": 7400000000000000263
+                    "id": 7400000000000000267
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484594,
+                            "id": 2147484608,
                             "data": {
                                 "position": {
                                     "x": 16.0,
@@ -30394,11 +30882,11 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484595,
+                            "id": 2147484609,
                             "data": {
                                 "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
                                 "volume": 0.5,
-                                "pitch": 0.55,
+                                "pitch": 0.550000011920929,
                                 "loop": true,
                                 "playOnStart": true,
                                 "spatial": true,
@@ -30410,6 +30898,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Audio",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -30438,15 +30927,14 @@
             {
                 "name": "LavaRumble",
                 "className": "SoundSource",
-                "folder": "Audio",
                 "entity": {
-                    "id": 7400000000000000264
+                    "id": 7400000000000000268
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484596,
+                            "id": 2147484610,
                             "data": {
                                 "position": {
                                     "x": 32.0,
@@ -30470,11 +30958,11 @@
                     {
                         "polymorphic_id": 9,
                         "ptr_wrapper": {
-                            "id": 2147484597,
+                            "id": 2147484611,
                             "data": {
                                 "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
                                 "volume": 0.5,
-                                "pitch": 0.55,
+                                "pitch": 0.550000011920929,
                                 "loop": true,
                                 "playOnStart": true,
                                 "spatial": true,
@@ -30486,6 +30974,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Audio",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -30511,6 +31000,7 @@
                     }
                 }
             }
-        ]
+        ],
+        "emptyFolders": []
     }
 }

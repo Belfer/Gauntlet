@@ -1,0 +1,164 @@
+{
+    "gameobject": {
+        "name": "Merchant",
+        "className": "Merchant",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "storage": 1,
+                            "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "Collider",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "shape": {
+                            "value0": 3
+                        },
+                        "center": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "size": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "radius": 0.45,
+                        "height": 1.0,
+                        "axis": {
+                            "value0": 1
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "isConcave": false,
+                        "mesh": {
+                            "storage": 0
+                        },
+                        "fitToMesh": false
+                    }
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

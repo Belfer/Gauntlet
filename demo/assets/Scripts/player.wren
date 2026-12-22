@@ -19,6 +19,8 @@ class PlayerState {
     static hit { 4 }
     static dead { 5 }
     static dodge { 6 }
+    // A hero's own ability state (the highlander's whirlwind), run by update_special.
+    static special { 7 }
 }
 
 // The hero. Placed in a level, a plain Player marks the start point: it turns into the
@@ -43,7 +45,7 @@ class Player is Character {
 
     runSpeed { 5 }
 
-    // What the hero carries: [.gameobject, bone it follows, turn about Y in degrees].
+    // What the hero carries: [.gameobject, bone it follows, turn about Y in degrees, optional scale].
     gear { [] }
 
     // The carried object loaded from gear[i].
@@ -61,6 +63,11 @@ class Player is Character {
 
     getHit(dir, dmg) {
         if (blocks(dir)) return false
+        if (GameState.god && state != PlayerState.dead) {
+            flash()
+            Fx.number(transform.position, "immune", Vec3.new(1, 0.85, 0.4))
+            return true
+        }
 
         if (state != PlayerState.dead && state != PlayerState.hit && _invulnerable <= 0) {
             super.getHit(dir, dmg)
@@ -77,6 +84,18 @@ class Player is Character {
             if (health > 0) {
                 state = PlayerState.hit
 
+            } else if (GameState.secondWinds > 0) {
+                // A second wind from the merchant: back up at half health, briefly untouchable.
+                GameState.secondWinds = GameState.secondWinds - 1
+                health = (maxHealth * 0.5).round
+                _invulnerable = 2
+                state = PlayerState.hit
+                Director.toast("Second wind!")
+                Fx.heal(transform.position + Vec3.up * 0.5)
+                Fx.bigDust(transform.position, 20)
+                Fx.shake(0.3)
+                Sfx.play("pickup")
+
             } else {
                 state = PlayerState.dead
                 Director.playerDied()
@@ -89,6 +108,9 @@ class Player is Character {
 
     // Whether a hit from this direction is stopped (the barbarian's shield).
     blocks(dir) { false }
+
+    // Raised by Vigor from the merchant (shop.wren).
+    maxHealth { GameState.maxHealth }
 
     start() {
         if (type == Player) {
@@ -136,7 +158,8 @@ class Player is Character {
         _gearOffsets = []
         for (g in gear) {
             _gear.add(GameObject.load("[assets]/GameObjects/Characters/%(g[0]).gameobject"))
-            _gearOffsets.add(Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, g.count > 2 ? g[2] : 0, 0), Vec3.new(1, 1, 1)))
+            var s = g.count > 3 ? g[3] : 1
+            _gearOffsets.add(Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, g.count > 2 ? g[2] : 0, 0), Vec3.new(s, s, s)))
         }
         attachGear()
     }
@@ -386,6 +409,7 @@ class Player is Character {
 
     // Overridden by each hero.
     update_attack() { state = PlayerState.idle }
+    update_special() { state = PlayerState.idle }
     update_block() { state = PlayerState.idle }
 
     // A quick roll in the move direction (or a hop back when standing still), untouchable while it lasts.
@@ -474,6 +498,9 @@ class Player is Character {
 
         } else if (state == PlayerState.dead) {
             update_dead()
+
+        } else if (state == PlayerState.special) {
+            update_special()
         }
         attachGear()
     }

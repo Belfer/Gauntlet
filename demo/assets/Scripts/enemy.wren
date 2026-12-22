@@ -47,7 +47,8 @@ class Enemy is Character {
     getHit(dir, dmg) {
         // Hits still land while staggered, so player combos can chain.
         if (state != EnemyState.dead) {
-            super.getHit(dir, dmg)
+            // Whetstones from the merchant sharpen every hit the hero lands.
+            super.getHit(dir, (dmg * GameState.might).round)
             flash()
             // Every hit cracks bone, whatever dealt it (blade, arrow or spell).
             Sfx.at("bones", transform.position + Vec3.new(0, 1, 0), 0.55, 1.35)

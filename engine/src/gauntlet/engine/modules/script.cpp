@@ -1154,6 +1154,20 @@ void Script::BindApi()
 			Script::BindEnumVal<Key, i32, Key::SPACE>("space");
 			Script::BindEnumVal<Key, i32, Key::ESCAPE>("escape");
 			Script::BindEnumVal<Key, i32, Key::ENTER>("enter");
+			Script::BindEnumVal<Key, i32, Key::TAB>("tab");
+			Script::BindEnumVal<Key, i32, Key::BACKSPACE>("backspace");
+			Script::BindEnumVal<Key, i32, Key::GRAVE_ACCENT>("backquote");
+
+			Script::BindEnumVal<Key, i32, Key::DIGIT_0>("digit0");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_1>("digit1");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_2>("digit2");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_3>("digit3");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_4>("digit4");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_5>("digit5");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_6>("digit6");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_7>("digit7");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_8>("digit8");
+			Script::BindEnumVal<Key, i32, Key::DIGIT_9>("digit9");
 
 			Script::BindEnumVal<Key, i32, Key::A>("a");
 			Script::BindEnumVal<Key, i32, Key::B>("b");
@@ -1214,6 +1228,7 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&Screen::GetWidth), &Screen::GetWidth>(true, "width");
 			Script::BindFunction<decltype(&Screen::GetHeight), &Screen::GetHeight>(true, "height");
+			Script::BindFunction<decltype(&Screen::RequestQuit), &Screen::RequestQuit>(true, "quit()");
 		}
 		Script::EndClass();
 	}

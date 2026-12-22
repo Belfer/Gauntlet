@@ -1,0 +1,176 @@
+{
+    "gameobject": {
+        "name": "SkeletonRogue",
+        "className": "SkeletonRogue",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Hood_1.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Head_6.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Jaw_7.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Body_4.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmLeft_2.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmRight_3.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegLeft_8.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegRight_9.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Cape_0.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "storage": 1,
+                            "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Idle_41.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_D_Skeletons_93.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Hit_A_39.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_A_25.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Stab_38.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Cheer_24.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_B_55.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Slice_37.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

@@ -24,8 +24,15 @@ The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspir
 Dungeon shows these off:
 
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
+- **Title screen:** New Run, Training and Quit over the darkened hall, with how far the save has come. Esc on the hero picker or the victory screen goes back to it.
+- **Training rooms:** each hero's first run starts in a small room of their own (the Yard, the Gallery, the Cloister, the Glen Pit). A checklist walks through moving, attacking and the right-click ability. That opens an arena laid out for the weapon, and its stairs lead into the Great Hall. Tab skips it; Training on the title replays any of them.
 - **Three heroes:** pick one on the start screen, and it stands in the level as you choose. The Barbarian chains a four-hit axe combo, blocks with a shield and swings spells back at their caster. The Archer fires heavy crossbow bolts. The Wizard casts arcane bolts, and every fourth one bursts. The Archer dodge-rolls out of trouble; the Wizard raises a force field that stops every hit and sends spells back.
 - **Three levels:** the Great Hall, the Crypt and the Bone Sanctum, joined by a loading screen. Each level has chests, levers, gates and pressure seals. In the Sanctum, molten lava flows in pits lined with scorched rock that glows towards it, while embers, smoke and a warm haze rise over each pit.
+- **A final boss that waits:** the minion locked behind the Sanctum gate dies like any other on your first two wins. On the third run (wins are kept in the player save) he gets back up, grows bone wings and warps the level away to the Bone Aerie, where he fights as the Unchained, a small bone drake. It circles out of reach raining bone-fire, dives at you and lands open to the blade, and calls up the dead. Deal too much damage too fast and it answers with a bigger wave. Beating it breaks the aerie floor and drops you into the Deep.
+- **The Deep:** a three-level campaign below the aerie (the Breach, the Spike Galleries, the Heart of the Deep). It is lit only by a lantern the hero carries, and has spike traps that rise in waves and rogue skeletons that dart in and back off. At its heart waits the Warden, a giant skeleton with axe and shield: it walks you down behind the shield, smashes and sweeps up close, and charges from afar (lead it into a wall and it is stunned). Felling it is the true ending.
+- **The first runs loop:** the first pass through the story is the levels as built. Each new pass brings more skeletons and new kinds of them, until the captive rises on the third. After that every run is one playthrough to the boss. Until then the hero picker suggests a hero that hasn't won yet.
+- **The Highlander:** beating the Unchained unlocks a fourth hero with a claymore. His swings are slow between blows, hit hard and cut through every skeleton in front of him. Each one that lands turns him to polished metal for a moment, untouchable. Right mouse is a whirlwind: he spins the blade as he trudges along, cutting everything close and batting spells back.
+- **Vesper the merchant:** a hooded trader in the Crypt, the Sanctum, the aerie and every Deep level. Press E to spend gold on potions, mending, Vigor (+20 max health), Whetstones (+15% damage) and a Second Wind that saves you from one killing blow. Upgrades last for the run.
 - **Rendering:** every torch is shaded per pixel with a smooth falloff. The four torches nearest the camera cast soft shadows. Also a sky, fog, transparent spells, particles and animation blending.
 - **Scriptable render pipeline:** the frame is put together by a Wren class, in the spirit of Unity's SRP. The game's pipeline renders into HDR, then adds bloom, an outline around the object you can use, and the tonemap.
 - **Materials from shaders:** a shader declares its properties in comments. The editor shows a widget for each one, and scripts can override them per object, as the dissolve on dying skeletons and the lava in the Sanctum do.
@@ -48,6 +55,9 @@ Dungeon shows these off:
 | E | Use (chests, levers) |
 | Q | Drink a potion |
 | R / Enter | Retry after death |
+| `` ` `` (backquote) | Cheat console, game paused: `help`, `campaigns`, `warp vaults 2`, `god`, `killall`, `aerie` (the final boss), `runs 2` (the next Sanctum is the boss run), `warp deep 1`, `win` (finish the level), `gold 300`... Esc closes |
+
+Typing a cheat code as a word during play also works. `vaults` opens the Forgotten Vaults, a hidden three-level campaign outside the main one (`homeward` leads back). The other codes are in `demo/assets/Scripts/cheats.wren`.
 
 | Editor | |
 |---|---|

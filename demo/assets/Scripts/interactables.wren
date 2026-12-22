@@ -398,8 +398,9 @@ class Exit is Interactable {
     }
 
     prompt {
+        if (GameState.inTraining) return "Descend to the Great Hall"
         var next = GameState.levelIndex + 1
-        if (next >= GameState.levels.count) return "Claim the sanctum"
+        if (next >= GameState.levels.count) return GameState.campaign.finalPrompt
         return "Descend to " + GameState.levels[next].title
     }
 

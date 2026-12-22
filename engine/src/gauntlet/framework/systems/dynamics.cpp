@@ -65,7 +65,11 @@ void Dynamics::Update()
     EntityManager::ForEach<Transform, CharacterController>(
         [&](Entity entity, Transform& trx, CharacterController& cc)
         {
+            // The controller only moves and turns the character: keep the transform's scale,
+            // or a scaled character (a giant boss) would snap back to its unscaled size.
+            const Vec3 scale = trx.GetScale();
             trx.SetMatrix(Physics::GetCharacterControllerMatrix(cc.GetCharacterController()));
+            trx.SetScale(scale);
         });
 }
 

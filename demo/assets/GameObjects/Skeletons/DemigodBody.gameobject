@@ -1,0 +1,155 @@
+{
+    "gameobject": {
+        "name": "DemigodBody",
+        "className": "BoneAvatar",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Head_5.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Jaw_6.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Body_2.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmLeft_0.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmRight_1.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegLeft_7.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegRight_8.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Cloak_3.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "storage": 1,
+                            "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Idle_46.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Shoot_77.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Summon_78.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Hit_B_40.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Death_C_Skeletons_30.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Taunt_80.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Land_48.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_Combat_42.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spawn_Air_72.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Start_47.animation"
+                            }
+                        ]
+                    }
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

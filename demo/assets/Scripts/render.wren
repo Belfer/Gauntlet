@@ -12,6 +12,13 @@ class Layers {
 // and effects into an HDR texture, then bloom, the outline mask, and one composite pass that
 // tonemaps into the camera's target.
 class ForwardPipeline is RenderPipeline {
+    // How dark it is beyond the hero's light (0..1), and where they are on screen: set by the
+    // Director each frame (the Deep is dark). The editor's scene view is never darkened.
+    static gloom { __gloom == null ? 0 : __gloom }
+    static gloom=(v) { __gloom = v }
+    static focus { __focus == null ? Vec4.new(0.5, 0.5, 1.78, 0) : __focus }
+    static focus=(v) { __focus = v }
+
     construct new() {
         _bright = Material.new("[assets]/Shaders/Post/BloomBright.shader")
         _blur = Material.new("[assets]/Shaders/Post/BloomBlur.shader")
@@ -35,6 +42,8 @@ class ForwardPipeline is RenderPipeline {
         var mask = drawOutlineMask(context)
         var bloom = drawBloom(context, hdr)
 
+        _composite.setFloat("Gloom", camera.isSceneView ? 0 : ForwardPipeline.gloom)
+        _composite.setVector("GloomFocus", ForwardPipeline.focus)
         context.setGlobalTexture("Bloom", bloom)
         context.setGlobalTexture("OutlineMask", mask)
         context.blit(hdr, null, _composite)

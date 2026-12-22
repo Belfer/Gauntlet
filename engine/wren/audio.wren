@@ -1,5 +1,5 @@
 class Audio {
-    // Clips are .ogg/.wav paths such as "[assets]/Audio/Combat/hit_0.ogg"; they are decoded once and cached.
+    // Clips are Ogg Vorbis (.ogg) paths such as "[assets]/Audio/Combat/hit_0.ogg"; they are decoded once and cached.
     foreign static preload(path)
     foreign static play(path, volume, pitch)
     foreign static playAt(path, position, volume, pitch)
