@@ -20,6 +20,21 @@ class ForwardPipeline is RenderPipeline {
     static focus { __focus == null ? Vec4.new(0.5, 0.5, 1.78, 0) : __focus }
     static focus=(v) { __focus = v }
 
+    // Quality (the game's Settings menu, settings.wren): the scene renders at this fraction of
+    // the screen's resolution and is scaled up (0.5 to 1), and bloom can be turned off.
+    static renderScale { __renderScale == null ? 1 : __renderScale }
+    static renderScale=(v) { __renderScale = v }
+    static bloom { __bloom != false }
+    static bloom=(v) { __bloom = v }
+    // Torch shadows: how many of the nearest lights cast them (0 to 4; 0 turns them off), the
+    // size of each cube face of the shadow map in pixels (128 to 1024), and soft or hard edges.
+    static shadowLights { __shadowLights == null ? 4 : __shadowLights }
+    static shadowLights=(v) { __shadowLights = v }
+    static shadowSize { __shadowSize == null ? 512 : __shadowSize }
+    static shadowSize=(v) { __shadowSize = v }
+    static shadowSoft { __shadowSoft != false }
+    static shadowSoft=(v) { __shadowSoft = v }
+
     construct new() {
         _bright = Material.new("[assets]/Shaders/Post/BloomBright.shader")
         _blur = Material.new("[assets]/Shaders/Post/BloomBlur.shader")
@@ -28,9 +43,9 @@ class ForwardPipeline is RenderPipeline {
     }
 
     render(context, camera) {
-        var hdr = context.temporary(1, true)
+        var hdr = context.temporary(camera.isSceneView ? 1 : ForwardPipeline.renderScale, true)
 
-        context.drawShadows()
+        context.drawShadows(ForwardPipeline.shadowLights, ForwardPipeline.shadowSize, ForwardPipeline.shadowSoft)
         context.setTarget(hdr)
         context.clearBackground()
         context.setupCamera()
@@ -41,7 +56,8 @@ class ForwardPipeline is RenderPipeline {
         context.drawGizmos()
 
         var mask = drawOutlineMask(context)
-        var bloom = drawBloom(context, hdr)
+        var bloom = ForwardPipeline.bloom ? drawBloom(context, hdr) : mask
+        _composite.setFloat("BloomIntensity", ForwardPipeline.bloom ? 0.9 : 0)
 
         _composite.setFloat("Gloom", camera.isSceneView ? 0 : ForwardPipeline.gloom)
         _composite.setVector("GloomFocus", ForwardPipeline.focus)

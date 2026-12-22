@@ -119,4 +119,6 @@ class Screen {
     foreign static height
     // Closes the game (in the editor, stops playing).
     foreign static quit()
+    // Wait for the display's refresh before each frame (true by default).
+    foreign static vsync=(on)
 }

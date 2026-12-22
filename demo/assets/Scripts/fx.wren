@@ -56,6 +56,16 @@ class Sfx {
 
 // Particles, camera shake, hit-stop and floating numbers.
 class Fx {
+    // How many particles each effect makes, 0.25 to 1 (the Particles setting, settings.wren).
+    static particleScale { __particleScale == null ? 1 : __particleScale }
+    static particleScale=(v) { __particleScale = v }
+
+    // Particles.emit with the count scaled by particleScale (never below one).
+    static emit(pos, vel, spread, count, from, to, size, life, gravity, additive) {
+        var n = particleScale >= 1 ? count : Math.max(1, (count * particleScale).round)
+        Particles.emit(pos, vel, spread, n, from, to, size, life, gravity, additive)
+    }
+
     static init() {
         __rng = Random.new()
         __shake = 0
@@ -69,88 +79,88 @@ class Fx {
 
     // Weapon contact: hot sparks along the hit direction.
     static sparks(pos, dir) {
-        Particles.emit(pos, dir * 3, 2.5, 16, color(1, 0.85, 0.45, 1), color(1, 0.25, 0, 0), 0.07, 0.35, -9, true)
-        Particles.emit(pos, Vec3.zero, 0.2, 1, color(1, 0.8, 0.5, 0.9), color(1, 0.4, 0.1, 0), 0.6, 0.12, 0, true)
+        emit(pos, dir * 3, 2.5, 16, color(1, 0.85, 0.45, 1), color(1, 0.25, 0, 0), 0.07, 0.35, -9, true)
+        emit(pos, Vec3.zero, 0.2, 1, color(1, 0.8, 0.5, 0.9), color(1, 0.4, 0.1, 0), 0.6, 0.12, 0, true)
     }
 
     // Skeleton hit: bone chips and dust.
     static boneHit(pos, dir) {
-        Particles.emit(pos, dir * 2 + Vec3.up, 1.6, 10, color(0.9, 0.88, 0.8, 1), color(0.6, 0.58, 0.52, 0), 0.06, 0.7, -9, false)
-        Particles.emit(pos, Vec3.up * 0.4, 0.6, 6, color(0.7, 0.66, 0.6, 0.45), color(0.5, 0.48, 0.45, 0), 0.35, 0.8, 0.2, false)
+        emit(pos, dir * 2 + Vec3.up, 1.6, 10, color(0.9, 0.88, 0.8, 1), color(0.6, 0.58, 0.52, 0), 0.06, 0.7, -9, false)
+        emit(pos, Vec3.up * 0.4, 0.6, 6, color(0.7, 0.66, 0.6, 0.45), color(0.5, 0.48, 0.45, 0), 0.35, 0.8, 0.2, false)
     }
 
     // Skeleton death: a puff of dust and violet soul wisps rising.
     static death(pos) {
-        Particles.emit(pos + Vec3.up * 0.5, Vec3.up * 0.6, 1.4, 26, color(0.65, 0.62, 0.58, 0.55), color(0.4, 0.38, 0.36, 0), 0.5, 1.2, 0.3, false)
-        Particles.emit(pos + Vec3.up, Vec3.up * 2, 0.6, 20, color(0.7, 0.35, 1, 1), color(0.2, 0, 0.5, 0), 0.12, 1.4, 1.2, true)
+        emit(pos + Vec3.up * 0.5, Vec3.up * 0.6, 1.4, 26, color(0.65, 0.62, 0.58, 0.55), color(0.4, 0.38, 0.36, 0), 0.5, 1.2, 0.3, false)
+        emit(pos + Vec3.up, Vec3.up * 2, 0.6, 20, color(0.7, 0.35, 1, 1), color(0.2, 0, 0.5, 0), 0.12, 1.4, 1.2, true)
     }
 
     // Dark energy ball: a violet glow with a smoky dark tail.
     static spellTrail(pos) {
-        Particles.emit(pos, Vec3.zero, 0.35, 2, color(0.65, 0.3, 1, 0.9), color(0.15, 0, 0.35, 0), 0.16, 0.35, 0.4, true)
-        Particles.emit(pos, Vec3.zero, 0.15, 1, color(0.04, 0, 0.07, 0.7), color(0, 0, 0, 0), 0.32, 0.5, 0.3, false)
+        emit(pos, Vec3.zero, 0.35, 2, color(0.65, 0.3, 1, 0.9), color(0.15, 0, 0.35, 0), 0.16, 0.35, 0.4, true)
+        emit(pos, Vec3.zero, 0.15, 1, color(0.04, 0, 0.07, 0.7), color(0, 0, 0, 0), 0.32, 0.5, 0.3, false)
     }
 
     static spellCharge(pos) {
-        Particles.emit(pos, Vec3.zero, 0.8, 2, color(0.75, 0.4, 1, 0.9), color(0.2, 0, 0.5, 0), 0.08, 0.3, 0, true)
+        emit(pos, Vec3.zero, 0.8, 2, color(0.75, 0.4, 1, 0.9), color(0.2, 0, 0.5, 0), 0.08, 0.3, 0, true)
     }
 
     // A deflected spell: the violet core turns to molten gold.
     static reflectTrail(pos) {
-        Particles.emit(pos, Vec3.zero, 0.35, 2, color(1, 0.75, 0.3, 1), color(1, 0.2, 0, 0), 0.16, 0.35, 0.4, true)
-        Particles.emit(pos, Vec3.zero, 0.2, 1, color(0.65, 0.3, 1, 0.8), color(0.15, 0, 0.35, 0), 0.22, 0.4, 0.3, true)
+        emit(pos, Vec3.zero, 0.35, 2, color(1, 0.75, 0.3, 1), color(1, 0.2, 0, 0), 0.16, 0.35, 0.4, true)
+        emit(pos, Vec3.zero, 0.2, 1, color(0.65, 0.3, 1, 0.8), color(0.15, 0, 0.35, 0), 0.22, 0.4, 0.3, true)
     }
 
     static spellBurst(pos) {
-        Particles.emit(pos, Vec3.zero, 3.5, 30, color(0.75, 0.4, 1, 1), color(0.15, 0, 0.4, 0), 0.1, 0.5, -2, true)
-        Particles.emit(pos, Vec3.zero, 1.2, 10, color(0.05, 0, 0.08, 0.75), color(0, 0, 0, 0), 0.45, 0.6, 0.4, false)
+        emit(pos, Vec3.zero, 3.5, 30, color(0.75, 0.4, 1, 1), color(0.15, 0, 0.4, 0), 0.1, 0.5, -2, true)
+        emit(pos, Vec3.zero, 1.2, 10, color(0.05, 0, 0.08, 0.75), color(0, 0, 0, 0), 0.45, 0.6, 0.4, false)
     }
 
     // The wizard's spells: cold blue instead of the skeletons' violet.
     static arcaneTrail(pos) {
-        Particles.emit(pos, Vec3.zero, 0.3, 2, color(0.45, 0.8, 1, 0.9), color(0, 0.15, 0.5, 0), 0.14, 0.3, 0.3, true)
+        emit(pos, Vec3.zero, 0.3, 2, color(0.45, 0.8, 1, 0.9), color(0, 0.15, 0.5, 0), 0.14, 0.3, 0.3, true)
     }
 
     static arcaneCharge(pos) {
-        Particles.emit(pos, Vec3.zero, 0.8, 2, color(0.5, 0.85, 1, 0.9), color(0, 0.2, 0.6, 0), 0.08, 0.3, 0, true)
+        emit(pos, Vec3.zero, 0.8, 2, color(0.5, 0.85, 1, 0.9), color(0, 0.2, 0.6, 0), 0.08, 0.3, 0, true)
     }
 
     static arcaneBurst(pos, radius) {
-        Particles.emit(pos, Vec3.zero, 2 + radius * 1.5, 20 + (radius * 10).floor, color(0.5, 0.85, 1, 1), color(0, 0.15, 0.5, 0), 0.1, 0.5, -2, true)
+        emit(pos, Vec3.zero, 2 + radius * 1.5, 20 + (radius * 10).floor, color(0.5, 0.85, 1, 1), color(0, 0.15, 0.5, 0), 0.1, 0.5, -2, true)
     }
 
     // A crossbow bolt: a thin streak behind it.
     static boltTrail(pos) {
-        Particles.emit(pos, Vec3.zero, 0.02, 1, color(1, 0.95, 0.8, 0.5), color(1, 0.9, 0.7, 0), 0.05, 0.12, 0, true)
+        emit(pos, Vec3.zero, 0.02, 1, color(1, 0.95, 0.8, 0.5), color(1, 0.9, 0.7, 0), 0.05, 0.12, 0, true)
     }
 
     // Torch flames throw the odd ember.
     static ember(pos) {
-        Particles.emit(pos, Vec3.up * 0.8, 0.3, 1, color(1, 0.65, 0.25, 1), color(1, 0.2, 0, 0), 0.04, 1.4, 0.6, true)
+        emit(pos, Vec3.up * 0.8, 0.3, 1, color(1, 0.65, 0.25, 1), color(1, 0.2, 0, 0), 0.04, 1.4, 0.6, true)
     }
 
     static flame(pos) {
-        Particles.emit(pos, Vec3.up * 1.2, 0.15, 2, color(1, 0.55, 0.15, 0.9), color(0.8, 0.1, 0, 0), 0.22, 0.45, 0.5, true)
+        emit(pos, Vec3.up * 1.2, 0.15, 2, color(1, 0.55, 0.15, 0.9), color(0.8, 0.1, 0, 0), 0.22, 0.45, 0.5, true)
     }
 
     static dust(pos) {
-        Particles.emit(pos, Vec3.up * 0.3, 0.6, 3, color(0.5, 0.45, 0.4, 0.3), color(0.4, 0.36, 0.32, 0), 0.25, 0.6, 0, false)
+        emit(pos, Vec3.up * 0.3, 0.6, 3, color(0.5, 0.45, 0.4, 0.3), color(0.4, 0.36, 0.32, 0), 0.25, 0.6, 0, false)
     }
 
     static bigDust(pos, count) {
-        Particles.emit(pos, Vec3.up * 0.6, 2, count, color(0.5, 0.46, 0.42, 0.45), color(0.4, 0.36, 0.32, 0), 0.6, 1.4, 0, false)
+        emit(pos, Vec3.up * 0.6, 2, count, color(0.5, 0.46, 0.42, 0.45), color(0.4, 0.36, 0.32, 0), 0.6, 1.4, 0, false)
     }
 
     static gold(pos) {
-        Particles.emit(pos, Vec3.up * 1.5, 1.2, 14, color(1, 0.85, 0.3, 1), color(1, 0.6, 0.1, 0), 0.07, 0.6, -3, true)
+        emit(pos, Vec3.up * 1.5, 1.2, 14, color(1, 0.85, 0.3, 1), color(1, 0.6, 0.1, 0), 0.07, 0.6, -3, true)
     }
 
     static heal(pos) {
-        Particles.emit(pos, Vec3.up * 1.5, 0.8, 30, color(0.35, 1, 0.45, 1), color(0.1, 0.6, 0.2, 0), 0.1, 1, 0.5, true)
+        emit(pos, Vec3.up * 1.5, 0.8, 30, color(0.35, 1, 0.45, 1), color(0.1, 0.6, 0.2, 0), 0.1, 1, 0.5, true)
     }
 
     static glow(pos, c, count) {
-        Particles.emit(pos, Vec3.up * 0.5, 0.4, count, c, color(c.x, c.y, c.z, 0), 0.12, 0.9, 0.4, true)
+        emit(pos, Vec3.up * 0.5, 0.4, count, c, color(c.x, c.y, c.z, 0), 0.12, 0.9, 0.4, true)
     }
 
     // Camera shake strength in metres; the camera reads shakeOffset each frame.

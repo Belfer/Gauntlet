@@ -24,7 +24,7 @@ public:
 
 	// Renders torch shadow maps for the lights nearest viewPos. Call after
 	// UpdateLights and CollectDrawCommands, before binding the view's target.
-	void RenderShadows(const Vec3& viewPos);
+	void RenderShadows(const Vec3& viewPos, u32 casters, u32 faceSize, bool soft);
 
 	void BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight);
 

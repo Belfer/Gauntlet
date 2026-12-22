@@ -10,6 +10,7 @@ import "render" for ForwardPipeline
 import "shop" for Shop
 import "waves" for Waves
 import "tutorial" for Tutorial
+import "settings" for Settings
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -150,7 +151,7 @@ class Director {
 
     // --- Pause ---
 
-    static pauseItems { ["Resume", "Restart level", "Title screen", "Quit"] }
+    static pauseItems { ["Resume", "Restart level", "Settings", "Title screen", "Quit"] }
     static pauseWidth { 360 }
     static pauseY(i) { UI.height * 0.4 + i * 60 }
 
@@ -201,8 +202,104 @@ class Director {
             if (GameState.player != null) GameState.health = GameState.player.health
             return retry()
         }
+        if (item == "Settings") return openSettings("pause")
         if (item == "Title screen") return restartRun("title")
         if (item == "Quit") Screen.quit()
+    }
+
+    // --- Settings (graphics options for slower machines, see settings.wren) ---
+
+    static settingsWidth { 640 }
+    static settingsY(i) { UI.height * 0.26 + i * 54 }
+
+    static openSettings(back) {
+        __settingsBack = back
+        __state = "settings"
+        __t = back == "title" ? 1 : 0 // the title's backdrop is already dark: no fade
+        __setPick = 0
+        __mouse = null
+        __fps = 0
+        Sfx.play("swing", 0.35)
+    }
+
+    static closeSettings() {
+        __state = __settingsBack
+        __t = 1
+        Sfx.play("swing", 0.3)
+    }
+
+    static updateSettings() {
+        if (GameState.consoleOpen) return
+        var rows = Settings.count + 1 // the options, then Back
+        var old = __setPick
+        if (Input.getKeyOnce(Key.w) || Input.getKeyOnce(Key.up)) __setPick = (__setPick + rows - 1) % rows
+        if (Input.getKeyOnce(Key.s) || Input.getKeyOnce(Key.down)) __setPick = (__setPick + 1) % rows
+
+        var s = Screen.height > 0 ? UI.height / Screen.height : 1
+        var mx = Input.getMouseX() * s
+        var my = Input.getMouseY() * s
+        var x = UI.width * 0.5 - settingsWidth * 0.5
+        var over = null
+        for (i in 0...rows) {
+            if (mx >= x && mx <= x + settingsWidth && my >= settingsY(i) && my <= settingsY(i) + 46) over = i
+        }
+        var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
+        __mouse = [mx, my]
+        if (moved && over != null) __setPick = over
+        if (__setPick != old) Sfx.play("swing", 0.35)
+
+        if (__t > 0.15 && Input.getKeyOnce(Key.escape)) return closeSettings()
+        if (__t < 0.15) return
+        var back = __setPick == rows - 1
+        var dir = 0
+        if (Input.getKeyOnce(Key.a) || Input.getKeyOnce(Key.left)) dir = -1
+        if (Input.getKeyOnce(Key.d) || Input.getKeyOnce(Key.right)) dir = 1
+        var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) {
+            __setPick = over
+            back = over == rows - 1
+            // The left third of a row steps back, the rest forward.
+            dir = mx < x + settingsWidth * 0.62 ? -1 : 1
+        }
+        if (Input.getKeyOnce(Key.enter) || Input.getKeyOnce(Key.space)) dir = 1
+        if (dir == 0) return
+        if (back) return closeSettings()
+        Settings.step(__setPick, dir)
+        Sfx.play("confirm", 0.5)
+    }
+
+    static drawSettings(dt) {
+        var a = Math.min(__t / 0.2, 1)
+        var w = UI.width
+        fullscreen(Vec4.new(0.02, 0.012, 0.03, (__settingsBack == "title" ? 0.82 : 0.75) * a))
+        UI.text("Settings", w * 0.5, settingsY(0) - 84, 56, Vec4.new(1, 0.88, 0.65, a), 1)
+        UI.text("Lower these if the game runs slowly", w * 0.5, settingsY(0) - 26, 18, Vec4.new(0.85, 0.6, 1, 0.8 * a), 1)
+
+        var x = w * 0.5 - settingsWidth * 0.5
+        var rows = Settings.count + 1
+        for (i in 0...rows) {
+            var on = i == __setPick
+            var y = settingsY(i) + (i == rows - 1 ? 14 : 0)
+            UI.rect(x - 2, y - 2, settingsWidth + 4, 50, on ? Vec4.new(1, 0.75, 0.4, a) : Vec4.new(0.85, 0.65, 0.35, 0.25 * a))
+            UI.rect(x, y, settingsWidth, 46, Vec4.new(0.03, 0.02, 0.04, (on ? 0.95 : 0.8) * a))
+            var c = Vec4.new(1, 0.9, 0.75, a * (on ? 1 : 0.65))
+            if (i == rows - 1) {
+                UI.text("Back", w * 0.5, y + 9, 26, c, 1)
+            } else {
+                UI.text(Settings.name(i), x + 22, y + 9, 26, c, 0)
+                var v = Settings.label(i)
+                UI.text(on ? "<  %(v)  >" : v, x + settingsWidth - 22, y + 9, 26, on ? Vec4.new(1, 0.8, 0.45, a) : c, 2)
+            }
+        }
+
+        // What the picked option does, and how fast the game is running.
+        var tipY = settingsY(rows) + 30
+        if (__setPick < Settings.count) UI.text(Settings.tip(__setPick), w * 0.5, tipY, 20, Vec4.new(0.9, 0.85, 0.8, 0.85 * a), 1)
+        if (dt > 0) __fps = __fps == 0 ? 1 / dt : __fps + (1 / dt - __fps) * Math.min(dt * 2, 1)
+        UI.text("%((__fps).round) fps", w * 0.5, tipY + 34, 18, Vec4.new(0.7, 0.9, 0.7, 0.7 * a), 1)
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("W / S to pick, A / D or click to change.   Esc: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        drawReticle()
     }
 
     static drawPause() {
@@ -361,6 +458,11 @@ class Director {
             drawWorldHud(dt)
             updatePause()
             if (__state == "pause") drawPause()
+
+        } else if (__state == "settings") {
+            if (__settingsBack == "pause") drawWorldHud(dt)
+            updateSettings()
+            if (__state == "settings") drawSettings(dt)
 
         } else if (__state == "shop") {
             drawWorldHud(dt)
@@ -656,7 +758,7 @@ class Director {
 
     // --- Title screen ---
 
-    static menuItems { ["New Run", "Training", "Quit"] }
+    static menuItems { ["New Run", "Training", "Settings", "Quit"] }
     static menuY(i) { UI.height * 0.52 + i * 58 }
 
     static updateTitle() {
@@ -695,6 +797,7 @@ class Director {
             Screen.quit()
             return
         }
+        if (item == "Settings") return openSettings("title")
         __trainOnly = item == "Training"
         __askTrain = false
         __state = "select"

@@ -62,7 +62,9 @@ public:
 	// Clears to the scene's background colour, in the linear HDR space the lit shaders write.
 	static void ClearBackground();
 
-	static void DrawShadows();
+	// Torch shadow maps for the nearest lights (at most 4; 0 turns them off), each cube face
+	// faceSize pixels square (128 to 1024), with soft (PCF) or hard edges.
+	static void DrawShadows(u32 lights = 4, u32 faceSize = 512, bool soft = true);
 	static void SetupCamera();
 	// Mesh renderers whose layers share a bit with layerMask; overrideMaterial replaces their materials.
 	static void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);

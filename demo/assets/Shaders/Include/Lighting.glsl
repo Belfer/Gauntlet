@@ -33,7 +33,7 @@ layout (std140) uniform LightBuffer
 layout (std140) uniform ShadowBuffer
 {
     mat4 ShadowMtx[SHADOW_CASTERS * 6];
-    vec4 ShadowParams; // x: far distance, yz: atlas texel size
+    vec4 ShadowParams; // x: far distance, yz: atlas texel size, w: 1 soft (3x3 filter), 0 hard
 };
 uniform sampler2DShadow ShadowMap;
 
@@ -66,6 +66,10 @@ float ShadowFactor(int slot, vec3 lightPos, vec3 N)
     vec2 hi = (cell + 1.0) * tile - texel * 1.5;
     vec2 base = (cell + uv) * tile;
     float ref = length(d) / far - 0.002;
+
+    // Hard shadows (the low setting): one bilinear tap.
+    if (ShadowParams.w < 0.5)
+        return texture(ShadowMap, vec3(clamp(base, lo, hi), ref));
 
     // 3x3 bilinear PCF for soft edges, kept inside this face's tile.
     float lit = 0.0;

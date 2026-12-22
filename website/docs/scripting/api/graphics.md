@@ -108,6 +108,7 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 | Method | Description |
 |---|---|
 | `RenderContext.drawShadows()` | Renders the torch shadow maps. Call it before drawing lit geometry. |
+| `RenderContext.drawShadows(lights, faceSize, soft)` | The same, at a quality you choose: shadows for the `lights` nearest the camera (0 to 4; 0 turns them off), each cube face `faceSize` pixels square (128 to 1024), with soft or hard edges. The defaults are 4, 512 and `true`. Lower them for slower machines. |
 | `RenderContext.setupCamera()` | Sets up the camera's view and projection for drawing the scene. |
 | `RenderContext.drawRenderers(queue, layerMask, material)` | Draws the mesh renderers in `queue` (a `RenderQueue` value) whose `layers` share a bit with `layerMask`. `material` is `null` to draw each with its own material, or a `Material` to draw them all with. |
 | `RenderContext.drawSky()` | Draws the sky. |

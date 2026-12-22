@@ -130,7 +130,7 @@ Things to know:
 - `context` is the `RenderContext` class, so its static methods read naturally: `context.drawSky()`.
 - Render textures are numbers. `context.temporary(scale, hdr)` gives you one for this camera only; `null` stands for the camera's own target.
 - `drawRenderers(queue, layerMask, material)` draws the mesh renderers in a queue. `RenderQueue.geometry` is opaque materials and `RenderQueue.translucent` is blended ones, drawn after the sky. The mask is matched against each renderer's `layers`; `0xFFFFFFFF` takes them all. Passing a material instead of `null` draws them all with that material.
-- Call `drawShadows()` before you draw lit geometry.
+- Call `drawShadows()` before you draw lit geometry. `drawShadows(lights, faceSize, soft)` sets the quality: `drawShadows(1, 256, false)` is cheap, `drawShadows(0, 512, false)` turns shadows off. The demo's `ForwardPipeline` keeps these as settings its Settings menu changes.
 
 Press **Ctrl + R** in the editor (or File > Reload scripts) to compile the new script. The Types panel (View > Types) lists `GradedPipeline` under RenderPipeline.
 

@@ -47,7 +47,10 @@ static constexpr SizeType MAX_LIGHTS = 32;
 // Torch shadows: the lights nearest the camera each render a cube of depth
 // (six 90 degree faces) into one atlas. Row = light slot, column = cube face.
 static constexpr u32 SHADOW_CASTERS = 4;
-static constexpr u32 SHADOW_FACE_SIZE = 512;
+// The pipeline picks the quality each frame (RenderContext::DrawShadows): casters used, face
+// size and filtering. The atlas keeps SHADOW_CASTERS rows whatever the count, so the shaders'
+// tile maths never changes; it is only remade when the face size does.
+static u32 s_shadowFaceSize = 512;
 static constexpr f32 SHADOW_FAR = 20.0f;      // light range covered by the shadow map
 static constexpr f32 SHADOW_CULL_RADIUS = 4.0f; // conservative bounds for one mesh
 
@@ -364,8 +367,8 @@ void Renderer::Initialize()
     {
         TextureInfo info;
         info.format = TextureFormat::D32_FLOAT;
-        info.width = SHADOW_FACE_SIZE * 6;
-        info.height = SHADOW_FACE_SIZE * SHADOW_CASTERS;
+        info.width = s_shadowFaceSize * 6;
+        info.height = s_shadowFaceSize * SHADOW_CASTERS;
         info.flags = TextureFlags::SHADER_RESOURCE | TextureFlags::DEPTH_STENCIL;
         m_impl->shadowMap = Graphics::CreateTexture(info);
     }
@@ -797,9 +800,25 @@ static bool InShadowFace(const Vec3& toObject, const ShadowFace& face, f32 radiu
         && std::abs(Vec3::Dot(toObject, face.up)) <= reach;
 }
 
-void Renderer::RenderShadows(const Vec3& viewPos)
+void Renderer::RenderShadows(const Vec3& viewPos, u32 casters, u32 faceSize, bool soft)
 {
     auto& lights = m_impl->lights;
+    casters = Math::Min<u32>(casters, SHADOW_CASTERS);
+    faceSize = Math::Clamp<u32>(faceSize, 128, 1024);
+
+    // A new face size: a new atlas, bound where the old one was.
+    if (faceSize != s_shadowFaceSize)
+    {
+        s_shadowFaceSize = faceSize;
+        Graphics::DestroyTexture(m_impl->shadowMap);
+        TextureInfo info;
+        info.format = TextureFormat::D32_FLOAT;
+        info.width = s_shadowFaceSize * 6;
+        info.height = s_shadowFaceSize * SHADOW_CASTERS;
+        info.flags = TextureFlags::SHADER_RESOURCE | TextureFlags::DEPTH_STENCIL;
+        m_impl->shadowMap = Graphics::CreateTexture(info);
+        Graphics::BindResource(m_impl->resources, "ShadowMap", m_impl->shadowMap);
+    }
 
     // Pick the lights closest to the viewer as shadow casters.
     List<std::pair<f32, i32>> byDistance;
@@ -812,11 +831,11 @@ void Renderer::RenderShadows(const Vec3& viewPos)
     }
     std::sort(byDistance.begin(), byDistance.end());
 
-    const u32 numCasters = static_cast<u32>(Math::Min<SizeType>(byDistance.size(), SHADOW_CASTERS));
+    const u32 numCasters = static_cast<u32>(Math::Min<SizeType>(byDistance.size(), casters));
     const Mat4 faceProj = Mat4::Perspective(90.0f, 1.0f, 0.05f, SHADOW_FAR);
 
     ShadowData shadowData;
-    shadowData.params = Vec4(SHADOW_FAR, 1.0f / (SHADOW_FACE_SIZE * 6), 1.0f / (SHADOW_FACE_SIZE * SHADOW_CASTERS), 0.0f);
+    shadowData.params = Vec4(SHADOW_FAR, 1.0f / (s_shadowFaceSize * 6), 1.0f / (s_shadowFaceSize * SHADOW_CASTERS), soft ? 1.0f : 0.0f);
 
     // As the viewer moves, the closest lights change. A caster's shadow fades out as it
     // nears the distance of the first light without one, so when they swap places neither
@@ -856,7 +875,7 @@ void Renderer::RenderShadows(const Vec3& viewPos)
 
         for (u32 face = 0; face < 6; ++face)
         {
-            const f32 viewport[] = { (f32)(face * SHADOW_FACE_SIZE), (f32)(slot * SHADOW_FACE_SIZE), (f32)SHADOW_FACE_SIZE, (f32)SHADOW_FACE_SIZE };
+            const f32 viewport[] = { (f32)(face * s_shadowFaceSize), (f32)(slot * s_shadowFaceSize), (f32)s_shadowFaceSize, (f32)s_shadowFaceSize };
             Graphics::SetViewport(viewport);
 
             ShadowPassData pass;
@@ -1097,6 +1116,7 @@ namespace
     struct TempTexture
     {
         GraphicsHandle handle = INVALID_GRAPHICS_HANDLE;
+        GraphicsHandle depth = INVALID_GRAPHICS_HANDLE; // its own depth, made when a smaller one is drawn into
         u32 width = 0;
         u32 height = 0;
         bool hdr = false;
@@ -1164,6 +1184,8 @@ void RenderContext::End()
         if (it->idle > 8)
         {
             Graphics::DestroyTexture(it->handle);
+            if (it->depth != INVALID_GRAPHICS_HANDLE)
+                Graphics::DestroyTexture(it->depth);
             it = s_temps.erase(it);
         }
         else
@@ -1182,7 +1204,11 @@ void RenderContext::End()
 void RenderContext::Shutdown()
 {
     for (const auto& temp : s_temps)
+    {
         Graphics::DestroyTexture(temp.handle);
+        if (temp.depth != INVALID_GRAPHICS_HANDLE)
+            Graphics::DestroyTexture(temp.depth);
+    }
     s_temps.clear();
     if (s_depth != INVALID_GRAPHICS_HANDLE)
         Graphics::DestroyTexture(s_depth);
@@ -1238,7 +1264,10 @@ u32 RenderContext::GetHeight(GraphicsHandle texture)
 
 void RenderContext::SetTarget(GraphicsHandle target)
 {
-    const TempTexture* temp = FindTemp(target);
+    TempTexture* temp = nullptr;
+    for (auto& t : s_temps)
+        if (t.handle == target)
+            temp = &t;
     if (!temp)
     {
         target = INVALID_GRAPHICS_HANDLE;
@@ -1246,8 +1275,18 @@ void RenderContext::SetTarget(GraphicsHandle target)
     }
     else
     {
+        // Full size shares the view's depth; a smaller one (a reduced render scale) gets its own.
         const bool fullSize = temp->width == s_view.width && temp->height == s_view.height;
-        Graphics::SetRenderTarget(target, fullSize ? ViewDepth() : INVALID_GRAPHICS_HANDLE);
+        if (!fullSize && temp->depth == INVALID_GRAPHICS_HANDLE)
+        {
+            TextureInfo info;
+            info.width = temp->width;
+            info.height = temp->height;
+            info.format = TextureFormat::D24_UNORM_S8_UINT;
+            info.flags = TextureFlags::DEPTH_STENCIL;
+            temp->depth = Graphics::CreateTexture(info);
+        }
+        Graphics::SetRenderTarget(target, fullSize ? ViewDepth() : temp->depth);
     }
 
     s_currentTarget = target;
@@ -1270,12 +1309,12 @@ void RenderContext::ClearBackground()
     Clear(Vec4(hdr.x, hdr.y, hdr.z, 1.0f), true);
 }
 
-void RenderContext::DrawShadows()
+void RenderContext::DrawShadows(u32 lights, u32 faceSize, bool soft)
 {
     PROFILE_SECTION("Shadows");
     if (!s_renderer)
         return;
-    s_renderer->RenderShadows(s_view.position);
+    s_renderer->RenderShadows(s_view.position, lights, faceSize, soft);
     SetTarget(s_currentTarget);
 }
 

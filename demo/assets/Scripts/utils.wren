@@ -163,7 +163,7 @@ class LavaGlow is LightSource {
 
         _emberTimer = _emberTimer - dt
         if (_emberTimer <= 0) {
-            _emberTimer = rng.float(0.02, 0.06)
+            _emberTimer = rng.float(0.02, 0.06) / Fx.particleScale
             Particles.emit(spot(), Vec3.up * rng.float(0.8, 1.8), 0.35, 1,
                 Vec4.new(1, 0.62, 0.22, 1), Vec4.new(1, 0.12, 0, 0), rng.float(0.06, 0.12), rng.float(1.4, 2.4), 0.5, true)
         }
@@ -171,14 +171,14 @@ class LavaGlow is LightSource {
         // A warm haze of heat hanging over the surface.
         _hazeTimer = _hazeTimer - dt
         if (_hazeTimer <= 0) {
-            _hazeTimer = rng.float(0.08, 0.16)
+            _hazeTimer = rng.float(0.08, 0.16) / Fx.particleScale
             Particles.emit(spot() + Vec3.up * rng.float(0.3, 1.2), Vec3.up * 0.25, 0.4, 1,
                 Vec4.new(1, 0.42, 0.08, 0.07), Vec4.new(1, 0.25, 0.04, 0), rng.float(1.4, 2.2), rng.float(2.5, 3.5), 0.05, true)
         }
 
         _smokeTimer = _smokeTimer - dt
         if (_smokeTimer <= 0) {
-            _smokeTimer = rng.float(0.25, 0.5)
+            _smokeTimer = rng.float(0.25, 0.5) / Fx.particleScale
             Particles.emit(spot() + Vec3.up * 0.3, Vec3.up * 0.5, 0.3, 1,
                 Vec4.new(0.09, 0.05, 0.04, 0.3), Vec4.new(0.04, 0.03, 0.03, 0), rng.float(0.6, 0.9), 2.4, 0.15, false)
         }
@@ -188,7 +188,7 @@ class LavaGlow is LightSource {
         if (_spatterTimer <= 0) {
             _spatterTimer = rng.float(0.6, 1.8)
             var at = spot()
-            Particles.emit(at, Vec3.up * 2.6, 1.1, 10, Vec4.new(1, 0.7, 0.3, 1), Vec4.new(1, 0.2, 0, 0.2), 0.09, 0.7, -9, true)
+            Fx.emit(at, Vec3.up * 2.6, 1.1, 10, Vec4.new(1, 0.7, 0.3, 1), Vec4.new(1, 0.2, 0, 0.2), 0.09, 0.7, -9, true)
             Particles.emit(at, Vec3.zero, 0.1, 1, Vec4.new(1, 0.55, 0.2, 0.8), Vec4.new(1, 0.2, 0, 0), 0.5, 0.25, 0, true)
         }
     }

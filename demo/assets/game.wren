@@ -3,6 +3,7 @@ import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
 import "cheats" for Cheats
+import "settings" for Settings
 
 class Game {
     // Runs before the window opens. The title and window size live in
@@ -14,12 +15,19 @@ class Game {
         Data.declareInt("Heroes Trained", 0, DataTarget.player, "Which heroes have finished or skipped their training room, one bit each in the order of the hero picker.")
         Data.declareInt("Demo Runs Won", 0, DataTarget.game, "Demo builds: story runs counted as already won, so the run where the captive rises comes sooner (1: the boss is on the second run).")
         Data.declareBool("Demo Unchained", false, DataTarget.game, "Demo builds: the captive in the sanctum rises as the demigod on every run, not only from the third.")
+        // Graphics settings (settings.wren), changed in the game's Settings menu.
+        Data.declareInt("Shadow Quality", 3, DataTarget.player, "Torch shadows: 0 off, 1 low (one light, hard), 2 medium (two lights, soft), 3 high (four lights, soft).")
+        Data.declareInt("Render Scale", 2, DataTarget.player, "Scene resolution: 0 is 50\%, 1 is 75\%, 2 is 100\%.")
+        Data.declareInt("Bloom", 1, DataTarget.player, "Glow around bright light: 0 off, 1 on.")
+        Data.declareInt("Particles", 2, DataTarget.player, "Particle amount: 0 low, 1 medium, 2 high.")
+        Data.declareInt("VSync", 1, DataTarget.player, "Wait for the screen's refresh: 0 off, 1 on.")
     }
     
     static init() {
         GameState.init()
         Sfx.init()
         Fx.init()
+        Settings.apply()
         Director.init()
         Cheats.init()
     }

@@ -40,6 +40,12 @@ void Window::GetSize(int* width, int* height)
 	SDL_GL_GetDrawableSize(g_window, width, height);
 }
 
+void Window::SetVSync(bool on)
+{
+	if (g_context)
+		SDL_GL_SetSwapInterval(on ? 1 : 0);
+}
+
 void Window::SetCursorMode(CursorMode mode)
 {
 	const bool relative = mode == CursorMode::DISABLED;

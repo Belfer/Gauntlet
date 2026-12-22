@@ -1229,6 +1229,7 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Screen::GetWidth), &Screen::GetWidth>(true, "width");
 			Script::BindFunction<decltype(&Screen::GetHeight), &Screen::GetHeight>(true, "height");
 			Script::BindFunction<decltype(&Screen::RequestQuit), &Screen::RequestQuit>(true, "quit()");
+			Script::BindCFunction(true, "vsync=(_)", [](WrenVM* vm) { Window::SetVSync(ScriptArg<bool>::Get(vm, 1)); });
 		}
 		Script::EndClass();
 	}
@@ -1537,6 +1538,10 @@ void Script::BindApi()
 			Script::BindCFunction(true, "clear(_,_)", [](WrenVM* vm) { RenderContext::Clear(ScriptArg<Vec4>::Get(vm, 1), ScriptArg<bool>::Get(vm, 2)); });
 			Script::BindCFunction(true, "clearBackground()", [](WrenVM* vm) { RenderContext::ClearBackground(); });
 			Script::BindCFunction(true, "drawShadows()", [](WrenVM* vm) { RenderContext::DrawShadows(); });
+			Script::BindCFunction(true, "drawShadows(_,_,_)", [](WrenVM* vm)
+				{
+					RenderContext::DrawShadows((u32)ScriptArg<f32>::Get(vm, 1), (u32)ScriptArg<f32>::Get(vm, 2), ScriptArg<bool>::Get(vm, 3));
+				});
 			Script::BindCFunction(true, "setupCamera()", [](WrenVM* vm) { RenderContext::SetupCamera(); });
 			Script::BindCFunction(true, "drawRenderers(_,_,_)", [](WrenVM* vm)
 				{

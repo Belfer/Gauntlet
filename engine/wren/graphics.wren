@@ -174,6 +174,7 @@ class RenderContext {
     foreign static clearBackground()                    // the scene's background colour, and depth
 
     foreign static drawShadows()                        // torch shadow maps; call before drawing lit geometry
+    foreign static drawShadows(lights, faceSize, soft)  // the same, for the nearest lights (0 to 4; 0: none), faces 128 to 1024 px, soft or hard edges
     foreign static setupCamera()
     foreign static drawRenderers(queue, layerMask, material) // material: null, or one to draw them all with
     foreign static drawSky()
