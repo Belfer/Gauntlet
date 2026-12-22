@@ -148,6 +148,83 @@ class Director {
         return true
     }
 
+    // --- Pause ---
+
+    static pauseItems { ["Resume", "Restart level", "Title screen", "Quit"] }
+    static pauseWidth { 360 }
+    static pauseY(i) { UI.height * 0.4 + i * 60 }
+
+    static openPause() {
+        __state = "pause"
+        __t = 0
+        __pausePick = 0
+        __mouse = null
+        Time.scale = 0
+        Sfx.play("swing", 0.35)
+    }
+
+    static closePause() {
+        __state = "play"
+        __t = 0
+        Time.scale = 1
+        Sfx.play("swing", 0.3)
+    }
+
+    static updatePause() {
+        if (GameState.consoleOpen) return
+        var items = pauseItems
+        var old = __pausePick
+        if (Input.getKeyOnce(Key.w) || Input.getKeyOnce(Key.up)) __pausePick = (__pausePick + items.count - 1) % items.count
+        if (Input.getKeyOnce(Key.s) || Input.getKeyOnce(Key.down)) __pausePick = (__pausePick + 1) % items.count
+
+        var s = Screen.height > 0 ? UI.height / Screen.height : 1
+        var mx = Input.getMouseX() * s
+        var my = Input.getMouseY() * s
+        var over = null
+        var x = UI.width * 0.5 - pauseWidth * 0.5
+        for (i in 0...items.count) {
+            if (mx >= x && mx <= x + pauseWidth && my >= pauseY(i) && my <= pauseY(i) + 48) over = i
+        }
+        var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
+        __mouse = [mx, my]
+        if (moved && over != null) __pausePick = over
+        if (__pausePick != old) Sfx.play("swing", 0.35)
+
+        if (__t > 0.15 && Input.getKeyOnce(Key.escape)) return closePause()
+        var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) __pausePick = over
+        if (__t < 0.15 || !(clicked || Input.getKeyOnce(Key.enter) || Input.getKeyOnce(Key.space))) return
+
+        var item = items[__pausePick]
+        if (item == "Resume") return closePause()
+        if (item == "Restart level") {
+            if (GameState.player != null) GameState.health = GameState.player.health
+            return retry()
+        }
+        if (item == "Title screen") return restartRun("title")
+        if (item == "Quit") Screen.quit()
+    }
+
+    static drawPause() {
+        var a = Math.min(__t / 0.2, 1)
+        var w = UI.width
+        fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.7 * a))
+        var title = GameState.onAerie ? GameState.aerie.title : GameState.level.title
+        UI.text(title, w * 0.5, UI.height * 0.4 - 120, 20, Vec4.new(0.85, 0.6, 1, a), 1)
+        UI.text("Paused", w * 0.5, UI.height * 0.4 - 94, 56, Vec4.new(1, 0.88, 0.65, a), 1)
+        var x = w * 0.5 - pauseWidth * 0.5
+        for (i in 0...pauseItems.count) {
+            var on = i == __pausePick
+            var y = pauseY(i)
+            UI.rect(x - 2, y - 2, pauseWidth + 4, 52, on ? Vec4.new(1, 0.75, 0.4, a) : Vec4.new(0.85, 0.65, 0.35, 0.25 * a))
+            UI.rect(x, y, pauseWidth, 48, Vec4.new(0.03, 0.02, 0.04, (on ? 0.95 : 0.8) * a))
+            UI.text(pauseItems[i], w * 0.5, y + 10, 28, Vec4.new(1, 0.9, 0.75, a * (on ? 1 : 0.6)), 1)
+        }
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("W / S and Enter, or click.   Esc: resume", w * 0.5, pauseY(pauseItems.count) + 20, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        drawReticle()
+    }
+
     static closeShop() {
         __state = "play"
         __t = 0
@@ -218,6 +295,9 @@ class Director {
         __t = __t + dt
         __clock = __clock + dt
         GameState.time = GameState.time + (__state == "play" ? dt : 0)
+        // Whether the console was open last frame: its closing Esc must not also pause.
+        __consoleWas = __consoleNow == true
+        __consoleNow = GameState.consoleOpen
 
         if (!__started) {
             __started = true
@@ -274,6 +354,13 @@ class Director {
                 Tutorial.draw(28, 180, 320, __clock)
                 if (!GameState.consoleOpen && Input.getKeyOnce(Key.tab)) finishTraining()
             }
+            // Esc pauses (not on the frame the console closed with it).
+            if (__state == "play" && !GameState.consoleOpen && !__consoleWas && Input.getKeyOnce(Key.escape)) openPause()
+
+        } else if (__state == "pause") {
+            drawWorldHud(dt)
+            updatePause()
+            if (__state == "pause") drawPause()
 
         } else if (__state == "shop") {
             drawWorldHud(dt)
