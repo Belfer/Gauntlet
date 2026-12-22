@@ -3,6 +3,7 @@ import "physics" for Physics, CollisionFlags
 import "framework" for GameObject
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "dares" for Dares
 
 // The first runs through the story loop on purpose: each pass the dead come back in greater
 // number and new kinds, a hint that the sanctum isn't done with the hero. The first pass is the
@@ -36,7 +37,8 @@ class Waves {
     static reinforce() {
         if (GameState.campaign.id != "main" || GameState.onAerie) return null
         var loop = GameState.loop
-        var kinds = extras[loop]
+        // The Swarm dare: the third pass's numbers whatever the pass.
+        var kinds = extras[Dares.on("swarm") ? 2 : loop]
         if (kinds.count == 0) return null
 
         // Grow out of the skeletons already there, away from where the hero starts.

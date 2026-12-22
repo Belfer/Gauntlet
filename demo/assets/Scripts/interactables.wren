@@ -7,6 +7,8 @@ import "director" for Director
 import "render" for Layers
 import "enemy" for EnemyState
 import "waves" for Waves
+import "dares" for Dares
+import "achievements" for Achievements
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
@@ -80,6 +82,11 @@ class Pickup is GameObject {
 
     // A fountain of loot from a point, e.g. an opened chest.
     static burst(position, ground, coins, potions) {
+        // On the No Potions dare there is no belt: each potion is two coins instead.
+        if (Dares.on("dry")) {
+            coins = coins + potions * 2
+            potions = 0
+        }
         var n = coins + potions
         for (i in 0...n) {
             var a = (i / n) * Num.pi * 2 + Fx.rng.float(-0.3, 0.3)
@@ -173,9 +180,9 @@ class Chest is Interactable {
     canInteract { !_opened }
     prompt { "Open chest" }
 
-    #!property(type = "int", default = 3, min = 0, max = 30, tip = "Fewest coins inside")
+    #!property(type = "int", default = 3, min = 0, max = 60, tip = "Fewest coins inside")
     minCoins { property("minCoins") }
-    #!property(type = "int", default = 5, min = 0, max = 30, tip = "Most coins inside")
+    #!property(type = "int", default = 5, min = 0, max = 60, tip = "Most coins inside")
     maxCoins { property("maxCoins") }
     #!property(type = "bool", default = false, tip = "Always holds a potion (otherwise a 1 in 3 chance)")
     hasPotion { property("hasPotion") }
@@ -420,15 +427,22 @@ class Seal is GameObject {
 
 // A cracked wall that is really loose stones: used, it crumbles into the floor and opens a
 // hidden way on (the crypt's stair down to the Forgotten Vaults). Dust trickles from its
-// cracks, the only sign it is not like the others.
+// cracks, the only sign it is not like the others. A gilded one (the Bone Sanctum's hoard) is
+// a plain wall unless the run has a dare: then gold glitters in its cracks and it can be pushed.
 class SecretWall is Interactable {
     construct new(data) {
         super(data)
     }
 
-    canInteract { !_opening }
+    #!property(type = "bool", default = false, tip = "Only found on a run with a dare (dares.wren): the gilded door")
+    gilded { property("gilded") }
+
+    // Whether it gives itself away at all on this run.
+    found { !gilded || Dares.any }
+
+    canInteract { !_opening && found }
     interactRadius { 2.4 }
-    prompt { "Push the loose stones" }
+    prompt { gilded ? "Push the gilded stones" : "Push the loose stones" }
 
     start() {
         super.start()
@@ -443,6 +457,12 @@ class SecretWall is Interactable {
         _opening = true
         Sfx.at("gate_open", transform.position)
         Fx.shake(0.25)
+        if (gilded) {
+            Director.toast("The gilded stones give way... a hoard glitters beyond")
+            Fx.gold(_closed + Vec3.up * 2)
+            Achievements.unlock("ACH_GILDED")
+            return
+        }
         Director.toast("The wall gives way... stairs lead down into the dark")
     }
 
@@ -450,7 +470,14 @@ class SecretWall is Interactable {
         super.update()
         var dt = Time.deltaTime
         if (!_opening) {
-            if (Fx.rng.float() < dt * 1.2) Fx.dust(_closed + _along * Fx.rng.float(-1.4, 1.4) + Vec3.up * Fx.rng.float(1, 3))
+            if (!found) return
+            var at = _closed + _along * Fx.rng.float(-1.4, 1.4) + Vec3.up * Fx.rng.float(1, 3)
+            if (gilded) {
+                if (Fx.rng.float() < dt * 3) Fx.glow(at, Vec4.new(1, 0.8, 0.3, 1), 1)
+                if (Fx.rng.float() < dt * 0.8) Fx.dust(at)
+            } else if (Fx.rng.float() < dt * 1.2) {
+                Fx.dust(at)
+            }
             return
         }
         if (_drop < 4.2) {
@@ -519,6 +546,7 @@ class Exit is Interactable {
             return
         }
         if (GameState.targetOf(name) == "vaults") {
+            Achievements.unlock("ACH_VAULTS")
             Sfx.play("confirm")
             Director.toast("Nothing down here was meant to be found...")
             Director.warpTo(GameState.campaignById("vaults").levels[0])
@@ -659,6 +687,7 @@ class Barrel is GameObject {
         if (_smashed) return false
         _smashed = true
         GameState.removeBreakable(this)
+        Achievements.barrelSmashed()
 
         var base = transform.position
         var mid = base + Vec3.up * 0.6
@@ -829,6 +858,7 @@ class Ambush is GameObject {
         _foes.clear()
         Gate.openAll(GameState.find(GameState.targetOf(name)))
         Director.toast("The ambush is broken. The gates grind open")
+        Achievements.unlock("ACH_AMBUSH")
         Sfx.play("confirm", 0.6)
         System.print("%(name) cleared")
     }

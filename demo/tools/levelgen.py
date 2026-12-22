@@ -327,11 +327,15 @@ def torch(pos, facing, color=None):
     return out
 
 
-def chest(pos, facing, potion=False):
+def chest(pos, facing, potion=False, coins=None):
+    """A chest; coins: (fewest, most) inside instead of the usual 3 to 5."""
+    props = [prop("hasPotion", 1)] if potion else []
+    if coins:
+        props += [prop("minCoins", coins[0]), prop("maxCoins", coins[1])]
     return GameObject("Chest", "Chest", [transform(pos, yaw(facing), (S, S, S)),
                                          mesh_filter(ENV + "chest_chest_0.mesh"), mesh_renderer(),
                                          collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))],
-                      GAMEOBJECTS + "Props/Chest.gameobject", [prop("hasPotion", 1)] if potion else [])
+                      GAMEOBJECTS + "Props/Chest.gameobject", props)
 
 
 BARREL_MESHES = ("barrel_large_barrel_large_0.mesh", "barrel_small_barrel_small_0.mesh", "keg_keg_0.mesh")
@@ -453,12 +457,14 @@ def exit_marker(pos, needs_clear=False):
     return out
 
 
-def secret_wall(pos, along_z):
+def secret_wall(pos, along_z, gilded=False):
     """Loose stones that look like any cracked wall: used, they sink away (SecretWall in
-    interactables.wren). Placed on a cell boundary, like a wall."""
+    interactables.wren). Placed on a cell boundary, like a wall. A gilded one only gives itself
+    away on a run with a dare (dares.wren)."""
     return GameObject("SecretWall", "SecretWall", [transform(pos, WALL_Q if along_z else (0, 0, 0, 1), WALL_SCALE),
                                                    mesh_filter(ENV + "wall_cracked_wall_cracked_0.mesh"), mesh_renderer(),
-                                                   collider("box", (0, 4, 0), (2, 4, 0.5))])
+                                                   collider("box", (0, 4, 0), (2, 4, 0.5))],
+                      "", [prop("gilded", 1)] if gilded else [])
 
 
 def vault_stair(pos):
@@ -991,6 +997,42 @@ class MapBuilder:
             return True
         return self.rows[r][c] == "#"
 
+    # Solid, or a gilded alcove (Y): from the room in front it is a wall like any other, so
+    # the rest of the level comes out the same with or without it.
+    def blocks(self, r, c):
+        return self.solid(r, c) or self.alcove(r, c)
+
+    def alcove(self, r, c):
+        return 0 <= r < len(self.rows) and 0 <= c < len(self.rows[0]) and self.rows[r][c] == "Y"
+
+    def gilded_alcove(self, r, c, y, vertices):
+        """Y: a treasure alcove behind a gilded secret wall in the room in front of it (the
+        wall itself comes with that room's walls). Its own floor and walls draw no randomness."""
+        x, _, z = self.center(r, c, y)
+        self.objs.append(floor((x, y, z), "floor_tile_large_floor_tile_large_0.mesh"))
+        # No pillars either side of the way in: they would frame the gilded wall and give it away.
+        mouth = set()
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if not self.solid(r + dr, c + dc):
+                for s in (-1, 1):
+                    mouth.add((round(x + dc * self.CELL * 0.5 + (s * self.CELL * 0.5 if dr else 0), 1),
+                               round(z + dr * self.CELL * 0.5 + (s * self.CELL * 0.5 if dc else 0), 1)))
+        for dr, dc, along_z in ((-1, 0, False), (1, 0, False), (0, -1, True), (0, 1, True)):
+            if not self.solid(r + dr, c + dc):
+                continue
+            wx = x + dc * self.CELL * 0.5
+            wz = z + dr * self.CELL * 0.5
+            reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
+            low = dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
+            self.objs.append(wall((wx, y, wz), along_z, "wall_wall_0.mesh", low=low))
+            for s in (-1, 1):
+                key = (round(wx, 1), round(wz + s * self.CELL * 0.5, 1)) if along_z else (round(wx + s * self.CELL * 0.5, 1), round(wz, 1))
+                if key in mouth:
+                    continue
+                v = vertices.setdefault(key, {"dirs": set(), "tall": False})
+                v["dirs"].add("z" if along_z else "x")
+                v["tall"] |= not low
+
     def center(self, r, c, y=0.0):
         return (c * self.CELL, y, r * self.CELL)
 
@@ -1007,6 +1049,9 @@ class MapBuilder:
             for c, ch in enumerate(row):
                 if ch == "#":
                     continue
+                if ch == "Y":
+                    self.gilded_alcove(r, c, y, vertices)
+                    continue
                 x, _, z = self.center(r, c, y)
                 mesh = rng.choice(floor_meshes)
                 if ch == "^":
@@ -1021,7 +1066,7 @@ class MapBuilder:
                 # Walls on every edge that faces a solid cell. Wall meshes are 1 m thick and centred
                 # on the cell boundary.
                 for dr, dc, along_z, facing in ((-1, 0, False, 0), (1, 0, False, 180), (0, -1, True, 90), (0, 1, True, -90)):
-                    if not self.solid(r + dr, c + dc):
+                    if not self.blocks(r + dr, c + dc):
                         continue
                     wx = x + dc * self.CELL * 0.5
                     wz = z + dr * self.CELL * 0.5
@@ -1030,8 +1075,11 @@ class MapBuilder:
                     # floor right behind it, and far walls with floor up to two cells behind.
                     mesh = "wall_wall_0.mesh" if dr == -1 else rng.choice(wall_meshes)
                     reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
-                    low = dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
-                    self.objs.append(wall((wx, y, wz), along_z, mesh, low=low))
+                    low = dr == -1 or any(not self.blocks(r + dr + k, c + dc) for k in reach)
+                    if self.alcove(r + dr, c + dc):
+                        self.objs.append(secret_wall((wx, y, wz), along_z, gilded=True))
+                    else:
+                        self.objs.append(wall((wx, y, wz), along_z, mesh, low=low))
                     # Remember both ends of the segment for pillars.
                     for s in (-1, 1):
                         if along_z:
@@ -1132,6 +1180,10 @@ class MapBuilder:
                     self.objs.append(secret_wall((x - self.CELL * 0.5, y, z), True))
                 elif ch == "V":
                     self.objs += vault_stair(p)
+                elif ch == "Y":
+                    # The hoard behind the gilded wall.
+                    facing, off = self.against_wall(r, c)
+                    self.objs.append(chest((x + off[0], y, z + off[1]), facing, potion=True, coins=(35, 50)))
                 elif ch == "o":
                     self.objs.append(pillar(p))
                 elif ch == "~":
@@ -1153,7 +1205,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~Aa"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaY"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1260,6 +1312,8 @@ CRYPT = [
     "################",
 ]
 
+# Y: behind the start room's far wall, a hoard that a gilded secret wall only gives away on a
+# run with a dare (dares.wren).
 SANCTUM = [
     "#############",
     "#####...#####",
@@ -1272,7 +1326,7 @@ SANCTUM = [
     "######G######",
     "#b.L#...#.M.#",
     "#.n.....P.c.#",
-    "#############",
+    "#####Y#######",
 ]
 
 

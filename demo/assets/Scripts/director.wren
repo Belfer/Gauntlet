@@ -12,6 +12,8 @@ import "waves" for Waves
 import "tutorial" for Tutorial
 import "settings" for Settings
 import "dressing" for Dresser
+import "dares" for Dares
+import "achievements" for Achievements
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -51,7 +53,7 @@ class Director {
     // False while the console is open, so the hero ignores the keys typed into it.
     static playing { (__state == "play" || __state == "fadeIn") && !GameState.consoleOpen }
     static shopping { __state == "shop" }
-    static choosing { __state == "select" || __state == "title" }
+    static choosing { __state == "select" || __state == "title" || __state == "dares" || __state == "achievements" }
 
     static toast(text) {
         if (__toasts.count >= 3) __toasts.removeAt(0)
@@ -83,6 +85,9 @@ class Director {
             if (id == "main" || id == "deep") {
                 GameState.runsFinished = GameState.runsFinished + 1
                 if (GameState.hero != null) GameState.markHeroWon(GameState.hero)
+                Achievements.unlock(id == "deep" ? "ACH_TRUE_END" : "ACH_FIRST_VICTORY")
+                if (GameState.heroes.all {|h| GameState.heroWon(h) }) Achievements.unlock("ACH_ALL_HEROES")
+                Dares.won()
             }
             // The bottom of the Deep is the true end of the story.
             __trueEnd = id == "deep"
@@ -125,6 +130,7 @@ class Director {
         if (__state != "play") return
         var first = !GameState.demigodSlain
         GameState.demigodSlain = true
+        Achievements.unlock("ACH_UNCHAINED")
         toast("The aerie floor gives way...")
         if (first) toast("A new hero answers the call: the Highlander")
         Fx.shake(0.5)
@@ -420,6 +426,7 @@ class Director {
         __menuPick = 0
         var vaults = GameState.campaign.id == "vaults" && !GameState.onAerie
         GameState.resetRun()
+        Dares.clear()
         GameState.hero = null
         var next = GameState.untriedHero
         __pick = next != null && !GameState.ascends ? GameState.heroes.indexOf(next) : 0
@@ -546,6 +553,14 @@ class Director {
             updateSelect()
             drawSelect()
 
+        } else if (__state == "dares") {
+            updateDares()
+            if (__state == "dares") drawDares()
+
+        } else if (__state == "achievements") {
+            updateAchievements()
+            if (__state == "achievements") drawAchievements()
+
         } else if (__state == "dead") {
             drawWorldHud(dt)
             drawDeath()
@@ -556,11 +571,14 @@ class Director {
             if (__t > 2 && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || Input.getKeyOnce(Key.enter))) restartRun()
             if (__t > 2 && !GameState.consoleOpen && Input.getKeyOnce(Key.escape)) restartRun("title")
         }
+        drawAchievementPopups(dt)
     }
 
     // The Deep is dark beyond the hero's light; tells the render pipeline where they are.
     static updateGloom(dt) {
-        var want = __state == "loading" || __state == "select" || __state == "title" ? 0 : GameState.gloom
+        // The Torchless dare brings the dark to every level of the run.
+        var dark = Dares.on("torchless") && !GameState.inTraining ? Math.max(GameState.gloom, 0.8) : GameState.gloom
+        var want = __state == "loading" || choosing ? 0 : dark
         __gloom = Math.damp(__gloom, want, 3, dt)
         ForwardPipeline.gloom = __gloom
         var p = GameState.player
@@ -718,7 +736,7 @@ class Director {
             __askT = 0
             return
         }
-        if (confirm) startRun()
+        if (confirm) beginRun()
     }
 
     static startTraining() {
@@ -731,12 +749,172 @@ class Director {
         var heroes = GameState.heroes
         if (__shown != __pick) GameState.spawnHero(heroes[__pick])
         GameState.hero = heroes[__pick]
+        Dares.begin(GameState.player)
         Sfx.play("confirm")
         Fx.bigDust(GameState.spawn != null ? GameState.spawn[0] : Vec3.zero, 16)
         __state = "play"
         __t = 0
         __card = 0
         beginPlay()
+    }
+
+    // --- Dares (dares.wren): handicaps for the run, offered once the story has been won ---
+
+    static dareWidth { 680 }
+    static dareY(i) { UI.height * 0.2 + i * 58 + (i == Dares.all.count ? 16 : 0) }
+
+    // The hero is picked: the dares first, once there are any to offer, then the run.
+    static beginRun() {
+        if (!Dares.unlocked) return startRun()
+        Sfx.play("confirm")
+        __state = "dares"
+        __t = 0
+        __darePick = Dares.all.count // on "Begin the run"
+        __mouse = null
+    }
+
+    static updateDares() {
+        if (GameState.consoleOpen) return
+        var rows = Dares.all.count + 1
+        var old = __darePick
+        if (Input.getKeyOnce(Key.w) || Input.getKeyOnce(Key.up)) __darePick = (__darePick + rows - 1) % rows
+        if (Input.getKeyOnce(Key.s) || Input.getKeyOnce(Key.down)) __darePick = (__darePick + 1) % rows
+
+        var s = Screen.height > 0 ? UI.height / Screen.height : 1
+        var mx = Input.getMouseX() * s
+        var my = Input.getMouseY() * s
+        var x = UI.width * 0.5 - dareWidth * 0.5
+        var over = null
+        for (i in 0...rows) {
+            if (mx >= x && mx <= x + dareWidth && my >= dareY(i) && my <= dareY(i) + 50) over = i
+        }
+        var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
+        __mouse = [mx, my]
+        if (moved && over != null) __darePick = over
+        if (__darePick != old) Sfx.play("swing", 0.35)
+
+        // Esc: back to the heroes.
+        if (__t > 0.15 && Input.getKeyOnce(Key.escape)) {
+            __state = "select"
+            __t = 1
+            Sfx.play("swing", 0.35)
+            return
+        }
+        var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) __darePick = over
+        if (__t < 0.25 || !(clicked || Input.getKeyOnce(Key.enter) || Input.getKeyOnce(Key.space))) return
+        if (__darePick == rows - 1) return startRun()
+        var id = Dares.all[__darePick]
+        Dares.toggle(id)
+        Sfx.play(Dares.on(id) ? "confirm" : "swing", Dares.on(id) ? 0.6 : 0.35)
+        if (Dares.on(id)) Fx.shake(0.04)
+    }
+
+    static drawDares() {
+        var a = Math.min(__t / 0.25, 1)
+        var w = UI.width
+        fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.72 * a))
+        UI.text("Dares", w * 0.5, dareY(0) - 100, 56, Vec4.new(1, 0.88, 0.65, a), 1)
+        UI.text("Make the run harder for gold up front. They say a dared run finds things others don't.", w * 0.5, dareY(0) - 36, 18, Vec4.new(0.85, 0.6, 1, 0.85 * a), 1)
+        var x = w * 0.5 - dareWidth * 0.5
+        var ids = Dares.all
+        for (i in 0..ids.count) {
+            var on = i == __darePick
+            var y = dareY(i)
+            var picked = i < ids.count && Dares.on(ids[i])
+            var edge = on ? Vec4.new(1, 0.75, 0.4, a) : (picked ? Vec4.new(1, 0.6, 0.25, 0.6 * a) : Vec4.new(0.85, 0.65, 0.35, 0.25 * a))
+            UI.rect(x - 2, y - 2, dareWidth + 4, 54, edge)
+            UI.rect(x, y, dareWidth, 50, Vec4.new(picked ? 0.1 : 0.03, picked ? 0.05 : 0.02, 0.04, (on ? 0.95 : 0.82) * a))
+            var c = Vec4.new(1, 0.9, 0.75, a * (on || picked ? 1 : 0.65))
+            if (i == ids.count) {
+                var purse = Dares.purse
+                var label = Dares.any ? (purse > 0 ? "Begin the run  (+%(purse) gold)" : "Begin the run") : "Begin without a dare"
+                UI.text(label, w * 0.5, y + 11, 28, c, 1)
+                continue
+            }
+            var id = ids[i]
+            // A box, ticked when picked.
+            UI.rect(x + 18, y + 15, 20, 20, Vec4.new(1, 0.85, 0.55, 0.6 * a))
+            UI.rect(x + 20, y + 17, 16, 16, Vec4.new(0.03, 0.02, 0.04, a))
+            if (picked) UI.rect(x + 23, y + 20, 10, 10, Vec4.new(1, 0.7, 0.3, a))
+            UI.text(Dares.name(id), x + 52, y + 4, 24, c, 0)
+            UI.text(Dares.blurb(id), x + 52, y + 30, 15, Vec4.new(0.85, 0.82, 0.78, 0.8 * a), 0)
+            var g = Dares.gold(id)
+            UI.text(g > 0 ? "+%(g)" : "-", x + dareWidth - 22, y + 12, 24, Vec4.new(1, 0.85, 0.45, a * (on || picked ? 1 : 0.7)), 2)
+            if (Dares.beaten(id)) UI.text("BEATEN", x + dareWidth - 90, y + 17, 13, Vec4.new(0.8, 0.6, 1, 0.8 * a), 2)
+        }
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("W / S and Enter, or click, to pick.   Esc: back to the heroes", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        drawReticle()
+    }
+
+    // --- Achievements (achievements.wren) ---
+
+    static openAchievements() {
+        __state = "achievements"
+        __t = 1 // the title's backdrop is already dark: no fade
+        __mouse = null
+    }
+
+    static updateAchievements() {
+        if (GameState.consoleOpen) return
+        if (__t > 1.15 && (Input.getKeyOnce(Key.escape) || Input.getKeyOnce(Key.enter) || Input.getKeyOnce(Key.space) || Input.getMouseButtonOnce(MouseButton.left))) {
+            __state = "title"
+            __t = 1
+            Sfx.play("swing", 0.3)
+        }
+    }
+
+    static drawAchievements() {
+        var w = UI.width
+        fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.82))
+        var list = Achievements.list
+        var top = UI.height * 0.16
+        UI.text("Achievements", w * 0.5, top - 84, 56, Vec4.new(1, 0.88, 0.65, 1), 1)
+        UI.text("%(Achievements.unlockedCount) of %(list.count)", w * 0.5, top - 24, 20, Vec4.new(0.85, 0.6, 1, 0.85), 1)
+        // Two columns of cards.
+        var cw = 420
+        var ch = 52
+        var half = (list.count / 2).ceil
+        for (i in 0...list.count) {
+            var col = i < half ? 0 : 1
+            var row = i < half ? i : i - half
+            var x = w * 0.5 + (col == 0 ? -cw - 12 : 12)
+            var y = top + 8 + row * (ch + 8)
+            var got = Achievements.unlocked(list[i][0])
+            UI.rect(x - 2, y - 2, cw + 4, ch + 4, got ? Vec4.new(1, 0.75, 0.35, 0.8) : Vec4.new(0.85, 0.65, 0.35, 0.2))
+            UI.rect(x, y, cw, ch, Vec4.new(0.03, 0.02, 0.04, got ? 0.95 : 0.8))
+            UI.rect(x, y, 5, ch, got ? Vec4.new(1, 0.75, 0.35, 1) : Vec4.new(0.4, 0.35, 0.3, 0.6))
+            UI.text(list[i][1], x + 20, y + 5, 22, got ? Vec4.new(1, 0.9, 0.7, 1) : Vec4.new(0.75, 0.7, 0.65, 0.7), 0)
+            UI.text(list[i][2], x + 20, y + 31, 15, Vec4.new(0.85, 0.82, 0.78, got ? 0.85 : 0.55), 0)
+        }
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("Esc, Enter or click: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p), 1)
+        drawReticle()
+    }
+
+    // A banner in the top right for each achievement as it unlocks, one after another.
+    static drawAchievementPopups(dt) {
+        var popups = Achievements.popups
+        if (popups.count == 0 || __state == "loading") return
+        var pop = popups[0]
+        if (pop[1] == 0) Sfx.play("pickup", 0.7)
+        pop[1] = pop[1] + dt
+        var t = pop[1]
+        if (t > 4) {
+            popups.removeAt(0)
+            return
+        }
+        var slide = t < 0.3 ? 1 - t / 0.3 : (t > 3.6 ? (t - 3.6) / 0.4 : 0)
+        var a = 1 - slide
+        var bw = 360
+        var x = UI.width - bw - 24 + slide * (bw + 30)
+        var y = 24
+        var entry = Achievements.list[pop[0]]
+        UI.rect(x - 2, y - 2, bw + 4, 68, Vec4.new(1, 0.75, 0.35, a))
+        UI.rect(x, y, bw, 64, Vec4.new(0.05, 0.03, 0.04, 0.95 * a))
+        UI.text("ACHIEVEMENT", x + 18, y + 8, 13, Vec4.new(0.85, 0.6, 1, a), 0)
+        UI.text(entry[1], x + 18, y + 26, 24, Vec4.new(1, 0.88, 0.6, a), 0)
     }
 
     // --- Train first? ---
@@ -778,7 +956,7 @@ class Director {
         __askTrain = false
         if (__askPick == 0) return startTraining()
         GameState.markTrained(GameState.heroes[__pick])
-        startRun()
+        beginRun()
     }
 
     static drawAskTrain() {
@@ -813,8 +991,8 @@ class Director {
 
     // --- Title screen ---
 
-    static menuItems { ["New Run", "Training", "Settings", "Quit"] }
-    static menuY(i) { UI.height * 0.52 + i * 58 }
+    static menuItems { ["New Run", "Training", "Achievements", "Settings", "Quit"] }
+    static menuY(i) { UI.height * 0.48 + i * 54 }
 
     static updateTitle() {
         // The hall behind needs someone in it for the camera to look at: the hero the picker
@@ -853,6 +1031,7 @@ class Director {
             return
         }
         if (item == "Settings") return openSettings("title")
+        if (item == "Achievements") return openAchievements()
         __trainOnly = item == "Training"
         __askTrain = false
         __state = "select"
@@ -897,6 +1076,7 @@ class Director {
         var notes = []
         if (runs > 0) notes.add("Runs won: %(runs)")
         if (GameState.demigodSlain) notes.add("The Unchained has fallen")
+        if (Achievements.unlockedCount > 0) notes.add("Achievements: %(Achievements.unlockedCount) of %(Achievements.count)")
         if (notes.count > 0) UI.text(notes.join("   |   "), w * 0.5, menuY(items.count) + 24, 18, Vec4.new(0.8, 0.6, 1, 0.7 * a), 1)
 
         var p = 0.6 + (__clock * 3).sin * 0.3
@@ -1132,6 +1312,7 @@ class Director {
     }
 
     static drawEnemyBars() {
+        if (Dares.on("unseen")) return
         var player = GameState.player
         for (e in GameState.enemies) {
             if (e.health > 0 && e.isValid && e != GameState.boss) {
@@ -1239,6 +1420,7 @@ class Director {
         var line = GameState.campaign.victoryLine
         UI.text(line, w * 0.5, y - 30, 20, Vec4.new(0.85, 0.6, 1, a), 1)
         UI.text(__trueEnd ? "True Victory" : "Victory", w * 0.5, y, 64, Vec4.new(1, 0.85, 0.45, a), 1)
+        if (Dares.any) UI.text("Dared: " + Dares.active.map {|id| Dares.name(id) }.join(", "), w * 0.5, y + 72, 20, Vec4.new(1, 0.75, 0.35, a * 0.9), 1)
 
         var mins = (GameState.time / 60).floor
         var secs = (GameState.time % 60).floor

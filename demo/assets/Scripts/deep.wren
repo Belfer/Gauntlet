@@ -5,6 +5,7 @@ import "gamestate" for GameState
 import "director" for Director
 import "fx" for Fx, Sfx
 import "render" for Layers
+import "dares" for Dares
 
 // The Deep, below the aerie: dark levels lit by a lantern the hero carries, with spike traps,
 // and a merchant (also in the crypt, the sanctum and the aerie) who takes your gold.
@@ -150,6 +151,12 @@ class Merchant is GameObject {
     focused { GameState.player != null && GameState.player.focus == this }
 
     interact(player) {
+        // The Iron Will dare: no trading this run.
+        if (Dares.on("iron")) {
+            Sfx.play("denied")
+            Director.toast("%(Merchant.name) shakes his head. \"You swore off my wares.\"")
+            return
+        }
         if (Director.openShop(this)) act(Merchant.greet)
     }
 

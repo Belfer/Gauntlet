@@ -1,6 +1,7 @@
 import "math" for Math, Vec3
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "dares" for Dares
 
 // What the merchant sells (Merchant in deep.wren; the Director draws the shop). Gold from
 // chests and skeletons buys potions and healing, and upgrades that last the rest of the run.
@@ -54,6 +55,7 @@ class Shop {
     static reason(item) {
         if (price(item) == null) return "SOLD OUT"
         var p = player
+        if (item == "potion" && Dares.on("dry")) return "NO BELT"
         if (item == "potion" && GameState.potions >= 9) return "BELT FULL"
         if (item == "mend" && p != null && p.health >= GameState.maxHealth) return "UNHURT"
         if (item == "wind" && GameState.secondWinds > 0) return "CARRIED"
