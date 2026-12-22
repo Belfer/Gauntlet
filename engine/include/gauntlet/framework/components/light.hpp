@@ -29,6 +29,11 @@ public:
 	inline const Vec3& GetColor() const { return m_color; }
 	inline void SetColor(const Vec3& color) { m_color = color; }
 
+	// MeshRenderer layers whose renderers cast no shadow from this light, e.g. the hero
+	// under a lantern they carry.
+	inline u32 GetShadowIgnoreLayers() const { return m_shadowIgnoreLayers; }
+	inline void SetShadowIgnoreLayers(u32 layers) { m_shadowIgnoreLayers = layers; }
+
 private:
 	template <typename T>
 	friend class Serial;
@@ -48,4 +53,6 @@ private:
 	f32 m_outerCutoff = 0.0f;
 
 	Vec3 m_color = Vec3(1, 1, 1);
+
+	u32 m_shadowIgnoreLayers = 0;
 };

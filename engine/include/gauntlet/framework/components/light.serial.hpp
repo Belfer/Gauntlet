@@ -18,6 +18,7 @@ struct Serial<Light>
 		ar(cereal::make_nvp("cutoff", data.m_cutoff));
 		ar(cereal::make_nvp("outerCutoff", data.m_outerCutoff));
 		ar(cereal::make_nvp("color", data.m_color));
+		ar(cereal::make_nvp("shadowIgnoreLayers", data.m_shadowIgnoreLayers));
 	}
 
 	template <class Archive>
@@ -30,6 +31,8 @@ struct Serial<Light>
 		ar(cereal::make_nvp("cutoff", data.m_cutoff));
 		ar(cereal::make_nvp("outerCutoff", data.m_outerCutoff));
 		ar(cereal::make_nvp("color", data.m_color));
+		// Added later: older scenes don't have it.
+		try { ar(cereal::make_nvp("shadowIgnoreLayers", data.m_shadowIgnoreLayers)); } catch (...) { data.m_shadowIgnoreLayers = 0; }
 	}
 };
 

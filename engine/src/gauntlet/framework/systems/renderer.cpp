@@ -307,6 +307,7 @@ public:
 
     List<ViewData> views;
     List<LightData> lights;
+    List<u32> lightShadowIgnore; // per light, MeshRenderer layers that cast no shadow from it
     List<DrawCommandData> drawCmds;
 };
 
@@ -578,6 +579,7 @@ void Renderer::UpdateLights()
 {
     PROFILE_SECTION("Lights");
     m_impl->lights.clear();
+    m_impl->lightShadowIgnore.clear();
 
     EntityManager::ForEach<Transform, Light>(
         [&](Entity entity, const Transform& trx, const Light& l)
@@ -590,7 +592,10 @@ void Renderer::UpdateLights()
             light.quadratic_outerCutoff = l.GetQuadratic();
             light.color = l.GetColor();
             if (m_impl->lights.size() < MAX_LIGHTS)
+            {
                 m_impl->lights.emplace_back(light);
+                m_impl->lightShadowIgnore.emplace_back(l.GetShadowIgnoreLayers());
+            }
         });
 
     BufferData bufferData;
@@ -847,6 +852,7 @@ void Renderer::RenderShadows(const Vec3& viewPos)
     for (u32 slot = 0; slot < numCasters; ++slot)
     {
         const LightData& light = lights[byDistance[slot].second];
+        const u32 ignoreLayers = m_impl->lightShadowIgnore[byDistance[slot].second];
 
         for (u32 face = 0; face < 6; ++face)
         {
@@ -860,7 +866,7 @@ void Renderer::RenderShadows(const Vec3& viewPos)
 
             for (const auto& cmd : m_impl->drawCmds)
             {
-                if (!cmd.castShadows)
+                if (!cmd.castShadows || (cmd.layers & ignoreLayers) != 0)
                     continue;
 
                 const f32* m = cmd.model.worldMtx.data;

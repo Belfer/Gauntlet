@@ -670,6 +670,12 @@ public:
 
 			ImGui::ColorEdit3("Color", cmp.m_color.data);
 
+			i32 ignore = static_cast<i32>(cmp.m_shadowIgnoreLayers);
+			if (ImGui::InputInt("Shadow Ignore Layers", &ignore, 1, 1, ImGuiInputTextFlags_CharsHexadecimal))
+				cmp.m_shadowIgnoreLayers = static_cast<u32>(ignore);
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("Renderers on any of these layers (a bit mask) cast no shadow from this light");
+
 			ImGui::Unindent(10);
 		}
 		ImGui::Spacing();

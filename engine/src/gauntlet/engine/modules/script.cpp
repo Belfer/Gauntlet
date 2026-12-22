@@ -1804,6 +1804,9 @@ void Script::BindApi()
 
 			Script::BindFunction<decltype(&Light::GetColor), &Light::GetColor>(false, "color");
 			Script::BindFunction<decltype(&Light::SetColor), &Light::SetColor>(false, "color=(_)");
+
+			Script::BindFunction<decltype(&Light::GetShadowIgnoreLayers), &Light::GetShadowIgnoreLayers>(false, "shadowIgnoreLayers");
+			Script::BindFunction<decltype(&Light::SetShadowIgnoreLayers), &Light::SetShadowIgnoreLayers>(false, "shadowIgnoreLayers=(_)");
 		}
 		Script::EndClass();
 

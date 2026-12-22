@@ -210,6 +210,10 @@ foreign class Light {
     foreign color
     foreign color=(v)
 
+    // MeshRenderer layers whose renderers cast no shadow from this light.
+    foreign shadowIgnoreLayers
+    foreign shadowIgnoreLayers=(v)
+
     toString {}
 }
 
