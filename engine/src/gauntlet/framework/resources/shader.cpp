@@ -10,6 +10,7 @@
 #include <cereal/archives/json.hpp>
 #include <cereal/archives/portable_binary.hpp>
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <functional>
 #include <fstream>
@@ -303,6 +304,10 @@ bool Shader::Build(const String& source, const String& path)
 
 	if (m_vertex != INVALID_GRAPHICS_HANDLE) Graphics::DestroyShader(m_vertex);
 	if (m_pixel != INVALID_GRAPHICS_HANDLE) Graphics::DestroyShader(m_pixel);
+	if (m_instancedVertex != INVALID_GRAPHICS_HANDLE) Graphics::DestroyShader(m_instancedVertex);
+	m_instancedVertex = INVALID_GRAPHICS_HANDLE;
+	m_instancedTried = false;
+	m_compiled = full;
 
 	ShaderInfo shaderInfo;
 	shaderInfo.shaderType = ShaderType::VERTEX;
@@ -322,6 +327,98 @@ bool Shader::Build(const String& source, const String& path)
 		GAUNTLET_LOGE("Shader files in its messages: {}", files);
 	}
 	return ok;
+}
+
+// The vertex source with its ModelBuffer block turned into an array of MAX_DRAW_INSTANCES entries,
+// each member a #define reading the entry at gl_InstanceID; empty when the block isn't one the
+// renderer can fill that way (see GetInstancedVertex).
+static String MakeInstancedSource(const String& source)
+{
+	static const char* KEY = "uniform ModelBuffer";
+	const SizeType at = source.find(KEY);
+	if (at == String::npos || source.find(KEY, at + 1) != String::npos)
+		return String();
+
+	// The declaration runs from the start of its line ("layout (std140) uniform ...") to "};".
+	const SizeType lineStart = source.rfind('\n', at);
+	const SizeType declStart = lineStart == String::npos ? 0 : lineStart + 1;
+	const SizeType open = source.find('{', at);
+	const SizeType close = open == String::npos ? String::npos : source.find('}', open);
+	const SizeType end = close == String::npos ? String::npos : source.find(';', close);
+	if (end == String::npos)
+		return String();
+
+	// The members, without comments.
+	String body;
+	for (SizeType i = open + 1; i < close; ++i)
+	{
+		if (source[i] == '/' && i + 1 < close && source[i + 1] == '/')
+		{
+			while (i < close && source[i] != '\n') ++i;
+			continue;
+		}
+		if (source[i] == '/' && i + 1 < close && source[i + 1] == '*')
+		{
+			const SizeType stop = source.find("*/", i + 2);
+			if (stop == String::npos || stop > close)
+				return String();
+			i = stop + 1;
+			continue;
+		}
+		body += source[i];
+	}
+
+	// The renderer writes the engine's ModelData: the block must be that, or the start of it.
+	static const char* TYPES[] = { "mat4", "mat4", "ivec4", "vec4", "vec4" };
+	List<String> names;
+	std::istringstream decls(body);
+	String decl;
+	while (std::getline(decls, decl, ';'))
+	{
+		std::istringstream words(decl);
+		String type, name, extra;
+		if (!(words >> type))
+			continue;
+		if (!(words >> name) || (words >> extra) || names.size() >= 5 || type != TYPES[names.size()])
+			return String();
+		for (char c : name)
+			if (!(std::isalnum((unsigned char)c) || c == '_'))
+				return String();
+		names.push_back(name);
+	}
+	if (names.empty())
+		return String();
+
+	// The array replaces the block on one line, padded so the lines after it keep their numbers;
+	// the member names become #defines at the top (the struct's own members are m0..m4).
+	String block = "struct GauntletInstance {";
+	for (SizeType i = 0; i < 5; ++i)
+		block += String(" ") + TYPES[i] + " m" + std::to_string(i) + ";";
+	block += " }; layout (std140) uniform ModelBuffer { GauntletInstance GauntletInstances[" + std::to_string(MAX_DRAW_INSTANCES) + "]; };";
+	block += String((SizeType)std::count(source.begin() + declStart, source.begin() + end, '\n'), '\n');
+
+	String defines;
+	for (SizeType i = 0; i < names.size(); ++i)
+		defines += "#define " + names[i] + " (GauntletInstances[gl_InstanceID].m" + std::to_string(i) + ")\n";
+
+	return defines + source.substr(0, declStart) + block + source.substr(end + 1);
+}
+
+GraphicsHandle Shader::GetInstancedVertex() const
+{
+	if (m_instancedTried)
+		return m_instancedVertex;
+	m_instancedTried = true;
+
+	const String source = MakeInstancedSource(m_compiled);
+	if (source.empty())
+		return INVALID_GRAPHICS_HANDLE;
+
+	ShaderInfo info;
+	info.shaderType = ShaderType::VERTEX;
+	info.source = source.c_str();
+	m_instancedVertex = Graphics::CreateShader(info);
+	return m_instancedVertex;
 }
 
 template<>
@@ -344,4 +441,6 @@ void Resource<Shader>::Unload(const Shader& data)
 {
     Graphics::DestroyShader(data.m_vertex);
     Graphics::DestroyShader(data.m_pixel);
+    if (data.m_instancedVertex != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyShader(data.m_instancedVertex);
 }

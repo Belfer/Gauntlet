@@ -206,7 +206,7 @@ void main()
 #endif
 ```
 
-`ConstantBuffer` and `ModelBuffer` are filled by the engine for every mesh; this shader uses the first members of each, as Dungeon's shield shader does. `DisplayToHdr` is a helper the engine adds to every shader: it turns a colour you picked into the linear HDR the scene renders in, so after the tonemap it looks as you picked it.
+`ConstantBuffer` and `ModelBuffer` are filled by the engine for every mesh; this shader uses the first members of each, as Dungeon's shield shader does. Objects that share a mesh and a material are drawn together in one instanced draw: the engine compiles a second vertex stage in which `ModelBuffer` is an array and `WorldMtx` and the rest read the object being drawn. That works when `ModelBuffer` is declared once, in the `VERTEX` part, with the engine's members in order (`WorldMtx`, `MeshMtx`, `LightIndices`, `ModelParams`, `ModelHighlight`, or the first few of them). Pass what the pixel stage needs through `out` variables, as here; a shader that declares `ModelBuffer` differently is simply drawn one object at a time. `DisplayToHdr` is a helper the engine adds to every shader: it turns a colour you picked into the linear HDR the scene renders in, so after the tonemap it looks as you picked it.
 
 Make a material for it, `assets/Materials/Glow.material`:
 
