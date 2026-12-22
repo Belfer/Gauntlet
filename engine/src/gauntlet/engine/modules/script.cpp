@@ -4,6 +4,7 @@
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/time.hpp"
 #include "gauntlet/engine/core/input.hpp"
+#include "gauntlet/engine/core/input_map.hpp"
 #include "gauntlet/engine/core/data.hpp"
 #include "gauntlet/engine/core/profiler.hpp"
 #include "gauntlet/engine/core/benchmark.hpp"
@@ -1381,6 +1382,42 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Input::RumblePad), &Input::RumblePad>(true, "rumble(_,_,_,_)");
 			Script::BindFunction<decltype(&Input::SetPadLight), &Input::SetPadLight>(true, "setPadLight(_,_,_,_)");
 
+			// Actions (the input map), like Godot's Input.is_action_*: without a device, any device.
+			#define GAUNTLET_ACTION_QUERY(sig1, sig2, Type, Call) \
+				Script::BindCFunction(true, sig1, [](WrenVM* vm) { ScriptArg<Type>::Set(vm, 0, Call(ScriptArg<String>::Get(vm, 1), InputDevice::ANY)); }); \
+				Script::BindCFunction(true, sig2, [](WrenVM* vm) { ScriptArg<Type>::Set(vm, 0, Call(ScriptArg<String>::Get(vm, 1), ScriptArg<i32>::Get(vm, 2))); });
+			GAUNTLET_ACTION_QUERY("isActionPressed(_)", "isActionPressed(_,_)", bool, InputMap::IsActionPressed)
+			GAUNTLET_ACTION_QUERY("isActionJustPressed(_)", "isActionJustPressed(_,_)", bool, InputMap::IsActionJustPressed)
+			GAUNTLET_ACTION_QUERY("isActionJustReleased(_)", "isActionJustReleased(_,_)", bool, InputMap::IsActionJustReleased)
+			GAUNTLET_ACTION_QUERY("getActionStrength(_)", "getActionStrength(_,_)", f32, InputMap::GetActionStrength)
+			#undef GAUNTLET_ACTION_QUERY
+			Script::BindCFunction(true, "getActionAxis(_,_)", [](WrenVM* vm)
+			{
+				ScriptArg<f32>::Set(vm, 0, InputMap::GetAxis(ScriptArg<String>::Get(vm, 1), ScriptArg<String>::Get(vm, 2), InputDevice::ANY));
+			});
+			Script::BindCFunction(true, "getActionAxis(_,_,_)", [](WrenVM* vm)
+			{
+				ScriptArg<f32>::Set(vm, 0, InputMap::GetAxis(ScriptArg<String>::Get(vm, 1), ScriptArg<String>::Get(vm, 2), ScriptArg<i32>::Get(vm, 3)));
+			});
+			Script::BindCFunction(true, "getVector(_,_,_,_)", [](WrenVM* vm)
+			{
+				ScriptArg<Vec2>::Set(vm, 0, InputMap::GetVector(ScriptArg<String>::Get(vm, 1), ScriptArg<String>::Get(vm, 2),
+					ScriptArg<String>::Get(vm, 3), ScriptArg<String>::Get(vm, 4), InputDevice::ANY));
+			});
+			Script::BindCFunction(true, "getVector(_,_,_,_,_)", [](WrenVM* vm)
+			{
+				ScriptArg<Vec2>::Set(vm, 0, InputMap::GetVector(ScriptArg<String>::Get(vm, 1), ScriptArg<String>::Get(vm, 2),
+					ScriptArg<String>::Get(vm, 3), ScriptArg<String>::Get(vm, 4), ScriptArg<i32>::Get(vm, 5)));
+			});
+			Script::BindCFunction(true, "deviceThatJustPressed(_)", [](WrenVM* vm)
+			{
+				ScriptArg<i32>::Set(vm, 0, InputMap::GetDeviceThatJustPressed(ScriptArg<String>::Get(vm, 1)));
+			});
+			Script::BindCFunction(true, "pressedEvent(_)", [](WrenVM* vm)
+			{
+				ScriptArg<String>::Set(vm, 0, InputMap::GetPressedEvent(ScriptArg<i32>::Get(vm, 1)));
+			});
+
 			Script::BindFunction<decltype(&Input::GetKey), &Input::GetKey>(true, "getKey(_)");
 			Script::BindFunction<decltype(&Input::GetKeyOnce), &Input::GetKeyOnce>(true, "getKeyOnce(_)");
 
@@ -1394,6 +1431,56 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Input::GetTouchId), &Input::GetTouchId>(true, "getTouchId(_)");
 			Script::BindFunction<decltype(&Input::GetTouchX), &Input::GetTouchX>(true, "getTouchX(_)");
 			Script::BindFunction<decltype(&Input::GetTouchY), &Input::GetTouchY>(true, "getTouchY(_)");
+		}
+		Script::EndClass();
+
+		Script::BeginClass("InputMap");
+		{
+			Script::BindCFunction(true, "load(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, InputMap::Load(ScriptArg<String>::Get(vm, 1))); });
+			Script::BindCFunction(true, "save(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, InputMap::Save(ScriptArg<String>::Get(vm, 1))); });
+			Script::BindCFunction(true, "path", [](WrenVM* vm) { ScriptArg<String>::Set(vm, 0, InputMap::GetPath()); });
+			Script::BindCFunction(true, "actions", [](WrenVM* vm)
+			{
+				List<String> names;
+				for (const auto& a : InputMap::GetActions())
+					names.push_back(a.name);
+				ScriptArg<List<String>>::Set(vm, 0, names);
+			});
+			Script::BindCFunction(true, "hasAction(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, InputMap::HasAction(ScriptArg<String>::Get(vm, 1))); });
+			Script::BindCFunction(true, "addAction(_)", [](WrenVM* vm) { InputMap::AddAction(ScriptArg<String>::Get(vm, 1)); });
+			Script::BindCFunction(true, "addAction(_,_)", [](WrenVM* vm) { InputMap::AddAction(ScriptArg<String>::Get(vm, 1), ScriptArg<f32>::Get(vm, 2)); });
+			Script::BindCFunction(true, "removeAction(_)", [](WrenVM* vm) { InputMap::RemoveAction(ScriptArg<String>::Get(vm, 1)); });
+			Script::BindCFunction(true, "deadzone(_)", [](WrenVM* vm) { ScriptArg<f32>::Set(vm, 0, InputMap::GetDeadzone(ScriptArg<String>::Get(vm, 1))); });
+			Script::BindCFunction(true, "setDeadzone(_,_)", [](WrenVM* vm) { InputMap::SetDeadzone(ScriptArg<String>::Get(vm, 1), ScriptArg<f32>::Get(vm, 2)); });
+			Script::BindCFunction(true, "events(_)", [](WrenVM* vm) { ScriptArg<List<String>>::Set(vm, 0, InputMap::GetEvents(ScriptArg<String>::Get(vm, 1))); });
+			Script::BindCFunction(true, "addEvent(_,_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, InputMap::AddEvent(ScriptArg<String>::Get(vm, 1), ScriptArg<String>::Get(vm, 2))); });
+			Script::BindCFunction(true, "removeEvent(_,_)", [](WrenVM* vm) { InputMap::RemoveEvent(ScriptArg<String>::Get(vm, 1), ScriptArg<String>::Get(vm, 2)); });
+			Script::BindCFunction(true, "clearEvents(_)", [](WrenVM* vm) { InputMap::ClearEvents(ScriptArg<String>::Get(vm, 1)); });
+			Script::BindCFunction(true, "saveOverrides()", [](WrenVM* vm) { InputMap::SaveOverrides(); });
+			Script::BindCFunction(true, "resetOverrides()", [](WrenVM* vm) { InputMap::ResetOverrides(); });
+		}
+		Script::EndClass();
+
+		Script::BeginClass("Players");
+		{
+			Script::BindCFunction(true, "count", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::GetCount()); });
+			Script::BindCFunction(true, "max", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::GetMax()); });
+			Script::BindCFunction(true, "max=(_)", [](WrenVM* vm) { Players::SetMax(ScriptArg<i32>::Get(vm, 1)); });
+			Script::BindCFunction(true, "isActive(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::IsActive(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "device(_)", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::GetDevice(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "isDeviceLost(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::IsDeviceLost(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "playerForDevice(_)", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::FindByDevice(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "join(_)", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::Join(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "leave(_)", [](WrenVM* vm) { Players::Leave(ScriptArg<i32>::Get(vm, 1)); });
+			Script::BindCFunction(true, "leaveAll()", [](WrenVM* vm) { Players::LeaveAll(); });
+			Script::BindCFunction(true, "joining", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::IsJoining()); });
+			Script::BindCFunction(true, "joining=(_)", [](WrenVM* vm) { Players::SetJoining(ScriptArg<bool>::Get(vm, 1)); });
+			Script::BindCFunction(true, "joinAction", [](WrenVM* vm) { ScriptArg<String>::Set(vm, 0, Players::GetJoinAction()); });
+			Script::BindCFunction(true, "joinAction=(_)", [](WrenVM* vm) { Players::SetJoinAction(ScriptArg<String>::Get(vm, 1)); });
+			Script::BindCFunction(true, "joined(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::JoinedThisFrame(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "left(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::LeftThisFrame(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "deviceLost(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::DeviceLostThisFrame(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "deviceRestored(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::DeviceRestoredThisFrame(ScriptArg<i32>::Get(vm, 1))); });
 		}
 		Script::EndClass();
 

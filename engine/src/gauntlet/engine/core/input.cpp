@@ -1,4 +1,5 @@
 #include "gauntlet/engine/core/input.hpp"
+#include "gauntlet/engine/core/input_map.hpp"
 
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/guard.hpp"
@@ -381,6 +382,10 @@ void Input::Poll()
 		for (int i = 0; i < nr_axes; ++i)
 			slot.axes[i] = std::clamp(s_axis_sign[i] * SDL_GameControllerGetAxis(slot.controller, s_axes[i]) / 32767.0f, -1.0f, 1.0f);
 	}
+
+	// Actions and players read the devices as they are now.
+	InputMap::Update();
+	Players::Update();
 }
 
 void Input::SetViewport(float x, float y, bool active)

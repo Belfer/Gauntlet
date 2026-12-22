@@ -62,6 +62,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/engine/core/ecs.cpp"
 	"src/gauntlet/engine/core/file.cpp"
 	"src/gauntlet/engine/core/input.cpp"
+	"src/gauntlet/engine/core/input_map.cpp"
 	"src/gauntlet/engine/core/log.cpp"
 	"src/gauntlet/engine/core/math.cpp"
 	"src/gauntlet/engine/core/memory.cpp"

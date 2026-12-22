@@ -308,3 +308,13 @@ About 4–5 weeks.
 ## Progress
 
 - [x] Several gamepads, embedded controller database, rumble, light bar, script API (phase 0, step 1)
+- [x] Input map: `.inputmap` assets (events as text: `key:W`, `button:SOUTH`, `axis:LEFT_X-`), the
+      "Input Map" project setting, Godot-style queries per device or any device, `getVector` with a
+      round deadzone, rebinding with saved overrides, `Input.pressedEvent` for rebinding screens
+      (phase 0, step 2). Aim stays in the game: `Player.usesKeyboardMouse` says whether to aim
+      with the mouse or a stick.
+- [x] Players: one per device, join by pressing `ui_accept` while joining is on, unplugged pads
+      keep the player's slot and come back, another free device can take over, "Max Players"
+      setting (phase 0, step 4). Dungeon has its input map asset; its scripts don't use it yet.
+- [ ] Input Map editor view and an asset field for the setting (phase 0, step 3)
+- [ ] Dungeon local co-op (phase 0, step 5)

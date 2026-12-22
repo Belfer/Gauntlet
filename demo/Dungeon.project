@@ -6,10 +6,12 @@
     },
     "int": {
         "Demo Runs Won": 0,
+        "Max Players": 4,
         "Window Height": 720,
         "Window Width": 1280
     },
     "string": {
+        "Input Map": "[assets]/Input/dungeon.inputmap",
         "Main Scene": "[assets]/main.scene",
         "Package Exclude": "*.fbx;*.png",
         "Render Pipeline": "ForwardPipeline",

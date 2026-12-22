@@ -120,6 +120,36 @@ class Input {
     // The light bar of pads that have one (DualShock 4, DualSense), r, g and b 0..1.
     foreign static setPadLight(pad, r, g, b)
 
+    // --- Actions (the input map) ---
+    // Like Godot's Input.is_action_*: named actions from the project's input map, each triggered by
+    // keys, mouse buttons, pad buttons or stick directions. Without a device they read every device
+    // at once (menus); with one, only that device (a player's own: see Players).
+    // Devices: Input.keyboardMouse, a pad number (0..7), Input.anyDevice; Input.noDevice reads nothing.
+    static keyboardMouse { -1 }
+    static anyDevice { -2 }
+    static noDevice { -3 }
+
+    foreign static isActionPressed(action)
+    foreign static isActionPressed(action, device)
+    foreign static isActionJustPressed(action)
+    foreign static isActionJustPressed(action, device)
+    foreign static isActionJustReleased(action)
+    foreign static isActionJustReleased(action, device)
+    // 0..1: keys and buttons are 0 or 1; sticks and triggers rise from the action's deadzone to 1.
+    foreign static getActionStrength(action)
+    foreign static getActionStrength(action, device)
+    // positive's strength minus negative's, -1..1.
+    foreign static getActionAxis(negative, positive)
+    foreign static getActionAxis(negative, positive, device)
+    // Four actions as a Vec2 (x right, y up), at most length 1, with a round deadzone.
+    foreign static getVector(left, right, down, up)
+    foreign static getVector(left, right, down, up, device)
+    // The first device that just pressed the action, or Input.noDevice.
+    foreign static deviceThatJustPressed(action)
+    // What the device is pressing right now, as an event ("key:W", "button:SOUTH", "axis:LEFT_X-"),
+    // or "": for "press a key" rebinding screens.
+    foreign static pressedEvent(device)
+
     // --- Keyboard and mouse ---
     foreign static getKey(key)
     foreign static getKeyOnce(key)
@@ -134,6 +164,100 @@ class Input {
     foreign static getTouchId(index)
     foreign static getTouchX(index)
     foreign static getTouchY(index)
+}
+
+// The project's input map: its actions and the events that trigger them. Loaded from the asset the
+// "Input Map" project setting names; scripts can change it (rebinding) and keep the changes.
+// Events are text: "key:W", "key:LEFT_SHIFT", "mouse:LEFT", "button:SOUTH", "axis:LEFT_X-",
+// "axis:TRIGGER_RIGHT+".
+class InputMap {
+    foreign static load(path)
+    foreign static save(path)
+    foreign static path
+    foreign static actions
+    foreign static hasAction(action)
+    foreign static addAction(action)
+    foreign static addAction(action, deadzone)
+    foreign static removeAction(action)
+    foreign static deadzone(action)
+    foreign static setDeadzone(action, deadzone)
+    foreign static events(action)
+    // False if the text isn't an event.
+    foreign static addEvent(action, event)
+    foreign static removeEvent(action, event)
+    foreign static clearEvents(action)
+    // Keeps the player's rebindings (the actions that differ from the asset) for the next run.
+    foreign static saveOverrides()
+    // Back to the asset's events, and forgets the kept ones.
+    foreign static resetOverrides()
+}
+
+// Local players, one per input device: the keyboard and mouse is one player, each pad another.
+// Players are numbered 0 .. max-1 and keep their number for the session.
+class Players {
+    foreign static count
+    // The "Max Players" project setting (1 to 8).
+    foreign static max
+    foreign static max=(n)
+    foreign static isActive(player)
+    // The player's device, or Input.noDevice while their pad is unplugged.
+    foreign static device(player)
+    foreign static isDeviceLost(player)
+    // The player using the device, or -1.
+    foreign static playerForDevice(device)
+    // Adds a player on the device (or returns the one already on it); -1 when full.
+    foreign static join(device)
+    foreign static leave(player)
+    foreign static leaveAll()
+    // While joining is on, pressing the join action ("ui_accept" unless changed) on a device no
+    // player uses adds a player for it. Whatever the setting, a free device pressing it takes over
+    // a player whose pad was unplugged.
+    foreign static joining
+    foreign static joining=(on)
+    foreign static joinAction
+    foreign static joinAction=(action)
+    // True for one frame.
+    foreign static joined(player)
+    foreign static left(player)
+    foreign static deviceLost(player)
+    foreign static deviceRestored(player)
+
+    // The active players, as Player objects.
+    static list {
+        var out = []
+        for (i in 0...max) if (isActive(i)) out.add(Player.new(i))
+        return out
+    }
+}
+
+// One local player: the action queries read only their device.
+class Player {
+    construct new(index) { _index = index }
+    index { _index }
+    isActive { Players.isActive(_index) }
+    device { Players.device(_index) }
+    isDeviceLost { Players.isDeviceLost(_index) }
+    // Whether this player plays with the keyboard and mouse (aim with the mouse) or a pad (aim with a stick).
+    usesKeyboardMouse { device == Input.keyboardMouse }
+    usesGamepad { device >= 0 }
+
+    isActionPressed(action) { Input.isActionPressed(action, device) }
+    isActionJustPressed(action) { Input.isActionJustPressed(action, device) }
+    isActionJustReleased(action) { Input.isActionJustReleased(action, device) }
+    getActionStrength(action) { Input.getActionStrength(action, device) }
+    getActionAxis(negative, positive) { Input.getActionAxis(negative, positive, device) }
+    getVector(left, right, down, up) { Input.getVector(left, right, down, up, device) }
+
+    rumble(low, high, seconds) {
+        if (usesGamepad) Input.rumble(device, low, high, seconds)
+    }
+    setPadLight(r, g, b) {
+        if (usesGamepad) Input.setPadLight(device, r, g, b)
+    }
+
+    ==(other) { other is Player && other.index == _index }
+    !=(other) { !(this == other) }
+    toString { "Player %(_index + 1)" }
 }
 
 class Screen {

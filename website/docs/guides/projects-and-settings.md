@@ -71,6 +71,8 @@ Settings are kept in five places, called targets. The Settings panel has a secti
 | Window Height | int | 720 | The window's height the first time the game runs |
 | Main Scene | string | `[assets]/main.scene` | The scene the game starts in |
 | Render Pipeline | string | empty | The Wren `RenderPipeline` class that draws each frame; empty uses the built-in forward renderer |
+| Input Map | string | empty | The input map asset (`.inputmap`): the game's actions and what triggers them (see [input and local players](input.md)) |
+| Max Players | int | 4 | How many local players can join, one per input device (1 to 8) |
 | Package Exclude | string | `*.fbx;*.png` | Asset files left out of packages (see [packaging](../tutorials/packaging.md)) |
 
 After the first run, the game opens at the size the player last left it (`Width` and `Height` in the User section).
