@@ -275,6 +275,27 @@ Dungeon's 1498 own assets ids: 1401 imported outputs linked to their source with
   name the old path, and warns about scripts that load the moved path by a literal.
 - Moving a source in the editor points its outputs' `source` at the new path.
 - Packages ship `assets/registry.json`.
+
+**Step 3, the editor view, is done** (branch `claude/resource-view`). View > Resources has four tabs
+over one detail panel:
+
+- **Loaded:** every cache entry with type, state, origin, refs, holders, age, load time and size,
+  filtered by type and text and sortable by any column. Runtime-made materials name their holder
+  ("Scripts", "Renderer").
+- **Registry:** every asset the registry knows, with its header kind ("By path" for someone else's
+  files and plain text, "No header yet" before converting), how many assets it uses and how many use
+  it.
+- **Problems:** missing references, missing paths, duplicate ids, outputs whose source is gone,
+  failed loads and failed path lookups.
+- **History:** the last 4096 loads, unloads, failures, reloads and saves, newest first, filterable
+  and optionally limited to the selected asset.
+- **Detail:** id (copy), header, the source it was imported from, state, holders, what it uses and
+  what uses it (each one selectable), Show in Assets and Reload.
+
+The asset inspector shows each file's id, type and source, how many assets use it, and a Show in
+Resources button. `GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect
+<asset>]` saves a picture of the editor after a couple of seconds and exits, for checking editor UI
+without someone at the screen.
 - Comment headers keep the file's line endings.
 
 ## Build order

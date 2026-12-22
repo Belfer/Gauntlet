@@ -161,6 +161,7 @@ public:
 	static List<ResourceEvent> GetEvents();	// oldest first, up to the last 4096
 	static u64 GetRevision();					// bumped on every load, unload and save
 	static u64 GetFrame();
+	static f64 GetTime();						// seconds since the cache started, as in loadedAt
 };
 
 // Everything a Resource<T> acquired while this lives is attributed to [name].

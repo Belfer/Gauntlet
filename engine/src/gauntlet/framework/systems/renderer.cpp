@@ -1245,6 +1245,7 @@ void main()
 }
 #endif
 )";
+        ResourceOwnerScope owner("Renderer");
         Shader shader;
         shader.Build(TONEMAP_SRC);
         Resource<Shader> shaderRes = Resource<Shader>::Create(shader, "[engine]/BuiltinTonemap.shader");
@@ -1326,6 +1327,7 @@ void main()
 }
 #endif
 )";
+        ResourceOwnerScope owner("Renderer");
         const char* names[2] = { "Normals", "Uvs" };
         for (int i = 0; i < 2; ++i)
         {

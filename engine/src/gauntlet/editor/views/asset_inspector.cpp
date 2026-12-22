@@ -1,7 +1,9 @@
 #include "gauntlet/editor/views/asset_inspector.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
@@ -246,6 +248,59 @@ static void Build(const Asset& asset)
 	}
 }
 
+// The asset's identity: its id and header, or how it is found when it has none, and what uses it.
+static void AssetIdentity(const String& path)
+{
+	const AssetRecord* rec = AssetRegistry::FindByPath(AssetRegistry::NormalizePath(path));
+	if (!rec)
+		return;
+
+	const List<AssetId> users = AssetRegistry::GetReferencedBy(rec->id);
+	if (ImGui::BeginTable("##identity", 2, ImGuiTableFlags_SizingStretchProp))
+	{
+		ImGui::TableSetupColumn("##label", ImGuiTableColumnFlags_WidthFixed);
+		ImGui::TableSetupColumn("##value", ImGuiTableColumnFlags_WidthStretch);
+		const auto row = [](const char* label, const String& value)
+		{
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::TextDisabled("%s", label);
+			ImGui::TableNextColumn();
+			ImGui::TextWrapped("%s", value.c_str());
+		};
+		if (rec->IsExternal())
+		{
+			row("Asset", rec->type + ", found by its path (no header)");
+		}
+		else if (rec->legacy)
+		{
+			row("Asset", rec->type + ", no header yet (File > Convert to asset ids...)");
+		}
+		else
+		{
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::TextDisabled("Id");
+			ImGui::TableNextColumn();
+			const String id = rec->id.ToString();
+			ImGui::TextUnformatted(id.c_str());
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+				ImGui::SetTooltip("Click to copy");
+			if (ImGui::IsItemClicked())
+				ImGui::SetClipboardText(id.c_str());
+			row("Type", rec->type);
+		}
+		if (!rec->sourcePath.empty())
+			row("Imported from", rec->sourcePath);
+		if (!rec->subresources.empty())
+			row("Inline resources", std::to_string(rec->subresources.size()));
+		row("Used by", users.empty() ? String("nothing (by id)") : std::to_string(users.size()) + (users.size() == 1 ? " asset" : " assets"));
+		ImGui::EndTable();
+	}
+	if (ImGui::SmallButton(ICON_FA_CUBES "  Show in Resources"))
+		ResourcesView::Select(rec->id);
+}
+
 static void ShowInExplorer(const String& path)
 {
 #ifdef _WIN32
@@ -301,6 +356,12 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 		ShowInExplorer(asset.path);
 
 	ImGui::Separator();
+
+	if (!asset.isDirectory)
+	{
+		AssetIdentity(asset.path);
+		ImGui::Separator();
+	}
 
 	if (hasOwnEditor)
 		return;

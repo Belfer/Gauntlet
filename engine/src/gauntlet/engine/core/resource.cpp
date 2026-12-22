@@ -694,3 +694,8 @@ u64 ResourceCache::GetFrame()
 {
 	return S().frame;
 }
+
+f64 ResourceCache::GetTime()
+{
+	return Now();
+}

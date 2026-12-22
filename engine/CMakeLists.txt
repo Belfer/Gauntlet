@@ -153,6 +153,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/views/launcher_view.cpp"
 	"src/gauntlet/editor/views/package_view.cpp"
 	"src/gauntlet/editor/views/profiler_view.cpp"
+	"src/gauntlet/editor/views/resources_view.cpp"
 	"src/gauntlet/editor/views/scene_view.cpp"
 	"src/gauntlet/editor/views/script_view.cpp"
 	"src/gauntlet/editor/views/settings_view.cpp"

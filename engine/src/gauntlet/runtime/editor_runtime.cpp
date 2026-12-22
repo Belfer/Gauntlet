@@ -34,6 +34,7 @@
 #include <gauntlet/framework/resources/resource_types.hpp>
 
 #include "gauntlet/editor/core/assets.hpp"
+#include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/profiler_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
@@ -44,6 +45,11 @@
 #include "gauntlet/editor/views/inspector_view.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
 #include "gauntlet/editor/views/settings_view.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_STATIC
+#include <stb_image_write.h>
 
 static bool s_running = true;
 static String s_project;
@@ -246,6 +252,23 @@ int Runtime::Launch(int argc, char** argv)
 	if (!File::Exists(scenePath))
 		Scene::Save(scenePath); // a new project: start its main scene
 
+	// GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect <asset>]: draw
+	// some frames, save the window to a PNG and exit, for checking editor UI without someone at
+	// the screen. --select opens the Resources panel on that asset; --inspect selects it in the
+	// asset browser, so the Inspector shows it.
+	String capturePath;
+	String inspectPath;
+	for (int i = 1; i + 1 < argc; i++)
+	{
+		if (String(argv[i]) == "--capture")
+			capturePath = argv[i + 1];
+		else if (String(argv[i]) == "--select")
+			ResourcesView::Select(AssetRegistry::Resolve(argv[i + 1]));
+		else if (String(argv[i]) == "--inspect")
+			inspectPath = argv[i + 1];
+	}
+	int captureFrames = 120;
+
 	while (IsRunning())
 	{
 		// Closes the last frame's profile before any of this frame's scopes open.
@@ -282,6 +305,30 @@ int Runtime::Launch(int argc, char** argv)
 		
 		ImGuiImpl::EndFrame();
 		Graphics::EndFrame();
+
+		if (!inspectPath.empty())
+		{
+			// The asset tree fills in on a thread; its node ids are the hash of the path.
+			const TreeNodeId node = std::hash<String>()(inspectPath);
+			if (AssetManager::GetAssetTree().IsValid(node))
+			{
+				Selection::SetSelected(Object<TreeNodeId>(node));
+				inspectPath.clear();
+			}
+		}
+		if (!capturePath.empty() && --captureFrames == 0)
+		{
+			int width = 0, height = 0;
+			List<u8> rgba;
+			Graphics::ReadBackBuffer(width, height, rgba);
+			for (SizeType p = 3; p < rgba.size(); p += 4)
+				rgba[p] = 255;
+			if (stbi_write_png(capturePath.c_str(), width, height, 4, rgba.data(), width * 4))
+				GAUNTLET_LOGI("Captured the editor to {}", capturePath);
+			else
+				GAUNTLET_LOGE("Couldn't write {}", capturePath);
+			s_running = false;
+		}
 
 		Window::Display();
 

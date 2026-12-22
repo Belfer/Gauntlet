@@ -1,6 +1,7 @@
 #include "gauntlet/editor/core/toolbar.hpp"
 
 #include "gauntlet/editor/views/profiler_view.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
@@ -64,6 +65,7 @@ static bool show_assets = true;
 static bool show_console = true;
 static bool show_data = false;
 static bool show_profiler = false;
+static bool show_resources = false;
 static bool show_script = false;
 static bool show_debug = false;
 static bool show_package = false;
@@ -289,6 +291,7 @@ void Toolbar::Initialize()
 	show_console = Data::GetBool("Toolbar Show Console", true, DataTarget::EDITOR);
 	show_data = Data::GetBool("Toolbar Show Settings", false, DataTarget::EDITOR);
 	show_profiler = Data::GetBool("Toolbar Show Profiler", false, DataTarget::EDITOR);
+	show_resources = Data::GetBool("Toolbar Show Resources", false, DataTarget::EDITOR);
 	show_script = Data::GetBool("Toolbar Show Script", false, DataTarget::EDITOR);
 	show_debug = Data::GetBool("Toolbar Show Debugger", false, DataTarget::EDITOR);
 
@@ -374,6 +377,7 @@ void Toolbar::Shutdown()
 	Data::SetBool("Toolbar Show Console", show_console, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Settings", show_data, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Profiler", show_profiler, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Resources", show_resources, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Script", show_script, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Debugger", show_debug, DataTarget::EDITOR);
 
@@ -400,6 +404,7 @@ static Panel g_panels[] = {
 	{ "Debugger", ICON_FA_BUG, "Ctrl+7", &show_debug },
 	{ "Settings", ICON_FA_SLIDERS_H, nullptr, &show_data },
 	{ "Profiler", ICON_FA_CHART_PIE, nullptr, &show_profiler },
+	{ "Resources", ICON_FA_CUBES, nullptr, &show_resources },
 	{ "Types", ICON_FA_SITEMAP, nullptr, &show_types },
 };
 
@@ -866,6 +871,8 @@ void Toolbar::Present()
 
 	if (show_data) DataView::Present(show_data);
 	if (show_profiler) ProfilerView::Present(show_profiler);
+	if (ResourcesView::ConsumeShowRequest()) show_resources = true;
+	if (show_resources) ResourcesView::Present(show_resources);
 	if (show_inspector) InspectorView::Present(show_inspector);
 	if (AssetsView::ConsumeShowRequest()) show_assets = true;
 	if (show_assets) AssetsView::Present(show_assets);

@@ -63,6 +63,7 @@ struct ScriptMaterial
 	explicit ScriptMaterial(const String& shaderPath)
 	{
 		static u32 s_count = 0;
+		ResourceOwnerScope owner("Scripts");	// for the editor's resource view
 		Material material;
 		material.SetShader(Resource<Shader>(shaderPath));
 		res = Resource<Material>::Create(material, "Script material " + std::to_string(++s_count) + " (" + shaderPath + ")");

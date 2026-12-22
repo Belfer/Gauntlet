@@ -450,6 +450,26 @@ void Graphics::ReadPixels(u32 x, u32 y, u32 w, u32 h, void* pixelData, const Gra
     glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 }
 
+void Graphics::ReadBackBuffer(int& width, int& height, List<u8>& rgba)
+{
+    SDL_GL_GetDrawableSize(SDL_GL_GetCurrentWindow(), &width, &height);
+    rgba.resize((size_t)width * height * 4);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    // GL's rows start at the bottom.
+    const size_t row = (size_t)width * 4;
+    List<u8> line(row);
+    for (int y = 0; y < height / 2; y++)
+    {
+        u8* top = rgba.data() + y * row;
+        u8* bottom = rgba.data() + (height - 1 - y) * row;
+        std::memcpy(line.data(), top, row);
+        std::memcpy(top, bottom, row);
+        std::memcpy(bottom, line.data(), row);
+    }
+}
+
 void Graphics::SetViewport(const f32 viewport[4])
 {
     glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
