@@ -1,0 +1,208 @@
+{
+    "gameobject": {
+        "name": "Highlander",
+        "className": "Highlander",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_Head_3.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_Body_2.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_ArmLeft_0.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_ArmRight_1.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_LegLeft_4.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_LegRight_5.mesh"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_Cape_6.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Highlander_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "storage": 1,
+                            "filename": "[assets]/Models/Characters/Knight/Knight_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Idle_34.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Idle_1.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Running_A_6.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Left_9.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Right_8.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Walking_Backwards_5.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spinning_39.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Slice_36.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Chop_35.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spin_38.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Hit_A_24.animation"
+                            },
+                            {
+                                "storage": 1,
+                                "filename": "[assets]/Models/Characters/Knight/Knight_Death_A_26.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": [],
+        "bounds": {
+            "min": {
+                "x": 3.227558135986328,
+                "y": 6.219780921936035,
+                "z": -13.889729499816895
+            },
+            "max": {
+                "x": 5.170064926147461,
+                "y": 8.40612506866455,
+                "z": -12.903550148010254
+            }
+        },
+        "colliderBounds": {
+            "min": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "max": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    }
+}

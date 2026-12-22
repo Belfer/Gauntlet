@@ -1,6 +1,9 @@
 {
     "Name": "Dungeon",
     "Engine": "0.2.0",
+    "bool": {
+        "Demo Unchained": false
+    },
     "int": {
         "Window Height": 720,
         "Window Width": 1280

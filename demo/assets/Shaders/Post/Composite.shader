@@ -1,5 +1,5 @@
-// The last pass of ForwardPipeline: bloom, tonemap, vignette, and an outline around the
-// renderers in the outline mask.
+// The last pass of ForwardPipeline: bloom, tonemap, vignette, the gloom of the Deep, and an
+// outline around the renderers in the outline mask.
 // @property Source texture black
 // @property Bloom texture black
 // @property OutlineMask texture black
@@ -8,6 +8,9 @@
 // @property Vignette float 0.35 range(0, 1)
 // @property OutlineColor color (1, 0.8, 0.45, 1)
 // @property OutlineWidth float 3 range(0, 6)
+// @property Gloom float 0 range(0, 1)
+// @property GloomRadius float 0.3 range(0.05, 1)
+// @property GloomFocus color (0.5, 0.5, 1.78, 0)
 
 #ifdef VERTEX
 out vec2 Frag_UV;
@@ -58,6 +61,15 @@ void main()
 
     vec2 d = Frag_UV - 0.5;
     color *= 1.0 - Vignette * smoothstep(0.2, 0.8, dot(d, d) * 2.0);
+
+    // Gloom: darkness closes in around the hero (GloomFocus: their screen position, xy, and the
+    // aspect ratio, z). Bright things, torches, lava and spells, still shine through it.
+    vec2 g = (Frag_UV - GloomFocus.xy) * vec2(GloomFocus.z, 1.0);
+    float near = 1.0 - smoothstep(GloomRadius * 0.45, GloomRadius * 1.5, length(g));
+    float bright = smoothstep(0.28, 0.75, dot(color, vec3(0.299, 0.587, 0.114)));
+    float keep = max(near, bright * 0.85);
+    color *= mix(1.0, 0.06 + 0.94 * keep, Gloom);
+    color = mix(color, color * vec3(0.82, 0.88, 1.12), Gloom * (1.0 - near) * 0.6);
 
     float pulse = 0.75 + 0.25 * sin(FrameParams.x * 5.0);
     color = mix(color, OutlineColor.rgb, Outline() * OutlineColor.a * pulse);

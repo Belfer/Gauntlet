@@ -1,6 +1,8 @@
 // @property Albedo texture white
 // @property Dissolve float 0 range(0, 1)
 // @property DissolveEdge color (1, 0.45, 0.15, 1)
+// @property Metal float 0 range(0, 1)
+// @property MetalTint color (0.9, 0.92, 1, 1)
 
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
@@ -256,6 +258,19 @@ float DissolveEdgeAmount()
     return 1.0 - smoothstep(0.0, 0.08, n - Dissolve * 1.05);
 }
 
+// Metal, set per renderer: a chrome look (a polished-metal figure) that mirrors a bright
+// sky band and a dark floor, brighter where the character is lit. Kept subtle at full strength.
+vec3 MetalSheen(vec3 N, vec3 lit, vec3 albedoLinear)
+{
+    vec3 R = reflect(Frag_View, N);
+    float sky = smoothstep(-0.3, 0.7, R.y);
+    float band = exp(-pow((R.y - 0.15) * 7.0, 2.0));
+    vec3 env = mix(vec3(0.04, 0.035, 0.03), vec3(0.75, 0.8, 0.9), sky) + band * vec3(1.2, 1.1, 0.95);
+    float albedoLum = max(dot(albedoLinear, vec3(0.3, 0.59, 0.11)), 0.02);
+    float light = clamp(dot(lit, vec3(0.3, 0.59, 0.11)) / albedoLum, 0.0, 2.0);
+    return env * ToLinear(MetalTint.rgb) * (0.3 + light * 0.9);
+}
+
 void main()
 {
     float burn = DissolveEdgeAmount();
@@ -270,6 +285,12 @@ void main()
     // Faint cool rim so characters keep their silhouette in dark areas.
     float rim = pow(1.0 - max(dot(N, -Frag_View), 0.0), 3.0);
     color += rim * vec3(0.30, 0.40, 0.60) * 0.12;
+
+    if (Metal > 0.0)
+    {
+        color = mix(color, MetalSheen(N, color, albedoLinear), Metal * 0.7);
+        color += rim * ToLinear(MetalTint.rgb) * Metal * 0.5;
+    }
 
     vec3 final = mix(FinalColor(color), DisplayToHdr(Frag_Highlight.rgb), Frag_Highlight.a);
     Out_Color = vec4(final + DissolveEdge.rgb * burn * 6.0, albedo.a);

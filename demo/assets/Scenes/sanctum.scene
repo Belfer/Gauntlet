@@ -28823,8 +28823,8 @@
                 }
             },
             {
-                "name": "MinionSkeleton",
-                "className": "SkeletonMinion",
+                "name": "Captive",
+                "className": "Captive",
                 "entity": {
                     "id": 7400000000000000254
                 },
@@ -28954,6 +28954,14 @@
                                     {
                                         "storage": 1,
                                         "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_1H_Melee_Attack_Slice_Diagonal_3.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Death_C_Skeletons_Resurrect_31.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Raise_76.animation"
                                     }
                                 ]
                             }
@@ -28983,7 +28991,7 @@
                         }
                     }
                 ],
-                "asset": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
+                "asset": "[assets]/GameObjects/Skeletons/Captive.gameobject",
                 "properties": [],
                 "bounds": {
                     "min": {
@@ -29487,8 +29495,8 @@
                 }
             },
             {
-                "name": "MinionSkeleton",
-                "className": "SkeletonMinion",
+                "name": "Merchant",
+                "className": "Merchant",
                 "entity": {
                     "id": 7400000000000000259
                 },
@@ -29497,6 +29505,483 @@
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
                             "id": 2147484576,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": 0.0,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484577,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484578,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 6,
+                        "ptr_wrapper": {
+                            "id": 2147484579,
+                            "data": {
+                                "skeleton": {
+                                    "storage": 1,
+                                    "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
+                                },
+                                "animations": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
+                                    },
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484580,
+                            "data": {
+                                "shape": {
+                                    "value0": 3
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "radius": 0.44999998807907107,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": false
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Characters/Merchant.gameobject",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 39.02874755859375,
+                        "y": -0.8786001801490784,
+                        "z": 34.832550048828128
+                    },
+                    "max": {
+                        "x": 40.97125244140625,
+                        "y": 2.2512404918670656,
+                        "z": 35.98914337158203
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 39.04999923706055,
+                        "y": 0.050000011920928958,
+                        "z": 34.45000076293945
+                    },
+                    "max": {
+                        "x": 40.95000076293945,
+                        "y": 1.9500000476837159,
+                        "z": 36.35000228881836
+                    }
+                }
+            },
+            {
+                "name": "MerchantLamp",
+                "className": "LightSource",
+                "entity": {
+                    "id": 7400000000000000260
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484581,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": 2.5999999046325685,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 5,
+                        "ptr_wrapper": {
+                            "id": 2147484582,
+                            "data": {
+                                "intensity": 4.5,
+                                "constant": 1.0,
+                                "linear": 0.1599999964237213,
+                                "quadratic": 0.05000000074505806,
+                                "cutoff": 0.0,
+                                "outerCutoff": 0.0,
+                                "color": {
+                                    "x": 1.0,
+                                    "y": 0.6600000262260437,
+                                    "z": 0.3199999928474426
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "MerchantChest",
+                "className": "StaticModel",
+                "entity": {
+                    "id": 7400000000000000261
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484583,
+                            "data": {
+                                "position": {
+                                    "x": 41.29999923706055,
+                                    "y": 0.0,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484584,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/chest_gold_chest_gold_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484585,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484586,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 40.5,
+                        "y": -3.361710412264074e-7,
+                        "z": 34.79999923706055
+                    },
+                    "max": {
+                        "x": 42.099998474121097,
+                        "y": 1.0406724214553834,
+                        "z": 36.04580307006836
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 40.5,
+                        "y": -3.5762786865234377e-7,
+                        "z": 34.79999923706055
+                    },
+                    "max": {
+                        "x": 42.099998474121097,
+                        "y": 1.0406723022460938,
+                        "z": 36.04580307006836
+                    }
+                }
+            },
+            {
+                "name": "MerchantCoins",
+                "className": "Item",
+                "entity": {
+                    "id": 7400000000000000262
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484587,
+                            "data": {
+                                "position": {
+                                    "x": 38.79999923706055,
+                                    "y": 0.0,
+                                    "z": 35.400001525878909
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.009999999776482582,
+                                    "y": 0.009999999776482582,
+                                    "z": 0.009999999776482582
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484588,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/coin_stack_large_coin_stack_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484589,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "bounds": {
+                    "min": {
+                        "x": 38.08069610595703,
+                        "y": -1.3287474587286852e-7,
+                        "z": 34.58442306518555
+                    },
+                    "max": {
+                        "x": 39.51719665527344,
+                        "y": 1.156888723373413,
+                        "z": 36.24310302734375
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "MinionSkeleton",
+                "className": "SkeletonMinion",
+                "entity": {
+                    "id": 7400000000000000263
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484590,
                             "data": {
                                 "position": {
                                     "x": 7.70754337310791,
@@ -29520,7 +30005,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484577,
+                            "id": 2147484591,
                             "data": {
                                 "meshes": [
                                     {
@@ -29562,7 +30047,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484578,
+                            "id": 2147484592,
                             "data": {
                                 "materials": [
                                     {
@@ -29580,7 +30065,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484579,
+                            "id": 2147484593,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -29626,7 +30111,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484580,
+                            "id": 2147484594,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -29642,7 +30127,7 @@
                     {
                         "polymorphic_id": 8,
                         "ptr_wrapper": {
-                            "id": 2147484581,
+                            "id": 2147484595,
                             "data": {}
                         }
                     }
@@ -29678,13 +30163,13 @@
                 "name": "Barbarian",
                 "className": "Player",
                 "entity": {
-                    "id": 7400000000000000260
+                    "id": 7400000000000000264
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484582,
+                            "id": 2147484596,
                             "data": {
                                 "position": {
                                     "x": 32.0,
@@ -29708,7 +30193,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484583,
+                            "id": 2147484597,
                             "data": {
                                 "meshes": [
                                     {
@@ -29742,7 +30227,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484584,
+                            "id": 2147484598,
                             "data": {
                                 "materials": [
                                     {
@@ -29760,7 +30245,7 @@
                     {
                         "polymorphic_id": 6,
                         "ptr_wrapper": {
-                            "id": 2147484585,
+                            "id": 2147484599,
                             "data": {
                                 "skeleton": {
                                     "storage": 1,
@@ -29834,7 +30319,7 @@
                     {
                         "polymorphic_id": 7,
                         "ptr_wrapper": {
-                            "id": 2147484586,
+                            "id": 2147484600,
                             "data": {
                                 "offset": {
                                     "x": 0.0,
@@ -29850,7 +30335,7 @@
                     {
                         "polymorphic_id": 8,
                         "ptr_wrapper": {
-                            "id": 2147484587,
+                            "id": 2147484601,
                             "data": {}
                         }
                     }
@@ -29886,13 +30371,13 @@
                 "name": "Chest",
                 "className": "Chest",
                 "entity": {
-                    "id": 7400000000000000261
+                    "id": 7400000000000000265
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484588,
+                            "id": 2147484602,
                             "data": {
                                 "position": {
                                     "x": 40.0,
@@ -29916,7 +30401,7 @@
                     {
                         "polymorphic_id": 2,
                         "ptr_wrapper": {
-                            "id": 2147484589,
+                            "id": 2147484603,
                             "data": {
                                 "meshes": [
                                     {
@@ -29930,7 +30415,7 @@
                     {
                         "polymorphic_id": 3,
                         "ptr_wrapper": {
-                            "id": 2147484590,
+                            "id": 2147484604,
                             "data": {
                                 "materials": [
                                     {
@@ -29948,7 +30433,7 @@
                     {
                         "polymorphic_id": 4,
                         "ptr_wrapper": {
-                            "id": 2147484591,
+                            "id": 2147484605,
                             "data": {
                                 "shape": {
                                     "value0": 1

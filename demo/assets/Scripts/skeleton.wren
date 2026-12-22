@@ -527,8 +527,54 @@ class SkeletonWarrior is SkeletonMelee {
     barHeight { 2.9 }
 }
 
-class SkeletonRogue is Skeleton {
+// Quick and fragile: darts in with two blades, stabs, and falls back into the dark.
+class SkeletonRogue is SkeletonMelee {
     construct new(data) {
         super(data)
+    }
+
+    // Tunables: set them on the .gameobject asset or per object in the inspector.
+    #!property(type = "float", default = 55, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 9, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 5.4, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.28, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 2, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    shieldFile { property("shieldFile") }
+    #!property(type = "float", default = 0.9, min = 0, max = 3, tip = "Seconds it backs off after each strike")
+    retreat { property("retreat") }
+
+    onStateChange(oldState, newState) {
+        super.onStateChange(oldState, newState)
+        if (oldState == EnemyState.attack && newState == EnemyState.seeking) _back = retreat
+    }
+
+    start() {
+        super.start()
+        seekDistance = 16
+        _back = 0
+    }
+
+    update_seeking() {
+        // Backs off after a strike, still facing the hero, then comes again.
+        if (_back > 0 && target != null) {
+            _back = _back - Time.deltaTime
+            move = transform.position - target.transform.position
+            move.y = 0
+            move = move.sqrMagnitude > 0.0001 ? move.normalized : Vec3.new(0, 0, 0)
+            moveSpeed = runSpeed * 0.75
+            faceTarget()
+            animator.looping = true
+            animator.current = walking_anim
+            return
+        }
+        super.update_seeking()
     }
 }

@@ -47,7 +47,8 @@ class Enemy is Character {
     getHit(dir, dmg) {
         // Hits still land while staggered, so player combos can chain.
         if (state != EnemyState.dead) {
-            super.getHit(dir, dmg)
+            // Whetstones from the merchant sharpen every hit the hero lands.
+            super.getHit(dir, (dmg * GameState.might).round)
             flash()
             // Getting hit from afar still makes them notice you.
             if (target == null) target = GameState.player
