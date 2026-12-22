@@ -669,8 +669,15 @@ void Physics::SetColliderMatrix(const PhysicsHandle collider, const Mat4& matrix
     if (collider_impl.collisionObject == nullptr)
         return;
 
+    // The editor sends every collider each frame: only a real move counts as a change.
+    const btTransform transform = ConvertMat4(matrix);
+    const btTransform& current = collider_impl.collisionObject->getWorldTransform();
+    if (transform.getOrigin() == current.getOrigin() && transform.getBasis()[0] == current.getBasis()[0]
+        && transform.getBasis()[1] == current.getBasis()[1] && transform.getBasis()[2] == current.getBasis()[2])
+        return;
+
     NoteStaticChange(collider_impl.collisionObject); // where it was
-    collider_impl.collisionObject->setWorldTransform(ConvertMat4(matrix));
+    collider_impl.collisionObject->setWorldTransform(transform);
     g_dynamicsWorld->updateSingleAabb(collider_impl.collisionObject);
     NoteStaticChange(collider_impl.collisionObject); // and where it is now
 }
