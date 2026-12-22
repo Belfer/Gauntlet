@@ -179,6 +179,10 @@ foreign class CharacterController {
     foreign rotation=(v)
     foreign applyImpulse (v)
 
+    // False: other characters walk through it (a body on the floor); it still stands on the level.
+    foreign solid
+    foreign solid=(v)
+
     toString {}
 }
 

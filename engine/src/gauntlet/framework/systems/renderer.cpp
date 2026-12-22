@@ -719,6 +719,14 @@ void Renderer::CollectDrawCommands()
     auto& cmds = m_impl->drawCmds;
     cmds.clear();
 
+    // Materials bind their textures and pack their params once per frame, not once per renderer
+    // that uses them (see Material::PrepareFrame).
+    static u64 s_frame = 0;
+    const u64 frame = ++s_frame;
+
+    // The renderer's materials, looked up once (null: not loaded).
+    static List<const Material*> s_materials;
+
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
         [&](Entity entity, const Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
         {
@@ -729,12 +737,18 @@ void Renderer::CollectDrawCommands()
             if (entity.HasComponent<Animator>())
                 animResources = entity.GetComponent<Animator>().GetResources();
 
+            s_materials.clear();
             for (const auto& material : mr.GetMaterials())
             {
                 if (!material)
+                {
+                    s_materials.push_back(nullptr);
                     continue;
+                }
 
-                material.GetData().BindTextures();
+                const Material& materialData = material.GetData();
+                materialData.PrepareFrame(frame);
+                s_materials.push_back(&materialData);
             }
 
             const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
@@ -745,12 +759,12 @@ void Renderer::CollectDrawCommands()
             for (const auto& mesh : mf.GetMeshes())
             {
                 // Meshes reuse the materials in order when there are fewer materials than meshes.
-                const auto& material = mr.GetMaterial(index++ % mr.GetMaterialCount());
-                if (!mesh || !material)
+                const Material* materialPtr = s_materials[index++ % s_materials.size()];
+                if (!materialPtr || !mesh)
                     continue;
 
                 const auto& meshData = mesh.GetData();
-                const auto& materialData = material.GetData();
+                const auto& materialData = *materialPtr;
 
                 cmds.emplace_back();
                 DrawCommandData& cmd = cmds.back();
@@ -758,7 +772,10 @@ void Renderer::CollectDrawCommands()
                 cmd.model.worldMtx = worldMtx;
                 cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0.0f, 0, 0);
                 cmd.model.highlight = mr.GetHighlight();
-                materialData.Pack(cmd.material.params, overrides);
+                if (overrides)
+                    materialData.Pack(cmd.material.params, overrides);
+                else
+                    memcpy(cmd.material.params, materialData.GetPackedParams(), sizeof(cmd.material.params));
                 cmd.overrides = overrides;
                 cmd.layers = mr.GetLayers();
 
@@ -769,7 +786,7 @@ void Renderer::CollectDrawCommands()
                 cmd.matResources = materialData.GetResources();
                 cmd.animResources = animResources;
 
-                cmd.blended = materialData.IsBlended();
+                cmd.blended = materialData.IsBlendedPrepared();
                 cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
                 cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
 

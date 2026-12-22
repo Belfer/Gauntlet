@@ -143,6 +143,12 @@ class Fx {
         emit(pos, Vec3.up * 1.2, 0.15, 2, color(1, 0.55, 0.15, 0.9), color(0.8, 0.1, 0, 0), 0.22, 0.45, 0.5, true)
     }
 
+    // A smashed barrel: wood chips flung along the blow and a puff of dust.
+    static splinters(pos, dir) {
+        emit(pos, dir * 2.5 + Vec3.up * 2, 2.2, 18, color(0.55, 0.36, 0.2, 1), color(0.35, 0.22, 0.12, 0), 0.08, 0.8, -12, false)
+        emit(pos, Vec3.up * 0.3, 0.8, 6, color(0.5, 0.42, 0.34, 0.4), color(0.4, 0.34, 0.28, 0), 0.4, 0.7, 0.1, false)
+    }
+
     static dust(pos) {
         emit(pos, Vec3.up * 0.3, 0.6, 3, color(0.5, 0.45, 0.4, 0.3), color(0.4, 0.36, 0.32, 0), 0.25, 0.6, 0, false)
     }

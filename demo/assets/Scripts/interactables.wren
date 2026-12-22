@@ -496,3 +496,100 @@ class Exit is Interactable {
         }
     }
 }
+
+// A barrel (or keg) that the hero's attacks smash: a blade, a bolt, a spell or a burst, and
+// skeleton spells too. What spills out is a gamble: a few coins most of the time, sometimes a
+// potion, sometimes nothing, and on a looped run sometimes a minion that was hiding inside.
+class Barrel is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
+        _coll = addComponent(Collider)
+    }
+
+    transform { _trx }
+    meshRenderer { _mr }
+    collider { _coll }
+
+    #!property(type = "int", default = 1, min = 0, max = 10, tip = "Fewest coins inside, when it holds coins")
+    minCoins { property("minCoins") }
+    #!property(type = "int", default = 2, min = 0, max = 10, tip = "Most coins inside, when it holds coins")
+    maxCoins { property("maxCoins") }
+    #!property(type = "float", default = 0.1, min = 0, max = 1, tip = "Chance it holds a potion")
+    potionChance { property("potionChance") }
+    #!property(type = "float", default = 0.15, min = 0, max = 1, tip = "Chance it holds nothing at all")
+    emptyChance { property("emptyChance") }
+    #!property(type = "float", default = 0.15, min = 0, max = 1, tip = "Chance a minion bursts out, on looped story runs only")
+    minionChance { property("minionChance") }
+
+    start() {
+        GameState.addBreakable(this)
+        _smashed = false
+    }
+
+    update() {}
+
+    // Smashes it, struck from a direction. False if it was already smashed.
+    smash(dir) {
+        if (_smashed) return false
+        _smashed = true
+        GameState.removeBreakable(this)
+
+        var base = transform.position
+        var mid = base + Vec3.up * 0.6
+        Sfx.at("barrel", mid, 1, Fx.rng.float(0.9, 1.1))
+        Fx.splinters(mid, dir)
+        Fx.bigDust(base, 10)
+        Fx.shake(0.05)
+        spill(base)
+        destroy()
+        return true
+    }
+
+    // What falls out, rolled once.
+    spill(base) {
+        var roll = Fx.rng.float()
+        var ambush = GameState.loop >= 1 && !GameState.inTraining && !GameState.onAerie
+        if (ambush && roll < minionChance) {
+            var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+            obj.transform.position = base + Vec3.up * 0.1
+            obj.target = GameState.nearestHero(base)
+            Fx.death(base)
+            Sfx.at("bones", base, 0.9, 0.8)
+            Director.toast("Something was hiding in the barrel")
+            return
+        }
+        roll = roll - (ambush ? minionChance : 0)
+        if (roll < potionChance) {
+            Pickup.burst(base + Vec3.up * 0.8, base.y, 0, 1)
+        } else if (roll < potionChance + emptyChance) {
+            Fx.dust(base + Vec3.up * 0.3)
+        } else {
+            var coins = Fx.rng.int(minCoins, Math.max(minCoins, maxCoins) + 1) // end is exclusive
+            if (coins > 0) {
+                Pickup.burst(base + Vec3.up * 0.8, base.y, coins, 0)
+                Sfx.at("coins", base, 0.5)
+            }
+        }
+    }
+
+    // Smashes every barrel within reach in front of a point (dot with fwd above cone; -1 all round).
+    // True if any broke.
+    static smashArc(origin, fwd, reach, cone) {
+        var any = false
+        for (b in GameState.breakables.toList) {
+            var d = b.transform.position - origin
+            d.y = 0
+            var m = d.magnitude
+            if (m < reach && (m < 0.01 || Vec3.dot(d / m, fwd) > cone)) {
+                if (b.smash(m < 0.01 ? fwd : d / m)) any = true
+            }
+        }
+        return any
+    }
+
+    // Smashes every barrel within a radius of a point (a burst).
+    static smashAround(center, radius, dir) { smashArc(center, dir, radius, -2) }
+}

@@ -13,7 +13,7 @@
 
 Map key: # rock, . floor, P start, n/m/w minion/mage/warrior, c chest with a potion, C chest,
 L/K levers (opening gates[ch]), G/H gates in a doorway, S seal (all break -> gates["S"]),
-X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrel,
+X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrels (2-3 that break),
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
 r rogue, ^ spike trap, M the merchant (gold for upgrades).
 
@@ -123,6 +123,8 @@ def folder_for(class_name, name):
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall"):
         return "Gameplay"
+    if class_name == "DressSocket":
+        return "Dressing"
     if class_name in ("Torch", "LightSource") or name == "GenTorchMount":
         return "Lights"
     if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
@@ -329,6 +331,83 @@ def chest(pos, facing, potion=False):
                                          mesh_filter(ENV + "chest_chest_0.mesh"), mesh_renderer(),
                                          collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))],
                       GAMEOBJECTS + "Props/Chest.gameobject", [prop("hasPotion", 1)] if potion else [])
+
+
+BARREL_MESHES = ("barrel_large_barrel_large_0.mesh", "barrel_small_barrel_small_0.mesh", "keg_keg_0.mesh")
+
+
+def barrel(pos, facing=0.0, mesh=BARREL_MESHES[0]):
+    """A barrel the hero's attacks smash for coins, a potion or a lurking minion (Barrel in interactables.wren)."""
+    return GameObject("Barrel", "Barrel", [transform(pos, yaw(facing), (S, S, S)), mesh_filter(ENV + mesh), mesh_renderer(),
+                                           collider("box", (0, 0.5, 0), (0.5, 0.5, 0.5))],
+                      GAMEOBJECTS + "Props/Barrel.gameobject")
+
+
+def barrel_cluster(pos, wall_dir, seed):
+    """Two or three barrels huddled against a wall (wall_dir: unit (dx, dz) towards it, or (0, 0)).
+    Its own random stream, so adding barrels to a map leaves everything else where it was."""
+    rng = random.Random(seed)
+    x, y, z = pos
+    wx, wz = wall_dir
+    along = (wz, wx) if (wx or wz) else (1.0, 0.0)  # runs along the wall
+    x, z = x + wx * 1.1, z + wz * 1.1
+    out = []
+    count = rng.choice((2, 3, 3))
+    for i, k in enumerate((0.0, 0.95, -0.95)[:count]):
+        mesh = BARREL_MESHES[0] if i == 0 else rng.choice(BARREL_MESHES)
+        jx, jz = rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15)
+        out.append(barrel((x + along[0] * k + jx, y, z + along[1] * k + jz), rng.uniform(0, 360), mesh))
+    return out
+
+
+# --- Set dressing (dressing.wren) ---------------------------------------------------------------
+
+# The pieces the Dresser spawns into sockets: [asset name, model, collider, casts shadows]. Big
+# pieces block and cast shadows; the small ones do neither, so they stay cheap.
+DRESSING = [
+    ("CandleTriple", "candle_triple", False, False),
+    ("CandleLit", "candle_lit", False, False),
+    ("CandleMelted", "candle_melted", False, False),
+    ("CandleThin", "candle_thin_lit", False, False),
+    ("Bottle", "bottle_A_brown", False, False),
+    ("Plate", "plate", False, False),
+    ("CoinsSmall", "coin_stack_small", False, False),
+    ("Stool", "stool", False, False),
+    ("ShelfCandles", "shelf_small_candles", False, False),
+    ("Shelves", "shelves", False, False),
+    ("BannerRed", "banner_red", False, False),
+    ("BannerThin", "banner_thin_red", False, False),
+    ("SwordShieldBroken", "sword_shield_broken", False, False),
+    ("KeyringHanging", "keyring_hanging", False, False),
+    ("FloorBroken", "floor_tile_small_broken_A", False, False),
+    ("FloorWeeds", "floor_tile_small_weeds_A", False, False),
+    ("CratesStacked", "crates_stacked", True, True),
+    ("BoxSmall", "box_small", True, True),
+    ("BoxLarge", "box_large", True, True),
+    ("TableSmall", "table_small", True, True),
+    ("TableBroken", "table_medium_broken", True, True),
+    ("Chair", "chair", True, False),
+    ("TrunkMedium", "trunk_medium_B", True, True),
+    ("BarrelStack", "barrel_small_stack", True, True),
+    ("Column", "column", True, True),
+]
+
+
+def write_dressing_assets():
+    folder = os.path.join(ROOT, "GameObjects", "Dressing")
+    for name, model, solid, shadows in DRESSING:
+        comps = [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + "%s_%s_0.mesh" % (model, model)),
+                 mesh_renderer(shadows=1 if shadows else 0)]
+        if solid:
+            obj = fit_colliders([GameObject(name, "StaticModel", comps + [collider("box")])])[0]
+        else:
+            obj = GameObject(name, "Item", comps)
+        save_prefab(os.path.join(folder, name + ".gameobject"), obj)
+
+
+def dress_socket(pos, facing, tag, narrow=False):
+    props = [prop("tag", 0, tag)] + ([prop("narrow", 1)] if narrow else [])
+    return GameObject("DressSocket", "DressSocket", [transform(pos, yaw(facing))], "", props)
 
 
 def lever(pos, facing, target):
@@ -592,6 +671,7 @@ def write_materials():
 def write_gameobject_assets(templates):
     """The .gameobject assets the levels' skeletons, chests and torches are made from.
     Values tuned on these in the editor apply to every object that doesn't set its own."""
+    write_dressing_assets()
     for kind in ("Mage", "Minion", "Warrior", "Rogue"):
         obj = skeleton_character(templates["mage"], kind, (0, 0, 0), 0)
         obj.name = "Skeleton" + kind
@@ -606,6 +686,10 @@ def write_gameobject_assets(templates):
     obj = torch((0, 0, 0), 0)[1]
     obj.asset = ""
     keep_values(obj, os.path.join(props, "Torch.gameobject"))
+    obj = barrel((0, 0, 0))
+    obj.asset = ""
+    fit_colliders([obj])
+    keep_values(obj, os.path.join(props, "Barrel.gameobject"))
 
 
 def write_boss_assets(templates):
@@ -764,6 +848,10 @@ def patch_hall(objs):
     # Drop the cameras saved into the scene (the player makes its own) and anything we added last time.
     objs = [o for o in objs if o.class_name != "ThirdPersonCamera" and o.class_name not in GEN_CLASSES
             and not o.name.startswith("Gen") and o.name != "ExitLight"]
+    # The hall's hand-placed barrel and keg break like the generated ones.
+    for o in objs:
+        if o.class_name == "StaticModel" and o.name in ("BarrelLarge", "Keg"):
+            o.name, o.class_name, o.asset = "Barrel", "Barrel", GAMEOBJECTS + "Props/Barrel.gameobject"
 
     tiles = []
     for o in objs:
@@ -882,6 +970,8 @@ class MapBuilder:
 
     def __init__(self, rows, seed, templates, floors=None, torch_color=None, torches=14):
         self.rows = [r.ljust(max(len(x) for x in rows), "#") for r in rows]
+        self.seed = seed
+        self.dress = False              # bake set-dressing sockets (dressing.wren)
         self.rng = random.Random(seed)
         self.t = templates
         self.objs = []
@@ -983,6 +1073,7 @@ class MapBuilder:
                 self.objs += torch(pos, facing, self.torch_color)
             if len(used) >= self.torches:
                 break
+        self.torch_spots = used
 
         # Objects in the map.
         for r, row in enumerate(self.rows):
@@ -1046,9 +1137,82 @@ class MapBuilder:
                             run += 1
                         self.objs.append(lava_glow((x, y + 0.9, z + (run - 1) * self.CELL * 0.5), 1.8, run * 2.0 - 0.2))
                 elif ch == "b":
-                    self.objs.append(static("Barrel", "barrel_large_barrel_large_0.mesh", jitter[:1] + (y,) + jitter[2:],
-                                            col=collider("capsule", (0, 1, 0), (1, 1, 1), 0.5, 0.5)))
+                    _, off = self.against_wall(r, c)
+                    self.objs += barrel_cluster(p, off, r * 1000 + c)
+        if self.dress:
+            self.objs += self.sockets(y)
         return self.objs
+
+    # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~"
+
+    def low_wall(self, r, c, dr, dc):
+        # The same rule build() uses: camera-side walls and walls with floor behind are low.
+        reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
+        return dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
+
+    def path_cells(self):
+        """Cells on the shortest walks from the start to everything the hero has to reach."""
+        start = find(self.rows, "P")
+        if start is None:
+            return set()
+        prev, todo = {start: None}, [start]
+        for cell in todo:
+            r, c = cell
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (r + dr, c + dc)
+                if n not in prev and not self.solid(*n) and self.rows[n[0]][n[1]] != "~":
+                    prev[n] = cell
+                    todo.append(n)
+        out = set()
+        for r, row in enumerate(self.rows):
+            for c, ch in enumerate(row):
+                if ch in "XGHZVLKSCcM" and (r, c) in prev:
+                    cell = (r, c)
+                    while cell is not None:
+                        out.add(cell)
+                        cell = prev[cell]
+        return out
+
+    def sockets(self, y=0.0):
+        """Anchors for the Dresser: against tall walls, in corners, and on open floor off the way through.
+        Its own random stream, so the rest of the level is the same with or without them."""
+        rng = random.Random(self.seed * 7919 + 1)
+        path = self.path_cells()
+        torches = getattr(self, "torch_spots", [])
+        out = []
+        h = self.CELL * 0.5 - 0.5  # cell centre to wall face
+        for r, row in enumerate(self.rows):
+            for c, ch in enumerate(row):
+                if self.solid(r, c) or ch in self.KEEP_CLEAR:
+                    continue
+                if any(self.rows[r + dr][c + dc] in "XGHZV" for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                       if not self.solid(r + dr, c + dc)):
+                    continue
+                x, _, z = self.center(r, c, y)
+                narrow = (self.solid(r - 1, c) and self.solid(r + 1, c)) or (self.solid(r, c - 1) and self.solid(r, c + 1))
+                tall = [(dr, dc) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                        if self.solid(r + dr, c + dc) and not self.low_wall(r, c, dr, dc)]
+                cornered = set()
+                for dr, _ in [e for e in tall if e[1] == 0]:
+                    for _, dc in [e for e in tall if e[0] == 0]:
+                        if rng.random() < 0.6:
+                            cornered |= {(dr, 0), (0, dc)}
+                            facing = math.degrees(math.atan2(-dc, -dr))
+                            out.append(dress_socket((x + dc * (h - 0.05), y, z + dr * (h - 0.05)), facing, "corner", narrow))
+                for dr, dc in tall:
+                    if (dr, dc) in cornered or rng.random() > 0.75:
+                        continue
+                    fx, fz = x + dc * h, z + dr * h
+                    if any(abs(t[0] - fx) < 0.6 and abs(t[2] - fz) < 0.6 for t in torches):
+                        shift = rng.choice((-1.0, 1.0))  # beside the torch, not under it
+                        fx, fz = fx + abs(dr) * shift, fz + abs(dc) * shift
+                    facing = math.degrees(math.atan2(-dc, -dr))
+                    out.append(dress_socket((fx, y, fz), facing, "wall", narrow))
+                if not narrow and (r, c) not in path and rng.random() < 0.2:
+                    out.append(dress_socket((x + rng.uniform(-0.8, 0.8), y, z + rng.uniform(-0.8, 0.8)),
+                                            rng.choice((0, 90, 180, 270)), "floor"))
+        return out
 
     def face_open(self, r, c):
         # Face the longest open run from the start cell.
@@ -1075,13 +1239,13 @@ CRYPT = [
     "#M..############",
     "#.P.#.......####",
     "#.C...S.m.S.####",
-    "#...#.......####",
+    "#b..#.......####",
     "##.##.n.....####",
     "##.##.S..m..####",
     "#...#####H######",
     "#.n.#...n..#...#",
     "#.c.#..X...Z.V.#",
-    "#...#......#.c.#",
+    "#...#b.....#.c.#",
     "################",
 ]
 
@@ -1089,13 +1253,13 @@ SANCTUM = [
     "#############",
     "#####...#####",
     "#####.X.#####",
-    "##.........##",
+    "##........b##",
     "##.w.o.o.w.##",
     "##.m.....m.##",
     "##.o~.n.~o.##",
     "##..~.N.~..##",
     "######G######",
-    "#..L#...#.M.#",
+    "#b.L#...#.M.#",
     "#.n.....P.c.#",
     "#############",
 ]
@@ -1153,7 +1317,7 @@ DEEP_TORCH = (0.45, 0.55, 1.0)
 # Where you land: the trader has followed you down. A lever past the lava opens the way on.
 BREACH = [
     "###############",
-    "#...#####.....#",
+    "#...#####....b#",
     "#.P.M####.r.r.#",
     "#.c.......~...#",
     "#...####..~.L.#",
@@ -1162,14 +1326,14 @@ BREACH = [
     "#..r..^^..###.#",
     "#.....^^..#...#",
     "#.n...r...#.X.#",
-    "#.........#...#",
+    "#b........#...#",
     "###############",
 ]
 
 # Three seals among the spikes open the gallery gate; spikes guard the stair below.
 GALLERIES = [
     "#################",
-    "#...#...........#",
+    "#...#..........b#",
     "#.P.#.S.^^^.m.S.#",
     "#.M.....^^^.....#",
     "#...#.r.^^^..r..#",
@@ -1177,7 +1341,7 @@ GALLERIES = [
     "##.######H#######",
     "##.###.......####",
     "#.c.##.^^^^^.####",
-    "#...##.r...r.####",
+    "#b..##.r...r.####",
     "######.^^^^^.####",
     "#######..X..#####",
     "#################",
@@ -1188,7 +1352,7 @@ HEART = [
     "###############",
     "######...######",
     "######.X.######",
-    "##...........##",
+    "##b.........b##",
     "##...o.r.o...##",
     "##..r..W..r..##",
     "##.o.m.^.m.o.##",
@@ -1333,7 +1497,7 @@ def build_training(templates):
 # Three seals open the way down to the exit.
 OSSUARY = [
     "###############",
-    "#...#.....#...#",
+    "#..b#.....#...#",
     "#.P.#.n.S.#.c.#",
     "#.C...........#",
     "#...#.m...#.n.#",
@@ -1364,7 +1528,7 @@ CINDERS = [
     "###########H#####",
     "#########.....###",
     "#########..X..###",
-    "#########.c...###",
+    "#########.c..b###",
     "#################",
 ]
 
@@ -1373,7 +1537,7 @@ THRONE = [
     "###############",
     "######...######",
     "######.X.######",
-    "##...........##",
+    "##b.........b##",
     "##.w.o...o.w.##",
     "##...........##",
     "##.o.m.w.m.o.##",
@@ -1403,6 +1567,12 @@ def build_vaults(templates):
         save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
         scenes.append("[assets]/Scenes/Vaults/%s.scene" % name)
     return scenes
+
+
+def build_crypt(templates):
+    builder = MapBuilder(CRYPT, 7, templates)
+    builder.dress = True  # the first level dressed by the Dresser; the others follow
+    return builder.build({"S": "GateB", "H": "GateB"})
 
 
 def read_templates():
@@ -1454,7 +1624,7 @@ def main():
     save_scene(hall_path, add_sounds(fit_colliders(patch_hall(hall))))
 
     os.makedirs(os.path.join(ROOT, "Scenes"), exist_ok=True)
-    crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
+    crypt = build_crypt(templates)
     save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
     sanctum = build_sanctum(templates)
     aerie = build_aerie(templates)
@@ -1501,7 +1671,7 @@ if __name__ == "__main__":
         templates = read_templates()
         write_prefabs()
         write_gameobject_assets(templates)
-        crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
+        crypt = build_crypt(templates)
         save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
         resave(["[assets]/Scenes/crypt.scene", build_sanctum(templates), build_aerie(templates)] + build_deep(templates))
     elif sys.argv[1:] == ["boss"]:

@@ -11,6 +11,7 @@ import "shop" for Shop
 import "waves" for Waves
 import "tutorial" for Tutorial
 import "settings" for Settings
+import "dressing" for Dresser
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -296,7 +297,7 @@ class Director {
     // --- Settings (graphics options for slower machines, see settings.wren) ---
 
     static settingsWidth { 640 }
-    static settingsY(i) { UI.height * 0.26 + i * 54 }
+    static settingsY(i) { UI.height * 0.22 + i * 52 }
 
     static openSettings(back) {
         __settingsBack = back
@@ -487,6 +488,7 @@ class Director {
     // --- Frame ---
 
     static update() {
+        Dresser.update()
         var dt = Time.unscaledDeltaTime
         __t = __t + dt
         __clock = __clock + dt
@@ -1278,12 +1280,30 @@ class Director {
         UI.text("x%(GameState.potions)", x + 170, y + 94, 24, Vec4.new(0.6, 1, 0.65, 1), 0)
         UI.text(player != null && !player.aimsWithMouse ? "X" : "Q", x + 296, y + 97, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2), 2)
 
+        // Bolts left in the archer's crossbow, or the reload filling up.
+        var perksY = y + 134
+        var ammo = player != null ? player.ammo : null
+        if (ammo != null) {
+            panel(x, y + 132, 320, 34)
+            if (ammo[2] < 1) {
+                UI.text("RELOADING", x + 14, y + 139, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                UI.rect(x + 130, y + 145, 176, 8, Vec4.new(1, 1, 1, 0.1))
+                UI.rect(x + 130, y + 145, 176 * ammo[2], 8, Vec4.new(1, 0.8, 0.45, 0.9))
+            } else {
+                UI.text("BOLTS", x + 14, y + 139, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                for (i in 0...ammo[1]) {
+                    UI.rect(x + 130 + i * 22, y + 141, 14, 16, Vec4.new(1, 0.85, 0.5, i < ammo[0] ? 0.95 : 0.15))
+                }
+            }
+            perksY = y + 178
+        }
+
         // What the merchant has sold the hero this run.
         var perks = []
         if (GameState.whetstone > 0) perks.add("Might +%(GameState.whetstone * 15)\%")
         if (GameState.vigor > 0) perks.add("Vigor +%(GameState.vigor * 20)")
         if (GameState.secondWinds > 0) perks.add("Second Wind")
-        if (perks.count > 0) UI.text(perks.join("   "), x + 4, y + 134, 17, Vec4.new(0.8, 0.6, 1, 0.85), 0)
+        if (perks.count > 0) UI.text(perks.join("   "), x + 4, perksY, 17, Vec4.new(0.8, 0.6, 1, 0.85), 0)
 
         // Level and objective
         var level = GameState.level
@@ -1429,6 +1449,12 @@ class Director {
         if (m.vigor > 0) perks.add("V+%(m.vigor * 20)")
         if (m.secondWinds > 0) perks.add("2nd")
         if (perks.count > 0) UI.text(perks.join(" "), x + w - 12, y + 65, 15, Vec4.new(0.8, 0.6, 1, 0.85), 2)
+        // The archer's bolts, or the reload.
+        var ammo = hero != null && !down ? hero.ammo : null
+        if (ammo != null) {
+            var label = ammo[2] < 1 ? "RELOAD" : "%(ammo[0])/%(ammo[1])"
+            UI.text(label, x + 176, y + 65, 16, Vec4.new(0.95, 0.85, 0.7, ammo[2] < 1 ? 0.6 : 0.85), 0)
+        }
     }
 
     // Over a hero's head: their tag, what they can use (with their button), or how close a

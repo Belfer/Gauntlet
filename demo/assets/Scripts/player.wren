@@ -126,6 +126,10 @@ class Player is Character {
     // Whether a hit from this direction is stopped (the barbarian's shield).
     blocks(dir) { false }
 
+    // Heroes with a magazine, for the HUD: [shots left, shots per load, reload progress 0..1
+    // (1: loaded)], or null for none.
+    ammo { null }
+
     // Raised by Vigor from the merchant (shop.wren).
     maxHealth { _member.maxHealth }
 

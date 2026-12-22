@@ -38,6 +38,20 @@ bool Resource<Mesh>::Load(const String& filename, Mesh& data)
     cereal::PortableBinaryInputArchive archive(stream);
     archive(cereal::make_nvp("mesh", data));
 
+    // Exporters write a -90 degree turn (Z-up to Y-up) as -89.99999: the entries that should be 0
+    // come out at about a millionth of the scale. Tiles placed side by side then put their shared
+    // edges at slightly different heights, and the floor shows flickering seams. Snap them to 0,
+    // so tiles on a grid meet exactly.
+    {
+        f32 scale = 0.0f;
+        for (int i = 0; i < 12; i++) // the 3x3 part
+            if (i % 4 != 3)
+                scale = Math::Max(scale, std::fabs(data.m_transform.data[i]));
+        for (int i = 0; i < 12; i++)
+            if (i % 4 != 3 && std::fabs(data.m_transform.data[i]) < scale * 1e-6f)
+                data.m_transform.data[i] = 0.0f;
+    }
+
     // Bounding sphere: the box's centre, and the farthest vertex from it.
     if (!data.m_vertices.empty())
     {

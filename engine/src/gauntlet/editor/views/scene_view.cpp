@@ -13,6 +13,7 @@
 #include <gauntlet/engine/core/inspector.hpp>
 #include <gauntlet/engine/modules/window.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
+#include <gauntlet/engine/modules/navigation.hpp>
 #include <gauntlet/engine/modules/physics.hpp>
 
 #include <gauntlet/engine/modules/graphics/backend/graphics_opengl.hpp>
@@ -63,6 +64,7 @@ static f32 g_camSpeedScale = 1.0f; // adjusted with the mouse wheel while flying
 static ImVec2 g_sceneSize;
 
 static bool g_physicsDebugDraw = false;
+static bool g_navmeshDebugDraw = false;
 
 // ---- View settings -------------------------------------------------------------------------
 // How the scene view draws (view modes), which gizmos it shows and the stats overlay; kept
@@ -116,6 +118,7 @@ static void LoadViewSettings()
     g_showStats = Data::GetBool("Scene View Stats", false, E);
     g_physicsDebugDraw = Data::GetBool("Scene View Physics", false, E);
     Physics::SetDebugDraw(g_physicsDebugDraw);
+    g_navmeshDebugDraw = Data::GetBool("Scene View Navmesh", false, E);
     g_gizmos.iconScale = Data::GetFloat(GizmoKey("Icon Scale"), 1.0f, E);
     g_gizmos.show = Data::GetBool(GizmoKey("Show"), true, E);
     g_gizmos.icons = Data::GetBool(GizmoKey("Icons"), true, E);
@@ -133,6 +136,7 @@ static void SaveViewSettings()
     Data::SetInt("Scene View Mode", g_viewMode, E);
     Data::SetBool("Scene View Stats", g_showStats, E);
     Data::SetBool("Scene View Physics", g_physicsDebugDraw, E);
+    Data::SetBool("Scene View Navmesh", g_navmeshDebugDraw, E);
     Data::SetFloat(GizmoKey("Icon Scale"), g_gizmos.iconScale, E);
     Data::SetBool(GizmoKey("Show"), g_gizmos.show, E);
     Data::SetBool(GizmoKey("Icons"), g_gizmos.icons, E);
@@ -478,6 +482,19 @@ static void QueueWireframe(bool overShaded)
 // rises, the finest lines fade out and the next coarser step fades in, so the spacing on
 // screen stays about the same. Each step reaches further than the one below it and fades out
 // towards the horizon, and the X and Z axes are tinted red and blue.
+// The navigation mesh's polygons, lifted a little off the floor so they don't z-fight with it.
+static void QueueNavmesh()
+{
+    static List<Vec3> inner, outline;
+    if (!Navigation::GetDebugLines(inner, outline))
+        return;
+    const Vec3 lift(0.0f, 0.04f, 0.0f);
+    for (size_t i = 0; i + 1 < inner.size(); i += 2)
+        Graphics::DebugLine(inner[i] + lift, inner[i + 1] + lift, 0x6020C0E0);
+    for (size_t i = 0; i + 1 < outline.size(); i += 2)
+        Graphics::DebugLine(outline[i] + lift, outline[i + 1] + lift, 0xFF30E0FF);
+}
+
 static void QueueGrid()
 {
     const Vec3 eye = g_sceneTrx.GetPosition();
@@ -604,39 +621,7 @@ static void Render(const ImVec2& size)
 
     g_sceneCam.Update();
 
-    EntityManager::ForEach<Transform>(
-        [&](Entity entity, Transform& trx)
-        {
-            trx.Update();
-        });
-
-    EntityManager::ForEach<Transform, Collider>(
-        [&](Entity entity, Transform& trx, Collider& coll)
-        {
-            bool hasRigidBody = entity.HasComponent<RigidBody>();
-            coll.Build(!hasRigidBody, trx.GetMatrix());
-
-            if (hasRigidBody)
-            {
-                auto& rb = entity.GetComponent<RigidBody>();
-                if (rb.GetCollider() != coll.GetCollider())
-                {
-                    rb.SetCollider(coll.GetCollider());
-                }
-
-                rb.Build(trx.GetMatrix());
-                Physics::SetRigidBodyMatrix(rb.GetRigidBody(), trx.GetMatrix());
-            }
-
-            Physics::SetColliderMatrix(coll.GetCollider(), trx.GetMatrix());
-        });
-
-    EntityManager::ForEach<Transform, CharacterController>(
-        [&](Entity entity, Transform& trx, CharacterController& cc)
-        {
-            cc.Build(trx.GetMatrix());
-            Physics::SetCharacterControllerMatrix(cc.GetCharacterController(), trx.GetMatrix());
-        });
+    Dynamics::SyncWithScene();
 
     auto& renderer = SystemManager::GetSystem<Renderer>();
     renderer.UpdateAnimators();
@@ -667,6 +652,8 @@ static void Render(const ImVec2& size)
 
     // Queue the debug lines first: the render pipeline draws them with the scene.
     Physics::DebugDraw();
+    if (g_navmeshDebugDraw)
+        QueueNavmesh();
     g_stats.wireEdges = 0;
     if (g_viewMode == VIEW_WIREFRAME || g_viewMode == VIEW_SHADED_WIREFRAME)
         QueueWireframe(g_viewMode == VIEW_SHADED_WIREFRAME);
@@ -1147,6 +1134,9 @@ static void GizmosMenu()
             Physics::SetDebugDraw(g_physicsDebugDraw);
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
             ImGui::SetTooltip("Every collider and character as the physics engine sees them");
+        ImGui::Checkbox("Navigation mesh", &g_navmeshDebugDraw);
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+            ImGui::SetTooltip("Where enemies can walk, built from the static colliders (it follows edits)");
 
         ImGui::Spacing();
         ImGui::TextDisabled("Icons");
@@ -1594,6 +1584,11 @@ void SceneView::Present(bool& show)
     ImVec2 contentRegionAvail = ImGui::GetContentRegionAvail();
     ImVec2 gizmoPos = ImVec2(windowPos.x + cursorPos.x, windowPos.y + cursorPos.y);
 
+    // Move the camera before drawing: the scene, markers and transform handles then all use
+    // this frame's camera (the handles lagged a frame behind the scene while flying).
+    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+    Update(sceneHovered);
+
     Render(contentRegionAvail);
     ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_renderTarget), contentRegionAvail, ImVec2(0, 1), ImVec2(1, 0));
     DrawMarkers(gizmoPos, contentRegionAvail, selected.Is<Entity>() ? selected.As<Entity>()->GetId() : INVALID_ENTITY_ID);
@@ -1605,12 +1600,10 @@ void SceneView::Present(bool& show)
     ShowOverlayBar();
     ImGui::SameLine(0.0f, 10.0f);
 
-    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
     bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || sceneHovered;
     TransformGizmo::Controls(sceneActive && !ImGui::IsMouseDown(ImGuiMouseButton_Right) && !g_flying);
     if (g_showStats)
         ShowStats(gizmoPos, contentRegionAvail);
-    Update(sceneHovered);
 
     // The transform handles on the selected object
     bool usingGizmo = false;

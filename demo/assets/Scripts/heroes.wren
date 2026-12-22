@@ -6,6 +6,7 @@ import "player" for Player, PlayerState
 import "enemy" for Enemy
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "interactables" for Barrel
 
 // Axe and shield: a four-hit combo, a shield block, and swings that knock spells back.
 class Barbarian is Player {
@@ -189,6 +190,11 @@ class Barbarian is Player {
                 }
             }
         }
+        // Barrels in the swing's path break whether or not a skeleton is hit.
+        var swingT = _swingTime * comboSpeed / animator.duration(attack_chop_anim + _combo)
+        if (swingT > 0.25 && swingT < 0.65 && Barrel.smashArc(transform.position, forward, isFinisher ? 2.4 : 1.9, 0.35)) {
+            Fx.hitStop(0.04)
+        }
         if (enemy != null) {
             var dmg = attackDamage
             if (enemy.getHit(dir, dmg)) {
@@ -231,9 +237,23 @@ class Barbarian is Player {
         }
     }
 
+    // How fast the barbarian walks behind the shield, as a share of running.
+    blockMoveScale { 0.4 }
+
     update_block() {
         faceAim()
-        move = Vec3.new(0, 0, 0)
+        // Shield up, still walking: slowly, facing the cursor.
+        if (move.sqrMagnitude > 0) {
+            move = screenMove
+            moveSpeed = runSpeed * blockMoveScale
+            _blockStep = (_blockStep == null ? 0 : _blockStep) - Time.deltaTime
+            if (_blockStep <= 0) {
+                _blockStep = 0.5
+                Sfx.at("step", transform.position, 0.2)
+            }
+        } else {
+            move = Vec3.new(0, 0, 0)
+        }
 
         if (_blocked) {
             animator.speed = 1
@@ -251,6 +271,7 @@ class Barbarian is Player {
 
         if (!altHeld) {
             _blocked = false
+            moveSpeed = runSpeed
             state = PlayerState.idle
         }
     }
@@ -391,13 +412,44 @@ class Archer is Shooter {
 
     fireDelay { 0.62 }
 
+    // Bolts per load, and the seconds it takes to load the next five once they're spent.
+    magazine { 5 }
+    reloadTime { 1.5 }
+
     barrelAxis { Vec3.new(0, 0, 1) }
     muzzleReach { 0.4 }
 
     gear { [["Crossbow2H", "2H_Crossbow", 90], ["ArcherCape", "Rogue_Cape"]] }
     runSpeed { 5.4 }
 
+    start() {
+        super.start()
+        _bolts = magazine
+        _reload = 0
+    }
+
+    canAttack { super.canAttack && _reload <= 0 }
+
+    ammo { [_bolts, magazine, _reload > 0 ? 1 - _reload / reloadTime : 1] }
+
+    update() {
+        if (_reload > 0) {
+            _reload = _reload - Time.deltaTime
+            if (_reload <= 0) {
+                _bolts = magazine
+                Sfx.at("button", transform.position, 0.6, 1.3)
+            }
+        }
+        super.update()
+    }
+
     fire(dir) {
+        _bolts = _bolts - 1
+        if (_bolts <= 0) {
+            _reload = reloadTime
+            Sfx.at("lever", transform.position, 0.45, 1.4)
+        }
+
         var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         var origin = muzzle
         bolt.transform.position = origin

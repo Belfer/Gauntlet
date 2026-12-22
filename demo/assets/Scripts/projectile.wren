@@ -4,6 +4,8 @@ import "physics" for Physics, CollisionFlags
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "interactables" for Barrel
+import "utils" for InvisibleCollider
 
 class Projectile is GameObject {
     construct new(init) {
@@ -138,15 +140,47 @@ class Projectile is GameObject {
         return true
     }
 
+    // How fat the shot is when it sweeps for hits (m).
+    static radius { 0.2 }
+
+    // What a shot can hit: the level, props and characters; not bodies on the floor (debris).
+    static mask { CollisionFlags.all ^ CollisionFlags.debris ^ CollisionFlags.trigger }
+
+    // The nearest thing on the way from origin over step metres, or null. Invisible colliders
+    // (the blockers that keep characters out of lava) don't stop shots.
+    sweep(origin, step) {
+        var best = null
+        var bestDist = 0
+        for (hit in Physics.sphereCastAll(origin, direction, step, Projectile.radius, CollisionFlags.default, Projectile.mask)) {
+            if (hit.gameObject is InvisibleCollider) continue
+            var d = (hit.point - origin).magnitude
+            if (best == null || d < bestDist) {
+                best = hit
+                bestDist = d
+            }
+        }
+        return best
+    }
+
     update() {
-        transform.position = transform.position + direction * speed * Time.deltaTime
+        // Sweeps the whole way it moves this frame, so it neither skips past nor stops short.
+        var origin = transform.position
+        var step = speed * Time.deltaTime
+        var hit = sweep(origin, step)
+        transform.position = origin + direction * step
         trail()
 
-        var origin = transform.position
-        var hit = Physics.sphereCast(origin, direction, 0.1, 0.5, CollisionFlags.default, CollisionFlags.all)
-        if (hit.hasHit) {
+        if (hit != null) {
             var struck = hit.gameObject
-            if (struck != null) hurt(struck, direction)
+            if (struck != null) {
+                // Any shot breaks a barrel it runs into, a skeleton's spell as much as a bolt.
+                if (struck is Barrel) {
+                    struck.smash(direction)
+                } else {
+                    hurt(struck, direction)
+                }
+            }
+            if (_burst > 0) Barrel.smashAround(transform.position, _burst, direction)
             if (_burst > 0) {
                 // The blast catches everything else around the impact.
                 for (e in GameState.enemies.toList) {

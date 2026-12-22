@@ -2522,8 +2522,8 @@
                 }
             },
             {
-                "name": "Keg",
-                "className": "StaticModel",
+                "name": "Barrel",
+                "className": "Barrel",
                 "entity": {
                     "id": 7400000000000000019
                 },
@@ -2621,7 +2621,7 @@
                         }
                     }
                 ],
-                "asset": "",
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
                 "properties": [],
                 "folder": "Props",
                 "bounds": {
@@ -3290,8 +3290,8 @@
                 }
             },
             {
-                "name": "BarrelLarge",
-                "className": "StaticModel",
+                "name": "Barrel",
+                "className": "Barrel",
                 "entity": {
                     "id": 7400000000000000025
                 },
@@ -3389,7 +3389,7 @@
                         }
                     }
                 ],
-                "asset": "",
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
                 "properties": [],
                 "folder": "Props",
                 "bounds": {
