@@ -3,10 +3,15 @@
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/guard.hpp"
 #include "gauntlet/engine/core/profiler.hpp"
+#include "gauntlet/engine/containers/string.hpp"
 
 #include <SDL.h>
 
+#include "gamecontrollerdb.h"
+
 #include <algorithm>
+#include <cmath>
+#include <cstring>
 #include <iterator>
 
 // Events update the *_held arrays as they arrive (before Poll); Poll then moves last frame's
@@ -26,12 +31,28 @@ static bool mousebuttons_pressed[nr_mousebuttons];
 
 static float mousepos[2];
 
+// Gamepads: each slot keeps its pad while it is connected. A slot remembers the last pad it had
+// (GUID and serial), so the same pad plugged back in returns to it if it is still free.
 static constexpr int nr_buttons = 15;
 static constexpr int nr_axes = 6;
-static SDL_GameController* gamepad = nullptr;
-static bool buttons[nr_buttons];
-static bool prev_buttons[nr_buttons];
-static float axes[nr_axes];
+
+struct PadSlot
+{
+	SDL_GameController* controller = nullptr;
+	SDL_JoystickID instance = -1;
+	SDL_JoystickGUID guid{};
+	char serial[64] = "";
+	bool used = false;                       // has ever held a pad (for choosing a free slot)
+	bool buttons[nr_buttons] = {};
+	bool prev_buttons[nr_buttons] = {};
+	float axes[nr_axes] = {};
+	bool connected_event = false;            // plugged in since the last poll
+	bool disconnected_event = false;
+	bool connected_this_frame = false;
+	bool disconnected_this_frame = false;
+};
+
+static PadSlot pads[Input::MAX_GAMEPADS];
 
 static float viewport_origin[2] = { 0.0f, 0.0f };
 static bool input_active = true;
@@ -111,31 +132,144 @@ static int ToMouseButton(Uint8 button)
 	}
 }
 
-static void OpenFirstGamepad()
+static bool ValidPad(int pad)
 {
-	if (gamepad)
-		return;
-	for (int i = 0; i < SDL_NumJoysticks(); ++i)
+	return pad >= 0 && pad < Input::MAX_GAMEPADS;
+}
+
+static int FindPad(SDL_JoystickID instance)
+{
+	for (int i = 0; i < Input::MAX_GAMEPADS; ++i)
+		if (pads[i].controller && pads[i].instance == instance)
+			return i;
+	return -1;
+}
+
+static const char* PadSerial(SDL_GameController* controller)
+{
+	const char* serial = SDL_GameControllerGetSerial(controller);
+	return serial ? serial : "";
+}
+
+// The slot for a newly connected pad: the free slot it had before, else a free slot that never
+// had a pad, else any free slot. -1 if all are taken.
+static int ChooseSlot(const SDL_JoystickGUID& guid, const char* serial)
+{
+	int fresh = -1, any = -1;
+	for (int i = 0; i < Input::MAX_GAMEPADS; ++i)
 	{
-		if (SDL_IsGameController(i) && (gamepad = SDL_GameControllerOpen(i)) != nullptr)
+		const PadSlot& slot = pads[i];
+		if (slot.controller)
+			continue;
+		if (slot.used && std::memcmp(&slot.guid, &guid, sizeof(guid)) == 0 && std::strcmp(slot.serial, serial) == 0)
+			return i;
+		if (!slot.used && fresh < 0)
+			fresh = i;
+		if (any < 0)
+			any = i;
+	}
+	return fresh >= 0 ? fresh : any;
+}
+
+// device_index is SDL's joystick index (SDL_CONTROLLERDEVICEADDED's "which").
+static void OpenGamepad(int device_index)
+{
+	if (!SDL_IsGameController(device_index))
+		return;
+	if (FindPad(SDL_JoystickGetDeviceInstanceID(device_index)) >= 0)
+		return; // already open (pads present at start-up also send an added event)
+
+	SDL_GameController* controller = SDL_GameControllerOpen(device_index);
+	if (!controller)
+	{
+		GAUNTLET_LOGW("Gamepad {} could not be opened: {}", device_index, SDL_GetError());
+		return;
+	}
+
+	SDL_Joystick* joystick = SDL_GameControllerGetJoystick(controller);
+	const SDL_JoystickGUID guid = SDL_JoystickGetGUID(joystick);
+	const char* serial = PadSerial(controller);
+	const int index = ChooseSlot(guid, serial);
+	if (index < 0)
+	{
+		GAUNTLET_LOGW("Gamepad {} ignored: all {} slots are taken", SDL_GameControllerName(controller), Input::MAX_GAMEPADS);
+		SDL_GameControllerClose(controller);
+		return;
+	}
+
+	PadSlot& slot = pads[index];
+	const bool disconnected_event = slot.disconnected_event; // unplugged and back within a frame: both happen
+	slot = PadSlot{};
+	slot.controller = controller;
+	slot.instance = SDL_JoystickInstanceID(joystick);
+	slot.guid = guid;
+	std::strncpy(slot.serial, serial, sizeof(slot.serial) - 1);
+	slot.used = true;
+	slot.connected_event = true;
+	slot.disconnected_event = disconnected_event;
+	GAUNTLET_LOGI("Gamepad {}: {}", index, SDL_GameControllerName(controller));
+}
+
+static void CloseGamepad(int index, bool event)
+{
+	PadSlot& slot = pads[index];
+	if (!slot.controller)
+		return;
+	SDL_GameControllerClose(slot.controller);
+	slot.controller = nullptr;
+	slot.instance = -1;
+	std::fill(std::begin(slot.buttons), std::end(slot.buttons), false);
+	std::fill(std::begin(slot.axes), std::end(slot.axes), 0.0f);
+	if (event)
+	{
+		GAUNTLET_LOGI("Gamepad {} disconnected", index);
+		slot.disconnected_event = true;
+	}
+}
+
+// The built-in mappings, then any gamecontrollerdb.txt next to the executable on top.
+static void AddGamepadMappings()
+{
+	SDL_RWops* rw = SDL_RWFromConstMem(gamecontrollerdb_data, (int)gamecontrollerdb_size);
+	const int added = SDL_GameControllerAddMappingsFromRW(rw, 1);
+	if (added < 0)
+		GAUNTLET_LOGW("Gamepad mappings could not be loaded: {}", SDL_GetError());
+	else
+		GAUNTLET_LOGI("Gamepad mappings: {} built in", added);
+
+	if (char* base = SDL_GetBasePath())
+	{
+		const String path = String(base) + "gamecontrollerdb.txt";
+		SDL_free(base);
+		if (SDL_RWops* file = SDL_RWFromFile(path.c_str(), "rb"))
 		{
-			GAUNTLET_LOGI("Gamepad: {}", SDL_GameControllerName(gamepad));
-			return;
+			const int extra = SDL_GameControllerAddMappingsFromRW(file, 1);
+			if (extra >= 0)
+				GAUNTLET_LOGI("Gamepad mappings: {} more from {}", extra, path);
 		}
 	}
 }
 
 void Input::Initialize(void* device)
 {
-	OpenFirstGamepad();
+	static bool mappings_added = false;
+	if (!mappings_added)
+	{
+		AddGamepadMappings();
+		mappings_added = true;
+	}
+	for (int i = 0; i < SDL_NumJoysticks(); ++i)
+		OpenGamepad(i);
 	Poll();
 }
 
 void Input::Shutdown(void* device)
 {
-	if (gamepad)
-		SDL_GameControllerClose(gamepad);
-	gamepad = nullptr;
+	for (int i = 0; i < MAX_GAMEPADS; ++i)
+	{
+		CloseGamepad(i, false);
+		pads[i] = PadSlot{};
+	}
 }
 
 void Input::HandleEvent(const void* pEvent)
@@ -179,16 +313,15 @@ void Input::HandleEvent(const void* pEvent)
 		}
 		break;
 	case SDL_CONTROLLERDEVICEADDED:
-		OpenFirstGamepad();
+		OpenGamepad(event.cdevice.which);
 		break;
 	case SDL_CONTROLLERDEVICEREMOVED:
-		if (gamepad && event.cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(gamepad)))
-		{
-			SDL_GameControllerClose(gamepad);
-			gamepad = nullptr;
-			OpenFirstGamepad();
-		}
+	{
+		const int index = FindPad(event.cdevice.which);
+		if (index >= 0)
+			CloseGamepad(index, true);
 		break;
+	}
 	case SDL_WINDOWEVENT:
 		// Keys held while the window loses focus never see their release.
 		if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
@@ -217,14 +350,6 @@ void Input::Poll()
 		mousebuttons_down[i] = mousebuttons_held[i] || mousebuttons_pressed[i];
 		mousebuttons_pressed[i] = false;
 	}
-	std::copy(std::begin(buttons), std::end(buttons), std::begin(prev_buttons));
-
-	if (!gamepad)
-	{
-		std::fill(std::begin(buttons), std::end(buttons), false);
-		std::fill(std::begin(axes), std::end(axes), 0.0f);
-		return;
-	}
 
 	// GamepadButton order: south, east, west, north, shoulders, select, start, (guide), sticks, d-pad up/right/down/left.
 	static const SDL_GameControllerButton s_buttons[nr_buttons] = {
@@ -234,15 +359,28 @@ void Input::Poll()
 		SDL_CONTROLLER_BUTTON_LEFTSTICK, SDL_CONTROLLER_BUTTON_RIGHTSTICK,
 		SDL_CONTROLLER_BUTTON_DPAD_UP, SDL_CONTROLLER_BUTTON_DPAD_RIGHT, SDL_CONTROLLER_BUTTON_DPAD_DOWN, SDL_CONTROLLER_BUTTON_DPAD_LEFT,
 	};
-	for (int i = 0; i < nr_buttons; ++i)
-		buttons[i] = SDL_GameControllerGetButton(gamepad, s_buttons[i]) != 0;
-
 	static const SDL_GameControllerAxis s_axes[nr_axes] = {
 		SDL_CONTROLLER_AXIS_LEFTX, SDL_CONTROLLER_AXIS_LEFTY, SDL_CONTROLLER_AXIS_RIGHTX, SDL_CONTROLLER_AXIS_RIGHTY,
 		SDL_CONTROLLER_AXIS_TRIGGERLEFT, SDL_CONTROLLER_AXIS_TRIGGERRIGHT,
 	};
-	for (int i = 0; i < nr_axes; ++i)
-		axes[i] = std::max(-1.0f, SDL_GameControllerGetAxis(gamepad, s_axes[i]) / 32767.0f); // triggers come out 0..1
+	// SDL's sticks have down positive; the engine's have up positive.
+	static const float s_axis_sign[nr_axes] = { 1.0f, -1.0f, 1.0f, -1.0f, 1.0f, 1.0f };
+
+	for (PadSlot& slot : pads)
+	{
+		slot.connected_this_frame = slot.connected_event;
+		slot.disconnected_this_frame = slot.disconnected_event;
+		slot.connected_event = false;
+		slot.disconnected_event = false;
+
+		std::copy(std::begin(slot.buttons), std::end(slot.buttons), std::begin(slot.prev_buttons));
+		if (!slot.controller)
+			continue;
+		for (int i = 0; i < nr_buttons; ++i)
+			slot.buttons[i] = SDL_GameControllerGetButton(slot.controller, s_buttons[i]) != 0;
+		for (int i = 0; i < nr_axes; ++i)
+			slot.axes[i] = std::clamp(s_axis_sign[i] * SDL_GameControllerGetAxis(slot.controller, s_axes[i]) / 32767.0f, -1.0f, 1.0f);
+	}
 }
 
 void Input::SetViewport(float x, float y, bool active)
@@ -257,31 +395,130 @@ void Input::ClearViewport()
 	SetViewport(0.0f, 0.0f, true);
 }
 
-float Input::GetAxis(GamepadAxis axis)
+int Input::GetGamepadCount()
 {
-	if (!gamepad || !input_active) return 0.0f;
+	int count = 0;
+	for (const PadSlot& slot : pads)
+		count += slot.controller != nullptr;
+	return count;
+}
 
+bool Input::IsGamepadConnected(int pad)
+{
+	return ValidPad(pad) && pads[pad].controller != nullptr;
+}
+
+const char* Input::GetGamepadName(int pad)
+{
+	if (!IsGamepadConnected(pad))
+		return "";
+	const char* name = SDL_GameControllerName(pads[pad].controller);
+	return name ? name : "";
+}
+
+GamepadType Input::GetGamepadType(int pad)
+{
+	if (!IsGamepadConnected(pad))
+		return GamepadType::UNKNOWN;
+	switch (SDL_GameControllerGetType(pads[pad].controller))
+	{
+	case SDL_CONTROLLER_TYPE_XBOX360:
+	case SDL_CONTROLLER_TYPE_XBOXONE:
+		return GamepadType::XBOX;
+	case SDL_CONTROLLER_TYPE_PS3:
+	case SDL_CONTROLLER_TYPE_PS4:
+	case SDL_CONTROLLER_TYPE_PS5:
+		return GamepadType::PLAYSTATION;
+	case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
+		return GamepadType::NINTENDO;
+	case SDL_CONTROLLER_TYPE_UNKNOWN:
+		return GamepadType::UNKNOWN;
+	default:
+		return GamepadType::OTHER;
+	}
+}
+
+bool Input::GamepadConnectedThisFrame(int pad)
+{
+	return ValidPad(pad) && pads[pad].connected_this_frame;
+}
+
+bool Input::GamepadDisconnectedThisFrame(int pad)
+{
+	return ValidPad(pad) && pads[pad].disconnected_this_frame;
+}
+
+float Input::GetPadAxis(GamepadAxis axis, int pad)
+{
 	const int axis_id = int(axis);
 	GAUNTLET_ENSURE(axis_id >= 0 && axis_id < nr_axes);
-	return axes[axis_id];
+	if (!input_active || !IsGamepadConnected(pad))
+		return 0.0f;
+	return pads[pad].axes[axis_id];
+}
+
+bool Input::GetPadButton(GamepadButton button, int pad)
+{
+	const int button_id = int(button);
+	GAUNTLET_ENSURE(button_id >= 0 && button_id < nr_buttons);
+	if (!input_active || !IsGamepadConnected(pad))
+		return false;
+	return pads[pad].buttons[button_id];
+}
+
+bool Input::GetPadButtonOnce(GamepadButton button, int pad)
+{
+	const int button_id = int(button);
+	GAUNTLET_ENSURE(button_id >= 0 && button_id < nr_buttons);
+	if (!input_active || !IsGamepadConnected(pad))
+		return false;
+	return pads[pad].buttons[button_id] && !pads[pad].prev_buttons[button_id];
+}
+
+float Input::GetAxis(GamepadAxis axis)
+{
+	float value = 0.0f;
+	for (int i = 0; i < MAX_GAMEPADS; ++i)
+	{
+		const float v = GetPadAxis(axis, i);
+		if (std::fabs(v) > std::fabs(value))
+			value = v;
+	}
+	return value;
 }
 
 bool Input::GetButton(GamepadButton button)
 {
-	if (!gamepad || !input_active) return false;
-
-	const int button_id = int(button);
-	GAUNTLET_ENSURE(button_id >= 0 && button_id < nr_buttons);
-	return buttons[button_id];
+	for (int i = 0; i < MAX_GAMEPADS; ++i)
+		if (GetPadButton(button, i))
+			return true;
+	return false;
 }
 
 bool Input::GetButtonOnce(GamepadButton button)
 {
-	if (!gamepad || !input_active) return false;
+	for (int i = 0; i < MAX_GAMEPADS; ++i)
+		if (GetPadButtonOnce(button, i))
+			return true;
+	return false;
+}
 
-	const int button_id = int(button);
-	GAUNTLET_ENSURE(button_id >= 0 && button_id < nr_buttons);
-	return buttons[button_id] && !prev_buttons[button_id];
+void Input::RumblePad(int pad, float low, float high, float seconds)
+{
+	if (!IsGamepadConnected(pad))
+		return;
+	const Uint16 lo = (Uint16)(std::clamp(low, 0.0f, 1.0f) * 0xFFFF);
+	const Uint16 hi = (Uint16)(std::clamp(high, 0.0f, 1.0f) * 0xFFFF);
+	const Uint32 ms = (Uint32)(std::max(seconds, 0.0f) * 1000.0f);
+	SDL_GameControllerRumble(pads[pad].controller, lo, hi, ms);
+}
+
+void Input::SetPadLight(int pad, float r, float g, float b)
+{
+	if (!IsGamepadConnected(pad))
+		return;
+	auto byte = [](float v) { return (Uint8)(std::clamp(v, 0.0f, 1.0f) * 255.0f); };
+	SDL_GameControllerSetLED(pads[pad].controller, byte(r), byte(g), byte(b));
 }
 
 bool Input::GetKey(Key key)
@@ -339,21 +576,4 @@ float Input::GetTouchX(int index)
 float Input::GetTouchY(int index)
 {
 	return 0;
-}
-
-void Input::SetPadVibration(int leftRumble, int rightRumble)
-{
-	if (gamepad)
-		SDL_GameControllerRumble(gamepad, (Uint16)(std::clamp(leftRumble, 0, 1) * 0xFFFF), (Uint16)(std::clamp(rightRumble, 0, 1) * 0xFFFF), 250);
-}
-
-void Input::SetPadLightbarColor(float r, float g, float b)
-{
-	if (gamepad)
-		SDL_GameControllerSetLED(gamepad, (Uint8)(r * 255.0f), (Uint8)(g * 255.0f), (Uint8)(b * 255.0f));
-}
-
-void Input::ResetPadLightbarColor()
-{
-	SetPadLightbarColor(0.0f, 0.0f, 1.0f);
 }

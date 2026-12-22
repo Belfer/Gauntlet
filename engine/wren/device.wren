@@ -91,10 +91,36 @@ foreign class Key {
 }
 
 class Input {
+    // --- Gamepads ---
+    // Each pad has a number (0 .. maxGamepads-1) that it keeps while connected; a pad plugged back
+    // in gets its old number if it is still free. Sticks go -1..1 with up and right positive,
+    // triggers 0..1, with no deadzone applied.
+    foreign static maxGamepads
+    foreign static gamepadCount
+    foreign static isGamepadConnected(pad)
+    // The pad's name, "" if none.
+    foreign static gamepadName(pad)
+    // "xbox", "playstation", "nintendo", "other" or "unknown", for button prompts.
+    foreign static gamepadType(pad)
+    // True for the one frame in which the pad was plugged in or unplugged.
+    foreign static gamepadConnected(pad)
+    foreign static gamepadDisconnected(pad)
+
+    // Any pad: the axis furthest from zero, a button held or just pressed on any of them.
     foreign static getAxis(axis)
     foreign static getButton(button)
     foreign static getButtonOnce(button)
-    
+    // One pad.
+    foreign static getAxis(axis, pad)
+    foreign static getButton(button, pad)
+    foreign static getButtonOnce(button, pad)
+
+    // Each motor 0..1 for the given seconds; a new call replaces the last.
+    foreign static rumble(pad, low, high, seconds)
+    // The light bar of pads that have one (DualShock 4, DualSense), r, g and b 0..1.
+    foreign static setPadLight(pad, r, g, b)
+
+    // --- Keyboard and mouse ---
     foreign static getKey(key)
     foreign static getKeyOnce(key)
     
@@ -108,10 +134,6 @@ class Input {
     foreign static getTouchId(index)
     foreign static getTouchX(index)
     foreign static getTouchY(index)
-    
-    foreign static setPadVibration(leftRumble, rightRumble)
-    foreign static setPadLightbarColor(r, g, b)
-    foreign static resetPadLightbarColor()
 }
 
 class Screen {

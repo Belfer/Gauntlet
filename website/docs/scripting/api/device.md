@@ -45,16 +45,31 @@ var mx = Input.getMouseX() * s
 var my = Input.getMouseY() * s
 ```
 
-### Gamepad
+### Gamepads
+
+Up to `Input.maxGamepads` (8) pads at once. Each has a number from 0 that it keeps while it is connected; a pad unplugged and plugged back in gets its old number again if no other pad took it. Pads SDL doesn't know by itself are covered by the community controller database, which is built into the engine. For a pad it still doesn't know, put a `gamecontrollerdb.txt` with its mapping next to the game's executable.
 
 | Method | Description |
 |---|---|
-| `Input.getButton(button)` | Whether the gamepad button is held down. `button` is a `GamepadButton` value. |
-| `Input.getButtonOnce(button)` | Whether the button went down this frame. |
-| `Input.getAxis(axis)` | The current value of a stick or trigger. `axis` is a `GamepadAxis` value. |
-| `Input.setPadVibration(leftRumble, rightRumble)` | Sets the rumble motors. |
-| `Input.setPadLightbarColor(r, g, b)` | Sets the pad's light bar colour, on pads that have one. |
-| `Input.resetPadLightbarColor()` | Puts the light bar colour back. |
+| `Input.gamepadCount` | How many pads are connected. |
+| `Input.isGamepadConnected(pad)` | Whether pad number `pad` is connected. |
+| `Input.gamepadName(pad)` | The pad's name, or `""`. |
+| `Input.gamepadType(pad)` | `"xbox"`, `"playstation"`, `"nintendo"`, `"other"` or `"unknown"`, for button prompts. |
+| `Input.gamepadConnected(pad)` | True for the one frame in which the pad was plugged in (pads already plugged in count on the first frame). |
+| `Input.gamepadDisconnected(pad)` | True for the one frame in which the pad was unplugged. |
+| `Input.getButton(button, pad)` | Whether the button is held on that pad. `button` is a `GamepadButton` value. |
+| `Input.getButtonOnce(button, pad)` | Whether the button went down this frame on that pad. |
+| `Input.getAxis(axis, pad)` | A stick (-1 to 1, up and right positive) or trigger (0 to 1) on that pad. `axis` is a `GamepadAxis` value. No deadzone is applied. |
+| `Input.getButton(button)`, `getButtonOnce(button)`, `getAxis(axis)` | The same on any pad: held or pressed on any of them; the axis furthest from zero. |
+| `Input.rumble(pad, low, high, seconds)` | Runs the rumble motors (each 0 to 1) for `seconds`; a new call replaces the last. |
+| `Input.setPadLight(pad, r, g, b)` | Sets the light bar colour (0 to 1 each) on pads that have one (DualShock 4, DualSense). |
+
+```wren
+for (pad in 0...Input.maxGamepads) {
+  if (Input.gamepadConnected(pad)) System.print("Pad %(pad): %(Input.gamepadName(pad))")
+  if (Input.getButtonOnce(GamepadButton.south, pad)) Input.rumble(pad, 0.3, 0.6, 0.2)
+}
+```
 
 ### Touch
 

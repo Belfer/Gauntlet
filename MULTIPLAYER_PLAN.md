@@ -38,10 +38,10 @@ Today `Input` opens only the first gamepad, and Dungeon reads only the keyboard 
   calls without a pad keep working and mean "any pad".
 - **Rumble:** `Input.rumble(pad, low, high, seconds)` (`SDL_GameControllerRumble`).
 - **Controller database:** devl's `gamecontrollerdb.txt` (SDL_GameControllerDB, 2.0.16 format, about
-  600 KB) goes in `engine/resources/gamecontrollerdb.txt` and is **compiled into the engine**: at
-  configure time CMake keeps the lines for the platform being built (about a third of the file) and
-  writes them into a generated source file as a byte array, which `Input` loads with
-  `SDL_GameControllerAddMappingsFromRW` before opening any pad. A byte array, not a string literal,
+  600 KB) is in `engine/extern/SDL_GameControllerDB/` and is **compiled into the engine**: a build
+  step (`engine/cmake/GamepadDb.cmake`) keeps the lines for the platform being built (about a third
+  of the file) and writes them into a generated source file as a byte array, which `Input` loads
+  with `SDL_GameControllerAddMappingsFromRW` before opening any pad. A byte array, not a string literal,
   because MSVC caps string literals at 64 KB. Packaged games get it with no file to ship. A
   `gamecontrollerdb.txt` next to the executable, and SDL's own `SDL_GAMECONTROLLERCONFIG`
   environment variable, still add or override mappings for pads the database doesn't know.
@@ -110,7 +110,8 @@ gold, a camera with one target, `player.wren` reading the keyboard and mouse dir
 - **Input:** `player.wren` reads its player's actions and `input.aim` instead of keys and the mouse;
   all of Dungeon's controls go into `dungeon.inputmap`.
 - **Players:** `GameState.players` replaces `GameState.player`; each player picks a hero on the select
-  screen ("press A to join"). Health and potions per player.
+  screen ("press A to join"), up to 4. Health, potions, gold and every other inventory item are each
+  player's own.
 - **Camera:** one shared screen. It frames every living hero, zooms out up to a limit, and heroes
   can't walk off it (a leash that holds them at the edge).
 - **Aiming with a stick:** right stick aims, with light aim assist towards the nearest enemy in the
@@ -119,6 +120,7 @@ gold, a camera with one target, `player.wren` reading the keyboard and mouse dir
   health scale with the player count.
 - **Death:** a downed hero can be revived by another standing next to them for a few seconds; the
   run ends when everyone is down.
+- **Shop:** each player buys with their own gold; the shop serves whoever opened it.
 - **HUD and menus:** a small health and potion panel per player in their corner; menus driven by
   `ui_*` actions so any pad can work them; pause from any player.
 
@@ -295,7 +297,14 @@ Player: peer  isLocal
 
 About 4–5 weeks.
 
-## Open questions
+## Decisions
 
-- Dungeon co-op: shared gold, or each player's own? Revive (as above) or spectate until the next wave?
-- Max players: 4?
+- Phase 0 first, then phase 1 (decided 2026-12-22).
+- One player per device: keyboard and mouse is one player; each further player needs a gamepad.
+- Input map: Godot's model, stored as an asset that the project settings point at.
+- Dungeon co-op: gold and all inventory per player, revive, at most 4 players.
+- SDL_net and the controller database: the copies devl uses.
+
+## Progress
+
+- [x] Several gamepads, embedded controller database, rumble, light bar, script API (phase 0, step 1)

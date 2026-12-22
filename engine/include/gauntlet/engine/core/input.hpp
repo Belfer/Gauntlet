@@ -108,29 +108,51 @@ ENUM(Key,
 	Z = 90
 );
 
+// The kind of pad, for button prompts and colours (SDL's guess from the device).
+ENUM(GamepadType,
+	UNKNOWN = 0,
+	XBOX = 1,
+	PLAYSTATION = 2,
+	NINTENDO = 3,
+	OTHER = 4
+);
+
 class Input
 {
 public:
-	/// <summary>
-	/// Returns the current floating-point value of a given gamepad axis.
-	/// </summary>
-	/// <param name="button">The ID of the axis to check.</param>
-	/// <returns>The current value of the given axis. For the possible ranges per axis, see the documentation of xs::input::gamepad_axis.</returns>
+	// --- Gamepads ---
+	// Up to MAX_GAMEPADS pads, each in a numbered slot (0..7) that it keeps while connected. A pad
+	// that comes back after being unplugged gets its old slot again if that slot is still free.
+	// SDL's controller database is built in (see engine/extern/SDL_GameControllerDB); a
+	// gamecontrollerdb.txt next to the executable adds mappings on top.
+	static constexpr int MAX_GAMEPADS = 8;
+
+	static int GetGamepadCount();                 // connected pads
+	static bool IsGamepadConnected(int pad);
+	static const char* GetGamepadName(int pad);   // "" if none
+	static GamepadType GetGamepadType(int pad);
+	// True for the one frame in which a pad was plugged in or unplugged (pads connected at
+	// start-up count as plugged in on the first frame).
+	static bool GamepadConnectedThisFrame(int pad);
+	static bool GamepadDisconnectedThisFrame(int pad);
+
+	// One pad. Sticks go -1..1 with up and right positive, triggers 0..1. No deadzone is applied
+	// here; the input map applies each action's own.
+	static float GetPadAxis(GamepadAxis axis, int pad);
+	static bool GetPadButton(GamepadButton button, int pad);
+	static bool GetPadButtonOnce(GamepadButton button, int pad);
+
+	// Any pad: the axis value furthest from zero, a button held or just pressed on any of them.
 	static float GetAxis(GamepadAxis axis);
-
-	/// <summary>
-	/// Checks and returns whether a given gamepad button is currently being held down.
-	/// </summary>
-	/// <param name="button">The ID of the button to check.</param>
-	/// <returns>true if the given button is being held down; false otherwise.</returns>
 	static bool GetButton(GamepadButton button);
-
-	/// <summary>
-	/// Checks and returns whether a given gamepad button is being pressed in the current frame without having been pressed in the previous frame.
-	/// </summary>
-	/// <param name="button">The ID of the button to check.</param>
-	/// <returns>true if the given button is being pressed in this frame and not in the previous; false otherwise.</returns>
 	static bool GetButtonOnce(GamepadButton button);
+
+	// Rumble: each motor 0..1, for the given seconds (a new call replaces the old one).
+	static void RumblePad(int pad, float low, float high, float seconds);
+	// The light bar of pads that have one (DualShock 4, DualSense), r, g and b 0..1.
+	static void SetPadLight(int pad, float r, float g, float b);
+
+	// --- Keyboard and mouse ---
 
 	/// <summary>
 	/// Checks and returns whether a given keyboard key is currently being held down.
@@ -201,26 +223,6 @@ public:
 	/// </summary>
 	/// <param name="index">The array index of the touch point to check.</param>
 	static float GetTouchY(int index);
-
-	/// <summary>
-	/// Turns on vibration for the left and right motor if the used controller supports this
-	/// </summary>
-	/// <param name="lightRumble">Value between 0 (off) and 1 (max rotation) for the left motor</param>
-	/// <param name="heavyRumble">Value between 0 (off) and 1 (max rotation) for the right motor</param>
-	static void SetPadVibration(int leftRumble, int rightRumble);
-
-	/// <summary>
-	/// Sets the color value for the lightbar on Dualshock controllers (4 and up)
-	/// <para> Currently only implemented for the PS5 and dualshock 4+ controllers</para>
-	/// </summary>
-	/// <param name="r, g, b"> The new coulour values in RGB format ranging between 0 and 255</param>
-	static void SetPadLightbarColor(float r, float g, float b);
-
-	/// <summary>
-	/// Turns off the light bar
-	/// <para> Currently only implemented for the PS5 and dualshock 4+ controllers</para> 
-	/// </summary>
-	static void ResetPadLightbarColor();
 
 	/// The editor's Game panel: mouse positions are reported relative to (x, y), and while
 	/// active is false (the panel is not focused) keys, buttons and the gamepad read as released.

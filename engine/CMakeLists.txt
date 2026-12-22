@@ -47,6 +47,11 @@ add_subdirectory (extern)
 set (CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 add_subdirectory (wren)
 
+# SDL's controller mappings, compiled in (Input loads them before opening any pad).
+include (GamepadDb)
+add_library (gamepad_db STATIC)
+gauntlet_embed_gamepad_db (gamepad_db "${CMAKE_CURRENT_SOURCE_DIR}/extern/SDL_GameControllerDB/gamecontrollerdb.txt")
+
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # Setup common engine sources
@@ -103,7 +108,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/gameobject.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm ImWren::Debugger imgui file_embed)
+set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm ImWren::Debugger imgui file_embed gamepad_db)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"

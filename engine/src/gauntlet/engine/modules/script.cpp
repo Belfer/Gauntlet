@@ -1358,9 +1358,28 @@ void Script::BindApi()
 
 		Script::BeginClass("Input");
 		{
+			// Gamepads: a pad number (0..7) picks one pad; without one, any pad.
+			Script::BindCFunction(true, "maxGamepads", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Input::MAX_GAMEPADS); });
+			Script::BindFunction<decltype(&Input::GetGamepadCount), &Input::GetGamepadCount>(true, "gamepadCount");
+			Script::BindFunction<decltype(&Input::IsGamepadConnected), &Input::IsGamepadConnected>(true, "isGamepadConnected(_)");
+			Script::BindFunction<decltype(&Input::GetGamepadName), &Input::GetGamepadName>(true, "gamepadName(_)");
+			Script::BindCFunction(true, "gamepadType(_)", [](WrenVM* vm)
+			{
+				static const char* const s_types[] = { "unknown", "xbox", "playstation", "nintendo", "other" };
+				ScriptArg<const char*>::Set(vm, 0, s_types[(i32)Input::GetGamepadType(ScriptArg<i32>::Get(vm, 1))]);
+			});
+			Script::BindFunction<decltype(&Input::GamepadConnectedThisFrame), &Input::GamepadConnectedThisFrame>(true, "gamepadConnected(_)");
+			Script::BindFunction<decltype(&Input::GamepadDisconnectedThisFrame), &Input::GamepadDisconnectedThisFrame>(true, "gamepadDisconnected(_)");
+
 			Script::BindFunction<decltype(&Input::GetAxis), &Input::GetAxis>(true, "getAxis(_)");
 			Script::BindFunction<decltype(&Input::GetButton), &Input::GetButton>(true, "getButton(_)");
 			Script::BindFunction<decltype(&Input::GetButtonOnce), &Input::GetButtonOnce>(true, "getButtonOnce(_)");
+			Script::BindFunction<decltype(&Input::GetPadAxis), &Input::GetPadAxis>(true, "getAxis(_,_)");
+			Script::BindFunction<decltype(&Input::GetPadButton), &Input::GetPadButton>(true, "getButton(_,_)");
+			Script::BindFunction<decltype(&Input::GetPadButtonOnce), &Input::GetPadButtonOnce>(true, "getButtonOnce(_,_)");
+
+			Script::BindFunction<decltype(&Input::RumblePad), &Input::RumblePad>(true, "rumble(_,_,_,_)");
+			Script::BindFunction<decltype(&Input::SetPadLight), &Input::SetPadLight>(true, "setPadLight(_,_,_,_)");
 
 			Script::BindFunction<decltype(&Input::GetKey), &Input::GetKey>(true, "getKey(_)");
 			Script::BindFunction<decltype(&Input::GetKeyOnce), &Input::GetKeyOnce>(true, "getKeyOnce(_)");
@@ -1375,10 +1394,6 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Input::GetTouchId), &Input::GetTouchId>(true, "getTouchId(_)");
 			Script::BindFunction<decltype(&Input::GetTouchX), &Input::GetTouchX>(true, "getTouchX(_)");
 			Script::BindFunction<decltype(&Input::GetTouchY), &Input::GetTouchY>(true, "getTouchY(_)");
-
-			Script::BindFunction<decltype(&Input::SetPadVibration), &Input::SetPadVibration>(true, "setPadVibration(_,_)");
-			Script::BindFunction<decltype(&Input::SetPadLightbarColor), &Input::SetPadLightbarColor>(true, "setPadLightbarColor(_,_,_)");
-			Script::BindFunction<decltype(&Input::ResetPadLightbarColor), &Input::ResetPadLightbarColor>(true, "resetPadLightbarColor()");
 		}
 		Script::EndClass();
 
