@@ -711,6 +711,20 @@ void Physics::SetCharacterControllerMatrix(const PhysicsHandle characterControll
     characterController_impl.ghostObject->setWorldTransform(ConvertMat4(matrix));
 }
 
+void Physics::SetCharacterControllerSolid(const PhysicsHandle characterController, bool solid)
+{
+    const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
+    const CharacterControllerInfo defaults;
+    // Debris: the level collides with it, characters don't.
+    const int group = solid ? (int)defaults.collisionGroup : (int)CollisionFlags::DEBRIS;
+    const int mask = solid ? (int)defaults.collisionMask : (int)(CollisionFlags::DEFAULT | CollisionFlags::STATIC);
+    btBroadphaseProxy* proxy = characterController_impl.ghostObject->getBroadphaseHandle();
+    if (proxy && proxy->m_collisionFilterGroup == group && proxy->m_collisionFilterMask == mask)
+        return;
+    g_dynamicsWorld->removeCollisionObject(characterController_impl.ghostObject);
+    g_dynamicsWorld->addCollisionObject(characterController_impl.ghostObject, group, mask);
+}
+
 void Physics::SetCharacterControllerMove(const PhysicsHandle characterController, const Vec3& move)
 {
     const auto& characterController_impl = GetImpl(characterController, g_characterControllers);

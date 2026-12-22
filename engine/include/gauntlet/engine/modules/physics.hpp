@@ -135,6 +135,9 @@ public:
 	static void SetCharacterControllerVelocity(const PhysicsHandle characterController, const Vec3& velocity);
 	static void SetCharacterControllerRotation(const PhysicsHandle characterController, const Quat& rotation);
 	static void CharacterControllerApplyImpulse(const PhysicsHandle characterController, const Vec3& impulse);
+	// Not solid: the capsule still stands on the level but other characters pass through it
+	// (and casts for characters miss it), like a body lying on the floor.
+	static void SetCharacterControllerSolid(const PhysicsHandle characterController, bool solid);
 
 private:
 	friend class Runtime;

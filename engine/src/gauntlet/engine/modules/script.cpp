@@ -1986,6 +1986,8 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&CharacterController::SetLinearVelocity), &CharacterController::SetLinearVelocity>(false, "linearVelocity=(_)");
 			Script::BindFunction<decltype(&CharacterController::SetRotation), &CharacterController::SetRotation>(false, "rotation=(_)");
 			Script::BindFunction<decltype(&CharacterController::ApplyImpulse), &CharacterController::ApplyImpulse>(false, "applyImpulse(_)");
+			Script::BindFunction<decltype(&CharacterController::IsSolid), &CharacterController::IsSolid>(false, "solid");
+			Script::BindFunction<decltype(&CharacterController::SetSolid), &CharacterController::SetSolid>(false, "solid=(_)");
 		}
 		Script::EndClass();
 

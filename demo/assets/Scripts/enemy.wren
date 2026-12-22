@@ -38,6 +38,12 @@ class Enemy is Character {
 
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
+        // A body on the floor doesn't block the hero (the boss can rise again: solid once more).
+        if (newState == EnemyState.dead) {
+            controller.solid = false
+        } else if (oldState == EnemyState.dead) {
+            controller.solid = true
+        }
     }
 
     // Health bar placement and style, read by the HUD.
