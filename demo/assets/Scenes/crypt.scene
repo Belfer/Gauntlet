@@ -37555,6 +37555,2493 @@
                         "z": 0.0
                     }
                 }
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000322
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484824,
+                            "data": {
+                                "position": {
+                                    "x": 4.04925994903753,
+                                    "y": 0.0,
+                                    "z": 17.077876215115865
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.9996147844971232,
+                                    "z": 0.0,
+                                    "w": 0.027753965748518374
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484825,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484826,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484827,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000323
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484828,
+                            "data": {
+                                "position": {
+                                    "x": 5.009200083149391,
+                                    "y": 0.0,
+                                    "z": 17.173198864929336
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.45733999007973647,
+                                    "z": 0.0,
+                                    "w": -0.8892919281506307
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484829,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_small_barrel_small_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484830,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484831,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000324
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484832,
+                            "data": {
+                                "position": {
+                                    "x": 3.1824411146140896,
+                                    "y": 0.0,
+                                    "z": 17.123487766370253
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.6544648028416283,
+                                    "z": 0.0,
+                                    "w": -0.7560924691077597
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484833,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_small_barrel_small_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484834,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484835,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000325
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484836,
+                            "data": {
+                                "position": {
+                                    "x": 20.049805832919077,
+                                    "y": 0.0,
+                                    "z": 40.97782287882564
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.9959179130087245,
+                                    "z": 0.0,
+                                    "w": 0.09026356157579234
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484837,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484838,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484839,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000326
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484840,
+                            "data": {
+                                "position": {
+                                    "x": 21.09609045470092,
+                                    "y": 0.0,
+                                    "z": 41.05862294624455
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.2948981074595997,
+                                    "z": 0.0,
+                                    "w": 0.9555287050720906
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484841,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/keg_keg_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484842,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484843,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000327
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484844,
+                            "data": {
+                                "position": {
+                                    "x": 19.131797569570768,
+                                    "y": 0.0,
+                                    "z": 41.0947646121848
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.24218149968857308,
+                                    "z": 0.0,
+                                    "w": 0.9702309628168923
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484845,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484846,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484847,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000328
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484848,
+                            "data": {
+                                "position": {
+                                    "x": 13.5,
+                                    "y": 0.0,
+                                    "z": 4.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000329
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484849,
+                            "data": {
+                                "position": {
+                                    "x": 2.5,
+                                    "y": 0.0,
+                                    "z": 8.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000330
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484850,
+                            "data": {
+                                "position": {
+                                    "x": 12.334256184719631,
+                                    "y": 0.0,
+                                    "z": 8.736397799010623
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": -0.7071067811865475
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000331
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484851,
+                            "data": {
+                                "position": {
+                                    "x": 28.603033108794282,
+                                    "y": 0.0,
+                                    "z": 8.133066891084939
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000332
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484852,
+                            "data": {
+                                "position": {
+                                    "x": 45.5,
+                                    "y": 0.0,
+                                    "z": 8.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000333
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484853,
+                            "data": {
+                                "position": {
+                                    "x": 2.5,
+                                    "y": 0.0,
+                                    "z": 12.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000334
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484854,
+                            "data": {
+                                "position": {
+                                    "x": 16.0,
+                                    "y": 0.0,
+                                    "z": 13.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    },
+                    {
+                        "name": "narrow",
+                        "value": {
+                            "x": 1.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000335
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484855,
+                            "data": {
+                                "position": {
+                                    "x": 45.5,
+                                    "y": 0.0,
+                                    "z": 12.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000336
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484856,
+                            "data": {
+                                "position": {
+                                    "x": 13.5,
+                                    "y": 0.0,
+                                    "z": 16.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000337
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484857,
+                            "data": {
+                                "position": {
+                                    "x": 18.5,
+                                    "y": 0.0,
+                                    "z": 16.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000338
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484858,
+                            "data": {
+                                "position": {
+                                    "x": 39.51386043340789,
+                                    "y": 0.0,
+                                    "z": 16.6952021390683
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000339
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484859,
+                            "data": {
+                                "position": {
+                                    "x": 45.5,
+                                    "y": 0.0,
+                                    "z": 17.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000340
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484860,
+                            "data": {
+                                "position": {
+                                    "x": 6.5,
+                                    "y": 0.0,
+                                    "z": 20.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    },
+                    {
+                        "name": "narrow",
+                        "value": {
+                            "x": 1.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000341
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484861,
+                            "data": {
+                                "position": {
+                                    "x": 9.5,
+                                    "y": 0.0,
+                                    "z": 20.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    },
+                    {
+                        "name": "narrow",
+                        "value": {
+                            "x": 1.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000342
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484862,
+                            "data": {
+                                "position": {
+                                    "x": 31.570147497473087,
+                                    "y": 0.0,
+                                    "z": 20.173608194188038
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000343
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484863,
+                            "data": {
+                                "position": {
+                                    "x": 35.806791333183796,
+                                    "y": 0.0,
+                                    "z": 19.850531340849148
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000344
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484864,
+                            "data": {
+                                "position": {
+                                    "x": 40.771751837654804,
+                                    "y": 0.0,
+                                    "z": 19.243764249452077
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000345
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484865,
+                            "data": {
+                                "position": {
+                                    "x": 45.5,
+                                    "y": 0.0,
+                                    "z": 20.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000346
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484866,
+                            "data": {
+                                "position": {
+                                    "x": 18.5,
+                                    "y": 0.0,
+                                    "z": 24.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000347
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484867,
+                            "data": {
+                                "position": {
+                                    "x": 39.51821950254026,
+                                    "y": 0.0,
+                                    "z": 24.462357391683675
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": -0.7071067811865475
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000348
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484868,
+                            "data": {
+                                "position": {
+                                    "x": 45.5,
+                                    "y": 0.0,
+                                    "z": 23.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000349
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484869,
+                            "data": {
+                                "position": {
+                                    "x": 2.5,
+                                    "y": 0.0,
+                                    "z": 28.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000350
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484870,
+                            "data": {
+                                "position": {
+                                    "x": 13.5,
+                                    "y": 0.0,
+                                    "z": 27.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000351
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484871,
+                            "data": {
+                                "position": {
+                                    "x": 2.5,
+                                    "y": 0.0,
+                                    "z": 31.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000352
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484872,
+                            "data": {
+                                "position": {
+                                    "x": 18.5,
+                                    "y": 0.0,
+                                    "z": 32.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000353
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484873,
+                            "data": {
+                                "position": {
+                                    "x": 40.28200061289502,
+                                    "y": 0.0,
+                                    "z": 31.950752436244326
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000354
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484874,
+                            "data": {
+                                "position": {
+                                    "x": 57.5,
+                                    "y": 0.0,
+                                    "z": 31.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000355
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484875,
+                            "data": {
+                                "position": {
+                                    "x": 56.676624949444786,
+                                    "y": 0.0,
+                                    "z": 32.761099969413884
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": -0.7071067811865475
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000356
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484876,
+                            "data": {
+                                "position": {
+                                    "x": 3.594472568780375,
+                                    "y": 0.0,
+                                    "z": 36.4833764813333
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000357
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484877,
+                            "data": {
+                                "position": {
+                                    "x": 18.5,
+                                    "y": 0.0,
+                                    "z": 36.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000358
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484878,
+                            "data": {
+                                "position": {
+                                    "x": 2.55,
+                                    "y": 0.0,
+                                    "z": 41.45
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.9238795325112867,
+                                    "z": 0.0,
+                                    "w": 0.38268343236508984
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "corner"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000359
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484879,
+                            "data": {
+                                "position": {
+                                    "x": 12.0,
+                                    "y": 0.0,
+                                    "z": 41.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000360
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484880,
+                            "data": {
+                                "position": {
+                                    "x": 13.5,
+                                    "y": 0.0,
+                                    "z": 40.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000361
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484881,
+                            "data": {
+                                "position": {
+                                    "x": 37.0,
+                                    "y": 0.0,
+                                    "z": 41.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000362
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484882,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": 0.0,
+                                    "z": 41.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000363
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484883,
+                            "data": {
+                                "position": {
+                                    "x": 41.5,
+                                    "y": 0.0,
+                                    "z": 40.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000364
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484884,
+                            "data": {
+                                "position": {
+                                    "x": 48.0,
+                                    "y": 0.0,
+                                    "z": 41.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000365
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484885,
+                            "data": {
+                                "position": {
+                                    "x": 46.5,
+                                    "y": 0.0,
+                                    "z": 39.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7071067811865476,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000366
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484886,
+                            "data": {
+                                "position": {
+                                    "x": 57.45,
+                                    "y": 0.0,
+                                    "z": 41.45
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.9238795325112867,
+                                    "z": 0.0,
+                                    "w": 0.38268343236508984
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "corner"
+                    }
+                ],
+                "folder": "Dressing"
             }
         ],
         "emptyFolders": []

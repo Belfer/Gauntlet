@@ -31016,6 +31016,526 @@
                         "z": 0.0
                     }
                 }
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000269
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484612,
+                            "data": {
+                                "position": {
+                                    "x": 40.14775627305437,
+                                    "y": 0.0,
+                                    "z": 10.85831070627609
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7657110576631682,
+                                    "z": 0.0,
+                                    "w": -0.6431847138826858
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484613,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484614,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484615,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000270
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484616,
+                            "data": {
+                                "position": {
+                                    "x": 39.070166271299065,
+                                    "y": 0.0,
+                                    "z": 10.792252955815988
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.9748042585345191,
+                                    "z": 0.0,
+                                    "w": 0.22306200380828298
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484617,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/keg_keg_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484618,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484619,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000271
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484620,
+                            "data": {
+                                "position": {
+                                    "x": 41.095794851469655,
+                                    "y": 0.0,
+                                    "z": 10.952721834292811
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.5312423829891523,
+                                    "z": 0.0,
+                                    "w": 0.8472198832156896
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484621,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/keg_keg_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484622,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484623,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000272
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484624,
+                            "data": {
+                                "position": {
+                                    "x": 3.9405199548298406,
+                                    "y": 0.0,
+                                    "z": 34.77046444244089
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.7090802688621889,
+                                    "z": 0.0,
+                                    "w": 0.7051277702021995
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484625,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484626,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484627,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
+            },
+            {
+                "name": "Barrel",
+                "className": "Barrel",
+                "entity": {
+                    "id": 7400000000000000273
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484628,
+                            "data": {
+                                "position": {
+                                    "x": 3.195688982709596,
+                                    "y": 0.0,
+                                    "z": 34.76623208905593
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.8756392972067915,
+                                    "z": 0.0,
+                                    "w": -0.4829656521815981
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484629,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/keg_keg_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484630,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484631,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.5,
+                                    "y": 0.5,
+                                    "z": 0.5
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/Barrel.gameobject",
+                "properties": [],
+                "folder": "Props"
             }
         ],
         "emptyFolders": []

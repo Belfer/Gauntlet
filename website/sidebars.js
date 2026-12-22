@@ -31,6 +31,7 @@ module.exports = {
         'guides/assets-and-materials',
         'guides/physics',
         'guides/audio',
+        'guides/input',
         'guides/debugging',
         'guides/profiler',
       ],

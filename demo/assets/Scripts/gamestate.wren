@@ -218,6 +218,7 @@ class GameState {
         __enemies = []
         __projectiles = []
         __interactables = []
+        __breakables = []
         __named = {}
         __player = null
         __camera = null
@@ -373,6 +374,14 @@ class GameState {
             if (e.health > 0) n = n + 1
         }
         return n
+    }
+
+    // Barrels and other things the hero's attacks smash (Barrel in interactables.wren).
+    static breakables { __breakables }
+    static addBreakable(o) { __breakables.add(o) }
+    static removeBreakable(o) {
+        var i = __breakables.indexOf(o)
+        if (i >= 0) __breakables.removeAt(i)
     }
 
     static addInteractable(o) { __interactables.add(o) }

@@ -4,6 +4,7 @@ import "player" for Player, PlayerState
 import "enemy" for Enemy
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "interactables" for Barrel
 
 // A highlander with a claymore, unlocked by beating the Unchained. Slow, wide swings that
 // cut through every skeleton in front of him (the third spins all the way round), and on
@@ -215,6 +216,7 @@ class Highlander is Player {
                     }
                 }
             }
+            if (Barrel.smashArc(transform.position, fwd, swingReach, swingArc)) Fx.hitStop(0.04)
             if (any) {
                 guard(guardTime)
                 Sfx.at("hit", transform.position, 1, isFinisher ? 0.7 : 0.85)
@@ -323,6 +325,7 @@ class Highlander is Player {
                     }
                 }
             }
+            Barrel.smashAround(transform.position, whirlRadius, forward)
             Sfx.at(any ? "hit" : "swing", transform.position, any ? 0.8 : 0.5, Fx.rng.float(0.8, 1.1))
             if (any) {
                 guard(whirlGuardTime)

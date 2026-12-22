@@ -336,14 +336,28 @@ template <typename TCmp>
 class ComponentId : public IComponentId
 {
 public:
+    // The component type's bit in a ComponentMask.
+    static SizeType Index()
+    {
+        static const SizeType s_id = (SizeType)NextId();
+        GAUNTLET_ENSURE(s_id < ECS_MAX_COMPONENTS);
+        return s_id;
+    }
+
     static const ComponentMask& Mask()
     {
-        static const EntityId s_id = NextId();
-        GAUNTLET_ENSURE(s_id < ECS_MAX_COMPONENTS);
-
-        static const ComponentMask s_mask((EntityId)1 << s_id);
+        static const ComponentMask s_mask((EntityId)1 << Index());
         return s_mask;
     }
+};
+
+// What the entity manager keeps per entity slot: the component mask, and where each of the
+// entity's components is in its type's pool (indexed by ComponentId::Index), so getting a
+// component is an array read instead of a search.
+struct EntityRecord
+{
+    ComponentMask mask;
+    u32 cmpIdx[ECS_MAX_COMPONENTS];
 };
 
 struct ComponentHandle
@@ -382,7 +396,7 @@ public:
     static void Initialize()
     {
         // Reserve the default number of entities for each registries
-        GetCmpMaskMap().reserve(ECS_POOL_SIZE);
+        GetSlotMap().reserve(ECS_POOL_SIZE);
         GetCmpHandles().reserve(ECS_POOL_SIZE);
 
         // Reserve the max number of components for each pool entry
@@ -435,14 +449,18 @@ public:
         GAUNTLET_ENSURE(!IsValid(Entity(id)));
 
         // Setup entity
-        Entity& entity = GetEntities().New();
+        const SizeType slot = GetEntities().GetFreeIndex();
+        Entity& entity = GetEntities().New(slot);
 
         GAUNTLET_ENSURE(entity.m_id == INVALID_ENTITY_ID);
         entity.m_id = id;
 
         // Update registries
-        if (GetCmpMaskMap().find(entity.GetId()) == GetCmpMaskMap().end())
-            GetCmpMaskMap().insert(std::make_pair(entity.GetId(), ComponentMask()));
+        auto& records = GetRecords();
+        if (records.size() < GetEntities().GetSize())
+            records.resize(GetEntities().GetSize());
+        records[slot].mask.reset();
+        GetSlotMap()[entity.GetId()] = slot;
 
         if (GetCmpHandles().find(entity.GetId()) == GetCmpHandles().end())
             GetCmpHandles().insert(std::make_pair(entity.GetId(), Pool<ComponentHandle>(ComponentHandle(), ECS_MAX_COMPONENTS)));
@@ -478,20 +496,23 @@ public:
     /// </summary>
     /// <typeparam name="...TCmps">Components to check for.</typeparam>
     /// <param name="callback">Callback to invoke.</param>
-    template <typename ... TCmps>
-    static void ForEach(typename meta::identity<ForEachCallback<TCmps...>>::type callback)
+    template <typename ... TCmps, typename TCallback>
+    static void ForEach(TCallback&& callback)
     {
-        const ComponentMask& cmpMask = GetComponentMask<TCmps...>();
+        const ComponentMask cmpMask = GetComponentMask<TCmps...>();
 
+        // Walk the entity slots and their records side by side: no lookups by id. The sizes
+        // are read again each step, since a callback may create entities.
         auto& entities = GetEntities();
+        auto& records = GetRecords();
         for (SizeType i = 0; i < entities.GetSize(); i++)
         {
             if (!entities.IsUsed(i))
                 continue;
 
-            auto& entity = entities.Get(i);
-            if (HasMask(GetComponentMask(entity), cmpMask))
-                Unpack<TCmps...>(entity, callback);
+            const EntityRecord& record = records[i];
+            if (HasMask(record.mask, cmpMask))
+                callback(entities.Get(i), GetPool<TCmps>().Get(record.cmpIdx[ComponentId<TCmps>::Index()])...);
         }
     }
 
@@ -505,7 +526,24 @@ private:
     /// <returns>True if entity is valid.</returns>
     static bool IsValid(const Entity& entity)
     {
-        return GetEntities().IsUsed(entity);
+        return entity.GetId() != INVALID_ENTITY_ID && GetSlotMap().find(entity.GetId()) != GetSlotMap().end();
+    }
+
+    /// <summary>
+    /// The record of a valid entity: its mask and where its components are. An invalid entity
+    /// gets an empty record (no components).
+    /// </summary>
+    static EntityRecord& GetRecord(const Entity& entity)
+    {
+        auto it = GetSlotMap().find(entity.GetId());
+        if (it == GetSlotMap().end())
+        {
+            GAUNTLET_ASSERT(false, "Entity is not valid!");
+            static EntityRecord s_empty{};
+            s_empty.mask.reset();
+            return s_empty;
+        }
+        return GetRecords()[it->second];
     }
 
     /// <summary>
@@ -519,12 +557,7 @@ private:
     {
         GAUNTLET_ENSURE(IsValid(entity));
 
-        // Get component masks
-        const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
-        const ComponentMask& entityCmpMask = GetComponentMask(entity);
-
-        // True if its subset
-        return HasMask(entityCmpMask, cmpMask);
+        return GetRecord(entity).mask.test(ComponentId<TCmp>::Index());
     }
 
     /// <summary>
@@ -550,6 +583,7 @@ private:
         TCmp& cmp = cmpPool.New(cmpIdx);
         new (&cmp) TCmp();
         cmp.m_entity = entity;
+        GetRecord(entity).cmpIdx[ComponentId<TCmp>::Index()] = (u32)cmpIdx;
 
         // Update component handle
         bool found = false;
@@ -593,28 +627,7 @@ private:
         GAUNTLET_ENSURE(IsValid(entity));
         GAUNTLET_ENSURE(HasComponent<TCmp>(entity));
 
-        // Get component masks
-        const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
-
-        // Get component pool
-        Pool<TCmp>& cmpPool = GetPool<TCmp>();
-
-        // Get component
-        auto& cmpHandles = GetComponentHandles(entity);
-        for (SizeType i = 0; i < cmpHandles.GetSize(); i++)
-        {
-            if (!cmpHandles.IsUsed(i))
-                continue;
-
-            auto& cmpHandle = cmpHandles.Get(i);
-            if (HasMask(cmpHandle.mask, cmpMask))
-            {
-                return cmpPool.Get(cmpHandle.idx);
-            }
-        }
-
-        GAUNTLET_ASSERT(false, "Critical error!");
-        throw;
+        return GetPool<TCmp>().Get(GetRecord(entity).cmpIdx[ComponentId<TCmp>::Index()]);
     }
 
     /// <summary>
@@ -721,8 +734,10 @@ private:
 
         // Update registries
         GetCmpHandles().erase(entity.GetId());
-        GetCmpMaskMap().erase(entity.GetId());
-        GetEntities().Remove(entity);
+        const auto slotIt = GetSlotMap().find(entity.GetId());
+        const SizeType slot = slotIt->second;
+        GetSlotMap().erase(slotIt);
+        GetEntities().Remove(slot);
 
         entity.m_id = INVALID_ENTITY_ID;
     }
@@ -748,10 +763,7 @@ private:
     static ComponentMask& GetComponentMask(const Entity& entity)
     {
         GAUNTLET_ENSURE(IsValid(entity));
-        auto it = GetCmpMaskMap().find(entity.GetId());
-        GAUNTLET_ENSURE(it != GetCmpMaskMap().end());
-
-        return it->second;
+        return GetRecord(entity).mask;
     }
 
     static Pool<ComponentHandle>& GetComponentHandles(const Entity& entity)
@@ -802,18 +814,26 @@ private:
     template <typename TCmp>
     static Pool<TCmp>& GetPool()
     {
+        // Pools are never deleted: look the pool up once per type.
+        static Pool<TCmp>* s_pool = CreatePool<TCmp>();
+        return *s_pool;
+    }
+
+    template <typename TCmp>
+    static Pool<TCmp>* CreatePool()
+    {
         const ComponentMask& cmpMask = ComponentId<TCmp>::Mask();
         Pool<TCmp>* pPool;
 
         if (GetCmpPoolMap().find(cmpMask) != GetCmpPoolMap().end())
         {
             pPool = static_cast<Pool<TCmp>*>(GetCmpPoolMap()[cmpMask]);
-            return *pPool;
+            return pPool;
         }
 
         pPool = new Pool<TCmp>(TCmp(), ECS_POOL_SIZE);
         GetCmpPoolMap()[cmpMask] = pPool;
-        return *pPool;
+        return pPool;
     }
 
 private:
@@ -823,10 +843,19 @@ private:
         return s_entities;
     }
 
-    static HashMap<EntityId, ComponentMask>& GetCmpMaskMap()
+    // Per entity slot (parallel to GetEntities()): the mask and component indices. A deque, so
+    // growing it never moves a record.
+    static std::deque<EntityRecord>& GetRecords()
     {
-        static HashMap<EntityId, ComponentMask> s_cmpMaskMap;
-        return s_cmpMaskMap;
+        static std::deque<EntityRecord> s_records;
+        return s_records;
+    }
+
+    // Entity id -> its slot in GetEntities().
+    static HashMap<EntityId, SizeType>& GetSlotMap()
+    {
+        static HashMap<EntityId, SizeType> s_slotMap;
+        return s_slotMap;
     }
 
     static HashMap<EntityId, Pool<ComponentHandle>>& GetCmpHandles()

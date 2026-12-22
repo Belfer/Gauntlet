@@ -11,6 +11,7 @@ import "shop" for Shop
 import "waves" for Waves
 import "tutorial" for Tutorial
 import "settings" for Settings
+import "dressing" for Dresser
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -440,6 +441,7 @@ class Director {
     // --- Frame ---
 
     static update() {
+        Dresser.update()
         var dt = Time.unscaledDeltaTime
         __t = __t + dt
         __clock = __clock + dt

@@ -18,6 +18,7 @@
 #include "gauntlet/editor/views/launcher_view.hpp"
 #include <gauntlet/engine/modules/script_debug.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
+#include <gauntlet/engine/core/input_map.hpp>
 
 #include <gauntlet/engine/core/time.hpp>
 #include <gauntlet/engine/core/version.hpp>
@@ -136,6 +137,7 @@ static void TogglePlay()
 	if (playing)
 	{
 		SaveScene();
+		InputMap::LoadProject(); // a fresh map and no players for each run
 		GAUNTLET_LOGI("Play: {}", SceneName(CurrentScene()));
 		GameView::OnPlay();
 		show_game = true;
@@ -146,6 +148,7 @@ static void TogglePlay()
 		paused = false;
 		GameView::OnStop();
 		Audio::StopAll();
+		InputMap::LoadProject();
 		ReloadAll(false);
 	}
 }

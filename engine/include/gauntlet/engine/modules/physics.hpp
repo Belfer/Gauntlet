@@ -128,16 +128,21 @@ public:
 	static void DestroyCollider(const PhysicsHandle collider);
 	static Mat4 GetColliderMatrix(const PhysicsHandle collider);
 	static void SetColliderMatrix(const PhysicsHandle collider, const Mat4& matrix);
+	// The Pose versions take position and rotation directly: no matrix to build or decompose.
+	static void SetColliderPose(const PhysicsHandle collider, const Vec3& position, const Quat& rotation);
 
 	static PhysicsHandle CreateRigidBody(const RigidBodyInfo& info);
 	static void DestroyRigidBody(const PhysicsHandle rigidBody);
 	static Mat4 GetRigidBodyMatrix(const PhysicsHandle rigidBody);
+	static void GetRigidBodyPose(const PhysicsHandle rigidBody, Vec3& position, Quat& rotation);
 	static void SetRigidBodyMatrix(const PhysicsHandle rigidBody, const Mat4& matrix, bool forceAwake = true);
 
 	static PhysicsHandle CreateCharacterController(const CharacterControllerInfo& info);
 	static void DestroyCharacterController(const PhysicsHandle characterController);
 	static Mat4 GetCharacterControllerMatrix(const PhysicsHandle characterController);
 	static void SetCharacterControllerMatrix(const PhysicsHandle characterController, const Mat4& matrix);
+	static void GetCharacterControllerPose(const PhysicsHandle characterController, Vec3& position, Quat& rotation);
+	static void SetCharacterControllerPose(const PhysicsHandle characterController, const Vec3& position, const Quat& rotation);
 	static void SetCharacterControllerMove(const PhysicsHandle characterController, const Vec3& move);
 	static void SetCharacterControllerVelocity(const PhysicsHandle characterController, const Vec3& velocity);
 	static void SetCharacterControllerRotation(const PhysicsHandle characterController, const Quat& rotation);

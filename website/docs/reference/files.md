@@ -37,6 +37,7 @@ All of Gauntlet's own files are JSON, with sorted keys so diffs stay small.
 | `.material` | A shader and the values of its properties. |
 | `.shader` | GLSL ES, with `#pragma property` lines that declare what a material can set. Shared code goes in `.glsl` files that shaders `#include`. |
 | `.mesh`, `.animation` | Imported from a model (`.fbx`, `.glb` and other formats). |
+| `.inputmap` | An input map: the game's actions and the keys, buttons and sticks that trigger them. See [input and local players](../guides/input.md). |
 | `.wren` | A script. |
 
 See [assets and materials](../guides/assets-and-materials.md).

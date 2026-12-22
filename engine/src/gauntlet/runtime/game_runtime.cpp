@@ -8,6 +8,7 @@
 #include <gauntlet/engine/core/profiler.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/input.hpp>
+#include <gauntlet/engine/core/input_map.hpp>
 #include <gauntlet/engine/core/module.hpp>
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/resource.hpp>
@@ -153,6 +154,7 @@ bool Runtime::Initialize()
 	}
 
 	Input::Initialize(Window::GetDevicePtr());
+	InputMap::LoadProject();
 
 	if (!Graphics::Initialize(Window::GetDevicePtr()))
 	{

@@ -4,7 +4,7 @@ sidebar_label: device
 ---
 
 ```wren
-import "device" for Input, Key, MouseButton, GamepadButton, GamepadAxis, Screen
+import "device" for Input, InputMap, Players, Player, Key, MouseButton, GamepadButton, GamepadAxis, Screen
 ```
 
 Keyboard, mouse, gamepad and touch input, and the window size.
@@ -71,6 +71,21 @@ for (pad in 0...Input.maxGamepads) {
 }
 ```
 
+### Actions
+
+Named actions from the project's input map; see [Input and local players](../../guides/input.md). Each method takes an optional last argument, the device: `Input.keyboardMouse`, a pad number, or `Input.anyDevice` (the default). `Input.noDevice` reads nothing.
+
+| Method | Description |
+|---|---|
+| `Input.isActionPressed(action)` | Held now. |
+| `Input.isActionJustPressed(action)` | Went down this frame. |
+| `Input.isActionJustReleased(action)` | Went up this frame. |
+| `Input.getActionStrength(action)` | 0 to 1; sticks and triggers rise from the action's deadzone. |
+| `Input.getActionAxis(negative, positive)` | `positive`'s strength minus `negative`'s. |
+| `Input.getVector(left, right, down, up)` | A `Vec2` (x right, y up), at most length 1, with a round deadzone. |
+| `Input.deviceThatJustPressed(action)` | The first device that just pressed it, or `Input.noDevice`. |
+| `Input.pressedEvent(device)` | What the device is pressing now as an event (`"key:W"`, `"button:SOUTH"`, `"axis:LEFT_X-"`), or `""`. |
+
 ### Touch
 
 | Method | Description |
@@ -79,6 +94,50 @@ for (pad in 0...Input.maxGamepads) {
 | `Input.getTouchId(index)` | The ID of the touch at `index`, or -1 if there isn't one. The index can change from frame to frame; the ID stays with the finger. |
 | `Input.getTouchX(index)` | The touch's x position, or 0 if there isn't one. |
 | `Input.getTouchY(index)` | The touch's y position, or 0 if there isn't one. |
+
+## InputMap
+
+The project's input map, loaded from the asset the **Input Map** project setting names. Events are text: `"key:W"`, `"mouse:LEFT"`, `"button:SOUTH"`, `"axis:LEFT_X-"` (see the [guide](../../guides/input.md#the-input-map-asset) for every name). All members are static.
+
+| Member | Description |
+|---|---|
+| `InputMap.path` | The asset it was loaded from. |
+| `InputMap.load(path)`, `InputMap.save(path)` | Reads or writes an `.inputmap` asset. |
+| `InputMap.actions` | The actions' names. |
+| `InputMap.hasAction(action)`, `addAction(action)`, `addAction(action, deadzone)`, `removeAction(action)` | |
+| `InputMap.deadzone(action)`, `setDeadzone(action, deadzone)` | |
+| `InputMap.events(action)` | The action's events, as text. |
+| `InputMap.addEvent(action, event)` | Adds an event; false if the text isn't one. |
+| `InputMap.removeEvent(action, event)`, `clearEvents(action)` | |
+| `InputMap.saveOverrides()` | Keeps the player's rebindings (actions that differ from the asset) for the next run. |
+| `InputMap.resetOverrides()` | Back to the asset's events. |
+
+## Players
+
+The local players, one per device (the keyboard and mouse, or a pad). Players are numbered from 0 and keep their number for the session. All members are static.
+
+| Member | Description |
+|---|---|
+| `Players.count`, `Players.max` (settable) | Players in the game, and how many may join (the **Max Players** setting). |
+| `Players.list` | The active players as `Player` objects. |
+| `Players.isActive(player)`, `device(player)`, `isDeviceLost(player)` | `device` is `Input.noDevice` while the player's pad is unplugged. |
+| `Players.playerForDevice(device)` | The player using the device, or -1. |
+| `Players.join(device)` | Adds a player for the device (or returns the one on it); -1 when full. |
+| `Players.leave(player)`, `leaveAll()` | |
+| `Players.joining` (settable) | While on, the join action on a free device adds a player. |
+| `Players.joinAction` (settable) | `"ui_accept"` unless changed. |
+| `Players.joined(player)`, `left(player)`, `deviceLost(player)`, `deviceRestored(player)` | True for one frame. |
+
+## Player
+
+One local player: `Player.new(index)`, or from `Players.list`.
+
+| Member | Description |
+|---|---|
+| `index`, `device`, `isActive`, `isDeviceLost` | |
+| `usesKeyboardMouse`, `usesGamepad` | Which kind of device the player has (aim with the mouse or a stick). |
+| `isActionPressed(action)`, `isActionJustPressed(action)`, `isActionJustReleased(action)`, `getActionStrength(action)`, `getActionAxis(negative, positive)`, `getVector(left, right, down, up)` | The action queries, on this player's device only. |
+| `rumble(low, high, seconds)`, `setPadLight(r, g, b)` | On the player's pad; nothing for the keyboard player. |
 
 ## Key
 
