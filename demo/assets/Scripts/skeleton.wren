@@ -595,7 +595,7 @@ class SkeletonWarrior is SkeletonMelee {
 
     // Tunables: set them on the .gameobject asset or per object in the inspector.
     #!property(type = "float", default = 175, min = 1, max = 500, tip = "Hit points")
-    maxHealth { property("maxHealth") }
+    maxHealth { (property("maxHealth") * GameState.bossScale).round }
     #!property(type = "float", default = 18, min = 0, max = 60, tip = "Damage per hit")
     damage { property("damage") }
     #!property(type = "float", default = 3, min = 0.5, max = 10, tip = "Chase speed (m/s)")

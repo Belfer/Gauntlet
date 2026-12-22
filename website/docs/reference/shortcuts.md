@@ -37,13 +37,28 @@ Open a script by double-clicking a `.wren` file in the asset browser. See [debug
 
 ## The Dungeon sample
 
-| Keys | |
-|---|---|
-| W A S D | Move |
-| Mouse | Aim (the hero faces the cursor) |
-| Left mouse | Attack (Barbarian: click again to chain the combo; Archer and Wizard: hold to keep firing) |
-| Right mouse | Barbarian: block. Archer: dodge roll the way you move. Wizard: force field for 2 s (5 s cooldown) |
-| A / D, Enter | Pick a hero on the start screen (or click one) |
-| E | Use (chests, levers) |
-| Q | Drink a potion |
-| R / Enter | Retry after dying |
+Dungeon reads its controls from its input map (`demo/assets/Input/dungeon.inputmap`, see [input and local players](../guides/input.md)), so they can be changed in the editor.
+
+| Keyboard and mouse | Gamepad | |
+|---|---|---|
+| W A S D | Left stick or d-pad | Move |
+| Mouse | Right stick (with a little aim assist) | Aim (the hero faces the cursor, or where the stick points) |
+| Left mouse | RT or RB | Attack (Barbarian: press again to chain the combo; Archer and Wizard: hold to keep firing) |
+| Right mouse | LT or LB | Barbarian: block. Archer: dodge roll the way you move. Wizard: force field for 2 s (5 s cooldown). Highlander: whirlwind |
+| E | A | Use (chests, levers, the merchant) |
+| Q | X | Drink a potion |
+| F | Y | Drink a Fury Draught (from the merchant) |
+| R | B | Throw a Smoke Bomb (from the merchant) |
+| Esc | Start | Pause |
+| Arrows or W A S D, Enter, Esc | D-pad or left stick, A, B | Menus and the hero picker (or click) |
+| R / Enter | A | Retry after dying |
+
+### Local co-op
+
+Up to four players (the **Max Players** setting) play on one screen, each with their own device: the keyboard and mouse is one, each pad another. On the hero picker, press **A** on another pad (or **Enter** on the keyboard) to join; each player picks a hero with left / right and readies with **A** / **Enter** (**B** / **Esc** un-readies, then leaves). The run starts when everyone is ready.
+
+- Health, potions, gold and everything from the merchant (upgrades, Fury Draughts, Smoke Bombs) are each player's own; a coin or potion goes to whoever it flies to, and the merchant serves (and charges) whoever talks to him.
+- The camera frames everyone and pulls out a little as the party spreads; a hero can't walk off the screen away from the others.
+- A hero who falls is **down**: stand next to them for 3 seconds (faster with two of you) to bring them back up with a third of their health. The run ends when everyone is down.
+- Monsters go for the nearest hero still standing. Each extra player adds skeletons to the story levels, and bosses get half again as much health per extra player.
+- Unplugging a pad pauses the game until it comes back, or another device takes that player over by pressing **A** / **Enter**.

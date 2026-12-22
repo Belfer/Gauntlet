@@ -284,6 +284,9 @@ public:
 	/// active is false (the panel is not focused) keys, buttons and the gamepad read as released.
 	static void SetViewport(float x, float y, bool active);
 	static void ClearViewport();
+	// The editor's own tools (binding a key in the Input Map inspector) read input even while the
+	// Game panel isn't focused.
+	static void SetReadUnfocused(bool on);
 
 private:
 	friend class Runtime;

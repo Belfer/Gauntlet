@@ -38,7 +38,9 @@ class Waves {
         if (GameState.campaign.id != "main" || GameState.onAerie) return null
         var loop = GameState.loop
         // The Swarm dare: the third pass's numbers whatever the pass.
-        var kinds = extras[Dares.on("swarm") ? 2 : loop]
+        var kinds = extras[Dares.on("swarm") ? 2 : loop].toList
+        // More heroes, more dead: two more for each player after the first.
+        for (i in 1...GameState.party.count) kinds.addAll(i % 2 == 1 ? ["rogue", "minion"] : ["warrior", "rogue"])
         if (kinds.count == 0) return null
 
         // Grow out of the skeletons already there, away from where the hero starts.

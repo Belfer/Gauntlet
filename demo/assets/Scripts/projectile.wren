@@ -124,7 +124,12 @@ class Projectile is GameObject {
 
     // Hurts one target; true if it took the hit.
     hurt(obj, dir) {
-        if (!(obj is target) || !obj.getHit(dir, _damage)) return false
+        // A hero's shot hits with that hero's might (their whetstones).
+        var by = _owner != null && _owner.isValid ? GameState.memberOf(_owner) : null
+        if (by != null) GameState.acting = by
+        var took = obj is target && obj.getHit(dir, _damage)
+        if (by != null) GameState.acting = null
+        if (!took) return false
         if (_knockback > 0 && obj.controller != null) obj.controller.applyImpulse(Vec3.new(dir.x, 0, dir.z).normalized * _knockback)
         if (_onHit != null) {
             _onHit.call(obj, _damage)

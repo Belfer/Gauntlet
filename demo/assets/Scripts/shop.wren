@@ -30,8 +30,8 @@ class Shop {
         if (item == "wind") return "The next killing blow leaves you at half health instead."
         if (item == "rind") return "Every hit you take lands 10\% softer. (%(GameState.ironRind) of 2)"
         if (item == "charm") return "Every skeleton you fell drops one more coin. Pays off over a long run."
-        if (item == "fury") return "F drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
-        if (item == "smoke") return "R throws it: the dead around you lose sight of you. (%(GameState.smoke) carried)"
+        if (item == "fury") return "F (Y on a pad) drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
+        if (item == "smoke") return "R (B on a pad) throws it: the dead around you lose sight of you. (%(GameState.smoke) carried)"
         return ""
     }
 

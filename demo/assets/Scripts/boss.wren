@@ -310,7 +310,7 @@ class Demigod is Enemy {
 
     // Tunables: set them on Demigod.gameobject or in the inspector.
     #!property(type = "float", default = 900, min = 100, max = 5000, tip = "Hit points")
-    maxHealth { property("maxHealth") }
+    maxHealth { (property("maxHealth") * GameState.bossScale).round }
     #!property(type = "float", default = 12, min = 0, max = 60, tip = "Damage of each bone-fire bolt")
     boltDamage { property("boltDamage") }
     #!property(type = "float", default = 22, min = 0, max = 80, tip = "Damage when its dive hits")
@@ -428,7 +428,7 @@ class Demigod is Enemy {
         _summonCooldown = _summonCooldown - dt
         _punishCooldown = _punishCooldown - dt
 
-        var player = GameState.player
+        var player = GameState.pickTarget(target, transform.position)
         if (player != null && !player.isValid) player = null
         target = player
         var to = Vec3.new(0, 0, 1)

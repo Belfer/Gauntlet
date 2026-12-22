@@ -137,6 +137,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/gizmos/transform_gizmo.cpp"
 
 	"src/gauntlet/editor/views/asset_inspector.cpp"
+	"src/gauntlet/editor/views/inputmap_inspector.cpp"
 	"src/gauntlet/editor/views/assets_view.cpp"
 	"src/gauntlet/editor/views/console_view.cpp"
 	"src/gauntlet/editor/views/data_view.cpp"

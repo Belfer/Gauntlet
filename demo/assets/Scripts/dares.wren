@@ -63,17 +63,20 @@ class Dares {
         return g
     }
 
-    // The run begins (the Director's startRun, after resetRun): health, belt and purse.
-    static begin(player) {
+    // The run begins (the Director's startRun, after resetRun): health, belt and purse, for
+    // every player in the party.
+    static begin() {
         if (!any) return
-        System.print("Dares: %(active.map {|id| name(id) }.join(", ")) (+%(purse) gold)")
-        GameState.gold = GameState.gold + purse
-        if (on("glass")) {
-            GameState.maxHealth = 50
-            GameState.health = 50
-            if (player != null) player.health = 50
+        System.print("Dares: %(active.map {|id| name(id) }.join(", ")) (+%(purse) gold each)")
+        for (m in GameState.party) {
+            m.gold = m.gold + purse
+            if (on("glass")) {
+                m.maxHealth = 50
+                m.health = 50
+                if (m.obj != null) m.obj.health = 50
+            }
+            if (on("dry")) m.potions = 0
         }
-        if (on("dry")) GameState.potions = 0
         GameState.markLevelStart()
     }
 

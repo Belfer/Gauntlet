@@ -57,6 +57,13 @@ static PadSlot pads[Input::MAX_GAMEPADS];
 
 static float viewport_origin[2] = { 0.0f, 0.0f };
 static bool input_active = true;
+static bool read_unfocused = false;
+
+// The editor's Game panel turns input off while unfocused; the editor's own tools can read anyway.
+static bool Active()
+{
+	return input_active || read_unfocused;
+}
 
 // A physical key as a Key code (GLFW's numbering), or -1 for keys the engine doesn't name.
 static int ToKey(SDL_Scancode sc)
@@ -395,6 +402,11 @@ void Input::SetViewport(float x, float y, bool active)
 	input_active = active;
 }
 
+void Input::SetReadUnfocused(bool on)
+{
+	read_unfocused = on;
+}
+
 void Input::ClearViewport()
 {
 	SetViewport(0.0f, 0.0f, true);
@@ -457,7 +469,7 @@ float Input::GetPadAxis(GamepadAxis axis, int pad)
 {
 	const int axis_id = int(axis);
 	GAUNTLET_ENSURE(axis_id >= 0 && axis_id < nr_axes);
-	if (!input_active || !IsGamepadConnected(pad))
+	if (!Active() || !IsGamepadConnected(pad))
 		return 0.0f;
 	return pads[pad].axes[axis_id];
 }
@@ -466,7 +478,7 @@ bool Input::GetPadButton(GamepadButton button, int pad)
 {
 	const int button_id = int(button);
 	GAUNTLET_ENSURE(button_id >= 0 && button_id < nr_buttons);
-	if (!input_active || !IsGamepadConnected(pad))
+	if (!Active() || !IsGamepadConnected(pad))
 		return false;
 	return pads[pad].buttons[button_id];
 }
@@ -475,7 +487,7 @@ bool Input::GetPadButtonOnce(GamepadButton button, int pad)
 {
 	const int button_id = int(button);
 	GAUNTLET_ENSURE(button_id >= 0 && button_id < nr_buttons);
-	if (!input_active || !IsGamepadConnected(pad))
+	if (!Active() || !IsGamepadConnected(pad))
 		return false;
 	return pads[pad].buttons[button_id] && !pads[pad].prev_buttons[button_id];
 }
@@ -529,13 +541,13 @@ void Input::SetPadLight(int pad, float r, float g, float b)
 bool Input::GetKey(Key key)
 {
 	GAUNTLET_ENSURE(int(key) >= 0 && int(key) < nr_keys);
-	return input_active && keys_down[int(key)];
+	return Active() && keys_down[int(key)];
 }
 
 bool Input::GetKeyOnce(Key key)
 {
 	GAUNTLET_ENSURE(int(key) >= 0 && int(key) < nr_keys);
-	return input_active && keys_down[int(key)] && !prev_keys_down[int(key)];
+	return Active() && keys_down[int(key)] && !prev_keys_down[int(key)];
 }
 
 bool Input::GetMouse()
@@ -545,12 +557,12 @@ bool Input::GetMouse()
 
 bool Input::GetMouseButton(MouseButton button)
 {
-	return input_active && mousebuttons_down[int(button)];
+	return Active() && mousebuttons_down[int(button)];
 }
 
 bool Input::GetMouseButtonOnce(MouseButton button)
 {
-	return input_active && mousebuttons_down[int(button)] && !prev_mousebuttons_down[int(button)];
+	return Active() && mousebuttons_down[int(button)] && !prev_mousebuttons_down[int(button)];
 }
 
 float Input::GetMouseX()
