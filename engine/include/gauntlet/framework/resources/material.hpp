@@ -56,6 +56,9 @@ public:
 	// The same shader as a fullscreen pass: no vertex input (the vertex shader uses gl_VertexID),
 	// no depth test, no culling. Built on first use.
 	GraphicsHandle GetBlitPipeline() const;
+	// The same pipeline drawing many objects in one call (see Shader::GetInstancedVertex). Built on
+	// first use; invalid when the shader can't be instanced.
+	GraphicsHandle GetInstancedPipeline() const;
 	inline bool IsBlended() const { return m_shader && m_shader.GetData().GetQueue() == ShaderQueue::TRANSLUCENT; }
 	inline GraphicsHandle GetResources() const { return m_resources; }
 
@@ -79,6 +82,8 @@ private:
 	GraphicsHandle m_pipeline = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_resources = INVALID_GRAPHICS_HANDLE;
 	mutable GraphicsHandle m_blitPipeline = INVALID_GRAPHICS_HANDLE;
+	mutable GraphicsHandle m_instancedPipeline = INVALID_GRAPHICS_HANDLE;
+	mutable bool m_instancedTried = false;
 
 	Resource<Shader> m_shader;
 

@@ -86,9 +86,9 @@ namespace
 			Line(out, "== %s: %u frames at %dx%d ==", s.name.c_str(), (u32)n, s.width, s.height);
 			Line(out, "frame ms   avg %.2f (%.0f fps)   p50 %.2f   p95 %.2f   p99 %.2f   max %.2f",
 				avg, avg > 0 ? 1000.0 / avg : 0.0, Percentile(sorted, 0.5f), Percentile(sorted, 0.95f), Percentile(sorted, 0.99f), sorted.back());
-			Line(out, "per frame  %.0f draw calls, %.0f k triangles, %.0f buffer uploads, %.0f pipeline binds, %.0f resource binds",
+			Line(out, "per frame  %.0f draw calls, %.0f k triangles, %.0f buffer uploads, %.0f pipeline binds, %.0f resource binds, %.0f objects in instanced draws",
 				(double)s.gpu.drawCalls / n, (double)s.gpu.triangles / n / 1000.0, (double)s.gpu.bufferUploads / n,
-				(double)s.gpu.pipelineBinds / n, (double)s.gpu.resourceBinds / n);
+				(double)s.gpu.pipelineBinds / n, (double)s.gpu.resourceBinds / n, (double)s.gpu.instances / n);
 
 			String cats = "category ms";
 			for (int c = 1; c < (int)ProfileCategory::COUNT; ++c)
@@ -185,6 +185,7 @@ void Benchmark::OnFrame()
 	delta.bufferUploads = stats.bufferUploads - s_lastStats.bufferUploads;
 	delta.pipelineBinds = stats.pipelineBinds - s_lastStats.pipelineBinds;
 	delta.resourceBinds = stats.resourceBinds - s_lastStats.resourceBinds;
+	delta.instances = stats.instances - s_lastStats.instances;
 	s_lastStats = stats;
 
 	if (!s_recording)
@@ -220,5 +221,6 @@ void Benchmark::OnFrame()
 	s_current.gpu.bufferUploads += delta.bufferUploads;
 	s_current.gpu.pipelineBinds += delta.pipelineBinds;
 	s_current.gpu.resourceBinds += delta.resourceBinds;
+	s_current.gpu.instances += delta.instances;
 	Window::GetSize(&s_current.width, &s_current.height);
 }

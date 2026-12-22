@@ -1251,9 +1251,15 @@ void Graphics::Draw(const DrawAttribs& attribs)
 
 void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
-    glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
+    if (attribs.numInstances > 1)
+    {
+        glDrawElementsInstanced(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0, attribs.numInstances);
+        s_stats.instances += attribs.numInstances;
+    }
+    else
+        glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
     s_stats.drawCalls++;
-    s_stats.triangles += attribs.numIndices / 3;
+    s_stats.triangles += (u64)(attribs.numIndices / 3) * attribs.numInstances;
 }
 
 const GraphicsStats& Graphics::GetStats()

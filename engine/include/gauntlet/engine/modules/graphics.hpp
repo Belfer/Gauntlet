@@ -141,6 +141,7 @@ struct DrawIndexedAttribs
 
 	GraphicsValueType indexType = GraphicsValueType::UINT32;
 	u32 numIndices = 0;
+	u32 numInstances = 1; // more than one: instanced (gl_InstanceID counts them)
 };
 
 struct DebugVertex
@@ -166,6 +167,7 @@ struct GraphicsStats
 	u64 bufferUploads = 0; // UpdateBuffer calls
 	u64 pipelineBinds = 0; // shader program changes
 	u64 resourceBinds = 0; // uniform buffer and texture bindings actually sent to the driver
+	u64 instances = 0;     // objects drawn by instanced draws (each counted once in drawCalls)
 };
 
 class Graphics
