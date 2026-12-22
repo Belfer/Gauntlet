@@ -707,7 +707,7 @@ class Ambush is GameObject {
     // Skeletons of the ambush never stand idle: they come for the hero.
     hunt(p) {
         for (e in _foes) {
-            if (e.isValid && e.health > 0) {
+            if (e.isValid && e.health > 0 && !e.blinded) {
                 var s = e.state
                 if (s == null || s == EnemyState.idle || s == EnemyState.roaming) {
                     e.target = p
