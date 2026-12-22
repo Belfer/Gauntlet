@@ -33,6 +33,15 @@ Each action has a **deadzone** (0 to 0.99; 0.2 if left out) and a list of **even
 
 An action's **strength** goes from 0 to 1. Keys and buttons are 0 or 1. A stick or trigger direction stays at 0 up to the deadzone and rises to 1 at full tilt. The action is **pressed** while its strength is above 0.
 
+### Editing it in the editor
+
+Right-click in the Assets panel and choose **New Input Map** to make one with the `ui_*` actions filled in. Select an `.inputmap` asset to edit it in the Inspector; every change is saved straight away, and the running map reloads if it is the project's.
+
+- **Use it** makes the asset the project's input map (the **Input Map** setting, which also has an asset field in the Project settings).
+- Type a name and press **Add action** to add one. Double-click an action to rename it; its right-click menu also moves it up or down or deletes it.
+- **Deadzone** sets the action's deadzone.
+- **Add event** waits for you to press a key or a gamepad button, or push a stick or trigger, and adds it. The mouse buttons have their own buttons there, and you can also type an event such as `axis:LEFT_X-`. The cross next to an event removes it.
+
 ## Reading actions in scripts
 
 ```wren

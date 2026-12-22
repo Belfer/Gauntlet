@@ -316,5 +316,6 @@ About 4–5 weeks.
 - [x] Players: one per device, join by pressing `ui_accept` while joining is on, unplugged pads
       keep the player's slot and come back, another free device can take over, "Max Players"
       setting (phase 0, step 4). Dungeon has its input map asset; its scripts don't use it yet.
-- [ ] Input Map editor view and an asset field for the setting (phase 0, step 3)
+- [x] Input Map editor view and an asset field for the setting (phase 0, step 3): the Inspector edits a
+      selected `.inputmap` (actions, deadzones, press-to-bind events), "New Input Map" in the Assets panel
 - [ ] Dungeon local co-op (phase 0, step 5)

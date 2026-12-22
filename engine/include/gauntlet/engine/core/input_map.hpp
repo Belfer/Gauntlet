@@ -36,6 +36,8 @@ struct InputEvent
 
 	static bool Parse(const String& text, InputEvent& out);
 	String ToString() const;
+	// For people: "W", "Left mouse", "South button (A / Cross)", "Left stick left".
+	String Describe() const;
 	bool IsGamepad() const { return type == Type::GAMEPAD_BUTTON || type == Type::GAMEPAD_AXIS; }
 };
 
@@ -72,6 +74,9 @@ public:
 	static const String& GetPath();
 	static bool LoadFromString(const String& json);
 	static String SaveToString();
+	// An .inputmap's text and its actions, either way, without touching the loaded map (the editor).
+	static bool ParseJson(const String& json, List<InputAction>& actions);
+	static String ToJson(const List<InputAction>& actions);
 	static void Clear();
 
 	static const List<InputAction>& GetActions();
