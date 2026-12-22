@@ -445,6 +445,7 @@ class Exit is Interactable {
     prompt {
         if (GameState.targetOf(name) == "vaults") return "Descend into the Forgotten Vaults"
         if (GameState.inTraining) return "Descend to the Great Hall"
+        if (GameState.inVaults && GameState.isLastLevel) return "Climb back to " + GameState.vaultReturn.title
         var next = GameState.levelIndex + 1
         if (next >= GameState.levels.count) return GameState.campaign.finalPrompt
         return "Descend to " + GameState.levels[next].title

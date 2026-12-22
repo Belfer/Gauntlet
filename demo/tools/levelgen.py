@@ -119,7 +119,7 @@ def folder_for(class_name, name):
         return "Audio"
     if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
         return "Enemies"
-    if class_name in ("Merchant", "SpikeTrap", "Lantern"):
+    if class_name in ("Merchant", "SpikeTrap", "Lantern", "HordeGate") or name == "HordeGrate":
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall"):
         return "Gameplay"
@@ -410,6 +410,14 @@ def vault_stair(pos):
                                                 collider("box", (0, -4, 0), (0.5, 0.5, 0.5))]),
             GameObject("ExitLight", "LightSource", [transform((pos[0], pos[1] + 2.0, pos[2])),
                                                     light(4.0, (0.35, 0.75, 0.6), 0.25, 0.08, HERO_LAYER)])]
+
+
+def horde_gate(pos):
+    """An alcove the horde climbs out of (HordeGate in horde.wren): a grate glowing a sick red."""
+    x, y, z = pos
+    grate = static("HordeGrate", "floor_tile_big_grate_floor_tile_big_grate_0.mesh", (x, y + 0.03, z))
+    grate.components[2] = mesh_renderer(shadows=0)
+    return [grate, GameObject("HordeGate", "HordeGate", [transform((x, y + 1.6, z)), light(4.0, (1.0, 0.25, 0.15), 0.25, 0.09)])]
 
 
 # --- Characters (cloned from the mage in main.scene) ------------------------------------------
@@ -1011,7 +1019,7 @@ class MapBuilder:
         rng.shuffle(torch_slots)
         used = []
         for pos, facing, cell in torch_slots:
-            if self.rows[cell[0]][cell[1]] in "GHXZV":
+            if self.rows[cell[0]][cell[1]] in "GHXZVh":
                 continue
             if all((pos[0] - u[0]) ** 2 + (pos[2] - u[2]) ** 2 > 7.5 ** 2 for u in used):
                 used.append(pos)
@@ -1080,6 +1088,8 @@ class MapBuilder:
                         while r + run < len(self.rows) and self.rows[r + run][c] == "~":
                             run += 1
                         self.objs.append(lava_glow((x, y + 0.9, z + (run - 1) * self.CELL * 0.5), 1.8, run * 2.0 - 0.2))
+                elif ch == "h":
+                    self.objs += horde_gate(p)
                 elif ch == "b":
                     _, off = self.against_wall(r, c)
                     self.objs += barrel_cluster(p, off, r * 1000 + c)
@@ -1403,28 +1413,29 @@ CINDERS = [
     "#################",
 ]
 
-# The throne guard: every skeleton must fall before the throne can be taken.
-THRONE = [
-    "###############",
-    "######...######",
-    "######.X.######",
-    "##b.........b##",
-    "##.w.o...o.w.##",
-    "##...........##",
-    "##.o.m.w.m.o.##",
-    "##~.........~##",
-    "##~.n.....n.~##",
-    "##~.........~##",
-    "#####.....#####",
-    "#####..P..#####",
-    "#####.c.C.#####",
-    "###############",
+# The Bone Pit, a challenge to end the vaults: no skeletons at the start; the horde (horde.wren)
+# climbs out of the alcoves (h) in five waves, and PitGate opens onto the exit when the last falls.
+PIT = [
+    "#################",
+    "#######...#######",
+    "#######.X.#######",
+    "#######...#######",
+    "########G########",
+    "##h...........h##",
+    "##.............##",
+    "##..o...c...o..##",
+    "#h.............h#",
+    "##......P......##",
+    "##..o.......o..##",
+    "##.............##",
+    "##h.....C.....h##",
+    "#################",
 ]
 
 VAULTS = [
     ("ossuary", OSSUARY, 23, {"S": "VaultGate", "H": "VaultGate"}),
     ("cinders", CINDERS, 29, {"L": "GalleryGate", "G": "GalleryGate", "K": "StairGate", "H": "StairGate"}),
-    ("throne", THRONE, 31, {"X": "clear"}),
+    ("pit", PIT, 37, {"G": "PitGate"}),
 ]
 
 
@@ -1435,6 +1446,15 @@ def build_vaults(templates):
     for name, rows, seed, gates in VAULTS:
         assert len({len(r) for r in rows}) == 1, name + ": rows differ in length"
         objs = MapBuilder(rows, seed, templates).build(gates)
+        if name == "pit":
+            # The arena is wider than its wall torches reach: lights hang over the pillars and,
+            # wider, over the middle (the renderer takes 32 lights; this level uses 27).
+            for r, row in enumerate(rows):
+                for c, ch in enumerate(row):
+                    if ch in "oPc":
+                        wide = ch != "o"
+                        objs.append(GameObject("PitLight", "LightSource", [transform((c * MapBuilder.CELL, 3.5 if wide else 3.0, r * MapBuilder.CELL)),
+                                                                           light(6.0, (1.0, 0.5, 0.25), 0.09 if wide else 0.16, 0.018 if wide else 0.04)]))
         save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
         scenes.append("[assets]/Scenes/Vaults/%s.scene" % name)
     return scenes

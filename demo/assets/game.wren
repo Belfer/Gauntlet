@@ -4,6 +4,7 @@ import "fx" for Fx, Sfx
 import "director" for Director
 import "cheats" for Cheats
 import "settings" for Settings
+import "horde" for Horde
 
 class Game {
     // Runs before the window opens. The title and window size live in
@@ -31,11 +32,13 @@ class Game {
         Settings.detect()
         Settings.apply()
         Director.init()
+        Horde.init()
         Cheats.init()
     }
 
     static update() {
         Director.update()
+        Horde.update()
         Cheats.update(Time.unscaledDeltaTime)
     }
 

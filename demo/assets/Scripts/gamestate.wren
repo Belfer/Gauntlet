@@ -92,9 +92,9 @@ class GameState {
             Level.new("Scenes/Vaults/cinders.scene", "The Cinder Galleries", "VAULT II",
                 "Pull the levers to reach the stairs",
                 "Mages hang back behind the lava. Close the distance or block their spells."),
-            Level.new("Scenes/Vaults/throne.scene", "The Hollow Throne", "VAULT III",
-                "Destroy the throne guard",
-                "Lure the warriors apart; fighting two at once is how heroes end up in vaults.")
+            Level.new("Scenes/Vaults/pit.scene", "The Bone Pit", "VAULT III  -  CHALLENGE",
+                "Survive five waves of the horde",
+                "They come from every side. Keep moving, and save your potions for the last waves.")
         ]
         // Below the aerie: where the demigod's fall drops you, and the true end of the story.
         var deep = [
@@ -127,7 +127,7 @@ class GameState {
             Campaign.new("training", "Training", training,
                 "TRAINING COMPLETE", "Descend to the Great Hall"),
             Campaign.new("vaults", "The Forgotten Vaults", vaults,
-                "THE FORGOTTEN VAULTS ARE SEALED", "Take the hollow throne")
+                "THE FORGOTTEN VAULTS ARE SEALED", "Climb out of the vaults")
         ]
         __heroes = [
             Hero.new("barbarian", "Barbarian", "AXE AND SHIELD",
@@ -153,6 +153,7 @@ class GameState {
             "Bring down the Unchained",
             "It feeds on fury. Hit it too hard, too fast, and the dead rise to answer.")
         __hero = null
+        __vaultReturn = null
         __god = false
         __consoleOpen = false
         resetRun()
@@ -296,6 +297,23 @@ class GameState {
     static camera=(v) { __camera = v }
 
     static campaigns { __campaigns }
+
+    // The vaults are a side quest: entering them remembers the story level that comes after the
+    // one the hero left (or that level again when it is the last), and leaving them goes there.
+    static leaveForVaults() {
+        if (campaign.id == "vaults" && !onAerie) return
+        var c = campaign
+        if (onAerie || (c.id != "main" && c.id != "deep")) {
+            __vaultReturn = __campaigns[0].levels[0]
+        } else {
+            __vaultReturn = c.levels[Math.min(levelIndex + 1, c.levels.count - 1)]
+        }
+    }
+
+    // Where the vaults lead back to: the Great Hall when they were entered some other way.
+    static vaultReturn { __vaultReturn != null ? __vaultReturn : __campaigns[0].levels[0] }
+    static vaultReturn=(v) { __vaultReturn = v }
+    static inVaults { !onAerie && campaign.id == "vaults" }
 
     // A campaign by id ("main", "vaults"), or null.
     static campaignById(id) {
