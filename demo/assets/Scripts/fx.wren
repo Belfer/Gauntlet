@@ -10,6 +10,8 @@ class Sfx {
         __rng = Random.new()
         __sounds = {
             "swing": ["Combat/swing_0", "Combat/swing_1", "Combat/swing_2"],
+            "whoosh": ["Combat/whoosh_0", "Combat/whoosh_1", "Combat/whoosh_2"],
+            "crossbow": ["Combat/crossbow"],
             "hit": ["Combat/hit_0", "Combat/hit_1", "Combat/hit_2"],
             "block": ["Combat/block_0", "Combat/block_1", "Combat/block_2"],
             "bones": ["Combat/bones_0", "Combat/bones_1"],

@@ -104,6 +104,27 @@
             }
         ],
         "asset": "",
-        "properties": []
+        "properties": [
+            {
+                "name": "minCoins",
+                "value": {
+                    "x": 4.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            },
+            {
+                "name": "maxCoins",
+                "value": {
+                    "x": 6.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            }
+        ]
     }
 }

@@ -1,7 +1,7 @@
-// @blend alpha
-// @property ShieldColor color (0.35, 0.75, 1, 1)
-// @property Fade float 1 range(0, 1)
-// @property Pulse float 0 range(0, 1)
+#pragma blend alpha
+#pragma property ShieldColor color (0.35, 0.75, 1, 1)
+#pragma property Fade float 1 range(0, 1)
+#pragma property Pulse float 0 range(0, 1)
 // Force-field bubble: clear in the middle, bright at the rim, with energy bands crawling over it.
 // Fade scales the whole bubble (raise and drop); Pulse flashes it when it stops a hit.
 #ifdef VERTEX

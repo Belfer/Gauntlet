@@ -1,0 +1,115 @@
+# Builds Gauntlet (the editor and the player) on every platform, and packages each one the
+# way a release ships it: a portable archive everywhere, and on Windows an installer too.
+# Also run by release.yml, which publishes those files.
+name: Build
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Version in the file names (for example 1.0.0).
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-2022
+            platform: windows-x64
+            configure: -G "Visual Studio 17 2022" -A x64
+          # 22.04, so the build runs on distributions with an older glibc too.
+          - name: Linux
+            os: ubuntu-22.04
+            platform: linux-x64
+            configure: -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libsdl2-dev
+
+      - name: Configure
+        run: cmake -S . -B build ${{ matrix.configure }} -DGAUNTLET_PACKAGE_EDITOR=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=ignore
+
+      # The portable folder comes from the install rules (gauntlet_install_editor in
+      # engine/cmake/GauntletPackage.cmake): the editor and the player, engine/ (resources,
+      # the engine's scripts, fonts), samples/Dungeon, the licence. Archived here so file
+      # permissions survive (artifact uploads drop them).
+      - name: Package
+        env:
+          VERSION: ${{ inputs.version }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -e
+          name="Gauntlet-${VERSION:-dev}-${PLATFORM}"
+          out="dist/$name"
+          cmake --install build --config Release --component editor --prefix "$out"
+          editor="$out/GauntletEditor"
+          if [ -f "$editor.exe" ]; then editor="$editor.exe"; fi
+          if [ ! -f "$editor" ]; then echo "::error::The editor wasn't installed"; exit 1; fi
+          for f in engine/resources/editor.json engine/wren/core.wren samples/Dungeon/Dungeon.project; do
+            if [ ! -f "$out/$f" ]; then echo "::error::$f is missing from the package"; exit 1; fi
+          done
+          find "$out" \( -name '*.pdb' -o -name '*.ilk' -o -name '*.exp' -o -name '*.lib' \) -delete
+          find "$out" -maxdepth 2 | sort
+
+          if [[ "$PLATFORM" == windows-* ]]; then
+            # The installer: CPack with Inno Setup 6 (on the runner image; installed if not).
+            iscc="C:/Program Files (x86)/Inno Setup 6/ISCC.exe"
+            if [ ! -f "$iscc" ]; then choco install innosetup -y --no-progress; fi
+            # Staged in a short folder under a short name: the sample's deepest files would
+            # pass Windows' 260-character path limit, which Inno Setup can't go over.
+            stage="$(cygpath -m "$RUNNER_TEMP")/i"
+            cpack --config build/CPackConfig.cmake -C Release -B "$stage" \
+              -D CPACK_INNOSETUP_EXECUTABLE="$iscc" \
+              -D CPACK_PACKAGE_VERSION="${VERSION:-0.0.0}" \
+              -D CPACK_PACKAGE_FILE_NAME=g
+            mv "$stage/g.exe" "dist/Gauntlet-${VERSION:-dev}-windows-x64-setup.exe"
+          fi
+
+          cd dist
+          case "$PLATFORM" in
+            windows-*) 7z a -tzip -bso0 "$name-portable.zip" "$name" ;;
+            *)         tar -czf "$name.tar.gz" "$name" ;;
+          esac
+          rm -rf "$name"
+          ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error

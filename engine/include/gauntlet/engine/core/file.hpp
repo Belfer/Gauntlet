@@ -31,6 +31,15 @@ public:
 	// Folder of the running executable, with '/' separators and no trailing slash.
 	static String GetExecutableDir();
 
+	// The engine's own files: resources/ (the editor's), wren/ (the engine's script modules)
+	// and fonts/. In a release they're in engine/ next to the executable; otherwise in the
+	// source tree the build came from.
+	static String GetEngineDir();
+
+	// The project to open when none is given: the sample next to the executable in a release
+	// (samples/<Name>/<Name>.project), or the build's demo (GAUNTLET_DEFAULT_PROJECT). "" if none.
+	static String GetDefaultProject();
+
 	// True when running from a packaged build (assets/ and the .project file next to the executable).
 	static bool IsPackaged();
 

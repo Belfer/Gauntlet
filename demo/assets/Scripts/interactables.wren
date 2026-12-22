@@ -194,6 +194,7 @@ class Chest is Interactable {
     }
 
     interact(player) {
+        System.print("%(name) opened")
         _opened = true
         _lootTimer = 0.3
         Sfx.at("chest", transform.position)
@@ -254,6 +255,7 @@ class Lever is Interactable {
     }
 
     interact(player) {
+        System.print("%(name) pulled: opens %(GameState.targetOf(name))")
         _pulled = true
         Sfx.at("lever", transform.position)
         Fx.sparks(transform.position + Vec3.up * 0.9, Vec3.up)

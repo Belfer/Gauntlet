@@ -104,6 +104,28 @@ class GameObject:
         self.components = components  # list of (type, data)
         self.asset = asset            # .gameobject asset the object's property values fall back to
         self.properties = properties or []
+        self.folder = None            # hierarchy folder; None picks one from the class and name
+
+
+def folder_for(class_name, name):
+    """The hierarchy folder an object goes in, so generated levels come out organized."""
+    if class_name == "SoundSource":
+        return "Audio"
+    if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
+        return "Enemies"
+    if class_name in ("Merchant", "SpikeTrap", "Lantern"):
+        return "Gameplay"
+    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit"):
+        return "Gameplay"
+    if class_name in ("Torch", "LightSource") or name == "GenTorchMount":
+        return "Lights"
+    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
+        return "Level/Lava"
+    if name.startswith("FloorTile"):
+        return "Level/Floors"
+    if class_name == "WallCap" or name in ("Wall", "WallArched", "Pillar", "GenDoorway", "GenCap"):
+        return "Level/Walls"
+    return "Props"
 
 
 def prop(name, x=0.0, text=""):
@@ -114,6 +136,7 @@ def go_from_json(g):
     comps = [(c.get("polymorphic_name"), c["ptr_wrapper"].get("data", {})) for c in g["components"]]
     obj = GameObject(g["name"], g["className"], comps, g.get("asset", ""), g.get("properties", []))
     obj.raw = g
+    obj.folder = g.get("folder")
     return obj
 
 
@@ -136,10 +159,13 @@ class Archive:
         out["ptr_wrapper"] = {"id": 0x80000000 | self.ptr, "data": data}
         return out
 
-    def game_object(self, obj, entity_id):
-        return {"name": obj.name, "className": obj.class_name, "entity": {"id": entity_id},
-                "components": [self.component(t, d) for t, d in obj.components],
-                "asset": obj.asset, "properties": obj.properties}
+    def game_object(self, obj, entity_id, folder=False):
+        out = {"name": obj.name, "className": obj.class_name, "entity": {"id": entity_id},
+               "components": [self.component(t, d) for t, d in obj.components],
+               "asset": obj.asset, "properties": obj.properties}
+        if folder:
+            out["folder"] = obj.folder if obj.folder is not None else folder_for(obj.class_name, obj.name)
+        return out
 
 
 def resolve_types(objs):
@@ -162,7 +188,7 @@ def resolve_types(objs):
 
 def save_scene(path, objs):
     ar = Archive()
-    out = {"scene": {"gameObjects": [ar.game_object(o, 7400000000000000000 + i) for i, o in enumerate(objs)]}}
+    out = {"scene": {"gameObjects": [ar.game_object(o, 7400000000000000000 + i, folder=True) for i, o in enumerate(objs)]}}
     with open(path, "w", newline="\n") as f:
         json.dump(out, f, indent=4)
     print("wrote", os.path.relpath(path, ROOT), len(objs), "objects")
@@ -240,6 +266,37 @@ def lava_glow(pos, half_x, half_z):
     """The light over a lava pit, which also throws embers and smoke off its surface."""
     return GameObject("LavaGlow", "LavaGlow", [transform(pos), light(2.6, (1.0, 0.32, 0.06), 0.22, 0.08)],
                       properties=[prop("halfX", half_x), prop("halfZ", half_z), prop("depth", LAVA_DEPTH + 0.9)])
+
+
+AMBIENCE = "[assets]/Audio/Music/MerchantManala_Ambient.ogg"
+RUMBLE = "[assets]/Audio/Music/dungeon_ambience.ogg"
+
+
+def sound_source(name, pos, clip, volume=1.0, pitch=1.0, spatial=True, min_distance=2.0, max_distance=20.0):
+    """An object that only plays a sound: an ambience bed (spatial off) or a positioned loop."""
+    return GameObject(name, "SoundSource", [transform(pos), ("AudioSource", {
+        "clip": clip, "volume": float(volume), "pitch": float(pitch), "loop": True, "playOnStart": True,
+        "spatial": spatial, "minDistance": float(min_distance), "maxDistance": float(max_distance)})])
+
+
+def add_sounds(objs):
+    """The level's ambience over the player's start and, over each lava pit, a low rumble."""
+    if any(o.class_name == "SoundSource" for o in objs):
+        # A level loaded from disk keeps its sources, brought up to the current clips.
+        for o in objs:
+            src = dict(o.components).get("AudioSource") if o.class_name == "SoundSource" else None
+            if src is not None and o.name == "Ambience":
+                src["clip"], src["volume"] = AMBIENCE, 0.3
+            elif src is not None and o.name == "LavaRumble":
+                src["clip"] = RUMBLE
+        return objs
+    start = next(dict(o.components)["Transform"]["position"] for o in objs if o.class_name == "Player")
+    out = objs + [sound_source("Ambience", (start["x"], start["y"] + 2.0, start["z"]), AMBIENCE, 0.3, spatial=False)]
+    for o in objs:
+        if o.class_name == "LavaGlow":
+            p = dict(o.components)["Transform"]["position"]
+            out.append(sound_source("LavaRumble", (p["x"], p["y"], p["z"]), RUMBLE, 0.5, 0.55, True, 1.5, 9.0))
+    return out
 
 
 def invisible_box(pos, half, rot=(0, 0, 0, 1)):
@@ -1045,13 +1102,13 @@ def build_aerie(templates):
     for (r, c), color, power in lights:
         x, _, z = builder.center(r, c)
         objs.append(GameObject("ArenaLight", "LightSource", [transform((x, 3.2, z)), light(power, color, 0.12, 0.03)]))
-    save_scene(os.path.join(ROOT, "Scenes", "aerie.scene"), fit_colliders(objs))
+    save_scene(os.path.join(ROOT, "Scenes", "aerie.scene"), add_sounds(fit_colliders(objs)))
     return "[assets]/Scenes/aerie.scene"
 
 
 def build_sanctum(templates):
     sanctum = MapBuilder(SANCTUM, 11, templates).build({"L": "GateC", "G": "GateC", "X": "clear"})
-    save_scene(os.path.join(ROOT, "Scenes", "sanctum.scene"), fit_colliders(sanctum))
+    save_scene(os.path.join(ROOT, "Scenes", "sanctum.scene"), add_sounds(fit_colliders(sanctum)))
     return "[assets]/Scenes/sanctum.scene"
 
 
@@ -1147,7 +1204,7 @@ def build_deep(templates):
         builder = MapBuilder(rows, seed, templates, floors=DEEP_FLOORS, torch_color=DEEP_TORCH, torches=5)
         objs = builder.build(gates)
         objs.append(lantern(builder.center(*find(rows, "P"))))
-        save_scene(os.path.join(folder, name + ".scene"), fit_colliders(objs))
+        save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
         scenes.append("[assets]/Scenes/Deep/%s.scene" % name)
     return scenes
 
@@ -1236,7 +1293,7 @@ def build_training(templates):
         assert len({len(r) for r in rows}) == 1, name + ": rows differ in length"
         assert reachable(rows, find(rows, "P"), find(rows, "X")), name + ": no way from the start to the exit"
         objs = MapBuilder(rows, seed, templates, torches=16).build({"G": "TrainingGate", "X": "clear"})
-        save_scene(os.path.join(folder, name + ".scene"), fit_colliders(objs))
+        save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
         scenes.append("[assets]/Scenes/Training/%s.scene" % name)
     return scenes
 
@@ -1313,7 +1370,7 @@ def build_vaults(templates):
     for name, rows, seed, gates in VAULTS:
         assert len({len(r) for r in rows}) == 1, name + ": rows differ in length"
         objs = MapBuilder(rows, seed, templates).build(gates)
-        save_scene(os.path.join(folder, name + ".scene"), fit_colliders(objs))
+        save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
         scenes.append("[assets]/Scenes/Vaults/%s.scene" % name)
     return scenes
 
@@ -1364,11 +1421,11 @@ def main():
         "mage": next(o for o in hall if o.class_name == "SkeletonMage"),
     }
     write_gameobject_assets(templates)
-    save_scene(hall_path, fit_colliders(patch_hall(hall)))
+    save_scene(hall_path, add_sounds(fit_colliders(patch_hall(hall))))
 
     os.makedirs(os.path.join(ROOT, "Scenes"), exist_ok=True)
     crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
-    save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), fit_colliders(crypt))
+    save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
     sanctum = build_sanctum(templates)
     aerie = build_aerie(templates)
     vaults = build_vaults(templates)
@@ -1415,7 +1472,7 @@ if __name__ == "__main__":
         write_prefabs()
         write_gameobject_assets(templates)
         crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
-        save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), fit_colliders(crypt))
+        save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
         resave(["[assets]/Scenes/crypt.scene", build_sanctum(templates), build_aerie(templates)] + build_deep(templates))
     elif sys.argv[1:] == ["boss"]:
         templates = read_templates()

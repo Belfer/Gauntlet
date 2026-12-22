@@ -1,6 +1,6 @@
-// @blend alpha
-// @property CoreColor color (0.02, 0, 0.04, 1)
-// @property RimColor color (0.65, 0.25, 1, 1)
+#pragma blend alpha
+#pragma property CoreColor color (0.02, 0, 0.04, 1)
+#pragma property RimColor color (0.65, 0.25, 1, 1)
 // Energy orb: a dark core with a swirling rim (violet by default), drawn transparent.
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;

@@ -1,0 +1,219 @@
+/*
+ * The site's look (shared with the MiniSynth site). Colours come from palette.css.
+ */
+
+:root {
+  --ifm-font-family-base: 'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Arial, sans-serif;
+  --ifm-font-family-monospace: 'Roboto Mono', Monaco, Consolas, 'Courier New', monospace;
+  --ifm-font-size-base: 15px;
+  --ifm-line-height-base: 1.6;
+  --ifm-font-weight-bold: 600;
+  --ifm-heading-font-weight: 600;
+  --ifm-h1-font-size: 2rem;
+  --ifm-h2-font-size: 1.75rem;
+  --ifm-h3-font-size: 1.5rem;
+  --ifm-h4-font-size: 1.25rem;
+  --ifm-heading-margin-bottom: 0.8rem;
+  --ifm-code-font-size: 0.85em;
+  --ifm-code-border-radius: 2px;
+  --ifm-code-padding-vertical: 0.15rem;
+  --ifm-code-padding-horizontal: 0.35rem;
+  --ifm-pre-padding: 1.2em 1.4em;
+  --ifm-navbar-height: 3.5rem;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: var(--gt-sidebar-text);
+  --ifm-navbar-link-hover-color: var(--gt-accent);
+  --ifm-menu-color: var(--gt-sidebar-text);
+  --ifm-menu-color-background-active: transparent;
+  --ifm-menu-color-background-hover: transparent;
+  --ifm-menu-link-padding-vertical: 0.2rem;
+  --ifm-menu-link-padding-horizontal: 1rem;
+  --ifm-toc-border-color: var(--gt-border);
+  --ifm-table-cell-padding: 6px 13px;
+  --ifm-table-border-color: var(--gt-table-border);
+  --ifm-table-stripe-background: var(--gt-surface);
+  --ifm-table-head-background: transparent;
+  --ifm-blockquote-border-left-width: 4px;
+  --ifm-blockquote-border-color: var(--gt-accent);
+  --ifm-blockquote-color: var(--gt-muted);
+  --doc-sidebar-width: 300px !important;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0;
+}
+
+/* ---- Top bar: plain and light, like Docsify's app name ---- */
+.navbar {
+  border-bottom: 1px solid var(--gt-border);
+}
+.navbar__title {
+  font-size: 1.35rem;
+  font-weight: 300;
+  color: var(--gt-heading);
+}
+.navbar__link {
+  font-weight: 400;
+}
+.navbar__link--active {
+  color: var(--gt-accent);
+  font-weight: 600;
+}
+
+/* ---- Sidebar ---- */
+.theme-doc-sidebar-container {
+  border-right: 1px solid var(--gt-border) !important;
+}
+.menu {
+  padding: 1.5rem 0 !important;
+  font-size: 14px;
+}
+.menu__link {
+  border-radius: 0;
+  color: var(--gt-sidebar-text);
+  font-weight: 400;
+}
+.menu__link:hover {
+  color: var(--gt-accent);
+  text-decoration: underline;
+}
+.menu__link--active:not(.menu__link--sublist) {
+  color: var(--gt-accent);
+  font-weight: 600;
+  border-right: 2px solid var(--gt-accent);
+}
+/* Section headings (Getting started, Concepts...), like Docsify's plain list items. */
+.menu__list-item-collapsible .menu__link--sublist-caret,
+.menu__caret {
+  color: var(--gt-heading);
+  font-weight: 600;
+}
+.menu__list .menu__list {
+  padding-left: 0.5rem;
+}
+
+/* ---- Page body ---- */
+.theme-doc-markdown {
+  max-width: 800px;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown strong {
+  color: var(--gt-heading);
+}
+.markdown h2 {
+  margin-top: 45px;
+}
+.markdown h3 {
+  margin-top: 40px;
+}
+.markdown h4 {
+  margin-top: 30px;
+}
+.markdown a {
+  font-weight: 600;
+}
+
+/* Inline code: orange on light grey, as in Docsify. */
+.markdown :not(pre) > code {
+  background: var(--gt-surface);
+  color: var(--gt-code);
+  border: none;
+  margin: 0 2px;
+  vertical-align: baseline;
+}
+.markdown a code {
+  color: inherit;
+}
+
+/* Code blocks: flat, light grey. */
+.markdown pre,
+.theme-code-block {
+  box-shadow: none !important;
+  border-radius: 2px;
+}
+[data-theme='light'] .theme-code-block,
+[data-theme='light'] .theme-code-block pre {
+  --prism-background-color: var(--gt-surface) !important;
+  background-color: var(--gt-surface) !important;
+}
+.markdown pre code {
+  line-height: 1.5rem;
+}
+
+/* Tables: full borders and striped rows. */
+.markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.markdown table thead tr {
+  border-bottom: none;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid var(--gt-table-border);
+  vertical-align: top;
+}
+.markdown th {
+  font-weight: 700;
+}
+.markdown td code {
+  white-space: pre;
+}
+
+.markdown blockquote {
+  margin: 2em 0;
+  padding: 0 0 0 20px;
+}
+
+/* The version banner and "edit"-style chrome stay quiet. */
+.theme-doc-version-badge {
+  background: transparent;
+  border: 1px solid var(--gt-border);
+  color: var(--gt-muted);
+}
+
+/* Search box in the top bar. */
+.navbar__search-input {
+  background-color: var(--gt-surface);
+}
+
+/* Theme fade (src/clientModules/themeFade.js): a crossfade between the old and new theme,
+   or, without view transitions, a colour transition while html.theme-fading is set. */
+:root {
+  /* A quick, subtle step towards the new theme (about 40% in the first 50 ms, so the
+     click shows at once), then a slow settle the rest of the way. */
+  --gt-theme-ease: linear(0, 0.4 7%, 0.6 18%, 0.75 32%, 0.86 48%, 0.94 66%, 0.98 83%, 1);
+  --gt-theme-fade: 700ms;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--gt-theme-fade);
+  animation-timing-function: var(--gt-theme-ease);
+}
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition: background-color var(--gt-theme-fade) var(--gt-theme-ease), color var(--gt-theme-fade) var(--gt-theme-ease), border-color var(--gt-theme-fade) var(--gt-theme-ease),
+    fill var(--gt-theme-fade) var(--gt-theme-ease), stroke var(--gt-theme-fade) var(--gt-theme-ease), box-shadow var(--gt-theme-fade) var(--gt-theme-ease) !important;
+}
+
+/* Pictures in the docs that come in both themes (see tools/publish_docs.py). */
+[data-theme='dark'] .only-light,
+[data-theme='light'] .only-dark {
+  display: none;
+}
+
+/* Footer: the copyright statements on their own lines, a little apart. */
+.footer__copyright-line {
+  display: block;
+}
+.footer__copyright-line + .footer__copyright-line {
+  margin-top: 0.35rem;
+}

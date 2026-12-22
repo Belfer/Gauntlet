@@ -63,6 +63,10 @@ struct GameObjectData
 	String asset;
 	List<GameObjectProperty> properties;
 
+	// The hierarchy folder the object is listed in, '/' between nested folders ("Level/Walls"),
+	// empty at the top. Only for organising the editor's hierarchy; it doesn't move anything.
+	String folder;
+
 	// World-space boxes around the object's meshes and its collision shape, in metres.
 	// Written when saving so tools (and people reading the file) can see where things are
 	// and how much space they take; never read back. Both are all zero when there is none.
@@ -90,6 +94,9 @@ public:
 	inline Entity GetEntity() const { return m_entity; }
 
 	inline const String& GetAsset() const { return m_asset; }
+
+	inline const String& GetFolder() const { return m_folder; }
+	inline void SetFolder(const String& folder) { m_folder = folder; }
 	inline void SetAsset(const String& path) { m_asset = path; }
 
 	// Values set on this object itself (overrides).
@@ -157,6 +164,7 @@ private:
 	String m_className;
 	String m_asset;
 	List<GameObjectProperty> m_properties;
+	String m_folder;
 	GameObjectBindObjectFn m_bindObjFn;
 	GameObjectStartFn m_startFn;
 	GameObjectUpdateFn m_updateFn;
@@ -224,6 +232,10 @@ private:
 public:
 	inline const List<GameObjectBase*>& GetGameObjects() const { return m_gameObjects; }
 
+	// Hierarchy folders that hold no objects (those with objects come from the objects' paths),
+	// kept so an empty folder survives saving.
+	inline List<String>& GetEmptyFolders() { return m_emptyFolders; }
+
 private:
 	inline void Add(GameObjectBase* gameObj)
 	{
@@ -258,4 +270,5 @@ private:
 	List<GameObjectBase*> m_pendingAdded;
 	List<GameObjectBase*> m_pendingRemoved;
 	List<GameObjectBase*> m_gameObjects;
+	List<String> m_emptyFolders;
 };

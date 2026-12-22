@@ -1,6 +1,6 @@
 {
     "Name": "Dungeon",
-    "Engine": "0.2.0",
+    "Engine": "1.0.0",
     "bool": {
         "Demo Unchained": false
     },

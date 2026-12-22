@@ -14,65 +14,8 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 # so one build tree has both executables and the editor can package the game.
 option (GAUNTLET_BUILD_EDITOR "Also build the editor" ON)
 
-# Define options for window backend
-set (GAUNTLET_WINDOW_BACKEND "GLFW" CACHE STRING "Choose the window backend: GLFW")
-set_property (CACHE GAUNTLET_WINDOW_BACKEND PROPERTY STRINGS "GLFW")
-message ("Gauntlet window backend: ${GAUNTLET_WINDOW_BACKEND}")
-
-if (GAUNTLET_WINDOW_BACKEND STREQUAL "GLFW")
-    message(STATUS "Using GLFW as the window backend")
-    add_compile_definitions (GAUNTLET_WINDOW_GLFW_BACKEND)
-
-else ()
-    message(FATAL_ERROR "Unknown window backend: ${GAUNTLET_WINDOW_BACKEND}")
-endif ()
-
-# Define options for graphics backend
-set (GAUNTLET_GRAPHICS_BACKEND "OpenGL" CACHE STRING "Choose the graphics backend: OpenGL, OpenGLES, Vulkan")
-set_property (CACHE GAUNTLET_GRAPHICS_BACKEND PROPERTY STRINGS "OpenGL" "OpenGLES" "Vulkan")
-message ("Gauntlet graphics backend: ${GAUNTLET_GRAPHICS_BACKEND}")
-
-if (GAUNTLET_GRAPHICS_BACKEND STREQUAL "OpenGL")
-    message(STATUS "Using OpenGL as the graphics backend")
-    add_compile_definitions (GAUNTLET_GRAPHICS_OPENGL_BACKEND)
-
-elseif (GAUNTLET_GRAPHICS_BACKEND STREQUAL "OpenGLES")
-    message(STATUS "Using OpenGLES as the graphics backend")
-    add_compile_definitions (GAUNTLET_GRAPHICS_OPENGLES_BACKEND)
-
-elseif (GAUNTLET_GRAPHICS_BACKEND STREQUAL "Vulkan")
-    message(STATUS "Using Vulkan as the graphics backend")
-    add_compile_definitions (GAUNTLET_GRAPHICS_VULKAN_BACKEND)
-
-else ()
-    message(FATAL_ERROR "Unknown graphics backend: ${GRAPHICS_BACKEND}")
-endif ()
-
-# Define options for physics backend
-set (GAUNTLET_PHYSICS_BACKEND "Bullet" CACHE STRING "Choose the physics backend: Bullet")
-set_property (CACHE GAUNTLET_PHYSICS_BACKEND PROPERTY STRINGS "Bullet")
-message ("Gauntlet physics backend: ${GAUNTLET_PHYSICS_BACKEND}")
-
-if (GAUNTLET_PHYSICS_BACKEND STREQUAL "Bullet")
-    message(STATUS "Using Bullet as the physics backend")
-    add_compile_definitions (GAUNTLET_PHYSICS_BULLET_BACKEND)
-
-else ()
-    message(FATAL_ERROR "Unknown physics backend: ${WINDOW_BACKEND}")
-endif ()
-
-# Define options for audio backend
-set (GAUNTLET_AUDIO_BACKEND "PortAudio" CACHE STRING "Choose the audio backend: PortAudio")
-set_property (CACHE GAUNTLET_AUDIO_BACKEND PROPERTY STRINGS "PortAudio")
-message ("Gauntlet audio backend: ${GAUNTLET_AUDIO_BACKEND}")
-
-if (GAUNTLET_AUDIO_BACKEND STREQUAL "PortAudio")
-    message(STATUS "Using PortAudio as the audio backend")
-    add_compile_definitions (GAUNTLET_AUDIO_PORTAUDIO_BACKEND)
-
-else ()
-    message(FATAL_ERROR "Unknown audio backend: ${WINDOW_BACKEND}")
-endif ()
+# One backend per module: SDL2 for the window, input and audio, OpenGL ES 3.x graphics
+# (3.2, 3.1 or 3.0, whichever the driver has) and Bullet physics.
 
 # TODO: Use Platform.hpp for the future
 message ("CMake system name: ${CMAKE_SYSTEM_NAME}")
@@ -82,6 +25,11 @@ endif ()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	add_compile_definitions (GAUNTLET_PLATFORM_LINUX)
+endif ()
+
+# The version, from project(Gauntlet VERSION ...) (see core/version.hpp).
+if (DEFINED Gauntlet_VERSION_MAJOR)
+	add_compile_definitions (GAUNTLET_VERSION_MAJOR=${Gauntlet_VERSION_MAJOR} GAUNTLET_VERSION_MINOR=${Gauntlet_VERSION_MINOR} GAUNTLET_VERSION_DEV=${Gauntlet_VERSION_PATCH})
 endif ()
 
 # Per configuration, so multi-config generators (Visual Studio) get it right too.
@@ -156,52 +104,19 @@ set (GAUNTLET_SRCS
 
 set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm ImWren::Debugger imgui file_embed)
 
-# Setup window backend
-if (GAUNTLET_WINDOW_BACKEND STREQUAL "GLFW")
-	set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
-		"src/gauntlet/engine/modules/window/backend/window_glfw.cpp"
-	)
+set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
+	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"
+	"src/gauntlet/engine/modules/graphics/backend/graphics_opengl.cpp"
+	"src/gauntlet/engine/modules/physics/backend/physics_bullet.cpp"
+	"src/gauntlet/engine/modules/audio/backend/audio_sdl.cpp"
+)
 
-    set (GAUNTLET_LIBS ${GAUNTLET_LIBS} glfw imgui_glfw)
-endif()
-
-# Setup graphics backend
-if (GAUNTLET_GRAPHICS_BACKEND STREQUAL "OpenGL")
-	set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
-		"src/gauntlet/engine/modules/graphics/backend/graphics_opengl.cpp"
-	)
-
-    set (GAUNTLET_LIBS ${GAUNTLET_LIBS} glad imgui_opengl3)
-
-elseif (GAUNTLET_GRAPHICS_BACKEND STREQUAL "Vulkan")
-	set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
-		"src/gauntlet/engine/modules/graphics/backend/graphics_vulkan.cpp"
-	)
-
-    set (GAUNTLET_LIBS ${GAUNTLET_LIBS} vulkan glslang SPIRV)
-endif ()
-
-# Setup physics backend
-if (GAUNTLET_PHYSICS_BACKEND STREQUAL "Bullet")
-	set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
-		"src/gauntlet/engine/modules/physics/backend/physics_bullet.cpp"
-	)
-
-    set (GAUNTLET_LIBS ${GAUNTLET_LIBS} bullet3) #box2d
-endif ()
-
-# Setup audio backend
-if (GAUNTLET_AUDIO_BACKEND STREQUAL "PortAudio")
-	set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
-		"src/gauntlet/engine/modules/audio/backend/audio_portaudio.cpp"
-	)
-
-    set (GAUNTLET_LIBS ${GAUNTLET_LIBS} PortAudio stb)
-endif ()
+set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 imgui_sdl2 glad imgui_opengl3 bullet3 stb)
 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/asset_importer.cpp"
+	"src/gauntlet/editor/core/asset_picker.cpp"
 	"src/gauntlet/editor/core/assets.cpp"
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/packager.cpp"

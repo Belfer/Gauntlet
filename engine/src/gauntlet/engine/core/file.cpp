@@ -26,6 +26,10 @@
 #include <pwd.h>
 #endif
 
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
+
 #include <cassert>
 #include <filesystem>
 #include <fstream>
@@ -66,6 +70,15 @@ String File::GetExecutableDir()
 	char buffer[MAX_PATH];
 	DWORD len = GetModuleFileNameA(NULL, buffer, MAX_PATH);
 	path.assign(buffer, len);
+#elif defined(__APPLE__)
+	char buffer[4096];
+	uint32_t size = sizeof(buffer);
+	if (_NSGetExecutablePath(buffer, &size) == 0)
+	{
+		std::error_code ec;
+		const auto real = std::filesystem::canonical(std::filesystem::u8path(buffer), ec);
+		path = ec ? String(buffer) : real.u8string();
+	}
 #elif defined(GAUNTLET_PLATFORM_LINUX)
 	char buffer[4096];
 	ssize_t len = readlink("/proc/self/exe", buffer, sizeof(buffer) - 1);
@@ -107,6 +120,31 @@ static String FindProjectFile(const String& dir)
 	return found;
 }
 
+String File::GetEngineDir()
+{
+	static const String dir = []()
+	{
+		const String installed = GetExecutableDir() + "/engine";
+		if (Exists(installed + "/wren"))
+			return installed;
+		return Generic(GAUNTLET_PATH);
+	}();
+	return dir;
+}
+
+String File::GetDefaultProject()
+{
+#ifdef GAUNTLET_DEFAULT_PROJECT
+	const std::filesystem::path demo = std::filesystem::u8path(GAUNTLET_DEFAULT_PROJECT);
+	const String sample = GetExecutableDir() + "/samples/" + demo.stem().u8string() + "/" + demo.filename().u8string();
+	if (Exists(sample))
+		return sample;
+	return Exists(GAUNTLET_DEFAULT_PROJECT) ? Generic(GAUNTLET_DEFAULT_PROJECT) : String();
+#else
+	return String();
+#endif
+}
+
 void File::Initialize()
 {
 	// A packaged game keeps its data next to the executable:
@@ -129,7 +167,7 @@ void File::Initialize()
 
 #ifdef GAUNTLET_EDITOR_BUILD
 	// The editor's own files: defaults and icons that ship with the engine.
-	AddWildcard("[editor]", GAUNTLET_PATH"/resources");
+	AddWildcard("[editor]", GetEngineDir() + "/resources");
 #endif
 }
 

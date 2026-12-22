@@ -1,6 +1,7 @@
 #include "gauntlet/editor/views/inspector_view.hpp"
 
 #include "gauntlet/editor/core/assets.hpp"
+#include "gauntlet/editor/core/asset_picker.hpp"
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
@@ -38,6 +39,16 @@ static String g_selectedMaterialPath;
 static GameObjectData g_selectedAsset;
 static String g_selectedAssetPath;
 
+// The inspector's asset reference: see AssetPicker::Field.
+static const char* AssetField(const char* id, const String& path, const char* type, int trailingButtons = 0, const char* empty = "None", bool allowNone = false)
+{
+	AssetPicker::FieldOptions options;
+	options.trailingButtons = trailingButtons;
+	options.empty = empty;
+	options.allowNone = allowNone;
+	return AssetPicker::Field(id, path, type, options);
+}
+
 // One row per property a script declares with #!property(...). A value set here shows in
 // full text; an inherited one (from its .gameobject asset or the script) is greyed out.
 struct PropertyAccess
@@ -59,10 +70,7 @@ static bool InspectProperties(const String& className, const PropertyAccess& acc
 
 	const auto& decls = GameObject::GetClassMetaData(className).properties;
 	if (decls.empty())
-	{
-		ImGui::TextDisabled("No properties. Add #!property(...) to a getter.");
 		return false;
-	}
 
 	bool changed = false;
 	if (!ImGui::BeginTable("##ScriptProperties", 2, ImGuiTableFlags_SizingStretchProp))
@@ -127,18 +135,10 @@ static bool InspectProperties(const String& className, const PropertyAccess& acc
 			break;
 		case GameObjectPropertyType::ASSET:
 		{
-			const String label = value.text.empty() ? String("(none)") : value.text.substr(value.text.find_last_of('/') + 1);
-			ImGui::Button(label.c_str(), ImVec2(ImGui::CalcItemWidth(), 0));
-			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s\nDrop a .%s asset here", value.text.c_str(), decl.ext.empty() ? "gameobject" : decl.ext.c_str());
-			if (ImGui::BeginDragDropTarget())
+			if (const char* path = AssetField("##v", value.text, decl.ext.empty() ? "gameobject" : decl.ext.c_str(), own ? 1 : 0, "None", true))
 			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(decl.ext.empty() ? "gameobject" : decl.ext.c_str()))
-				{
-					value.text = (const char*)payload->Data;
-					edited = true;
-				}
-				ImGui::EndDragDropTarget();
+				value.text = path;
+				edited = true;
 			}
 			break;
 		}
@@ -368,15 +368,9 @@ public:
 
 				ImGui::TableNextColumn();
 				const auto& skeleton = cmp.GetSkeleton();
-				if (skeleton)
+				if (const char* path = AssetField("##AssetSkeleton", skeleton ? skeleton.GetResourceData().filename : String(), "skeleton", 0))
 				{
-					const String& filename = skeleton.GetResourceData().filename;
-					ImGui::Text(filename.c_str());
-					ImGui::SameLine();
-				}
-
-				if (ImGui::Button(ICON_FA_FOLDER_OPEN"##OpenSkeleton"))
-				{
+					cmp.SetSkeleton(Resource<Skeleton>(path));
 				}
 
 				ImGui::EndTable();
@@ -406,15 +400,9 @@ public:
 						}
 
 						ImGui::TableNextColumn();
-						if (anim)
+						if (const char* path = AssetField((String("##AssetAnimation") + std::to_string(index)).c_str(), anim ? anim.GetResourceData().filename : String(), "animation", 1))
 						{
-							const String& filename = anim.GetResourceData().filename;
-							ImGui::Text(filename.c_str());
-							ImGui::SameLine();
-						}
-
-						if (ImGui::Button(ICON_FA_FOLDER_OPEN"##OpenAnimation"))
-						{
+							cmp.SetAnimation(index, Resource<Animation>(path));
 						}
 
 						ImGui::SameLine();
@@ -483,7 +471,19 @@ public:
 		if (ImGui::CollapsingHeader("Audio Source", ImGuiTreeNodeFlags_DefaultOpen))
 		{
 			ImGui::Indent(10);
-			// TODO
+			if (const char* path = AssetField("##AudioClip", cmp.m_clip, "ogg", 0, "No clip", true))
+				cmp.m_clip = path;
+			ImGui::SliderFloat("Volume", &cmp.m_volume, 0.0f, 1.0f);
+			ImGui::DragFloat("Pitch", &cmp.m_pitch, 0.01f, 0.05f, 4.0f);
+			ImGui::Checkbox("Loop", &cmp.m_loop);
+			ImGui::SameLine();
+			ImGui::Checkbox("Play on start", &cmp.m_playOnStart);
+			ImGui::Checkbox("Spatial", &cmp.m_spatial);
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+				ImGui::SetTooltip("Fades with distance from the listener and is panned.\nOff: heard the same everywhere (ambience).");
+			ImGui::BeginDisabled(!cmp.m_spatial);
+			ImGui::DragFloatRange2("Distance", &cmp.m_minDistance, &cmp.m_maxDistance, 0.1f, 0.0f, 500.0f, "Min %.1f m", "Max %.1f m");
+			ImGui::EndDisabled();
 			ImGui::Unindent(10);
 		}
 		ImGui::Spacing();
@@ -625,15 +625,10 @@ public:
 					}
 
 					ImGui::TableNextColumn();
-					if (cmp.m_mesh)
+					if (const char* path = AssetField("##AssetColliderMesh", cmp.m_mesh ? cmp.m_mesh.GetResourceData().filename : String(), "mesh", 1))
 					{
-						const String& filename = cmp.m_mesh.GetResourceData().filename;
-						ImGui::Text(filename.c_str());
-						ImGui::SameLine();
-					}
-
-					if (ImGui::Button(ICON_FA_FOLDER_OPEN"##OpenMesh"))
-					{
+						cmp.m_mesh = Resource<Mesh>(path);
+						cmp.m_isDirty = true;
 					}
 
 					ImGui::SameLine();
@@ -715,15 +710,9 @@ public:
 					}
 
 					ImGui::TableNextColumn();
-					if (mesh)
+					if (const char* path = AssetField((String("##AssetMesh") + std::to_string(index)).c_str(), mesh ? mesh.GetResourceData().filename : String(), "mesh", 1))
 					{
-						const String& filename = mesh.GetResourceData().filename;
-						ImGui::Text(filename.c_str());
-						ImGui::SameLine();
-					}
-
-					if (ImGui::Button(ICON_FA_FOLDER_OPEN"##OpenMesh"))
-					{
+						cmp.SetMesh(index, Resource<Mesh>(path));
 					}
 					
 					ImGui::SameLine();
@@ -798,15 +787,9 @@ public:
 						}
 
 						ImGui::TableNextColumn();
-						if (material)
+						if (const char* path = AssetField((String("##AssetMaterial") + std::to_string(index)).c_str(), material ? material.GetResourceData().filename : String(), "material", 1))
 						{
-							const String& filename = material.GetResourceData().filename;
-							ImGui::Text(filename.c_str());
-							ImGui::SameLine();
-						}
-
-						if (ImGui::Button(ICON_FA_FOLDER_OPEN"##OpenMaterial"))
-						{
+							cmp.SetMaterial(index, Resource<Material>(path));
 						}
 
 						ImGui::SameLine();
@@ -1042,21 +1025,16 @@ public:
 
 				ImGui::TableNextColumn();
 				const auto& shader = data.GetShader();
-				if (shader)
+				if (const char* path = AssetField("##AssetShader", shader ? shader.GetResourceData().filename : String(), "shader", 0))
 				{
-					const String& filename = shader.GetResourceData().filename;
-					ImGui::Text(filename.c_str());
-					ImGui::SameLine();
-				}
-
-				if (ImGui::Button(ICON_FA_FOLDER_OPEN"##OpenShader"))
-				{
+					data.SetShader(Resource<Shader>(path));
+					changed = true;
 				}
 
 				ImGui::EndTable();
 			}
 
-			// One row per property the shader declares with "// @property".
+			// One row per property the shader declares with "#pragma property".
 			if (data.GetShader() && ImGui::BeginTable("##PropertiesTable", 2, ImGuiTableFlags_SizingStretchProp))
 			{
 				ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 90.0f);
@@ -1097,19 +1075,12 @@ public:
 					{
 						auto it = data.GetTextures().find(prop.name);
 						const bool hasTexture = it != data.GetTextures().end() && it->second.IsValid();
-						String label = hasTexture ? it->second.GetResourceData().filename : String(prop.value.x > 0.5f ? "(white)" : "(black)");
-						ImGui::Button(label.c_str(), ImVec2(ImGui::CalcItemWidth(), 0));
-						if (ImGui::IsItemHovered())
-							ImGui::SetTooltip("Drop a texture here");
-						if (ImGui::BeginDragDropTarget())
+						const String texturePath = hasTexture ? it->second.GetResourceData().filename : String();
+						if (const char* path = AssetField("##v", texturePath, "texture", overridden ? 1 : 0, prop.value.x > 0.5f ? "White" : "Black"))
 						{
-							if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("texture"))
-							{
-								data.GetTexture(prop.name) = Resource<Texture>((const char*)payload->Data);
-								data.BindTextures();
-								changed = true;
-							}
-							ImGui::EndDragDropTarget();
+							data.GetTexture(prop.name) = Resource<Texture>(path);
+							data.BindTextures();
+							changed = true;
 						}
 						break;
 					}

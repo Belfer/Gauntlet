@@ -18,6 +18,7 @@
 #include "gauntlet/engine/modules/window.hpp"
 
 // TODO: Framework bindings should be handled outside of Engine
+#include <chrono>
 #include <gauntlet/framework/components/animator.hpp>
 #include <gauntlet/framework/components/attributes.hpp>
 #include <gauntlet/framework/components/audio_listener.hpp>
@@ -333,6 +334,8 @@ void Script::DestroyVm()
 	s_componentClassWrappers.clear();
 }
 
+static int s_compiledModules = 0; // since the last Configure, for its summary line
+
 static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 {
 	String moduleName = name;
@@ -352,7 +355,7 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 
 		case WREN_RESULT_SUCCESS:
 			s_initialized = true;
-			GAUNTLET_LOGI("Wren successfully compiled module: {}", moduleName);
+			++s_compiledModules;
 			break;
 		}
 
@@ -362,7 +365,7 @@ static void WrenCompile(WrenVM* vm, const char* name, const char* src)
 }
 
 #if defined GAUNTLET_DEBUG_BUILD || defined GAUNTLET_EDITOR_BUILD
-#define LOAD_ENGINE_MODULE(ModuleName) { ScriptDebug::NoteModule(#ModuleName, GAUNTLET_PATH"/wren/"#ModuleName".wren", false); String src = File::ReadTextFile(GAUNTLET_PATH"/wren/"#ModuleName".wren"); WrenCompile(s_vm, #ModuleName, src.c_str()); }
+#define LOAD_ENGINE_MODULE(ModuleName) { const String path = File::GetEngineDir() + "/wren/" #ModuleName ".wren"; ScriptDebug::NoteModule(#ModuleName, path, false); String src = File::ReadTextFile(path); WrenCompile(s_vm, #ModuleName, src.c_str()); }
 
 #else
 extern "C" {
@@ -480,6 +483,9 @@ static void RegisterScriptSubclasses(WrenVM* vm)
 
 void Script::Configure()
 {
+	const auto compileStart = std::chrono::steady_clock::now();
+	s_compiledModules = 0;
+
 	LOAD_ENGINE_MODULE(core);
 	LOAD_ENGINE_MODULE(device);
 	LOAD_ENGINE_MODULE(math);
@@ -495,6 +501,10 @@ void Script::Configure()
 			ScriptDebug::NoteModule(name.c_str(), path, true);
 			WrenCompile(s_vm, name.c_str(), File::ReadTextFile(path).c_str());
 		});
+
+	// One line for the lot; a module that fails says so itself.
+	const double compileMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - compileStart).count();
+	GAUNTLET_LOGI("Compiled {} Wren modules in {:.0f} ms", s_compiledModules, compileMs);
 
 	RegisterScriptSubclasses(s_vm);
 
@@ -1730,6 +1740,15 @@ void Script::BindApi()
 
 		Script::BeginComponentClass<AudioSource>("AudioSource");
 		{
+			Script::BindFunction<decltype(&AudioSource::GetClip), &AudioSource::GetClip>(false, "clip");
+			Script::BindFunction<decltype(&AudioSource::SetClip), &AudioSource::SetClip>(false, "clip=(_)");
+			Script::BindFunction<decltype(&AudioSource::GetVolume), &AudioSource::GetVolume>(false, "volume");
+			Script::BindFunction<decltype(&AudioSource::SetVolume), &AudioSource::SetVolume>(false, "volume=(_)");
+			Script::BindFunction<decltype(&AudioSource::GetPitch), &AudioSource::GetPitch>(false, "pitch");
+			Script::BindFunction<decltype(&AudioSource::SetPitch), &AudioSource::SetPitch>(false, "pitch=(_)");
+			Script::BindFunction<decltype(&AudioSource::Play), &AudioSource::Play>(false, "play()");
+			Script::BindFunction<decltype(&AudioSource::Stop), &AudioSource::Stop>(false, "stop()");
+			Script::BindFunction<decltype(&AudioSource::IsPlaying), &AudioSource::IsPlaying>(false, "isPlaying");
 		}
 		Script::EndClass();
 
@@ -1802,7 +1821,7 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&MeshRenderer::GetLayers), &MeshRenderer::GetLayers>(false, "layers");
 			Script::BindFunction<decltype(&MeshRenderer::SetLayers), &MeshRenderer::SetLayers>(false, "layers=(_)");
 
-			// Per-renderer material property values (the shader's "// @property" names).
+			// Per-renderer material property values (the shader's "#pragma property" names).
 			Script::BindCFunction(false, "setFloat(_,_)", [](WrenVM* vm)
 				{
 					ScriptArg<MeshRenderer&>::Get(vm, 0).SetPropertyOverride(ScriptArg<String>::Get(vm, 1), Vec4(ScriptArg<f32>::Get(vm, 2), 0, 0, 0));

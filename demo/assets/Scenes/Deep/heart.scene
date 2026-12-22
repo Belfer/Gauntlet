@@ -107,6 +107,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -234,6 +235,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -361,6 +363,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.5,
@@ -488,6 +491,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -615,6 +619,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -742,6 +747,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -869,6 +875,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -996,6 +1003,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.5,
@@ -1123,6 +1131,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -1250,6 +1259,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.649999618530275,
@@ -1377,6 +1387,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -1504,6 +1515,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -1631,6 +1643,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.650001525878909,
@@ -1758,6 +1771,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -1885,6 +1899,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -2012,6 +2027,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -2139,6 +2155,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -2266,6 +2283,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -2393,6 +2411,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -2520,6 +2539,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -2647,6 +2667,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -2774,6 +2795,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -2901,6 +2923,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -3028,6 +3051,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -3155,6 +3179,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -3282,6 +3307,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -3409,6 +3435,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -3536,6 +3563,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -3663,6 +3691,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -3790,6 +3819,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -3917,6 +3947,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -4044,6 +4075,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -4171,6 +4203,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -4298,6 +4331,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.5,
@@ -4425,6 +4459,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -4552,6 +4587,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.370305061340332,
@@ -4679,6 +4715,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -4806,6 +4843,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -4933,6 +4971,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -5060,6 +5099,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -5187,6 +5227,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -5314,6 +5355,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -5441,6 +5483,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -5568,6 +5611,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -5695,6 +5739,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -5822,6 +5867,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -5949,6 +5995,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.5,
@@ -6076,6 +6123,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -6203,6 +6251,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -6330,6 +6379,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -6457,6 +6507,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -6584,6 +6635,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -6711,6 +6763,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -6838,6 +6891,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -6965,6 +7019,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -7092,6 +7147,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -7219,6 +7275,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -7346,6 +7403,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -7473,6 +7531,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -7600,6 +7659,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.370304107666019,
@@ -7727,6 +7787,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -7854,6 +7915,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -7981,6 +8043,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -8108,6 +8171,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -8235,6 +8299,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -8362,6 +8427,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -8489,6 +8555,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -8616,6 +8683,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -8743,6 +8811,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -8870,6 +8939,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -8997,6 +9067,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -9124,6 +9195,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -9251,6 +9323,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.5,
@@ -9378,6 +9451,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -9469,6 +9543,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -9560,6 +9635,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 5.84999942779541,
@@ -9651,6 +9727,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -9778,6 +9855,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -9905,6 +9983,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -10032,6 +10111,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -10159,6 +10239,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -10286,6 +10367,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -10413,6 +10495,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -10540,6 +10623,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -10667,6 +10751,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -10794,6 +10879,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -10921,6 +11007,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -11048,6 +11135,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -11139,6 +11227,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -11230,6 +11319,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 45.849998474121097,
@@ -11321,6 +11411,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 50.0,
@@ -11448,6 +11539,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.370304107666019,
@@ -11575,6 +11667,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -11666,6 +11759,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -11757,6 +11851,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 5.84999942779541,
@@ -11848,6 +11943,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -11975,6 +12071,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 6.0,
@@ -12102,6 +12199,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.499999523162842,
@@ -12229,6 +12327,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -12356,6 +12455,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 10.0,
@@ -12483,6 +12583,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -12610,6 +12711,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 14.0,
@@ -12737,6 +12839,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -12864,6 +12967,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -12991,6 +13095,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -13118,6 +13223,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -13245,6 +13351,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -13372,6 +13479,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -13499,6 +13607,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 38.0,
@@ -13626,6 +13735,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -13753,6 +13863,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 42.0,
@@ -13880,6 +13991,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -13971,6 +14083,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -14062,6 +14175,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 45.849998474121097,
@@ -14153,6 +14267,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 50.0,
@@ -14280,6 +14395,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 46.0,
@@ -14407,6 +14523,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.5,
@@ -14534,6 +14651,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -14661,6 +14779,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.5,
@@ -14788,6 +14907,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -14915,6 +15035,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -15042,6 +15163,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -15169,6 +15291,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -15296,6 +15419,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.5,
@@ -15423,6 +15547,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -15550,6 +15675,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.5,
@@ -15677,6 +15803,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -15804,6 +15931,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -15931,6 +16059,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -16058,6 +16187,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -16185,6 +16315,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.5,
@@ -16312,6 +16443,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -16439,6 +16571,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 18.0,
@@ -16566,6 +16699,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.5,
@@ -16693,6 +16827,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -16820,6 +16955,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 22.0,
@@ -16947,6 +17083,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -17074,6 +17211,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -17201,6 +17339,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -17328,6 +17467,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 30.0,
@@ -17455,6 +17595,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Floors",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -17582,6 +17723,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 34.0,
@@ -17709,6 +17851,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.5,
@@ -17800,6 +17943,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -17891,6 +18035,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.979999542236329,
@@ -17982,6 +18127,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 25.979999542236329,
@@ -18073,6 +18219,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -18164,6 +18311,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -18255,6 +18403,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -18346,6 +18495,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -18437,6 +18587,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -18528,6 +18679,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.980000019073486,
@@ -18619,6 +18771,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 9.979999542236329,
@@ -18710,6 +18863,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -18801,6 +18955,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -18892,6 +19047,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -18983,6 +19139,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -19074,6 +19231,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -19165,6 +19323,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.97999954223633,
@@ -19256,6 +19415,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -19347,6 +19507,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19438,6 +19599,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -19529,6 +19691,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19620,6 +19783,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -19711,6 +19875,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19802,6 +19967,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -19893,6 +20059,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -19984,6 +20151,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -20075,6 +20243,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20166,6 +20335,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -20257,6 +20427,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20348,6 +20519,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -20439,6 +20611,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 1.9800000190734864,
@@ -20530,6 +20703,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.980000019073486,
@@ -20621,6 +20795,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 9.979999542236329,
@@ -20712,6 +20887,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -20803,6 +20979,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -20894,6 +21071,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 41.97999954223633,
@@ -20985,6 +21163,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 45.97999954223633,
@@ -21076,6 +21255,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.97999954223633,
@@ -21167,6 +21347,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -21258,6 +21439,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -21349,6 +21531,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -21440,6 +21623,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -21531,6 +21715,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 13.979999542236329,
@@ -21622,6 +21807,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.979999542236329,
@@ -21713,6 +21899,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.979999542236329,
@@ -21804,6 +21991,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 25.979999542236329,
@@ -21895,6 +22083,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 29.979999542236329,
@@ -21986,6 +22175,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.97999954223633,
@@ -22077,6 +22267,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.97999954223633,
@@ -22204,6 +22395,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 21.249988555908204,
@@ -22331,6 +22523,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 33.2499885559082,
@@ -22458,6 +22651,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.249988079071045,
@@ -22585,6 +22779,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.2499885559082,
@@ -22712,6 +22907,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 5.249988079071045,
@@ -22839,6 +23035,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.249988555908204,
@@ -22966,6 +23163,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.2499885559082,
@@ -23093,6 +23291,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 49.2499885559082,
@@ -23220,6 +23419,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 17.249988555908204,
@@ -23347,6 +23547,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 37.2499885559082,
@@ -23438,6 +23639,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 47.724853515625,
@@ -23517,6 +23719,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -23608,6 +23811,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 6.5,
@@ -23686,6 +23890,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -23777,6 +23982,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 23.724853515625,
@@ -23855,6 +24061,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -23946,6 +24153,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 48.884159088134769,
@@ -24024,6 +24232,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -24115,6 +24324,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 18.5,
@@ -24193,6 +24403,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -24320,6 +24531,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 26.0,
@@ -24398,6 +24610,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -24525,6 +24738,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 19.249988555908204,
@@ -24720,6 +24934,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonRogue.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 27.230453491210939,
@@ -24847,6 +25062,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 35.2499885559082,
@@ -25039,6 +25255,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonRogue.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 15.782830238342286,
@@ -25251,6 +25468,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/Warden.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 25.863243103027345,
@@ -25443,6 +25661,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonRogue.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 38.32258605957031,
@@ -25570,6 +25789,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 11.249987602233887,
@@ -25746,6 +25966,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 18.849536895751954,
@@ -25848,6 +26069,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 27.98900032043457,
@@ -26024,6 +26246,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMage.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 34.494468688964847,
@@ -26151,6 +26374,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Walls",
                 "bounds": {
                     "min": {
                         "x": 43.2499885559082,
@@ -26246,6 +26470,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26355,6 +26580,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26457,6 +26683,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 27.98900032043457,
@@ -26552,6 +26779,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26661,6 +26889,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26756,6 +26985,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -26944,6 +27174,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 15.940613746643067,
@@ -27132,6 +27363,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject",
                 "properties": [],
+                "folder": "Enemies",
                 "bounds": {
                     "min": {
                         "x": 38.98671340942383,
@@ -27227,6 +27459,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Level/Lava",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -27408,6 +27641,7 @@
                 ],
                 "asset": "[assets]/GameObjects/Characters/Merchant.gameobject",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 23.02874755859375,
@@ -27486,6 +27720,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Lights",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -27613,6 +27848,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Props",
                 "bounds": {
                     "min": {
                         "x": 21.900001525878908,
@@ -27704,6 +27940,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Props",
                 "bounds": {
                     "min": {
                         "x": 24.482805252075197,
@@ -27912,6 +28149,7 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 31.028751373291017,
@@ -28050,6 +28288,7 @@
                         "text": ""
                     }
                 ],
+                "folder": "Gameplay",
                 "bounds": {
                     "min": {
                         "x": 27.200000762939454,
@@ -28128,6 +28367,236 @@
                 ],
                 "asset": "",
                 "properties": [],
+                "folder": "Gameplay",
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "Ambience",
+                "className": "SoundSource",
+                "entity": {
+                    "id": 7400000000000000240
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484532,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": 2.299999952316284,
+                                    "z": 40.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2147483657,
+                        "polymorphic_name": "AudioSource",
+                        "ptr_wrapper": {
+                            "id": 2147484533,
+                            "data": {
+                                "clip": "[assets]/Audio/Music/MerchantManala_Ambient.ogg",
+                                "volume": 0.30000001192092898,
+                                "pitch": 1.0,
+                                "loop": true,
+                                "playOnStart": true,
+                                "spatial": false,
+                                "minDistance": 2.0,
+                                "maxDistance": 20.0
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Audio",
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LavaRumble",
+                "className": "SoundSource",
+                "entity": {
+                    "id": 7400000000000000241
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484534,
+                            "data": {
+                                "position": {
+                                    "x": 8.0,
+                                    "y": 0.8999999761581421,
+                                    "z": 30.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484535,
+                            "data": {
+                                "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
+                                "volume": 0.5,
+                                "pitch": 0.550000011920929,
+                                "loop": true,
+                                "playOnStart": true,
+                                "spatial": true,
+                                "minDistance": 1.5,
+                                "maxDistance": 9.0
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Audio",
+                "bounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                "colliderBounds": {
+                    "min": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "max": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            },
+            {
+                "name": "LavaRumble",
+                "className": "SoundSource",
+                "entity": {
+                    "id": 7400000000000000242
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484536,
+                            "data": {
+                                "position": {
+                                    "x": 48.0,
+                                    "y": 0.8999999761581421,
+                                    "z": 30.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 9,
+                        "ptr_wrapper": {
+                            "id": 2147484537,
+                            "data": {
+                                "clip": "[assets]/Audio/Music/dungeon_ambience.ogg",
+                                "volume": 0.5,
+                                "pitch": 0.550000011920929,
+                                "loop": true,
+                                "playOnStart": true,
+                                "spatial": true,
+                                "minDistance": 1.5,
+                                "maxDistance": 9.0
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Audio",
                 "bounds": {
                     "min": {
                         "x": 0.0,
@@ -28153,6 +28622,7 @@
                     }
                 }
             }
-        ]
+        ],
+        "emptyFolders": []
     }
 }

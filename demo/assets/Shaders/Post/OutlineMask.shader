@@ -1,5 +1,5 @@
 // Flat colour, used by ForwardPipeline to draw a mask of the renderers to outline.
-// @property Color color (1, 1, 1, 1)
+#pragma property Color color (1, 1, 1, 1)
 
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;

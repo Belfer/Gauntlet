@@ -1,0 +1,187 @@
+/* The home page: Docsify's cover page style (light title, rounded outline buttons). */
+
+.cover {
+  text-align: center;
+  padding: 4.5rem 1rem 2.5rem;
+  background: linear-gradient(to bottom, var(--gt-surface), var(--gt-background));
+}
+.logo {
+  width: 96px;
+  height: 96px;
+}
+.title {
+  font-size: 3.2rem;
+  font-weight: 300;
+  color: var(--gt-heading);
+  margin: 1rem 0 0.4rem;
+}
+.tagline {
+  font-size: 1.3rem;
+  color: var(--gt-text);
+  max-width: 34rem;
+  margin: 0 auto 1rem;
+}
+.facts {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+  color: var(--gt-muted);
+}
+.facts li::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--gt-accent);
+  vertical-align: middle;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.primary,
+.secondary {
+  display: inline-block;
+  border: 1px solid var(--gt-accent);
+  border-radius: 2rem;
+  padding: 0.6em 2rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.primary {
+  background: var(--gt-accent);
+  color: #fff;
+}
+.primary:hover {
+  background: var(--ifm-color-primary-dark);
+  border-color: var(--ifm-color-primary-dark);
+  color: #fff;
+  text-decoration: none;
+}
+.secondary {
+  color: var(--gt-accent);
+}
+.secondary:hover {
+  background: var(--gt-accent);
+  color: #fff;
+  text-decoration: none;
+}
+.version {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: var(--gt-muted);
+}
+
+.shot {
+  max-width: 1100px;
+  margin: 1rem auto 0;
+  padding: 0 1rem;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--gt-border);
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+}
+
+.video {
+  max-width: 1100px;
+  margin: 1rem auto 2.5rem;
+  padding: 0 1rem;
+}
+.videoFrame {
+  position: relative;
+}
+.videoFrame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #1b1e21;
+  border: 1px solid var(--gt-border);
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+}
+.unmute {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(18, 18, 22, 0.85);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.unmute:hover,
+.unmute:focus-visible {
+  background: var(--ifm-color-primary);
+}
+
+.patch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1000px;
+  margin: 3rem auto 0;
+  padding: 0 1rem;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+}
+.node {
+  border: 1px solid var(--gt-border);
+  background: var(--gt-surface);
+  border-radius: 4px;
+  padding: 0.3rem 0.7rem;
+  color: var(--gt-heading);
+}
+.arrow {
+  color: var(--gt-accent);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem 2.5rem;
+  max-width: 1100px;
+  margin: 3.5rem auto 0;
+  padding: 0 1.5rem;
+}
+.feature h3 {
+  font-size: 1.15rem;
+  color: var(--gt-heading);
+  margin-bottom: 0.4rem;
+}
+.feature p {
+  color: var(--gt-text);
+  margin: 0;
+}
+
+.closing {
+  text-align: center;
+  margin: 4.5rem auto 4rem;
+  padding: 0 1rem;
+  max-width: 40rem;
+}
+.closing h2 {
+  font-weight: 300;
+  font-size: 1.9rem;
+  color: var(--gt-heading);
+}
+.closing p {
+  margin-bottom: 1.5rem;
+}

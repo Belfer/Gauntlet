@@ -12,13 +12,12 @@ class ThirdPersonCamera is GameObject {
 
         _trx = addComponent(Transform)
         _cam = addComponent(Camera)
-        _al = addComponent(AudioListener)
     }
 
     // Components
     transform { _trx }
     camera { _cam }
-    audioListener { _al }
+    audioListener { _ears != null ? _ears.audioListener : null }
 
     // Variables
     target { _target }
@@ -35,6 +34,9 @@ class ThirdPersonCamera is GameObject {
         transform.rotation = Quat.euler(_angles.x, _angles.y, 0)
         camera.fov = 45
         if (target) _focus = target.transform.position.copy
+        // The ears follow the player rather than sitting on the camera 17 m up, so combat
+        // and footsteps are heard at full strength while panning still follows the view.
+        _ears = GameObject.create(Ears)
         place()
     }
 
@@ -42,6 +44,10 @@ class ThirdPersonCamera is GameObject {
         if (_focus == null) return
         var dir = -(transform.rotation * Vec3.new(0, 0, 1))
         transform.position = _focus + Vec3.new(0, 1, 0) + dir * ThirdPersonCamera.distance + Fx.shakeOffset
+        if (_ears != null) {
+            _ears.transform.position = _focus + Vec3.new(0, 1.6, 0)
+            _ears.transform.rotation = transform.rotation
+        }
     }
 
     // The point on the ground plane at the target's height under a screen position (canvas pixels).
@@ -68,4 +74,16 @@ class ThirdPersonCamera is GameObject {
             place()
         }
     }
+}
+
+// Where the game hears from: the player's head, facing the way the camera does.
+class Ears is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+        _al = addComponent(AudioListener)
+    }
+
+    transform { _trx }
+    audioListener { _al }
 }

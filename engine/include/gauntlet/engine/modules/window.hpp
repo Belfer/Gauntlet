@@ -29,6 +29,10 @@ public:
 	static void GetSize(int* width, int* height);
 
 	static void SetCursorMode(CursorMode mode);
+
+	// Called when the user closes the window; returning false keeps it open (the editor asks
+	// to save first). nullptr closes straight away.
+	static void SetCloseGuard(bool (*guard)());
 		
 private:
 	friend class Runtime;
@@ -36,7 +40,8 @@ private:
 	static bool Create();
 	static void Destroy();
 
-	static void* GetDevicePtr();
+	static void* GetDevicePtr();  // the SDL_Window
+	static void* GetContextPtr(); // its SDL_GLContext
 
 	static bool IsOpen();
 	static void PollEvents();

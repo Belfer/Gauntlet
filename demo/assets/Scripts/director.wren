@@ -61,13 +61,14 @@ class Director {
     // --- Flow ---
 
     static levelStarted() {
+        System.print("Level %(GameState.levelIndex + 1): %(GameState.level.title)")
         GameState.markLevelStart()
         __reinforced = false
         __card = 0
         if (GameState.hero != null && GameState.inTraining) Tutorial.begin()
         __shownHealth = GameState.health
         __trailHealth = GameState.health
-        Sfx.music("dungeon_ambience", 0.35)
+        // The ambience is a SoundSource in each level.
     }
 
     static completeLevel() {
@@ -75,6 +76,7 @@ class Director {
         if (GameState.inTraining) return finishTraining()
 
         if (GameState.isLastLevel) {
+            System.print("Victory in %(GameState.time.round) s")
             var id = GameState.campaign.id
             if (id == "main" || id == "deep") {
                 GameState.runsFinished = GameState.runsFinished + 1
@@ -91,6 +93,7 @@ class Director {
         }
 
         if (GameState.player != null) GameState.health = GameState.player.health
+        System.print("Level %(GameState.levelIndex + 1) complete")
         Sfx.stinger("level_complete")
         loadLevel(GameState.levelIndex + 1)
     }
@@ -155,6 +158,7 @@ class Director {
     static playerDied() {
         if (__state != "play" && __state != "fadeIn") return
         __state = "dead"
+        System.print("The hero fell on level %(GameState.levelIndex + 1)")
         __t = 0
         Audio.stopMusic(2)
         Sfx.stinger("defeat")
@@ -172,6 +176,7 @@ class Director {
 
     // The level again, from its start; this works on the aerie too, which is in no campaign.
     static retry() {
+        System.print("Retrying level %(GameState.levelIndex + 1)")
         Sfx.play("confirm")
         GameState.restoreLevelStart()
         load(GameState.level)

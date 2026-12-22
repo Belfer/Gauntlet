@@ -6,5 +6,10 @@
 class TransformGizmo
 {
 public:
-	static bool Edit(f32 rect[4], const Camera& camera, Transform& trx, bool showControls, bool allowHotkeys);
+	// The move / rotate / scale bar, shown whether or not anything is selected. allowHotkeys:
+	// W, E and R switch the tool (not while the fly camera uses them).
+	static void Controls(bool allowHotkeys);
+
+	// The handles on the selected object. True while they're hovered or dragged.
+	static bool Edit(f32 rect[4], const Camera& camera, Transform& trx);
 };

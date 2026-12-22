@@ -1,16 +1,16 @@
 // The last pass of ForwardPipeline: bloom, tonemap, vignette, the gloom of the Deep, and an
 // outline around the renderers in the outline mask.
-// @property Source texture black
-// @property Bloom texture black
-// @property OutlineMask texture black
-// @property Exposure float 1.3 range(0.2, 4)
-// @property BloomIntensity float 0.9 range(0, 3)
-// @property Vignette float 0.35 range(0, 1)
-// @property OutlineColor color (1, 0.8, 0.45, 1)
-// @property OutlineWidth float 3 range(0, 6)
-// @property Gloom float 0 range(0, 1)
-// @property GloomRadius float 0.3 range(0.05, 1)
-// @property GloomFocus color (0.5, 0.5, 1.78, 0)
+#pragma property Source texture black
+#pragma property Bloom texture black
+#pragma property OutlineMask texture black
+#pragma property Exposure float 1.3 range(0.2, 4)
+#pragma property BloomIntensity float 0.9 range(0, 3)
+#pragma property Vignette float 0.35 range(0, 1)
+#pragma property OutlineColor color (1, 0.8, 0.45, 1)
+#pragma property OutlineWidth float 3 range(0, 6)
+#pragma property Gloom float 0 range(0, 1)
+#pragma property GloomRadius float 0.3 range(0.05, 1)
+#pragma property GloomFocus color (0.5, 0.5, 1.78, 0)
 
 #ifdef VERTEX
 out vec2 Frag_UV;

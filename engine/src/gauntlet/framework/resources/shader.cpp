@@ -9,7 +9,9 @@
 
 #include <cereal/archives/json.hpp>
 #include <cereal/archives/portable_binary.hpp>
+#include <algorithm>
 #include <cstring>
+#include <functional>
 #include <fstream>
 #include <sstream>
 
@@ -69,10 +71,128 @@ const ShaderProperty* Shader::FindProperty(const String& name) const
 	return nullptr;
 }
 
-bool Shader::Build(const String& source)
+namespace
 {
-	m_source = source;
+	// Reads one file of a shader: its #pragma directives, and its #include lines replaced by
+	// the files they name. Each included file is wrapped in a guard of its own, so it's in at
+	// most once per stage (a file can still be included in both the VERTEX and PIXEL parts).
+	// #line markers keep the compiler's messages on the right file and line: "N:line" where
+	// N is the file's index in Shader::GetSources().
+	struct ShaderPreprocessor
+	{
+		List<String>& sources;
+		std::function<void(const String& file, u32 line, const String& key, const String& rest)> directive;
+		String out;
+		List<String> stack; // the files being read, to stop an include cycle
+
+		static u32 IndexOf(List<String>& sources, const String& path)
+		{
+			auto it = std::find(sources.begin(), sources.end(), path);
+			if (it != sources.end())
+				return (u32)(it - sources.begin());
+			sources.push_back(path);
+			return (u32)sources.size() - 1;
+		}
+
+		void Add(const String& text, const String& path, u32 depth)
+		{
+			const u32 index = IndexOf(sources, path);
+			stack.push_back(path);
+			const String name = path.empty() ? String("shader") : path;
+			bool warnedOld = false;
+
+			std::istringstream lines(text);
+			String line;
+			u32 number = 0;
+			while (std::getline(lines, line))
+			{
+				number++;
+				if (!line.empty() && line.back() == '\r')
+					line.pop_back();
+				const String trimmed = Trim(line);
+
+				if (!warnedOld && trimmed.rfind("// @", 0) == 0)
+				{
+					warnedOld = true;
+					GAUNTLET_LOGW("{} line {}: '// @' lines aren't read any more: write '#pragma {}' instead.", name, number, Trim(trimmed.substr(4)));
+				}
+
+				if (trimmed.rfind("#include", 0) == 0)
+				{
+					const auto a = trimmed.find('"');
+					const auto b = a == String::npos ? String::npos : trimmed.find('"', a + 1);
+					if (b == String::npos)
+					{
+						GAUNTLET_LOGW("{} line {}: write #include \"file.glsl\"", name, number);
+						out += "\n";
+						continue;
+					}
+					const String file = Resolve(trimmed.substr(a + 1, b - a - 1), path);
+					if (std::find(stack.begin(), stack.end(), file) != stack.end())
+					{
+						GAUNTLET_LOGW("{} line {}: {} includes itself", name, number, file);
+						out += "\n";
+						continue;
+					}
+					if (depth >= 16)
+					{
+						GAUNTLET_LOGW("{} line {}: includes nested too deep", name, number);
+						out += "\n";
+						continue;
+					}
+					std::ifstream stream(File::GetPath(file));
+					if (stream.fail())
+					{
+						GAUNTLET_LOGE("{} line {}: can't open {}", name, number, file);
+						out += "\n";
+						continue;
+					}
+					std::stringstream ss;
+					ss << stream.rdbuf();
+					const String guard = "GAUNTLET_INCLUDE_" + std::to_string(IndexOf(sources, file));
+					out += "#ifndef " + guard + "\n#define " + guard + "\n";
+					out += "#line 1 " + std::to_string(IndexOf(sources, file)) + "\n";
+					Add(ss.str(), file, depth + 1);
+					out += "#endif\n";
+					out += "#line " + std::to_string(number + 1) + " " + std::to_string(index) + "\n";
+					continue;
+				}
+
+				if (trimmed.rfind("#pragma", 0) == 0)
+				{
+					std::istringstream words(trimmed.substr(7));
+					String key;
+					words >> key;
+					if (key == "property" || key == "blend" || key == "cull" || key == "queue" || key == "depthwrite")
+					{
+						String rest;
+						std::getline(words, rest);
+						directive(name, number, key, Trim(rest));
+						out += "\n"; // ours, not the compiler's; the line stays so numbers match
+						continue;
+					}
+				}
+
+				out += line + "\n";
+			}
+			stack.pop_back();
+		}
+
+		// "[assets]/..." as it is; anything else next to the file that includes it.
+		static String Resolve(const String& file, const String& from)
+		{
+			if (!file.empty() && file[0] == '[')
+				return file;
+			const auto slash = from.find_last_of("/\\");
+			return slash == String::npos ? file : from.substr(0, slash + 1) + file;
+		}
+	};
+}
+
+bool Shader::Build(const String& source, const String& path)
+{
 	m_properties.clear();
+	m_includes.clear();
 	m_blended = false;
 	m_blend = PipelineBlend::ALPHA;
 	m_cull = PipelineFaceCull::CCW;
@@ -81,22 +201,9 @@ bool Shader::Build(const String& source)
 	bool depthWriteSet = false;
 	u32 slot = 0;
 
-	std::istringstream lines(source);
-	String line;
-	u32 lineNumber = 0;
-	while (std::getline(lines, line))
+	ShaderPreprocessor pre{ m_includes };
+	pre.directive = [&](const String& file, u32 lineNumber, const String& key, const String& rest)
 	{
-		lineNumber++;
-		const auto at = line.find("// @");
-		if (at == String::npos)
-			continue;
-
-		std::istringstream words(line.substr(at + 4));
-		String key;
-		words >> key;
-		String rest;
-		std::getline(words, rest);
-		rest = Trim(rest);
 		const String value = Lower(rest);
 
 		if (key == "blend")
@@ -151,25 +258,27 @@ bool Shader::Build(const String& source)
 			}
 			else
 			{
-				GAUNTLET_LOGW("Shader line {}: unknown property type '{}' (float, color, vector or texture).", lineNumber, type);
-				continue;
+				GAUNTLET_LOGW("{} line {}: unknown property type '{}' (float, color, vector or texture).", file, lineNumber, type);
+				return;
 			}
 
 			if (prop.name.empty() || FindProperty(prop.name))
-				continue;
+				return;
 
 			if (prop.type != ShaderPropertyType::TEXTURE)
 			{
 				if (slot >= MAX_MATERIAL_PARAMS)
 				{
-					GAUNTLET_LOGW("Shader line {}: more than {} properties, '{}' ignored.", lineNumber, MAX_MATERIAL_PARAMS, prop.name);
-					continue;
+					GAUNTLET_LOGW("{} line {}: more than {} properties, '{}' ignored.", file, lineNumber, MAX_MATERIAL_PARAMS, prop.name);
+					return;
 				}
 				prop.slot = slot++;
 			}
 			m_properties.push_back(prop);
 		}
-	}
+	};
+	pre.Add(source, path, 0);
+	m_source = source;
 
 	if (!queueSet)
 		m_queue = m_blended ? ShaderQueue::TRANSLUCENT : ShaderQueue::GEOMETRY;
@@ -188,9 +297,9 @@ bool Shader::Build(const String& source)
 			prelude += "#define " + prop.name + " (MaterialParams[" + std::to_string(prop.slot) + "])\n";
 	}
 	prelude += DISPLAY_TO_HDR_GLSL;
-	// Keep the compiler's line numbers matching the file.
-	prelude += "#line 1\n";
-	const String full = prelude + m_source;
+	// Keep the compiler's line numbers matching the file (file 0: the shader itself).
+	prelude += "#line 1 0\n";
+	const String full = prelude + pre.out;
 
 	if (m_vertex != INVALID_GRAPHICS_HANDLE) Graphics::DestroyShader(m_vertex);
 	if (m_pixel != INVALID_GRAPHICS_HANDLE) Graphics::DestroyShader(m_pixel);
@@ -203,7 +312,16 @@ bool Shader::Build(const String& source)
 	shaderInfo.shaderType = ShaderType::PIXEL;
 	m_pixel = Graphics::CreateShader(shaderInfo);
 
-	return m_vertex != INVALID_GRAPHICS_HANDLE && m_pixel != INVALID_GRAPHICS_HANDLE;
+	const bool ok = m_vertex != INVALID_GRAPHICS_HANDLE && m_pixel != INVALID_GRAPHICS_HANDLE;
+	if (!ok && m_includes.size() > 1)
+	{
+		// Messages say "N:line": which file N is.
+		String files;
+		for (SizeType i = 0; i < m_includes.size(); ++i)
+			files += (i ? ", " : "") + std::to_string(i) + " = " + (m_includes[i].empty() ? String("the shader") : m_includes[i]);
+		GAUNTLET_LOGE("Shader files in its messages: {}", files);
+	}
+	return ok;
 }
 
 template<>
@@ -216,7 +334,7 @@ bool Resource<Shader>::Load(const String& filename, Shader& data)
     std::stringstream ss;
     ss << stream.rdbuf();
 
-    if (!data.Build(ss.str()))
+    if (!data.Build(ss.str(), filename))
         GAUNTLET_LOGE("Shader {} failed to compile.", filename);
     return true;
 }

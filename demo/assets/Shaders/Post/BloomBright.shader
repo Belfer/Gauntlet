@@ -1,8 +1,8 @@
 // Bloom, first step: keeps what is brighter than Threshold (in scene HDR, before exposure),
 // downsampled with four bilinear taps.
-// @property Source texture black
-// @property Threshold float 0.75 range(0, 4)
-// @property Knee float 0.4 range(0, 1)
+#pragma property Source texture black
+#pragma property Threshold float 0.75 range(0, 4)
+#pragma property Knee float 0.4 range(0, 1)
 
 #ifdef VERTEX
 out vec2 Frag_UV;

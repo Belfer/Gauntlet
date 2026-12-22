@@ -6,6 +6,8 @@ My C++ game engine, with an integrated editor, Wren scripting and a script debug
 
 <br clear="left">
 
+**[Website, docs and tutorials](https://belfer.github.io/Gauntlet/)** · **[Download](https://belfer.github.io/Gauntlet/download)** (Windows installer or portable zip, Linux)
+
 The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), which gave the engine its name.
 
 ![Gameplay](docs/media/gameplay.gif)
@@ -14,7 +16,7 @@ The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspir
 
 ## Highlights
 
-- **Engine:** ECS, resource system, OpenGL 4.6 renderer, Bullet physics, a software audio mixer and Wren scripting.
+- **Engine:** ECS, resource system, OpenGL ES 3 renderer, Bullet physics, a software audio mixer and Wren scripting.
 - **Projects:** a game is a folder with a `.project` file, its assets and its settings. The editor opens any project, from its start screen or File > Open project.
 - **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the dockable Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to hot-reload them. Set breakpoints, step through code, and inspect the call stack and variables (vectors show their values) while the game is paused. Built on [ImWren](https://github.com/Belfer/ImWren), my Wren editor and debugger library for Dear ImGui.
@@ -88,10 +90,12 @@ Open a script by double-clicking a `.wren` file in the asset browser.
 A shader declares the properties its materials can set. The engine adds the uniforms, and the inspector shows a slider, colour picker or texture slot for each:
 
 ```glsl
-// @property Albedo texture white
-// @property Dissolve float 0 range(0, 1)
-// @property DissolveEdge color (1, 0.45, 0.15, 1)
-// @blend alpha        (optional: @cull, @queue, @depthwrite too)
+#pragma property Albedo texture white
+#pragma property Tint color (1, 0.45, 0.15, 1)
+#pragma property Glow float 0 range(0, 4)
+#pragma blend alpha          // optional; also cull, queue and depthwrite
+
+#include "Include/Lighting.glsl"   // shared code, next to this file or an [assets]/... path
 ```
 
 Scripts can change them per renderer, e.g. `meshRenderer.setFloat("Dissolve", t)`.
@@ -178,10 +182,11 @@ New projects start with an empty main scene and the engine's built-in render pip
 
 | Folder | What |
 |---|---|
-| `engine/` | The engine, the editor and their libraries (`engine/extern`, submodules; Wren comes with ImWren) |
+| `engine/` | The engine, the editor and their libraries (`engine/extern`, submodules) |
 | `demo/` | Dungeon, the demo project, and the tools that generate its levels and music |
 | `tools/` | `make_icon.py`, which draws the app icon |
 | `docs/` | Screenshots for this page |
+| `website/` | The website: docs, tutorials and the download page ([Docusaurus](https://docusaurus.io)) |
 
 ## Build
 
@@ -198,9 +203,15 @@ Run `out/build/windows/Release/GauntletEditor.exe` and pick Dungeon on the start
 On Linux, install the dependencies first, then use the `linux-debug` or `linux-release` preset:
 
 ```sh
-sudo apt-get install cmake build-essential libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+sudo apt-get install cmake build-essential libsdl2-dev
 cmake --preset linux-release && cmake --build --preset linux-release
 ```
+
+## Releases
+
+Pushing a version tag (`git tag -a v1.0.0 -m "..."`, then `git push origin v1.0.0`) builds Windows and Linux on GitHub Actions ([release.yml](.github/workflows/release.yml)) and publishes a release with the Windows installer and portable zip, the Linux archive and their checksums. The tag must match `project(Gauntlet VERSION ...)` in `CMakeLists.txt`. The website redeploys after it, so the download page lists the new version.
+
+A release folder holds `GauntletEditor`, `Gauntlet`, `engine/` (the editor's resources, the engine's Wren modules and fonts) and `samples/Dungeon/`; `cmake --install <build> --config Release --component editor --prefix <folder>` makes one.
 
 ## Packaging
 
@@ -226,7 +237,7 @@ Edit any of them in the editor's Settings panel. The files are plain JSON with s
 
 ## Notes
 
-- The engine started from the version that shipped with the game's v0.1.1 release. Wren and its debugger come from ImWren, a submodule like the other libraries.
+- The engine started from the version that shipped with the game's v0.1.1 release. Wren is the [Belfer/wren](https://github.com/Belfer/wren) fork (branch `debugger-hooks`), and the script editor and debugger come from [ImWren](https://github.com/Belfer/ImWren); both are submodules like the other libraries.
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
-- Linux and Raspberry Pi builds are a work in progress.
+- Releases are built for Windows and Linux. The renderer is OpenGL ES 3.0 and newer (it uses 3.1 and 3.2 features when the driver has them), so the same code runs on desktops and boards like the Raspberry Pi.

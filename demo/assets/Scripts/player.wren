@@ -78,6 +78,7 @@ class Player is Character {
             Director.hurtFlash()
             Fx.shake(0.18)
             Fx.number(transform.position, "-%(dmg)", Vec3.new(1, 0.3, 0.25))
+            Sfx.at("hit", transform.position, 0.9, 0.8)
             Sfx.at("hurt", transform.position)
 
             if (health > 0) {
@@ -235,6 +236,7 @@ class Player is Character {
         health = health + healed
         Fx.heal(transform.position + Vec3.up * 0.5)
         Fx.number(transform.position, "+%(healed.round)", Vec3.new(0.4, 1, 0.5))
+        System.print("Potion: +%(healed.round) health, %(GameState.potions) left")
         Sfx.play("pickup")
     }
 
@@ -427,7 +429,7 @@ class Player is Character {
             _dodgeTime = 0
             _invulnerable = 0.4
             _dodgeCooldown = 0.75
-            Sfx.at("swing", transform.position, 0.6, 0.7)
+            Sfx.at("whoosh", transform.position, 0.45, 0.6)
             Fx.dust(transform.position)
         }
     }

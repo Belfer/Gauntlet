@@ -4,19 +4,15 @@
 
 #include "gauntlet/engine/containers/string.hpp"
 #include "gauntlet/engine/containers/hash_map.hpp"
+#include "gauntlet/engine/containers/list.hpp"
 
 #include <glad/glad.h>
 
-#ifdef GAUNTLET_GRAPHICS_OPENGL_BACKEND
-#define GLSL_VERSION "#version 460 core\n"
-#endif
-
-#ifdef GAUNTLET_GRAPHICS_OPENGLES_BACKEND
-#define GLSL_VERSION "#version 310 es\n"
-#endif
-
-#define GLSL_VERT_SHADER GLSL_VERSION "#define VERTEX\n"
-#define GLSL_FRAG_SHADER GLSL_VERSION "#define PIXEL\n"
+// Shader sources get a header at compile time: the newest GLSL ES the context has
+// (#version 320 es, 310 es or 300 es), high precision defaults and GAUNTLET_GLSL_ES
+// (320, 310 or 300), then one of these to say which stage is being compiled.
+#define GLSL_VERT_SHADER "#define VERTEX\n"
+#define GLSL_FRAG_SHADER "#define PIXEL\n"
 
 #define GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX            0x9047
 #define GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_NVX      0x9048
@@ -50,8 +46,6 @@ struct TextureImpl
     GLuint fbo = 0;
     GLuint rbo = 0;
 
-    GLuint64 handle = 0;
-
     bool depthOnly = false; // depth texture used as its own render target (e.g. shadow maps)
 };
 
@@ -69,10 +63,24 @@ struct ResourceBindingImpl
     HashMap<String, Data> resources;
 };
 
+// One vertex input, kept for contexts without ES 3.1's separate attribute format, where
+// it is set again with glVertexAttribPointer whenever its buffer is bound.
+struct VertexAttribImpl
+{
+    GLuint index = 0;
+    GLint components = 0;
+    GLenum type = 0;
+    GLboolean normalized = GL_FALSE;
+    bool integer = false;
+    GLuint offset = 0;
+    GLuint slot = 0;
+};
+
 struct PipelineImpl
 {
     GLuint program = 0;
     GLuint vao = 0;
+    List<VertexAttribImpl> attribs;
 
     bool cullEnable = true;
     GLenum frontFace = GL_CCW;
@@ -83,6 +91,7 @@ struct PipelineImpl
     GLenum blendDst = GL_ONE_MINUS_SRC_ALPHA;
 
     GLuint bufferCount = 0;
+    GLuint textureCount = 0;
 };
 
 class GraphicsOpenGL

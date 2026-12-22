@@ -2,11 +2,10 @@
 
 #include "gauntlet/engine/core/type.hpp"
 
-// TODO: Review this code, needs it's own backend cpp file for GLFW, and similar/merged logic to the Window module
 
 /// <summary>
 /// An enum listing all possible gamepad buttons with digital input values.
-/// This is the same numbering as in GLFW input, so a GLFW-based implementation can use it directly without any further mapping.
+/// The numbers are the engine's own; the SDL2 backend maps its controller buttons onto them.
 /// </summary>
 ENUM(GamepadButton,
 	BUTTON_SOUTH = 0,
@@ -33,7 +32,7 @@ ENUM(GamepadButton,
 
 /// <summary>
 /// An enum listing all possible gamepad axes with analog input values.
-/// This is the same numbering as in GLFW input, so a GLFW-based implementation can use it directly without any further mapping.
+/// The numbers are the engine's own; the SDL2 backend maps its controller buttons onto them.
 /// </summary>
 ENUM(GamepadAxis,
 	/// Represents the horizontal axis of the left gamepad stick, with an analog input value between -1 (left) and 1 (right).
@@ -56,7 +55,8 @@ ENUM(MouseButton,
 	MOUSE_BUTTON_MIDDLE = 2
 );
 
-// TODO: add more keys
+// Key codes (numbered like GLFW's, which scripts already use). The SDL2 backend maps
+// physical keys onto them, so they keep their US-layout position on any layout.
 ENUM(Key,
 	RIGHT = 262,
 	LEFT = 263,
@@ -229,8 +229,10 @@ public:
 
 private:
 	friend class Runtime;
+	friend class Window;
 
 	static void Initialize(void* device);
 	static void Shutdown(void* device);
 	static void Poll();
+	static void HandleEvent(const void* event); // an SDL_Event, from Window::PollEvents
 };

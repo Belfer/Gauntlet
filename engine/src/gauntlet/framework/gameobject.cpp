@@ -1,4 +1,5 @@
 #include "gauntlet/framework/gameobject.hpp"
+#include <chrono>
 #include <gauntlet/engine/core/profiler.hpp>
 
 #include <gauntlet/engine/core/macros.hpp>
@@ -77,6 +78,7 @@ GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObj
 	, m_className(data.className)
 	, m_asset(data.asset)
 	, m_properties(data.properties)
+	, m_folder(data.folder)
 	, m_bindObjFn(bindObjFn)
 	, m_startFn(startFn)
 	, m_updateFn(updateFn)
@@ -495,6 +497,7 @@ GameObjectBase& GameObject::Duplicate(const GameObjectBase& gameObj)
 	copy.SetName(name);
 	copy.SetAsset(gameObj.GetAsset());
 	copy.m_properties = gameObj.GetProperties();
+	copy.m_folder = gameObj.GetFolder();
 
 	const auto& cmps = entity.GetComponents();
 	const auto& copyCmps = copy.GetEntity().GetComponents();
@@ -607,6 +610,7 @@ void Scene::Load(Scene& scene, const String& filename)
 	scene.m_pendingAdded.clear();
 	scene.m_pendingRemoved.clear();
 
+	const auto start = std::chrono::steady_clock::now();
 	try
 	{
 		std::ifstream stream(File::GetPath(filename));
@@ -616,7 +620,10 @@ void Scene::Load(Scene& scene, const String& filename)
 	catch (cereal::Exception& e)
 	{
 		GAUNTLET_LOGW("Failed to load scene ({}): {}", filename, e.what());
+		return;
 	}
+	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+	GAUNTLET_LOGI("Loaded {}: {} objects in {:.0f} ms", filename, scene.m_gameObjects.size(), ms);
 }
 
 void Scene::Save(const Scene& scene, const String& filename)
