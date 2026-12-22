@@ -40,7 +40,7 @@ class Warden is Enemy {
 
     // Tunables: set them on Warden.gameobject or in the inspector.
     #!property(type = "float", default = 1300, min = 100, max = 6000, tip = "Hit points")
-    maxHealth { property("maxHealth") }
+    maxHealth { (property("maxHealth") * GameState.bossScale).round }
     #!property(type = "float", default = 26, min = 0, max = 80, tip = "Damage of the axe smash")
     smashDamage { property("smashDamage") }
     #!property(type = "float", default = 18, min = 0, max = 80, tip = "Damage of the spinning sweep")
@@ -165,7 +165,7 @@ class Warden is Enemy {
         _t = _t + dt
         _next = _next - dt
 
-        var player = GameState.player
+        var player = GameState.pickTarget(target, transform.position)
         if (player != null && !player.isValid) player = null
         target = player
         var to = forward

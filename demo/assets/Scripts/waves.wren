@@ -36,7 +36,9 @@ class Waves {
     static reinforce() {
         if (GameState.campaign.id != "main" || GameState.onAerie) return null
         var loop = GameState.loop
-        var kinds = extras[loop]
+        var kinds = extras[loop].toList
+        // More heroes, more dead: two more for each player after the first.
+        for (i in 1...GameState.party.count) kinds.addAll(i % 2 == 1 ? ["rogue", "minion"] : ["warrior", "rogue"])
         if (kinds.count == 0) return null
 
         // Grow out of the skeletons already there, away from where the hero starts.

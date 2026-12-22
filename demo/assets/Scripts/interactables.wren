@@ -32,7 +32,12 @@ class Interactable is GameObject {
     prompt { "Use" }
     interact(player) {}
 
-    focused { GameState.player != null && GameState.player.focus == this }
+    focused {
+        for (h in GameState.heroObjects) {
+            if (h.focus == this) return true
+        }
+        return false
+    }
 
     // Warm pulse while the player can use it.
     focusHighlight {
@@ -103,13 +108,16 @@ class Pickup is GameObject {
         _spin = _spin + dt * 180
 
         var pos = transform.position
-        var player = GameState.player
+        // It flies to the nearest hero standing, and is theirs.
+        var player = GameState.nearestHero(pos)
 
-        if (_age > 0.9 && player != null && player.health > 0) {
+        if (_age > 0.9 && player != null) {
             var to = player.transform.position + Vec3.up * 1 - pos
             var dist = to.magnitude
             if (dist < 0.6) {
+                GameState.acting = player.member
                 collect()
+                GameState.acting = null
                 return
             }
             if (dist < 3.5) {
@@ -155,7 +163,7 @@ class Pickup is GameObject {
             GameState.potions = GameState.potions + 1
             Sfx.play("pickup", 0.8)
             Fx.heal(transform.position)
-            Director.toast("Potion found  -  press Q to drink")
+            Director.toast(GameState.coop ? "%(GameState.acting) found a potion" : "Potion found  -  press Q to drink")
         }
         destroy()
     }
@@ -355,10 +363,13 @@ class Seal is GameObject {
 
     update() {
         _age = _age + Time.deltaTime
-        var player = GameState.player
-        if (!_lit && player != null && player.health > 0) {
-            var d = player.transform.position - transform.position
-            if (d.x.abs < 1 && d.z.abs < 1 && d.y.abs < 1.5) light()
+        if (!_lit) {
+            for (player in GameState.heroObjects) {
+                if (!_lit && player.health > 0) {
+                    var d = player.transform.position - transform.position
+                    if (d.x.abs < 1 && d.z.abs < 1 && d.y.abs < 1.5) light()
+                }
+            }
         }
 
         if (_lit) {

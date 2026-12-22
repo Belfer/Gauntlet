@@ -318,4 +318,11 @@ About 4–5 weeks.
       setting (phase 0, step 4). Dungeon has its input map asset; its scripts don't use it yet.
 - [x] Input Map editor view and an asset field for the setting (phase 0, step 3): the Inspector edits a
       selected `.inputmap` (actions, deadzones, press-to-bind events), "New Input Map" in the Assets panel
-- [ ] Dungeon local co-op (phase 0, step 5)
+- [x] Dungeon local co-op (phase 0, step 5), first pass: the scripts read the input map (one player:
+      any device); players join on the hero picker and ready up; per-player health, potions, gold and
+      upgrades (`PartyMember`); camera frames the party with a leash; right-stick aim with assist and
+      per-player reticles; monsters target the nearest standing hero; downed heroes are revived by
+      standing beside them, the run ends when all are down; shop serves whoever opened it; co-op HUD
+      panels; menus on `ui_*` actions; pause on an unplugged pad; waves and boss health scale.
+- [ ] Dungeon co-op, still to do: joining mid-run (pause menu), a lantern per hero in the Deep,
+      button prompts per pad type (Cross / A), hero select duplicates, playtesting with real pads

@@ -29,7 +29,12 @@ class Lantern is GameObject {
     update() {
         var dt = Time.deltaTime
         _t = _t + dt
-        var p = GameState.player
+        // The first player carries it (while down, whoever is nearest standing).
+        var p = GameState.lead.obj
+        if (p != null && (p.health <= 0 || p.isDown)) {
+            var other = GameState.nearestHero(p.transform.position)
+            if (other != null) p = other
+        }
         if (p == null || !p.isValid) return
         // Held a little ahead of the hero, swaying as it is carried.
         var want = p.transform.position + Vec3.up * 2.3 + p.forward * 0.5
@@ -96,8 +101,9 @@ class SpikeTrap is GameObject {
         }
         // While the spikes are out, everything on the tile is hurt once.
         if (t >= up && t < period - 0.4) {
-            var p = GameState.player
-            if (p != null && p.isValid && p.health > 0) stab(p)
+            for (p in GameState.heroObjects) {
+                if (p.health > 0) stab(p)
+            }
             for (e in GameState.enemies.toList) {
                 if (e.isValid && e.health > 0 && !e.isBoss) stab(e)
             }
@@ -147,7 +153,12 @@ class Merchant is GameObject {
     interactRadius { 2.8 }
     interactPosition { transform.position }
     prompt { "Trade with %(Merchant.name)" }
-    focused { GameState.player != null && GameState.player.focus == this }
+    focused {
+        for (h in GameState.heroObjects) {
+            if (h.focus == this) return true
+        }
+        return false
+    }
 
     interact(player) {
         if (Director.openShop(this)) act(Merchant.greet)
@@ -181,7 +192,7 @@ class Merchant is GameObject {
         }
 
         // Turns to watch the hero when they come close.
-        var p = GameState.player
+        var p = GameState.nearestHero(transform.position)
         var fwd = transform.rotation * Vec3.new(0, 0, 1)
         if (_yaw == null) _yaw = Math.degrees(fwd.x.atan(fwd.z))
         if (p != null && p.isValid) {

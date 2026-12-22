@@ -93,11 +93,11 @@ class Enemy is Character {
         var origin = transform.position
         // The cast below only reaches seekDistance (plus its radius): skip it, and the garbage it
         // makes, while the hero is farther away than that.
-        var hero = GameState.player
-        if (hero != null && hero.isValid && (hero.transform.position - origin).magnitude > seekDistance + 3) return
+        var hero = GameState.nearestHero(origin)
+        if (hero == null || (hero.transform.position - origin).magnitude > seekDistance + 3) return
         var hits = Physics.sphereCastAll(origin, Vec3.new(0, 1, 0), 1, seekDistance, CollisionFlags.default, CollisionFlags.character)
         for (hit in hits) {
-            if (hit.gameObject is Player) {
+            if (hit.gameObject is Player && !hit.gameObject.isDown) {
                 target = hit.gameObject
                 state = EnemyState.seeking
             }
@@ -140,6 +140,11 @@ class Enemy is Character {
 
         // The hero can be swapped on the start screen: drop a target that is gone.
         if (target != null && !target.isValid) target = null
+        // A downed hero is left for one still standing (with everyone down, they gloat).
+        if (target != null && target is Player && target.isDown) {
+            var next = GameState.nearestHero(transform.position)
+            if (next != null) target = next
+        }
 
         if (target != null) {
             _targetDistance = (transform.position - target.transform.position).magnitude

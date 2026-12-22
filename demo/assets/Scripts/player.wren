@@ -29,7 +29,20 @@ class PlayerState {
 class Player is Character {
     construct new(data) {
         super(data)
+        // The party member this hero belongs to (GameState.spawnHero sets who is spawning).
+        _member = GameState.spawning != null ? GameState.spawning : GameState.lead
     }
+
+    // The PartyMember playing this hero.
+    member { _member }
+
+    // Down: knocked out, waiting for another hero to stand by them (or for the run to end).
+    isDown { state == PlayerState.dead }
+
+    // How far a revive has come, 0 to 1 (drawn by the HUD).
+    reviveProgress { _revive == null ? 0 : _revive / Player.reviveTime }
+    static reviveTime { 3 }
+    static reviveRadius { 1.9 }
 
     // Animation slots, the order of the Animator's list in each hero's .gameobject.
     idle_anim { 0 }
@@ -76,7 +89,8 @@ class Player is Character {
             _chainTimer = 0
             controller.applyImpulse(Vec3.new(dir.x, 0, dir.z) * 10)
             flash()
-            Director.hurtFlash()
+            if (!GameState.coop) Director.hurtFlash()
+            _member.rumble(0.5, 0.8, 0.25)
             Fx.shake(0.18)
             Fx.number(transform.position, "-%(dmg)", Vec3.new(1, 0.3, 0.25))
             Sfx.at("hit", transform.position, 0.9, 0.8)
@@ -85,9 +99,9 @@ class Player is Character {
             if (health > 0) {
                 state = PlayerState.hit
 
-            } else if (GameState.secondWinds > 0) {
+            } else if (_member.secondWinds > 0) {
                 // A second wind from the merchant: back up at half health, briefly untouchable.
-                GameState.secondWinds = GameState.secondWinds - 1
+                _member.secondWinds = _member.secondWinds - 1
                 health = (maxHealth * 0.5).round
                 _invulnerable = 2
                 state = PlayerState.hit
@@ -99,7 +113,9 @@ class Player is Character {
 
             } else {
                 state = PlayerState.dead
-                Director.playerDied()
+                _revive = 0
+                _member.rumble(1, 1, 0.6)
+                Director.heroDown(this)
             }
 
             return true
@@ -111,20 +127,24 @@ class Player is Character {
     blocks(dir) { false }
 
     // Raised by Vigor from the merchant (shop.wren).
-    maxHealth { GameState.maxHealth }
+    maxHealth { _member.maxHealth }
 
     start() {
         if (type == Player) {
             // A start point: remember it and put the hero there.
             _marker = true
             GameState.spawn = [transform.position.copy, transform.rotation]
-            if (GameState.hero != null) GameState.spawnHero(GameState.hero)
+            GameState.spawnParty()
             destroy()
             return
         }
 
-        GameState.player = this
-        health = GameState.health
+        _member.obj = this
+        health = _member.health
+        _revive = 0
+        _aimDir = null
+        _mouseAim = true
+        _lastMouse = null
         animator.blendTime = 0.12
         _focus = null
         _aim = null
@@ -143,6 +163,10 @@ class Player is Character {
             GameState.camera = _cam
         }
         _cam.target = this
+        if (_member.pad != null && GameState.coop) {
+            var c = _member.color
+            _member.pad.setPadLight(c.x, c.y, c.z)
+        }
 
         animator.current = idle_anim
         state = PlayerState.idle
@@ -180,7 +204,7 @@ class Player is Character {
 
     // Removes the hero and anything it carries.
     despawn() {
-        if (GameState.player == this) GameState.player = null
+        if (_member.obj == this) _member.obj = null
         if (_gear != null) {
             for (g in _gear) g.destroy()
         }
@@ -233,16 +257,16 @@ class Player is Character {
     }
 
     drinkPotion() {
-        if (GameState.potions <= 0 || health >= maxHealth) {
+        if (_member.potions <= 0 || health >= maxHealth) {
             Sfx.play("denied", 0.6)
             return
         }
-        GameState.potions = GameState.potions - 1
+        _member.potions = _member.potions - 1
         var healed = Math.min(40, maxHealth - health)
         health = health + healed
         Fx.heal(transform.position + Vec3.up * 0.5)
         Fx.number(transform.position, "+%(healed.round)", Vec3.new(0.4, 1, 0.5))
-        System.print("Potion: +%(healed.round) health, %(GameState.potions) left")
+        System.print("Potion: %(_member) +%(healed.round) health, %(_member.potions) left")
         Sfx.play("pickup")
     }
 
@@ -259,36 +283,129 @@ class Player is Character {
         }
 
         update_focus()
+        var m = _member
 
-        // Aim at the point on the floor under the mouse cursor.
-        if (state != PlayerState.attack || !locksAim) _aim = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
-        if (Input.getKeyOnce(Key.e) && _focus != null) {
+        // Aim: the mouse cursor on the floor, or the right stick (a pad player, or one playing
+        // alone who last aimed with a stick). With no stick held a pad player aims where they
+        // move, or where they last aimed.
+        var stick = m.vector("aim_left", "aim_right", "aim_down", "aim_up")
+        var stickHeld = stick.x * stick.x + stick.y * stick.y > 0.04
+        if (m.hasMouse) {
+            var mouse = [Input.getMouseX(), Input.getMouseY()]
+            if (_lastMouse != null && (mouse[0] - _lastMouse[0]).abs + (mouse[1] - _lastMouse[1]).abs > 3) _mouseAim = true
+            _lastMouse = mouse
+            if (stickHeld && m.device == Input.anyDevice) _mouseAim = false
+            if (m.device == Input.keyboardMouse) _mouseAim = true
+        } else {
+            _mouseAim = false
+        }
+        var lockAim = state == PlayerState.attack && locksAim
+        if (!lockAim) {
+            if (_mouseAim) {
+                _aim = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
+            } else {
+                if (stickHeld) {
+                    _aimDir = Quat.euler(0, ThirdPersonCamera.yaw, 0) * Vec3.new(-stick.x, 0, stick.y)
+                    _aimDir = _aimDir.normalized
+                } else if (move.sqrMagnitude > 0 && state != PlayerState.dodge) {
+                    _aimDir = screenMove
+                } else if (_aimDir == null) {
+                    _aimDir = forward
+                }
+                _aim = transform.position + assist(_aimDir) * 6
+            }
+        }
+        if (m.justPressed("interact") && _focus != null) {
             _focus.interact(this)
         }
-        if (Input.getKeyOnce(Key.q)) {
+        if (m.justPressed("potion")) {
             drinkPotion()
         }
 
-        var mz = 0
-        var mx = 0
-        if (Input.getKey(Key.w)) {
-            mz = mz + 1
-        } else if (Input.getKey(Key.s)) {
-            mz = mz - 1
-        }
-        if (Input.getKey(Key.a)) {
-            mx = mx + 1
-        } else if (Input.getKey(Key.d)) {
-            mx = mx - 1
-        }
-        move = Vec3.new(mx, 0, mz)
+        var v = m.vector("move_left", "move_right", "move_down", "move_up")
+        move = Vec3.new(-v.x, 0, v.y)
 
-        _alt = Input.getMouseButton(MouseButton.right)
+        _alt = m.pressed("dodge")
         // A dodge press is remembered briefly, so it isn't lost mid-shot.
-        _altPressed = Input.getMouseButtonOnce(MouseButton.right)
+        _altPressed = m.justPressed("dodge")
         if (_altPressed) _dodgeQueued = 0.25
-        _attacked = Input.getMouseButtonOnce(MouseButton.left)
-        _attackHeld = Input.getMouseButton(MouseButton.left)
+        _attacked = m.justPressed("attack")
+        _attackHeld = m.pressed("attack")
+    }
+
+    // Whether this hero aims with the mouse right now (the HUD draws their reticle at it).
+    aimsWithMouse { _mouseAim == true }
+
+    // Light aim assist for a stick: bends a direction onto the nearest monster within a narrow
+    // cone in front of it.
+    assist(dir) {
+        var best = null
+        var bestScore = 0
+        var pos = transform.position
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0) {
+                var d = e.transform.position - pos
+                d.y = 0
+                var dist = d.magnitude
+                if (dist > 0.5 && dist < 14) {
+                    var c = Vec3.dot(d / dist, dir)
+                    if (c > 0.93) {
+                        var score = c * 10 - dist * 0.3
+                        if (best == null || score > bestScore) {
+                            best = d / dist
+                            bestScore = score
+                        }
+                    }
+                }
+            }
+        }
+        return best != null ? best : dir
+    }
+
+    // Co-op: one shared screen, so a hero can't walk away from the others; at the edge of the
+    // leash the step that takes them further is dropped.
+    leash() {
+        if (!GameState.coop || move.sqrMagnitude == 0) return
+        var others = []
+        for (h in GameState.heroObjects) {
+            if (h != this && h.health > 0 && !h.isDown) others.add(h.transform.position)
+        }
+        if (others.count == 0) return
+        var c = Vec3.new(0, 0, 0)
+        for (o in others) c = c + o
+        c = c / others.count
+        var d = transform.position - c
+        var w = state == PlayerState.idle ? screenMove : move
+        if (d.x.abs > ThirdPersonCamera.leashX && d.x * w.x > 0) w.x = 0
+        if (d.z.abs > ThirdPersonCamera.leashZ && d.z * w.z > 0) w.z = 0
+        move = w
+    }
+
+    // While down, a standing hero beside them brings them back up (faster with more helpers).
+    update_revive(dt) {
+        var helpers = 0
+        for (h in GameState.heroObjects) {
+            if (h != this && h.health > 0 && !h.isDown && (h.transform.position - transform.position).magnitude < Player.reviveRadius) helpers = helpers + 1
+        }
+        if (helpers > 0) {
+            _revive = _revive + dt * (1 + (helpers - 1) * 0.5)
+            if (Fx.rng.float() < dt * 10) Fx.heal(transform.position + Vec3.up * 0.3)
+        } else {
+            _revive = Math.max(0, _revive - dt * 0.5)
+        }
+        if (_revive >= Player.reviveTime) revive()
+    }
+
+    revive() {
+        _revive = 0
+        health = (maxHealth * 0.35).round
+        _invulnerable = 1.5
+        state = PlayerState.idle
+        Fx.heal(transform.position + Vec3.up * 0.5)
+        Fx.bigDust(transform.position, 12)
+        Sfx.play("pickup")
+        Director.toast("%(_member) is back up!")
+        _member.rumble(0.3, 0.3, 0.3)
     }
 
     // Moves to the alternate state if right mouse asks for it; true if it did.
@@ -474,9 +591,10 @@ class Player is Character {
 
     update() {
         if (_marker) return
+        GameState.acting = _member
+        leash()
         super.update()
 
-        GameState.health = health
         _invulnerable = _invulnerable - Time.deltaTime
         _dodgeCooldown = _dodgeCooldown - Time.deltaTime
         _dodgeQueued = _dodgeQueued - Time.deltaTime
@@ -504,10 +622,12 @@ class Player is Character {
 
         } else if (state == PlayerState.dead) {
             update_dead()
+            if (GameState.coop && Director.playing) update_revive(Time.deltaTime)
 
         } else if (state == PlayerState.special) {
             update_special()
         }
         attachGear()
+        GameState.acting = null
     }
 }

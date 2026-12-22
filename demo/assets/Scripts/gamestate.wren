@@ -1,5 +1,6 @@
 import "core" for Data, DataTarget
-import "math" for Math, Vec4
+import "device" for Input, Players
+import "math" for Math, Vec3, Vec4
 import "framework" for Scene, GameObject
 
 // One entry per level, in play order.
@@ -70,6 +71,108 @@ class Hero {
     file { "[assets]/GameObjects/Characters/%(_name).gameobject" }
 }
 
+// One local player in the party: the device they play with, the hero they picked, and what
+// they carry through the run (health, potions, gold and the merchant's upgrades are each
+// player's own). The party survives scene loads, like the rest of GameState.
+class PartyMember {
+    construct new(slot, pad) {
+        _slot = slot
+        _pad = pad
+        _hero = null
+        _obj = null
+        resetRun()
+    }
+
+    // 0 for the first player, and so on.
+    slot { _slot }
+    name { "P%(_slot + 1)" }
+    // Each player's own colour, for their reticle, panel and pad light.
+    color { PartyMember.colors[_slot % 4] }
+    static colors { [Vec4.new(1, 0.78, 0.35, 1), Vec4.new(0.4, 0.72, 1, 1), Vec4.new(0.45, 0.95, 0.5, 1), Vec4.new(1, 0.45, 0.75, 1)] }
+
+    // Their device's player (Players, in "device"), or null for the one player before anyone
+    // joined, who plays with whatever device they pick up.
+    pad { _pad }
+    pad=(v) { _pad = v }
+
+    // The device their actions are read from: every device while they play alone.
+    device {
+        if (_pad == null || GameState.party.count <= 1) return Input.anyDevice
+        var d = _pad.device
+        return d == Input.noDevice ? Input.noDevice : d
+    }
+    // Whether they aim with the mouse (a pad player aims with the right stick).
+    hasMouse { device == Input.anyDevice || device == Input.keyboardMouse }
+    // Whether their pad was unplugged and nobody has taken their place yet.
+    isDeviceLost { _pad != null && GameState.party.count > 1 && _pad.isDeviceLost }
+
+    pressed(action) { Input.isActionPressed(action, device) }
+    justPressed(action) { Input.isActionJustPressed(action, device) }
+    vector(left, right, down, up) { Input.getVector(left, right, down, up, device) }
+
+    // Shakes their pad (every pad while they play alone).
+    rumble(low, high, seconds) {
+        var d = device
+        if (d >= 0) {
+            Input.rumble(d, low, high, seconds)
+        } else if (d == Input.anyDevice) {
+            for (i in 0...Input.maxGamepads) {
+                if (Input.isGamepadConnected(i)) Input.rumble(i, low, high, seconds)
+            }
+        }
+    }
+
+    // The hero they picked (a GameState.heroes entry), and the one standing in the level.
+    hero { _hero }
+    hero=(v) { _hero = v }
+    obj { _obj != null && _obj.isValid ? _obj : null }
+    obj=(v) { _obj = v }
+
+    // Whether their hero is in the level and on their feet.
+    standing { obj != null && obj.health > 0 && !obj.isDown }
+
+    resetRun() {
+        _gold = 0
+        _potions = 1
+        _health = 100
+        _maxHealth = 100
+        _vigor = 0
+        _whetstone = 0
+        _secondWinds = 0
+        markLevelStart()
+    }
+
+    markLevelStart() { _levelStart = [_gold, _potions, _health, _maxHealth, _vigor, _whetstone, _secondWinds] }
+    restoreLevelStart() {
+        var s = _levelStart
+        _gold = s[0]
+        _potions = s[1]
+        _health = s[2]
+        _maxHealth = s[3]
+        _vigor = s[4]
+        _whetstone = s[5]
+        _secondWinds = s[6]
+    }
+
+    gold { _gold }
+    gold=(v) { _gold = v }
+    potions { _potions }
+    potions=(v) { _potions = v }
+    health { _health }
+    health=(v) { _health = v }
+    maxHealth { _maxHealth }
+    maxHealth=(v) { _maxHealth = v }
+    vigor { _vigor }
+    vigor=(v) { _vigor = v }
+    whetstone { _whetstone }
+    whetstone=(v) { _whetstone = v }
+    secondWinds { _secondWinds }
+    secondWinds=(v) { _secondWinds = v }
+    might { 1 + _whetstone * 0.15 }
+
+    toString { name }
+}
+
 // State that lives across scene loads (Wren statics survive Scene.load), plus
 // per-scene registries that gameplay objects add themselves to in start().
 class GameState {
@@ -77,10 +180,10 @@ class GameState {
         var story = [
             Level.new("main.scene", "The Great Hall", "LEVEL 1",
                 "Find the lever and reach the crypt stairs",
-                "Left mouse attacks, right mouse blocks or dodges. Aim with the cursor."),
+                "Left mouse or RT attacks, right mouse or LT blocks or dodges. Aim with the cursor or the right stick."),
             Level.new("Scenes/crypt.scene", "The Crypt", "LEVEL 2",
                 "Step on every seal to open the gate",
-                "Chests hold gold and potions. Press Q to drink a potion."),
+                "Chests hold gold and potions. Q (X on a pad) drinks a potion."),
             Level.new("Scenes/sanctum.scene", "The Bone Sanctum", "FINAL LEVEL",
                 "Destroy the guardians",
                 "Warriors hit hard but are slow. Strike, then step back.")
@@ -132,16 +235,16 @@ class GameState {
         __heroes = [
             Hero.new("barbarian", "Barbarian", "AXE AND SHIELD",
                 "Chains a four-hit combo and swings spells back at their casters.",
-                "Right mouse: block", Vec4.new(0.95, 0.45, 0.25, 1)),
+                "Right mouse / LT: block", Vec4.new(0.95, 0.45, 0.25, 1)),
             Hero.new("archer", "Archer", "CROSSBOW",
                 "Fires heavy bolts from afar. Keep moving and keep your distance.",
-                "Right mouse: dodge roll", Vec4.new(0.45, 0.85, 0.45, 1)),
+                "Right mouse / LT: dodge roll", Vec4.new(0.45, 0.85, 0.45, 1)),
             Hero.new("wizard", "Wizard", "STAFF",
                 "Casts fast arcane bolts; every fourth one bursts.",
-                "Right mouse: force field", Vec4.new(0.45, 0.65, 1, 1)),
+                "Right mouse / LT: force field", Vec4.new(0.45, 0.65, 1, 1)),
             Hero.new("highlander", "Highlander", "CLAYMORE",
                 "Slow, wide, two-handed swings that cut through crowds; the third spins all the way round.",
-                "Right mouse: whirlwind", Vec4.new(0.35, 0.75, 0.6, 1))
+                "Right mouse / LT: whirlwind", Vec4.new(0.35, 0.75, 0.6, 1))
         ]
         // Their training rooms, in the same order.
         for (i in 0...__heroes.count) __heroes[i].training = training[i]
@@ -152,7 +255,9 @@ class GameState {
         __aerie = Level.new("Scenes/aerie.scene", "The Bone Aerie", "TRUE FINAL",
             "Bring down the Unchained",
             "It feeds on fury. Hit it too hard, too fast, and the dead rise to answer.")
-        __hero = null
+        __party = [PartyMember.new(0, null)]
+        __acting = null
+        __spawning = null
         __god = false
         __consoleOpen = false
         resetRun()
@@ -161,65 +266,166 @@ class GameState {
 
     static heroes { __heroes }
 
-    // The hero picked for this run, or null until one is picked.
-    static hero { __hero }
-    static hero=(v) { __hero = v }
+    // --- The party (local co-op) ---
+
+    // The players in this run, first player first. One member until others join on the hero
+    // picker; each has their own hero, health, potions, gold and upgrades.
+    static party { __party }
+    static lead { __party[0] }
+    static coop { __party.count > 1 }
+
+    // The member whose turn it is: set while a hero updates, a pickup is collected or the shop
+    // serves someone, so GameState.gold, potions, might... read theirs. The first player otherwise.
+    static acting { __acting != null ? __acting : __party[0] }
+    static acting=(v) { __acting = v }
+
+    // The member a hero being loaded belongs to (read by Player's constructor).
+    static spawning { __spawning }
+
+    // Makes the party one member per device player (a list of Players' Player objects, first
+    // player first); members already on a device keep their hero and what they carry.
+    static setParty(pads) {
+        var old = __party
+        __party = []
+        for (i in 0...pads.count) {
+            var m = null
+            for (o in old) {
+                if (o.pad != null && o.pad == pads[i]) m = o
+            }
+            if (m == null && i == 0) m = old[0]
+            if (m == null || __party.contains(m)) m = PartyMember.new(i, pads[i])
+            m.pad = pads[i]
+            __party.add(m)
+        }
+        if (__party.count == 0) __party.add(PartyMember.new(0, null))
+        for (o in old) {
+            if (!__party.contains(o) && o.obj != null) o.obj.despawn()
+        }
+    }
+
+    // Back to one player, keeping the first member.
+    static soloParty() {
+        var first = __party[0]
+        for (m in __party) {
+            if (m != first && m.obj != null) m.obj.despawn()
+        }
+        first.pad = null
+        __party = [first]
+    }
+
+    // The member a hero belongs to, or null.
+    static memberOf(obj) {
+        for (m in __party) {
+            if (m.obj != null && m.obj == obj) return m
+        }
+        return null
+    }
+
+    // The heroes in the level, standing or down.
+    static heroObjects {
+        var out = []
+        for (m in __party) {
+            if (m.obj != null) out.add(m.obj)
+        }
+        return out
+    }
+
+    static anyStanding {
+        for (m in __party) {
+            if (m.standing) return true
+        }
+        return false
+    }
+
+    // The standing hero nearest a point, or null when everyone is down.
+    static nearestHero(pos) {
+        var best = null
+        var bestD = 0
+        for (m in __party) {
+            if (m.standing) {
+                var d = (m.obj.transform.position - pos).magnitude
+                if (best == null || d < bestD) {
+                    best = m.obj
+                    bestD = d
+                }
+            }
+        }
+        return best
+    }
+
+    // Who a monster at pos goes after: it keeps its current hero while they stand, unless
+    // another is a good deal closer; with everyone down it stays on (or picks) a fallen one.
+    static pickTarget(current, pos) {
+        var near = nearestHero(pos)
+        if (near == null) {
+            if (current != null && current.isValid) return current
+            var all = heroObjects
+            return all.count > 0 ? all[0] : null
+        }
+        if (current != null && current.isValid && current.health > 0 && !current.isDown && current != near) {
+            var dc = (current.transform.position - pos).magnitude
+            var dn = (near.transform.position - pos).magnitude
+            if (dc < dn + 3) return current
+        }
+        return near
+    }
+
+    // How much more the monsters can take with more heroes: bosses get this much more health.
+    static bossScale { 1 + (__party.count - 1) * 0.5 }
+
+    // The hero picked by the first player, or null until one is picked.
+    static hero { __party[0].hero }
+    static hero=(v) { __party[0].hero = v }
 
     static resetRun() {
-        __gold = 0
         __kills = 0
-        __potions = 1
-        __health = 100
         __time = 0
-        // Bought from the merchant, for this run (see shop.wren).
-        __maxHealth = 100
-        __vigor = 0
-        __whetstone = 0
-        __secondWinds = 0
+        for (m in __party) m.resetRun()
         markLevelStart()
     }
 
     // Called when a level begins: remember the state so a retry restarts from here.
     static markLevelStart() {
-        __levelStart = { "gold": __gold, "kills": __kills, "potions": __potions, "health": __health,
-            "maxHealth": __maxHealth, "vigor": __vigor, "whetstone": __whetstone, "secondWinds": __secondWinds }
+        __levelStartKills = __kills
+        for (m in __party) m.markLevelStart()
     }
 
     static restoreLevelStart() {
-        __gold = __levelStart["gold"]
-        __kills = __levelStart["kills"]
-        __potions = __levelStart["potions"]
-        __health = __levelStart["health"]
-        __maxHealth = __levelStart["maxHealth"]
-        __vigor = __levelStart["vigor"]
-        __whetstone = __levelStart["whetstone"]
-        __secondWinds = __levelStart["secondWinds"]
+        __kills = __levelStartKills
+        for (m in __party) m.restoreLevelStart()
     }
 
-    // --- Upgrades for the run ---
+    // --- Upgrades for the run (the acting member's) ---
 
-    static maxHealth { __maxHealth }
-    static maxHealth=(v) { __maxHealth = v }
+    static maxHealth { acting.maxHealth }
+    static maxHealth=(v) { acting.maxHealth = v }
     // Vigor bought (each: more health) and whetstones (each: more damage).
-    static vigor { __vigor }
-    static vigor=(v) { __vigor = v }
-    static whetstone { __whetstone }
-    static whetstone=(v) { __whetstone = v }
+    static vigor { acting.vigor }
+    static vigor=(v) { acting.vigor = v }
+    static whetstone { acting.whetstone }
+    static whetstone=(v) { acting.whetstone = v }
     // What the hero's hits are multiplied by.
-    static might { 1 + __whetstone * 0.15 }
+    static might { acting.might }
     // Second winds carried: the next killing blow leaves the hero at half health instead.
-    static secondWinds { __secondWinds }
-    static secondWinds=(v) { __secondWinds = v }
+    static secondWinds { acting.secondWinds }
+    static secondWinds=(v) { acting.secondWinds = v }
+
+    // Gold found by the whole party.
+    static partyGold {
+        var n = 0
+        for (m in __party) n = n + m.gold
+        return n
+    }
 
     // How dark it is beyond the hero's light (ForwardPipeline.gloom): the Deep is dark.
-    static gloom { (!onAerie && campaign.id == "deep") ? 0.88 : 0 }
+    // With more heroes than the one lantern lights, the dark is a little kinder.
+    static gloom { (!onAerie && campaign.id == "deep") ? (coop ? 0.72 : 0.88) : 0 }
 
     static clearScene() {
         __enemies = []
         __projectiles = []
         __interactables = []
         __named = {}
-        __player = null
         __camera = null
         __spawn = null
         __boss = null
@@ -280,14 +486,34 @@ class GameState {
     static spawn { __spawn }
     static spawn=(v) { __spawn = v }
 
-    // Puts a hero (a heroes entry) at the start point, replacing the current one.
-    static spawnHero(hero) {
-        if (__player != null) __player.despawn()
+    // Puts the acting member's hero (a heroes entry) at the start point, replacing theirs.
+    static spawnHero(hero) { spawnHero(acting, hero) }
+
+    static spawnHero(member, hero) {
+        if (member.obj != null) member.obj.despawn()
+        if (hero == null || __spawn == null) return null
+        __spawning = member
         var obj = GameObject.load(hero.file)
-        obj.transform.position = __spawn[0].copy
+        __spawning = null
+        obj.transform.position = __spawn[0] + spawnOffset(member.slot)
         obj.transform.rotation = __spawn[1]
-        __player = obj
+        member.obj = obj
         return obj
+    }
+
+    // Every member's hero at the start point, side by side.
+    static spawnParty() {
+        for (m in __party) {
+            if (m.hero != null) spawnHero(m, m.hero)
+        }
+    }
+
+    // Where the slot-th hero stands, from the start point: the first on it, the others beside
+    // and behind it.
+    static spawnOffset(slot) {
+        if (slot == 0 || __spawn == null) return Vec3.new(0, 0, 0)
+        var o = [Vec3.new(1.4, 0, -0.6), Vec3.new(-1.4, 0, -0.6), Vec3.new(0, 0, -1.5)][(slot - 1) % 3]
+        return __spawn[1] * o
     }
 
     // The view camera: kept when the hero is swapped on the start screen.
@@ -337,19 +563,21 @@ class GameState {
     static level { onAerie ? __aerie : levels[levelIndex] }
     static isLastLevel { !onAerie && levelIndex == levels.count - 1 }
 
-    static gold { __gold }
-    static gold=(v) { __gold = v }
+    // The acting member's gold, potions and health (the first player's outside a hero's turn).
+    static gold { acting.gold }
+    static gold=(v) { acting.gold = v }
     static kills { __kills }
     static kills=(v) { __kills = v }
-    static potions { __potions }
-    static potions=(v) { __potions = v }
-    static health { __health }
-    static health=(v) { __health = v }
+    static potions { acting.potions }
+    static potions=(v) { acting.potions = v }
+    static health { acting.health }
+    static health=(v) { acting.health = v }
     static time { __time }
     static time=(v) { __time = v }
 
-    static player { __player }
-    static player=(v) { __player = v }
+    // The acting member's hero in the level, or null.
+    static player { acting.obj }
+    static player=(v) { acting.obj = v }
 
     static enemies { __enemies }
     static interactables { __interactables }
