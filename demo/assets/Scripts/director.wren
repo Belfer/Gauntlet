@@ -1016,12 +1016,30 @@ class Director {
         UI.text("x%(GameState.potions)", x + 170, y + 94, 24, Vec4.new(0.6, 1, 0.65, 1), 0)
         UI.text("Q", x + 296, y + 97, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2), 2)
 
+        // Bolts left in the archer's crossbow, or the reload filling up.
+        var perksY = y + 134
+        var ammo = player != null ? player.ammo : null
+        if (ammo != null) {
+            panel(x, y + 132, 320, 34)
+            if (ammo[2] < 1) {
+                UI.text("RELOADING", x + 14, y + 139, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                UI.rect(x + 130, y + 145, 176, 8, Vec4.new(1, 1, 1, 0.1))
+                UI.rect(x + 130, y + 145, 176 * ammo[2], 8, Vec4.new(1, 0.8, 0.45, 0.9))
+            } else {
+                UI.text("BOLTS", x + 14, y + 139, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                for (i in 0...ammo[1]) {
+                    UI.rect(x + 130 + i * 22, y + 141, 14, 16, Vec4.new(1, 0.85, 0.5, i < ammo[0] ? 0.95 : 0.15))
+                }
+            }
+            perksY = y + 178
+        }
+
         // What the merchant has sold the hero this run.
         var perks = []
         if (GameState.whetstone > 0) perks.add("Might +%(GameState.whetstone * 15)\%")
         if (GameState.vigor > 0) perks.add("Vigor +%(GameState.vigor * 20)")
         if (GameState.secondWinds > 0) perks.add("Second Wind")
-        if (perks.count > 0) UI.text(perks.join("   "), x + 4, y + 134, 17, Vec4.new(0.8, 0.6, 1, 0.85), 0)
+        if (perks.count > 0) UI.text(perks.join("   "), x + 4, perksY, 17, Vec4.new(0.8, 0.6, 1, 0.85), 0)
 
         // Level and objective
         var level = GameState.level

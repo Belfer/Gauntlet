@@ -406,13 +406,44 @@ class Archer is Shooter {
 
     fireDelay { 0.62 }
 
+    // Bolts per load, and the seconds it takes to load the next five once they're spent.
+    magazine { 5 }
+    reloadTime { 1.5 }
+
     barrelAxis { Vec3.new(0, 0, 1) }
     muzzleReach { 0.4 }
 
     gear { [["Crossbow2H", "2H_Crossbow", 90], ["ArcherCape", "Rogue_Cape"]] }
     runSpeed { 5.4 }
 
+    start() {
+        super.start()
+        _bolts = magazine
+        _reload = 0
+    }
+
+    canAttack { super.canAttack && _reload <= 0 }
+
+    ammo { [_bolts, magazine, _reload > 0 ? 1 - _reload / reloadTime : 1] }
+
+    update() {
+        if (_reload > 0) {
+            _reload = _reload - Time.deltaTime
+            if (_reload <= 0) {
+                _bolts = magazine
+                Sfx.at("button", transform.position, 0.6, 1.3)
+            }
+        }
+        super.update()
+    }
+
     fire(dir) {
+        _bolts = _bolts - 1
+        if (_bolts <= 0) {
+            _reload = reloadTime
+            Sfx.at("lever", transform.position, 0.45, 1.4)
+        }
+
         var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         var origin = muzzle
         bolt.transform.position = origin
