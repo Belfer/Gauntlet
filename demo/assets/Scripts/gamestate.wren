@@ -176,13 +176,19 @@ class GameState {
         __vigor = 0
         __whetstone = 0
         __secondWinds = 0
+        __ironRind = 0
+        __boneCharm = false
+        __fury = 0
+        __smoke = 0
+        __furyTime = 0
         markLevelStart()
     }
 
     // Called when a level begins: remember the state so a retry restarts from here.
     static markLevelStart() {
         __levelStart = { "gold": __gold, "kills": __kills, "potions": __potions, "health": __health,
-            "maxHealth": __maxHealth, "vigor": __vigor, "whetstone": __whetstone, "secondWinds": __secondWinds }
+            "maxHealth": __maxHealth, "vigor": __vigor, "whetstone": __whetstone, "secondWinds": __secondWinds,
+            "ironRind": __ironRind, "boneCharm": __boneCharm, "fury": __fury, "smoke": __smoke }
     }
 
     static restoreLevelStart() {
@@ -194,6 +200,11 @@ class GameState {
         __vigor = __levelStart["vigor"]
         __whetstone = __levelStart["whetstone"]
         __secondWinds = __levelStart["secondWinds"]
+        __ironRind = __levelStart["ironRind"]
+        __boneCharm = __levelStart["boneCharm"]
+        __fury = __levelStart["fury"]
+        __smoke = __levelStart["smoke"]
+        __furyTime = 0
     }
 
     // --- Upgrades for the run ---
@@ -205,8 +216,24 @@ class GameState {
     static vigor=(v) { __vigor = v }
     static whetstone { __whetstone }
     static whetstone=(v) { __whetstone = v }
-    // What the hero's hits are multiplied by.
-    static might { 1 + __whetstone * 0.15 }
+    // What the hero's hits are multiplied by: whetstones, and a Fury Draught while it burns.
+    static might { 1 + __whetstone * 0.15 + (__furyTime > 0 ? 0.5 : 0) }
+    // Iron Rind plates bought (each: hits taken land 10% softer), and what hits are multiplied by.
+    static ironRind { __ironRind }
+    static ironRind=(v) { __ironRind = v }
+    static toughness { [1, 0.9, 0.81][__ironRind] }
+    // Bone Charm: every skeleton that falls drops one more coin.
+    static boneCharm { __boneCharm }
+    static boneCharm=(v) { __boneCharm = v }
+    // Consumables on the belt besides potions: Fury Draughts (F) and Smoke Bombs (R).
+    static fury { __fury }
+    static fury=(v) { __fury = v }
+    static smoke { __smoke }
+    static smoke=(v) { __smoke = v }
+    // Seconds of fury left: more might, quicker feet.
+    static furyTime { __furyTime }
+    static furyTime=(v) { __furyTime = v }
+    static furious { __furyTime > 0 }
     // Second winds carried: the next killing blow leaves the hero at half health instead.
     static secondWinds { __secondWinds }
     static secondWinds=(v) { __secondWinds = v }

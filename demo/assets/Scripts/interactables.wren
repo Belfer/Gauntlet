@@ -5,6 +5,8 @@ import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
 import "render" for Layers
+import "enemy" for EnemyState
+import "waves" for Waves
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
@@ -276,8 +278,9 @@ class Lever is Interactable {
     }
 }
 
-// A door leaf that sinks into the floor when opened. Its collider follows the transform.
-// A wide gate is several leaves with the same name; they open together.
+// A door leaf that sinks into the floor when opened, and rises again when closed (an ambush).
+// Its collider follows the transform. A wide gate is several leaves with the same name; they
+// open together.
 class Gate is GameObject {
     // Opens every leaf of a gate, with one rumble and one message for all of them.
     static openAll(gates) {
@@ -289,6 +292,16 @@ class Gate is GameObject {
             Fx.shake(0.12)
             Director.toast("A gate rumbles open")
         }
+    }
+
+    // Raises every leaf of a gate; true if any was open.
+    static closeAll(gates) {
+        var closed = false
+        for (gate in gates) {
+            if (gate.close()) closed = true
+        }
+        if (closed) Fx.shake(0.18)
+        return closed
     }
 
     construct new(data) {
@@ -303,13 +316,17 @@ class Gate is GameObject {
     transform { _trx }
     meshRenderer { _mr }
 
+    #!property(type = "bool", default = false, tip = "Starts sunk in the floor (open), for an ambush to raise")
+    startOpen { property("startOpen") }
+
     isOpen { _opening }
 
     start() {
         GameState.register(name, this)
-        _opening = false
-        _drop = 0
         _closed = transform.position.copy
+        _opening = startOpen
+        _drop = startOpen ? 4.2 : 0
+        transform.position = _closed - Vec3.up * _drop
     }
 
     // Starts sinking; false when already open. Gate.openAll announces it.
@@ -320,11 +337,21 @@ class Gate is GameObject {
         return true
     }
 
+    // Starts rising, faster than it sinks: it slams. False when already closed.
+    close() {
+        if (!_opening) return false
+        _opening = false
+        Sfx.at("gate_close", transform.position)
+        return true
+    }
+
     update() {
-        if (_opening && _drop < 4.2) {
-            _drop = Math.min(4.2, _drop + Time.deltaTime * 2.0)
+        var want = _opening ? 4.2 : 0
+        if (_drop != want) {
+            var speed = _opening ? 2.0 : 6.0
+            _drop = _opening ? Math.min(want, _drop + Time.deltaTime * speed) : Math.max(want, _drop - Time.deltaTime * speed)
             transform.position = _closed - Vec3.up * _drop
-            Fx.shake(0.03)
+            Fx.shake(_opening ? 0.03 : 0.05)
             if (Fx.rng.float() < 0.5) Fx.bigDust(_closed + Vec3.new(Fx.rng.float(-1, 1), 0.1, Fx.rng.float(-1, 1)) * 1, 2)
         }
     }
@@ -688,4 +715,121 @@ class Barrel is GameObject {
 
     // Smashes every barrel within a radius of a point (a burst).
     static smashAround(center, radius, dir) { smashArc(center, dir, radius, -2) }
+}
+
+// An ambush: when the hero steps within reach, the gates named after the colon
+// ("Ambush:CellGate", placed open with startOpen) slam shut, the dead rise around the room, and
+// the gates only open again once every skeleton in the room has fallen.
+class Ambush is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+    }
+
+    transform { _trx }
+
+    #!property(type = "float", default = 4.5, min = 1, max = 20, tip = "How close the hero comes before it springs (m)")
+    radius { property("radius") }
+    #!property(type = "float", default = 9, min = 1, max = 40, tip = "Skeletons this close when it springs must fall too (m)")
+    roomRadius { property("roomRadius") }
+    #!property(type = "string", default = "minion,minion,rogue", tip = "Skeletons that rise when it springs: minion, rogue, warrior, mage")
+    spawns { property("spawns") }
+    #!property(type = "string", default = "warrior", tip = "More that rise on looped story runs")
+    loopSpawns { property("loopSpawns") }
+
+    static files {
+        return { "minion": "SkeletonMinion", "rogue": "SkeletonRogue", "warrior": "SkeletonWarrior", "mage": "SkeletonMage" }
+    }
+
+    // waiting, rising, fighting or done.
+    state { _state }
+
+    start() {
+        GameState.register(name, this)
+        _state = "waiting"
+        _foes = []
+        _queue = []
+        _t = 0
+    }
+
+    update() {
+        var p = GameState.player
+        if (p == null || !p.isValid || p.health <= 0) return
+        if (_state == "waiting") {
+            var d = p.transform.position - transform.position
+            d.y = 0
+            if (d.magnitude < radius) spring(p)
+        } else if (_state == "rising") {
+            // The dead claw up one after another, already hunting.
+            _t = _t - Time.deltaTime
+            if (_t <= 0) {
+                if (_queue.count > 0) {
+                    raise(_queue.removeAt(0), p)
+                    _t = 0.45
+                } else {
+                    _state = "fighting"
+                }
+            }
+            hunt(p)
+        } else if (_state == "fighting") {
+            hunt(p)
+            if (_foes.all {|e| !e.isValid || e.health <= 0 }) clear()
+        }
+    }
+
+    spring(p) {
+        _state = "rising"
+        _t = 0.6
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isBoss) {
+                var d = e.transform.position - transform.position
+                d.y = 0
+                if (d.magnitude < roomRadius) _foes.add(e)
+            }
+        }
+        var kinds = spawns.split(",")
+        if (GameState.loop >= 1 && loopSpawns != "") kinds = kinds + loopSpawns.split(",")
+        for (k in kinds) {
+            var kind = k.trim()
+            if (Ambush.files.containsKey(kind)) _queue.add(kind)
+        }
+        Gate.closeAll(GameState.find(GameState.targetOf(name)))
+        Fx.hitStop(0.08)
+        Sfx.at("bones", transform.position, 1, 0.6)
+        Director.toast("It's a trap! The gates slam shut")
+        System.print("%(name) sprung: %(_foes.count) in the room, %(_queue.count) rising")
+    }
+
+    raise(kind, p) {
+        var pos = Waves.spotNear(transform.position)
+        var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(Ambush.files[kind]).gameobject")
+        obj.transform.position = pos
+        obj.target = p
+        _foes.add(obj)
+        Fx.bigDust(pos, 14)
+        Fx.death(pos)
+        Sfx.at("bones", pos, 0.8, 0.8)
+    }
+
+    // Skeletons of the ambush never stand idle: they come for the hero.
+    hunt(p) {
+        for (e in _foes) {
+            if (e.isValid && e.health > 0 && !e.blinded) {
+                var s = e.state
+                if (s == null || s == EnemyState.idle || s == EnemyState.roaming) {
+                    e.target = p
+                    e.state = EnemyState.seeking
+                }
+            }
+        }
+    }
+
+    clear() {
+        _state = "done"
+        _foes.clear()
+        Gate.openAll(GameState.find(GameState.targetOf(name)))
+        Director.toast("The ambush is broken. The gates grind open")
+        Sfx.play("confirm", 0.6)
+        System.print("%(name) cleared")
+    }
 }
