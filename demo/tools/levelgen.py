@@ -15,7 +15,8 @@ Map key: # rock, . floor, P start, n/m/w minion/mage/warrior, c chest with a pot
 L/K levers (opening gates[ch]), G/H gates in a doorway, S seal (all break -> gates["S"]),
 X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrels (2-3 that break),
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
-r rogue, ^ spike trap, M the merchant (gold for upgrades).
+r rogue, ^ spike trap, M the merchant (gold for upgrades), A an ambush (springs when the hero comes
+close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close.
 
     python demo/tools/levelgen.py boss     # only the boss: its assets, the sanctum and the aerie
     python demo/tools/levelgen.py deep     # the Deep and everything with a merchant: leaves main.scene alone
@@ -121,7 +122,7 @@ def folder_for(class_name, name):
         return "Enemies"
     if class_name in ("Merchant", "SpikeTrap", "Lantern"):
         return "Gameplay"
-    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall"):
+    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
     if class_name == "DressSocket":
         return "Dressing"
@@ -416,11 +417,17 @@ def lever(pos, facing, target):
                                                    collider("box", (0, 0.45, 0), (0.3, 0.45, 0.3))])
 
 
-def gate(pos, facing, name, leaf="wall_doorway_wall_doorway_door_1.mesh"):
+def gate(pos, facing, name, leaf="wall_doorway_wall_doorway_door_1.mesh", start_open=False):
     # The leaf is a child node of the doorway mesh: Z-up, metres, hinge offset baked in its matrix.
     q = qmul(yaw(facing), pitch(-90))
     return GameObject(name, "Gate", [transform(pos, q, (1, 1, 1)), mesh_filter(ENV + leaf), mesh_renderer(),
-                                     collider("box", (0, 0, 2.0), (1.0, 0.3, 2.0))])
+                                     collider("box", (0, 0, 2.0), (1.0, 0.3, 2.0))],
+                      "", [prop("startOpen", 1)] if start_open else [])
+
+
+def ambush(pos, target):
+    """Springs when the hero comes close: the gates named target slam shut until the room is clear."""
+    return GameObject("Ambush:" + target, "Ambush", [transform(pos)])
 
 
 def doorway(pos, along_z):
@@ -1066,7 +1073,7 @@ class MapBuilder:
         rng.shuffle(torch_slots)
         used = []
         for pos, facing, cell in torch_slots:
-            if self.rows[cell[0]][cell[1]] in "GHXZV":
+            if self.rows[cell[0]][cell[1]] in "GHXZVa":
                 continue
             if all((pos[0] - u[0]) ** 2 + (pos[2] - u[2]) ** 2 > 7.5 ** 2 for u in used):
                 used.append(pos)
@@ -1112,10 +1119,12 @@ class MapBuilder:
                     self.objs.append(lever((x + off[0], y, z + off[1]), facing, gates[ch]))
                 elif ch == "S":
                     self.objs.append(seal(p, gates["S"]))
-                elif ch in "GH":
+                elif ch in "GHa":
                     along_z = not self.solid(r, c - 1)  # passage runs along x -> doorway spans z
                     self.objs += doorway(p, along_z)
-                    self.objs.append(gate(p, 90 if along_z else 0, gates[ch]))
+                    self.objs.append(gate(p, 90 if along_z else 0, gates[ch], start_open=(ch == "a")))
+                elif ch == "A":
+                    self.objs.append(ambush(p, gates["A"]))
                 elif ch == "X":
                     self.objs += exit_marker(p, needs_clear=gates.get("X") == "clear")
                 elif ch == "Z":
@@ -1144,7 +1153,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~Aa"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1186,7 +1195,7 @@ class MapBuilder:
             for c, ch in enumerate(row):
                 if self.solid(r, c) or ch in self.KEEP_CLEAR:
                     continue
-                if any(self.rows[r + dr][c + dc] in "XGHZV" for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                if any(self.rows[r + dr][c + dc] in "XGHZVa" for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))
                        if not self.solid(r + dr, c + dc)):
                     continue
                 x, _, z = self.center(r, c, y)
@@ -1234,6 +1243,8 @@ class MapBuilder:
 
 
 # Z: loose stones in the east wall of the exit room hide a stair into the Forgotten Vaults (V).
+# A: the side room below the start, with the potion chest, is an ambush: the corridor gate (a)
+# slams shut behind the hero until the dead that rise there have fallen.
 CRYPT = [
     "################",
     "#M..############",
@@ -1241,9 +1252,9 @@ CRYPT = [
     "#.C...S.m.S.####",
     "#b..#.......####",
     "##.##.n.....####",
-    "##.##.S..m..####",
+    "##a##.S..m..####",
     "#...#####H######",
-    "#.n.#...n..#...#",
+    "#An.#...n..#...#",
     "#.c.#..X...Z.V.#",
     "#...#b.....#.c.#",
     "################",
@@ -1572,7 +1583,7 @@ def build_vaults(templates):
 def build_crypt(templates):
     builder = MapBuilder(CRYPT, 7, templates)
     builder.dress = True  # the first level dressed by the Dresser; the others follow
-    return builder.build({"S": "GateB", "H": "GateB"})
+    return builder.build({"S": "GateB", "H": "GateB", "A": "CellGate", "a": "CellGate"})
 
 
 def read_templates():
