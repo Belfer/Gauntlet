@@ -8,11 +8,23 @@ export const PLATFORMS = [
     id: 'windows',
     label: 'Windows',
     detail: 'Windows 10 or 11, 64-bit',
-    match: [/-windows-x64-setup\.exe$/, /-windows-x64-portable\.zip$/],
-    portable: /-windows-x64-portable\.zip$/,
+    match: [/^Gauntlet-.*-windows-x64-setup\.exe$/, /^Gauntlet-.*-windows-x64-portable\.zip$/],
+    portable: /^Gauntlet-.*-windows-x64-portable\.zip$/,
   },
-  { id: 'linux', label: 'Linux', detail: 'x86-64, X11', match: /-linux-x64\.tar\.gz$/ },
+  { id: 'linux', label: 'Linux', detail: 'x86-64, X11', match: /^Gauntlet-.*-linux-x64\.tar\.gz$/ },
 ];
+
+// The Dungeon game, packaged and ready to play (build.yml packages it next to the engine).
+export const GAME_PLATFORMS = [
+  { id: 'windows', label: 'Windows', detail: 'Windows 10 or 11, 64-bit', match: /^Dungeon-.*-windows-x64\.zip$/ },
+  { id: 'linux', label: 'Linux', detail: 'x86-64, X11, needs SDL2', match: /^Dungeon-.*-linux-x64\.tar\.gz$/ },
+];
+
+export function gameFor(release, platformId) {
+  const p = GAME_PLATFORMS.find((x) => x.id === platformId);
+  if (!release || !p) return null;
+  return release.assets.find((a) => p.match.test(a.name)) || null;
+}
 
 export const allReleases = releases;
 export const latestRelease = releases.find((r) => !r.prerelease) || null;

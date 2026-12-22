@@ -1,0 +1,199 @@
+/* The Dungeon game page: the game's own colours (warm gold on a dark crypt, violet for magic),
+   dark in either colour mode. */
+
+.page {
+  --gt-background: #141018;
+  --gt-text: #e8dfd4;
+  --gt-muted: #a99f96;
+  background: #141018;
+  color: #e8dfd4;
+}
+.page a:not(.primary):not(.secondary):not(.button) {
+  color: #f0b868;
+}
+.page table tr {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.page table td {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.page h3 {
+  color: #f2e6d6;
+}
+
+.cover {
+  text-align: center;
+  padding: 4rem 1rem 2rem;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 80, 0.16), transparent 60%),
+    linear-gradient(to bottom, #120c14, var(--gt-background));
+}
+.kicker {
+  margin: 0;
+  color: #b58cff;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+.title {
+  font-size: 3.6rem;
+  font-weight: 600;
+  color: #ffd99a;
+  margin: 0.3rem 0 0.5rem;
+  text-shadow: 0 2px 18px rgba(255, 150, 60, 0.35);
+}
+.tagline {
+  font-size: 1.25rem;
+  max-width: 36rem;
+  margin: 0 auto 1.6rem;
+  color: var(--gt-text);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.primary,
+.secondary,
+.button {
+  display: inline-block;
+  border: 1px solid #e0a050;
+  border-radius: 2rem;
+  padding: 0.6em 2rem;
+  font-weight: 600;
+  transition: color 0.2s, background 0.2s;
+}
+.primary,
+.button {
+  background: #e0a050;
+  color: #1a1008;
+}
+.primary:hover,
+.button:hover {
+  background: #ffc070;
+  color: #1a1008;
+  text-decoration: none;
+}
+.secondary {
+  color: #ffd99a;
+}
+.secondary:hover {
+  background: rgba(224, 160, 80, 0.15);
+  text-decoration: none;
+}
+
+.video {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+.video video {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  display: block;
+}
+
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1rem 4rem;
+}
+.main section {
+  margin-top: 3rem;
+}
+.main h2 {
+  color: #ffd99a;
+}
+
+.heroes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+.hero {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 4px solid var(--hero);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+.hero h3 {
+  margin: 0;
+}
+.weapon {
+  color: var(--hero);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0.2rem 0 0.6rem;
+}
+.hero p:last-child {
+  margin: 0;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem 2rem;
+}
+.story h3 {
+  color: #c9a8ff;
+  margin-bottom: 0.3rem;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+.shots figure {
+  margin: 0;
+}
+.shots img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  display: block;
+}
+.shots figcaption {
+  font-size: 0.9rem;
+  color: var(--gt-muted);
+  margin-top: 0.35rem;
+}
+
+.controls td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+  color: #ffd99a;
+}
+
+.downloads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 1.2rem;
+}
+.card h3 {
+  margin: 0;
+}
+.mine {
+  border-color: #e0a050;
+  box-shadow: 0 0 0 1px #e0a050;
+}
+.detail,
+.file,
+.note {
+  color: var(--gt-muted);
+  font-size: 0.92rem;
+}
+.file {
+  margin: 0.6rem 0 0;
+}

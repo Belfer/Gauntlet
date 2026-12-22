@@ -77,6 +77,7 @@ module.exports = {
           { to: '/docs/tutorials/first-project', label: 'Tutorials', position: 'left' },
           { to: '/docs/scripting/overview', label: 'Scripting', position: 'left' },
           { to: '/download', label: 'Download', position: 'left' },
+          { to: '/dungeon', label: 'Dungeon', position: 'left' },
           { href: repo, label: 'GitHub', position: 'right' },
         ],
       },
@@ -86,6 +87,7 @@ module.exports = {
             title: 'Get started',
             items: [
               { label: 'Download', to: '/download' },
+              { label: 'Play Dungeon', to: '/dungeon' },
               { label: 'Installing', to: '/docs/getting-started/install' },
               { label: 'Your first project', to: '/docs/tutorials/first-project' },
             ],

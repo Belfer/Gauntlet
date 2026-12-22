@@ -100,12 +100,35 @@ jobs:
             mv "$stage/g.exe" "dist/Gauntlet-${VERSION:-dev}-windows-x64-setup.exe"
           fi
 
+          # The Dungeon game, packaged the way File > Package Game does it (packager.cpp): the
+          # player renamed to the game's title, its libraries, the project file and the assets
+          # minus the project's "Package Exclude" patterns (*.fbx, *.png).
+          game="Dungeon-${VERSION:-dev}-${PLATFORM}"
+          gdir="dist/$game/Dungeon"
+          mkdir -p "$gdir"
+          if [ -f "$out/Gauntlet.exe" ]; then
+            cp "$out/Gauntlet.exe" "$gdir/Dungeon.exe"
+            cp "$out"/*.dll "$gdir/"
+          else
+            cp "$out/Gauntlet" "$gdir/Dungeon"
+            chmod +x "$gdir/Dungeon"
+            find "$out" -maxdepth 1 -name '*.so*' -exec cp -P {} "$gdir/" \;
+          fi
+          cp "$out/samples/Dungeon/Dungeon.project" "$gdir/Dungeon.project"
+          cp -r "$out/samples/Dungeon/assets" "$gdir/assets"
+          find "$gdir/assets" \( -iname '*.fbx' -o -iname '*.png' \) -delete
+          cp "$out/LICENSE.txt" "$gdir/LICENSE.txt"
+          printf 'Dungeon %s\n\nMade with the Gauntlet engine, Copyright (c) Conor Damery.\nhttps://belfer.github.io/Gauntlet/dungeon\n\nArt: KayKit by Kay Lousberg (CC0). Sounds: Kenney (CC0). Fonts: Apache 2.0.\n' "${VERSION:-dev}" > "$gdir/README.txt"
+          find "$gdir" -maxdepth 1 | sort
+
           cd dist
           case "$PLATFORM" in
-            windows-*) 7z a -tzip -bso0 "$name-portable.zip" "$name" ;;
-            *)         tar -czf "$name.tar.gz" "$name" ;;
+            windows-*) 7z a -tzip -bso0 "$name-portable.zip" "$name"
+                       (cd "$game" && 7z a -tzip -bso0 "../$game.zip" Dungeon) ;;
+            *)         tar -czf "$name.tar.gz" "$name"
+                       tar -czf "$game.tar.gz" -C "$game" Dungeon ;;
           esac
-          rm -rf "$name"
+          rm -rf "$name" "$game"
           ls -l
 
       - uses: actions/upload-artifact@v4

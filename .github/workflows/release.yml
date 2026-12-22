@@ -76,7 +76,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          sha256sum Gauntlet-* > SHA256SUMS.txt
+          sha256sum Gauntlet-* Dungeon-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       # Release notes: the tag's message (only an annotated tag has one), then what to download.
