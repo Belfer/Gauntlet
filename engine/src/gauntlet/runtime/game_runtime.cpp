@@ -91,10 +91,11 @@ int Runtime::Launch(int argc, char** argv)
 		Profiler::NewFrame();
 		Benchmark::OnFrame();
 
-		// A full Wren collection marks every live object (about 0.75 ms here) and then sweeps the
-		// garbage (about 0.2 ms per frame's worth). Every frame paid the marking each time; every
-		// 4th frame keeps the spike small (no judder on slow machines) at under half the cost.
-		if (++s_frames % 4 == 0)
+		// A full Wren collection marks and sweeps every live object (about 16,000 in a level: about
+		// 1 ms here, 3 to 5 ms on a Chromebook) and costs about the same however much garbage there
+		// is. Collecting every 16th frame keeps memory bounded (about half a megabyte of garbage
+		// between collections) at a quarter of the cost of every 4th, with spikes no bigger.
+		if (++s_frames % 16 == 0)
 			Script::CollectGarbage();
 		Time::Update();
 		Window::PollEvents();

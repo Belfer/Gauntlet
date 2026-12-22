@@ -36,6 +36,7 @@ public:
 		m_matrix = matrix;
 		m_invMatrix = m_matrix.Inverse();
 		m_matrixStale = false;
+		m_isDirty = true; // moved: physics updates its collider next frame
 
 		Mat4::Decompose(m_matrix, m_position, m_rotation, m_scale);
 	}

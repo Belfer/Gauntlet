@@ -27,7 +27,8 @@ void Dynamics::Update()
         [&](Entity entity, Transform& trx, Collider& coll)
         {
             bool hasRigidBody = entity.HasComponent<RigidBody>();
-            coll.Build(!hasRigidBody, trx.GetMatrix());
+            if (coll.NeedsBuild(trx.WasDirty()))
+                coll.Build(!hasRigidBody, trx.GetMatrix());
 
             if (hasRigidBody)
             {
@@ -59,7 +60,10 @@ void Dynamics::Update()
     EntityManager::ForEach<Transform, Collider>(
         [&](Entity entity, Transform& trx, Collider& coll)
         {
-            Physics::SetColliderMatrix(coll.GetCollider(), trx.GetMatrix());
+            // Most colliders are walls and floors that never move: only send the ones whose
+            // transform changed this frame.
+            if (trx.WasDirty())
+                Physics::SetColliderMatrix(coll.GetCollider(), trx.GetMatrix());
         });
 
     EntityManager::ForEach<Transform, CharacterController>(

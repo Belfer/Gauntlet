@@ -14,6 +14,13 @@ class Skeleton is Enemy {
     // A base for other game objects: not listed in the editor's Add menu.
     static isAbstract { true }
 
+    // Scales a held prop (staff, weapon, shield) down to the skeleton's bones. Made once: building
+    // it every frame for every skeleton was garbage for the collector.
+    static propOffset {
+        if (__propOffset == null) __propOffset = Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, 0, 0), Vec3.new(0.01, 0.01, 0.01))
+        return __propOffset
+    }
+
     construct new(data) {
         super(data)
     }
@@ -302,10 +309,9 @@ class SkeletonMage is Skeleton {
     update() {
         super.update()
 
-        _hat.transform.matrix = transform.matrix * animator.getBoneMatrix("head")
-
-        var offset = Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, 0, 0), Vec3.new(0.01, 0.01, 0.01))
-        _staff.transform.matrix = transform.matrix * animator.getBoneMatrix("handslot.r") * offset
+        var matrix = transform.matrix
+        _hat.transform.matrix = matrix * animator.getBoneMatrix("head")
+        _staff.transform.matrix = matrix * animator.getBoneMatrix("handslot.r") * Skeleton.propOffset
     }
 }
 
@@ -475,9 +481,10 @@ class SkeletonMelee is Skeleton {
     update() {
         super.update()
 
-        var offset = Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, 0, 0), Vec3.new(0.01, 0.01, 0.01))
-        _weapon.transform.matrix = transform.matrix * animator.getBoneMatrix("handslot.r") * offset
-        if (_shield != null) _shield.transform.matrix = transform.matrix * animator.getBoneMatrix("handslot.l") * offset
+        var matrix = transform.matrix
+        var offset = Skeleton.propOffset
+        _weapon.transform.matrix = matrix * animator.getBoneMatrix("handslot.r") * offset
+        if (_shield != null) _shield.transform.matrix = matrix * animator.getBoneMatrix("handslot.l") * offset
     }
 }
 

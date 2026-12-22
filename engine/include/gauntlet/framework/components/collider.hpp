@@ -58,6 +58,10 @@ public:
 	// and half size. False when there are no meshes.
 	bool ComputeFittedBox(const Vec3& scale, Vec3& center, Vec3& halfSize) const;
 
+	// Whether Build has anything to do: a changed setting, or (for a shape fitted to its mesh) a moved
+	// transform, whose scale may have changed.
+	inline bool NeedsBuild(bool moved) const { return m_isDirty || (m_fitToMesh && moved); }
+
 	inline void Build(bool isObject, const Mat4& matrix)
 	{
 		Vec3 scale(1, 1, 1);

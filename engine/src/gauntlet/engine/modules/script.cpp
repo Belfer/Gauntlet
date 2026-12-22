@@ -1080,6 +1080,41 @@ static void CreateGameObjectData(WrenVM* vm)
 	ScriptArg<GameObjectData>::Set(vm, 0, data);
 }
 
+// A method whose body is empty: `update() {}` compiles to "push null, return".
+static bool IsEmptyMethod(const Method& method)
+{
+	if (method.type != METHOD_BLOCK || method.as.closure == nullptr)
+		return false;
+	const ObjFn* fn = method.as.closure->fn;
+	return fn->code.count >= 2 && fn->code.data[0] == CODE_NULL && fn->code.data[1] == CODE_RETURN;
+}
+
+// Whether a GameObject subclass's `signature` (start() or update()) does anything: false when it
+// is the base class's empty one (Wren copies inherited methods into a subclass, so it's the same
+// closure) or an empty one of its own. Most objects in a level don't update (walls, props); skipping
+// them saves a call into the VM per object per frame.
+static bool OverridesGameObjectMethod(WrenVM* vm, ObjClass* classObj, const char* signature)
+{
+	const int symbol = wrenSymbolTableFind(&vm->methodNames, signature, strlen(signature));
+	if (symbol < 0 || classObj == nullptr || symbol >= classObj->methods.count)
+		return false;
+
+	const Method& method = classObj->methods.data[symbol];
+	if (method.type == METHOD_NONE || IsEmptyMethod(method))
+		return false;
+
+	ObjClass* base = classObj;
+	while (base != nullptr && ClassName(base) != "GameObject")
+		base = base->superclass;
+	if (base == classObj)
+		return false; // GameObject itself: its start() and update() are empty (framework.wren)
+	if (base == nullptr || symbol >= base->methods.count)
+		return true;
+
+	const Method& inherited = base->methods.data[symbol];
+	return !(method.type == METHOD_BLOCK && inherited.type == METHOD_BLOCK && method.as.closure == inherited.as.closure);
+}
+
 static void ConstructGameObjectBase(WrenVM* vm)
 {
 	wrenEnsureSlots(vm, 2);
@@ -1090,6 +1125,8 @@ static void ConstructGameObjectBase(WrenVM* vm)
 	ObjClass* classObj = wrenGetClass(vm, objHandle->value);
 	String className = classObj->name->value;
 	className = className.substr(0, className.find(" "));
+	const bool hasStart = OverridesGameObjectMethod(vm, classObj, "start()");
+	const bool hasUpdate = OverridesGameObjectMethod(vm, classObj, "update()");
 
 	void* memory = ScriptArg<void*>::Set(vm, 0, 0, sizeof(ScriptObjVal<GameObjectBase>));
 	ScriptObjVal<GameObjectBase>* obj = new (memory) ScriptObjVal<GameObjectBase>{};
@@ -1101,8 +1138,10 @@ static void ConstructGameObjectBase(WrenVM* vm)
 			wrenEnsureSlots(vm, 1);
 			wrenSetSlotHandle(vm, 0, objHandle);
 		},
-		[vm, objHandle]()
+		[vm, objHandle, hasStart]()
 		{
+			if (!hasStart)
+				return;
 			//auto fiber = wrenNewFiber(vm, NULL);
 			//wrenSetSlotHandle(vm, 0, objHandle);
 			//wrenCallFunction(vm, fiber, AS_CLOSURE(s_goStartMethod->value), 0);
@@ -1114,9 +1153,9 @@ static void ConstructGameObjectBase(WrenVM* vm)
 			wrenSetSlotHandle(vm, 0, objHandle);
 			ScriptDebug::Call(vm, s_goStartMethod, true);
 		},
-		[vm, objHandle]()
+		[vm, objHandle, hasUpdate]()
 		{
-			if (ScriptDebug::IsPaused())
+			if (!hasUpdate || ScriptDebug::IsPaused())
 				return;
 			// A script error leaves the VM without slots: make sure there is one.
 			wrenEnsureSlots(vm, 1);

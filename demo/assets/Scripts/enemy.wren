@@ -91,6 +91,10 @@ class Enemy is Character {
 
     update_roaming() {
         var origin = transform.position
+        // The cast below only reaches seekDistance (plus its radius): skip it, and the garbage it
+        // makes, while the hero is farther away than that.
+        var hero = GameState.player
+        if (hero != null && hero.isValid && (hero.transform.position - origin).magnitude > seekDistance + 3) return
         var hits = Physics.sphereCastAll(origin, Vec3.new(0, 1, 0), 1, seekDistance, CollisionFlags.default, CollisionFlags.character)
         for (hit in hits) {
             if (hit.gameObject is Player) {

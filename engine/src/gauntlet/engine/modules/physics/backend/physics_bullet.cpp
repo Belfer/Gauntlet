@@ -171,6 +171,9 @@ void Physics::Initialize()
 
     g_dynamicsWorld = new btDiscreteDynamicsWorld(g_dispatcher, g_broadphase, g_solver, g_collisionConfiguration);
     g_dynamicsWorld->setGravity(btVector3(0, -9.81f, 0));
+    // Only active objects get their bounding boxes recomputed each step. Static colliders sleep
+    // (below) and are updated when they're moved (SetColliderMatrix).
+    g_dynamicsWorld->setForceUpdateAllAabbs(false);
     //g_dynamicsWorld->setGravity(btVector3(0, 0, 0));
 
     g_sweepBP->getOverlappingPairCache()->setInternalGhostPairCallback(new btGhostPairCallback());
@@ -501,6 +504,11 @@ PhysicsHandle Physics::CreateCollider(const ColliderInfo& info)
         collider_impl.collisionObject->setCollisionFlags(info.colliderFlags);
         PackID(collider_impl.collisionObject, info.id);
         g_dynamicsWorld->addCollisionObject(collider_impl.collisionObject, info.collisionGroup, info.collisionMask);
+        // A collider without a rigid body is level geometry, or something a script moves. Like
+        // Bullet's own static bodies it sleeps, so pairs of them (a wall touching the floor) aren't
+        // tested every step; characters and rigid bodies are awake and still collide with it.
+        // When it's moved, SetColliderMatrix updates its bounds.
+        collider_impl.collisionObject->setActivationState(ISLAND_SLEEPING);
     }
 
     static PhysicsHandle counter = 0;
@@ -543,6 +551,7 @@ void Physics::SetColliderMatrix(const PhysicsHandle collider, const Mat4& matrix
         return;
 
     collider_impl.collisionObject->setWorldTransform(ConvertMat4(matrix));
+    g_dynamicsWorld->updateSingleAabb(collider_impl.collisionObject);
 }
 
 PhysicsHandle Physics::CreateRigidBody(const RigidBodyInfo& info)
