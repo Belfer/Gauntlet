@@ -107,6 +107,14 @@ add_library (bullet3 STATIC "bullet3/src/btBulletCollisionAll.cpp" "bullet3/src/
 target_link_libraries(bullet3 Bullet3Collision Bullet3Dynamics LinearMath)
 target_include_directories (bullet3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bullet3/src)
 
+# Recast & Detour (v1.6.0, zlib licence): navigation meshes. Recast builds them from the level's
+# colliders, Detour finds paths on them. Only these two parts are built, not the demo or tools.
+file (GLOB RECAST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/recastnavigation/Recast/Source/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/recastnavigation/Detour/Source/*.cpp")
+add_library (recast_detour STATIC ${RECAST_SOURCES})
+target_include_directories (recast_detour PUBLIC
+	${CMAKE_CURRENT_SOURCE_DIR}/recastnavigation/Recast/Include
+	${CMAKE_CURRENT_SOURCE_DIR}/recastnavigation/Detour/Include)
+
 
 # ImGui SDL2
 add_library (imgui_sdl2 STATIC "imgui/backends/imgui_impl_sdl2.cpp")

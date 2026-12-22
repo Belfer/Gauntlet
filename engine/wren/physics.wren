@@ -57,3 +57,17 @@ class Physics {
 	foreign static sphereCast(origin, direction, distance, radius, group, mask)
 	foreign static sphereCastAll(origin, direction, distance, radius, group, mask)
 }
+
+// Paths over the level's navigation mesh, built from its static colliders the first time it's
+// needed (nothing to bake). The agent's size is in the project settings (Nav Agent Radius, ...).
+class Navigation {
+    // Corner points from near `from` to near `to` along walkable ground: walk to each in turn.
+    // As close as it gets when `to` can't be reached; empty when `from` isn't near the mesh.
+    foreign static findPath(from, to)
+    // The walkable point nearest `position` (within a couple of metres), or null.
+    foreign static nearestPoint(position)
+    // Whether there's a straight walk from `from` to `to` that stays on walkable ground.
+    foreign static canWalk(from, to)
+    // A random walkable point within `radius` of `center` that can be reached from it, or null.
+    foreign static randomPoint(center, radius)
+}

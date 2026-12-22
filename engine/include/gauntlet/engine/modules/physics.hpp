@@ -104,6 +104,13 @@ struct CharacterControllerInfo
 	f32 stepHeight = 0.35f;
 };
 
+// An axis-aligned box in world space.
+struct PhysicsBox
+{
+	Vec3 min = Vec3(0, 0, 0);
+	Vec3 max = Vec3(0, 0, 0);
+};
+
 class Physics
 {
 public:
@@ -138,6 +145,18 @@ public:
 	// Not solid: the capsule still stands on the level but other characters pass through it
 	// (and casts for characters miss it), like a body lying on the floor.
 	static void SetCharacterControllerSolid(const PhysicsHandle characterController, bool solid);
+
+	// --- Level geometry, for navigation ---
+	// The world-space triangles of every collider in the static group (the level and props a
+	// script may move, not rigid bodies or characters), three indices each. With a box, only the
+	// colliders whose bounds overlap it. Boxes are exact; other convex shapes are their hull.
+	static void GetStaticTriangles(List<Vec3>& vertices, List<u32>& indices, const PhysicsBox* within = nullptr);
+	// The bounds of every static collider together; false when there are none.
+	static bool GetStaticBounds(PhysicsBox& bounds);
+	// Where static colliders were added, removed or moved since the last call (both the old and
+	// the new place of a moved one), then forgets them. True when there were too many to list:
+	// treat everything as changed.
+	static bool ConsumeStaticChanges(List<PhysicsBox>& changes);
 
 private:
 	friend class Runtime;
