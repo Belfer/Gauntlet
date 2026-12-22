@@ -55,7 +55,7 @@ Dungeon shows these off:
 | E | Use (chests, levers) |
 | Q | Drink a potion |
 | R / Enter | Retry after death |
-| `` ` `` (backquote) | Cheat console, game paused: `help`, `campaigns`, `warp vaults 2`, `god`, `killall`, `aerie` (the final boss), `runs 2` (the next Sanctum is the boss run), `warp deep 1`, `win` (finish the level), `gold 300`... Esc closes |
+| `` ` `` (backquote) | Cheat console, game paused: `help`, `campaigns`, `warp vaults 2`, `god`, `killall`, `aerie` (the final boss), `runs 2` (the next Sanctum is the boss run), `warp deep 1`, `win` (finish the level), `hero highlander` (swap hero on the spot), `gold 300`... Esc closes |
 
 Typing a cheat code as a word during play also works. `vaults` opens the Forgotten Vaults, a hidden three-level campaign outside the main one (`homeward` leads back). The other codes are in `demo/assets/Scripts/cheats.wren`.
 
