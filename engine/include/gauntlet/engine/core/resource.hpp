@@ -86,7 +86,15 @@ public:
 	inline void Shutdown() override
 	{
 		m_database.clear();
+		s_closed = true;
 	}
+
+	~ResourceDatabase() override { s_closed = true; }
+
+	// After Shutdown, or once this (function-local static) database is destroyed at exit, a Resource
+	// still alive somewhere (a static, a component nobody destroyed) has nothing left to release:
+	// it must not touch the map, which is empty or gone (libstdc++ crashed on exit).
+	static inline bool s_closed = false;
 
 	inline TData& GetData(ResourceHandle handle)
 	{
@@ -201,9 +209,13 @@ public:
 	inline void DecreaseRefCount(ResourceHandle handle, UnloadFn unloadFn)
 	{
 		GAUNTLET_ENSURE(handle != RESOURCE_HANDLE_INVALID);
+		if (s_closed)
+			return;
 
 		auto it = m_database.find(handle);
 		GAUNTLET_ENSURE(it != m_database.end());
+		if (it == m_database.end())
+			return;
 
 		GAUNTLET_ENSURE(it->second.refCount > 0);
 		it->second.refCount--;

@@ -190,6 +190,11 @@ void Runtime::Shutdown()
 	Module::Shutdown();
 
 	Script::Shutdown();
+	// The scene's objects and their components (meshes, materials, colliders) go now, like on a
+	// script reload, so they release their resources while everything is alive, instead of in
+	// static destructors after main.
+	GameObject::Shutdown();
+	EntityManager::Shutdown();
 	ImGuiImpl::Shutdown();
 	// Meshes, textures and sounds free their GPU and audio objects, so this goes while the GL
 	// context and the audio device still exist (Mesa crashes on GL calls without a context).
