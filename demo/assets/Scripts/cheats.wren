@@ -175,6 +175,7 @@ class Cheats {
             ["win", "", "finish this level as if the exit was reached"],
             ["god", "", "take no damage (again to turn off)"],
             ["hero", "[name]", "list the heroes, or swap to one where you stand: hero highlander"],
+            ["goto", "<name>", "move next to a named object: goto SecretWall, goto Exit"],
             ["heal", "", "restore full health"],
             ["gold", "[amount]", "add gold (100)"],
             ["potions", "[amount]", "add potions (3)"],
@@ -225,6 +226,9 @@ class Cheats {
             toggleGod()
         } else if (cmd == "hero") {
             swapHero(args.count > 0 ? args[0] : null)
+        } else if (cmd == "goto") {
+            if (args.count == 0) return say("goto <name>: SecretWall, Exit, Lever:GateA...", bad)
+            gotoObject(args[0])
         } else if (cmd == "heal") {
             heal()
         } else if (cmd == "gold") {
@@ -362,6 +366,52 @@ class Cheats {
         Fx.bigDust(pos, 16)
         Sfx.play("confirm")
         say("now playing the %(pick.name)", good)
+    }
+
+    // Respawns the hero a couple of metres from the first registered object of that name
+    // (interactables and gates register themselves), on the side toward the hero.
+    static gotoObject(name) {
+        // Any case, and part of the name is enough: goto secret, goto vaults.
+        var hits = GameState.find(name)
+        if (hits.count == 0) {
+            var want = lower(name)
+            var best = null
+            for (n in GameState.names) {
+                var l = lower(n)
+                if (GameState.find(n).count > 0) {
+                    if (l == want) {
+                        best = n          // an exact match wins
+                    } else if (best == null && l.contains(want)) {
+                        best = n
+                    }
+                }
+            }
+            if (best != null) {
+                name = best
+                hits = GameState.find(best)
+            }
+        }
+        if (hits.count == 0) return say("nothing called %(name) here", bad)
+        var old = GameState.player
+        if (old == null || GameState.hero == null) return say("pick a hero on the start screen first", bad)
+        var at = hits[0].transform.position
+        var to = old.transform.position - at
+        to = Vec3.new(to.x, 0, to.z)
+        to = to.magnitude > 0.01 ? to * (2.2 / to.magnitude) : Vec3.new(0, 0, 2.2)
+        var pos = Vec3.new(at.x + to.x, old.transform.position.y, at.z + to.z)
+        var rot = old.transform.rotation
+        GameState.health = Math.min(old.health, GameState.maxHealth)
+        var obj = GameState.spawnHero(GameState.hero)
+        obj.transform.position = pos
+        obj.transform.rotation = rot
+        Fx.bigDust(pos, 12)
+        say("moved to %(name)", good)
+    }
+
+    static lower(s) {
+        var out = ""
+        for (c in s.codePoints) out = out + String.fromCodePoint(c >= 65 && c <= 90 ? c + 32 : c)
+        return out
     }
 
     static say(text, color) {

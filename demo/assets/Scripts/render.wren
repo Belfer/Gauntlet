@@ -5,6 +5,7 @@ import "graphics" for RenderPipeline, RenderQueue, Material
 class Layers {
     static default { 1 }
     static outline { 2 }                                // drawn with an outline, through walls
+    static hero { 4 }                                   // the hero and their gear: lights they stand under skip their shadow
     static all { 0xFFFFFFFF }
 }
 

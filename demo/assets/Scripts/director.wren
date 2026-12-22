@@ -419,6 +419,7 @@ class Director {
 
     static updateSelect() {
         if (GameState.consoleOpen) return
+        if (__askTrain) return updateAskTrain()
         var heroes = GameState.heroes
         var count = heroes.count
         var old = __pick
@@ -463,23 +464,99 @@ class Director {
             Sfx.play("swing", 0.35)
             return
         }
-        // A hero's first pick goes to their training room first (or any pick, from Training).
-        if (confirm && (__trainOnly || !GameState.trained(heroes[__pick]))) {
-            GameState.hero = heroes[__pick]
+        // From Training, any pick goes to their training room. A hero's first pick in a run
+        // asks whether to train first or go straight in.
+        if (confirm && __trainOnly) return startTraining()
+        if (confirm && !GameState.trained(heroes[__pick])) {
             Sfx.play("confirm")
-            load(heroes[__pick].training)
+            __askTrain = true
+            __askPick = 0
+            __askT = 0
             return
         }
-        if (confirm) {
-            if (__shown != __pick) GameState.spawnHero(heroes[__pick])
-            GameState.hero = heroes[__pick]
-            Sfx.play("confirm")
-            Fx.bigDust(GameState.spawn != null ? GameState.spawn[0] : Vec3.zero, 16)
-            __state = "play"
-            __t = 0
-            __card = 0
-            beginPlay()
+        if (confirm) startRun()
+    }
+
+    static startTraining() {
+        GameState.hero = GameState.heroes[__pick]
+        Sfx.play("confirm")
+        load(GameState.hero.training)
+    }
+
+    static startRun() {
+        var heroes = GameState.heroes
+        if (__shown != __pick) GameState.spawnHero(heroes[__pick])
+        GameState.hero = heroes[__pick]
+        Sfx.play("confirm")
+        Fx.bigDust(GameState.spawn != null ? GameState.spawn[0] : Vec3.zero, 16)
+        __state = "play"
+        __t = 0
+        __card = 0
+        beginPlay()
+    }
+
+    // --- Train first? ---
+    // Asked on a hero's first pick: their training room, or straight into the run. Skipping
+    // counts as trained, so it isn't asked again (Training on the title still has the room).
+
+    static askItems { ["Train first", "Start the run"] }
+    static askWidth { 300 }
+    static askX(i) { UI.width * 0.5 - askWidth - 12 + i * (askWidth + 24) }
+    static askY { UI.height * 0.34 }
+
+    static updateAskTrain() {
+        __askT = __askT + Time.unscaledDeltaTime
+        var old = __askPick
+        if (Input.getKeyOnce(Key.a) || Input.getKeyOnce(Key.left)) __askPick = 0
+        if (Input.getKeyOnce(Key.d) || Input.getKeyOnce(Key.right)) __askPick = 1
+
+        var s = Screen.height > 0 ? UI.height / Screen.height : 1
+        var mx = Input.getMouseX() * s
+        var my = Input.getMouseY() * s
+        var over = null
+        for (i in 0..1) {
+            if (mx >= askX(i) && mx <= askX(i) + askWidth && my >= askY && my <= askY + 84) over = i
         }
+        var moved = (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
+        __mouse = [mx, my]
+        if (moved && over != null) __askPick = over
+        if (__askPick != old) Sfx.play("swing", 0.35)
+
+        if (Input.getKeyOnce(Key.escape)) {
+            __askTrain = false
+            Sfx.play("swing", 0.35)
+            return
+        }
+        var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) __askPick = over
+        if (__askT < 0.25 || !(clicked || Input.getKeyOnce(Key.enter) || Input.getKeyOnce(Key.space))) return
+
+        __askTrain = false
+        if (__askPick == 0) return startTraining()
+        GameState.markTrained(GameState.heroes[__pick])
+        startRun()
+    }
+
+    static drawAskTrain() {
+        var a = Math.min(__askT / 0.25, 1)
+        var w = UI.width
+        var hero = GameState.heroes[__pick]
+        fullscreen(Vec4.new(0, 0, 0, 0.55 * a))
+        UI.text("First time as the %(hero.name)", w * 0.5, askY - 96, 40, Vec4.new(1, 0.88, 0.65, a), 1)
+        UI.text("Learn their moves in %(hero.training.title) first, or go straight into the run?", w * 0.5, askY - 44, 20, Vec4.new(0.9, 0.85, 0.78, 0.85 * a), 1)
+        var subs = [hero.training.title, GameState.campaignById("main").levels[0].title]
+        for (i in 0..1) {
+            var on = i == __askPick
+            var x = askX(i)
+            var c = hero.color
+            UI.rect(x - 2, askY - 2, askWidth + 4, 88, on ? Vec4.new(c.x, c.y, c.z, a) : Vec4.new(0.85, 0.65, 0.35, 0.3 * a))
+            UI.rect(x, askY, askWidth, 84, Vec4.new(0.03, 0.02, 0.04, (on ? 0.92 : 0.78) * a))
+            UI.text(askItems[i], x + askWidth * 0.5, askY + 14, 30, Vec4.new(1, 0.9, 0.75, a * (on ? 1 : 0.6)), 1)
+            UI.text(subs[i], x + askWidth * 0.5, askY + 52, 17, Vec4.new(c.x, c.y, c.z, a * (on ? 0.9 : 0.5)), 1)
+        }
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("A / D and Enter, or click.   Esc: back", w * 0.5, askY + 130, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        drawReticle()
     }
 
     // A level is in play: on the first runs through the story the dead come back in force.
@@ -532,6 +609,7 @@ class Director {
             return
         }
         __trainOnly = item == "Training"
+        __askTrain = false
         __state = "select"
         __t = 0
     }
@@ -645,6 +723,7 @@ class Director {
         }
 
         var p = 0.6 + (__clock * 3).sin * 0.3
+        if (__askTrain) return drawAskTrain()
         UI.text("Click a hero, or A / D and Enter.   Esc: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
@@ -899,8 +978,26 @@ class Director {
         if (next != null && __t > 1.6) UI.text("Next run, try the %(next.name).", w * 0.5, y + 252, 18, Vec4.new(1, 0.85, 0.6, Math.min((__t - 1.6) / 1.5, 1) * 0.8), 1)
         if (__t > 2) {
             var p = 0.6 + (__clock * 3).sin * 0.3
-            UI.text("Press R to play again", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, p), 1)
-            UI.text("Esc: title screen", w * 0.5, y + 326, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
+            var dare = playAgainDare
+            if (dare != null) {
+                // Before the boss, the story is meant to be played again: dare them to.
+                var pop = Math.min((__t - 2) / 0.4, 1)
+                UI.text(dare[0], w * 0.5, y + 290, 34 + (1 - pop) * 10, Vec4.new(1, 0.8, 0.4, pop), 1)
+                UI.text(dare[1], w * 0.5, y + 334, 24, Vec4.new(1, 0.9, 0.8, p), 1)
+                UI.text("Esc: title screen", w * 0.5, y + 370, 18, Vec4.new(1, 0.9, 0.8, p * 0.6), 1)
+            } else {
+                UI.text("Press R to play again", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, p), 1)
+                UI.text("Esc: title screen", w * 0.5, y + 326, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
+            }
         }
+    }
+
+    // What the victory screen says to get one more story run out of them, until the captive
+    // rises: [headline, prompt], or null. The first win dares them into the harder second run;
+    // the one before the boss run promises what's waiting.
+    static playAgainDare {
+        if (__trueEnd || GameState.campaign.id != "main" || GameState.demigodSlain) return null
+        if (GameState.ascends) return ["One more run. It won't stay dead this time.", "Press R to face what's waking"]
+        return ["Think that was hard? We dare you to go again.", "Press R for a harder run"]
     }
 }

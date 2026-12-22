@@ -391,13 +391,59 @@ class Seal is GameObject {
     }
 }
 
-// The way out. "Exit" needs nothing; "Exit:clear" needs every enemy defeated first.
+// A cracked wall that is really loose stones: used, it crumbles into the floor and opens a
+// hidden way on (the crypt's stair down to the Forgotten Vaults). Dust trickles from its
+// cracks, the only sign it is not like the others.
+class SecretWall is Interactable {
+    construct new(data) {
+        super(data)
+    }
+
+    canInteract { !_opening }
+    interactRadius { 2.4 }
+    prompt { "Push the loose stones" }
+
+    start() {
+        super.start()
+        _opening = false
+        _drop = 0
+        _closed = transform.position.copy
+        _along = transform.rotation * Vec3.new(1, 0, 0)  // the wall's length
+        _along = _along * (1 / _along.magnitude)
+    }
+
+    interact(player) {
+        _opening = true
+        Sfx.at("gate_open", transform.position)
+        Fx.shake(0.25)
+        Director.toast("The wall gives way... stairs lead down into the dark")
+    }
+
+    update() {
+        super.update()
+        var dt = Time.deltaTime
+        if (!_opening) {
+            if (Fx.rng.float() < dt * 1.2) Fx.dust(_closed + _along * Fx.rng.float(-1.4, 1.4) + Vec3.up * Fx.rng.float(1, 3))
+            return
+        }
+        if (_drop < 4.2) {
+            _drop = Math.min(4.2, _drop + dt * 1.6)
+            transform.position = _closed - Vec3.up * _drop
+            Fx.shake(0.04)
+            if (Fx.rng.float() < 0.6) Fx.bigDust(_closed + _along * Fx.rng.float(-1.6, 1.6) + Vec3.up * 0.1, 2)
+        }
+    }
+}
+
+// The way out. "Exit" needs nothing; "Exit:clear" needs every enemy defeated first;
+// "Exit:vaults" is the hidden stair from the crypt into the Forgotten Vaults.
 class Exit is Interactable {
     construct new(data) {
         super(data)
     }
 
     prompt {
+        if (GameState.targetOf(name) == "vaults") return "Descend into the Forgotten Vaults"
         if (GameState.inTraining) return "Descend to the Great Hall"
         var next = GameState.levelIndex + 1
         if (next >= GameState.levels.count) return GameState.campaign.finalPrompt
@@ -415,6 +461,12 @@ class Exit is Interactable {
         if (GameState.targetOf(name) == "clear" && GameState.aliveEnemies > 0) {
             Sfx.play("denied")
             Director.toast("The guardians still stand")
+            return
+        }
+        if (GameState.targetOf(name) == "vaults") {
+            Sfx.play("confirm")
+            Director.toast("Nothing down here was meant to be found...")
+            Director.warpTo(GameState.campaignById("vaults").levels[0])
             return
         }
         Sfx.play("confirm")

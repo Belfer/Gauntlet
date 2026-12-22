@@ -388,6 +388,8 @@ class GameState {
     }
 
     static find(name) { __named.containsKey(name) ? __named[name] : [] }
+    // Every registered name in this scene.
+    static names { __named.keys }
 
     // "Lever:GateA" -> "GateA"
     static targetOf(name) {

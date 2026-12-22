@@ -5,6 +5,7 @@
         "Demo Unchained": false
     },
     "int": {
+        "Demo Runs Won": 0,
         "Window Height": 720,
         "Window Width": 1280
     },

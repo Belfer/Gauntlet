@@ -92,9 +92,15 @@ def collider(shape="box", center=(0, 0, 0), size=(1, 1, 1), radius=1.0, height=1
                          "scale": v3(1, 1, 1), "isConcave": False, "mesh": {"storage": 0}, "fitToMesh": False})
 
 
-def light(intensity=6.0, color=(1.0, 0.42, 0.24), linear=0.2, quadratic=0.06):
+HERO_LAYER = 4  # Layers.hero in render.wren: the hero and what they carry
+
+
+def light(intensity=6.0, color=(1.0, 0.42, 0.24), linear=0.2, quadratic=0.06, ignore=0):
+    """ignore: MeshRenderer layers that cast no shadow from it (HERO_LAYER for lights the hero
+    stands under, so they don't throw a big dark blot of the hero across the floor)."""
     return ("Light", {"intensity": float(intensity), "constant": 1.0, "linear": float(linear),
-                      "quadratic": float(quadratic), "cutoff": 0.0, "outerCutoff": 0.0, "color": v3(*color)})
+                      "quadratic": float(quadratic), "cutoff": 0.0, "outerCutoff": 0.0, "color": v3(*color),
+                      "shadowIgnoreLayers": int(ignore)})
 
 
 class GameObject:
@@ -115,7 +121,7 @@ def folder_for(class_name, name):
         return "Enemies"
     if class_name in ("Merchant", "SpikeTrap", "Lantern"):
         return "Gameplay"
-    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit"):
+    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall"):
         return "Gameplay"
     if class_name in ("Torch", "LightSource") or name == "GenTorchMount":
         return "Lights"
@@ -357,8 +363,26 @@ def exit_marker(pos, needs_clear=False):
                                      mesh_renderer(shadows=0),
                                      collider("box", (0, -4, 0), (0.5, 0.5, 0.5))])]
     out.append(GameObject("ExitLight", "LightSource", [transform((pos[0], pos[1] + 2.0, pos[2])),
-                                                       light(7.0, (0.55, 0.3, 1.0), 0.25, 0.08)]))
+                                                       light(7.0, (0.55, 0.3, 1.0), 0.25, 0.08, HERO_LAYER)]))
     return out
+
+
+def secret_wall(pos, along_z):
+    """Loose stones that look like any cracked wall: used, they sink away (SecretWall in
+    interactables.wren). Placed on a cell boundary, like a wall."""
+    return GameObject("SecretWall", "SecretWall", [transform(pos, WALL_Q if along_z else (0, 0, 0, 1), WALL_SCALE),
+                                                   mesh_filter(ENV + "wall_cracked_wall_cracked_0.mesh"), mesh_renderer(),
+                                                   collider("box", (0, 4, 0), (2, 4, 0.5))])
+
+
+def vault_stair(pos):
+    """The hidden way into the Forgotten Vaults: an exit with a dim, cold light."""
+    return [GameObject("Exit:vaults", "Exit", [transform((pos[0], pos[1] + 0.03, pos[2]), scale=(S, S, S)),
+                                                mesh_filter(ENV + "floor_tile_big_grate_floor_tile_big_grate_0.mesh"),
+                                                mesh_renderer(shadows=0),
+                                                collider("box", (0, -4, 0), (0.5, 0.5, 0.5))]),
+            GameObject("ExitLight", "LightSource", [transform((pos[0], pos[1] + 2.0, pos[2])),
+                                                    light(4.0, (0.35, 0.75, 0.6), 0.25, 0.08, HERO_LAYER)])]
 
 
 # --- Characters (cloned from the mage in main.scene) ------------------------------------------
@@ -532,7 +556,7 @@ def merchant(pos, facing):
 
 def lantern(pos):
     """The light the hero carries in the Deep (Lantern in deep.wren follows them)."""
-    return GameObject("Lantern", "Lantern", [transform((pos[0], pos[1] + 2.4, pos[2])), light(4.0, (1.0, 0.72, 0.42), 0.14, 0.045)])
+    return GameObject("Lantern", "Lantern", [transform((pos[0], pos[1] + 2.4, pos[2])), light(4.0, (1.0, 0.72, 0.42), 0.14, 0.045, HERO_LAYER)])
 
 
 def player_at(template, pos, facing):
@@ -952,7 +976,7 @@ class MapBuilder:
         rng.shuffle(torch_slots)
         used = []
         for pos, facing, cell in torch_slots:
-            if self.rows[cell[0]][cell[1]] in "GHX":
+            if self.rows[cell[0]][cell[1]] in "GHXZV":
                 continue
             if all((pos[0] - u[0]) ** 2 + (pos[2] - u[2]) ** 2 > 7.5 ** 2 for u in used):
                 used.append(pos)
@@ -1003,6 +1027,11 @@ class MapBuilder:
                     self.objs.append(gate(p, 90 if along_z else 0, gates[ch]))
                 elif ch == "X":
                     self.objs += exit_marker(p, needs_clear=gates.get("X") == "clear")
+                elif ch == "Z":
+                    # A passage cell closed off by loose stones on its west edge.
+                    self.objs.append(secret_wall((x - self.CELL * 0.5, y, z), True))
+                elif ch == "V":
+                    self.objs += vault_stair(p)
                 elif ch == "o":
                     self.objs.append(pillar(p))
                 elif ch == "~":
@@ -1040,19 +1069,20 @@ class MapBuilder:
         return 0, (0, 0)
 
 
+# Z: loose stones in the east wall of the exit room hide a stair into the Forgotten Vaults (V).
 CRYPT = [
-    "#############",
-    "#M..#########",
-    "#.P.#.......#",
-    "#.C...S.m.S.#",
-    "#...#.......#",
-    "##.##.n.....#",
-    "##.##.S..m..#",
-    "#...#####H###",
-    "#.n.#...n..##",
-    "#.c.#..X...##",
-    "#...#......##",
-    "#############",
+    "################",
+    "#M..############",
+    "#.P.#.......####",
+    "#.C...S.m.S.####",
+    "#...#.......####",
+    "##.##.n.....####",
+    "##.##.S..m..####",
+    "#...#####H######",
+    "#.n.#...n..#...#",
+    "#.c.#..X...Z.V.#",
+    "#...#......#.c.#",
+    "################",
 ]
 
 SANCTUM = [

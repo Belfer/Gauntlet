@@ -10,6 +10,7 @@ import "enemy" for Enemy
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
+import "render" for Layers
 
 class PlayerState {
     static idle { 0 }
@@ -162,6 +163,11 @@ class Player is Character {
             _gearOffsets.add(Mat4.trs(Vec3.new(0, 0, 0), Quat.euler(0, g.count > 2 ? g[2] : 0, 0), Vec3.new(s, s, s)))
         }
         attachGear()
+
+        // On the hero layer, so the lights they stand under (the lantern they carry, exit
+        // portals) throw no shadow of them across the floor: Light.shadowIgnoreLayers.
+        meshRenderer.layers = meshRenderer.layers | Layers.hero
+        for (g in _gear) g.meshRenderer.layers = g.meshRenderer.layers | Layers.hero
     }
 
     // Keeps carried objects on their bones.
