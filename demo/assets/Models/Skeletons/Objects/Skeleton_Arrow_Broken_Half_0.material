@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "294521ae-1bfe-8ec5-b3dd-6f42e325e06d",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "dc8b1244-413e-44de-98ad-232b9aab236f",
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Broken_Half.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Broken_Half.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

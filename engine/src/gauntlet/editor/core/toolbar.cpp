@@ -15,6 +15,8 @@
 #include "gauntlet/editor/views/package_view.hpp"
 #include "gauntlet/editor/core/packager.hpp"
 #include "gauntlet/editor/core/projects.hpp"
+#include "gauntlet/editor/core/asset_migration.hpp"
+#include <gauntlet/engine/core/resource.hpp>
 #include "gauntlet/editor/views/launcher_view.hpp"
 #include <gauntlet/engine/modules/script_debug.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
@@ -49,6 +51,8 @@
 #include <cstring>
 
 static bool playing = false;
+static bool g_migratePrompt = false;
+static SizeType g_legacyAssets = 0;
 static bool paused = false;
 static float ui_scale = 1.0f;
 
@@ -249,6 +253,10 @@ static bool RequestQuit()
 void Toolbar::Initialize()
 {
 	Window::SetCloseGuard(RequestQuit);
+
+	// A project from before asset ids: offer to convert it.
+	g_legacyAssets = AssetMigration::CountLegacy();
+	g_migratePrompt = g_legacyAssets > 0;
 
 	const auto panel = [](const char* name, bool shown, const char* what)
 	{
@@ -488,6 +496,41 @@ static void QuitPopup()
 	ImGui::EndPopup();
 }
 
+static void MigratePopup()
+{
+	if (g_migratePrompt)
+	{
+		ImGui::OpenPopup("Convert to asset ids");
+		g_migratePrompt = false;
+	}
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal("Convert to asset ids", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+
+	ImGui::Text("%d assets in this project have no id yet.", (int)g_legacyAssets);
+	ImGui::TextWrapped("Converting gives every asset an id in a header (and source files like .fbx a .meta file next to them), and makes references use ids, so moving or renaming an asset no longer breaks what uses it. It rewrites the project's asset files; keep them in version control.");
+	const bool modified = IsSceneModified();
+	if (modified)
+		ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "Save the scene first: it is reloaded afterwards.");
+	ImGui::Spacing();
+	const float w = ImGui::GetFrameHeight() * 5.0f;
+	ImGui::BeginDisabled(modified || playing);
+	if (ImGui::Button("Convert", ImVec2(w, 0)))
+	{
+		AssetMigrationReport report;
+		AssetMigration::Run(report);
+		ResourceCache::Rebind();
+		ReloadAll(false);
+		g_legacyAssets = AssetMigration::CountLegacy();
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("Not now", ImVec2(w, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		ImGui::CloseCurrentPopup();
+	ImGui::EndPopup();
+}
+
 static void NewProjectPopup()
 {
 	if (show_new_project)
@@ -558,6 +601,8 @@ static void MenuFile()
 	if (ImGui::MenuItem(ICON_FA_BOX "  Package game..."))
 		show_package = true;
 	ImGui::Separator();
+	if (ImGui::MenuItem("      Convert to asset ids...", nullptr, false, g_legacyAssets > 0))
+		g_migratePrompt = true;
 	if (ImGui::MenuItem("      Exit") && RequestQuit())
 		Runtime::Close();
 }
@@ -833,6 +878,7 @@ void Toolbar::Present()
 	if (show_debug) ScriptView::PresentDebugger(show_debug);
 
 	NewProjectPopup();
+	MigratePopup();
 	QuitPopup();
 
 	ImGui::End();

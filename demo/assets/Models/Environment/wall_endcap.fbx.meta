@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "65a59312-562b-405e-aad3-8021c0ec1ef2",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:ed5789d8c0bc9c9a",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "ad5e0b25-e559-8ca4-8ebc-f84ac8bce451",
+                "path": "[assets]/Models/Environment/wall_endcap_0.material"
+            },
+            {
+                "key": "mesh/_wall_endcap_0",
+                "type": "Mesh",
+                "uuid": "d3d79f5c-62fe-8792-8312-7e7a5b6628a1",
+                "path": "[assets]/Models/Environment/wall_endcap_wall_endcap_0.mesh"
+            }
+        ]
+    }
+}

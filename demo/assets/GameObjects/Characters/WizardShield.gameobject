@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "36946c3e-cfd8-495e-95cd-339cff382445",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WizardShield",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
+                                "uuid": "61390fa2-802c-8c76-9123-e8f02d7cf61d",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Materials/WizardShield.material"
+                                "uuid": "9682be1e-c881-498a-bffc-19d3116b0fd5",
+                                "path": "[assets]/Materials/WizardShield.material"
                             }
                         ],
                         "shadowCastingMode": 0,

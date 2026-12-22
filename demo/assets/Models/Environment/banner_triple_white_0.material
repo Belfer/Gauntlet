@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "cd30c52e-ef54-897b-ace2-51e927c94a63",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "75936724-a2d6-4abf-b45c-4d18b1c6ced8",
+            "path": "[assets]/Models/Environment/banner_triple_white.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/banner_triple_white.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

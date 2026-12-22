@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c8f6cf51-0a8e-878f-8277-0fb4f5e9807b",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "8a9ea93b-17b8-4772-850f-6efccf20cbed",
+            "path": "[assets]/Models/Environment/wall_doorway_Tsplit.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_doorway_Tsplit.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

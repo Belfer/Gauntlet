@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "2e796b2d-bdca-4032-b815-2b68be212496",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WallCrossing",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
+                                "uuid": "75911e43-b00f-826b-b2eb-776f61291609",
+                                "path": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

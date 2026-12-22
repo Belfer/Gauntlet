@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "6c194d08-a4f0-430e-bfad-bf01e7800e0b",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Keg",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/keg_keg_0.mesh"
+                                "uuid": "3cc61d78-7354-8d4c-8657-77ee57b9ccbb",
+                                "path": "[assets]/Models/Environment/keg_keg_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

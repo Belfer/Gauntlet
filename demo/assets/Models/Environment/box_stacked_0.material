@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "020a599a-d585-8ca7-a135-eee0f3303b89",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "6ee55c5b-1248-4ea7-9fb0-dbd354e4a9c0",
+            "path": "[assets]/Models/Environment/box_stacked.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/box_stacked.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

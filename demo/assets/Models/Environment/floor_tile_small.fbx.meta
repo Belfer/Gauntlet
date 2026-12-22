@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "c465f7ff-f90e-48d3-8f32-0f38998fb565",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:cdfe96a3b7cd2b3f",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "1efcedd3-b827-8f58-a7b5-dafd6503d6b8",
+                "path": "[assets]/Models/Environment/floor_tile_small_0.material"
+            },
+            {
+                "key": "mesh/_floor_tile_small_0",
+                "type": "Mesh",
+                "uuid": "ca456490-fe20-82b4-96aa-d08282ded9bc",
+                "path": "[assets]/Models/Environment/floor_tile_small_floor_tile_small_0.mesh"
+            }
+        ]
+    }
+}

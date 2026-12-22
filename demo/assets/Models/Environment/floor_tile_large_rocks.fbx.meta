@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "d7b4b1b1-70b0-4949-bbd9-78a6169c58a8",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:666ebaa58198b481",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "4bd38289-2e3d-887d-9e56-73beccf67d52",
+                "path": "[assets]/Models/Environment/floor_tile_large_rocks_0.material"
+            },
+            {
+                "key": "mesh/_floor_tile_large_rocks_0",
+                "type": "Mesh",
+                "uuid": "eb7cc3aa-2e3c-8946-a1c3-866994f922ef",
+                "path": "[assets]/Models/Environment/floor_tile_large_rocks_floor_tile_large_rocks_0.mesh"
+            }
+        ]
+    }
+}

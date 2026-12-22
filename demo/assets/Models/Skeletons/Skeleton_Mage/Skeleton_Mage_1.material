@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "0ab4c613-851c-8671-97a8-b0000cbf29da",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "f5e5785a-393a-4c4c-9a71-cbeaafc5f508",
+            "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage.fbx",
+            "key": "material/_1"
+        },
+        "import": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/GlowSimpleLit.shader"
+            "uuid": "47e61f3a-a056-4626-8f58-1cfcefff6a61",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }
         ]

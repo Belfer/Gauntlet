@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "4631c54f-a007-4666-97f8-a8222fa19539",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:0ea4d18cf87e72cf",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "1f5a75f5-cd66-8321-9d64-16bd0242c52f",
+                "path": "[assets]/Models/Characters/Objects/spellbook_closed_0.material"
+            },
+            {
+                "key": "mesh/_spellbook_closed_0",
+                "type": "Mesh",
+                "uuid": "dda103c0-1527-8b1e-b24e-62635379ff1f",
+                "path": "[assets]/Models/Characters/Objects/spellbook_closed_spellbook_closed_0.mesh"
+            }
+        ]
+    }
+}

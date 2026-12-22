@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "4b550d9e-3fa5-4cb9-8eb9-41877a0a5998",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:34bfcae7eb4b7264",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "0e9947dc-60ec-8ee3-864a-aacf3766d251",
+                "path": "[assets]/Models/Characters/Objects/crossbow_2handed_0.material"
+            },
+            {
+                "key": "mesh/_crossbow_2handed_0",
+                "type": "Mesh",
+                "uuid": "2658dff9-ab7d-86fa-8d3a-20f31c48d055",
+                "path": "[assets]/Models/Characters/Objects/crossbow_2handed_crossbow_2handed_0.mesh"
+            }
+        ]
+    }
+}

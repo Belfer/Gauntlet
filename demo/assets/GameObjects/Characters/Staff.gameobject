@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8937197b-b795-4b9e-952c-6ffc7c41f660",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Staff",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/staff_staff_0.mesh"
+                                "uuid": "0444b23f-5cb4-8aec-af90-e15c6a9cf32f",
+                                "path": "[assets]/Models/Characters/Objects/staff_staff_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/staff_0.material"
+                                "uuid": "ac24f7a1-e1ce-8986-8c9c-30a438017243",
+                                "path": "[assets]/Models/Characters/Objects/staff_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -242,9 +242,9 @@ bool AssetFile::ReadBinaryHeader(std::istream& stream, AssetHeader* out)
 	return true;
 }
 
-String AssetFile::CommentHeaderLine(const AssetHeader& header)
+String AssetFile::CommentHeaderLine(const AssetHeader& header, const char* newline)
 {
-	return String(COMMENT_PREFIX) + header.ToJson(false) + "\n";
+	return String(COMMENT_PREFIX) + header.ToJson(false) + newline;
 }
 
 bool AssetFile::ReadCommentHeader(std::string_view text, AssetHeader& out, SizeType* payloadStart)
@@ -367,7 +367,9 @@ bool AssetFile::RewriteHeader(const String& path, AssetHeaderKind kind, const As
 		AssetHeader old;
 		SizeType payloadStart = 0;
 		ReadCommentHeader(text, old, &payloadStart);
-		return WriteFileAtomic(path, CommentHeaderLine(header) + text.substr(payloadStart));
+		// Keep the file's own line endings.
+		const char* newline = text.find("\r\n") != String::npos ? "\r\n" : "\n";
+		return WriteFileAtomic(path, CommentHeaderLine(header, newline) + text.substr(payloadStart));
 	}
 
 	case AssetHeaderKind::SIDECAR:

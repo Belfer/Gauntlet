@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b068221f-3e50-4cc3-ae94-41bf62bc1ee9",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Wizard",
         "className": "Wizard",
@@ -39,28 +45,28 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_Head_3.mesh"
+                                "uuid": "8d5edffa-eaa5-8b89-b37d-ae2dddeeb287",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Head_3.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_Body_2.mesh"
+                                "uuid": "e7ea21d0-7f14-8ae4-8d5d-9b8c1c7e8bfb",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Body_2.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_ArmLeft_0.mesh"
+                                "uuid": "17b60964-4f04-8617-8dfd-8f6df3a91fc8",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_ArmLeft_0.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_ArmRight_1.mesh"
+                                "uuid": "c8db27f6-336f-854d-bb0f-71e6d9d094c9",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_ArmRight_1.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_LegLeft_4.mesh"
+                                "uuid": "dbc2dc05-b94f-8618-8654-57b4562bdfd8",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_LegLeft_4.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_LegRight_5.mesh"
+                                "uuid": "77ba420f-2696-8525-812f-a4bca9f2950f",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_LegRight_5.mesh"
                             }
                         ]
                     }
@@ -74,8 +80,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_0.material"
+                                "uuid": "da0337a5-9961-8fc9-8399-37ab86ec3bb8",
+                                "path": "[assets]/Models/Characters/Mage/Mage_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -92,65 +98,65 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Characters/Mage/Mage_0.skeleton"
+                            "uuid": "05cc5929-795e-80fe-8e69-c8a491af5386",
+                            "path": "[assets]/Models/Characters/Mage/Mage_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Idle_1.animation"
+                                "uuid": "99197c7d-2e37-8380-88bb-60ebf2a2f912",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Idle_1.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Aiming_56.animation"
+                                "uuid": "66dfc302-eae9-8c34-a07a-73a7d86de49c",
+                                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Aiming_56.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Running_A_6.animation"
+                                "uuid": "97f1358f-217e-8a39-b703-1073ce6b4db9",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Running_A_6.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Left_9.animation"
+                                "uuid": "3af7493f-3d28-818c-8591-9713a14a7641",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Left_9.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Right_8.animation"
+                                "uuid": "74812f86-c858-82b4-9c58-66388a131b48",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Right_8.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Walking_Backwards_5.animation"
+                                "uuid": "f7391bff-aa4e-873e-ab52-a7995a7dd35a",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Walking_Backwards_5.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Shoot_57.animation"
+                                "uuid": "36aa578e-2865-8940-9da0-96cb93a3508a",
+                                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Shoot_57.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Spellcast_Long_62.animation"
+                                "uuid": "d2a95599-a7a5-8ba8-982d-abe2aa0abd6c",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Spellcast_Long_62.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Hit_A_24.animation"
+                                "uuid": "04e0c53c-a9a6-8e1b-99c2-8cdd491b3a0b",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Hit_A_24.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Death_A_26.animation"
+                                "uuid": "6d2a7f84-ccc9-8afc-881c-50287312b66c",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Death_A_26.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Dodge_Forward_15.animation"
+                                "uuid": "2b74f7bb-1646-894e-9652-1b545af470f5",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Forward_15.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Dodge_Backward_16.animation"
+                                "uuid": "fad7b513-e03a-87e5-bd80-52499eb86895",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Backward_16.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Dodge_Left_18.animation"
+                                "uuid": "34536611-49e8-8c72-b610-e526ef93620e",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Left_18.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Dodge_Right_17.animation"
+                                "uuid": "a0b7b843-e749-854d-b30d-01ac25b9018e",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Right_17.animation"
                             }
                         ]
                     }

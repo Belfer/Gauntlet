@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "36e23f96-072a-87be-87d2-a141dc501e9e",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "d0d315ed-0cbf-4287-9768-fa3b18d2c681",
+            "path": "[assets]/Models/Characters/Mage/Mage.fbx",
+            "key": "material/_Gear"
+        },
+        "import": "[assets]/Models/Characters/Mage/Mage.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SimpleLit.shader"
+            "uuid": "bbe85e28-dcf4-4ce9-96c1-b44195ef5bbb",
+            "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/mage_texture.texture"
+                    "uuid": "dcd97562-57ca-8557-93ad-64f04e3cb5f4",
+                    "path": "[assets]/Models/Characters/Textures/mage_texture.texture"
                 }
             }
         ],

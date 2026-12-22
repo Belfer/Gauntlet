@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "01aa87e0-7252-8d18-9676-f68af77a6665",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "59223e41-ea58-42fb-a6e6-f2b8ab708a2f",
+            "path": "[assets]/Models/Environment/keg_decorated.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/keg_decorated.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8108c1c2-83de-8882-9798-ce2910ddbb40",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "4cee1f41-5bea-4688-8520-7568305161c3",
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell.fbx",
+            "key": "material/_Material_0"
+        },
+        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Spell.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/Spell.shader"
+            "uuid": "2fbb9aa5-a601-4488-90dd-29d26f5cb9af",
+            "path": "[assets]/Shaders/Spell.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }
         ]

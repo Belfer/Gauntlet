@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b5ac8238-fa76-4ca5-895c-5774ef381233",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WallArchedWindowOpen",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/wall_archedwindow_open_wall_archedwindow_open_0.mesh"
+                                "uuid": "a1b8cb7d-ab52-88ee-8f1f-1cf832785828",
+                                "path": "[assets]/Models/Environment/wall_archedwindow_open_wall_archedwindow_open_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

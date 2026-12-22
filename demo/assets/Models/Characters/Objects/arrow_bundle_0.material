@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "00852576-c1fb-8a4e-82d5-47fe4c63fcfe",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "011ac0c5-b3fd-45fc-bb7f-49cfcbbdd16d",
+            "path": "[assets]/Models/Characters/Objects/arrow_bundle.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/arrow_bundle.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

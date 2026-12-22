@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"d4f72a5b-4274-45d0-8cf2-2785ddefdfe2","type":"Shader","version":1}
 #pragma property Albedo texture white
 #pragma property Metal float 0 range(0, 1)
 #pragma property MetalTint color (0.9, 0.92, 1, 1)

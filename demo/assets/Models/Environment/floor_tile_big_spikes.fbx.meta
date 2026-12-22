@@ -1,0 +1,33 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "9e918829-6b9d-46cc-86a8-1462ed58e9a3",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:7068955aec28a4df",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "8b0b2df1-e78d-8d7c-965e-5f78580328da",
+                "path": "[assets]/Models/Environment/floor_tile_big_spikes_0.material"
+            },
+            {
+                "key": "mesh/_floor_tile_big_spikes_0",
+                "type": "Mesh",
+                "uuid": "403effeb-fd0c-8eac-a311-10528abe9625",
+                "path": "[assets]/Models/Environment/floor_tile_big_spikes_floor_tile_big_spikes_0.mesh"
+            },
+            {
+                "key": "mesh/_spikes_1",
+                "type": "Mesh",
+                "uuid": "b0de96d1-59f9-8494-9fcc-31b100d87679",
+                "path": "[assets]/Models/Environment/floor_tile_big_spikes_spikes_1.mesh"
+            }
+        ]
+    }
+}

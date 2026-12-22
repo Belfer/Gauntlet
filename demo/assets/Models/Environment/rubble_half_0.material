@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8dc1c265-49d7-81ad-b342-18da28aba8bc",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "b759494f-bb64-49c6-a663-2b44cac3a8e4",
+            "path": "[assets]/Models/Environment/rubble_half.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/rubble_half.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

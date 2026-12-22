@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "5724054c-88df-40b9-8e88-f9de49f97b37",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:d35bec3c0c883a10",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "68a9c97c-7ef0-8464-a63c-e9fddaf0b2e7",
+                "path": "[assets]/Models/Environment/bottle_A_labeled_brown_0.material"
+            },
+            {
+                "key": "mesh/_bottle_A_labeled_brown_0",
+                "type": "Mesh",
+                "uuid": "a39cde9b-4c61-8177-ba4b-3e08edb455d5",
+                "path": "[assets]/Models/Environment/bottle_A_labeled_brown_bottle_A_labeled_brown_0.mesh"
+            }
+        ]
+    }
+}

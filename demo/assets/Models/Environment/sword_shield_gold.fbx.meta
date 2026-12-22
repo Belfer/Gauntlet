@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "ff62f75e-76b1-464e-8d81-ad590bb694f0",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:fc41d263273d88ef",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "3e955ac3-930c-808d-aa7f-668ca701b0f9",
+                "path": "[assets]/Models/Environment/sword_shield_gold_0.material"
+            },
+            {
+                "key": "mesh/_sword_shield_gold_0",
+                "type": "Mesh",
+                "uuid": "157b33f4-8614-8c13-b46c-95330a15a0f3",
+                "path": "[assets]/Models/Environment/sword_shield_gold_sword_shield_gold_0.mesh"
+            }
+        ]
+    }
+}

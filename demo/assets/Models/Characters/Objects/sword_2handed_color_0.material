@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "eda42fb5-781b-892c-94aa-05185804c41c",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "f09bc6ce-e46e-4689-9bc9-3d39320bc4a8",
+            "path": "[assets]/Models/Characters/Objects/sword_2handed_color.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/sword_2handed_color.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

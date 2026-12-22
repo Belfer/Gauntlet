@@ -144,6 +144,10 @@ public:
 	// Loads the asset's file again into the same entry, so every handle sees the new data.
 	static bool Reload(const AssetId& id);
 
+	// After the registry's ids changed under loaded resources (a project converted to ids): each
+	// file resource whose id the registry no longer knows takes the id now at its path.
+	static void Rebind();
+
 	// Owners -------------------------------------------------------------------
 	static ResourceOwner GetOwner(const String& name);
 	static const String& GetOwnerName(ResourceOwner owner);

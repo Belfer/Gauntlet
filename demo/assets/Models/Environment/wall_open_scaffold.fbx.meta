@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "7345e199-4997-4d59-8d20-999a85dd8763",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:98043d2c4b955253",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "29eeab45-2797-84cf-8841-f9d2c305de0e",
+                "path": "[assets]/Models/Environment/wall_open_scaffold_0.material"
+            },
+            {
+                "key": "mesh/_wall_open_scaffold_0",
+                "type": "Mesh",
+                "uuid": "27191de3-eb09-82ae-8c0d-246269508f2c",
+                "path": "[assets]/Models/Environment/wall_open_scaffold_wall_open_scaffold_0.mesh"
+            }
+        ]
+    }
+}

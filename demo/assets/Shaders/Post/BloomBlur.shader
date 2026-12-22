@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"c0da8e50-29b9-4270-941e-74a4a67b3176","type":"Shader","version":1}
 // Bloom, second step: a 9-tap Gaussian along Direction (run once across, once down).
 #pragma property Source texture black
 #pragma property Direction vector (1, 0, 0, 0)

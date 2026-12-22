@@ -1,0 +1,14 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "22f3b0be-d40d-40aa-896a-76ad7efcc3e2",
+        "type": "Script",
+        "version": 1
+    },
+    "import": {
+        "importer": "Script",
+        "settings": {},
+        "sourceHash": "fnv1a64:e6e7d8df6ac0f114",
+        "outputs": []
+    }
+}

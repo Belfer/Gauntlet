@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "366c96b5-c329-4eaf-a721-e85437d80884",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WizardCape",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_Cape_6.mesh"
+                                "uuid": "3991a885-0a0e-85cd-a091-0ab1b72a4cc4",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Cape_6.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Gear.material"
+                                "uuid": "36e23f96-072a-87be-87d2-a141dc501e9e",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Gear.material"
                             }
                         ],
                         "shadowCastingMode": 1,

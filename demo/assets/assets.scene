@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "f3f9bbb7-7a5e-456a-818d-1706af59dd6d",
+        "type": "Scene",
+        "version": 1
+    },
     "scene": {
         "gameObjects": [
             {
@@ -41,8 +47,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
+                                        "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                                     }
                                 ]
                             }
@@ -56,8 +62,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -98,7 +104,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -170,8 +177,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_stairs_0.mesh"
+                                        "uuid": "d269c032-542d-87fb-93ea-0ce81d27d9c7",
+                                        "path": "[assets]/Models/Environment/stairs_stairs_0.mesh"
                                     }
                                 ]
                             }
@@ -184,8 +191,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -225,8 +232,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_stairs_0.mesh"
+                                    "uuid": "d269c032-542d-87fb-93ea-0ce81d27d9c7",
+                                    "path": "[assets]/Models/Environment/stairs_stairs_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -298,8 +305,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/keg_keg_0.mesh"
+                                        "uuid": "3cc61d78-7354-8d4c-8657-77ee57b9ccbb",
+                                        "path": "[assets]/Models/Environment/keg_keg_0.mesh"
                                     }
                                 ]
                             }
@@ -312,8 +319,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                        "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                        "path": "[assets]/Models/Environment/banner_blue_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -353,7 +360,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -425,8 +433,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/candle_triple_candle_triple_0.mesh"
+                                        "uuid": "58772258-5038-8ee7-bde8-970a340125a1",
+                                        "path": "[assets]/Models/Environment/candle_triple_candle_triple_0.mesh"
                                     }
                                 ]
                             }
@@ -439,8 +447,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                        "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                        "path": "[assets]/Models/Environment/banner_blue_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -480,7 +488,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -695,8 +704,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                        "uuid": "a6291df0-8d8f-8b7c-8b9a-72e39ea780f1",
+                                        "path": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
                                     }
                                 ]
                             }
@@ -709,8 +718,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/barrel_large_0.material"
+                                        "uuid": "809eb0e9-120d-8b54-bbca-c897c00f6ebf",
+                                        "path": "[assets]/Models/Environment/barrel_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -750,7 +759,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -822,8 +832,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
+                                        "uuid": "75911e43-b00f-826b-b2eb-776f61291609",
+                                        "path": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
                                     }
                                 ]
                             }
@@ -836,8 +846,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -877,8 +887,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
+                                    "uuid": "75911e43-b00f-826b-b2eb-776f61291609",
+                                    "path": "[assets]/Models/Environment/wall_crossing_wall_crossing_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -950,8 +960,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_corner_small_wall_corner_small_0.mesh"
+                                        "uuid": "18003fed-2226-8469-ba3a-4ba806350dfc",
+                                        "path": "[assets]/Models/Environment/wall_corner_small_wall_corner_small_0.mesh"
                                     }
                                 ]
                             }
@@ -964,8 +974,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1005,8 +1015,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_corner_small_wall_corner_small_0.mesh"
+                                    "uuid": "18003fed-2226-8469-ba3a-4ba806350dfc",
+                                    "path": "[assets]/Models/Environment/wall_corner_small_wall_corner_small_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -1078,8 +1088,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
+                                        "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                        "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                                     }
                                 ]
                             }
@@ -1092,8 +1102,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1133,8 +1143,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
+                                    "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                    "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -1206,8 +1216,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
+                                        "uuid": "ea0afdc8-2202-8eac-ba63-85e865a83175",
+                                        "path": "[assets]/Models/Environment/wall_arched_wall_arched_0.mesh"
                                     }
                                 ]
                             }
@@ -1220,8 +1230,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1261,7 +1271,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -1333,8 +1344,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_doorway_Tsplit_wall_doorway_Tsplit_0.mesh"
+                                        "uuid": "b2f302c0-9b7a-8eb2-91cf-57c5afd5da57",
+                                        "path": "[assets]/Models/Environment/wall_doorway_Tsplit_wall_doorway_Tsplit_0.mesh"
                                     }
                                 ]
                             }
@@ -1347,8 +1358,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1388,8 +1399,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_doorway_Tsplit_wall_doorway_Tsplit_0.mesh"
+                                    "uuid": "b2f302c0-9b7a-8eb2-91cf-57c5afd5da57",
+                                    "path": "[assets]/Models/Environment/wall_doorway_Tsplit_wall_doorway_Tsplit_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -1461,8 +1472,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_endcap_wall_endcap_0.mesh"
+                                        "uuid": "d3d79f5c-62fe-8792-8312-7e7a5b6628a1",
+                                        "path": "[assets]/Models/Environment/wall_endcap_wall_endcap_0.mesh"
                                     }
                                 ]
                             }
@@ -1475,8 +1486,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1516,7 +1527,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -1588,8 +1600,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_half_endcap_sloped_wall_half_endcap_sloped_0.mesh"
+                                        "uuid": "6d360ec1-a773-855b-91b1-1a8e54e06b78",
+                                        "path": "[assets]/Models/Environment/wall_half_endcap_sloped_wall_half_endcap_sloped_0.mesh"
                                     }
                                 ]
                             }
@@ -1602,8 +1614,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1643,8 +1655,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_half_endcap_sloped_wall_half_endcap_sloped_0.mesh"
+                                    "uuid": "6d360ec1-a773-855b-91b1-1a8e54e06b78",
+                                    "path": "[assets]/Models/Environment/wall_half_endcap_sloped_wall_half_endcap_sloped_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -1716,8 +1728,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_half_endcap_wall_half_endcap_0.mesh"
+                                        "uuid": "7a62d3da-ec77-851e-b9d1-244e6100f433",
+                                        "path": "[assets]/Models/Environment/wall_half_endcap_wall_half_endcap_0.mesh"
                                     }
                                 ]
                             }
@@ -1730,8 +1742,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1771,7 +1783,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -1843,8 +1856,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
+                                        "uuid": "a723437a-10b0-83d6-99b1-8d55436c07ad",
+                                        "path": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
                                     }
                                 ]
                             }
@@ -1857,8 +1870,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -1898,8 +1911,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
+                                    "uuid": "a723437a-10b0-83d6-99b1-8d55436c07ad",
+                                    "path": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -1971,8 +1984,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
+                                        "uuid": "a7c43202-bcb5-8d07-9e23-f3fee6ba59f2",
+                                        "path": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
                                     }
                                 ]
                             }
@@ -1985,8 +1998,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2026,8 +2039,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
+                                    "uuid": "a7c43202-bcb5-8d07-9e23-f3fee6ba59f2",
+                                    "path": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2099,8 +2112,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
+                                        "uuid": "b98fb2e9-98b0-83ff-ad4f-293c5c108073",
+                                        "path": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
                                     }
                                 ]
                             }
@@ -2113,8 +2126,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2154,8 +2167,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
+                                    "uuid": "b98fb2e9-98b0-83ff-ad4f-293c5c108073",
+                                    "path": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2227,8 +2240,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_wall_left_stairs_wall_left_0.mesh"
+                                        "uuid": "00a03592-5c37-8840-9606-797c21bb649b",
+                                        "path": "[assets]/Models/Environment/stairs_wall_left_stairs_wall_left_0.mesh"
                                     }
                                 ]
                             }
@@ -2241,8 +2254,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2282,8 +2295,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_wall_left_stairs_wall_left_0.mesh"
+                                    "uuid": "00a03592-5c37-8840-9606-797c21bb649b",
+                                    "path": "[assets]/Models/Environment/stairs_wall_left_stairs_wall_left_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2355,8 +2368,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_wall_right_stairs_wall_right_0.mesh"
+                                        "uuid": "df523a51-d65e-879e-bdbb-7900bdd0ed1a",
+                                        "path": "[assets]/Models/Environment/stairs_wall_right_stairs_wall_right_0.mesh"
                                     }
                                 ]
                             }
@@ -2369,8 +2382,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2410,8 +2423,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_wall_right_stairs_wall_right_0.mesh"
+                                    "uuid": "df523a51-d65e-879e-bdbb-7900bdd0ed1a",
+                                    "path": "[assets]/Models/Environment/stairs_wall_right_stairs_wall_right_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2483,8 +2496,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_wide_stairs_wide_0.mesh"
+                                        "uuid": "269ce2d5-3ac6-8142-a6e0-ab77b2ba2a50",
+                                        "path": "[assets]/Models/Environment/stairs_wide_stairs_wide_0.mesh"
                                     }
                                 ]
                             }
@@ -2497,8 +2510,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2538,8 +2551,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_wide_stairs_wide_0.mesh"
+                                    "uuid": "269ce2d5-3ac6-8142-a6e0-ab77b2ba2a50",
+                                    "path": "[assets]/Models/Environment/stairs_wide_stairs_wide_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2611,8 +2624,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_wood_stairs_wood_0.mesh"
+                                        "uuid": "bfa715e4-fb5d-8952-9fbb-2e9a64d00ca7",
+                                        "path": "[assets]/Models/Environment/stairs_wood_stairs_wood_0.mesh"
                                     }
                                 ]
                             }
@@ -2625,8 +2638,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2666,8 +2679,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_wood_stairs_wood_0.mesh"
+                                    "uuid": "bfa715e4-fb5d-8952-9fbb-2e9a64d00ca7",
+                                    "path": "[assets]/Models/Environment/stairs_wood_stairs_wood_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2739,8 +2752,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_long_modular_center_stairs_long_modular_center_0.mesh"
+                                        "uuid": "343daa10-5d10-82ec-be10-db68ceb9d427",
+                                        "path": "[assets]/Models/Environment/stairs_long_modular_center_stairs_long_modular_center_0.mesh"
                                     }
                                 ]
                             }
@@ -2753,8 +2766,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2794,8 +2807,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_long_modular_center_stairs_long_modular_center_0.mesh"
+                                    "uuid": "343daa10-5d10-82ec-be10-db68ceb9d427",
+                                    "path": "[assets]/Models/Environment/stairs_long_modular_center_stairs_long_modular_center_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2867,8 +2880,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_long_modular_left_stairs_long_modular_left_0.mesh"
+                                        "uuid": "e2be0bcb-d176-830a-825b-0ba758821cdd",
+                                        "path": "[assets]/Models/Environment/stairs_long_modular_left_stairs_long_modular_left_0.mesh"
                                     }
                                 ]
                             }
@@ -2881,8 +2894,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -2922,8 +2935,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_long_modular_left_stairs_long_modular_left_0.mesh"
+                                    "uuid": "e2be0bcb-d176-830a-825b-0ba758821cdd",
+                                    "path": "[assets]/Models/Environment/stairs_long_modular_left_stairs_long_modular_left_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -2995,8 +3008,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_long_modular_right_stairs_long_modular_right_0.mesh"
+                                        "uuid": "3153fe51-6b80-8187-845d-953a5d09b0f0",
+                                        "path": "[assets]/Models/Environment/stairs_long_modular_right_stairs_long_modular_right_0.mesh"
                                     }
                                 ]
                             }
@@ -3009,8 +3022,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3050,8 +3063,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_long_modular_right_stairs_long_modular_right_0.mesh"
+                                    "uuid": "3153fe51-6b80-8187-845d-953a5d09b0f0",
+                                    "path": "[assets]/Models/Environment/stairs_long_modular_right_stairs_long_modular_right_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -3123,8 +3136,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_long_stairs_long_0.mesh"
+                                        "uuid": "95392877-3a01-8ad1-a26f-a9c5c85a2c12",
+                                        "path": "[assets]/Models/Environment/stairs_long_stairs_long_0.mesh"
                                     }
                                 ]
                             }
@@ -3137,8 +3150,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3178,8 +3191,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_long_stairs_long_0.mesh"
+                                    "uuid": "95392877-3a01-8ad1-a26f-a9c5c85a2c12",
+                                    "path": "[assets]/Models/Environment/stairs_long_stairs_long_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -3251,8 +3264,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_modular_center_stairs_modular_center_0.mesh"
+                                        "uuid": "08dc4745-a4fa-8c58-9b21-6cbda0f6d977",
+                                        "path": "[assets]/Models/Environment/stairs_modular_center_stairs_modular_center_0.mesh"
                                     }
                                 ]
                             }
@@ -3265,8 +3278,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3306,8 +3319,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_modular_center_stairs_modular_center_0.mesh"
+                                    "uuid": "08dc4745-a4fa-8c58-9b21-6cbda0f6d977",
+                                    "path": "[assets]/Models/Environment/stairs_modular_center_stairs_modular_center_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -3379,8 +3392,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_modular_left_stairs_modular_left_0.mesh"
+                                        "uuid": "576b953d-dc5c-84bd-8442-97bfd41dd9e3",
+                                        "path": "[assets]/Models/Environment/stairs_modular_left_stairs_modular_left_0.mesh"
                                     }
                                 ]
                             }
@@ -3393,8 +3406,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3434,8 +3447,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_modular_left_stairs_modular_left_0.mesh"
+                                    "uuid": "576b953d-dc5c-84bd-8442-97bfd41dd9e3",
+                                    "path": "[assets]/Models/Environment/stairs_modular_left_stairs_modular_left_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -3507,8 +3520,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/ceiling_tile_ceiling_tile_0.mesh"
+                                        "uuid": "8b655a8b-1735-873f-bece-0b5957fab0d9",
+                                        "path": "[assets]/Models/Environment/ceiling_tile_ceiling_tile_0.mesh"
                                     }
                                 ]
                             }
@@ -3521,8 +3534,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3562,7 +3575,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -3634,8 +3648,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_foundation_front_and_sides_floor_foundation_front_and_sides_0.mesh"
+                                        "uuid": "4a93fc67-dc74-8e87-b015-b5c9bcf9df76",
+                                        "path": "[assets]/Models/Environment/floor_foundation_front_and_sides_floor_foundation_front_and_sides_0.mesh"
                                     }
                                 ]
                             }
@@ -3648,8 +3662,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3689,7 +3703,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -3761,8 +3776,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_foundation_front_and_back_floor_foundation_front_and_back_0.mesh"
+                                        "uuid": "46d6159c-50c4-812b-952d-0ece93dc0910",
+                                        "path": "[assets]/Models/Environment/floor_foundation_front_and_back_floor_foundation_front_and_back_0.mesh"
                                     }
                                 ]
                             }
@@ -3775,8 +3790,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3816,7 +3831,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -3888,8 +3904,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_grate_floor_tile_grate_0.mesh"
+                                        "uuid": "afa77cff-5089-8755-b3ae-06394ab1d68a",
+                                        "path": "[assets]/Models/Environment/floor_tile_grate_floor_tile_grate_0.mesh"
                                     }
                                 ]
                             }
@@ -3902,8 +3918,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -3943,7 +3959,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -4015,8 +4032,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/candle_thin_lit_candle_thin_lit_0.mesh"
+                                        "uuid": "f94af076-9c38-8fb7-81a9-19fe6cad83a6",
+                                        "path": "[assets]/Models/Environment/candle_thin_lit_candle_thin_lit_0.mesh"
                                     }
                                 ]
                             }
@@ -4029,8 +4046,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4070,7 +4087,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -4142,8 +4160,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_foundation_diagonal_corner_floor_foundation_diagonal_corner_0.mesh"
+                                        "uuid": "6fbc7810-3b8e-89f2-9bcf-3657ee0778cd",
+                                        "path": "[assets]/Models/Environment/floor_foundation_diagonal_corner_floor_foundation_diagonal_corner_0.mesh"
                                     }
                                 ]
                             }
@@ -4156,8 +4174,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4197,8 +4215,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/floor_foundation_diagonal_corner_floor_foundation_diagonal_corner_0.mesh"
+                                    "uuid": "6fbc7810-3b8e-89f2-9bcf-3657ee0778cd",
+                                    "path": "[assets]/Models/Environment/floor_foundation_diagonal_corner_floor_foundation_diagonal_corner_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -4270,8 +4288,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_small_broken_B_floor_tile_small_broken_B_0.mesh"
+                                        "uuid": "7a042a4d-9443-8bda-b1df-4b1ee538bc0b",
+                                        "path": "[assets]/Models/Environment/floor_tile_small_broken_B_floor_tile_small_broken_B_0.mesh"
                                     }
                                 ]
                             }
@@ -4284,8 +4302,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4325,7 +4343,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -4397,8 +4416,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/keyring_hanging_keyring_hanging_0.mesh"
+                                        "uuid": "7bb5c80d-7f7f-8053-b3bf-c3aff3d86f8a",
+                                        "path": "[assets]/Models/Environment/keyring_hanging_keyring_hanging_0.mesh"
                                     }
                                 ]
                             }
@@ -4411,8 +4430,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4452,7 +4471,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -4524,8 +4544,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/stairs_wood_decorated_stairs_wood_decorated_0.mesh"
+                                        "uuid": "6c35d0de-b741-8777-9f9c-2415110086a6",
+                                        "path": "[assets]/Models/Environment/stairs_wood_decorated_stairs_wood_decorated_0.mesh"
                                     }
                                 ]
                             }
@@ -4538,8 +4558,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4579,8 +4599,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/stairs_wood_decorated_stairs_wood_decorated_0.mesh"
+                                    "uuid": "6c35d0de-b741-8777-9f9c-2415110086a6",
+                                    "path": "[assets]/Models/Environment/stairs_wood_decorated_stairs_wood_decorated_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -4652,8 +4672,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/box_stacked_box_stacked_0.mesh"
+                                        "uuid": "3c4c0800-ca40-8989-ac04-87332e383217",
+                                        "path": "[assets]/Models/Environment/box_stacked_box_stacked_0.mesh"
                                     }
                                 ]
                             }
@@ -4666,8 +4686,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4707,7 +4727,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -4779,8 +4800,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/box_small_decorated_box_small_decorated_0.mesh"
+                                        "uuid": "33ca4542-9e95-8ac6-9f21-aa0d2ce059c8",
+                                        "path": "[assets]/Models/Environment/box_small_decorated_box_small_decorated_0.mesh"
                                     }
                                 ]
                             }
@@ -4793,8 +4814,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4834,7 +4855,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -4906,8 +4928,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/box_small_box_small_0.mesh"
+                                        "uuid": "00fe2181-684f-8931-8dd8-a8bd494654ef",
+                                        "path": "[assets]/Models/Environment/box_small_box_small_0.mesh"
                                     }
                                 ]
                             }
@@ -4920,8 +4942,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -4961,7 +4983,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5033,8 +5056,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/sword_shield_broken_sword_shield_broken_0.mesh"
+                                        "uuid": "68df1db8-3704-8089-a416-efd479d1445a",
+                                        "path": "[assets]/Models/Environment/sword_shield_broken_sword_shield_broken_0.mesh"
                                     }
                                 ]
                             }
@@ -5047,8 +5070,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5088,7 +5111,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5160,8 +5184,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/sword_shield_sword_shield_0.mesh"
+                                        "uuid": "1780b4a7-84b0-8a24-aef0-6fd1d3dca09b",
+                                        "path": "[assets]/Models/Environment/sword_shield_sword_shield_0.mesh"
                                     }
                                 ]
                             }
@@ -5174,8 +5198,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5215,7 +5239,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5287,8 +5312,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/table_long_broken_table_long_broken_0.mesh"
+                                        "uuid": "e305ab5b-3568-82b9-bbbc-1949dbc4077e",
+                                        "path": "[assets]/Models/Environment/table_long_broken_table_long_broken_0.mesh"
                                     }
                                 ]
                             }
@@ -5301,8 +5326,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5342,7 +5367,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5414,8 +5440,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/table_long_decorated_C_table_long_decorated_C_0.mesh"
+                                        "uuid": "3f8a1db2-8a3d-8a3e-890f-1950a0a42a4e",
+                                        "path": "[assets]/Models/Environment/table_long_decorated_C_table_long_decorated_C_0.mesh"
                                     }
                                 ]
                             }
@@ -5428,8 +5454,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5469,7 +5495,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5541,8 +5568,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/pillar_pillar_0.mesh"
+                                        "uuid": "687f7643-d464-8cd8-b10f-58d33d01f9c9",
+                                        "path": "[assets]/Models/Environment/pillar_pillar_0.mesh"
                                     }
                                 ]
                             }
@@ -5555,8 +5582,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5596,7 +5623,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5668,8 +5696,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
+                                        "uuid": "b257e54e-62be-832b-ad89-eea1bae2e7e9",
+                                        "path": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
                                     }
                                 ]
                             }
@@ -5682,8 +5710,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5723,8 +5751,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
+                                    "uuid": "b257e54e-62be-832b-ad89-eea1bae2e7e9",
+                                    "path": "[assets]/Models/Environment/wall_doorway_scaffold_wall_doorway_scaffold_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -5796,8 +5824,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_wall_0.mesh"
+                                        "uuid": "224f1b57-7305-84c8-af17-f05f78c8cde2",
+                                        "path": "[assets]/Models/Environment/wall_wall_0.mesh"
                                     }
                                 ]
                             }
@@ -5810,8 +5838,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5851,7 +5879,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -5923,8 +5952,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_window_open_scaffold_wall_window_open_scaffold_0.mesh"
+                                        "uuid": "d78d9d21-e5dd-84dc-91d5-e5734dd7b703",
+                                        "path": "[assets]/Models/Environment/wall_window_open_scaffold_wall_window_open_scaffold_0.mesh"
                                     }
                                 ]
                             }
@@ -5937,8 +5966,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -5978,7 +6007,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -6050,8 +6080,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_window_closed_wall_window_closed_0.mesh"
+                                        "uuid": "42fff013-28a9-8c66-8346-5186196a6956",
+                                        "path": "[assets]/Models/Environment/wall_window_closed_wall_window_closed_0.mesh"
                                     }
                                 ]
                             }
@@ -6064,8 +6094,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6105,7 +6135,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -6177,8 +6208,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_window_closed_scaffold_wall_window_closed_scaffold_0.mesh"
+                                        "uuid": "5233923e-1f4e-89f9-a35c-0dc02d7b5a7f",
+                                        "path": "[assets]/Models/Environment/wall_window_closed_scaffold_wall_window_closed_scaffold_0.mesh"
                                     }
                                 ]
                             }
@@ -6191,8 +6222,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6232,7 +6263,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -6304,8 +6336,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_Tsplit_wall_Tsplit_0.mesh"
+                                        "uuid": "f8c58edd-ad5f-8465-b134-8964cc16f799",
+                                        "path": "[assets]/Models/Environment/wall_Tsplit_wall_Tsplit_0.mesh"
                                     }
                                 ]
                             }
@@ -6318,8 +6350,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6359,8 +6391,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_Tsplit_wall_Tsplit_0.mesh"
+                                    "uuid": "f8c58edd-ad5f-8465-b134-8964cc16f799",
+                                    "path": "[assets]/Models/Environment/wall_Tsplit_wall_Tsplit_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -6432,8 +6464,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_Tsplit_sloped_wall_Tsplit_sloped_0.mesh"
+                                        "uuid": "0423c81f-b04e-84f9-8c78-aa2e4becd6c7",
+                                        "path": "[assets]/Models/Environment/wall_Tsplit_sloped_wall_Tsplit_sloped_0.mesh"
                                     }
                                 ]
                             }
@@ -6446,8 +6478,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6487,8 +6519,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_Tsplit_sloped_wall_Tsplit_sloped_0.mesh"
+                                    "uuid": "0423c81f-b04e-84f9-8c78-aa2e4becd6c7",
+                                    "path": "[assets]/Models/Environment/wall_Tsplit_sloped_wall_Tsplit_sloped_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -6560,8 +6592,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_sloped_wall_sloped_0.mesh"
+                                        "uuid": "1936d7be-59d6-8b6a-b176-ee0ad9f96ed5",
+                                        "path": "[assets]/Models/Environment/wall_sloped_wall_sloped_0.mesh"
                                     }
                                 ]
                             }
@@ -6574,8 +6606,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6615,8 +6647,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_sloped_wall_sloped_0.mesh"
+                                    "uuid": "1936d7be-59d6-8b6a-b176-ee0ad9f96ed5",
+                                    "path": "[assets]/Models/Environment/wall_sloped_wall_sloped_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -6688,8 +6720,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_shelves_wall_shelves_0.mesh"
+                                        "uuid": "3558d4d6-fa3c-8c28-8641-c0e7ce3218b9",
+                                        "path": "[assets]/Models/Environment/wall_shelves_wall_shelves_0.mesh"
                                     }
                                 ]
                             }
@@ -6702,8 +6734,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6743,7 +6775,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -6815,8 +6848,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_scaffold_wall_scaffold_0.mesh"
+                                        "uuid": "42fe76bc-ba5c-8e4c-9c09-4058433e5d11",
+                                        "path": "[assets]/Models/Environment/wall_scaffold_wall_scaffold_0.mesh"
                                     }
                                 ]
                             }
@@ -6829,8 +6862,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6870,7 +6903,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -6942,8 +6976,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_pillar_wall_pillar_0.mesh"
+                                        "uuid": "13a093eb-f5ce-8f61-bf6d-c045034bbce1",
+                                        "path": "[assets]/Models/Environment/wall_pillar_wall_pillar_0.mesh"
                                     }
                                 ]
                             }
@@ -6956,8 +6990,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -6997,7 +7031,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -7069,8 +7104,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_open_scaffold_wall_open_scaffold_0.mesh"
+                                        "uuid": "27191de3-eb09-82ae-8c0d-246269508f2c",
+                                        "path": "[assets]/Models/Environment/wall_open_scaffold_wall_open_scaffold_0.mesh"
                                     }
                                 ]
                             }
@@ -7083,8 +7118,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7124,8 +7159,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_open_scaffold_wall_open_scaffold_0.mesh"
+                                    "uuid": "27191de3-eb09-82ae-8c0d-246269508f2c",
+                                    "path": "[assets]/Models/Environment/wall_open_scaffold_wall_open_scaffold_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -7197,8 +7232,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_half_wall_half_0.mesh"
+                                        "uuid": "395f522b-b016-8b5a-b19d-6c2e75bc86d9",
+                                        "path": "[assets]/Models/Environment/wall_half_wall_half_0.mesh"
                                     }
                                 ]
                             }
@@ -7211,8 +7246,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7252,7 +7287,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -7324,8 +7360,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_doorway_wall_doorway_0.mesh"
+                                        "uuid": "c25fbea4-61bc-8f22-8aa5-fd83abbb6d0a",
+                                        "path": "[assets]/Models/Environment/wall_doorway_wall_doorway_0.mesh"
                                     }
                                 ]
                             }
@@ -7338,8 +7374,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7379,8 +7415,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_doorway_wall_doorway_0.mesh"
+                                    "uuid": "c25fbea4-61bc-8f22-8aa5-fd83abbb6d0a",
+                                    "path": "[assets]/Models/Environment/wall_doorway_wall_doorway_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -7452,8 +7488,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_gated_wall_gated_0.mesh"
+                                        "uuid": "46093d69-a7ee-8b8e-8f94-dda43f3135da",
+                                        "path": "[assets]/Models/Environment/wall_gated_wall_gated_0.mesh"
                                     }
                                 ]
                             }
@@ -7466,8 +7502,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7507,7 +7543,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -7579,8 +7616,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_doorway_sides_wall_doorway_sides_0.mesh"
+                                        "uuid": "a0396216-b43a-82ce-9139-14b4d78ea8c4",
+                                        "path": "[assets]/Models/Environment/wall_doorway_sides_wall_doorway_sides_0.mesh"
                                     }
                                 ]
                             }
@@ -7593,8 +7630,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7634,8 +7671,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_doorway_sides_wall_doorway_sides_0.mesh"
+                                    "uuid": "a0396216-b43a-82ce-9139-14b4d78ea8c4",
+                                    "path": "[assets]/Models/Environment/wall_doorway_sides_wall_doorway_sides_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -7707,8 +7744,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_cracked_wall_cracked_0.mesh"
+                                        "uuid": "6c5ea5cb-8241-8474-93d1-665c39ef0dc6",
+                                        "path": "[assets]/Models/Environment/wall_cracked_wall_cracked_0.mesh"
                                     }
                                 ]
                             }
@@ -7721,8 +7758,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7762,7 +7799,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -7834,8 +7872,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_corner_scaffold_wall_corner_scaffold_0.mesh"
+                                        "uuid": "1c6f491c-f0ac-8976-a7de-7e4f065a0f34",
+                                        "path": "[assets]/Models/Environment/wall_corner_scaffold_wall_corner_scaffold_0.mesh"
                                     }
                                 ]
                             }
@@ -7848,8 +7886,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -7889,8 +7927,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_corner_scaffold_wall_corner_scaffold_0.mesh"
+                                    "uuid": "1c6f491c-f0ac-8976-a7de-7e4f065a0f34",
+                                    "path": "[assets]/Models/Environment/wall_corner_scaffold_wall_corner_scaffold_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -7962,8 +8000,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_corner_gated_wall_corner_gated_0.mesh"
+                                        "uuid": "27468464-008e-8a21-8932-e9864c159ae9",
+                                        "path": "[assets]/Models/Environment/wall_corner_gated_wall_corner_gated_0.mesh"
                                     }
                                 ]
                             }
@@ -7976,8 +8014,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -8017,8 +8055,8 @@
                                 },
                                 "isConcave": true,
                                 "mesh": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Environment/wall_corner_gated_wall_corner_gated_0.mesh"
+                                    "uuid": "27468464-008e-8a21-8932-e9864c159ae9",
+                                    "path": "[assets]/Models/Environment/wall_corner_gated_wall_corner_gated_0.mesh"
                                 },
                                 "fitToMesh": false
                             }
@@ -8090,8 +8128,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_broken_wall_broken_0.mesh"
+                                        "uuid": "b965bede-d7a0-8c77-8a2d-2cce20fc1379",
+                                        "path": "[assets]/Models/Environment/wall_broken_wall_broken_0.mesh"
                                     }
                                 ]
                             }
@@ -8104,8 +8142,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -8145,7 +8183,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -8217,8 +8256,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_archedwindow_open_wall_archedwindow_open_0.mesh"
+                                        "uuid": "a1b8cb7d-ab52-88ee-8f1f-1cf832785828",
+                                        "path": "[assets]/Models/Environment/wall_archedwindow_open_wall_archedwindow_open_0.mesh"
                                     }
                                 ]
                             }
@@ -8231,8 +8270,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -8272,7 +8311,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -8344,8 +8384,8 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/wall_window_open_wall_window_open_0.mesh"
+                                        "uuid": "c6875a51-6f00-8c00-9253-754042e9c102",
+                                        "path": "[assets]/Models/Environment/wall_window_open_wall_window_open_0.mesh"
                                     }
                                 ]
                             }
@@ -8358,8 +8398,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                        "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                        "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -8399,7 +8439,8 @@
                                 },
                                 "isConcave": false,
                                 "mesh": {
-                                    "storage": 0
+                                    "uuid": "",
+                                    "path": ""
                                 },
                                 "fitToMesh": false
                             }
@@ -8471,28 +8512,28 @@
                             "data": {
                                 "meshes": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Head_3.mesh"
+                                        "uuid": "9bb3e343-04fc-8b33-b3fc-c2d0c078355f",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Head_3.mesh"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Body_2.mesh"
+                                        "uuid": "03827153-8ebc-864a-a91d-824e0ae95781",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Body_2.mesh"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmLeft_0.mesh"
+                                        "uuid": "dfc4001f-612b-83e3-9c59-65e4d146022f",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmLeft_0.mesh"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmRight_1.mesh"
+                                        "uuid": "afe3c941-cc47-8ff8-803f-b781eb256349",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmRight_1.mesh"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegLeft_4.mesh"
+                                        "uuid": "e1b1112b-f31e-8134-aec9-b9b65e556f46",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegLeft_4.mesh"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegRight_5.mesh"
+                                        "uuid": "ec23c896-b013-89ff-b0f8-563a1b4224a9",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegRight_5.mesh"
                                     }
                                 ]
                             }
@@ -8505,8 +8546,8 @@
                             "data": {
                                 "materials": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_0.material"
+                                        "uuid": "a3d9d40f-9619-8f13-bc98-c012b1ed36ab",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.material"
                                     }
                                 ],
                                 "shadowCastingMode": 1,
@@ -8523,33 +8564,33 @@
                             "id": 2147483916,
                             "data": {
                                 "skeleton": {
-                                    "storage": 1,
-                                    "filename": "[assets]/Models/Characters/Barbarian/Barbarian_0.skeleton"
+                                    "uuid": "021e21af-131f-8cb0-b7e6-973ae1551a3f",
+                                    "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.skeleton"
                                 },
                                 "animations": [
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Idle_1.animation"
+                                        "uuid": "3e12ee36-06d7-825a-b090-f0124912c664",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Idle_1.animation"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_2H_Melee_Idle_34.animation"
+                                        "uuid": "a392a0a1-1670-8740-a519-08fa96827ceb",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_2H_Melee_Idle_34.animation"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Running_A_6.animation"
+                                        "uuid": "ef7c7877-302f-8a3d-89d4-7f1bc41d770b",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_A_6.animation"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Left_9.animation"
+                                        "uuid": "b20ef989-00af-8a5b-89cc-b6d3c217439b",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Left_9.animation"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Right_8.animation"
+                                        "uuid": "b9d98787-9037-8d80-836e-ae246233d6b0",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Right_8.animation"
                                     },
                                     {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
+                                        "uuid": "d5eb525e-aeb2-88fa-b8f9-1ee9e215d0dd",
+                                        "path": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
                                     }
                                 ]
                             }
@@ -8661,6 +8702,7 @@
                     }
                 ],
                 "asset": "[assets]/GameObjects/Misc/Sun.gameobject",
+                "assetUuid": "dffb5018-5823-4af4-b60a-8681ed710134",
                 "properties": [],
                 "bounds": {
                     "min": {

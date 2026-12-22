@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "53395b0c-9fdf-811a-bf79-f30aac7ea60d",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "054a8cc2-edf1-44cd-886a-0c2334cc1ea8",
+            "path": "[assets]/Models/Environment/barrel_small.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/barrel_small.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

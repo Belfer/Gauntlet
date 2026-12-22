@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "f673010a-8a89-4cb9-a438-523649570c93",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:48b72bd743dcf8f2",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "3de508eb-f32e-81be-9796-303264413f48",
+                "path": "[assets]/Models/Environment/banner_patternC_white_0.material"
+            },
+            {
+                "key": "mesh/_banner_patternC_white_0",
+                "type": "Mesh",
+                "uuid": "72cc3089-bd45-84c7-ae1b-91f8b813024d",
+                "path": "[assets]/Models/Environment/banner_patternC_white_banner_patternC_white_0.mesh"
+            }
+        ]
+    }
+}

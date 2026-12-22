@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "3ed19c91-9416-8104-a488-3bfc7e85ec9d",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "86dd5ec7-4430-4da2-865c-7d943d9b5443",
+            "path": "[assets]/Models/Environment/torch_mounted.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/torch_mounted.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

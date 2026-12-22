@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "86247880-850f-4e7e-865c-284f719a9f72",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Hat",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Hat_0.mesh"
+                                "uuid": "5df8731f-3ac9-8683-9543-a94c5bd7c908",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Hat_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1.material"
+                                "uuid": "0ab4c613-851c-8671-97a8-b0000cbf29da",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1.material"
                             }
                         ],
                         "shadowCastingMode": 1,

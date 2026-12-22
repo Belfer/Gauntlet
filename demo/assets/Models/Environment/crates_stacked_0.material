@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "594fa35e-36db-8e0b-8cbc-b3458e5c580b",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "4c8f3d53-9444-4f99-9841-08ed3926deb8",
+            "path": "[assets]/Models/Environment/crates_stacked.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/crates_stacked.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

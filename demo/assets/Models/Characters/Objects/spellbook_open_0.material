@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "5bab1c00-5baa-85ee-ac4a-2b90c2d29108",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "b308491b-884d-4807-9bd3-37ab19ca4985",
+            "path": "[assets]/Models/Characters/Objects/spellbook_open.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/spellbook_open.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

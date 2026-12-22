@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "fba986b6-06a9-47e1-b590-7db992451cc2",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:02e7ce5870f11a7f",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "c6a21c52-e625-849b-be9a-fe1c8e86b253",
+                "path": "[assets]/Models/Environment/wall_Tsplit_sloped_0.material"
+            },
+            {
+                "key": "mesh/_wall_Tsplit_sloped_0",
+                "type": "Mesh",
+                "uuid": "0423c81f-b04e-84f9-8c78-aa2e4becd6c7",
+                "path": "[assets]/Models/Environment/wall_Tsplit_sloped_wall_Tsplit_sloped_0.mesh"
+            }
+        ]
+    }
+}

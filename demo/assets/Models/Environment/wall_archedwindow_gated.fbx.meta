@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "0db2b87f-4899-45ef-9b59-0f9f77bd190c",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:5a360b89da638558",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "c059953a-519f-8f90-adc5-14ce039fc52b",
+                "path": "[assets]/Models/Environment/wall_archedwindow_gated_0.material"
+            },
+            {
+                "key": "mesh/_wall_archedwindow_gated_0",
+                "type": "Mesh",
+                "uuid": "fa4ef052-ca48-8419-98a7-53867b066905",
+                "path": "[assets]/Models/Environment/wall_archedwindow_gated_wall_archedwindow_gated_0.mesh"
+            }
+        ]
+    }
+}

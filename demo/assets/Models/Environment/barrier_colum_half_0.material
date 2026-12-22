@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "dad3a828-4ee2-8a1f-a72e-dcf1bce2ae4b",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "fa519431-0eeb-402f-8838-61ab82fcbecb",
+            "path": "[assets]/Models/Environment/barrier_colum_half.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/barrier_colum_half.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

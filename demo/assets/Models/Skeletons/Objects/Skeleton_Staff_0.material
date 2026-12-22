@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "3ec5b16c-ee9a-8f28-8ed0-edc59739b20c",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "59dea888-4488-4ce6-a42c-9b79320e6102",
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Staff.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Staff.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/GlowSimpleLit.shader"
+            "uuid": "47e61f3a-a056-4626-8f58-1cfcefff6a61",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }
         ]

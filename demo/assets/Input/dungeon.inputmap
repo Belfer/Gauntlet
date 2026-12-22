@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "345a15d5-4a25-403e-95fe-7e276ae0577f",
+        "type": "InputMap",
+        "version": 1
+    },
     "actions": {
         "move_left": { "deadzone": 0.2, "events": ["key:A", "axis:LEFT_X-", "button:DPAD_LEFT"] },
         "move_right": { "deadzone": 0.2, "events": ["key:D", "axis:LEFT_X+", "button:DPAD_RIGHT"] },

@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "85c02484-585d-4896-8ffc-d0a0c7791c64",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:5ade90e21063cebe",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "082b5cb9-c92f-879d-aec0-715a05ad26c2",
+                "path": "[assets]/Models/Environment/rubble_large_0.material"
+            },
+            {
+                "key": "mesh/_rubble_large_0",
+                "type": "Mesh",
+                "uuid": "18ce4772-0562-86fe-955c-0468c96ffa36",
+                "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
+            }
+        ]
+    }
+}

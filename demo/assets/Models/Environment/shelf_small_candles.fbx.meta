@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "8c49533d-441f-4f2a-b4f2-cb2486de4c16",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:592dc17dee2f5bcc",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "abe5bc8e-9891-8771-bf08-43c3a3431b29",
+                "path": "[assets]/Models/Environment/shelf_small_candles_0.material"
+            },
+            {
+                "key": "mesh/_shelf_small_candles_0",
+                "type": "Mesh",
+                "uuid": "84e68aa7-4198-8d92-bd8b-be0bc6f98b8d",
+                "path": "[assets]/Models/Environment/shelf_small_candles_shelf_small_candles_0.mesh"
+            }
+        ]
+    }
+}

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c925c566-45a6-8e12-8bc6-1512062ea78e",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "245150a4-4ac9-4503-84ac-c29ca6171082",
+            "path": "[assets]/Models/Environment/floor_wood_small_dark.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_wood_small_dark.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

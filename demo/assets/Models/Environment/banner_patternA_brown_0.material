@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "102141c5-e99d-84ea-b341-2dd2532ef851",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "bf4ae8e6-c1a1-482a-8cd3-c994dff69f0f",
+            "path": "[assets]/Models/Environment/banner_patternA_brown.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/banner_patternA_brown.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

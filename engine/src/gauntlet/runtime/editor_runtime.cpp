@@ -38,6 +38,7 @@
 #include "gauntlet/editor/views/profiler_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
 #include "gauntlet/editor/core/asset_selftest.hpp"
+#include "gauntlet/editor/core/asset_migration.hpp"
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
@@ -151,6 +152,17 @@ int Runtime::Launch(int argc, char** argv)
 
 	if (!Initialize())
 		return EXIT_FAILURE;
+
+	// GauntletEditor <project> --migrate-assets: convert the project to asset ids and exit.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--migrate-assets")
+			continue;
+		AssetMigrationReport report;
+		const bool ok = AssetMigration::Run(report);
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
 
 	// GauntletEditor <project> --asset-selftest: check the resource system and exit.
 	for (int i = 1; i < argc; i++)
@@ -310,6 +322,26 @@ bool Runtime::Initialize()
 	// The editor may fix asset files on disk (duplicate ids after a copy, a moved sidecar).
 	AssetRegistry::SetWritable(true);
 	AssetRegistry::Initialize();
+	// Moving an asset keeps its id, so references by id hold; these hold paths instead.
+	AssetRegistry::AddMoveListener([](const String& from, const String& to)
+	{
+		Scene::OnAssetMoved(from, to);
+		for (DataTarget target : { DataTarget::GAME, DataTarget::EDITOR })
+		{
+			bool changed = false;
+			for (auto& [name, value] : Data::GetDatabase(target).GetStorage<String>())
+			{
+				if (value == from)
+				{
+					value = to;
+					changed = true;
+					GAUNTLET_LOGI("Setting \"{}\" now points at {}", name, to);
+				}
+			}
+			if (changed && !Data::IsReadOnly(target))
+				Data::Save(target);
+		}
+	});
 	ResourceManager::Initialize();
 
 	Script::CreateVm();

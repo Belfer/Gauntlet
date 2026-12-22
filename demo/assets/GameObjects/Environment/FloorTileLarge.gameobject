@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1d02e0bd-4de2-4213-a9d3-702cfacf7d9a",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "FloorTileLarge",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
+                                "uuid": "9a76fea5-6a8e-8461-9b50-9352b3a87470",
+                                "path": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

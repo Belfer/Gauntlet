@@ -91,6 +91,12 @@ public:
 	// An id from "uuid:<id>", a bare id, or a path ("[assets]/..."). A path to a file the last scan
 	// didn't see (made since) is scanned on the spot. Nil when nothing matches.
 	static AssetId Resolve(const String& pathOrId);
+	// For references stored as a path plus an id (a GameObject's "asset", asset properties):
+	// the id to write for [path] ("" for none, or a file without a header yet), and the path to use
+	// when reading one back: the id's current path, or [pathHint] if the id is unknown.
+	static String PersistentId(const String& path);
+	static String FollowId(const String& uuid, const String& pathHint);
+
 	// The display path of an id: "[assets]/x.mesh", "[assets]/y.gameobject#Glow", or "" if unknown.
 	static String GetPath(const AssetId& id);
 
@@ -108,6 +114,11 @@ public:
 
 	// Editor operations keep the registry in step with the disk.
 	static bool Move(const String& from, const String& to);	// file or folder, with sidecars
+
+	// Called for every file a Move moved, after the registry has it at [to]: for what holds paths
+	// rather than ids (project settings, the open scene's path, objects already loaded).
+	using MoveListener = std::function<void(const String& from, const String& to)>;
+	static void AddMoveListener(const MoveListener& listener);
 	static void NotifySaved(const String& path);
 	static void NotifyDeleted(const String& path);
 

@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "97c8908b-7d3a-8137-a8b8-b635b21914ae",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "d0ac5fae-82a1-4eb2-b9e2-c2d47d9949da",
+            "path": "[assets]/Models/Characters/Objects/axe_1handed.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/axe_1handed.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/GlowSimpleLit.shader"
+            "uuid": "47e61f3a-a056-4626-8f58-1cfcefff6a61",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/barbarian_texture.texture"
+                    "uuid": "cf00168b-846c-8398-b255-7d9806323405",
+                    "path": "[assets]/Models/Characters/Textures/barbarian_texture.texture"
                 }
             }
         ]

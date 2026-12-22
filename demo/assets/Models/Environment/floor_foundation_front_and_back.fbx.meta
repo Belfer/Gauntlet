@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "a769943c-e245-42c9-a33c-e9b9ef482695",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:0d16a02c7a29022e",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "cb327603-43fd-81e4-bb6b-8946c9a6a515",
+                "path": "[assets]/Models/Environment/floor_foundation_front_and_back_0.material"
+            },
+            {
+                "key": "mesh/_floor_foundation_front_and_back_0",
+                "type": "Mesh",
+                "uuid": "46d6159c-50c4-812b-952d-0ece93dc0910",
+                "path": "[assets]/Models/Environment/floor_foundation_front_and_back_floor_foundation_front_and_back_0.mesh"
+            }
+        ]
+    }
+}

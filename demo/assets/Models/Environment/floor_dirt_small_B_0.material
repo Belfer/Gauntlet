@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c386049b-74ec-8997-8a22-180a915698d2",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "e95d9845-ab12-4293-8b51-e35987c386dd",
+            "path": "[assets]/Models/Environment/floor_dirt_small_B.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_dirt_small_B.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

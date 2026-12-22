@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "50a4037b-1d9e-82b9-99f9-9b31b4be72c9",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "14ce1de4-8f97-4110-a25d-aaeb98133762",
+            "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue.fbx",
+            "key": "material/_1"
+        },
+        "import": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

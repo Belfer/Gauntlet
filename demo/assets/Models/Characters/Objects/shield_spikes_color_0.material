@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1ce52ca3-2568-88c3-8714-9288c0701432",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "e55159b7-5b84-4cef-818d-5760076056f1",
+            "path": "[assets]/Models/Characters/Objects/shield_spikes_color.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/shield_spikes_color.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

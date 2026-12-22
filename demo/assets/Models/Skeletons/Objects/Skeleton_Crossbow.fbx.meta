@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "9ed1c2e6-469a-4a2f-a01d-d6a62ef3bb15",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:f3df5586bc3e13a3",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "644dc6cf-c886-8099-9290-a02440317499",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Crossbow_0.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Crossbow_0",
+                "type": "Mesh",
+                "uuid": "07fc84ee-dcb1-8ea6-8f1d-f20a2100f4da",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Crossbow_Skeleton_Crossbow_0.mesh"
+            }
+        ]
+    }
+}

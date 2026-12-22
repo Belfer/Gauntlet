@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "ee34866a-f813-8d3d-9006-3c6995f333f2",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "14ce1de4-8f97-4110-a25d-aaeb98133762",
+            "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SkinnedSimpleLit.shader"
+            "uuid": "d4f72a5b-4274-45d0-8cf2-2785ddefdfe2",
+            "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }
         ]

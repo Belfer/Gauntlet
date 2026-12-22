@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "539e6e7c-8695-8b54-811c-9d0cf94a82ae",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "bd9a3515-a17a-4028-9cf2-18a9f9113fa1",
+            "path": "[assets]/Models/Characters/Objects/quiver.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/quiver.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

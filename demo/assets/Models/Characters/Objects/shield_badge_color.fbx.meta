@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "53284c1f-7168-4fea-ae5b-f6cc72dfe041",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:0e6f67ec6652d5b3",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "678409ea-4f23-851c-ae4f-39ab071f9db2",
+                "path": "[assets]/Models/Characters/Objects/shield_badge_color_0.material"
+            },
+            {
+                "key": "mesh/_shield_badge_color_0",
+                "type": "Mesh",
+                "uuid": "449d8927-78f5-8cf9-93c5-3c88d9199a5e",
+                "path": "[assets]/Models/Characters/Objects/shield_badge_color_shield_badge_color_0.mesh"
+            }
+        ]
+    }
+}

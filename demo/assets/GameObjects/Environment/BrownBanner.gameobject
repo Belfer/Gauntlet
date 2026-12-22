@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "a183c62f-7d5e-403a-8f70-6c55a43502b3",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "BrownBanner",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_brown_banner_brown_0.mesh"
+                                "uuid": "625f6bbb-e76f-8080-8971-51eb825a0353",
+                                "path": "[assets]/Models/Environment/banner_brown_banner_brown_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

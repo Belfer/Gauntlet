@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "ae17c54d-c0c9-4c8e-a9a6-71303e775803",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:f851ed85d82e1855",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "6893556a-ebbc-886a-b146-90284fa40211",
+                "path": "[assets]/Models/Environment/table_medium_tablecloth_0.material"
+            },
+            {
+                "key": "mesh/_table_medium_tablecloth_0",
+                "type": "Mesh",
+                "uuid": "f07f2cb5-6b90-87f0-9d71-15455b73ab00",
+                "path": "[assets]/Models/Environment/table_medium_tablecloth_table_medium_tablecloth_0.mesh"
+            }
+        ]
+    }
+}

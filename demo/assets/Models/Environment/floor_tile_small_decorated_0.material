@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "9df8d192-62ee-8b62-b351-d8e69593ac72",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "14cabd8b-4eeb-4d4a-952f-5516f6fe9538",
+            "path": "[assets]/Models/Environment/floor_tile_small_decorated.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_tile_small_decorated.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

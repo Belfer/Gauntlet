@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "beb5a845-95fd-4a37-bc58-0dcbec7afc2b",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:4e097aa1ef8614e9",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "52581d75-db55-88d0-8030-b23134893009",
+                "path": "[assets]/Models/Environment/wall_cracked_0.material"
+            },
+            {
+                "key": "mesh/_wall_cracked_0",
+                "type": "Mesh",
+                "uuid": "6c5ea5cb-8241-8474-93d1-665c39ef0dc6",
+                "path": "[assets]/Models/Environment/wall_cracked_wall_cracked_0.mesh"
+            }
+        ]
+    }
+}

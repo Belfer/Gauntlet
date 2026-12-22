@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "a01965f7-55ed-8a0a-a22f-3d410f3c750f",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "3179eb12-2ea3-4b59-a329-349093f133ba",
+            "path": "[assets]/Models/Environment/wall_corner_small.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_corner_small.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -124,6 +124,7 @@ namespace
 	std::unique_ptr<ScanResult> s_pending;
 	u64 s_pendingBase = 0;
 	std::chrono::steady_clock::time_point s_lastScan;
+	List<AssetRegistry::MoveListener> s_moveListeners;
 
 	u64 FileTime(const fs::path& path)
 	{
@@ -163,6 +164,13 @@ namespace
 			{
 				if (key == "uuid" || (isReference && key == "path"))
 					return;
+				// "assetUuid" and the like: an id stored next to a path.
+				AssetId other;
+				if (key.size() > 4 && key.substr(key.size() - 4) == "Uuid" && AssetId::Parse(member.GetStringView(), other))
+				{
+					rec.references.push_back(other);
+					return;
+				}
 				CollectReferences(member, rec);
 			});
 		}
@@ -1053,6 +1061,20 @@ AssetId AssetRegistry::Resolve(const String& pathOrId)
 	return AssetId();
 }
 
+String AssetRegistry::PersistentId(const String& path)
+{
+	if (path.empty())
+		return String();
+	const AssetRecord* rec = FindByPath(path);
+	return rec && !rec->legacy && !rec->IsSubresource() ? rec->id.ToString() : String();
+}
+
+String AssetRegistry::FollowId(const String& uuid, const String& pathHint)
+{
+	const AssetRecord* rec = Find(AssetId::FromString(uuid));
+	return rec && !rec->IsSubresource() ? rec->path : pathHint;
+}
+
 String AssetRegistry::GetPath(const AssetId& id)
 {
 	const AssetRecord* rec = Find(id);
@@ -1164,13 +1186,27 @@ bool AssetRegistry::Move(const String& from, const String& to)
 		return false;
 	};
 	bool legacyMoved = false;
+	List<std::pair<String, String>> movedFiles;
 	for (auto& [id, rec] : state->records)
 	{
 		String moved;
 		if (remap(rec.path, moved))
 		{
+			if (!rec.IsSubresource())
+				movedFiles.emplace_back(rec.path, moved);
 			rec.path = moved;
 			legacyMoved |= rec.legacy;
+		}
+	}
+
+	// Scripts that load a moved file by a literal path won't find it any more: say which.
+	for (const auto& [id, rec] : state->records)
+	{
+		for (const String& ref : rec.pathReferences)
+		{
+			String moved;
+			if (remap(ref, moved))
+				GAUNTLET_LOGW("{} loads {} by path; change it to {} (or load it by id)", rec.path, ref, moved);
 		}
 	}
 	HashMap<String, Stamp> stamps;
@@ -1185,7 +1221,16 @@ bool AssetRegistry::Move(const String& from, const String& to)
 
 	if (legacyMoved)
 		GAUNTLET_LOGW("Moved {}: files without a header are still found by path, so references to them may break until the project is converted", src);
+	std::sort(movedFiles.begin(), movedFiles.end());
+	for (const auto& listener : s_moveListeners)
+		for (const auto& [oldPath, newPath] : movedFiles)
+			listener(oldPath, newPath);
 	return true;
+}
+
+void AssetRegistry::AddMoveListener(const MoveListener& listener)
+{
+	s_moveListeners.push_back(listener);
 }
 
 void AssetRegistry::NotifySaved(const String& path)

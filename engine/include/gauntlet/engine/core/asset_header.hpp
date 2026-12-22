@@ -67,7 +67,7 @@ namespace AssetFile
 	bool ReadBinaryHeader(std::istream& stream, AssetHeader* out);
 
 	// Text formats with line comments.
-	String CommentHeaderLine(const AssetHeader& header);	// "// meta: {...}\n"
+	String CommentHeaderLine(const AssetHeader& header, const char* newline = "\n");	// "// meta: {...}\n"
 	bool ReadCommentHeader(std::string_view text, AssetHeader& out, SizeType* payloadStart = nullptr);
 
 	// JSON formats: the "meta" member of the document's root object.

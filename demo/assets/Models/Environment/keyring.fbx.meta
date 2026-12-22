@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "64d3a346-8ab1-425e-8a68-f91a5fb967dc",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:f21efc676c0b5be5",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "ec4a8b39-06d0-8241-838a-bd8ad93ea63c",
+                "path": "[assets]/Models/Environment/keyring_0.material"
+            },
+            {
+                "key": "mesh/_keyring_0",
+                "type": "Mesh",
+                "uuid": "9d877509-ed71-8892-99f5-fa233ecc3f08",
+                "path": "[assets]/Models/Environment/keyring_keyring_0.mesh"
+            }
+        ]
+    }
+}

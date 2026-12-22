@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "a81c3666-e490-4f9a-b7a1-3eea45e642d8",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "StairsWalled",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
+                                "uuid": "b98fb2e9-98b0-83ff-ad4f-293c5c108073",
+                                "path": "[assets]/Models/Environment/stairs_walled_stairs_walled_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

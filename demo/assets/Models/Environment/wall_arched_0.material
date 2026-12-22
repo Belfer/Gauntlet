@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "ce2ec521-c774-891b-8c1a-3fc13a17c352",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "41e2f2ce-f4dc-4307-a8ee-5c28b23d0405",
+            "path": "[assets]/Models/Environment/wall_arched.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_arched.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

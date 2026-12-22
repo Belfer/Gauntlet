@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "cb327603-43fd-81e4-bb6b-8946c9a6a515",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "a769943c-e245-42c9-a33c-e9b9ef482695",
+            "path": "[assets]/Models/Environment/floor_foundation_front_and_back.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_foundation_front_and_back.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "48997776-0aa3-882f-945d-eaa9637c3fb6",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "b5cb57d2-fff0-4153-99c5-a434fbcf34a6",
+            "path": "[assets]/Models/Environment/candle_triple.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/candle_triple.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

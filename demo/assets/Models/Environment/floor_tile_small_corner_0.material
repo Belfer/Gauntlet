@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "79db8db7-2461-827d-b824-6de8d097da4f",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "698f2ca2-deae-40da-8fdf-d3faa07689fa",
+            "path": "[assets]/Models/Environment/floor_tile_small_corner.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_tile_small_corner.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

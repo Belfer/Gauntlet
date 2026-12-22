@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "f09bc6ce-e46e-4689-9bc9-3d39320bc4a8",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:15af82c21d78a9e7",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "eda42fb5-781b-892c-94aa-05185804c41c",
+                "path": "[assets]/Models/Characters/Objects/sword_2handed_color_0.material"
+            },
+            {
+                "key": "mesh/_sword_2handed_color_0",
+                "type": "Mesh",
+                "uuid": "051ee65d-1e70-8d50-816c-8c3b418bfc13",
+                "path": "[assets]/Models/Characters/Objects/sword_2handed_color_sword_2handed_color_0.mesh"
+            }
+        ]
+    }
+}

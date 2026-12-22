@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "d2ff597c-cd14-4d3b-a804-c688c4d3f0d7",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "SkeletonMage",
         "className": "SkeletonMage",
@@ -39,32 +45,32 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
+                                "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
+                                "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
+                                "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
+                                "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
+                                "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
+                                "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
+                                "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
                             }
                         ]
                     }
@@ -78,8 +84,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
+                                "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,33 +102,33 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
+                            "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
+                                "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
+                                "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
+                                "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
+                                "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
+                                "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
+                                "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
                             }
                         ]
                     }

@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "d0ac5fae-82a1-4eb2-b9e2-c2d47d9949da",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:758e88272e469196",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "97c8908b-7d3a-8137-a8b8-b635b21914ae",
+                "path": "[assets]/Models/Characters/Objects/axe_1handed_0.material"
+            },
+            {
+                "key": "mesh/_axe_1handed_0",
+                "type": "Mesh",
+                "uuid": "2c6e0abe-7c58-8609-b2fb-16facd1f66ae",
+                "path": "[assets]/Models/Characters/Objects/axe_1handed_axe_1handed_0.mesh"
+            }
+        ]
+    }
+}

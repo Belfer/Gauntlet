@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c464bf29-347a-8846-bc37-223c963084e5",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "59603b85-98fe-4af3-9f3f-692314f81376",
+            "path": "[assets]/Models/Environment/plate_food_A.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/plate_food_A.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "2d35bbf2-5bcc-4bff-adab-987f28bff5c5",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:0243ebca8c7349a1",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "d3ae29b6-fdf3-8256-bb35-f06e09882f05",
+                "path": "[assets]/Models/Environment/floor_tile_small_weeds_A_0.material"
+            },
+            {
+                "key": "mesh/_floor_tile_small_weeds_A_0",
+                "type": "Mesh",
+                "uuid": "2a962a28-a556-83df-9685-086231393ac1",
+                "path": "[assets]/Models/Environment/floor_tile_small_weeds_A_floor_tile_small_weeds_A_0.mesh"
+            }
+        ]
+    }
+}

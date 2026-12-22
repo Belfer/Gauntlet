@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "8a9ea93b-17b8-4772-850f-6efccf20cbed",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:1dae47340555aaac",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "c8f6cf51-0a8e-878f-8277-0fb4f5e9807b",
+                "path": "[assets]/Models/Environment/wall_doorway_Tsplit_0.material"
+            },
+            {
+                "key": "mesh/_wall_doorway_Tsplit_0",
+                "type": "Mesh",
+                "uuid": "b2f302c0-9b7a-8eb2-91cf-57c5afd5da57",
+                "path": "[assets]/Models/Environment/wall_doorway_Tsplit_wall_doorway_Tsplit_0.mesh"
+            }
+        ]
+    }
+}

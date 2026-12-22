@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"47e61f3a-a056-4626-8f58-1cfcefff6a61","type":"Shader","version":1}
 #pragma property Albedo texture white
 
 #ifdef VERTEX

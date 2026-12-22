@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "5980c0e4-13e0-4ce4-b251-7301246fca00",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:5300923fee8736e9",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "9f9bfbad-86e3-81ff-b79c-fea7cb20cb66",
+                "path": "[assets]/Models/Characters/Objects/shield_spikes_0.material"
+            },
+            {
+                "key": "mesh/_shield_spikes_0",
+                "type": "Mesh",
+                "uuid": "1f522c1f-c9bc-8f60-a7d6-05048b49eb8c",
+                "path": "[assets]/Models/Characters/Objects/shield_spikes_shield_spikes_0.mesh"
+            }
+        ]
+    }
+}

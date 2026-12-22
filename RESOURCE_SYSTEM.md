@@ -282,6 +282,20 @@ The core of the system has no Gauntlet framework dependencies, so it can become 
   folder.
 - A cold scan of Dungeon takes about 360 ms; with the cache, about 40 ms.
 
+**Step 2, converting Dungeon, is done.** `GauntletEditor <project> --migrate-assets` (or File >
+Convert to asset ids... in the editor, offered when a project has files without a header) gave
+Dungeon's 1831 assets ids: 333 sidecars for sources, 1401 imported outputs linked to their source
+with derived ids, 97 other assets with new ids, and 12539 references in 349 files rewritten to
+`{uuid, path}`.
+
+- Imported outputs are matched to the source in the same folder with the longest matching stem.
+- A .gameobject's `asset` and asset-type properties also carry an id (`assetUuid`, `uuid`), so a
+  scene finds a moved .gameobject.
+- Moving an asset in the editor updates the open scene's path, cached .gameobjects and settings that
+  name the old path, and warns about scripts that load the moved path by a literal.
+- Packages ship `assets/registry.json` and no sidecars.
+- Comment headers keep the file's line endings.
+
 ## Build order
 
 1. **Core:** AssetId, yyjson and json.hpp, headers, registry and scan cache, ResourceCache with slot

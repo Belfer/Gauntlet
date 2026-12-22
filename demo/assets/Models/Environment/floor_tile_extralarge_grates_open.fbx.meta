@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "546384e9-22c7-4b97-9e77-786cd7b31537",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:96129db7ad930337",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "6ee75044-c03f-8afa-83c7-d1c7e19b2e6d",
+                "path": "[assets]/Models/Environment/floor_tile_extralarge_grates_open_0.material"
+            },
+            {
+                "key": "mesh/_floor_tile_extralarge_grates_open_0",
+                "type": "Mesh",
+                "uuid": "e3b0a7fb-d4a9-898f-a5b3-6cbf99793747",
+                "path": "[assets]/Models/Environment/floor_tile_extralarge_grates_open_floor_tile_extralarge_grates_open_0.mesh"
+            }
+        ]
+    }
+}

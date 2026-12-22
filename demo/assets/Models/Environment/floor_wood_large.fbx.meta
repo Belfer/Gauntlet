@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "817d7802-f946-409c-8740-0f2f7cf63950",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:e39fe00f6723f858",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "884f5712-8e80-89c9-81a1-76dc7db2886d",
+                "path": "[assets]/Models/Environment/floor_wood_large_0.material"
+            },
+            {
+                "key": "mesh/_floor_wood_large_0",
+                "type": "Mesh",
+                "uuid": "f69052f5-5786-8e27-be0b-3a6da73ef293",
+                "path": "[assets]/Models/Environment/floor_wood_large_floor_wood_large_0.mesh"
+            }
+        ]
+    }
+}

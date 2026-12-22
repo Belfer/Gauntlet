@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "36f79fd1-31cf-4a69-8896-23abbf1af5b8",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Barbarian",
         "className": "Barbarian",
@@ -39,28 +45,28 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Head_3.mesh"
+                                "uuid": "9bb3e343-04fc-8b33-b3fc-c2d0c078355f",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Head_3.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Body_2.mesh"
+                                "uuid": "03827153-8ebc-864a-a91d-824e0ae95781",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Body_2.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmLeft_0.mesh"
+                                "uuid": "dfc4001f-612b-83e3-9c59-65e4d146022f",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmLeft_0.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmRight_1.mesh"
+                                "uuid": "afe3c941-cc47-8ff8-803f-b781eb256349",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmRight_1.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegLeft_4.mesh"
+                                "uuid": "e1b1112b-f31e-8134-aec9-b9b65e556f46",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegLeft_4.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegRight_5.mesh"
+                                "uuid": "ec23c896-b013-89ff-b0f8-563a1b4224a9",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegRight_5.mesh"
                             }
                         ]
                     }
@@ -74,8 +80,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_0.material"
+                                "uuid": "a3d9d40f-9619-8f13-bc98-c012b1ed36ab",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -92,69 +98,69 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Characters/Barbarian/Barbarian_0.skeleton"
+                            "uuid": "021e21af-131f-8cb0-b7e6-973ae1551a3f",
+                            "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Idle_1.animation"
+                                "uuid": "3e12ee36-06d7-825a-b090-f0124912c664",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Idle_1.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_2H_Melee_Idle_34.animation"
+                                "uuid": "a392a0a1-1670-8740-a519-08fa96827ceb",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_2H_Melee_Idle_34.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Running_A_6.animation"
+                                "uuid": "ef7c7877-302f-8a3d-89d4-7f1bc41d770b",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_A_6.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Left_9.animation"
+                                "uuid": "b20ef989-00af-8a5b-89cc-b6d3c217439b",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Left_9.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Right_8.animation"
+                                "uuid": "b9d98787-9037-8d80-836e-ae246233d6b0",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Right_8.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
+                                "uuid": "d5eb525e-aeb2-88fa-b8f9-1ee9e215d0dd",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Attack_51.animation"
+                                "uuid": "28ba951a-289c-8172-b343-bd7585b2723f",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Attack_51.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Diagonal_31.animation"
+                                "uuid": "2768a498-c994-8bef-9209-8acf0b7d62b8",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Diagonal_31.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Chop_30.animation"
+                                "uuid": "c4c2991b-c3a7-8ddc-8c4f-563a34cf9f14",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Chop_30.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Horizontal_32.animation"
+                                "uuid": "4b278432-ce74-84ce-9000-df73143e8f81",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Horizontal_32.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Stab_33.animation"
+                                "uuid": "f026c028-ef44-8535-8797-35b1adcc5970",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Stab_33.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Blocking_49.animation"
+                                "uuid": "34bb3c19-c135-81ab-9833-6c94d3e2b365",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Blocking_49.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Hit_50.animation"
+                                "uuid": "55e18d9c-d15d-8bf8-ac0d-eacbdfb9222a",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Hit_50.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Hit_A_24.animation"
+                                "uuid": "9e7334de-be02-8fca-9b75-cb86e0a60107",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Hit_A_24.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Barbarian/Barbarian_Death_B_28.animation"
+                                "uuid": "0f70368e-02cb-863b-a636-501e170753da",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Death_B_28.animation"
                             }
                         ]
                     }

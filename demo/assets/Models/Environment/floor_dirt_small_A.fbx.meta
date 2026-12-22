@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "59400ea2-64f9-4970-a1e9-9ced73c3d26d",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:b2fa6c5905a6aeb8",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "21bc393f-6c86-8fc2-bf3e-56b0d4d9f6c5",
+                "path": "[assets]/Models/Environment/floor_dirt_small_A_0.material"
+            },
+            {
+                "key": "mesh/_floor_dirt_small_A_0",
+                "type": "Mesh",
+                "uuid": "45893078-1eb3-85ce-ac63-5da30811c0ff",
+                "path": "[assets]/Models/Environment/floor_dirt_small_A_floor_dirt_small_A_0.mesh"
+            }
+        ]
+    }
+}

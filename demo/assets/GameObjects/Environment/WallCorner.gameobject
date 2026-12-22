@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "dd947f03-afe2-4329-8ef5-589607d42df3",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WallCorner",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
+                                "uuid": "b52f575e-a1b7-8659-8d40-ca3780e694da",
+                                "path": "[assets]/Models/Environment/wall_corner_wall_corner_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

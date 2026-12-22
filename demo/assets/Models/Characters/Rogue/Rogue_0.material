@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "858b8fee-e059-8386-822e-43056d2109a2",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "ffaea80b-7e31-42c3-acf6-f3401209d7f2",
+            "path": "[assets]/Models/Characters/Rogue/Rogue.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Rogue/Rogue.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SkinnedSimpleLit.shader"
+            "uuid": "d4f72a5b-4274-45d0-8cf2-2785ddefdfe2",
+            "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/rogue_texture.texture"
+                    "uuid": "84f3122e-b7ae-8a4b-81b0-95950fc0c65f",
+                    "path": "[assets]/Models/Characters/Textures/rogue_texture.texture"
                 }
             }
         ],

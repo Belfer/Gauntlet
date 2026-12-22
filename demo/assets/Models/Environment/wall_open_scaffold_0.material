@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "29eeab45-2797-84cf-8841-f9d2c305de0e",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "7345e199-4997-4d59-8d20-999a85dd8763",
+            "path": "[assets]/Models/Environment/wall_open_scaffold.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_open_scaffold.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

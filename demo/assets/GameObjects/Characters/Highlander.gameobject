@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "f511e38a-2321-4275-9da2-c258be52d325",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Highlander",
         "className": "Highlander",
@@ -39,32 +45,32 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_Head_3.mesh"
+                                "uuid": "3714fdf5-d756-809c-bd10-52ae0dadbfda",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Head_3.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_Body_2.mesh"
+                                "uuid": "e8e4a0f4-2bd1-8b3f-b95e-e9c23e1342e9",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Body_2.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_ArmLeft_0.mesh"
+                                "uuid": "128fe744-e896-8284-8d03-ce909eb96fb4",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_ArmLeft_0.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_ArmRight_1.mesh"
+                                "uuid": "d7718db5-1745-865e-b145-162cae4b11be",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_ArmRight_1.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_LegLeft_4.mesh"
+                                "uuid": "62454aee-fba5-81a1-b1c5-598c7e490c2d",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_LegLeft_4.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_LegRight_5.mesh"
+                                "uuid": "0b154942-876f-8251-bda3-5b47b8eaa705",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_LegRight_5.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Knight_Cape_6.mesh"
+                                "uuid": "3d185c51-9fee-8962-a5e4-c5dc6be0e5ed",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Cape_6.mesh"
                             }
                         ]
                     }
@@ -78,8 +84,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Highlander_0.material"
+                                "uuid": "5a4f09b0-ea01-4875-b610-cc41490af4e8",
+                                "path": "[assets]/Models/Characters/Knight/Highlander_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,57 +102,57 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Characters/Knight/Knight_0.skeleton"
+                            "uuid": "2225f817-8598-8fde-ba7e-55b324969e74",
+                            "path": "[assets]/Models/Characters/Knight/Knight_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Idle_34.animation"
+                                "uuid": "b70ced00-6960-878f-a8fd-afa0fc0c81bb",
+                                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Idle_34.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Idle_1.animation"
+                                "uuid": "e7665c51-53af-8c3b-8e45-5d91145071bb",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Idle_1.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Running_A_6.animation"
+                                "uuid": "b1497c86-3925-8af4-be05-a2f034568b81",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Running_A_6.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Left_9.animation"
+                                "uuid": "fb118543-1de6-8c94-a420-599939d300d5",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Left_9.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Right_8.animation"
+                                "uuid": "6581894a-4554-8d7b-afa5-0c18e24821ce",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Right_8.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Walking_Backwards_5.animation"
+                                "uuid": "d86ef207-dcae-88da-85b8-bb6e8061e0af",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Walking_Backwards_5.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spinning_39.animation"
+                                "uuid": "4e946053-ca9c-851a-9ec0-308f05a716b2",
+                                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spinning_39.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Slice_36.animation"
+                                "uuid": "05c5a93e-c4a6-81d7-99be-b227c64eec8e",
+                                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Slice_36.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Chop_35.animation"
+                                "uuid": "a0caa114-4d43-83e6-9999-75e051a0d397",
+                                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Chop_35.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spin_38.animation"
+                                "uuid": "3377ac1b-0dfb-8cae-9eca-30ee093d863f",
+                                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spin_38.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Hit_A_24.animation"
+                                "uuid": "a75e63e0-5513-8fb0-81d5-4c35ba3f451f",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Hit_A_24.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Knight/Knight_Death_A_26.animation"
+                                "uuid": "6822b8a2-93b1-86b5-be7a-77d73c1bae48",
+                                "path": "[assets]/Models/Characters/Knight/Knight_Death_A_26.animation"
                             }
                         ]
                     }

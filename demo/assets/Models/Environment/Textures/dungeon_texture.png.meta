@@ -1,0 +1,21 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "bca99ea5-e4a5-4d63-9b5f-320e61a134ed",
+        "type": "Image",
+        "version": 1
+    },
+    "import": {
+        "importer": "Image",
+        "settings": {},
+        "sourceHash": "fnv1a64:086c7c665c76a68f",
+        "outputs": [
+            {
+                "key": "texture/",
+                "type": "Texture",
+                "uuid": "363c7995-9004-8891-be97-f190cbb01033",
+                "path": "[assets]/Models/Environment/Textures/dungeon_texture.texture"
+            }
+        ]
+    }
+}

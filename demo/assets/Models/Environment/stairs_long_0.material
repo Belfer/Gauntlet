@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "5c2530ef-c169-8fce-b24f-5cd8b7ee0a78",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "0cdcc3f7-d24e-4f26-8dd5-962ef5e1b9c7",
+            "path": "[assets]/Models/Environment/stairs_long.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/stairs_long.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

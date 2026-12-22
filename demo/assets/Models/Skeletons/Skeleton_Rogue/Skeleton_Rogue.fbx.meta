@@ -1,0 +1,663 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "14ce1de4-8f97-4110-a25d-aaeb98133762",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:5cb4c48048bbb514",
+        "outputs": [
+            {
+                "key": "animation/_1H_Melee_Attack_Chop_1",
+                "type": "Animation",
+                "uuid": "f7130e6b-ed0b-88bf-a967-504d31e4c37f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Melee_Attack_Chop_1.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Jump_Chop_2",
+                "type": "Animation",
+                "uuid": "0e28a208-9a12-820c-b8fe-1cdf672f3713",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Melee_Attack_Jump_Chop_2.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Diagonal_3",
+                "type": "Animation",
+                "uuid": "9cea9ea1-196c-8c8e-9739-2fe2dafbd93a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Melee_Attack_Slice_Diagonal_3.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Horizontal_4",
+                "type": "Animation",
+                "uuid": "bbdd358e-aab1-8667-9534-aaa33098de9c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Melee_Attack_Slice_Horizontal_4.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Stab_5",
+                "type": "Animation",
+                "uuid": "ad430ab7-3613-88c0-baa6-522a085ee164",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Melee_Attack_Stab_5.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Aiming_6",
+                "type": "Animation",
+                "uuid": "54b9f58b-234e-8833-bb9d-fcc5caecd0d4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Ranged_Aiming_6.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Reload_7",
+                "type": "Animation",
+                "uuid": "f736ac8b-ca54-82c4-9f12-70daec7a6bf1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Ranged_Reload_7.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shoot_8",
+                "type": "Animation",
+                "uuid": "1f8ad01e-6f9a-8fdb-900e-f6dc978d2bc0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Ranged_Shoot_8.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shooting_9",
+                "type": "Animation",
+                "uuid": "a101da89-d597-8df0-bda9-8c81113ef948",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1H_Ranged_Shooting_9.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Chop_10",
+                "type": "Animation",
+                "uuid": "65e78f22-1791-868e-8d52-9872e1ea52a5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Melee_Attack_Chop_10.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Slice_11",
+                "type": "Animation",
+                "uuid": "af1343c9-acdf-8d3d-bc6c-cf81b7c77ce2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Melee_Attack_Slice_11.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spin_12",
+                "type": "Animation",
+                "uuid": "a32fb03e-c9cf-88ff-86d1-f33634009d0e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Melee_Attack_Spin_12.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spinning_13",
+                "type": "Animation",
+                "uuid": "88c6f783-7b5d-8716-8e77-506187e5d606",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Melee_Attack_Spinning_13.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Stab_14",
+                "type": "Animation",
+                "uuid": "c4b3d810-2855-8c30-8ba8-2417c064b478",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Melee_Attack_Stab_14.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Idle_15",
+                "type": "Animation",
+                "uuid": "ad7f7e0d-f61b-8955-9b18-6c97c89465ca",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Melee_Idle_15.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Aiming_16",
+                "type": "Animation",
+                "uuid": "bfc094d0-5057-834e-9db0-c1d2a9f054bd",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Ranged_Aiming_16.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Reload_17",
+                "type": "Animation",
+                "uuid": "7128e82d-0cf1-87d7-8c34-16ce73cc94a5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Ranged_Reload_17.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shoot_18",
+                "type": "Animation",
+                "uuid": "e2edcb52-5db3-864d-9169-a1bf5f6ae9e9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Ranged_Shoot_18.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shooting_19",
+                "type": "Animation",
+                "uuid": "ed7362e3-dd36-89d3-a21d-09c8153aec6f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_2H_Ranged_Shooting_19.animation"
+            },
+            {
+                "key": "animation/_Block_20",
+                "type": "Animation",
+                "uuid": "60abd1e8-026a-8a5a-98d8-6d8e5e5afbe6",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Block_20.animation"
+            },
+            {
+                "key": "animation/_Block_Attack_21",
+                "type": "Animation",
+                "uuid": "251a0580-71b7-8b2a-b3da-d643960b4835",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Block_Attack_21.animation"
+            },
+            {
+                "key": "animation/_Block_Hit_22",
+                "type": "Animation",
+                "uuid": "222453bc-4514-8000-8715-7ba9cba925b0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Block_Hit_22.animation"
+            },
+            {
+                "key": "animation/_Blocking_23",
+                "type": "Animation",
+                "uuid": "a7810e9e-cef6-8297-b7ea-a0b6210ae6e4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Blocking_23.animation"
+            },
+            {
+                "key": "animation/_Cheer_24",
+                "type": "Animation",
+                "uuid": "0c46ad63-fc6a-835a-bba7-7186c653abef",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Cheer_24.animation"
+            },
+            {
+                "key": "animation/_Death_A_25",
+                "type": "Animation",
+                "uuid": "e532e540-e423-8ccb-8c22-e8c97910c44d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_A_25.animation"
+            },
+            {
+                "key": "animation/_Death_A_Pose_26",
+                "type": "Animation",
+                "uuid": "69d74e7e-0f17-83e0-b9df-42e2a22f3897",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_A_Pose_26.animation"
+            },
+            {
+                "key": "animation/_Death_B_27",
+                "type": "Animation",
+                "uuid": "c78ad5b0-b9d8-81fb-960f-0838237663f4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_B_27.animation"
+            },
+            {
+                "key": "animation/_Death_B_Pose_28",
+                "type": "Animation",
+                "uuid": "1f3f87e4-4e54-85b8-b532-ca598bb0d644",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_B_Pose_28.animation"
+            },
+            {
+                "key": "animation/_Death_C_Pose_29",
+                "type": "Animation",
+                "uuid": "93c46c5b-27a0-8f24-aac8-d7e43935769a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_C_Pose_29.animation"
+            },
+            {
+                "key": "animation/_Death_C_Skeletons_30",
+                "type": "Animation",
+                "uuid": "d1e246bb-9c68-8aee-ab9d-8dac4190471f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_C_Skeletons_30.animation"
+            },
+            {
+                "key": "animation/_Death_C_Skeletons_Resurrect_31",
+                "type": "Animation",
+                "uuid": "c33c64e6-89c4-8970-9bcf-9dd23c700599",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_C_Skeletons_Resurrect_31.animation"
+            },
+            {
+                "key": "animation/_Dodge_Backward_32",
+                "type": "Animation",
+                "uuid": "32467844-e218-8a77-a1cd-d2d2f425d77f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dodge_Backward_32.animation"
+            },
+            {
+                "key": "animation/_Dodge_Forward_33",
+                "type": "Animation",
+                "uuid": "701f2ba4-8ca9-8132-85e2-61616169d5f3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dodge_Forward_33.animation"
+            },
+            {
+                "key": "animation/_Dodge_Left_34",
+                "type": "Animation",
+                "uuid": "3937ab8c-a9fb-88f3-be56-0feb1a4660cd",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dodge_Left_34.animation"
+            },
+            {
+                "key": "animation/_Dodge_Right_35",
+                "type": "Animation",
+                "uuid": "a39913da-16a9-8442-8d9b-d22911f6ca58",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dodge_Right_35.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Chop_36",
+                "type": "Animation",
+                "uuid": "e3a819c9-44d2-88d9-b394-351ebf07408a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Chop_36.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Slice_37",
+                "type": "Animation",
+                "uuid": "ea5e5d57-4a48-8bd1-b3e8-895800758f4a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Slice_37.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Stab_38",
+                "type": "Animation",
+                "uuid": "97e521f7-62c1-8352-a663-e59cfca176a0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Stab_38.animation"
+            },
+            {
+                "key": "animation/_Hit_A_39",
+                "type": "Animation",
+                "uuid": "daee59ed-63b4-8809-90d8-d9244ad732c5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Hit_A_39.animation"
+            },
+            {
+                "key": "animation/_Hit_B_40",
+                "type": "Animation",
+                "uuid": "a51151ed-3073-8dda-a519-cefd5bed62fb",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Hit_B_40.animation"
+            },
+            {
+                "key": "animation/_Idle_41",
+                "type": "Animation",
+                "uuid": "8e4d7842-9c38-8fb8-98c3-074882d80911",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Idle_41.animation"
+            },
+            {
+                "key": "animation/_Idle_B_94",
+                "type": "Animation",
+                "uuid": "2debbd32-d9fd-8378-9032-d3c1a8667c8c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Idle_B_94.animation"
+            },
+            {
+                "key": "animation/_Idle_Combat_42",
+                "type": "Animation",
+                "uuid": "a66f5989-2d4c-83d8-843e-54574dca1b4b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Idle_Combat_42.animation"
+            },
+            {
+                "key": "animation/_Interact_43",
+                "type": "Animation",
+                "uuid": "f8261cde-c4ce-8530-bede-a0d4a8021a6a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Interact_43.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Long_44",
+                "type": "Animation",
+                "uuid": "d2c83691-a727-8d55-bc37-15b6048d9646",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Jump_Full_Long_44.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Short_45",
+                "type": "Animation",
+                "uuid": "1e2e54c3-5168-8d3c-bbe6-70bc9b567ba9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Jump_Full_Short_45.animation"
+            },
+            {
+                "key": "animation/_Jump_Idle_46",
+                "type": "Animation",
+                "uuid": "2020f5fd-7fe7-8d42-a272-01e3dbb7a71a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Jump_Idle_46.animation"
+            },
+            {
+                "key": "animation/_Jump_Land_48",
+                "type": "Animation",
+                "uuid": "e0316622-d185-856e-9adc-260c08044c2d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Jump_Land_48.animation"
+            },
+            {
+                "key": "animation/_Jump_Start_47",
+                "type": "Animation",
+                "uuid": "61ed1266-f358-893b-81e6-1632aba3fc30",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Jump_Start_47.animation"
+            },
+            {
+                "key": "animation/_Lie_Down_49",
+                "type": "Animation",
+                "uuid": "91f40c54-6737-854b-b27f-8d1178469639",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Lie_Down_49.animation"
+            },
+            {
+                "key": "animation/_Lie_Idle_50",
+                "type": "Animation",
+                "uuid": "3e79b44f-025c-8315-8278-0cad7541840d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Lie_Idle_50.animation"
+            },
+            {
+                "key": "animation/_Lie_Pose_51",
+                "type": "Animation",
+                "uuid": "df0423ee-f236-8a82-9a14-d3e95362a9fc",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Lie_Pose_51.animation"
+            },
+            {
+                "key": "animation/_Lie_StandUp_52",
+                "type": "Animation",
+                "uuid": "9dcf6c9b-5ab7-8d5a-a6b9-88eb54803ad3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Lie_StandUp_52.animation"
+            },
+            {
+                "key": "animation/_PickUp_53",
+                "type": "Animation",
+                "uuid": "258fb21b-2fb4-80bf-a459-7f3a4a73460b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_PickUp_53.animation"
+            },
+            {
+                "key": "animation/_Running_A_54",
+                "type": "Animation",
+                "uuid": "4d085042-030c-8679-86c6-e6958053c38d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_A_54.animation"
+            },
+            {
+                "key": "animation/_Running_B_55",
+                "type": "Animation",
+                "uuid": "b23929cd-3b03-88ed-b7a3-50723588449b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_B_55.animation"
+            },
+            {
+                "key": "animation/_Running_C_56",
+                "type": "Animation",
+                "uuid": "5a830ef6-71f7-821b-a355-a4cd0cdf3db8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_C_56.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Left_57",
+                "type": "Animation",
+                "uuid": "8a9eb604-86fb-89d5-9595-585ed0c9f4f1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_Strafe_Left_57.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Right_58",
+                "type": "Animation",
+                "uuid": "82b60ff5-3ca8-825e-b531-88578817e439",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_Strafe_Right_58.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Down_59",
+                "type": "Animation",
+                "uuid": "bca2cd1c-6858-8b02-85bf-d382c058a6d9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Chair_Down_59.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Idle_60",
+                "type": "Animation",
+                "uuid": "e6e35b0f-5b95-8844-8e51-b449beeb5de8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Chair_Idle_60.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Pose_61",
+                "type": "Animation",
+                "uuid": "bcf14403-319f-8156-829c-abc9b3198750",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Chair_Pose_61.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_StandUp_65",
+                "type": "Animation",
+                "uuid": "8b8f917b-f0a1-88a3-820f-8af942eb60f9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Chair_StandUp_65.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Down_62",
+                "type": "Animation",
+                "uuid": "d0dfb9d5-779d-8093-8abb-fa6157a67320",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Floor_Down_62.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Idle_63",
+                "type": "Animation",
+                "uuid": "dbf1c85b-a0cc-84ca-b867-3b4c829e53a1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Floor_Idle_63.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Pose_64",
+                "type": "Animation",
+                "uuid": "ab574176-781e-8b8f-b778-47a22fefad47",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Floor_Pose_64.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_StandUp_66",
+                "type": "Animation",
+                "uuid": "b83bf090-cb5e-897f-b021-72fcbc1ebce7",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Sit_Floor_StandUp_66.animation"
+            },
+            {
+                "key": "animation/_Skeleton_Inactive_Standing_Pose_67",
+                "type": "Animation",
+                "uuid": "7823f040-cfe5-818a-874e-6c073b22e15c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Inactive_Standing_Pose_67.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Floor_68",
+                "type": "Animation",
+                "uuid": "e3160ad0-1e0c-8121-957e-1546acf2d6bf",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeletons_Awaken_Floor_68.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Floor_Long_69",
+                "type": "Animation",
+                "uuid": "3a673817-07d1-891b-867d-363d467e91af",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeletons_Awaken_Floor_Long_69.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Standing_71",
+                "type": "Animation",
+                "uuid": "1b8fd5b8-0491-87b1-8e43-d570b5e42b8f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeletons_Awaken_Standing_71.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Inactive_Floor_Pose_70",
+                "type": "Animation",
+                "uuid": "d0eb62c5-1fca-84be-a868-0ed7f51dde25",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeletons_Inactive_Floor_Pose_70.animation"
+            },
+            {
+                "key": "animation/_Spawn_Air_72",
+                "type": "Animation",
+                "uuid": "db1272b7-0a44-87a6-be15-1ef9baba79a5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spawn_Air_72.animation"
+            },
+            {
+                "key": "animation/_Spawn_Ground_73",
+                "type": "Animation",
+                "uuid": "3fe9c3d1-f282-83f8-a7b1-6facad5e0eac",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spawn_Ground_73.animation"
+            },
+            {
+                "key": "animation/_Spawn_Ground_Skeletons_74",
+                "type": "Animation",
+                "uuid": "0a76ae49-ce50-8ebd-8248-7ff40c06d573",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spawn_Ground_Skeletons_74.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Long_75",
+                "type": "Animation",
+                "uuid": "5614a6f2-bbce-8333-bdb5-2870f836d9e2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spellcast_Long_75.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Raise_76",
+                "type": "Animation",
+                "uuid": "5dae8174-97f0-8710-b67b-de9aab2d440f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spellcast_Raise_76.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Shoot_77",
+                "type": "Animation",
+                "uuid": "068bb0dc-ac3c-8b79-95ac-b51e7636947d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spellcast_Shoot_77.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Summon_78",
+                "type": "Animation",
+                "uuid": "7f359b87-7e58-895b-9ace-369134467d57",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spellcast_Summon_78.animation"
+            },
+            {
+                "key": "animation/_Spellcasting_79",
+                "type": "Animation",
+                "uuid": "93f5cb8f-d247-89b0-95f8-92859dcebba5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Spellcasting_79.animation"
+            },
+            {
+                "key": "animation/_T-Pose_0",
+                "type": "Animation",
+                "uuid": "e92a55cf-1f61-8983-bb64-5148ebd1f1c5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_T-Pose_0.animation"
+            },
+            {
+                "key": "animation/_Taunt_80",
+                "type": "Animation",
+                "uuid": "01a332f3-0f62-8469-94e5-2dabf4f7fa2e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Taunt_80.animation"
+            },
+            {
+                "key": "animation/_Taunt_Longer_81",
+                "type": "Animation",
+                "uuid": "449e4c31-3cd1-8c5a-a112-5401d7fef2f0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Taunt_Longer_81.animation"
+            },
+            {
+                "key": "animation/_Throw_82",
+                "type": "Animation",
+                "uuid": "4f442d6b-7c6b-868c-98ca-329d3bdc06a0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Throw_82.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Idle_83",
+                "type": "Animation",
+                "uuid": "0c864daf-ebee-82d8-a3ff-05955abebf12",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Unarmed_Idle_83.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Kick_84",
+                "type": "Animation",
+                "uuid": "5ca69f43-b0b0-8adb-b68d-5fa26817e1d6",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Unarmed_Melee_Attack_Kick_84.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_A_85",
+                "type": "Animation",
+                "uuid": "9193ff83-0ab3-843b-86ce-60be04fa9c21",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Unarmed_Melee_Attack_Punch_A_85.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_B_86",
+                "type": "Animation",
+                "uuid": "7e371f8f-f016-8e21-bcfe-7f820d943424",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Unarmed_Melee_Attack_Punch_B_86.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Pose_87",
+                "type": "Animation",
+                "uuid": "68bfb445-1bf3-8d4e-942d-4a7bab4cba19",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Unarmed_Pose_87.animation"
+            },
+            {
+                "key": "animation/_Use_Item_88",
+                "type": "Animation",
+                "uuid": "f6a33d36-7e82-83d3-8bcc-7cf3d51e40a9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Use_Item_88.animation"
+            },
+            {
+                "key": "animation/_Walking_A_89",
+                "type": "Animation",
+                "uuid": "bd55d32b-13e8-80d2-9549-a7d44010b42f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_A_89.animation"
+            },
+            {
+                "key": "animation/_Walking_B_90",
+                "type": "Animation",
+                "uuid": "f213c911-01e5-8aab-9e41-39d3daba34e9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_B_90.animation"
+            },
+            {
+                "key": "animation/_Walking_Backwards_91",
+                "type": "Animation",
+                "uuid": "bb916bc3-0de9-8044-b586-3433263daa68",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_Backwards_91.animation"
+            },
+            {
+                "key": "animation/_Walking_C_92",
+                "type": "Animation",
+                "uuid": "1564a88e-419f-8799-b20d-1c72555f929f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_C_92.animation"
+            },
+            {
+                "key": "animation/_Walking_D_Skeletons_93",
+                "type": "Animation",
+                "uuid": "e41f4169-a00c-8e2d-ae5f-acfccce6d0f5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_D_Skeletons_93.animation"
+            },
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "ee34866a-f813-8d3d-9006-3c6995f333f2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.material"
+            },
+            {
+                "key": "material/_1",
+                "type": "Material",
+                "uuid": "50a4037b-1d9e-82b9-99f9-9b31b4be72c9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_1.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_ArmLeft_2",
+                "type": "Mesh",
+                "uuid": "f06fb3bd-ea56-8b44-97ca-da69a5a10cd5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmLeft_2.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_ArmRight_3",
+                "type": "Mesh",
+                "uuid": "ddcc03d3-c434-880c-9a10-dbaca897832b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmRight_3.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_Body_4",
+                "type": "Mesh",
+                "uuid": "fda92643-0419-875c-9586-78717732e741",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Body_4.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_Cape_0",
+                "type": "Mesh",
+                "uuid": "9433cf27-d88f-8043-8b30-23dc3fb4c1b2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Cape_0.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_Eyes_5",
+                "type": "Mesh",
+                "uuid": "dc3178f3-ebcc-83aa-972d-c4e7ba051009",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Eyes_5.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_Head_6",
+                "type": "Mesh",
+                "uuid": "ef8b7c4c-505d-8286-8fe3-47aaccfe0148",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Head_6.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_Hood_1",
+                "type": "Mesh",
+                "uuid": "ad0ef576-65e3-8dcb-a4d4-94b9954ecace",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Hood_1.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_Jaw_7",
+                "type": "Mesh",
+                "uuid": "d92430c9-e760-8fab-b5b6-02ea7e78c230",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Jaw_7.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_LegLeft_8",
+                "type": "Mesh",
+                "uuid": "2104fc00-64ad-8c38-9f47-31d2c173e03f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegLeft_8.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Rogue_LegRight_9",
+                "type": "Mesh",
+                "uuid": "fd0cc2a9-8045-8ed3-9dd0-de715347d420",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegRight_9.mesh"
+            },
+            {
+                "key": "skeleton/_0",
+                "type": "Skeleton",
+                "uuid": "9a88d97a-6a52-8aae-9dae-1852022c0b58",
+                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.skeleton"
+            }
+        ]
+    }
+}

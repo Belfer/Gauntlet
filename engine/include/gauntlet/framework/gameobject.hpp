@@ -213,6 +213,10 @@ public:
 
 	static Scene& GetCurrent();
 
+	// An asset was moved in the editor: the open scene's path, and the objects' links to their
+	// .gameobject asset and asset properties, follow it.
+	static void OnAssetMoved(const String& from, const String& to);
+
 	// Level changes requested from gameplay code (e.g. a script walking through a door)
 	// can't happen mid-update, so they are queued and applied between frames.
 	static void RequestLoad(const String& filename);

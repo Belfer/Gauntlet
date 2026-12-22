@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "e524dfa4-17be-85a3-abf6-d52d284f583d",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "21e939d4-afff-4e01-a3c1-d172a2cb121a",
+            "path": "[assets]/Models/Environment/wall_doorway.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_doorway.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

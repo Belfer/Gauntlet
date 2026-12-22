@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "d77008ce-537b-8ded-be88-9f707731daf9",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "f16b3b57-e299-409f-8018-8916db249044",
+            "path": "[assets]/Models/Environment/candle.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/candle.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "bc146045-7860-8ccd-8318-c68bcd03667a",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "1cda11fa-dcf3-47b7-b16f-4e4ae806d072",
+            "path": "[assets]/Models/Environment/floor_tile_small_weeds_B.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_tile_small_weeds_B.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

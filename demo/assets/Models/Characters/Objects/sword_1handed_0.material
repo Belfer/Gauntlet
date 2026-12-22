@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "023b85fc-66fb-8362-b709-1b58e9603950",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "061194cf-b0d1-4c51-8132-367061514a0b",
+            "path": "[assets]/Models/Characters/Objects/sword_1handed.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/sword_1handed.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/GlowSimpleLit.shader"
+            "uuid": "47e61f3a-a056-4626-8f58-1cfcefff6a61",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/knight_texture.texture"
+                    "uuid": "ab8723dc-73f5-8ae6-9714-0bf1cce5fe54",
+                    "path": "[assets]/Models/Characters/Textures/knight_texture.texture"
                 }
             }
         ]

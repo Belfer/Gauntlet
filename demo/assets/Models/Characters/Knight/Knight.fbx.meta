@@ -1,0 +1,573 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "50ed7132-742d-4683-ba8a-743cbe57226a",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:c9f9e6d2ec001e1f",
+        "outputs": [
+            {
+                "key": "animation/_1H_Melee_Attack_Chop_30",
+                "type": "Animation",
+                "uuid": "1711410a-bc6f-8ecd-a41a-ee3788e6f70c",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Melee_Attack_Chop_30.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Diagonal_31",
+                "type": "Animation",
+                "uuid": "80403d88-2310-84bb-bae7-ab3b8ffe0fed",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Melee_Attack_Slice_Diagonal_31.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Horizontal_32",
+                "type": "Animation",
+                "uuid": "b62dfdf8-817d-83c4-aead-7cebae77d7a0",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Melee_Attack_Slice_Horizontal_32.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Stab_33",
+                "type": "Animation",
+                "uuid": "cbfadaa5-9af0-8e71-ad6b-fd6b9329d93e",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Melee_Attack_Stab_33.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Aiming_52",
+                "type": "Animation",
+                "uuid": "0554ee0a-0baf-8cd3-b6e4-fef9da6b9dfd",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Ranged_Aiming_52.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Reload_55",
+                "type": "Animation",
+                "uuid": "156a1153-e2f5-8a0c-a9f5-c06a124a655d",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Ranged_Reload_55.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shoot_53",
+                "type": "Animation",
+                "uuid": "6b5a736e-a6fb-8702-b406-964bc80ce4e4",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Ranged_Shoot_53.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shooting_54",
+                "type": "Animation",
+                "uuid": "11beb028-4aa7-82d4-b911-d13e54acde2d",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Ranged_Shooting_54.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Chop_35",
+                "type": "Animation",
+                "uuid": "a0caa114-4d43-83e6-9999-75e051a0d397",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Chop_35.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Slice_36",
+                "type": "Animation",
+                "uuid": "05c5a93e-c4a6-81d7-99be-b227c64eec8e",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Slice_36.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spin_38",
+                "type": "Animation",
+                "uuid": "3377ac1b-0dfb-8cae-9eca-30ee093d863f",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spin_38.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spinning_39",
+                "type": "Animation",
+                "uuid": "4e946053-ca9c-851a-9ec0-308f05a716b2",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Spinning_39.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Stab_37",
+                "type": "Animation",
+                "uuid": "18bf81a6-491d-8b4b-92ab-29ea313dfcc0",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Attack_Stab_37.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Idle_34",
+                "type": "Animation",
+                "uuid": "b70ced00-6960-878f-a8fd-afa0fc0c81bb",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Melee_Idle_34.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Aiming_56",
+                "type": "Animation",
+                "uuid": "7782aa2f-dffc-8135-a68e-d9f617987dd1",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Ranged_Aiming_56.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Reload_59",
+                "type": "Animation",
+                "uuid": "910eeaf1-e255-86af-9887-6b950c104289",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Ranged_Reload_59.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shoot_57",
+                "type": "Animation",
+                "uuid": "23ce1270-843e-8e0c-ad42-e8a3e953e2a6",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Ranged_Shoot_57.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shooting_58",
+                "type": "Animation",
+                "uuid": "bd29088e-7cc5-8c19-a3cc-202063988f92",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Ranged_Shooting_58.animation"
+            },
+            {
+                "key": "animation/_Block_48",
+                "type": "Animation",
+                "uuid": "b2817f26-e3ee-8dfb-bdc3-e64b46f19f0d",
+                "path": "[assets]/Models/Characters/Knight/Knight_Block_48.animation"
+            },
+            {
+                "key": "animation/_Block_Attack_51",
+                "type": "Animation",
+                "uuid": "68ab445a-6023-8fd1-a722-c0b9dd116fdc",
+                "path": "[assets]/Models/Characters/Knight/Knight_Block_Attack_51.animation"
+            },
+            {
+                "key": "animation/_Block_Hit_50",
+                "type": "Animation",
+                "uuid": "cfd368c8-6130-835a-b2cd-ff71bf6276e5",
+                "path": "[assets]/Models/Characters/Knight/Knight_Block_Hit_50.animation"
+            },
+            {
+                "key": "animation/_Blocking_49",
+                "type": "Animation",
+                "uuid": "d837169b-c732-80ce-bf72-67ec422b5e9d",
+                "path": "[assets]/Models/Characters/Knight/Knight_Blocking_49.animation"
+            },
+            {
+                "key": "animation/_Cheer_23",
+                "type": "Animation",
+                "uuid": "67a0b7d3-5e78-8940-8edd-9924de688f12",
+                "path": "[assets]/Models/Characters/Knight/Knight_Cheer_23.animation"
+            },
+            {
+                "key": "animation/_Death_A_26",
+                "type": "Animation",
+                "uuid": "6822b8a2-93b1-86b5-be7a-77d73c1bae48",
+                "path": "[assets]/Models/Characters/Knight/Knight_Death_A_26.animation"
+            },
+            {
+                "key": "animation/_Death_A_Pose_27",
+                "type": "Animation",
+                "uuid": "f49aec33-5457-8964-8c16-e16575e30eef",
+                "path": "[assets]/Models/Characters/Knight/Knight_Death_A_Pose_27.animation"
+            },
+            {
+                "key": "animation/_Death_B_28",
+                "type": "Animation",
+                "uuid": "1b46fd23-d326-887a-ba19-ee103630bfae",
+                "path": "[assets]/Models/Characters/Knight/Knight_Death_B_28.animation"
+            },
+            {
+                "key": "animation/_Death_B_Pose_29",
+                "type": "Animation",
+                "uuid": "c9ec513f-baa9-8d9d-bca8-cab0b09d20a1",
+                "path": "[assets]/Models/Characters/Knight/Knight_Death_B_Pose_29.animation"
+            },
+            {
+                "key": "animation/_Dodge_Backward_16",
+                "type": "Animation",
+                "uuid": "15223409-7707-8565-8897-15348392c849",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dodge_Backward_16.animation"
+            },
+            {
+                "key": "animation/_Dodge_Forward_15",
+                "type": "Animation",
+                "uuid": "fae1e313-6800-863e-96bc-d49341f92716",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dodge_Forward_15.animation"
+            },
+            {
+                "key": "animation/_Dodge_Left_18",
+                "type": "Animation",
+                "uuid": "2909d073-7828-88cd-8017-9792698b2405",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dodge_Left_18.animation"
+            },
+            {
+                "key": "animation/_Dodge_Right_17",
+                "type": "Animation",
+                "uuid": "32e0c33b-761f-81ca-87dd-cee160bc2fd5",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dodge_Right_17.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Chop_40",
+                "type": "Animation",
+                "uuid": "ce400c64-b610-8cc8-8296-d483b7fe6c50",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dualwield_Melee_Attack_Chop_40.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Slice_41",
+                "type": "Animation",
+                "uuid": "566cbbea-bb09-875a-84b8-e7b211a9e626",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dualwield_Melee_Attack_Slice_41.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Stab_42",
+                "type": "Animation",
+                "uuid": "568991e9-886a-870f-bf31-87c6fbd863f6",
+                "path": "[assets]/Models/Characters/Knight/Knight_Dualwield_Melee_Attack_Stab_42.animation"
+            },
+            {
+                "key": "animation/_Hit_A_24",
+                "type": "Animation",
+                "uuid": "a75e63e0-5513-8fb0-81d5-4c35ba3f451f",
+                "path": "[assets]/Models/Characters/Knight/Knight_Hit_A_24.animation"
+            },
+            {
+                "key": "animation/_Hit_B_25",
+                "type": "Animation",
+                "uuid": "aa9aaaf5-9bdd-8b94-aa61-90bdefdc92ae",
+                "path": "[assets]/Models/Characters/Knight/Knight_Hit_B_25.animation"
+            },
+            {
+                "key": "animation/_Idle_1",
+                "type": "Animation",
+                "uuid": "e7665c51-53af-8c3b-8e45-5d91145071bb",
+                "path": "[assets]/Models/Characters/Knight/Knight_Idle_1.animation"
+            },
+            {
+                "key": "animation/_Interact_22",
+                "type": "Animation",
+                "uuid": "e630f2ba-7442-81f3-97ec-943a25c4067d",
+                "path": "[assets]/Models/Characters/Knight/Knight_Interact_22.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Long_11",
+                "type": "Animation",
+                "uuid": "5b9bb5fe-15e8-8e97-9a98-88ce9b6901b4",
+                "path": "[assets]/Models/Characters/Knight/Knight_Jump_Full_Long_11.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Short_10",
+                "type": "Animation",
+                "uuid": "507a099c-fc76-8d30-946a-468a9607b4ea",
+                "path": "[assets]/Models/Characters/Knight/Knight_Jump_Full_Short_10.animation"
+            },
+            {
+                "key": "animation/_Jump_Idle_13",
+                "type": "Animation",
+                "uuid": "5d6f498c-18d5-81ae-9c02-700a78bf60ca",
+                "path": "[assets]/Models/Characters/Knight/Knight_Jump_Idle_13.animation"
+            },
+            {
+                "key": "animation/_Jump_Land_14",
+                "type": "Animation",
+                "uuid": "708375d6-8519-8725-a13f-503502c0a437",
+                "path": "[assets]/Models/Characters/Knight/Knight_Jump_Land_14.animation"
+            },
+            {
+                "key": "animation/_Jump_Start_12",
+                "type": "Animation",
+                "uuid": "46224b13-05c6-8d7d-88ab-ab6c824aaf74",
+                "path": "[assets]/Models/Characters/Knight/Knight_Jump_Start_12.animation"
+            },
+            {
+                "key": "animation/_Lie_Down_64",
+                "type": "Animation",
+                "uuid": "163504d1-0d93-8bff-bfe0-e44a36cf2534",
+                "path": "[assets]/Models/Characters/Knight/Knight_Lie_Down_64.animation"
+            },
+            {
+                "key": "animation/_Lie_Idle_65",
+                "type": "Animation",
+                "uuid": "0492969a-3719-8dad-afbc-dc00dbbcba8d",
+                "path": "[assets]/Models/Characters/Knight/Knight_Lie_Idle_65.animation"
+            },
+            {
+                "key": "animation/_Lie_Pose_66",
+                "type": "Animation",
+                "uuid": "24badf75-bba9-8ee6-b9c1-f3dd0cd08095",
+                "path": "[assets]/Models/Characters/Knight/Knight_Lie_Pose_66.animation"
+            },
+            {
+                "key": "animation/_Lie_StandUp_67",
+                "type": "Animation",
+                "uuid": "ad5b8cc0-64ac-811c-a0cc-4716bfeb47fc",
+                "path": "[assets]/Models/Characters/Knight/Knight_Lie_StandUp_67.animation"
+            },
+            {
+                "key": "animation/_PickUp_19",
+                "type": "Animation",
+                "uuid": "59725597-c8ab-8587-b0bb-e0bc6265b57d",
+                "path": "[assets]/Models/Characters/Knight/Knight_PickUp_19.animation"
+            },
+            {
+                "key": "animation/_Running_A_6",
+                "type": "Animation",
+                "uuid": "b1497c86-3925-8af4-be05-a2f034568b81",
+                "path": "[assets]/Models/Characters/Knight/Knight_Running_A_6.animation"
+            },
+            {
+                "key": "animation/_Running_B_7",
+                "type": "Animation",
+                "uuid": "a09f33f1-bfbd-8c74-b373-38817c29197b",
+                "path": "[assets]/Models/Characters/Knight/Knight_Running_B_7.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Left_9",
+                "type": "Animation",
+                "uuid": "fb118543-1de6-8c94-a420-599939d300d5",
+                "path": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Left_9.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Right_8",
+                "type": "Animation",
+                "uuid": "6581894a-4554-8d7b-afa5-0c18e24821ce",
+                "path": "[assets]/Models/Characters/Knight/Knight_Running_Strafe_Right_8.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Down_68",
+                "type": "Animation",
+                "uuid": "013ea743-38d2-83e2-ae65-ed27c89a813f",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Chair_Down_68.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Idle_69",
+                "type": "Animation",
+                "uuid": "c0fb497c-45bb-832c-8cb4-726ad26592ac",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Chair_Idle_69.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Pose_70",
+                "type": "Animation",
+                "uuid": "358a2c27-31bf-834f-8bf3-553224c6b03e",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Chair_Pose_70.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_StandUp_71",
+                "type": "Animation",
+                "uuid": "fd7ff86d-ec8e-85c9-af41-9c9a33d518d8",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Chair_StandUp_71.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Down_72",
+                "type": "Animation",
+                "uuid": "0aeeab29-b1e4-87b3-a0bd-77a30d447e8d",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Floor_Down_72.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Idle_73",
+                "type": "Animation",
+                "uuid": "470ca3e3-2595-8c4d-8729-adbba28fc706",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Floor_Idle_73.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Pose_74",
+                "type": "Animation",
+                "uuid": "6e7b288f-11d4-8fc6-bf8e-0e86d1d17dd0",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Floor_Pose_74.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_StandUp_75",
+                "type": "Animation",
+                "uuid": "50f332d7-f0f5-88f0-9210-74df8db00ab8",
+                "path": "[assets]/Models/Characters/Knight/Knight_Sit_Floor_StandUp_75.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Long_62",
+                "type": "Animation",
+                "uuid": "9209a2a1-0b06-808b-b444-0c0c869c9b82",
+                "path": "[assets]/Models/Characters/Knight/Knight_Spellcast_Long_62.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Raise_61",
+                "type": "Animation",
+                "uuid": "522be0ba-22de-8c8f-959f-36a8021ed04b",
+                "path": "[assets]/Models/Characters/Knight/Knight_Spellcast_Raise_61.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Shoot_60",
+                "type": "Animation",
+                "uuid": "2528eccb-cf63-8575-a2e7-de30323772ca",
+                "path": "[assets]/Models/Characters/Knight/Knight_Spellcast_Shoot_60.animation"
+            },
+            {
+                "key": "animation/_Spellcasting_63",
+                "type": "Animation",
+                "uuid": "72e1f0b4-2a05-8aa1-86b0-2836d14a5bed",
+                "path": "[assets]/Models/Characters/Knight/Knight_Spellcasting_63.animation"
+            },
+            {
+                "key": "animation/_T-Pose_0",
+                "type": "Animation",
+                "uuid": "d94b2481-360b-8c62-9717-b5bf13f444cd",
+                "path": "[assets]/Models/Characters/Knight/Knight_T-Pose_0.animation"
+            },
+            {
+                "key": "animation/_Throw_21",
+                "type": "Animation",
+                "uuid": "462aaaf7-3647-894f-9c53-f12561b02b71",
+                "path": "[assets]/Models/Characters/Knight/Knight_Throw_21.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Idle_43",
+                "type": "Animation",
+                "uuid": "3ff1f132-d321-827d-8574-a5f1673c1f42",
+                "path": "[assets]/Models/Characters/Knight/Knight_Unarmed_Idle_43.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Kick_47",
+                "type": "Animation",
+                "uuid": "4cf9f857-e8da-8fb5-a81c-f28d914c5af8",
+                "path": "[assets]/Models/Characters/Knight/Knight_Unarmed_Melee_Attack_Kick_47.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_A_45",
+                "type": "Animation",
+                "uuid": "2dfe5796-d886-89e1-8df8-5e6bf20c847a",
+                "path": "[assets]/Models/Characters/Knight/Knight_Unarmed_Melee_Attack_Punch_A_45.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_B_46",
+                "type": "Animation",
+                "uuid": "5cce93e5-7f50-82dc-b86f-78b4371b4bd1",
+                "path": "[assets]/Models/Characters/Knight/Knight_Unarmed_Melee_Attack_Punch_B_46.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Pose_44",
+                "type": "Animation",
+                "uuid": "320a9b3b-e473-87fc-b96c-8f0f856730dc",
+                "path": "[assets]/Models/Characters/Knight/Knight_Unarmed_Pose_44.animation"
+            },
+            {
+                "key": "animation/_Use_Item_20",
+                "type": "Animation",
+                "uuid": "ff463de9-1631-8943-bb19-90e794c2074e",
+                "path": "[assets]/Models/Characters/Knight/Knight_Use_Item_20.animation"
+            },
+            {
+                "key": "animation/_Walking_A_2",
+                "type": "Animation",
+                "uuid": "b787fa47-ec7f-8ed9-9fd9-3e689e2e4e2f",
+                "path": "[assets]/Models/Characters/Knight/Knight_Walking_A_2.animation"
+            },
+            {
+                "key": "animation/_Walking_B_3",
+                "type": "Animation",
+                "uuid": "da385669-7bc1-85ed-996f-347751c40ac5",
+                "path": "[assets]/Models/Characters/Knight/Knight_Walking_B_3.animation"
+            },
+            {
+                "key": "animation/_Walking_Backwards_5",
+                "type": "Animation",
+                "uuid": "d86ef207-dcae-88da-85b8-bb6e8061e0af",
+                "path": "[assets]/Models/Characters/Knight/Knight_Walking_Backwards_5.animation"
+            },
+            {
+                "key": "animation/_Walking_C_4",
+                "type": "Animation",
+                "uuid": "a1d1aca3-cc01-86e2-914b-063a86d0b2d7",
+                "path": "[assets]/Models/Characters/Knight/Knight_Walking_C_4.animation"
+            },
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "00024051-dc4d-864a-be0d-05d4eb0db685",
+                "path": "[assets]/Models/Characters/Knight/Knight_0.material"
+            },
+            {
+                "key": "mesh/_1H_Sword_13",
+                "type": "Mesh",
+                "uuid": "6c085bad-e652-8120-a622-e3e3ce8013a3",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Sword_13.mesh"
+            },
+            {
+                "key": "mesh/_1H_Sword_Offhand_11",
+                "type": "Mesh",
+                "uuid": "32b96f86-bc17-8090-9002-49725a3a0d56",
+                "path": "[assets]/Models/Characters/Knight/Knight_1H_Sword_Offhand_11.mesh"
+            },
+            {
+                "key": "mesh/_2H_Sword_12",
+                "type": "Mesh",
+                "uuid": "5f4d6f1e-d01a-8efe-801a-84492479a4a4",
+                "path": "[assets]/Models/Characters/Knight/Knight_2H_Sword_12.mesh"
+            },
+            {
+                "key": "mesh/_Badge_Shield_10",
+                "type": "Mesh",
+                "uuid": "29090b90-ad9a-8484-ae93-b9babba1be67",
+                "path": "[assets]/Models/Characters/Knight/Knight_Badge_Shield_10.mesh"
+            },
+            {
+                "key": "mesh/_Knight_ArmLeft_0",
+                "type": "Mesh",
+                "uuid": "128fe744-e896-8284-8d03-ce909eb96fb4",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_ArmLeft_0.mesh"
+            },
+            {
+                "key": "mesh/_Knight_ArmRight_1",
+                "type": "Mesh",
+                "uuid": "d7718db5-1745-865e-b145-162cae4b11be",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_ArmRight_1.mesh"
+            },
+            {
+                "key": "mesh/_Knight_Body_2",
+                "type": "Mesh",
+                "uuid": "e8e4a0f4-2bd1-8b3f-b95e-e9c23e1342e9",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Body_2.mesh"
+            },
+            {
+                "key": "mesh/_Knight_Cape_6",
+                "type": "Mesh",
+                "uuid": "3d185c51-9fee-8962-a5e4-c5dc6be0e5ed",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Cape_6.mesh"
+            },
+            {
+                "key": "mesh/_Knight_Head_3",
+                "type": "Mesh",
+                "uuid": "3714fdf5-d756-809c-bd10-52ae0dadbfda",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Head_3.mesh"
+            },
+            {
+                "key": "mesh/_Knight_Helmet_14",
+                "type": "Mesh",
+                "uuid": "dff552ae-1d86-8f47-bd6f-25c28dbe56d9",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_Helmet_14.mesh"
+            },
+            {
+                "key": "mesh/_Knight_LegLeft_4",
+                "type": "Mesh",
+                "uuid": "62454aee-fba5-81a1-b1c5-598c7e490c2d",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_LegLeft_4.mesh"
+            },
+            {
+                "key": "mesh/_Knight_LegRight_5",
+                "type": "Mesh",
+                "uuid": "0b154942-876f-8251-bda3-5b47b8eaa705",
+                "path": "[assets]/Models/Characters/Knight/Knight_Knight_LegRight_5.mesh"
+            },
+            {
+                "key": "mesh/_Rectangle_Shield_7",
+                "type": "Mesh",
+                "uuid": "211e12c2-2029-81ae-9437-82c26b9057ca",
+                "path": "[assets]/Models/Characters/Knight/Knight_Rectangle_Shield_7.mesh"
+            },
+            {
+                "key": "mesh/_Round_Shield_8",
+                "type": "Mesh",
+                "uuid": "860acce8-8f63-8917-94e3-1603a321b87a",
+                "path": "[assets]/Models/Characters/Knight/Knight_Round_Shield_8.mesh"
+            },
+            {
+                "key": "mesh/_Spike_Shield_9",
+                "type": "Mesh",
+                "uuid": "49aea25e-a2a9-8173-9862-1f260e7691e8",
+                "path": "[assets]/Models/Characters/Knight/Knight_Spike_Shield_9.mesh"
+            },
+            {
+                "key": "skeleton/_0",
+                "type": "Skeleton",
+                "uuid": "2225f817-8598-8fde-ba7e-55b324969e74",
+                "path": "[assets]/Models/Characters/Knight/Knight_0.skeleton"
+            }
+        ]
+    }
+}

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8baaa53a-fdff-8350-a804-cc21dbb4e839",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "b852e5bd-3534-4429-ad42-3d5320dfed86",
+            "path": "[assets]/Models/Environment/banner_shield_red.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/banner_shield_red.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

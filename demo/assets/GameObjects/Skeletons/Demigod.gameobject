@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8b8e1a42-ca9b-4c62-8f9b-e0057e063310",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Demigod",
         "className": "Demigod",
@@ -49,8 +55,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
+                                "uuid": "dc0251c5-dd52-8daa-ae62-d3d460c85cf9",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -67,13 +73,13 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
+                            "uuid": "5c6b81d0-475d-8246-ba6f-94705b7dfa47",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_41.animation"
+                                "uuid": "8a5f5e00-d392-85dc-aefb-80fe89bb6725",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_41.animation"
                             }
                         ]
                     }

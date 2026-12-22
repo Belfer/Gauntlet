@@ -1,0 +1,14 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "9f7dba6e-2a66-42f1-9e73-eed422721f34",
+        "type": "Font",
+        "version": 1
+    },
+    "import": {
+        "importer": "Font",
+        "settings": {},
+        "sourceHash": "fnv1a64:a6457f3ae455e2df",
+        "outputs": []
+    }
+}

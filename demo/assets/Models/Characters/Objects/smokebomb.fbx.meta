@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "9f088357-5326-438d-b9e4-c8080f5eba91",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:b265178a0be19026",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "6d32dd48-8cbc-8e9c-88aa-53bfc3092677",
+                "path": "[assets]/Models/Characters/Objects/smokebomb_0.material"
+            },
+            {
+                "key": "mesh/_smokebomb_0",
+                "type": "Mesh",
+                "uuid": "9c864c3b-230a-83dc-93ac-64d2ab27a5ac",
+                "path": "[assets]/Models/Characters/Objects/smokebomb_smokebomb_0.mesh"
+            }
+        ]
+    }
+}

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "abe5bc8e-9891-8771-bf08-43c3a3431b29",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "8c49533d-441f-4f2a-b4f2-cb2486de4c16",
+            "path": "[assets]/Models/Environment/shelf_small_candles.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/shelf_small_candles.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

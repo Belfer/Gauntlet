@@ -1,0 +1,14 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "77c24543-a296-41da-afce-127ffc7a23be",
+        "type": "Audio",
+        "version": 1
+    },
+    "import": {
+        "importer": "Audio",
+        "settings": {},
+        "sourceHash": "fnv1a64:0c9f3e2a0759f80f",
+        "outputs": []
+    }
+}

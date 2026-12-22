@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b16a9a4d-37bd-835b-84c2-e80cfeacfe24",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "3a0955ac-f69b-46e6-845e-71733d43ec61",
+            "path": "[assets]/Models/Environment/bed_floor.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/bed_floor.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

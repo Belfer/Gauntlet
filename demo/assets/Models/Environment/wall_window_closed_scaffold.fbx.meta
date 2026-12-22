@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "a3e9b240-7a4b-47f3-8c42-84f81e89d4ea",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:9aed79790ddeb0c7",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "d55929af-609c-8121-9d82-3d953ebe0c49",
+                "path": "[assets]/Models/Environment/wall_window_closed_scaffold_0.material"
+            },
+            {
+                "key": "mesh/_wall_window_closed_scaffold_0",
+                "type": "Mesh",
+                "uuid": "5233923e-1f4e-89f9-a35c-0dc02d7b5a7f",
+                "path": "[assets]/Models/Environment/wall_window_closed_scaffold_wall_window_closed_scaffold_0.mesh"
+            }
+        ]
+    }
+}

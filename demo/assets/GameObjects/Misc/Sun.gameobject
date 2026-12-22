@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "dffb5018-5823-4af4-b60a-8681ed710134",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "LightSource",
         "className": "LightSource",

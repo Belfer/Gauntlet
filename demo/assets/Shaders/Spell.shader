@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"2fbb9aa5-a601-4488-90dd-29d26f5cb9af","type":"Shader","version":1}
 #pragma blend alpha
 #pragma property CoreColor color (0.02, 0, 0.04, 1)
 #pragma property RimColor color (0.65, 0.25, 1, 1)

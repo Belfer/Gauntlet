@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "644dc6cf-c886-8099-9290-a02440317499",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "9ed1c2e6-469a-4a2f-a01d-d6a62ef3bb15",
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Crossbow.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Crossbow.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

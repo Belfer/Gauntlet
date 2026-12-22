@@ -1,15 +1,27 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "dc0251c5-dd52-8daa-ae62-d3d460c85cf9",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "7a5a53be-5a76-4e4d-b3a5-766f7e1ee531",
+            "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SkinnedSimpleLit.shader"
+            "uuid": "d4f72a5b-4274-45d0-8cf2-2785ddefdfe2",
+            "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                    "uuid": "bb64cb00-5aa5-8e6b-b2f1-abb55b14ffe8",
+                    "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
                 }
             }
         ]

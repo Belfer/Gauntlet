@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "eef62bb0-ede6-8a1f-950b-b5bb396ad594",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "7d490166-27e1-41cd-bfa2-8591b1b99508",
+            "path": "[assets]/Models/Environment/key.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/key.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

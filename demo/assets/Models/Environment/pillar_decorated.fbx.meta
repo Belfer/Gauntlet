@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "1ee84aaf-ba81-4f4d-993d-1c036402bf5e",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:19c73ee334f5ecef",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "37f73fa5-9cbf-893d-8c8d-4427c0a1cc37",
+                "path": "[assets]/Models/Environment/pillar_decorated_0.material"
+            },
+            {
+                "key": "mesh/_pillar_decorated_0",
+                "type": "Mesh",
+                "uuid": "4ccfc76e-c592-8b9e-bb95-5d9589def983",
+                "path": "[assets]/Models/Environment/pillar_decorated_pillar_decorated_0.mesh"
+            }
+        ]
+    }
+}

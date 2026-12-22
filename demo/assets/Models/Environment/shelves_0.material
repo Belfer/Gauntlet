@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "361fafe8-2e49-8af5-a88f-7af0099889f1",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "39e509ec-5a2e-46fc-af2c-8dca8d8b4fd3",
+            "path": "[assets]/Models/Environment/shelves.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/shelves.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

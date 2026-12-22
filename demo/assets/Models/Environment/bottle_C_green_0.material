@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "bb8584d3-0425-86da-a8dc-42984a36c692",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "636383db-f41a-4dac-b1bb-fb056b76b2c1",
+            "path": "[assets]/Models/Environment/bottle_C_green.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/bottle_C_green.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "d55929af-609c-8121-9d82-3d953ebe0c49",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "a3e9b240-7a4b-47f3-8c42-84f81e89d4ea",
+            "path": "[assets]/Models/Environment/wall_window_closed_scaffold.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_window_closed_scaffold.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

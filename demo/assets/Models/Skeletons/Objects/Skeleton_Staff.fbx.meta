@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "59dea888-4488-4ce6-a42c-9b79320e6102",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:9ced16926cbb5bd4",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "3ec5b16c-ee9a-8f28-8ed0-edc59739b20c",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Staff_0.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Staff_0",
+                "type": "Mesh",
+                "uuid": "d4c84f57-2e7e-8129-9c45-4258e37594fd",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Staff_Skeleton_Staff_0.mesh"
+            }
+        ]
+    }
+}

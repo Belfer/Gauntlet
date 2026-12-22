@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "44650cab-f894-49bf-ace1-52fb79ccdd1f",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:90d3c751b30ceb0b",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "82a7474e-9d5d-8c01-9d50-bca4a4295a32",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_0.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Arrow_0",
+                "type": "Mesh",
+                "uuid": "b337bd94-be48-8217-ad00-594f3e43697b",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Skeleton_Arrow_0.mesh"
+            }
+        ]
+    }
+}

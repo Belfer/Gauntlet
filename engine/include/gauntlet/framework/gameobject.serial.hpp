@@ -2,16 +2,37 @@
 
 #include "gauntlet/framework/gameobject.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/serial.serial.hpp>
 #include <gauntlet/engine/core/ecs.serial.hpp>
 #include <gauntlet/engine/core/math.serial.hpp>
 
+// An asset property keeps its path in "text" and the asset's id in "uuid", so it follows the
+// asset when it moves.
 template<class Archive>
-void serialize(Archive& ar, GameObjectProperty& data)
+void save(Archive& ar, const GameObjectProperty& data)
 {
 	ar(cereal::make_nvp("name", data.name));
 	ar(cereal::make_nvp("value", data.value));
 	ar(cereal::make_nvp("text", data.text));
+	if (data.text.rfind("[assets]/", 0) == 0)
+	{
+		const String uuid = AssetRegistry::PersistentId(data.text);
+		if (!uuid.empty())
+			ar(cereal::make_nvp("uuid", uuid));
+	}
+}
+
+template<class Archive>
+void load(Archive& ar, GameObjectProperty& data)
+{
+	ar(cereal::make_nvp("name", data.name));
+	ar(cereal::make_nvp("value", data.value));
+	ar(cereal::make_nvp("text", data.text));
+	String uuid;
+	try { ar(cereal::make_nvp("uuid", uuid)); } catch (...) { uuid.clear(); }
+	if (!uuid.empty())
+		data.text = AssetRegistry::FollowId(uuid, data.text);
 }
 
 template<class Archive>
@@ -29,6 +50,10 @@ void save(Archive& ar, const GameObjectData& data)
 	ar(cereal::make_nvp("entity", data.entity));
 	ar(cereal::make_nvp("components", data.components));
 	ar(cereal::make_nvp("asset", data.asset));
+	// The asset's id too, so the link survives the asset moving.
+	const String assetUuid = AssetRegistry::PersistentId(data.asset);
+	if (!assetUuid.empty())
+		ar(cereal::make_nvp("assetUuid", assetUuid));
 	ar(cereal::make_nvp("properties", data.properties));
 	if (!data.folder.empty())
 		ar(cereal::make_nvp("folder", data.folder));
@@ -45,6 +70,10 @@ void load(Archive& ar, GameObjectData& data)
 	ar(cereal::make_nvp("components", data.components));
 	// Files written before properties existed have neither field.
 	try { ar(cereal::make_nvp("asset", data.asset)); } catch (...) { data.asset.clear(); }
+	String assetUuid;
+	try { ar(cereal::make_nvp("assetUuid", assetUuid)); } catch (...) { assetUuid.clear(); }
+	if (!assetUuid.empty())
+		data.asset = AssetRegistry::FollowId(assetUuid, data.asset);
 	try { ar(cereal::make_nvp("properties", data.properties)); } catch (...) { data.properties.clear(); }
 	// Objects at the top of the hierarchy have no folder field.
 	try { ar(cereal::make_nvp("folder", data.folder)); } catch (...) { data.folder.clear(); }

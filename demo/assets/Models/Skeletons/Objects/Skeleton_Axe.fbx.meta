@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "be5aed9e-d54a-4315-bed0-c1b4e28aa314",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:4c37d1af6a1bf20c",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "03e8b42d-066e-877f-a3d0-46d96e38372d",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Axe_0.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Axe_0",
+                "type": "Mesh",
+                "uuid": "e4f901ba-b36d-8d24-86a4-76544bdc6f64",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Axe_Skeleton_Axe_0.mesh"
+            }
+        ]
+    }
+}

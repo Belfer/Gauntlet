@@ -582,6 +582,32 @@ bool ResourceCache::Reload(const AssetId& id)
 	return true;
 }
 
+void ResourceCache::Rebind()
+{
+	auto& s = S();
+	SizeType rebound = 0;
+	for (u32 i = 0; i < s.slots.size(); i++)
+	{
+		Entry& e = s.slots[i];
+		if (!e.inUse || e.origin != ResourceOrigin::FILE || AssetRegistry::Find(e.id) || e.path.empty())
+			continue;
+		const AssetId id = AssetRegistry::Resolve(e.path);
+		if (!id.IsValid() || id == e.id || s.byId.count(id))
+			continue;
+		s.byId.erase(e.id);
+		e.id = id;
+		s.byId[id] = i;
+		if (e.state == ResourceState::MISSING)
+			Resolve(e, 0);
+		rebound++;
+	}
+	if (rebound)
+	{
+		s.revision++;
+		GAUNTLET_LOGI("{} loaded resources took their new ids", rebound);
+	}
+}
+
 ResourceOwner ResourceCache::GetOwner(const String& name)
 {
 	auto& s = S();

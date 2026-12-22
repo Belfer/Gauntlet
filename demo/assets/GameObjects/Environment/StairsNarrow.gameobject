@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "248139df-cad2-41a7-9f53-2134415e93d2",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "StairsNarrow",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
+                                "uuid": "a7c43202-bcb5-8d07-9e23-f3fee6ba59f2",
+                                "path": "[assets]/Models/Environment/stairs_narrow_stairs_narrow_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "0c91351f-78bb-8edf-b5f3-aaa30aafb654",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

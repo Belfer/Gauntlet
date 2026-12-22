@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c059953a-519f-8f90-adc5-14ce039fc52b",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "0db2b87f-4899-45ef-9b59-0f9f77bd190c",
+            "path": "[assets]/Models/Environment/wall_archedwindow_gated.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/wall_archedwindow_gated.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

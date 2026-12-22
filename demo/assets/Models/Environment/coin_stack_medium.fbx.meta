@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "09328711-cb19-431e-9e9a-6a93131812a4",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:5540f9e1722e2e57",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "ec52f3a3-a8c4-8dfe-a0b3-22eac2bd53da",
+                "path": "[assets]/Models/Environment/coin_stack_medium_0.material"
+            },
+            {
+                "key": "mesh/_coin_stack_medium_0",
+                "type": "Mesh",
+                "uuid": "9f371315-ce59-8270-b4f3-1644e8d0881f",
+                "path": "[assets]/Models/Environment/coin_stack_medium_coin_stack_medium_0.mesh"
+            }
+        ]
+    }
+}

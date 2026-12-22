@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "2bc19e78-c160-4ce5-ba49-b7af5d3cc8e4",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WizardHat",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Mage_Hat_11.mesh"
+                                "uuid": "6f33e5de-8c7f-8973-b8bf-7e576605a1ca",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Hat_11.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Mage/Mage_Gear.material"
+                                "uuid": "36e23f96-072a-87be-87d2-a141dc501e9e",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Gear.material"
                             }
                         ],
                         "shadowCastingMode": 1,

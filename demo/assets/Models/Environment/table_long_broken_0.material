@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "97043530-2f1c-805c-a431-deff0a6d66e8",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "88e7b38d-07c6-4597-92f8-4d853fe4b0d3",
+            "path": "[assets]/Models/Environment/table_long_broken.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/table_long_broken.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "7fd18ed7-3b44-8b6d-a7d2-13f185bc7834",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "f4d31677-00e5-4667-be8d-5c865eb6d006",
+            "path": "[assets]/Models/Characters/Objects/wand.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/wand.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

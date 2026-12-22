@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "72482b92-022d-4879-8e95-f9ea5b22d323",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:67088be13a64f11b",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "d9f825dc-de05-887e-9073-b6ad08ede5c9",
+                "path": "[assets]/Models/Environment/table_small_0.material"
+            },
+            {
+                "key": "mesh/_table_small_0",
+                "type": "Mesh",
+                "uuid": "400226ab-2d9d-8d29-83b3-ca49bb31dd12",
+                "path": "[assets]/Models/Environment/table_small_table_small_0.mesh"
+            }
+        ]
+    }
+}

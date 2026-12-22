@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "86faf226-f27a-4037-80e7-ea46458e63d3",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:158273ef158edfc6",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "0888582b-a09c-8d9a-ac12-45fc223d25e7",
+                "path": "[assets]/Models/Environment/stairs_wood_0.material"
+            },
+            {
+                "key": "mesh/_stairs_wood_0",
+                "type": "Mesh",
+                "uuid": "bfa715e4-fb5d-8952-9fbb-2e9a64d00ca7",
+                "path": "[assets]/Models/Environment/stairs_wood_stairs_wood_0.mesh"
+            }
+        ]
+    }
+}

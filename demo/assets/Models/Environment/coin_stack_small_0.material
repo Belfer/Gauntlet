@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "766c60bd-e80a-80b7-8041-c241fd7245ef",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "36f6f9d9-d385-4912-8c92-afbde2167e34",
+            "path": "[assets]/Models/Environment/coin_stack_small.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/coin_stack_small.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

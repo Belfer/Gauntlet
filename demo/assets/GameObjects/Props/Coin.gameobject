@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "658b8385-9518-4ad7-b378-b0d7bbc42ebb",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Coin",
         "className": "Pickup",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/coin_coin_0.mesh"
+                                "uuid": "66da35a3-145f-868f-8ccf-6c6369a54dd2",
+                                "path": "[assets]/Models/Environment/coin_coin_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "1b12ea01-f792-8e3f-93e9-7a86f17e768c",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

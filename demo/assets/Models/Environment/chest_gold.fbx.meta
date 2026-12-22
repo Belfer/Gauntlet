@@ -1,0 +1,33 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "82ccdcc5-7864-4ae8-9745-8ea1897b2e63",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:c5e4d40f1176bdfe",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "194735ef-88c5-82bb-9cfa-54885b92a929",
+                "path": "[assets]/Models/Environment/chest_gold_0.material"
+            },
+            {
+                "key": "mesh/_chest_gold_0",
+                "type": "Mesh",
+                "uuid": "3548d633-f7ba-8e91-a2af-2e7e7d954639",
+                "path": "[assets]/Models/Environment/chest_gold_chest_gold_0.mesh"
+            },
+            {
+                "key": "mesh/_chest_gold_lid_1",
+                "type": "Mesh",
+                "uuid": "3eaa9cf0-aab4-8293-8da8-fd983a3182ce",
+                "path": "[assets]/Models/Environment/chest_gold_chest_gold_lid_1.mesh"
+            }
+        ]
+    }
+}

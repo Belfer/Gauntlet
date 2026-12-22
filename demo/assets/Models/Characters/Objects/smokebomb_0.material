@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "6d32dd48-8cbc-8e9c-88aa-53bfc3092677",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "9f088357-5326-438d-b9e4-c8080f5eba91",
+            "path": "[assets]/Models/Characters/Objects/smokebomb.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/smokebomb.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

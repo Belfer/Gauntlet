@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "a0095fb4-7338-4cee-894e-054c3fa51fa7",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:833f4fb005f45be7",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "9dd34e5b-f5b3-80da-b5d9-52eac4629c39",
+                "path": "[assets]/Models/Environment/floor_tile_big_grate_0.material"
+            },
+            {
+                "key": "mesh/_floor_tile_big_grate_0",
+                "type": "Mesh",
+                "uuid": "460199a6-dde5-8ca9-ae0c-ce321fcc912b",
+                "path": "[assets]/Models/Environment/floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+            }
+        ]
+    }
+}

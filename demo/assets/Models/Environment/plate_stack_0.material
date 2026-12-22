@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "4be23d68-85a6-8c82-b89f-20441bb09aad",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "8c722174-33d2-41bb-9533-02677ea44e0c",
+            "path": "[assets]/Models/Environment/plate_stack.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/plate_stack.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

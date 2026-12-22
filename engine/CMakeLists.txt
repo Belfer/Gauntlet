@@ -128,6 +128,7 @@ set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net imgui_sdl2 glad imgui_opengl3 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/asset_importer.cpp"
+	"src/gauntlet/editor/core/asset_migration.cpp"
 	"src/gauntlet/editor/core/asset_picker.cpp"
 	"src/gauntlet/editor/core/asset_selftest.cpp"
 	"src/gauntlet/editor/core/assets.cpp"

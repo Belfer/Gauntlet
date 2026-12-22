@@ -1,0 +1,657 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "f5e5785a-393a-4c4c-9a71-cbeaafc5f508",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:27323401a918f5f4",
+        "outputs": [
+            {
+                "key": "animation/_1H_Melee_Attack_Chop_1",
+                "type": "Animation",
+                "uuid": "d4d1690e-4802-86cd-be29-160a63e28f2d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Melee_Attack_Chop_1.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Jump_Chop_2",
+                "type": "Animation",
+                "uuid": "afbe3049-d86f-890b-be66-5f4a8006b860",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Melee_Attack_Jump_Chop_2.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Diagonal_3",
+                "type": "Animation",
+                "uuid": "f37480f7-6fb6-87f8-a7b4-f2e428521bc3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Melee_Attack_Slice_Diagonal_3.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Horizontal_4",
+                "type": "Animation",
+                "uuid": "199661ff-01e8-8773-92b9-6b93864d08c2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Melee_Attack_Slice_Horizontal_4.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Stab_5",
+                "type": "Animation",
+                "uuid": "b1ab2d86-76b0-8e9c-9f06-186ebff7c20a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Melee_Attack_Stab_5.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Aiming_6",
+                "type": "Animation",
+                "uuid": "5c6b74ae-91b0-855a-ae4e-1831ccd223b4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Aiming_6.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Reload_7",
+                "type": "Animation",
+                "uuid": "fef7d788-6111-8cc9-a3a1-eb26398961e4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Reload_7.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shoot_8",
+                "type": "Animation",
+                "uuid": "9fcf9398-25ed-89ea-a441-bd5d3dc26772",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shooting_9",
+                "type": "Animation",
+                "uuid": "295cdad7-6990-8d7e-a790-f74fc00cae2f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shooting_9.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Chop_10",
+                "type": "Animation",
+                "uuid": "59637423-d907-867d-9071-9376d7b1e4f2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Melee_Attack_Chop_10.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Slice_11",
+                "type": "Animation",
+                "uuid": "18d244cb-c5bd-8c79-a168-8ddddbf40b6e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Melee_Attack_Slice_11.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spin_12",
+                "type": "Animation",
+                "uuid": "700edcf0-7bd7-8bbd-8d0c-324ae39bea9b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Melee_Attack_Spin_12.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spinning_13",
+                "type": "Animation",
+                "uuid": "5e970c02-a8f9-8b89-b7bf-d19ac114102f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Melee_Attack_Spinning_13.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Stab_14",
+                "type": "Animation",
+                "uuid": "4b0c0a0d-1a2c-8bb5-9804-b1290fde9989",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Melee_Attack_Stab_14.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Idle_15",
+                "type": "Animation",
+                "uuid": "2d79bb34-1e89-88cf-8b50-456bc81531a1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Melee_Idle_15.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Aiming_16",
+                "type": "Animation",
+                "uuid": "1be6c9aa-fe60-8fd6-a623-bd15b1cd2284",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Ranged_Aiming_16.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Reload_17",
+                "type": "Animation",
+                "uuid": "15cadd49-388c-8ef8-8f92-3d8e79173f31",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Ranged_Reload_17.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shoot_18",
+                "type": "Animation",
+                "uuid": "ef45e47c-018e-846c-86a6-d5200da7e562",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Ranged_Shoot_18.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shooting_19",
+                "type": "Animation",
+                "uuid": "5f7160d1-34d6-8262-803f-892776754f6a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_2H_Ranged_Shooting_19.animation"
+            },
+            {
+                "key": "animation/_Block_20",
+                "type": "Animation",
+                "uuid": "7a224b4a-0c6e-8bfd-b07c-ea0a1cc329ad",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Block_20.animation"
+            },
+            {
+                "key": "animation/_Block_Attack_21",
+                "type": "Animation",
+                "uuid": "2eeaf054-958a-8bf0-a2c0-a043d2d5fff9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Block_Attack_21.animation"
+            },
+            {
+                "key": "animation/_Block_Hit_22",
+                "type": "Animation",
+                "uuid": "0b2c1f4d-89fc-8957-9c0c-458df7290d05",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Block_Hit_22.animation"
+            },
+            {
+                "key": "animation/_Blocking_23",
+                "type": "Animation",
+                "uuid": "a04dc45d-0023-8f17-86a9-8ad72e216e41",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Blocking_23.animation"
+            },
+            {
+                "key": "animation/_Cheer_24",
+                "type": "Animation",
+                "uuid": "04a9469a-0d6b-8eec-9734-9b2d3f45caef",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
+            },
+            {
+                "key": "animation/_Death_A_25",
+                "type": "Animation",
+                "uuid": "fee81a4f-f38f-887c-be15-cd85606982a0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
+            },
+            {
+                "key": "animation/_Death_A_Pose_26",
+                "type": "Animation",
+                "uuid": "9ea59834-a925-8e8e-821c-fb15e960676b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_Pose_26.animation"
+            },
+            {
+                "key": "animation/_Death_B_27",
+                "type": "Animation",
+                "uuid": "cd172ec2-3f72-8bbe-9584-26eb4d086ac9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_B_27.animation"
+            },
+            {
+                "key": "animation/_Death_B_Pose_28",
+                "type": "Animation",
+                "uuid": "e8e5b263-5a0a-8e24-a45d-9117825dd7a1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_B_Pose_28.animation"
+            },
+            {
+                "key": "animation/_Death_C_Pose_29",
+                "type": "Animation",
+                "uuid": "035913b4-9993-87a0-a2c3-6a5d13c5a76b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_C_Pose_29.animation"
+            },
+            {
+                "key": "animation/_Death_C_Skeletons_30",
+                "type": "Animation",
+                "uuid": "85a2a9bc-871d-855c-befa-0e2dbe34cd2d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_C_Skeletons_30.animation"
+            },
+            {
+                "key": "animation/_Death_C_Skeletons_Resurrect_31",
+                "type": "Animation",
+                "uuid": "5739b84e-274e-8b5d-82a7-61eabc6cca49",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_C_Skeletons_Resurrect_31.animation"
+            },
+            {
+                "key": "animation/_Dodge_Backward_32",
+                "type": "Animation",
+                "uuid": "f0ef5211-3d1f-80f1-85d8-a1eabf5f1a69",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dodge_Backward_32.animation"
+            },
+            {
+                "key": "animation/_Dodge_Forward_33",
+                "type": "Animation",
+                "uuid": "7e62da18-6844-8638-9ed1-65899db4a7cc",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dodge_Forward_33.animation"
+            },
+            {
+                "key": "animation/_Dodge_Left_34",
+                "type": "Animation",
+                "uuid": "3921afee-c5e7-85bb-84de-de89aab57e5c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dodge_Left_34.animation"
+            },
+            {
+                "key": "animation/_Dodge_Right_35",
+                "type": "Animation",
+                "uuid": "6a510b93-702b-802b-89b1-a5b5871d8ad4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dodge_Right_35.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Chop_36",
+                "type": "Animation",
+                "uuid": "3f436725-c449-834e-8b7a-4f222efb89e9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dualwield_Melee_Attack_Chop_36.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Slice_37",
+                "type": "Animation",
+                "uuid": "c8538089-fca0-8fcb-b053-77c86e4bb99f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dualwield_Melee_Attack_Slice_37.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Stab_38",
+                "type": "Animation",
+                "uuid": "82a1a1ca-aa36-862b-bdb7-5a3524fe5a1d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Dualwield_Melee_Attack_Stab_38.animation"
+            },
+            {
+                "key": "animation/_Hit_A_39",
+                "type": "Animation",
+                "uuid": "9e3f81ba-4ffd-8d2a-b863-e1990dafbc5a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
+            },
+            {
+                "key": "animation/_Hit_B_40",
+                "type": "Animation",
+                "uuid": "96fa5827-bcfe-8246-9e44-c1f7cba588ef",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_B_40.animation"
+            },
+            {
+                "key": "animation/_Idle_41",
+                "type": "Animation",
+                "uuid": "fff33771-b00d-8c10-8162-5a0039cfb3c3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
+            },
+            {
+                "key": "animation/_Idle_B_94",
+                "type": "Animation",
+                "uuid": "0046c42e-c113-8420-9d4c-e678d270c831",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_B_94.animation"
+            },
+            {
+                "key": "animation/_Idle_Combat_42",
+                "type": "Animation",
+                "uuid": "708231a5-e32b-89e7-9926-8a0a365e1dc6",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_Combat_42.animation"
+            },
+            {
+                "key": "animation/_Interact_43",
+                "type": "Animation",
+                "uuid": "3a79ec77-7086-8417-b862-044cca0b9648",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Interact_43.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Long_44",
+                "type": "Animation",
+                "uuid": "7dd91b73-815d-8e6e-972e-d5059eb162bb",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Jump_Full_Long_44.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Short_45",
+                "type": "Animation",
+                "uuid": "85f4afef-b65e-8303-b482-e435cada3ff2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Jump_Full_Short_45.animation"
+            },
+            {
+                "key": "animation/_Jump_Idle_46",
+                "type": "Animation",
+                "uuid": "10058531-15fd-829d-a2cf-e9a5c06230e8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Jump_Idle_46.animation"
+            },
+            {
+                "key": "animation/_Jump_Land_48",
+                "type": "Animation",
+                "uuid": "6654259f-051c-8f42-8afd-4f0dbebc97d3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Jump_Land_48.animation"
+            },
+            {
+                "key": "animation/_Jump_Start_47",
+                "type": "Animation",
+                "uuid": "1196abf2-4884-8129-8d3b-bde8ccc0ae1e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Jump_Start_47.animation"
+            },
+            {
+                "key": "animation/_Lie_Down_49",
+                "type": "Animation",
+                "uuid": "4dac7de5-8a0a-8529-a09c-74ceddcd63ee",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Lie_Down_49.animation"
+            },
+            {
+                "key": "animation/_Lie_Idle_50",
+                "type": "Animation",
+                "uuid": "5f512197-8221-82e9-93dd-3af4dd28a2cd",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Lie_Idle_50.animation"
+            },
+            {
+                "key": "animation/_Lie_Pose_51",
+                "type": "Animation",
+                "uuid": "2386a31a-8be2-8eab-9f2e-f96baeb01228",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Lie_Pose_51.animation"
+            },
+            {
+                "key": "animation/_Lie_StandUp_52",
+                "type": "Animation",
+                "uuid": "a2333723-824f-877d-89de-ea45067eeaa7",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Lie_StandUp_52.animation"
+            },
+            {
+                "key": "animation/_PickUp_53",
+                "type": "Animation",
+                "uuid": "00cd28d2-4a4d-8830-add3-145092819b71",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_PickUp_53.animation"
+            },
+            {
+                "key": "animation/_Running_A_54",
+                "type": "Animation",
+                "uuid": "0d683229-6c9c-8de9-8877-679761b5564e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Running_A_54.animation"
+            },
+            {
+                "key": "animation/_Running_B_55",
+                "type": "Animation",
+                "uuid": "c2f660cd-2028-8f2d-828f-ae1b48263bfd",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Running_B_55.animation"
+            },
+            {
+                "key": "animation/_Running_C_56",
+                "type": "Animation",
+                "uuid": "56942981-b53a-83a1-8747-e0229fbad291",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Running_C_56.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Left_57",
+                "type": "Animation",
+                "uuid": "a672ac42-c356-8474-9e8d-7a48b1082876",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Running_Strafe_Left_57.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Right_58",
+                "type": "Animation",
+                "uuid": "54d62bfe-32e2-8bd1-b5c9-10fabb6a8ef2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Running_Strafe_Right_58.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Down_59",
+                "type": "Animation",
+                "uuid": "fd0d29e4-a3cc-8e27-8e76-73832baa813f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Chair_Down_59.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Idle_60",
+                "type": "Animation",
+                "uuid": "d086bff4-2d7e-82fa-a48d-efad82807a68",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Chair_Idle_60.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Pose_61",
+                "type": "Animation",
+                "uuid": "883a8ea8-6a54-8602-b20d-4a5bfa15e5cc",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Chair_Pose_61.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_StandUp_65",
+                "type": "Animation",
+                "uuid": "c3853a11-8e14-8fe8-9847-844674f2624a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Chair_StandUp_65.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Down_62",
+                "type": "Animation",
+                "uuid": "c3e39a00-6dc2-84ce-812c-15c3880efad3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Floor_Down_62.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Idle_63",
+                "type": "Animation",
+                "uuid": "e0953843-7e50-8954-9a97-7bf0fe30e01f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Floor_Idle_63.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Pose_64",
+                "type": "Animation",
+                "uuid": "a0e6a8ea-dfa5-8bac-ac94-0cc3b218bb60",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Floor_Pose_64.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_StandUp_66",
+                "type": "Animation",
+                "uuid": "bce7a0ce-5088-8104-81df-f601b558c99d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Sit_Floor_StandUp_66.animation"
+            },
+            {
+                "key": "animation/_Skeleton_Inactive_Standing_Pose_67",
+                "type": "Animation",
+                "uuid": "90c4f0e2-5cd5-8527-84ab-1d6b8e155878",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Inactive_Standing_Pose_67.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Floor_68",
+                "type": "Animation",
+                "uuid": "7e1bb8b1-881c-803d-8db3-2410644675f2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeletons_Awaken_Floor_68.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Floor_Long_69",
+                "type": "Animation",
+                "uuid": "12fa772d-e32b-8804-9084-813a32c0c6ff",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeletons_Awaken_Floor_Long_69.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Standing_71",
+                "type": "Animation",
+                "uuid": "4e0bff85-5fb7-8815-bc14-6197e7e15a1b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeletons_Awaken_Standing_71.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Inactive_Floor_Pose_70",
+                "type": "Animation",
+                "uuid": "274943dc-d5bb-8722-906d-8ab2d2c92b28",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeletons_Inactive_Floor_Pose_70.animation"
+            },
+            {
+                "key": "animation/_Spawn_Air_72",
+                "type": "Animation",
+                "uuid": "6b57ac3e-cff9-8fc9-808d-8e2ec2b18412",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spawn_Air_72.animation"
+            },
+            {
+                "key": "animation/_Spawn_Ground_73",
+                "type": "Animation",
+                "uuid": "b296d34a-f9ce-8b1a-bf53-67bfd23b54c1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spawn_Ground_73.animation"
+            },
+            {
+                "key": "animation/_Spawn_Ground_Skeletons_74",
+                "type": "Animation",
+                "uuid": "eeeaeb13-5035-8b0e-927e-3ac52f51f1c6",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spawn_Ground_Skeletons_74.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Long_75",
+                "type": "Animation",
+                "uuid": "6ac36642-99cd-8b93-b478-6cb528d162a1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spellcast_Long_75.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Raise_76",
+                "type": "Animation",
+                "uuid": "62e6a4b2-43ac-8f9d-8d43-1bd4391b6169",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spellcast_Raise_76.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Shoot_77",
+                "type": "Animation",
+                "uuid": "c56ed7ee-c856-8993-9463-73c6f09f0dc2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spellcast_Shoot_77.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Summon_78",
+                "type": "Animation",
+                "uuid": "fd0abfd9-f77f-86ef-97dd-35124a234a3d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spellcast_Summon_78.animation"
+            },
+            {
+                "key": "animation/_Spellcasting_79",
+                "type": "Animation",
+                "uuid": "7d393132-ff2e-8755-86db-00d78f815d55",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Spellcasting_79.animation"
+            },
+            {
+                "key": "animation/_T-Pose_0",
+                "type": "Animation",
+                "uuid": "b3395d0a-2837-8ec6-8a56-d26bc2b61256",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_T-Pose_0.animation"
+            },
+            {
+                "key": "animation/_Taunt_80",
+                "type": "Animation",
+                "uuid": "cd88c33a-3835-8f4e-aed5-ec4002e3ab5a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Taunt_80.animation"
+            },
+            {
+                "key": "animation/_Taunt_Longer_81",
+                "type": "Animation",
+                "uuid": "bc6cfcc3-957f-88ad-8694-446159488497",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Taunt_Longer_81.animation"
+            },
+            {
+                "key": "animation/_Throw_82",
+                "type": "Animation",
+                "uuid": "90d69577-db6b-8edb-b85e-017cd882813b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Throw_82.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Idle_83",
+                "type": "Animation",
+                "uuid": "12cbf7d3-c63c-8622-9787-3a54bcbe0312",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Unarmed_Idle_83.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Kick_84",
+                "type": "Animation",
+                "uuid": "9cb680fb-c143-826b-b01f-365e06052f7e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Unarmed_Melee_Attack_Kick_84.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_A_85",
+                "type": "Animation",
+                "uuid": "66148482-7018-858d-8a99-b985072a22eb",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Unarmed_Melee_Attack_Punch_A_85.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_B_86",
+                "type": "Animation",
+                "uuid": "be612c97-7b34-811c-a5a8-cd3ab4301c2c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Unarmed_Melee_Attack_Punch_B_86.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Pose_87",
+                "type": "Animation",
+                "uuid": "5b471f07-b4c9-88a0-be9c-67384cf9860d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Unarmed_Pose_87.animation"
+            },
+            {
+                "key": "animation/_Use_Item_88",
+                "type": "Animation",
+                "uuid": "2daed087-e755-848e-8ab7-d5df110e8d86",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Use_Item_88.animation"
+            },
+            {
+                "key": "animation/_Walking_A_89",
+                "type": "Animation",
+                "uuid": "80d1bb2a-6b91-85d4-9858-1a6311765522",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_A_89.animation"
+            },
+            {
+                "key": "animation/_Walking_B_90",
+                "type": "Animation",
+                "uuid": "81746b39-7a87-8f73-8458-92f9ae5c0715",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
+            },
+            {
+                "key": "animation/_Walking_Backwards_91",
+                "type": "Animation",
+                "uuid": "d3f80430-5415-841c-ae6e-c3f21eac5a42",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_Backwards_91.animation"
+            },
+            {
+                "key": "animation/_Walking_C_92",
+                "type": "Animation",
+                "uuid": "0ddaa0bd-7c3e-87b3-9d0c-20089e985956",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_C_92.animation"
+            },
+            {
+                "key": "animation/_Walking_D_Skeletons_93",
+                "type": "Animation",
+                "uuid": "05fa9e1a-007b-82e4-a874-892791003415",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_D_Skeletons_93.animation"
+            },
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "2f741d2f-f2af-8904-824f-b039953f0e02",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
+            },
+            {
+                "key": "material/_1",
+                "type": "Material",
+                "uuid": "0ab4c613-851c-8671-97a8-b0000cbf29da",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_ArmLeft_1",
+                "type": "Mesh",
+                "uuid": "a2b8fc94-172c-878f-b9fb-17e8550c7c97",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_ArmRight_2",
+                "type": "Mesh",
+                "uuid": "28cabe2a-f25c-850a-93b6-9188e683a095",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_Body_3",
+                "type": "Mesh",
+                "uuid": "2dc4a2ac-d3f1-8be7-a00d-234670745a2a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_Eyes_4",
+                "type": "Mesh",
+                "uuid": "c86a842e-4ff3-88a3-932c-843f9c8e0f5f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Eyes_4.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_Hat_0",
+                "type": "Mesh",
+                "uuid": "5df8731f-3ac9-8683-9543-a94c5bd7c908",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Hat_0.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_Jaw_5",
+                "type": "Mesh",
+                "uuid": "c656488b-bdee-8265-9ba0-30619a628342",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_LegLeft_6",
+                "type": "Mesh",
+                "uuid": "371aed5c-230b-86dc-bc44-90d95535ab7b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_LegRight_7",
+                "type": "Mesh",
+                "uuid": "2e85b2ef-6995-838e-86f0-aa5e57c821ac",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Mage_Skull_8",
+                "type": "Mesh",
+                "uuid": "2641dd7c-b97a-86fe-9b6d-40c3e1107ed7",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
+            },
+            {
+                "key": "skeleton/_0",
+                "type": "Skeleton",
+                "uuid": "eb3649f7-e5b8-87f1-8590-9704c75a9d16",
+                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
+            }
+        ]
+    }
+}

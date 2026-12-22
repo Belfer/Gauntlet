@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "82a7474e-9d5d-8c01-9d50-bca4a4295a32",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "44650cab-f894-49bf-ace1-52fb79ccdd1f",
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

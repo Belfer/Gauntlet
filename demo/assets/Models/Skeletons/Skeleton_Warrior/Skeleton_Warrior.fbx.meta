@@ -1,0 +1,663 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "aa60aca9-d39d-49bf-80eb-d61df82947a3",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:f34a93bb6943c5b1",
+        "outputs": [
+            {
+                "key": "animation/_1H_Melee_Attack_Chop_1",
+                "type": "Animation",
+                "uuid": "1956d87d-0965-8577-9fd3-1c5c94a22423",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Chop_1.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Jump_Chop_2",
+                "type": "Animation",
+                "uuid": "a4202ca0-0084-8c5b-8a8d-06bbc72f6b7f",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Jump_Chop_2.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Diagonal_3",
+                "type": "Animation",
+                "uuid": "51cdbad3-a7fe-8343-bcc5-4295e448c21d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Slice_Diagonal_3.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Horizontal_4",
+                "type": "Animation",
+                "uuid": "4d3616a0-a612-8f0b-b983-4cd12f3f2736",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Slice_Horizontal_4.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Stab_5",
+                "type": "Animation",
+                "uuid": "7b7155a2-9de7-8c78-9f2a-567d0d2b0e6b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Stab_5.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Aiming_6",
+                "type": "Animation",
+                "uuid": "b9d33e05-7ce2-8c8f-96af-4ade2d0e734b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Ranged_Aiming_6.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Reload_7",
+                "type": "Animation",
+                "uuid": "fb8662d2-4083-8249-a0e5-0e27d390d5ff",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Ranged_Reload_7.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shoot_8",
+                "type": "Animation",
+                "uuid": "17724565-4ab0-8e17-9dbb-d0a1b4b84dbc",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Ranged_Shoot_8.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shooting_9",
+                "type": "Animation",
+                "uuid": "3b1fc7e4-37de-8780-a87a-b12544067640",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Ranged_Shooting_9.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Chop_10",
+                "type": "Animation",
+                "uuid": "f15f04a2-0eca-8034-97db-20d236524e65",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Melee_Attack_Chop_10.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Slice_11",
+                "type": "Animation",
+                "uuid": "bf3e2abf-b723-8876-ad8a-da60a0424fee",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Melee_Attack_Slice_11.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spin_12",
+                "type": "Animation",
+                "uuid": "b312ad24-b04d-8f78-a5ee-ee2dcc595c08",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Melee_Attack_Spin_12.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spinning_13",
+                "type": "Animation",
+                "uuid": "290826df-596a-83e9-97c5-b52362530a78",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Melee_Attack_Spinning_13.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Stab_14",
+                "type": "Animation",
+                "uuid": "c7c6b6a0-abef-8988-8ed1-e6a7794236c3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Melee_Attack_Stab_14.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Idle_15",
+                "type": "Animation",
+                "uuid": "c89f1a74-4d34-8708-883a-7559272ef670",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Melee_Idle_15.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Aiming_16",
+                "type": "Animation",
+                "uuid": "664e6117-dcd1-8720-8500-fb5f8b4fcca8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Ranged_Aiming_16.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Reload_17",
+                "type": "Animation",
+                "uuid": "ce963034-1b13-82eb-bc7f-2f0342ca657b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Ranged_Reload_17.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shoot_18",
+                "type": "Animation",
+                "uuid": "400089f6-9253-878a-a91d-77625c5e8236",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Ranged_Shoot_18.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shooting_19",
+                "type": "Animation",
+                "uuid": "301901e8-524c-8660-ba65-c909774fcdaa",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_2H_Ranged_Shooting_19.animation"
+            },
+            {
+                "key": "animation/_Block_20",
+                "type": "Animation",
+                "uuid": "fbaf1681-abf2-8663-a4d9-312aa91e2ff6",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Block_20.animation"
+            },
+            {
+                "key": "animation/_Block_Attack_21",
+                "type": "Animation",
+                "uuid": "1ad4e027-c3ac-88ba-b9a7-f72434c088e7",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Block_Attack_21.animation"
+            },
+            {
+                "key": "animation/_Block_Hit_22",
+                "type": "Animation",
+                "uuid": "5ada3cd2-7795-884b-8771-6fe7c8efc713",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Block_Hit_22.animation"
+            },
+            {
+                "key": "animation/_Blocking_23",
+                "type": "Animation",
+                "uuid": "98d0aa6f-0a45-80b4-a3a7-9a02f4c7f614",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Blocking_23.animation"
+            },
+            {
+                "key": "animation/_Cheer_24",
+                "type": "Animation",
+                "uuid": "794f773e-83ad-86d8-b5d3-82b85f8bef33",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Cheer_24.animation"
+            },
+            {
+                "key": "animation/_Death_A_25",
+                "type": "Animation",
+                "uuid": "f855bdbe-ac3a-8652-845f-da497cb1c8dc",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_A_25.animation"
+            },
+            {
+                "key": "animation/_Death_A_Pose_26",
+                "type": "Animation",
+                "uuid": "405dce20-d0f8-8004-bc31-c64def3e0cf8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_A_Pose_26.animation"
+            },
+            {
+                "key": "animation/_Death_B_27",
+                "type": "Animation",
+                "uuid": "2d93f02a-85ae-8a91-9593-7922b3016bf6",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_B_27.animation"
+            },
+            {
+                "key": "animation/_Death_B_Pose_28",
+                "type": "Animation",
+                "uuid": "f64ea5f4-cb49-8b8f-8c0e-6b2d9fc336a8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_B_Pose_28.animation"
+            },
+            {
+                "key": "animation/_Death_C_Pose_29",
+                "type": "Animation",
+                "uuid": "b2e617f6-7613-89fe-8a3e-6f8ba501a108",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_C_Pose_29.animation"
+            },
+            {
+                "key": "animation/_Death_C_Skeletons_30",
+                "type": "Animation",
+                "uuid": "a8f4e55c-fcac-841e-846b-eb658bba1f57",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_C_Skeletons_30.animation"
+            },
+            {
+                "key": "animation/_Death_C_Skeletons_Resurrect_31",
+                "type": "Animation",
+                "uuid": "c8e914c7-1248-88c3-ac04-e50f735a2797",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_C_Skeletons_Resurrect_31.animation"
+            },
+            {
+                "key": "animation/_Dodge_Backward_32",
+                "type": "Animation",
+                "uuid": "3d972a8c-d849-8dd8-a5c0-fdf5db358212",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dodge_Backward_32.animation"
+            },
+            {
+                "key": "animation/_Dodge_Forward_33",
+                "type": "Animation",
+                "uuid": "62b50641-353a-812c-a740-b4d27b8bf903",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dodge_Forward_33.animation"
+            },
+            {
+                "key": "animation/_Dodge_Left_34",
+                "type": "Animation",
+                "uuid": "c3cbabe3-2b05-8749-8546-71bd48b49df5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dodge_Left_34.animation"
+            },
+            {
+                "key": "animation/_Dodge_Right_35",
+                "type": "Animation",
+                "uuid": "95bcb83d-6b91-8f6e-a403-9ddedd1395c4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dodge_Right_35.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Chop_36",
+                "type": "Animation",
+                "uuid": "d2886ef2-1030-82e6-bf8c-1be4e9c5be77",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dualwield_Melee_Attack_Chop_36.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Slice_37",
+                "type": "Animation",
+                "uuid": "546a3ec3-1e33-8681-b03f-0eed7c15e828",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dualwield_Melee_Attack_Slice_37.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Stab_38",
+                "type": "Animation",
+                "uuid": "15477e2c-41e1-8aad-a4a9-486460ef238b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Dualwield_Melee_Attack_Stab_38.animation"
+            },
+            {
+                "key": "animation/_Hit_A_39",
+                "type": "Animation",
+                "uuid": "2101b333-81bb-88b9-b58c-48a7cb70b61c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Hit_A_39.animation"
+            },
+            {
+                "key": "animation/_Hit_B_40",
+                "type": "Animation",
+                "uuid": "8b4eaa17-716d-8371-a96f-611b6ef312f0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Hit_B_40.animation"
+            },
+            {
+                "key": "animation/_Idle_41",
+                "type": "Animation",
+                "uuid": "58d3ff52-8a49-8230-b9fd-8d4f47d79893",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Idle_41.animation"
+            },
+            {
+                "key": "animation/_Idle_B_94",
+                "type": "Animation",
+                "uuid": "89642309-2e3c-82da-b0c7-126c7885151e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Idle_B_94.animation"
+            },
+            {
+                "key": "animation/_Idle_Combat_42",
+                "type": "Animation",
+                "uuid": "51d17566-d946-8229-aa9c-b802da4bdbc9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Idle_Combat_42.animation"
+            },
+            {
+                "key": "animation/_Interact_43",
+                "type": "Animation",
+                "uuid": "30a20fd0-a8df-8c7d-9f72-b93bda5a426b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Interact_43.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Long_44",
+                "type": "Animation",
+                "uuid": "d045c8e0-4c72-87df-9c6f-8e2184ad4180",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Jump_Full_Long_44.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Short_45",
+                "type": "Animation",
+                "uuid": "eee635ae-b690-8e87-b173-68cfa0019ce2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Jump_Full_Short_45.animation"
+            },
+            {
+                "key": "animation/_Jump_Idle_46",
+                "type": "Animation",
+                "uuid": "af6d9f47-63c1-899b-9964-abee0dfaf17c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Jump_Idle_46.animation"
+            },
+            {
+                "key": "animation/_Jump_Land_48",
+                "type": "Animation",
+                "uuid": "1553b1e5-f0bb-8db9-b8b8-6c3aa0886fcb",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Jump_Land_48.animation"
+            },
+            {
+                "key": "animation/_Jump_Start_47",
+                "type": "Animation",
+                "uuid": "72c9edb7-2bf7-8463-a820-36c9ba3a8ea4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Jump_Start_47.animation"
+            },
+            {
+                "key": "animation/_Lie_Down_49",
+                "type": "Animation",
+                "uuid": "7dbdc7f6-7a45-8963-8d09-f212b08942fb",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Lie_Down_49.animation"
+            },
+            {
+                "key": "animation/_Lie_Idle_50",
+                "type": "Animation",
+                "uuid": "89aefab6-1b48-819c-a5d7-b542f387325c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Lie_Idle_50.animation"
+            },
+            {
+                "key": "animation/_Lie_Pose_51",
+                "type": "Animation",
+                "uuid": "a1ff974e-ea46-8b4c-aabc-f43a06beafe1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Lie_Pose_51.animation"
+            },
+            {
+                "key": "animation/_Lie_StandUp_52",
+                "type": "Animation",
+                "uuid": "3ad41526-f8ac-8bc0-98be-49c521522908",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Lie_StandUp_52.animation"
+            },
+            {
+                "key": "animation/_PickUp_53",
+                "type": "Animation",
+                "uuid": "2e8cb1eb-039e-8b7d-b0eb-f5cae181e0d4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_PickUp_53.animation"
+            },
+            {
+                "key": "animation/_Running_A_54",
+                "type": "Animation",
+                "uuid": "c26c91ae-f167-8924-b4b4-8b6c5fcf656a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Running_A_54.animation"
+            },
+            {
+                "key": "animation/_Running_B_55",
+                "type": "Animation",
+                "uuid": "32d15907-0348-8fbd-9632-608d03f16758",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Running_B_55.animation"
+            },
+            {
+                "key": "animation/_Running_C_56",
+                "type": "Animation",
+                "uuid": "339d92a2-cace-8898-8621-5326ec51133e",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Running_C_56.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Left_57",
+                "type": "Animation",
+                "uuid": "75ea3aa1-6f34-83c7-aaff-93a8dc60e08a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Running_Strafe_Left_57.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Right_58",
+                "type": "Animation",
+                "uuid": "cbb5cbf9-2e5a-8c1c-9898-d3b91ca33a12",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Running_Strafe_Right_58.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Down_59",
+                "type": "Animation",
+                "uuid": "4ae46ecd-d98b-825b-a7f5-e3e8e1f3fef8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Chair_Down_59.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Idle_60",
+                "type": "Animation",
+                "uuid": "269f6619-5a39-875e-8070-ada60309e7b5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Chair_Idle_60.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Pose_61",
+                "type": "Animation",
+                "uuid": "2828e71d-22b4-885a-bce3-848815bc631d",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Chair_Pose_61.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_StandUp_65",
+                "type": "Animation",
+                "uuid": "bc70e10c-2fcc-8829-a770-c326dad9aa96",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Chair_StandUp_65.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Down_62",
+                "type": "Animation",
+                "uuid": "8b136453-e891-8a4f-b06b-f40e08944889",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Floor_Down_62.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Idle_63",
+                "type": "Animation",
+                "uuid": "e1f01391-982d-8d0a-8420-b684c853c403",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Floor_Idle_63.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Pose_64",
+                "type": "Animation",
+                "uuid": "39a83419-fd07-8974-93a8-b1c5ac274814",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Floor_Pose_64.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_StandUp_66",
+                "type": "Animation",
+                "uuid": "f0aa0789-eac7-865f-9dec-9f7e539852ad",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Sit_Floor_StandUp_66.animation"
+            },
+            {
+                "key": "animation/_Skeleton_Inactive_Standing_Pose_67",
+                "type": "Animation",
+                "uuid": "d169d089-5026-8bf9-a54f-06dd4dc6fdc2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Inactive_Standing_Pose_67.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Floor_68",
+                "type": "Animation",
+                "uuid": "d9241d52-72c9-8135-b66e-35a23f27fa63",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeletons_Awaken_Floor_68.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Floor_Long_69",
+                "type": "Animation",
+                "uuid": "a506ccd0-a665-8335-9943-55aa31438138",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeletons_Awaken_Floor_Long_69.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Awaken_Standing_71",
+                "type": "Animation",
+                "uuid": "9d1d6a0f-f92f-8283-ba9d-7cb2739e16e8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeletons_Awaken_Standing_71.animation"
+            },
+            {
+                "key": "animation/_Skeletons_Inactive_Floor_Pose_70",
+                "type": "Animation",
+                "uuid": "ee6e57f5-4428-8716-83bf-cc24cd7467de",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeletons_Inactive_Floor_Pose_70.animation"
+            },
+            {
+                "key": "animation/_Spawn_Air_72",
+                "type": "Animation",
+                "uuid": "47bf0791-a1ea-802a-bed9-05a578089580",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spawn_Air_72.animation"
+            },
+            {
+                "key": "animation/_Spawn_Ground_73",
+                "type": "Animation",
+                "uuid": "29dd96d8-1e2e-8e7d-997a-af22c3effff9",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spawn_Ground_73.animation"
+            },
+            {
+                "key": "animation/_Spawn_Ground_Skeletons_74",
+                "type": "Animation",
+                "uuid": "a55d8e80-5d3f-8dd7-8d12-cb2ef3dcb8f4",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spawn_Ground_Skeletons_74.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Long_75",
+                "type": "Animation",
+                "uuid": "88be617e-6fd6-8770-a29e-4a330a39f5f5",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spellcast_Long_75.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Raise_76",
+                "type": "Animation",
+                "uuid": "80b8aac8-420b-8a44-87cc-95510ff41a21",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spellcast_Raise_76.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Shoot_77",
+                "type": "Animation",
+                "uuid": "99daaf63-26b3-88bd-a1e0-bcb0f4a5b699",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spellcast_Shoot_77.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Summon_78",
+                "type": "Animation",
+                "uuid": "cedb325f-26e3-8e98-b59d-13e00bfd2959",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spellcast_Summon_78.animation"
+            },
+            {
+                "key": "animation/_Spellcasting_79",
+                "type": "Animation",
+                "uuid": "130581de-4d4e-8bee-bcb6-f27293c4b5d0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Spellcasting_79.animation"
+            },
+            {
+                "key": "animation/_T-Pose_0",
+                "type": "Animation",
+                "uuid": "023c5d72-6188-85fd-a307-e16c9470b4a2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_T-Pose_0.animation"
+            },
+            {
+                "key": "animation/_Taunt_80",
+                "type": "Animation",
+                "uuid": "a4612444-7a29-80a5-9624-e06920640e51",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Taunt_80.animation"
+            },
+            {
+                "key": "animation/_Taunt_Longer_81",
+                "type": "Animation",
+                "uuid": "fc933efc-540a-807b-aef2-2fb7a611a9d8",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Taunt_Longer_81.animation"
+            },
+            {
+                "key": "animation/_Throw_82",
+                "type": "Animation",
+                "uuid": "02b612c5-d551-82aa-a1ff-1a7522866ead",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Throw_82.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Idle_83",
+                "type": "Animation",
+                "uuid": "4465fc3c-f2a7-8435-990e-95a88e305965",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Unarmed_Idle_83.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Kick_84",
+                "type": "Animation",
+                "uuid": "ac885acb-b3d6-8fb5-af77-8e0efe42491c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Unarmed_Melee_Attack_Kick_84.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_A_85",
+                "type": "Animation",
+                "uuid": "64bf6d37-3ae2-8bdb-a4ae-fa54fec40cd2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Unarmed_Melee_Attack_Punch_A_85.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_B_86",
+                "type": "Animation",
+                "uuid": "0b977313-f1c1-8542-b312-d44d9a896689",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Unarmed_Melee_Attack_Punch_B_86.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Pose_87",
+                "type": "Animation",
+                "uuid": "101347b5-f6e5-87c9-9a37-bf3657bfbf8a",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Unarmed_Pose_87.animation"
+            },
+            {
+                "key": "animation/_Use_Item_88",
+                "type": "Animation",
+                "uuid": "6c38916b-252a-850e-9e40-f7db28bc7139",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Use_Item_88.animation"
+            },
+            {
+                "key": "animation/_Walking_A_89",
+                "type": "Animation",
+                "uuid": "8a80f7a3-922c-8308-b89e-253846dd3038",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Walking_A_89.animation"
+            },
+            {
+                "key": "animation/_Walking_B_90",
+                "type": "Animation",
+                "uuid": "b1c7c368-297b-8d7c-b030-cb275c6be0d1",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Walking_B_90.animation"
+            },
+            {
+                "key": "animation/_Walking_Backwards_91",
+                "type": "Animation",
+                "uuid": "a164c5d6-de2a-853c-9dee-d32983e5f4df",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Walking_Backwards_91.animation"
+            },
+            {
+                "key": "animation/_Walking_C_92",
+                "type": "Animation",
+                "uuid": "6c19ad5c-d63b-8439-bf02-548149cbb1c3",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Walking_C_92.animation"
+            },
+            {
+                "key": "animation/_Walking_D_Skeletons_93",
+                "type": "Animation",
+                "uuid": "b65abb10-9f90-8b83-a055-c7bea2b53c28",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Walking_D_Skeletons_93.animation"
+            },
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "575503fe-15f8-8307-8355-cf4163dcc8fa",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_0.material"
+            },
+            {
+                "key": "material/_1",
+                "type": "Material",
+                "uuid": "92c54f98-2b60-8d94-aea6-697a5aa9ffbb",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_ArmLeft_1",
+                "type": "Mesh",
+                "uuid": "1d51f6ec-d71f-89a2-91f3-e0eb40227562",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_ArmLeft_1.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_ArmRight_2",
+                "type": "Mesh",
+                "uuid": "c201b1cf-55a9-8aa2-b9d7-69aeb78b8ab0",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_ArmRight_2.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_Body_3",
+                "type": "Mesh",
+                "uuid": "c566d672-cf24-83d4-a321-1ca8a569e44b",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Body_3.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_Cloak_4",
+                "type": "Mesh",
+                "uuid": "24079421-7a45-844a-85aa-c00888b72c56",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Cloak_4.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_Eyes_5",
+                "type": "Mesh",
+                "uuid": "8ba1d763-f8e1-8661-91f6-5e7118015ac2",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Eyes_5.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_Head_6",
+                "type": "Mesh",
+                "uuid": "18285b36-e034-866d-8ecb-83ca7e77d9da",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Head_6.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_Helmet_0",
+                "type": "Mesh",
+                "uuid": "b1eeb7cc-8848-84fe-8479-4c30ac9a4d84",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Helmet_0.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_Jaw_7",
+                "type": "Mesh",
+                "uuid": "634d17ea-0d32-8dbd-a60d-d179dc193e4c",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Jaw_7.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_LegLeft_8",
+                "type": "Mesh",
+                "uuid": "48dd88ba-fe63-8a5e-ad44-5ad03335f512",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_LegLeft_8.mesh"
+            },
+            {
+                "key": "mesh/_Skeleton_Warrior_LegRight_9",
+                "type": "Mesh",
+                "uuid": "60a6a81f-be86-8bf5-af84-13598bd80685",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_LegRight_9.mesh"
+            },
+            {
+                "key": "skeleton/_0",
+                "type": "Skeleton",
+                "uuid": "c810674a-80c2-8344-996c-abce804a8099",
+                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_0.skeleton"
+            }
+        ]
+    }
+}

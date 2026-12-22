@@ -1,0 +1,561 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "d0d315ed-0cbf-4287-9768-fa3b18d2c681",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:407bdebca1dbb860",
+        "outputs": [
+            {
+                "key": "animation/_1H_Melee_Attack_Chop_30",
+                "type": "Animation",
+                "uuid": "3b8c23a1-cdc1-826a-92d2-e8baf2e6b671",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Melee_Attack_Chop_30.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Diagonal_31",
+                "type": "Animation",
+                "uuid": "c0c43da3-40d2-8447-9b47-a4084b218837",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Melee_Attack_Slice_Diagonal_31.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Slice_Horizontal_32",
+                "type": "Animation",
+                "uuid": "0003d95b-4d49-8c8d-90e5-a3d2666a29e4",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Melee_Attack_Slice_Horizontal_32.animation"
+            },
+            {
+                "key": "animation/_1H_Melee_Attack_Stab_33",
+                "type": "Animation",
+                "uuid": "30333eda-cb26-85af-a190-977df0cada89",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Melee_Attack_Stab_33.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Aiming_52",
+                "type": "Animation",
+                "uuid": "5c05838a-f145-83a8-ac7d-981f456b0b10",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Ranged_Aiming_52.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Reload_55",
+                "type": "Animation",
+                "uuid": "20b5415b-dcc6-8e94-bd21-6630a84ee7bb",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Ranged_Reload_55.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shoot_53",
+                "type": "Animation",
+                "uuid": "8549967d-535e-8e10-94c1-bbbcf75ed2c9",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Ranged_Shoot_53.animation"
+            },
+            {
+                "key": "animation/_1H_Ranged_Shooting_54",
+                "type": "Animation",
+                "uuid": "8265851e-a1b2-88ae-88b2-724879e851d2",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Ranged_Shooting_54.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Chop_35",
+                "type": "Animation",
+                "uuid": "5dc555a0-b06f-8ff8-afe9-b987c14d4974",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Melee_Attack_Chop_35.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Slice_36",
+                "type": "Animation",
+                "uuid": "fb2d30b0-1ad2-85a1-861b-5a016cdeeaed",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Melee_Attack_Slice_36.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spin_38",
+                "type": "Animation",
+                "uuid": "9f9ae35b-e3d5-805d-bc4e-a812b47b5de9",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Melee_Attack_Spin_38.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Spinning_39",
+                "type": "Animation",
+                "uuid": "8f8818e0-9491-8db6-8f82-ce545fc515e1",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Melee_Attack_Spinning_39.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Attack_Stab_37",
+                "type": "Animation",
+                "uuid": "a155064d-8e0f-8e6f-9935-434f8723ab4c",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Melee_Attack_Stab_37.animation"
+            },
+            {
+                "key": "animation/_2H_Melee_Idle_34",
+                "type": "Animation",
+                "uuid": "6c8e68ae-5d4f-8e52-8c4d-8f49640eed95",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Melee_Idle_34.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Aiming_56",
+                "type": "Animation",
+                "uuid": "66dfc302-eae9-8c34-a07a-73a7d86de49c",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Aiming_56.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Reload_59",
+                "type": "Animation",
+                "uuid": "32a2f3bc-37bf-8cc3-80e6-fe4b2e530c9a",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Reload_59.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shoot_57",
+                "type": "Animation",
+                "uuid": "36aa578e-2865-8940-9da0-96cb93a3508a",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Shoot_57.animation"
+            },
+            {
+                "key": "animation/_2H_Ranged_Shooting_58",
+                "type": "Animation",
+                "uuid": "aa9dcd58-e10a-85c9-b359-f76d75d520e2",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Shooting_58.animation"
+            },
+            {
+                "key": "animation/_Block_48",
+                "type": "Animation",
+                "uuid": "a6ea8c96-f3d9-80b1-8234-e2e3674ba9b5",
+                "path": "[assets]/Models/Characters/Mage/Mage_Block_48.animation"
+            },
+            {
+                "key": "animation/_Block_Attack_51",
+                "type": "Animation",
+                "uuid": "3f4719cf-2ff3-811a-b3b8-fe6018e73f6e",
+                "path": "[assets]/Models/Characters/Mage/Mage_Block_Attack_51.animation"
+            },
+            {
+                "key": "animation/_Block_Hit_50",
+                "type": "Animation",
+                "uuid": "177c0771-005b-8d0f-bc93-b8bbf33ff6ec",
+                "path": "[assets]/Models/Characters/Mage/Mage_Block_Hit_50.animation"
+            },
+            {
+                "key": "animation/_Blocking_49",
+                "type": "Animation",
+                "uuid": "109be0c8-6993-82cf-b159-1a0ea7dc35fd",
+                "path": "[assets]/Models/Characters/Mage/Mage_Blocking_49.animation"
+            },
+            {
+                "key": "animation/_Cheer_23",
+                "type": "Animation",
+                "uuid": "35f2a5c8-ba7b-8476-90af-3b0c134d52b2",
+                "path": "[assets]/Models/Characters/Mage/Mage_Cheer_23.animation"
+            },
+            {
+                "key": "animation/_Death_A_26",
+                "type": "Animation",
+                "uuid": "6d2a7f84-ccc9-8afc-881c-50287312b66c",
+                "path": "[assets]/Models/Characters/Mage/Mage_Death_A_26.animation"
+            },
+            {
+                "key": "animation/_Death_A_Pose_27",
+                "type": "Animation",
+                "uuid": "46c8aaaa-437d-8ce6-bc81-64fd0232e6b3",
+                "path": "[assets]/Models/Characters/Mage/Mage_Death_A_Pose_27.animation"
+            },
+            {
+                "key": "animation/_Death_B_28",
+                "type": "Animation",
+                "uuid": "dac43cf6-d14c-8100-b067-12315bf7dc4c",
+                "path": "[assets]/Models/Characters/Mage/Mage_Death_B_28.animation"
+            },
+            {
+                "key": "animation/_Death_B_Pose_29",
+                "type": "Animation",
+                "uuid": "79cb6136-aba2-8e7a-820c-1effef1d65be",
+                "path": "[assets]/Models/Characters/Mage/Mage_Death_B_Pose_29.animation"
+            },
+            {
+                "key": "animation/_Dodge_Backward_16",
+                "type": "Animation",
+                "uuid": "fad7b513-e03a-87e5-bd80-52499eb86895",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Backward_16.animation"
+            },
+            {
+                "key": "animation/_Dodge_Forward_15",
+                "type": "Animation",
+                "uuid": "2b74f7bb-1646-894e-9652-1b545af470f5",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Forward_15.animation"
+            },
+            {
+                "key": "animation/_Dodge_Left_18",
+                "type": "Animation",
+                "uuid": "34536611-49e8-8c72-b610-e526ef93620e",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Left_18.animation"
+            },
+            {
+                "key": "animation/_Dodge_Right_17",
+                "type": "Animation",
+                "uuid": "a0b7b843-e749-854d-b30d-01ac25b9018e",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Right_17.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Chop_40",
+                "type": "Animation",
+                "uuid": "f088b212-fd6a-8276-a01b-bbdc4e1bd097",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dualwield_Melee_Attack_Chop_40.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Slice_41",
+                "type": "Animation",
+                "uuid": "61037f78-a197-8856-8de3-22bcd5986310",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dualwield_Melee_Attack_Slice_41.animation"
+            },
+            {
+                "key": "animation/_Dualwield_Melee_Attack_Stab_42",
+                "type": "Animation",
+                "uuid": "df708a7d-bce3-80d8-be21-d406ce3a2c4d",
+                "path": "[assets]/Models/Characters/Mage/Mage_Dualwield_Melee_Attack_Stab_42.animation"
+            },
+            {
+                "key": "animation/_Hit_A_24",
+                "type": "Animation",
+                "uuid": "04e0c53c-a9a6-8e1b-99c2-8cdd491b3a0b",
+                "path": "[assets]/Models/Characters/Mage/Mage_Hit_A_24.animation"
+            },
+            {
+                "key": "animation/_Hit_B_25",
+                "type": "Animation",
+                "uuid": "6d84b3ad-dd9f-800f-a099-eff0380fc54a",
+                "path": "[assets]/Models/Characters/Mage/Mage_Hit_B_25.animation"
+            },
+            {
+                "key": "animation/_Idle_1",
+                "type": "Animation",
+                "uuid": "99197c7d-2e37-8380-88bb-60ebf2a2f912",
+                "path": "[assets]/Models/Characters/Mage/Mage_Idle_1.animation"
+            },
+            {
+                "key": "animation/_Interact_22",
+                "type": "Animation",
+                "uuid": "26183e05-b85e-87f3-b322-d3ea9f138df5",
+                "path": "[assets]/Models/Characters/Mage/Mage_Interact_22.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Long_11",
+                "type": "Animation",
+                "uuid": "d4de03a2-d526-8026-ba68-6e1f9702f524",
+                "path": "[assets]/Models/Characters/Mage/Mage_Jump_Full_Long_11.animation"
+            },
+            {
+                "key": "animation/_Jump_Full_Short_10",
+                "type": "Animation",
+                "uuid": "0c79750b-23b5-84fc-a3d3-f5b4ae2dd78f",
+                "path": "[assets]/Models/Characters/Mage/Mage_Jump_Full_Short_10.animation"
+            },
+            {
+                "key": "animation/_Jump_Idle_13",
+                "type": "Animation",
+                "uuid": "dbf98332-308d-82bb-917c-d99da55415f5",
+                "path": "[assets]/Models/Characters/Mage/Mage_Jump_Idle_13.animation"
+            },
+            {
+                "key": "animation/_Jump_Land_14",
+                "type": "Animation",
+                "uuid": "2f867de6-6a00-8049-a739-8345184ac12c",
+                "path": "[assets]/Models/Characters/Mage/Mage_Jump_Land_14.animation"
+            },
+            {
+                "key": "animation/_Jump_Start_12",
+                "type": "Animation",
+                "uuid": "955ef3b2-e2d0-8198-95c6-12cca61e934e",
+                "path": "[assets]/Models/Characters/Mage/Mage_Jump_Start_12.animation"
+            },
+            {
+                "key": "animation/_Lie_Down_64",
+                "type": "Animation",
+                "uuid": "1ada9061-8072-86f7-89be-dde92a052a55",
+                "path": "[assets]/Models/Characters/Mage/Mage_Lie_Down_64.animation"
+            },
+            {
+                "key": "animation/_Lie_Idle_65",
+                "type": "Animation",
+                "uuid": "dd42e9ca-f541-8df1-a3ce-b4e905566498",
+                "path": "[assets]/Models/Characters/Mage/Mage_Lie_Idle_65.animation"
+            },
+            {
+                "key": "animation/_Lie_Pose_66",
+                "type": "Animation",
+                "uuid": "93d0d727-ad72-84a7-a634-afa8b5d305d8",
+                "path": "[assets]/Models/Characters/Mage/Mage_Lie_Pose_66.animation"
+            },
+            {
+                "key": "animation/_Lie_StandUp_67",
+                "type": "Animation",
+                "uuid": "46fe4855-e2ee-864b-96fa-fc12f3578322",
+                "path": "[assets]/Models/Characters/Mage/Mage_Lie_StandUp_67.animation"
+            },
+            {
+                "key": "animation/_PickUp_19",
+                "type": "Animation",
+                "uuid": "d3663755-145d-87ee-8225-8518868249fb",
+                "path": "[assets]/Models/Characters/Mage/Mage_PickUp_19.animation"
+            },
+            {
+                "key": "animation/_Running_A_6",
+                "type": "Animation",
+                "uuid": "97f1358f-217e-8a39-b703-1073ce6b4db9",
+                "path": "[assets]/Models/Characters/Mage/Mage_Running_A_6.animation"
+            },
+            {
+                "key": "animation/_Running_B_7",
+                "type": "Animation",
+                "uuid": "d67b1233-2774-8f0e-a605-7ae7422cf62e",
+                "path": "[assets]/Models/Characters/Mage/Mage_Running_B_7.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Left_9",
+                "type": "Animation",
+                "uuid": "3af7493f-3d28-818c-8591-9713a14a7641",
+                "path": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Left_9.animation"
+            },
+            {
+                "key": "animation/_Running_Strafe_Right_8",
+                "type": "Animation",
+                "uuid": "74812f86-c858-82b4-9c58-66388a131b48",
+                "path": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Right_8.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Down_68",
+                "type": "Animation",
+                "uuid": "1a89453a-c434-8b21-9b35-e5a9219dfb72",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Chair_Down_68.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Idle_69",
+                "type": "Animation",
+                "uuid": "839f33fd-00f1-8430-a8dd-a9bd16d065a7",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Chair_Idle_69.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_Pose_70",
+                "type": "Animation",
+                "uuid": "2b1c442e-65db-8b4c-8722-68d619ab5beb",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Chair_Pose_70.animation"
+            },
+            {
+                "key": "animation/_Sit_Chair_StandUp_71",
+                "type": "Animation",
+                "uuid": "1bb7b25d-377f-8a70-94a8-a63e71b23458",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Chair_StandUp_71.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Down_72",
+                "type": "Animation",
+                "uuid": "0fd76b34-cc27-8d1c-a00b-fd4982c3a851",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Floor_Down_72.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Idle_73",
+                "type": "Animation",
+                "uuid": "23f15a3c-53a7-82c1-8d0e-7d152a29b8b6",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Floor_Idle_73.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_Pose_74",
+                "type": "Animation",
+                "uuid": "92b519c1-b9d2-8f05-a4f4-e422e447b5fb",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Floor_Pose_74.animation"
+            },
+            {
+                "key": "animation/_Sit_Floor_StandUp_75",
+                "type": "Animation",
+                "uuid": "b666927f-6e31-8849-95ce-e21d64d45037",
+                "path": "[assets]/Models/Characters/Mage/Mage_Sit_Floor_StandUp_75.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Long_62",
+                "type": "Animation",
+                "uuid": "d2a95599-a7a5-8ba8-982d-abe2aa0abd6c",
+                "path": "[assets]/Models/Characters/Mage/Mage_Spellcast_Long_62.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Raise_61",
+                "type": "Animation",
+                "uuid": "2bb31f03-1ab7-8754-88ba-08f04d9e5ed6",
+                "path": "[assets]/Models/Characters/Mage/Mage_Spellcast_Raise_61.animation"
+            },
+            {
+                "key": "animation/_Spellcast_Shoot_60",
+                "type": "Animation",
+                "uuid": "881357d3-6c61-829b-b886-1771783cef78",
+                "path": "[assets]/Models/Characters/Mage/Mage_Spellcast_Shoot_60.animation"
+            },
+            {
+                "key": "animation/_Spellcasting_63",
+                "type": "Animation",
+                "uuid": "90f018fd-5568-8d2a-8bc8-cb9b63e088de",
+                "path": "[assets]/Models/Characters/Mage/Mage_Spellcasting_63.animation"
+            },
+            {
+                "key": "animation/_T-Pose_0",
+                "type": "Animation",
+                "uuid": "ee9e5a2f-ecf6-8425-a120-5750c12db8ef",
+                "path": "[assets]/Models/Characters/Mage/Mage_T-Pose_0.animation"
+            },
+            {
+                "key": "animation/_Throw_21",
+                "type": "Animation",
+                "uuid": "b3e349de-8f35-8b2f-91f5-d1c7de4080cb",
+                "path": "[assets]/Models/Characters/Mage/Mage_Throw_21.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Idle_43",
+                "type": "Animation",
+                "uuid": "ed2b0e9a-d200-872b-ab05-838ffb355a10",
+                "path": "[assets]/Models/Characters/Mage/Mage_Unarmed_Idle_43.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Kick_47",
+                "type": "Animation",
+                "uuid": "65bc6f6e-36d4-86a0-9565-cc0bb8ed324b",
+                "path": "[assets]/Models/Characters/Mage/Mage_Unarmed_Melee_Attack_Kick_47.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_A_45",
+                "type": "Animation",
+                "uuid": "9a11e4f9-0547-8831-b03b-f2f2badd2bc5",
+                "path": "[assets]/Models/Characters/Mage/Mage_Unarmed_Melee_Attack_Punch_A_45.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Melee_Attack_Punch_B_46",
+                "type": "Animation",
+                "uuid": "f347f6bc-49b8-81ef-84af-083238470e6f",
+                "path": "[assets]/Models/Characters/Mage/Mage_Unarmed_Melee_Attack_Punch_B_46.animation"
+            },
+            {
+                "key": "animation/_Unarmed_Pose_44",
+                "type": "Animation",
+                "uuid": "ca02e613-fc9a-84d8-9b27-f3571a7401d5",
+                "path": "[assets]/Models/Characters/Mage/Mage_Unarmed_Pose_44.animation"
+            },
+            {
+                "key": "animation/_Use_Item_20",
+                "type": "Animation",
+                "uuid": "5499ae6a-bfac-8ec2-939d-4e8389df6bfa",
+                "path": "[assets]/Models/Characters/Mage/Mage_Use_Item_20.animation"
+            },
+            {
+                "key": "animation/_Walking_A_2",
+                "type": "Animation",
+                "uuid": "bfa7a778-afa8-8662-8990-61eb7328db28",
+                "path": "[assets]/Models/Characters/Mage/Mage_Walking_A_2.animation"
+            },
+            {
+                "key": "animation/_Walking_B_3",
+                "type": "Animation",
+                "uuid": "df1e8b22-f5be-8ec2-8c81-d0cd56d0b77f",
+                "path": "[assets]/Models/Characters/Mage/Mage_Walking_B_3.animation"
+            },
+            {
+                "key": "animation/_Walking_Backwards_5",
+                "type": "Animation",
+                "uuid": "f7391bff-aa4e-873e-ab52-a7995a7dd35a",
+                "path": "[assets]/Models/Characters/Mage/Mage_Walking_Backwards_5.animation"
+            },
+            {
+                "key": "animation/_Walking_C_4",
+                "type": "Animation",
+                "uuid": "7023386a-061e-81f7-a8fe-ccb6d48a3967",
+                "path": "[assets]/Models/Characters/Mage/Mage_Walking_C_4.animation"
+            },
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "da0337a5-9961-8fc9-8399-37ab86ec3bb8",
+                "path": "[assets]/Models/Characters/Mage/Mage_0.material"
+            },
+            {
+                "key": "material/_Gear",
+                "type": "Material",
+                "uuid": "36e23f96-072a-87be-87d2-a141dc501e9e",
+                "path": "[assets]/Models/Characters/Mage/Mage_Gear.material"
+            },
+            {
+                "key": "mesh/_1H_Wand_9",
+                "type": "Mesh",
+                "uuid": "58b1e6c0-848b-8d79-bb10-5fa751e6f070",
+                "path": "[assets]/Models/Characters/Mage/Mage_1H_Wand_9.mesh"
+            },
+            {
+                "key": "mesh/_2H_Staff_10",
+                "type": "Mesh",
+                "uuid": "4c00804c-92d1-8a11-b1eb-e086c5f8b0cb",
+                "path": "[assets]/Models/Characters/Mage/Mage_2H_Staff_10.mesh"
+            },
+            {
+                "key": "mesh/_Mage_ArmLeft_0",
+                "type": "Mesh",
+                "uuid": "17b60964-4f04-8617-8dfd-8f6df3a91fc8",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_ArmLeft_0.mesh"
+            },
+            {
+                "key": "mesh/_Mage_ArmRight_1",
+                "type": "Mesh",
+                "uuid": "c8db27f6-336f-854d-bb0f-71e6d9d094c9",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_ArmRight_1.mesh"
+            },
+            {
+                "key": "mesh/_Mage_Body_2",
+                "type": "Mesh",
+                "uuid": "e7ea21d0-7f14-8ae4-8d5d-9b8c1c7e8bfb",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Body_2.mesh"
+            },
+            {
+                "key": "mesh/_Mage_Cape_6",
+                "type": "Mesh",
+                "uuid": "3991a885-0a0e-85cd-a091-0ab1b72a4cc4",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Cape_6.mesh"
+            },
+            {
+                "key": "mesh/_Mage_Hat_11",
+                "type": "Mesh",
+                "uuid": "6f33e5de-8c7f-8973-b8bf-7e576605a1ca",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Hat_11.mesh"
+            },
+            {
+                "key": "mesh/_Mage_Head_3",
+                "type": "Mesh",
+                "uuid": "8d5edffa-eaa5-8b89-b37d-ae2dddeeb287",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Head_3.mesh"
+            },
+            {
+                "key": "mesh/_Mage_LegLeft_4",
+                "type": "Mesh",
+                "uuid": "dbc2dc05-b94f-8618-8654-57b4562bdfd8",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_LegLeft_4.mesh"
+            },
+            {
+                "key": "mesh/_Mage_LegRight_5",
+                "type": "Mesh",
+                "uuid": "77ba420f-2696-8525-812f-a4bca9f2950f",
+                "path": "[assets]/Models/Characters/Mage/Mage_Mage_LegRight_5.mesh"
+            },
+            {
+                "key": "mesh/_Spellbook_7",
+                "type": "Mesh",
+                "uuid": "39daf0e9-0d38-86f3-a6e4-cee2d53bf625",
+                "path": "[assets]/Models/Characters/Mage/Mage_Spellbook_7.mesh"
+            },
+            {
+                "key": "mesh/_Spellbook_open_8",
+                "type": "Mesh",
+                "uuid": "5c1ef0bd-0e55-82d1-afec-f11d4953c3c4",
+                "path": "[assets]/Models/Characters/Mage/Mage_Spellbook_open_8.mesh"
+            },
+            {
+                "key": "skeleton/_0",
+                "type": "Skeleton",
+                "uuid": "05cc5929-795e-80fe-8e69-c8a491af5386",
+                "path": "[assets]/Models/Characters/Mage/Mage_0.skeleton"
+            }
+        ]
+    }
+}

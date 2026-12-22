@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "8c7ca0b1-efe1-446c-900e-e1bf496e36f9",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:e72aa258d549f979",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "05f27df6-68f7-87cd-9cf8-b76b5b53d4da",
+                "path": "[assets]/Models/Environment/stairs_wide_0.material"
+            },
+            {
+                "key": "mesh/_stairs_wide_0",
+                "type": "Mesh",
+                "uuid": "269ce2d5-3ac6-8142-a6e0-ab77b2ba2a50",
+                "path": "[assets]/Models/Environment/stairs_wide_stairs_wide_0.mesh"
+            }
+        ]
+    }
+}

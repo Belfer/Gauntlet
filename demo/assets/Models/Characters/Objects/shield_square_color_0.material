@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8d7e06eb-5ec7-816c-ae40-8cbe7a4eceae",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "efafe4c6-7eac-4831-8e95-acbc3d3bc84a",
+            "path": "[assets]/Models/Characters/Objects/shield_square_color.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Characters/Objects/shield_square_color.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

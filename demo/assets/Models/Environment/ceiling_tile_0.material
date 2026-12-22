@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "739d8f1a-e26f-80a4-a728-e7d90beab03b",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "c2f1bc67-d0dd-4031-be4f-01c2ed5aeaea",
+            "path": "[assets]/Models/Environment/ceiling_tile.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/ceiling_tile.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

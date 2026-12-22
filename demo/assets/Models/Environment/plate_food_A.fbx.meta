@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "59603b85-98fe-4af3-9f3f-692314f81376",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:eaf8599f8bbf444d",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "c464bf29-347a-8846-bc37-223c963084e5",
+                "path": "[assets]/Models/Environment/plate_food_A_0.material"
+            },
+            {
+                "key": "mesh/_plate_food_A_0",
+                "type": "Mesh",
+                "uuid": "6aa3803e-3c6c-8891-9beb-050647d81705",
+                "path": "[assets]/Models/Environment/plate_food_A_plate_food_A_0.mesh"
+            }
+        ]
+    }
+}

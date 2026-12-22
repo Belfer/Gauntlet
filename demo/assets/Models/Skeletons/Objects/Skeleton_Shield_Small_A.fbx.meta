@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "5a1c959c-47b3-40c4-8ca3-6b2abdf6ecfa",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:c41e324e5e486208",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "c63091c9-3cb3-8a87-a1a4-3826392dd079",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Small_A_0.material"
+            },
+            {
+                "key": "mesh/_Skeleton_Shield_Small_A_0",
+                "type": "Mesh",
+                "uuid": "6e4dffb1-0614-8bf8-8d97-661ed6ca23de",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Small_A_Skeleton_Shield_Small_A_0.mesh"
+            }
+        ]
+    }
+}

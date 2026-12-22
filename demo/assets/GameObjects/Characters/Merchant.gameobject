@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "537e4749-7452-495e-9ebb-29eac743b47f",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Merchant",
         "className": "Merchant",
@@ -39,32 +45,32 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
+                                "uuid": "b63eb10d-fd66-8cb8-9381-2b5b4b3179d5",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
+                                "uuid": "bb26adf2-f5eb-82af-9b4e-cb1a9078bf32",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
+                                "uuid": "b23e7661-17a1-8ca4-898a-117440801015",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
+                                "uuid": "472c876e-5744-8ca4-971e-078af4dc488a",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
+                                "uuid": "a86c2bfd-b1b9-8473-9059-191949408e0d",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
+                                "uuid": "29a482cd-7962-80ef-b6cb-8f6d58c99f39",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
+                                "uuid": "b9898de0-012b-83b5-acb5-b2f8f09d1c1c",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
                             }
                         ]
                     }
@@ -78,8 +84,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
+                                "uuid": "f36275c6-8420-8135-847b-73b78b35b44f",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,25 +102,25 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
+                            "uuid": "4c4596bd-e006-8f42-bf14-6717698a5b2d",
+                            "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
+                                "uuid": "e14f36a8-a8cf-8b10-9a26-d6db0d5a81a6",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
+                                "uuid": "5ce85fa6-2163-833c-aca2-2400fe46c0bf",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
+                                "uuid": "ff7b880d-798e-8943-9272-ed365d0314b1",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
+                                "uuid": "9081c5b6-6be4-8a2e-9264-d699299792ba",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
                             }
                         ]
                     }
@@ -151,7 +157,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": false
                     }

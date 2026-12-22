@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "fd9eb844-3b9e-4928-8c5f-01f2f29f61a8",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:73409dc62fb8f230",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "d7143260-056a-8111-811a-f0c8f18f1851",
+                "path": "[assets]/Models/Characters/Objects/mug_full_0.material"
+            },
+            {
+                "key": "mesh/_mug_full_0",
+                "type": "Mesh",
+                "uuid": "0a545a4a-6dc7-8860-a761-0e9820778fd9",
+                "path": "[assets]/Models/Characters/Objects/mug_full_mug_full_0.mesh"
+            }
+        ]
+    }
+}

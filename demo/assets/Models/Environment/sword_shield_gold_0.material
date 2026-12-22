@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "3e955ac3-930c-808d-aa7f-668ca701b0f9",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "ff62f75e-76b1-464e-8d81-ad590bb694f0",
+            "path": "[assets]/Models/Environment/sword_shield_gold.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/sword_shield_gold.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

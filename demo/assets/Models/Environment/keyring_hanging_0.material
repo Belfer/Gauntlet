@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "5b6db3a5-5d1f-87b3-9395-cd35e6f08b60",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "5a6c590f-16af-484b-bef8-6b0d52a20398",
+            "path": "[assets]/Models/Environment/keyring_hanging.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/keyring_hanging.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

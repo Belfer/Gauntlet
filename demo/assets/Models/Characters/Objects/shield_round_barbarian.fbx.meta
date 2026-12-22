@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "040375e4-6fe2-42e9-84da-9d9b05c49f42",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:1435da50b7f26910",
+        "outputs": [
+            {
+                "key": "material/_0",
+                "type": "Material",
+                "uuid": "30a21e47-ec7d-867a-b31e-11eb63ab7826",
+                "path": "[assets]/Models/Characters/Objects/shield_round_barbarian_0.material"
+            },
+            {
+                "key": "mesh/_shield_round_barbarian_0",
+                "type": "Mesh",
+                "uuid": "6fab3c00-cd10-8aea-9dc0-6417c089f324",
+                "path": "[assets]/Models/Characters/Objects/shield_round_barbarian_shield_round_barbarian_0.mesh"
+            }
+        ]
+    }
+}

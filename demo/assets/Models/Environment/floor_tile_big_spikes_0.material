@@ -1,7 +1,20 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "8b0b2df1-e78d-8d7c-965e-5f78580328da",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "uuid": "9e918829-6b9d-46cc-86a8-1462ed58e9a3",
+            "path": "[assets]/Models/Environment/floor_tile_big_spikes.fbx",
+            "key": "material/_0"
+        },
+        "import": "[assets]/Models/Environment/floor_tile_big_spikes.fbx.meta"
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

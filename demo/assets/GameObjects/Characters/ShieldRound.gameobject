@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "bd654751-ae2a-45b9-bfb4-7a58f5d3b4f4",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "ShieldRound",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/shield_round_shield_round_0.mesh"
+                                "uuid": "251e72c9-fde6-887c-baf0-4ec9e63352b6",
+                                "path": "[assets]/Models/Characters/Objects/shield_round_shield_round_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/shield_round_0.material"
+                                "uuid": "ee5dc344-1faa-8d07-a152-4aa5ca51e4a5",
+                                "path": "[assets]/Models/Characters/Objects/shield_round_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

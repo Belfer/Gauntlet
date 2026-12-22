@@ -654,6 +654,26 @@ void Scene::Save(const Scene& scene, const String& filename)
 	AssetRegistry::NotifySaved(filename);
 }
 
+void Scene::OnAssetMoved(const String& from, const String& to)
+{
+	if (g_currentScenePath == from)
+		g_currentScenePath = to;
+	g_assetCache.clear();
+	for (GameObjectBase* gameObj : g_currentScene.m_gameObjects)
+	{
+		if (gameObj->GetAsset() == from)
+			gameObj->SetAsset(to);
+		for (GameObjectProperty prop : gameObj->GetProperties())
+		{
+			if (prop.text == from)
+			{
+				prop.text = to;
+				gameObj->SetProperty(prop);
+			}
+		}
+	}
+}
+
 Scene& Scene::GetCurrent()
 {
 	return g_currentScene;

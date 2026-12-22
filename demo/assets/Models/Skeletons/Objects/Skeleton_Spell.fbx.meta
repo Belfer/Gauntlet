@@ -1,0 +1,27 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "4cee1f41-5bea-4688-8520-7568305161c3",
+        "type": "Model",
+        "version": 1
+    },
+    "import": {
+        "importer": "Model",
+        "settings": {},
+        "sourceHash": "fnv1a64:887e6593a3733bb0",
+        "outputs": [
+            {
+                "key": "material/_Material_0",
+                "type": "Material",
+                "uuid": "8108c1c2-83de-8882-9798-ce2910ddbb40",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Material_0.material"
+            },
+            {
+                "key": "mesh/_Sphere_0",
+                "type": "Mesh",
+                "uuid": "61390fa2-802c-8c76-9123-e8f02d7cf61d",
+                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
+            }
+        ]
+    }
+}
