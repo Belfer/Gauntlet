@@ -1594,6 +1594,11 @@ void SceneView::Present(bool& show)
     ImVec2 contentRegionAvail = ImGui::GetContentRegionAvail();
     ImVec2 gizmoPos = ImVec2(windowPos.x + cursorPos.x, windowPos.y + cursorPos.y);
 
+    // Move the camera before drawing: the scene, markers and transform handles then all use
+    // this frame's camera (the handles lagged a frame behind the scene while flying).
+    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+    Update(sceneHovered);
+
     Render(contentRegionAvail);
     ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_renderTarget), contentRegionAvail, ImVec2(0, 1), ImVec2(1, 0));
     DrawMarkers(gizmoPos, contentRegionAvail, selected.Is<Entity>() ? selected.As<Entity>()->GetId() : INVALID_ENTITY_ID);
@@ -1605,12 +1610,10 @@ void SceneView::Present(bool& show)
     ShowOverlayBar();
     ImGui::SameLine(0.0f, 10.0f);
 
-    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
     bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || sceneHovered;
     TransformGizmo::Controls(sceneActive && !ImGui::IsMouseDown(ImGuiMouseButton_Right) && !g_flying);
     if (g_showStats)
         ShowStats(gizmoPos, contentRegionAvail);
-    Update(sceneHovered);
 
     // The transform handles on the selected object
     bool usingGizmo = false;
