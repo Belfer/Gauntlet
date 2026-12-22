@@ -77,4 +77,9 @@ namespace AssetFile
 	// Splices [header] into a JSON document's text as its first member, replacing any "meta"
 	// member already first. Returns false if [text] doesn't start with an object.
 	bool SpliceJsonHeader(String& text, const AssetHeader& header);
+
+	// Inserts the member [name]: [valueJson] into a JSON document's root object, right after its
+	// "meta" member (or first), indented like the rest. For sections written apart from cereal,
+	// such as a container's "resources". Returns false if [text] doesn't start with an object.
+	bool InsertJsonMember(String& text, const String& name, const String& valueJson);
 }

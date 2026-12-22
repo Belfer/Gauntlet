@@ -295,8 +295,32 @@ over one detail panel:
 The asset inspector shows each file's id, type and source, how many assets use it, and a Show in
 Resources button. `GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect
 <asset>]` saves a picture of the editor after a couple of seconds and exits, for checking editor UI
-without someone at the screen.
+without someone at the screen. `--scene <scene>` opens another scene for that run only and
+`--object <name>` selects an object in it.
 - Comment headers keep the file's line endings.
+
+**Step 4, inline resources, is done** (branch `claude/resource-view`). A MeshRenderer's material
+slot has a menu (the ⋮ button):
+
+- **New inline material** makes an empty material inside the open scene, keeping the slot's shader.
+- **Make inline (a unique copy)** copies the slot's material into the scene under a new id.
+- **Save as file** writes an inline material to `<scene>_<name>.material` next to the scene under the
+  same id, so every reference to it still resolves.
+
+An inline material shows as `scene#name` in the slot and opens in place under it; editing it is a
+scene change, with undo and the unsaved-changes mark. .scene and .gameobject files write their inline
+resources in a `"resources"` section after `"meta"`, and load it before their objects. A reference
+to an inline resource whose file isn't open reads just that entry. Saving an object as a
+.gameobject moves the scene's inline resources it uses into the new file, and moving a scene or
+.gameobject in the editor moves its inline resources with it. The self-test checks making,
+saving, reloading by id, restoring for undo, copying, Save as file and renaming the file.
+
+Not done yet:
+
+- Duplicating an object, or pasting it into another scene, shares the scene's inline resources
+  instead of copying them with new ids.
+- Only material slots have the menu; the inspector makes inline resources in the open scene, not
+  in a .gameobject opened on its own.
 
 ## Build order
 

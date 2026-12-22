@@ -16,6 +16,13 @@ bool JsonValue::IsString() const { return m_val && yyjson_is_str(m_val); }
 bool JsonValue::IsNumber() const { return m_val && yyjson_is_num(m_val); }
 bool JsonValue::IsBool() const { return m_val && yyjson_is_bool(m_val); }
 
+JsonValue JsonValue::At(SizeType index) const
+{
+	if (!IsArray())
+		return JsonValue();
+	return JsonValue(yyjson_arr_get(m_val, index));
+}
+
 JsonValue JsonValue::operator[](std::string_view key) const
 {
 	if (!IsObject())
@@ -277,6 +284,20 @@ JsonMutValue JsonWriter::Root()
 		yyjson_mut_doc_set_root(m_doc, m_root);
 	}
 	return JsonMutValue(m_doc, m_root);
+}
+
+String JsonValue::Write(bool pretty) const
+{
+	if (!m_val)
+		return String();
+	const yyjson_write_flag flags = pretty ? YYJSON_WRITE_PRETTY : YYJSON_WRITE_NOFLAG;
+	size_t len = 0;
+	char* json = yyjson_val_write(m_val, flags | YYJSON_WRITE_ALLOW_INF_AND_NAN, &len);
+	if (!json)
+		return String();
+	String text(json, len);
+	free(json);
+	return text;
 }
 
 String JsonWriter::Write(bool pretty) const

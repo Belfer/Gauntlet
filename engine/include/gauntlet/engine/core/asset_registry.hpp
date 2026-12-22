@@ -124,6 +124,9 @@ public:
 	static void AddMoveListener(const MoveListener& listener);
 	static void NotifySaved(const String& path);
 	static void NotifyDeleted(const String& path);
+	// An inline resource left its container (saved as a file, or moved into another container):
+	// forget it there now, before the container is saved again, so its id isn't claimed twice.
+	static void ForgetSubresource(const AssetId& id);
 
 	// A path asked for at runtime that doesn't exist; listed with the problems.
 	static void ReportPathLookupFailed(const String& path, const String& who);

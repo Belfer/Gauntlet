@@ -11,6 +11,8 @@
 
 #include <functional>
 
+namespace cereal { class JSONOutputArchive; }
+
 // Resources: loaded asset data shared by everything that refers to it, kept in one ResourceCache.
 // See RESOURCE_SYSTEM.md. A Resource<T> is a strong, refcounted handle; the asset it names is
 // identified by its AssetId (persistent, stored in files), and the handle itself is a slot in the
@@ -66,6 +68,21 @@ struct ResourceTypeInfo
 	bool (*save)(const String& path, const void* data, const AssetHeader& header) = nullptr;
 	void (*unload)(void* data) = nullptr;
 	SizeType (*memory)(const void* data) = nullptr;	// optional estimate in bytes
+
+	// Inline resources (RESOURCE_SYSTEM.md, section 5), for types whose payload is JSON: write the
+	// payload into a container's archive as "data", and read it back from its JSON text.
+	void (*saveInline)(cereal::JSONOutputArchive& ar, const void* data) = nullptr;
+	bool (*loadInline)(const String& dataJson, void* data) = nullptr;
+};
+
+// A resource living inside a .gameobject or .scene ([container]) under [name].
+struct InlineResource
+{
+	ResourceHandle handle;
+	AssetId id;
+	const ResourceTypeInfo* info = nullptr;
+	String name;
+	const void* data = nullptr;
 };
 
 // A snapshot of one cache entry, for views.
@@ -144,6 +161,27 @@ public:
 	// Loads the asset's file again into the same entry, so every handle sees the new data.
 	static bool Reload(const AssetId& id);
 
+	// Inline resources ---------------------------------------------------------
+	// A new inline resource in [container] (normalized path) with a new id; the cache takes [data].
+	static ResourceHandle CreateInline(TypeId typeId, void* data, const String& container, const String& name, ResourceOwner owner);
+	// A unique copy of [source] (a file, inline or memory resource) inline in [container], new id.
+	static ResourceHandle CopyInline(ResourceHandle source, const String& container, const String& name, ResourceOwner owner);
+	// The inline resources in [container] that something refers to, by name: what saving it writes.
+	static List<InlineResource> GetInline(const String& container);
+	// The inline resources in [container] as the JSON array a container's "resources" holds.
+	static String WriteInline(const String& container);
+	// Creates or updates [container]'s inline resources from a "resources" array's JSON text, as
+	// loading a container (or undoing an edit) does. Entries nothing refers to go at Collect().
+	static void RestoreInline(const String& container, const String& resourcesJson);
+	// A name no inline resource in [container] has yet: [base], "[base] 2", ...
+	static String UniqueInlineName(const String& container, const String& base);
+	// The container an inline resource lives in, "" for others.
+	static String GetContainer(ResourceHandle handle);
+	// Moves [handle] (inline) into [container], keeping its id.
+	static void SetContainer(ResourceHandle handle, const String& container);
+	// A container moved or was saved under another name: its inline resources go with it.
+	static void RenameContainer(const String& from, const String& to);
+
 	// After the registry's ids changed under loaded resources (a project converted to ids): each
 	// file resource whose id the registry no longer knows takes the id now at its path.
 	static void Rebind();
@@ -213,6 +251,25 @@ public:
 		Resource res;
 		res.m_owner = ResourceCache::GetCurrentOwner();
 		res.m_handle = ResourceCache::CreateMemory(Type<TData>::Id(), new TData(data), name, res.m_owner);
+		return res;
+	}
+
+	// A new resource inline in [container] (a .gameobject or .scene; RESOURCE_SYSTEM.md, section 5),
+	// saved inside it under [name]. The cache takes [data].
+	static Resource CreateInline(TData* data, const String& container, const String& name)
+	{
+		Resource res;
+		res.m_owner = ResourceCache::GetCurrentOwner();
+		res.m_handle = ResourceCache::CreateInline(Type<TData>::Id(), data, container, name, res.m_owner);
+		return res;
+	}
+
+	// A unique copy of this resource inline in [container], with its own id.
+	Resource CopyInline(const String& container, const String& name) const
+	{
+		Resource res;
+		res.m_owner = ResourceCache::GetCurrentOwner();
+		res.m_handle = ResourceCache::CopyInline(m_handle, container, name, res.m_owner);
 		return res;
 	}
 

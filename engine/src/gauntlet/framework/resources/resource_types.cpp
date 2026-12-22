@@ -39,7 +39,10 @@ void RegisterResourceTypes()
 	ResourceCache::RegisterType(Resource<Texture>::MakeTypeInfo("Texture", { ".texture" }, AssetHeaderKind::BINARY, false, &TextureMemory));
 	ResourceCache::RegisterType(Resource<Animation>::MakeTypeInfo("Animation", { ".animation" }, AssetHeaderKind::BINARY));
 	ResourceCache::RegisterType(Resource<Skeleton>::MakeTypeInfo("Skeleton", { ".skeleton" }, AssetHeaderKind::BINARY));
-	ResourceCache::RegisterType(Resource<Material>::MakeTypeInfo("Material", { ".material" }, AssetHeaderKind::JSON, true));
+	ResourceTypeInfo material = Resource<Material>::MakeTypeInfo("Material", { ".material" }, AssetHeaderKind::JSON, true);
+	material.saveInline = &SaveMaterialInline;
+	material.loadInline = &LoadMaterialInline;
+	ResourceCache::RegisterType(material);
 	ResourceCache::RegisterType(Resource<Shader>::MakeTypeInfo("Shader", { ".shader" }, AssetHeaderKind::COMMENT));
 
 	// Our other formats, which carry the header in a "meta" member.

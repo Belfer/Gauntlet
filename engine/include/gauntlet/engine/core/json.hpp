@@ -36,6 +36,7 @@ public:
 	bool IsBool() const;
 
 	JsonValue operator[](std::string_view key) const;	// object member
+	JsonValue At(SizeType index) const;					// array element
 	SizeType Size() const;								// members of an object, elements of an array
 
 	std::string_view GetStringView() const;
@@ -47,6 +48,9 @@ public:
 
 	void ForEachMember(const std::function<void(std::string_view key, JsonValue value)>& fn) const;
 	void ForEachElement(const std::function<void(JsonValue value)>& fn) const;
+
+	// This value as JSON text.
+	String Write(bool pretty = false) const;
 
 	yyjson_val* Raw() const { return m_val; }
 

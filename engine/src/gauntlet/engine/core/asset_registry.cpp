@@ -1150,6 +1150,25 @@ void AssetRegistry::NotifySaved(const String& path)
 	RescanFile(NormalizePath(path));
 }
 
+void AssetRegistry::ForgetSubresource(const AssetId& id)
+{
+	const AssetRecord* rec = Find(id);
+	if (!rec || !rec->IsSubresource())
+		return;
+	auto state = CopyState();
+	const AssetId parent = rec->parent;
+	const String path = rec->path;
+	state->records.erase(id);
+	const auto owner = state->records.find(parent);
+	if (owner != state->records.end())
+	{
+		auto& subs = owner->second.subresources;
+		subs.erase(std::remove(subs.begin(), subs.end(), id), subs.end());
+	}
+	Finalize(*state);	// rebuilds fileRecords, so an unchanged container isn't read again for it
+	Publish(state);
+}
+
 void AssetRegistry::NotifyDeleted(const String& path)
 {
 	const String normal = NormalizePath(path);

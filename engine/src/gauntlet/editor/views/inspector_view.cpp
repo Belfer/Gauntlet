@@ -1,6 +1,7 @@
 #include "gauntlet/editor/views/inspector_view.hpp"
 
 #include "gauntlet/editor/core/assets.hpp"
+#include "gauntlet/editor/core/command.hpp"
 #include "gauntlet/editor/core/asset_picker.hpp"
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
@@ -31,6 +32,7 @@
 #include <IconsFontAwesome5.h>
 
 #include <algorithm>
+#include <cctype>
 #include <functional>
 
 static Resource<Material> g_selectedMaterial;
@@ -47,6 +49,91 @@ static const char* AssetField(const char* id, const String& path, const char* ty
 	options.empty = empty;
 	options.allowNone = allowNone;
 	return AssetPicker::Field(id, path, type, options);
+}
+
+// Inline materials (RESOURCE_SYSTEM.md, section 5) -------------------------------------------
+// A material can live inside the scene instead of its own file. The slot's menu makes a new one,
+// makes a unique inline copy of a file material, or saves an inline one as a file under the same
+// id, so every reference to it holds. Saving an object as a .gameobject takes its inline
+// materials into that file.
+
+static bool InspectMaterialData(Material& data);	// the Material inspector, further down
+
+// Where a material made inline here is saved: the scene being edited.
+static String InlineContainer()
+{
+	return Scene::GetCurrentPath();
+}
+
+// "[assets]/Scenes/crypt.scene" + "Glow" -> "[assets]/Scenes/crypt_Glow.material", not taken.
+static String InlineFilePath(const String& container, const String& name)
+{
+	String clean;
+	for (char c : name)
+		clean += (std::isalnum((unsigned char)c) || c == '_' || c == '-') ? c : '_';
+	const String base = File::RemoveExt(container) + "_" + clean;
+	String path = base + ".material";
+	for (int i = 2; File::Exists(path); i++)
+		path = base + "_" + std::to_string(i) + ".material";
+	return path;
+}
+
+// The "..." menu next to a material slot. Returns the material to put in the slot, if it changed.
+static bool MaterialSlotMenu(const char* id, const Resource<Material>& material, Resource<Material>& replacement)
+{
+	bool changed = false;
+	const bool isInline = material.GetOrigin() == ResourceOrigin::SUBRESOURCE && material.HasReference();
+	const String popup = String("##MaterialMenu") + id;
+	if (ImGui::Button((String(ICON_FA_ELLIPSIS_V) + popup + "Button").c_str()))
+		ImGui::OpenPopup(popup.c_str());
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("Inline material: new, make inline, save as file");
+	if (ImGui::BeginPopup(popup.c_str()))
+	{
+		const String container = InlineContainer();
+		if (ImGui::MenuItem(ICON_FA_PLUS "  New inline material", nullptr, false, !container.empty()))
+		{
+			Material* data = new Material();
+			if (material)
+				data->SetShader(material.GetData().GetShader());	// keep the shader it had
+			replacement = Resource<Material>::CreateInline(data, container, ResourceCache::UniqueInlineName(container, "Material"));
+			changed = true;
+		}
+		if (ImGui::MenuItem(ICON_FA_CLONE "  Make inline (a unique copy)", nullptr, false, material && !isInline && !container.empty()))
+		{
+			String name = material.GetPath();
+			name = File::RemoveExt(name.substr(name.find_last_of("/#") + 1));
+			replacement = material.CopyInline(container, ResourceCache::UniqueInlineName(container, name.empty() ? String("Material") : name));
+			changed = true;
+		}
+		if (ImGui::MenuItem(ICON_FA_SAVE "  Save as file", nullptr, false, isInline && material))
+		{
+			const String path = InlineFilePath(ResourceCache::GetContainer(material.GetHandle()), material.GetPath().substr(material.GetPath().find('#') + 1));
+			if (material.Save(path))
+			{
+				GAUNTLET_LOGI("Saved the inline material as {}; references to it now find it there", path);
+				replacement = material;
+				changed = true;
+			}
+		}
+		ImGui::EndPopup();
+	}
+	return changed;
+}
+
+// An inline material's own values, edited in place under its slot.
+static void InlineMaterialEditor(const char* id, const Resource<Material>& material)
+{
+	if (material.GetOrigin() != ResourceOrigin::SUBRESOURCE || !material)
+		return;
+	ImGui::PushID(id);
+	if (ImGui::TreeNode("##inline", "%s  Inline: %s", ICON_FA_CUBE, material.GetPath().substr(material.GetPath().find('#') + 1).c_str()))
+	{
+		if (InspectMaterialData(material.GetData()))
+			SceneUndo::MarkChanged("Edit inline material");
+		ImGui::TreePop();
+	}
+	ImGui::PopID();
 }
 
 // One row per property a script declares with #!property(...). A value set here shows in
@@ -793,17 +880,28 @@ public:
 						}
 
 						ImGui::TableNextColumn();
-						if (const char* path = AssetField((String("##AssetMaterial") + std::to_string(index)).c_str(), material ? material.GetPath() : String(), "material", 1))
+						const String slotId = std::to_string(index);
+						if (const char* path = AssetField((String("##AssetMaterial") + slotId).c_str(), material.HasReference() ? material.GetPath() : String(), "material", 2))
 						{
 							cmp.SetMaterial(index, Resource<Material>(path));
 						}
 
 						ImGui::SameLine();
+						Resource<Material> replacement;
+						if (MaterialSlotMenu(slotId.c_str(), material, replacement))
+						{
+							cmp.SetMaterial(index, replacement);
+							SceneUndo::MarkChanged("Inline material");
+						}
 
-						if (ImGui::Button(ICON_FA_MINUS"##RemoveMaterial"))
+						ImGui::SameLine();
+
+						if (ImGui::Button((String(ICON_FA_MINUS) + "##RemoveMaterial" + slotId).c_str()))
 						{
 							removedMaterial = index;
 						}
+
+						InlineMaterialEditor(slotId.c_str(), cmp.GetMaterials()[index]);
 
 						index++;
 					}
@@ -1130,6 +1228,11 @@ public:
 		return changed;
 	}
 };
+
+static bool InspectMaterialData(Material& data)
+{
+	return Inspector<Material>::Inspect(data);
+}
 
 #define INSPECT_COMPONENT(entity, Component) if (entity.HasComponent<Component>()) Inspector<Component>::Inspect(entity.GetComponent<Component>());
 

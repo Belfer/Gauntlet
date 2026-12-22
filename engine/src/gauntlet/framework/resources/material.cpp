@@ -221,6 +221,21 @@ bool Resource<Material>::Load(const String& filename, Material& data)
     return true;
 }
 
+void SaveMaterialInline(cereal::JSONOutputArchive& ar, const void* material)
+{
+    ar(cereal::make_nvp("data", *static_cast<const Material*>(material)));
+}
+
+bool LoadMaterialInline(const String& dataJson, void* material)
+{
+    Material& data = *static_cast<Material*>(material);
+    std::istringstream stream("{\"data\": " + dataJson + "}");
+    cereal::JSONInputArchive archive(stream);
+    archive(cereal::make_nvp("data", data));
+    data.BuildPipeline();
+    return true;
+}
+
 template<>
 void Resource<Material>::Unload(const Material& data)
 {

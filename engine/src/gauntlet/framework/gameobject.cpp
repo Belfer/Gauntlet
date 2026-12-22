@@ -6,6 +6,7 @@
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/asset_header.serial.hpp>
+#include <gauntlet/engine/core/json.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/core/application.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
@@ -57,12 +58,49 @@ public:
 
 static GameObjectReceiver g_receiver;
 
+// Inline resources (RESOURCE_SYSTEM.md, section 5): a .gameobject or .scene keeps the resources
+// made inside it in a "resources" section after its header, written and read with yyjson next to
+// the cereal payload, so the payload's references to them ({uuid, path: "file#name"}) find them.
+static void AddInlineResources(String& text, const String& container)
+{
+	if (ResourceCache::GetInline(container).empty())
+		return;
+	AssetFile::InsertJsonMember(text, "resources", ResourceCache::WriteInline(container));
+}
+
+// Puts a container's inline resources in the cache before its objects refer to them.
+static void RestoreInlineResources(const String& text, const String& container)
+{
+	if (text.find("\"resources\"") == String::npos)
+		return;
+	const JsonDocument doc = JsonDocument::Parse(text);
+	const JsonValue resources = doc.Root()["resources"];
+	if (resources.IsArray())
+		ResourceCache::RestoreInline(container, resources.Write());
+}
+
+static String ReadFileText(const String& path)
+{
+	std::ifstream stream(File::GetPath(path), std::ios::binary);
+	std::stringstream buffer;
+	buffer << stream.rdbuf();
+	return buffer.str();
+}
+
+static void WriteFileText(const String& path, const String& text)
+{
+	std::ofstream stream(File::GetPath(path));	// text mode, as the files always were
+	stream << text;
+}
+
 GameObjectData GameObjectData::Load(const String& filepath)
 {
 	GameObjectData gameObjData;
 
 	ResourceOwnerScope owner("GameObject " + filepath);
-	std::ifstream stream(File::GetPath(filepath));
+	const String text = ReadFileText(filepath);
+	RestoreInlineResources(text, filepath);
+	std::istringstream stream(text);
 	cereal::JSONInputArchive ar(stream);
 	ar(cereal::make_nvp("gameobject", gameObjData));
 
@@ -72,12 +110,15 @@ GameObjectData GameObjectData::Load(const String& filepath)
 void GameObjectData::Save(const String& filepath, const GameObjectData& data)
 {
 	const AssetHeader header = AssetRegistry::HeaderForSave(filepath, "GameObject");
+	std::ostringstream stream;
 	{
-		std::ofstream stream(File::GetPath(filepath));
 		cereal::JSONOutputArchive ar(stream);
 		ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
 		ar(cereal::make_nvp("gameobject", data));
 	}
+	String text = stream.str();
+	AddInlineResources(text, filepath);
+	WriteFileText(filepath, text);
 	AssetRegistry::NotifySaved(filepath);
 }
 
@@ -475,6 +516,22 @@ void GameObject::Save(const GameObjectBase& gameObj, const String& filepath)
 		gameObjData.components.emplace_back(cmpPtr, [](ComponentBase*) {});
 	}
 
+	// Resources made inline in the scene that this object uses now live in its asset, under the
+	// same ids, so the scene's references to them still hold.
+	const List<InlineResource> sceneResources = ResourceCache::GetInline(g_currentScenePath);
+	if (!sceneResources.empty())
+	{
+		std::ostringstream stream;
+		{
+			cereal::JSONOutputArchive ar(stream);
+			ar(cereal::make_nvp("gameobject", gameObjData));
+		}
+		const String text = stream.str();
+		for (const InlineResource& res : sceneResources)
+			if (text.find(res.id.ToString()) != String::npos)
+				ResourceCache::SetContainer(res.handle, filepath);
+	}
+
 	GameObjectData::Save(filepath, gameObjData);
 	InvalidateAsset(filepath);
 }
@@ -562,7 +619,10 @@ String Scene::SaveToString()
 		GAUNTLET_LOGW("Failed to save the scene to text: {}", e.what());
 	}
 	Serial<Scene>::writeBounds = true;
-	return stream.str();
+	// With its inline resources, so editing one is a scene change (undo, unsaved changes).
+	String text = stream.str();
+	AddInlineResources(text, g_currentScenePath);
+	return text;
 }
 
 void Scene::LoadFromString(const String& text)
@@ -575,6 +635,7 @@ void Scene::LoadFromString(const String& text)
 	try
 	{
 		ResourceOwnerScope owner("Scene " + g_currentScenePath);
+		RestoreInlineResources(text, g_currentScenePath);
 		std::istringstream stream(text);
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", g_currentScene));
@@ -624,7 +685,9 @@ void Scene::Load(Scene& scene, const String& filename)
 	try
 	{
 		ResourceOwnerScope owner("Scene " + filename);
-		std::ifstream stream(File::GetPath(filename));
+		const String text = ReadFileText(filename);
+		RestoreInlineResources(text, filename);
+		std::istringstream stream(text);
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", scene));
 	}
@@ -642,10 +705,15 @@ void Scene::Save(const Scene& scene, const String& filename)
 	const AssetHeader header = AssetRegistry::HeaderForSave(filename, "Scene");
 	try
 	{
-		std::ofstream stream(File::GetPath(filename));
-		cereal::JSONOutputArchive ar(stream);
-		ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
-		ar(cereal::make_nvp("scene", scene));
+		std::ostringstream stream;
+		{
+			cereal::JSONOutputArchive ar(stream);
+			ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
+			ar(cereal::make_nvp("scene", scene));
+		}
+		String text = stream.str();
+		AddInlineResources(text, filename);
+		WriteFileText(filename, text);
 	}
 	catch (cereal::Exception& e)
 	{

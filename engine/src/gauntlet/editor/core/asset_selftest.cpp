@@ -213,6 +213,63 @@ namespace
 		Check(ResourceCache::GetData(handle, Type<Material>::Id()) == nullptr, "Collect unloads them, and the old handle reads as nothing");
 	}
 
+	void TestInlineResources()
+	{
+		GAUNTLET_LOGI("Inline resources");
+		const String container = ROOT + "/inline.gameobject";
+		Material base;
+		base.SetValue("u_selftest", 0.25f);
+		Resource<Material> made = Resource<Material>::CreateInline(new Material(base), container, "Body");
+		Check(made.IsValid() && made.GetOrigin() == ResourceOrigin::SUBRESOURCE && made.GetId().IsValid(), "an inline material has its own id");
+		Check(made.GetPath() == container + "#Body", "its path is container#name");
+		Check(ResourceCache::UniqueInlineName(container, "Body") != "Body", "a second one gets a different name");
+		const AssetId id = made.GetId();
+
+		// Write it into the container the way a .gameobject is saved.
+		String text = "{\n    \"gameobject\": {\n        \"material\": { \"uuid\": \"" + id.ToString() + "\", \"path\": \"" + container + "#Body\" }\n    }\n}\n";
+		Check(AssetFile::InsertJsonMember(text, "resources", ResourceCache::WriteInline(container)), "write the inline section into the file");
+		Write(container, text);
+		const JsonDocument doc = JsonDocument::Parse(text);
+		Check(doc.Root()["resources"].IsArray() && doc.Root()["resources"].At(0)["uuid"].GetString() == id.ToString()
+			&& doc.Root()["resources"].At(0)["name"].GetString() == "Body" && doc.Root()["resources"].At(0)["type"].GetString() == "Material",
+			"the section lists it by uuid, type and name");
+		AssetRegistry::Scan();
+		const AssetRecord* rec = AssetRegistry::Find(id);
+		Check(rec && rec->IsSubresource() && AssetRegistry::Resolve(container + "#Body") == id, "the registry finds it inside its file");
+
+		// Released and collected, it loads again from the file's section.
+		made = Resource<Material>();
+		ResourceCache::Collect();
+		Resource<Material> again(id, container + "#Body");
+		Check(again.IsValid() && again.GetOrigin() == ResourceOrigin::SUBRESOURCE, "a reference by id loads it from its file");
+		Check(again.IsValid() && again->GetValue("u_selftest").x == 0.25f, "with its data");
+
+		// Undo restores the section: unchanged data keeps the loaded resource.
+		const ResourceHandle before = again.GetHandle();
+		ResourceCache::RestoreInline(container, ResourceCache::WriteInline(container));
+		Check(again.GetHandle() == before && again->GetValue("u_selftest").x == 0.25f, "restoring the same section changes nothing");
+
+		// A copy is unique to its slot.
+		Resource<Material> copy = again.CopyInline(container, ResourceCache::UniqueInlineName(container, "Body"));
+		Check(copy.IsValid() && copy.GetId() != id && copy->GetValue("u_selftest").x == 0.25f, "a copy gets a new id and the same data");
+		Check(ResourceCache::GetInline(container).size() == 2, "the container now holds two");
+
+		// Saving as a file keeps the id, so references don't change.
+		const String file = ROOT + "/inline_body.material";
+		Check(again.Save(file) && again.GetOrigin() == ResourceOrigin::FILE && again.GetId() == id, "save as file keeps the id");
+		AssetHeader header;
+		Check(AssetFile::ReadHeader(file, AssetHeaderKind::JSON, header) && header.id == id, "the new file's header has that id");
+		Check(AssetRegistry::Find(id) && AssetRegistry::Find(id)->path == file && !AssetRegistry::Find(id)->IsSubresource(), "the registry now knows it as a file");
+		Check(ResourceCache::GetInline(container).size() == 1, "and it left the container");
+
+		// Moving the container moves its inline resources.
+		ResourceCache::RenameContainer(container, ROOT + "/renamed.gameobject");
+		Check(copy.GetPath().rfind(ROOT + "/renamed.gameobject#", 0) == 0, "renaming the container renames their paths");
+
+		copy = Resource<Material>();
+		again = Resource<Material>();
+	}
+
 	void TestExternalFiles()
 	{
 		GAUNTLET_LOGI("Someone else's files and plain text");
@@ -265,6 +322,7 @@ bool RunAssetSelfTest()
 	TestHeaders();
 	TestRegistryAndReferences();
 	TestExternalFiles();
+	TestInlineResources();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

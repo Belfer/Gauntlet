@@ -252,12 +252,14 @@ int Runtime::Launch(int argc, char** argv)
 	if (!File::Exists(scenePath))
 		Scene::Save(scenePath); // a new project: start its main scene
 
-	// GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect <asset>]: draw
-	// some frames, save the window to a PNG and exit, for checking editor UI without someone at
-	// the screen. --select opens the Resources panel on that asset; --inspect selects it in the
-	// asset browser, so the Inspector shows it.
+	// GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect <asset>]
+	// [--scene <scene>] [--object <name>]: draw some frames, save the window to a PNG and exit, for
+	// checking editor UI without someone at the screen. --select opens the Resources panel on that
+	// asset; --inspect selects it in the asset browser, so the Inspector shows it. --scene opens
+	// another scene for this run only, and --object selects the first object of that name.
 	String capturePath;
 	String inspectPath;
+	String objectName;
 	for (int i = 1; i + 1 < argc; i++)
 	{
 		if (String(argv[i]) == "--capture")
@@ -266,6 +268,20 @@ int Runtime::Launch(int argc, char** argv)
 			ResourcesView::Select(AssetRegistry::Resolve(argv[i + 1]));
 		else if (String(argv[i]) == "--inspect")
 			inspectPath = argv[i + 1];
+		else if (String(argv[i]) == "--object")
+			objectName = argv[i + 1];
+		else if (String(argv[i]) == "--scene")
+		{
+			Scene::RequestLoad(argv[i + 1]);
+			Scene::ApplyPendingLoad();
+		}
+	}
+	for (GameObjectBase* gameObj : Scene::GetCurrent().GetGameObjects())
+	{
+		if (objectName.empty() || gameObj->GetName() != objectName)
+			continue;
+		Selection::SetSelected(Object<Entity>(gameObj->GetEntity()));
+		break;
 	}
 	int captureFrames = 120;
 
@@ -373,6 +389,7 @@ bool Runtime::Initialize()
 	AssetRegistry::AddMoveListener([](const String& from, const String& to)
 	{
 		Scene::OnAssetMoved(from, to);
+		ResourceCache::RenameContainer(from, to);
 		for (DataTarget target : { DataTarget::GAME, DataTarget::EDITOR })
 		{
 			bool changed = false;

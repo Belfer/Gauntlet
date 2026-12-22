@@ -1,12 +1,18 @@
 #include "gauntlet/engine/core/resource.hpp"
 #include "gauntlet/engine/core/asset_registry.hpp"
+#include "gauntlet/engine/core/file.hpp"
+#include "gauntlet/engine/core/json.hpp"
 #include "gauntlet/engine/core/log.hpp"
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/containers/hash_map.hpp"
 
+#include <cereal/archives/json.hpp>
+
 #include <algorithm>
 #include <chrono>
 #include <deque>
+#include <fstream>
+#include <sstream>
 
 const char* ResourceStateName(ResourceState state)
 {
@@ -59,6 +65,8 @@ namespace
 		ResourceState state = ResourceState::UNLOADED;
 		ResourceOrigin origin = ResourceOrigin::FILE;
 		String path;
+		String container;	// inline resources: the .gameobject or .scene they live in
+		String name;		// and their name there
 		u32 generation = 1;
 		u32 refCount = 0;
 		List<std::pair<ResourceOwner, u32>> holders;
@@ -239,6 +247,59 @@ namespace
 		return true;
 	}
 
+	// Reads [dataJson] into fresh data for an inline entry; on success swaps it in.
+	bool LoadInlineData(Entry& e, const String& dataJson)
+	{
+		if (!e.info->loadInline)
+			return false;
+		const auto start = std::chrono::steady_clock::now();
+		void* data = e.info->create();
+		bool ok = false;
+		try { ok = e.info->loadInline(dataJson, data); }
+		catch (const std::exception& ex) { GAUNTLET_LOGE("Inline {} {}#{}: {}", e.info->name, e.container, e.name, ex.what()); }
+		if (!ok)
+		{
+			e.info->destroy(data);
+			return false;
+		}
+		DestroyData(e);
+		e.data = data;
+		e.state = ResourceState::LOADED;
+		e.loadedAt = Now();
+		e.loadMs = std::chrono::duration<f64, std::milli>(std::chrono::steady_clock::now() - start).count();
+		e.bytes = e.info->memory ? e.info->memory(data) : 0;
+		S().revision++;
+		return true;
+	}
+
+	// Reads an inline entry from its container's "resources" section on disk.
+	bool LoadInlineFromContainer(Entry& e)
+	{
+		const JsonDocument doc = JsonDocument::ParseFile(e.container);
+		const String id = e.id.ToString();
+		String dataJson;
+		doc.Root()["resources"].ForEachElement([&](JsonValue entry)
+		{
+			if (dataJson.empty() && entry["uuid"].GetStringView() == id)
+				dataJson = entry["data"].Write();
+		});
+		return !dataJson.empty() && LoadInlineData(e, dataJson);
+	}
+
+	// The payload of a loaded entry as JSON text, through its type's inline writer.
+	String InlineDataJson(const Entry& e)
+	{
+		if (!e.info->saveInline || !e.data || e.state != ResourceState::LOADED)
+			return String();
+		std::ostringstream stream;
+		{
+			cereal::JSONOutputArchive ar(stream, cereal::JSONOutputArchive::Options::NoIndent());
+			e.info->saveInline(ar, e.data);
+		}
+		const JsonDocument doc = JsonDocument::Parse(stream.str());
+		return doc.Root()["data"].Write();
+	}
+
 	// Fills a new or missing entry for [id] from the registry.
 	void Resolve(Entry& e, ResourceOwner owner)
 	{
@@ -256,9 +317,19 @@ namespace
 		{
 			// Inline resources are read from their container (RESOURCE_SYSTEM.md, section 5).
 			e.origin = ResourceOrigin::SUBRESOURCE;
-			e.state = ResourceState::FAILED;
-			GAUNTLET_LOGW("Inline {} {} can't be loaded yet", e.info->name, e.path);
-			Record(ResourceEvent::Kind::FAIL, e, owner);
+			e.container = rec->path;
+			e.name = rec->name;
+			if (LoadInlineFromContainer(e))
+			{
+				Record(ResourceEvent::Kind::LOAD, e, owner, e.loadMs);
+			}
+			else
+			{
+				e.state = ResourceState::FAILED;
+				GAUNTLET_LOGE("Failed to load inline {} {}", e.info->name, e.path);
+				AssetRegistry::ReportLoadFailed(e.id, e.path);
+				Record(ResourceEvent::Kind::FAIL, e, owner);
+			}
 			return;
 		}
 
@@ -505,6 +576,8 @@ String ResourceCache::GetPath(ResourceHandle handle)
 	const Entry* e = Get(handle);
 	if (!e)
 		return String();
+	if (e->origin == ResourceOrigin::SUBRESOURCE)
+		return e->container + "#" + e->name;
 	if (e->origin != ResourceOrigin::MEMORY)
 	{
 		// The registry has the current path, even after a move.
@@ -532,6 +605,13 @@ bool ResourceCache::Save(ResourceHandle handle, const String& path, const AssetH
 		const AssetRecord* own = AssetRegistry::Find(e->id);
 		if (e->origin == ResourceOrigin::FILE && own && own->path == target)
 			header.id = e->id;	// its own file: same id, also for one without a header yet
+		// An inline resource saved as a file keeps its id, so every reference to it holds; its
+		// container stops listing it (on disk once the container is saved again).
+		if (e->origin == ResourceOrigin::SUBRESOURCE)
+		{
+			header.id = e->id;
+			AssetRegistry::ForgetSubresource(e->id);
+		}
 	}
 	header.type = e->info->name;
 
@@ -543,7 +623,15 @@ bool ResourceCache::Save(ResourceHandle handle, const String& path, const AssetH
 	AssetRegistry::NotifySaved(target);
 	Record(ResourceEvent::Kind::SAVE, *e, GetCurrentOwner());
 
-	if (e->origin == ResourceOrigin::MEMORY)
+	if (e->origin == ResourceOrigin::SUBRESOURCE && header.id == e->id)
+	{
+		e->origin = ResourceOrigin::FILE;
+		e->path = target;
+		e->container.clear();
+		e->name.clear();
+		s.revision++;
+	}
+	else if (e->origin == ResourceOrigin::MEMORY)
 	{
 		// The file now holds this data. If that file's asset is already loaded (a reimport), it is
 		// reloaded so its users see the new data; otherwise this entry becomes the file's.
@@ -569,6 +657,16 @@ bool ResourceCache::Reload(const AssetId& id)
 	if (it == s.byId.end())
 		return false;
 	Entry& e = s.slots[it->second];
+	if (e.origin == ResourceOrigin::SUBRESOURCE)
+	{
+		if (!LoadInlineFromContainer(e))
+		{
+			GAUNTLET_LOGE("Failed to reload inline {} {}#{}", e.info->name, e.container, e.name);
+			return false;
+		}
+		Record(ResourceEvent::Kind::RELOAD, e, GetCurrentOwner(), e.loadMs);
+		return true;
+	}
 	const AssetRecord* rec = AssetRegistry::Find(id);
 	if (!rec || rec->IsSubresource())
 		return false;
@@ -580,6 +678,193 @@ bool ResourceCache::Reload(const AssetId& id)
 	e.path = rec->DisplayPath();
 	Record(ResourceEvent::Kind::RELOAD, e, GetCurrentOwner(), e.loadMs);
 	return true;
+}
+
+// Inline resources -------------------------------------------------------------
+
+ResourceHandle ResourceCache::CreateInline(TypeId typeId, void* data, const String& container, const String& name, ResourceOwner owner)
+{
+	auto& s = S();
+	const ResourceTypeInfo* info = FindType(typeId);
+	if (s.closed || !info || !info->inlineable)
+	{
+		if (info)
+			info->destroy(data);
+		return ResourceHandle();
+	}
+	const u32 index = NewSlot();
+	Entry& e = s.slots[index];
+	e.id = AssetId::Generate();
+	e.info = info;
+	e.data = data;
+	e.state = ResourceState::LOADED;
+	e.origin = ResourceOrigin::SUBRESOURCE;
+	e.container = AssetRegistry::NormalizePath(container);
+	e.name = name;
+	e.loadedAt = Now();
+	e.bytes = info->memory ? info->memory(data) : 0;
+	s.byId[e.id] = index;
+	s.revision++;
+	Record(ResourceEvent::Kind::CREATE, e, owner);
+	AddHolder(e, owner);
+	return HandleOf(index);
+}
+
+ResourceHandle ResourceCache::CopyInline(ResourceHandle source, const String& container, const String& name, ResourceOwner owner)
+{
+	const Entry* src = Get(source);
+	if (!src || !src->info->inlineable || !src->info->loadInline)
+		return ResourceHandle();
+	// Through JSON, so the copy owns its own GPU objects.
+	const String json = InlineDataJson(*src);
+	if (json.empty())
+		return ResourceHandle();
+	void* data = src->info->create();
+	bool ok = false;
+	try { ok = src->info->loadInline(json, data); }
+	catch (const std::exception&) {}
+	if (!ok)
+	{
+		src->info->destroy(data);
+		return ResourceHandle();
+	}
+	return CreateInline(src->info->typeId, data, container, name, owner);
+}
+
+List<InlineResource> ResourceCache::GetInline(const String& container)
+{
+	auto& s = S();
+	const String normal = AssetRegistry::NormalizePath(container);
+	List<InlineResource> list;
+	for (u32 i = 0; i < s.slots.size(); i++)
+	{
+		const Entry& e = s.slots[i];
+		if (!e.inUse || e.origin != ResourceOrigin::SUBRESOURCE || e.container != normal || e.refCount == 0 || e.state != ResourceState::LOADED)
+			continue;
+		list.push_back({ HandleOf(i), e.id, e.info, e.name, e.data });
+	}
+	std::sort(list.begin(), list.end(), [](const InlineResource& a, const InlineResource& b) { return a.name < b.name; });
+	return list;
+}
+
+String ResourceCache::WriteInline(const String& container)
+{
+	auto& s = S();
+	String out = "[";
+	for (const InlineResource& res : GetInline(container))
+	{
+		const String data = InlineDataJson(s.slots[res.handle.index]);
+		if (data.empty())
+			continue;
+		JsonWriter writer;
+		JsonMutValue root = writer.Root();
+		root.Set("uuid", res.id.ToString());
+		root.Set("type", res.info->name);
+		root.Set("name", res.name);
+		String entry = writer.Write(false);
+		entry.insert(entry.size() - 1, ",\"data\":" + data);
+		out += (out.size() > 1 ? "," : "") + entry;
+	}
+	return out + "]";
+}
+
+void ResourceCache::RestoreInline(const String& container, const String& resourcesJson)
+{
+	auto& s = S();
+	const String normal = AssetRegistry::NormalizePath(container);
+	const JsonDocument doc = JsonDocument::Parse(resourcesJson);
+	doc.Root().ForEachElement([&](JsonValue entry)
+	{
+		AssetId id;
+		if (!AssetId::Parse(entry["uuid"].GetStringView(), id))
+			return;
+		const ResourceTypeInfo* info = FindTypeByName(entry["type"].GetString());
+		if (!info || !info->loadInline)
+			return;
+		const String dataJson = entry["data"].Write();
+
+		const auto it = s.byId.find(id);
+		if (it != s.byId.end())
+		{
+			Entry& e = s.slots[it->second];
+			if (e.info != info)
+				return;
+			e.origin = ResourceOrigin::SUBRESOURCE;
+			e.container = normal;
+			e.name = entry["name"].GetString();
+			// Unchanged data stays as it is (no new GPU objects on every undo).
+			if (e.state != ResourceState::LOADED || InlineDataJson(e) != dataJson)
+				LoadInlineData(e, dataJson);
+			return;
+		}
+
+		const u32 index = NewSlot();
+		Entry& e = s.slots[index];
+		e.id = id;
+		e.info = info;
+		e.origin = ResourceOrigin::SUBRESOURCE;
+		e.container = normal;
+		e.name = entry["name"].GetString();
+		s.byId[id] = index;
+		if (LoadInlineData(s.slots[index], dataJson))
+			Record(ResourceEvent::Kind::LOAD, s.slots[index], GetCurrentOwner(), s.slots[index].loadMs);
+		else
+			s.slots[index].state = ResourceState::FAILED;
+		// Nothing holds it yet: unless the container's objects refer to it this frame, it goes.
+		s.slots[index].pendingUnload = true;
+		s.pending.push_back(index);
+	});
+}
+
+String ResourceCache::UniqueInlineName(const String& container, const String& base)
+{
+	auto& s = S();
+	const String normal = AssetRegistry::NormalizePath(container);
+	auto taken = [&](const String& name)
+	{
+		for (const Entry& e : s.slots)
+			if (e.inUse && e.origin == ResourceOrigin::SUBRESOURCE && e.container == normal && e.name == name)
+				return true;
+		return false;
+	};
+	if (!taken(base))
+		return base;
+	for (int i = 2;; i++)
+	{
+		const String name = base + " " + std::to_string(i);
+		if (!taken(name))
+			return name;
+	}
+}
+
+String ResourceCache::GetContainer(ResourceHandle handle)
+{
+	const Entry* e = Get(handle);
+	return e && e->origin == ResourceOrigin::SUBRESOURCE ? e->container : String();
+}
+
+void ResourceCache::SetContainer(ResourceHandle handle, const String& container)
+{
+	Entry* e = Get(handle);
+	if (!e || e->origin != ResourceOrigin::SUBRESOURCE)
+		return;
+	const String normal = AssetRegistry::NormalizePath(container);
+	if (e->container == normal)
+		return;
+	AssetRegistry::ForgetSubresource(e->id);	// the old container lists it until it is saved again
+	e->container = normal;
+	S().revision++;
+}
+
+void ResourceCache::RenameContainer(const String& from, const String& to)
+{
+	auto& s = S();
+	const String src = AssetRegistry::NormalizePath(from);
+	const String dst = AssetRegistry::NormalizePath(to);
+	for (Entry& e : s.slots)
+		if (e.inUse && e.origin == ResourceOrigin::SUBRESOURCE && e.container == src)
+			e.container = dst;
+	s.revision++;
 }
 
 void ResourceCache::Rebind()

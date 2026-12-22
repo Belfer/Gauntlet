@@ -301,6 +301,34 @@ bool AssetFile::ReadHeader(const String& path, AssetHeaderKind kind, AssetHeader
 	}
 }
 
+bool AssetFile::InsertJsonMember(String& text, const String& name, const String& valueJson)
+{
+	MetaSpan span;
+	if (!FindMeta(text, span))
+		return false;
+	const String newline = text.find("\r\n") != String::npos ? "\r\n" : "\n";
+
+	// The value pretty-printed, each line indented one level more than the root's members.
+	const JsonDocument doc = JsonDocument::Parse(valueJson);
+	const String pretty = doc ? doc.Root().Write(true) : valueJson;
+	String member = "\"" + name + "\": ";
+	for (char c : pretty)
+	{
+		if (c == '\n')
+			member += newline + "    ";
+		else if (c != '\r')
+			member += c;
+	}
+
+	if (span.emptyObject)
+		text.replace(span.open, span.memberStart - span.open, "{" + newline + "    " + member + newline);
+	else if (span.found)
+		text.insert(span.valueEnd, "," + newline + "    " + member);
+	else
+		text.insert(span.memberStart, member + "," + newline + "    ");
+	return true;
+}
+
 bool AssetFile::SpliceJsonHeader(String& text, const AssetHeader& header)
 {
 	MetaSpan span;
