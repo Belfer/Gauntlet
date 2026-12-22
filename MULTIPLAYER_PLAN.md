@@ -1,0 +1,301 @@
+# Multiplayer plan
+
+Working plan for the `networking` branch (cut from c6f874d, where `main` and `release/1.0` meet).
+
+- **Phase 0 — local multiplayer:** a Godot-style input map, several gamepads, one player per input
+  device, and Dungeon playable by several people on one screen.
+- **Phase 1 — networking:** swappable transports shaped like EOS P2P and Steam, a LAN transport on
+  SDL_net, Godot-style RPCs in Wren, and online players that work like local ones.
+- **Later:** EOS and Steam transports, lobbies, state sync, replicated spawning, prediction.
+
+A game can mix both: two people on one PC plus one online player is three players, and the game
+code doesn't care which is which.
+
+## The model: devices, players, peers
+
+| | What it is | Example |
+|---|---|---|
+| **Device** | One input peripheral. Keyboard and mouse together are one device; each gamepad is one device. | keyboard+mouse, pad 0, pad 1 |
+| **Player** | One person in the game, bound to exactly one device. A second player needs a gamepad. | player 1 = keyboard+mouse, player 2 = pad 0 |
+| **Peer** | One running copy of the game. Owns its local players. In phase 0 there is only the local peer. | host with 2 players, online peer with 1 |
+
+Game code reads a player's *actions* (move, aim, attack), never devices. On a local player the
+actions come from its device. In phase 1, a remote player's actions arrive over the network
+instead, so heroes, enemies and the director don't change between local and online play.
+
+# Phase 0: local multiplayer
+
+## 1. Gamepads (engine, `input.cpp`)
+
+Today `Input` opens only the first gamepad, and Dungeon reads only the keyboard and mouse.
+
+- **Several gamepads:** up to 8, each in a stable slot that keeps its number while connected and is
+  freed when unplugged; a pad plugged back in returns to its old slot when SDL reports the same
+  device. Hot-plug events go to scripts.
+- **Per-pad reads:** `Input.getAxis(axis, pad)`, `getButton(button, pad)`, `getButtonOnce(button, pad)`,
+  `gamepadCount`, `isGamepadConnected(pad)`, `gamepadName(pad)`, `gamepadType(pad)` (Xbox,
+  PlayStation, Switch… for button prompts; `SDL_GameControllerGetType` exists in 2.0.20). The current
+  calls without a pad keep working and mean "any pad".
+- **Rumble:** `Input.rumble(pad, low, high, seconds)` (`SDL_GameControllerRumble`).
+- **Controller database:** devl's `gamecontrollerdb.txt` (SDL_GameControllerDB, 2.0.16 format, about
+  600 KB) goes in `engine/resources/gamecontrollerdb.txt` and is **compiled into the engine**: at
+  configure time CMake keeps the lines for the platform being built (about a third of the file) and
+  writes them into a generated source file as a byte array, which `Input` loads with
+  `SDL_GameControllerAddMappingsFromRW` before opening any pad. A byte array, not a string literal,
+  because MSVC caps string literals at 64 KB. Packaged games get it with no file to ship. A
+  `gamecontrollerdb.txt` next to the executable, and SDL's own `SDL_GAMECONTROLLERCONFIG`
+  environment variable, still add or override mappings for pads the database doesn't know.
+
+A stuck-keys fix in `input.cpp` is being worked on separately; it should land first so the two
+don't collide.
+
+## 2. Input map (engine): Godot's InputMap, kept in an asset
+
+Like Godot: named **actions**, each with a list of **events** that trigger it, and a deadzone.
+Unlike Godot, the map is an asset file, and the project settings only point at it:
+
+```json
+// demo/assets/Input/dungeon.inputmap  (project settings: "Input Map": "[assets]/Input/dungeon.inputmap")
+{
+  "actions": {
+    "move_left":  { "deadzone": 0.2, "events": [ { "key": "A" }, { "key": "LEFT" }, { "axis": "STICK_LEFT_X", "direction": -1 } ] },
+    "move_right": { "deadzone": 0.2, "events": [ { "key": "D" }, { "key": "RIGHT" }, { "axis": "STICK_LEFT_X", "direction": 1 } ] },
+    "move_up":    { "deadzone": 0.2, "events": [ { "key": "W" }, { "axis": "STICK_LEFT_Y", "direction": 1 } ] },
+    "move_down":  { "deadzone": 0.2, "events": [ { "key": "S" }, { "axis": "STICK_LEFT_Y", "direction": -1 } ] },
+    "attack":     { "events": [ { "mouse": "LEFT" }, { "axis": "TRIGGER_RIGHT", "direction": 1 } ] },
+    "ability":    { "events": [ { "mouse": "RIGHT" }, { "axis": "TRIGGER_LEFT", "direction": 1 } ] },
+    "interact":   { "events": [ { "key": "E" }, { "button": "BUTTON_SOUTH" } ] },
+    "potion":     { "events": [ { "key": "Q" }, { "button": "BUTTON_WEST" } ] },
+    "pause":      { "events": [ { "key": "ESCAPE" }, { "button": "BUTTON_START" } ] },
+    "ui_accept":  { "events": [ { "key": "ENTER" }, { "key": "SPACE" }, { "button": "BUTTON_SOUTH" } ] },
+    "ui_cancel":  { "events": [ { "key": "ESCAPE" }, { "button": "BUTTON_EAST" } ] }
+  }
+}
+```
+
+- **Event kinds:** key, mouse button, gamepad button, gamepad axis with a direction (so a stick half
+  or a trigger acts like a button with a strength). That covers Godot's set except mouse motion,
+  which stays a direct read (see aim below).
+- **Queries, as in Godot:** `isActionPressed(action)`, `isActionJustPressed`, `isActionJustReleased`,
+  `getActionStrength` (0..1), `getAxis(negative, positive)` (-1..1) and `getVector(left, right, up,
+  down)` (a 2D vector with a circular deadzone, like `Input.get_vector`).
+- **Who is asking:** `player.input.isActionPressed("attack")` reads only that player's device.
+  `Input.isActionPressed("ui_accept")` reads every device, for menus before anyone has joined.
+- **Aim** isn't an action: the keyboard+mouse player aims at the mouse's ground point, a gamepad
+  player aims with the right stick. `player.input.aim` gives a world-space direction either way, so
+  Dungeon's hero doesn't need to know which.
+- **Rebinding:** the asset holds the defaults; a player's changes are stored with the save data
+  (`DataTarget.player`) as overrides on top of it, and reset to defaults by clearing them.
+- **Editor:** opening a `.inputmap` asset shows an Input Map view: actions, their events, "press a
+  key or button to add it", deadzone. The project settings view gets an asset field for it.
+- **Phase 1 hook:** a player's action state each frame is a few bytes (a bit per button action, a
+  byte per strength, two for aim), which is what clients send to the host.
+
+## 3. Players (engine, Wren)
+
+- `Players.list`, `Players.count`, `Players.max` (project setting, 4 for Dungeon).
+- **Joining:** the first player gets keyboard+mouse or whichever device is used first. While the
+  game allows joining (`Players.joining = true`, e.g. on the hero select screen), pressing
+  `ui_accept` on an unused device adds a player bound to it. `Players.onJoined`, `onLeft`.
+- **Leaving and unplugging:** a player whose pad is unplugged keeps their slot; the game gets
+  `Players.onDeviceLost(player)` (Dungeon pauses and shows "reconnect pad or press to continue with
+  another device"). The next unused device that presses `ui_accept` takes it over.
+- Each player has `index`, `device`, `input`, `color`, and (phase 1) `peer` and `isLocal`.
+
+## 4. Dungeon local co-op
+
+Dungeon assumes one player today: `GameState.player`, `GameState.hero`, global health, potions and
+gold, a camera with one target, `player.wren` reading the keyboard and mouse directly.
+
+- **Input:** `player.wren` reads its player's actions and `input.aim` instead of keys and the mouse;
+  all of Dungeon's controls go into `dungeon.inputmap`.
+- **Players:** `GameState.players` replaces `GameState.player`; each player picks a hero on the select
+  screen ("press A to join"). Health and potions per player.
+- **Camera:** one shared screen. It frames every living hero, zooms out up to a limit, and heroes
+  can't walk off it (a leash that holds them at the edge).
+- **Aiming with a stick:** right stick aims, with light aim assist towards the nearest enemy in the
+  cone; each player's reticle in their colour.
+- **Enemies:** pick the nearest or most threatening hero instead of the one player; waves and boss
+  health scale with the player count.
+- **Death:** a downed hero can be revived by another standing next to them for a few seconds; the
+  run ends when everyone is down.
+- **HUD and menus:** a small health and potion panel per player in their corner; menus driven by
+  `ui_*` actions so any pad can work them; pause from any player.
+
+## Phase 0 milestones (one person, rough)
+
+1. Several gamepads, embedded controller database, rumble, script API — 2–3 days
+2. Input map: the asset, queries, per-player and any-device reads, aim, rebinding overrides — 3–4 days
+3. Input Map editor view and the project setting — 2–3 days
+4. Players: joining, device loss, script API — 2 days
+5. Dungeon co-op: input map, players, hero select, camera, stick aim, enemy targeting, revive, HUD,
+   menus — 2–3 weeks
+
+About 4–5 weeks.
+
+# Phase 1: networking
+
+## Topology and how players travel
+
+- **Host-authoritative.** The host runs the game. Each peer joins with its list of local players;
+  the host assigns them player slots (the max counts players across all peers, not peers).
+- **Input forwarding:** every frame, each client sends the action state of its local players to the
+  host (unreliable, with the last few frames repeated so one lost packet costs nothing). On the
+  host, a remote player's `input` is fed from those messages instead of a device: the same
+  `isActionPressed` / `getVector` / `aim` calls work.
+- **State back:** the host sends what clients need to draw the game (phase 1: RPCs for events and a
+  simple transform stream for moving objects; proper state sync and smoothing are a later phase).
+- **Mixed games:** a host with keyboard+mouse and a pad plus one online peer with a pad is three
+  players. Peer ids: host = 1, like Godot.
+
+## Transports shaped like EOS and Steam
+
+EOS P2P (`EOS_P2P_SendPacket` / `ReceivePacket`) and Steam (`ISteamNetworkingMessages`) work the
+same way, so the engine's transport interface copies that model and the LAN transport imitates it:
+
+| | EOS P2P | Steam Networking Messages | Gauntlet `Transport` |
+|---|---|---|---|
+| Who | `EOS_ProductUserId` | `SteamNetworkingIdentity` | `PeerAddress` (opaque string: user id, or `ip:port` on LAN) mapped to a small `PeerId` |
+| Session | connection request → `AcceptConnection` | session request → `AcceptSessionWithUser` | `IncomingRequest` event → `Accept` / `Reject` |
+| Delivery | UnreliableUnordered, ReliableUnordered, ReliableOrdered | Unreliable, Reliable (ordered) | `UnreliableUnordered`, `ReliableUnordered`, `ReliableOrdered` (Steam maps both reliable kinds to Reliable) |
+| Channels | `u8` channel | `int` channel | `u8` channel |
+| Size | 1170 bytes per packet | ~1200 unreliable, 512 KB reliable | 1170 bytes per message (the smallest); the Network layer splits bigger reliable messages |
+| Receive | poll per frame | poll per channel per frame | `Poll()` once per frame, main thread |
+| Topology | any peer to any peer, relays through NAT | same | peer to peer; the game layer picks the topology |
+| Finding games | Lobbies / Sessions | Steam lobbies | separate `Matchmaking` interface (LAN: broadcast discovery), not part of `Transport` |
+
+```cpp
+using PeerId = u32;
+enum class Reliability : u8 { UnreliableUnordered, ReliableUnordered, ReliableOrdered };
+
+struct TransportEvent
+{
+	enum class Type : u8 { IncomingRequest, Connected, Disconnected, Message };
+	Type type;
+	PeerId peer;
+	u8 channel = 0;
+	List<u8> data;           // Message only
+	String reason;           // Disconnected only
+};
+
+class Transport
+{
+public:
+	static constexpr u32 MaxMessageSize = 1170;
+
+	virtual ~Transport() = default;
+	virtual bool Start(const TransportConfig& config) = 0;   // bind / sign in; LAN: port
+	virtual void Stop() = 0;
+
+	virtual PeerId Connect(const String& address) = 0;      // sends a connection request
+	virtual void Accept(PeerId peer) = 0;
+	virtual void Close(PeerId peer) = 0;
+
+	virtual bool Send(PeerId peer, u8 channel, Reliability reliability, const u8* data, u32 size) = 0;
+	virtual void Poll(List<TransportEvent>& events) = 0;
+	virtual void Flush() = 0;
+
+	virtual String GetAddress(PeerId peer) const = 0;
+	virtual f32 GetPing(PeerId peer) const = 0;
+};
+```
+
+Transports register by name (`Network::RegisterTransport("lan", ...)`), the project setting
+`"Network Transport"` picks one, and EOS and Steam sit behind CMake options
+(`GAUNTLET_NETWORK_EOS`, `GAUNTLET_NETWORK_STEAM`) so builds without those SDKs still work.
+
+## LAN transport: SDL_net + a small reliability layer
+
+SDL_net is **2.2.0, the copy devl uses**, in `engine/extern/SDL2_net` (already added on this
+branch): the official Windows development package (`SDL2_net.dll` ships next to `SDL2.dll`), and its
+source, which Linux builds into the executables so players need no extra package. SDL_net only
+wraps sockets (`SDLNet_UDP_Open/Send/Recv`, `SDLNet_ResolveHost`, IPv4), so the LAN transport adds
+what EOS and Steam do for us:
+
+- **Connection handshake:** request (with protocol version and a random salt) → the `IncomingRequest`
+  event → accept/reject reply → connected. Keepalives every 250 ms, timeout after 5 s, explicit
+  disconnect message.
+- **Packet header:** salt, sequence number, latest ack + 32-bit ack bitfield (each packet acks the
+  last 33 received), then one or more messages `[channel][reliability][message id][size][bytes]`.
+- **Reliable:** kept until acked, resent after ~1.5 × round-trip time; ping comes from the acks.
+- **Ordered:** per channel, out-of-order reliable messages wait until the gap is filled.
+- **Unreliable:** sent once, dropped if late.
+- **Testing aids:** optional simulated loss, latency and jitter (settings and command line), so the
+  reliability layer gets exercised on one PC.
+
+## Network module
+
+- `Network::Host(maxPlayers)`, `Join(address)`, `Leave()`, `IsActive`, `IsServer`, `LocalPeer`, `Peers`.
+- **Frame loop** (`game_runtime.cpp`, `editor_runtime.cpp`): `Network::Poll()` after `Input::Poll()`,
+  `Network::Flush()` after `Script::Update()`; leave on editor stop-play, script reload and shutdown.
+- **Command line:** `--host`, `--join <address>`, `--net-sim loss=5,latency=80` for two copies on one PC.
+- **Joining:** the joiner sends the engine version, project version, a hash of every RPC signature,
+  the input map's action list and its local players; the host rejects mismatches with a reason or
+  when there are no free player slots, then tells everyone who is in.
+- **Messages:** `[kind][...]`, kinds: join, peer and player list, player input, rpc (later spawn, sync).
+- **RPC arguments:** null, bool, number, string, list, map, Vec2/3/4, Quat, GameObject and Entity
+  (as their netId). Anything else is a script error at the call.
+
+## Network ids and authority
+
+- `netId` on every GameObject. Scene objects: from their order in the scene file (same file
+  everywhere, checked by a scene hash). Objects spawned during play: phase 1 has
+  `Network.reserveId()` on the host, sent in an RPC; automatic spawn replication is later.
+- `authority` peer on each object, the host by default.
+- Static methods marked `#!rpc` give game-wide messages (start game, chat) with no GameObject.
+
+## Script API
+
+```wren
+import "network" for Network
+
+class Hero is GameObject {
+  #!rpc(mode = "authority", reliability = "unreliable")
+  syncAim(x, z) { ... }
+
+  #!rpc(mode = "any", reliability = "reliable", callLocal = true, channel = 1)
+  pickUp(item) { ... }            // item is a GameObject, sent as its netId
+
+  update() {
+    if (isAuthority) rpc("syncAim", [_aim.x, _aim.z])
+  }
+}
+
+Network.host()   Network.join("192.168.1.20:7777")   Network.leave()
+Network.isServer  Network.localPeer  Network.peers  Network.remoteSender   // inside an rpc
+Network.onPeerJoined = Fn.new {|peer| ... }   onPeerLeft   onJoinFailed
+GameObject: rpc(name, args)  rpcId(peer, name, args)  isAuthority  authority  authority=(peer)  netId
+Player: peer  isLocal
+```
+
+- `mode`: `authority` (only the object's authority may call it; the default) or `any`. The receiver
+  rejects calls that break it and logs them.
+- `reliability`: `unreliable`, `reliable` (ordered, the default) or `reliable_unordered`.
+- `callLocal`: also run it on the caller.
+- Read like `#!property` (`ReadPropertyDecls` in `script.cpp`) into `GameObjectMetaData::rpcs`.
+  Wren methods differ by arity, so the attribute marks one signature and `rpc("name", args)` picks
+  it by argument count. Each RPC's index is its place in the sorted signature list, the same on
+  every peer.
+
+## Tests and tools
+
+- The repository's first ctest tests (`engine/tests`): input map loading and queries, argument
+  encoding round trip, reliability layer under simulated loss and reordering, join rejected on a
+  mismatch, RPC delivery and mode rejection between two LAN transports on 127.0.0.1. CI's Test step
+  runs them on both platforms.
+- Network overlay: peers, players, ping, packet loss, bytes per second, last rejected RPC.
+
+## Phase 1 milestones (one person, rough)
+
+1. `Transport` interface, LAN transport with handshake and reliability, simulated loss, tests — 5–6 days
+2. Network module, frame-loop hooks, command line, join checks, peer and player lists — 3–4 days
+3. Input forwarding for remote players, transform stream — 3–4 days
+4. `#!rpc` attributes, netId and authority, the Wren `network` module — 3–4 days
+5. Dungeon online: host/join menu, remote heroes, events as RPCs, overlay — 1–2 weeks
+
+About 4–5 weeks.
+
+## Open questions
+
+- Dungeon co-op: shared gold, or each player's own? Revive (as above) or spectate until the next wave?
+- Max players: 4?
