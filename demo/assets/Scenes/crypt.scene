@@ -38181,16 +38181,271 @@
                 "folder": "Props"
             },
             {
-                "name": "DressSocket",
-                "className": "DressSocket",
+                "name": "GenDoorway",
+                "className": "StaticModel",
                 "entity": {
-                    "id": 7400000000000000328
+                    "id": 7400000000000000367
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484848,
+                            "id": 2147484887,
+                            "data": {
+                                "position": {
+                                    "x": 8.0,
+                                    "y": 0.0,
+                                    "z": 24.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 0.01,
+                                    "y": 0.01,
+                                    "z": 0.01
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484888,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/wall_doorway_wall_doorway_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484889,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484890,
+                            "data": {
+                                "shape": {
+                                    "value0": 4
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": true,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Level/Walls"
+            },
+            {
+                "name": "CellGate",
+                "className": "Gate",
+                "entity": {
+                    "id": 7400000000000000368
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484891,
+                            "data": {
+                                "position": {
+                                    "x": 8.0,
+                                    "y": 0.0,
+                                    "z": 24.0
+                                },
+                                "rotation": {
+                                    "x": -0.7071067811865476,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 0.7071067811865476
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484892,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/wall_doorway_wall_doorway_door_1.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484893,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484894,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 1.0,
+                                    "y": 0.3,
+                                    "z": 2.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "startOpen",
+                        "value": {
+                            "x": 1.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    }
+                ],
+                "folder": "Gameplay"
+            },
+            {
+                "name": "Ambush:CellGate",
+                "className": "Ambush",
+                "entity": {
+                    "id": 7400000000000000369
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484895,
+                            "data": {
+                                "position": {
+                                    "x": 4.0,
+                                    "y": 0.0,
+                                    "z": 32.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Gameplay"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000370
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484896,
                             "data": {
                                 "position": {
                                     "x": 13.5,
@@ -38231,13 +38486,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000329
+                    "id": 7400000000000000371
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484849,
+                            "id": 2147484897,
                             "data": {
                                 "position": {
                                     "x": 2.5,
@@ -38278,13 +38533,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000330
+                    "id": 7400000000000000372
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484850,
+                            "id": 2147484898,
                             "data": {
                                 "position": {
                                     "x": 12.334256184719631,
@@ -38325,13 +38580,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000331
+                    "id": 7400000000000000373
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484851,
+                            "id": 2147484899,
                             "data": {
                                 "position": {
                                     "x": 28.603033108794282,
@@ -38372,13 +38627,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000332
+                    "id": 7400000000000000374
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484852,
+                            "id": 2147484900,
                             "data": {
                                 "position": {
                                     "x": 45.5,
@@ -38419,13 +38674,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000333
+                    "id": 7400000000000000375
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484853,
+                            "id": 2147484901,
                             "data": {
                                 "position": {
                                     "x": 2.5,
@@ -38466,13 +38721,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000334
+                    "id": 7400000000000000376
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484854,
+                            "id": 2147484902,
                             "data": {
                                 "position": {
                                     "x": 16.0,
@@ -38523,13 +38778,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000335
+                    "id": 7400000000000000377
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484855,
+                            "id": 2147484903,
                             "data": {
                                 "position": {
                                     "x": 45.5,
@@ -38570,13 +38825,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000336
+                    "id": 7400000000000000378
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484856,
+                            "id": 2147484904,
                             "data": {
                                 "position": {
                                     "x": 13.5,
@@ -38617,13 +38872,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000337
+                    "id": 7400000000000000379
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484857,
+                            "id": 2147484905,
                             "data": {
                                 "position": {
                                     "x": 18.5,
@@ -38664,13 +38919,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000338
+                    "id": 7400000000000000380
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484858,
+                            "id": 2147484906,
                             "data": {
                                 "position": {
                                     "x": 39.51386043340789,
@@ -38711,13 +38966,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000339
+                    "id": 7400000000000000381
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484859,
+                            "id": 2147484907,
                             "data": {
                                 "position": {
                                     "x": 45.5,
@@ -38758,18 +39013,18 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000340
+                    "id": 7400000000000000382
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484860,
+                            "id": 2147484908,
                             "data": {
                                 "position": {
-                                    "x": 6.5,
+                                    "x": 18.5,
                                     "y": 0.0,
-                                    "z": 20.0
+                                    "z": 21.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -38797,16 +39052,6 @@
                             "w": 0.0
                         },
                         "text": "wall"
-                    },
-                    {
-                        "name": "narrow",
-                        "value": {
-                            "x": 1.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": ""
                     }
                 ],
                 "folder": "Dressing"
@@ -38815,70 +39060,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000341
+                    "id": 7400000000000000383
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484861,
-                            "data": {
-                                "position": {
-                                    "x": 9.5,
-                                    "y": 0.0,
-                                    "z": 20.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": -0.7071067811865476,
-                                    "z": 0.0,
-                                    "w": 0.7071067811865476
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "wall"
-                    },
-                    {
-                        "name": "narrow",
-                        "value": {
-                            "x": 1.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": ""
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
-                    "id": 7400000000000000342
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484862,
+                            "id": 2147484909,
                             "data": {
                                 "position": {
                                     "x": 31.570147497473087,
@@ -38919,13 +39107,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000343
+                    "id": 7400000000000000384
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484863,
+                            "id": 2147484910,
                             "data": {
                                 "position": {
                                     "x": 35.806791333183796,
@@ -38966,13 +39154,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000344
+                    "id": 7400000000000000385
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484864,
+                            "id": 2147484911,
                             "data": {
                                 "position": {
                                     "x": 40.771751837654804,
@@ -39013,13 +39201,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000345
+                    "id": 7400000000000000386
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484865,
+                            "id": 2147484912,
                             "data": {
                                 "position": {
                                     "x": 45.5,
@@ -39060,13 +39248,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000346
+                    "id": 7400000000000000387
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484866,
+                            "id": 2147484913,
                             "data": {
                                 "position": {
                                     "x": 18.5,
@@ -39107,13 +39295,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000347
+                    "id": 7400000000000000388
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484867,
+                            "id": 2147484914,
                             "data": {
                                 "position": {
                                     "x": 39.51821950254026,
@@ -39154,13 +39342,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000348
+                    "id": 7400000000000000389
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484868,
+                            "id": 2147484915,
                             "data": {
                                 "position": {
                                     "x": 45.5,
@@ -39201,13 +39389,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000349
+                    "id": 7400000000000000390
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484869,
+                            "id": 2147484916,
                             "data": {
                                 "position": {
                                     "x": 2.5,
@@ -39248,13 +39436,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000350
+                    "id": 7400000000000000391
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484870,
+                            "id": 2147484917,
                             "data": {
                                 "position": {
                                     "x": 13.5,
@@ -39295,22 +39483,22 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000351
+                    "id": 7400000000000000392
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484871,
+                            "id": 2147484918,
                             "data": {
                                 "position": {
-                                    "x": 2.5,
+                                    "x": 13.5,
                                     "y": 0.0,
-                                    "z": 31.0
+                                    "z": 32.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 0.7071067811865476,
+                                    "y": -0.7071067811865476,
                                     "z": 0.0,
                                     "w": 0.7071067811865476
                                 },
@@ -39342,13 +39530,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000352
+                    "id": 7400000000000000393
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484872,
+                            "id": 2147484919,
                             "data": {
                                 "position": {
                                     "x": 18.5,
@@ -39389,65 +39577,18 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000353
+                    "id": 7400000000000000394
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484873,
-                            "data": {
-                                "position": {
-                                    "x": 40.28200061289502,
-                                    "y": 0.0,
-                                    "z": 31.950752436244326
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "floor"
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
-                    "id": 7400000000000000354
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484874,
+                            "id": 2147484920,
                             "data": {
                                 "position": {
                                     "x": 57.5,
                                     "y": 0.0,
-                                    "z": 31.0
+                                    "z": 33.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
@@ -39483,24 +39624,24 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000355
+                    "id": 7400000000000000395
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484875,
+                            "id": 2147484921,
                             "data": {
                                 "position": {
-                                    "x": 56.676624949444786,
+                                    "x": 2.5,
                                     "y": 0.0,
-                                    "z": 32.761099969413884
+                                    "z": 36.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
                                     "y": 0.7071067811865476,
                                     "z": 0.0,
-                                    "w": -0.7071067811865475
+                                    "w": 0.7071067811865476
                                 },
                                 "scale": {
                                     "x": 1.0,
@@ -39521,7 +39662,7 @@
                             "z": 0.0,
                             "w": 0.0
                         },
-                        "text": "floor"
+                        "text": "wall"
                     }
                 ],
                 "folder": "Dressing"
@@ -39530,24 +39671,24 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000356
+                    "id": 7400000000000000396
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484876,
+                            "id": 2147484922,
                             "data": {
                                 "position": {
-                                    "x": 3.594472568780375,
+                                    "x": 13.5,
                                     "y": 0.0,
-                                    "z": 36.4833764813333
+                                    "z": 35.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 1.0,
+                                    "y": -0.7071067811865476,
                                     "z": 0.0,
-                                    "w": 6.123233995736766e-17
+                                    "w": 0.7071067811865476
                                 },
                                 "scale": {
                                     "x": 1.0,
@@ -39568,7 +39709,7 @@
                             "z": 0.0,
                             "w": 0.0
                         },
-                        "text": "floor"
+                        "text": "wall"
                     }
                 ],
                 "folder": "Dressing"
@@ -39577,13 +39718,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000357
+                    "id": 7400000000000000397
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484877,
+                            "id": 2147484923,
                             "data": {
                                 "position": {
                                     "x": 18.5,
@@ -39624,63 +39765,16 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000358
+                    "id": 7400000000000000398
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484878,
+                            "id": 2147484924,
                             "data": {
                                 "position": {
-                                    "x": 2.55,
-                                    "y": 0.0,
-                                    "z": 41.45
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.9238795325112867,
-                                    "z": 0.0,
-                                    "w": 0.38268343236508984
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "corner"
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
-                    "id": 7400000000000000359
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484879,
-                            "data": {
-                                "position": {
-                                    "x": 12.0,
+                                    "x": 3.0,
                                     "y": 0.0,
                                     "z": 41.5
                                 },
@@ -39718,22 +39812,22 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000360
+                    "id": 7400000000000000399
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484880,
+                            "id": 2147484925,
                             "data": {
                                 "position": {
-                                    "x": 13.5,
+                                    "x": 2.5,
                                     "y": 0.0,
                                     "z": 40.0
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": -0.7071067811865476,
+                                    "y": 0.7071067811865476,
                                     "z": 0.0,
                                     "w": 0.7071067811865476
                                 },
@@ -39765,13 +39859,201 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000361
+                    "id": 7400000000000000400
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484881,
+                            "id": 2147484926,
+                            "data": {
+                                "position": {
+                                    "x": 4.058157322421982,
+                                    "y": 0.0,
+                                    "z": 40.25983029428137
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "floor"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000401
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484927,
+                            "data": {
+                                "position": {
+                                    "x": 13.45,
+                                    "y": 0.0,
+                                    "z": 41.45
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": -0.9238795325112867,
+                                    "z": 0.0,
+                                    "w": 0.38268343236508984
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "corner"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000402
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484928,
+                            "data": {
+                                "position": {
+                                    "x": 25.0,
+                                    "y": 0.0,
+                                    "z": 41.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000403
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484929,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": 0.0,
+                                    "z": 41.5
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 1.0,
+                                    "z": 0.0,
+                                    "w": 6.123233995736766e-17
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "tag",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": "wall"
+                    }
+                ],
+                "folder": "Dressing"
+            },
+            {
+                "name": "DressSocket",
+                "className": "DressSocket",
+                "entity": {
+                    "id": 7400000000000000404
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484930,
                             "data": {
                                 "position": {
                                     "x": 37.0,
@@ -39812,13 +40094,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000362
+                    "id": 7400000000000000405
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484882,
+                            "id": 2147484931,
                             "data": {
                                 "position": {
                                     "x": 40.0,
@@ -39859,13 +40141,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000363
+                    "id": 7400000000000000406
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484883,
+                            "id": 2147484932,
                             "data": {
                                 "position": {
                                     "x": 41.5,
@@ -39906,24 +40188,24 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000364
+                    "id": 7400000000000000407
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484884,
+                            "id": 2147484933,
                             "data": {
                                 "position": {
-                                    "x": 48.0,
+                                    "x": 46.55,
                                     "y": 0.0,
-                                    "z": 41.5
+                                    "z": 41.45
                                 },
                                 "rotation": {
                                     "x": 0.0,
-                                    "y": 1.0,
+                                    "y": 0.9238795325112867,
                                     "z": 0.0,
-                                    "w": 6.123233995736766e-17
+                                    "w": 0.38268343236508984
                                 },
                                 "scale": {
                                     "x": 1.0,
@@ -39944,7 +40226,7 @@
                             "z": 0.0,
                             "w": 0.0
                         },
-                        "text": "wall"
+                        "text": "corner"
                     }
                 ],
                 "folder": "Dressing"
@@ -39953,60 +40235,13 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000365
+                    "id": 7400000000000000408
                 },
                 "components": [
                     {
                         "polymorphic_id": 1,
                         "ptr_wrapper": {
-                            "id": 2147484885,
-                            "data": {
-                                "position": {
-                                    "x": 46.5,
-                                    "y": 0.0,
-                                    "z": 39.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.7071067811865476,
-                                    "z": 0.0,
-                                    "w": 0.7071067811865476
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "wall"
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
-                    "id": 7400000000000000366
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484886,
+                            "id": 2147484934,
                             "data": {
                                 "position": {
                                     "x": 57.45,

@@ -1,6 +1,6 @@
 import "core" for Time
 import "device" for Input, Key, MouseButton, Screen
-import "math" for Math, Vec3, Quat, Mat4
+import "math" for Math, Vec3, Vec4, Quat, Mat4
 import "physics" for Physics, CollisionFlags
 import "graphics" for Graphics
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
@@ -84,6 +84,8 @@ class Player is Character {
         }
 
         if (state != PlayerState.dead && state != PlayerState.hit && _invulnerable <= 0) {
+            // Iron Rind from the merchant takes the edge off every hit.
+            dmg = Math.max(1, (dmg * _member.toughness).round)
             super.getHit(dir, dmg)
             _chain = 0
             _chainTimer = 0
@@ -274,6 +276,45 @@ class Player is Character {
         Sfx.play("pickup")
     }
 
+    // A Fury Draught: more might and quicker feet for a while (GameState.might, moveSpeed).
+    drinkFury() {
+        if (GameState.fury <= 0 || GameState.furious) {
+            Sfx.play("denied", 0.6)
+            return
+        }
+        GameState.fury = GameState.fury - 1
+        GameState.furyTime = 8
+        Fx.glow(transform.position + Vec3.up, Vec4.new(1, 0.3, 0.15, 1), 30)
+        Fx.shake(0.12)
+        Sfx.play("pickup", 0.8)
+        Sfx.at("spell_cast", transform.position, 0.7, 0.6)
+        Director.toast(GameState.coop ? "%(_member): Fury!" : "Fury!")
+    }
+
+    // A Smoke Bomb: every skeleton close by loses sight of the hero.
+    throwSmoke() {
+        if (GameState.smoke <= 0) {
+            Sfx.play("denied", 0.6)
+            return
+        }
+        GameState.smoke = GameState.smoke - 1
+        var at = transform.position
+        Fx.bigDust(at, 50)
+        Fx.emit(at + Vec3.up * 0.6, Vec3.up * 0.4, 3, 40, Vec4.new(0.2, 0.2, 0.24, 0.7), Vec4.new(0.15, 0.15, 0.18, 0), 0.9, 2.2, 0.1, false)
+        Sfx.at("whoosh", at, 1, 0.6)
+        var n = 0
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isBoss && (e.transform.position - at).magnitude < 5) {
+                e.blind(3)
+                n = n + 1
+            }
+        }
+        System.print("Smoke bomb: %(n) lost sight of the hero")
+    }
+
+    // Quicker on their feet while a Fury Draught burns.
+    moveSpeed { super.moveSpeed * (_member.furious ? 1.2 : 1) }
+
     update_input() {
         if (!Director.playing || state == PlayerState.dead) {
             move = Vec3.new(0, 0, 0)
@@ -325,6 +366,8 @@ class Player is Character {
         if (m.justPressed("potion")) {
             drinkPotion()
         }
+        if (m.justPressed("fury")) drinkFury()
+        if (m.justPressed("smoke")) throwSmoke()
 
         var v = m.vector("move_left", "move_right", "move_down", "move_up")
         move = Vec3.new(-v.x, 0, v.y)
@@ -599,6 +642,10 @@ class Player is Character {
         leash()
         super.update()
 
+        if (_member.furious) {
+            _member.furyTime = Math.max(0, _member.furyTime - Time.deltaTime)
+            if (Fx.rng.float() < Time.deltaTime * 14) Fx.ember(transform.position + Vec3.new(Fx.rng.float(-0.4, 0.4), Fx.rng.float(0.3, 1.6), Fx.rng.float(-0.4, 0.4)))
+        }
         _invulnerable = _invulnerable - Time.deltaTime
         _dodgeCooldown = _dodgeCooldown - Time.deltaTime
         _dodgeQueued = _dodgeQueued - Time.deltaTime

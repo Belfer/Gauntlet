@@ -630,7 +630,7 @@ class Director {
 
     // --- Shop ---
 
-    static shopRow { 66 }
+    static shopRow { Shop.items.count > 6 ? 54 : 66 }
     static shopWidth { 620 }
     static shopTop { UI.height * 0.5 - (Shop.items.count * shopRow + 150) * 0.5 }
 
@@ -1280,28 +1280,50 @@ class Director {
         UI.text("x%(GameState.potions)", x + 170, y + 94, 24, Vec4.new(0.6, 1, 0.65, 1), 0)
         UI.text(player != null && !player.aimsWithMouse ? "X" : "Q", x + 296, y + 97, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2), 2)
 
+        // The rest of the belt: Fury Draughts and Smoke Bombs, and the fury burning down.
+        var row = y + 132
+        if (GameState.fury > 0 || GameState.smoke > 0 || GameState.furious) {
+            panel(x, row, 320, 34)
+            if (GameState.furious) {
+                UI.text("FURY", x + 14, row + 7, 17, Vec4.new(1, 0.55, 0.35, 0.95), 0)
+                UI.rect(x + 70, row + 13, 236, 8, Vec4.new(1, 1, 1, 0.1))
+                UI.rect(x + 70, row + 13, 236 * GameState.furyTime / 8, 8, Vec4.new(1, 0.4, 0.2, 0.95))
+            } else {
+                UI.rect(x + 16, row + 9, 12, 16, Vec4.new(1, 0.4, 0.2, GameState.fury > 0 ? 1 : 0.25))
+                UI.text("x%(GameState.fury)", x + 36, row + 5, 20, Vec4.new(1, 0.65, 0.5, GameState.fury > 0 ? 1 : 0.4), 0)
+                var pad = player != null && !player.aimsWithMouse
+                UI.text(pad ? "Y" : "F", x + 130, row + 7, 17, Vec4.new(1, 1, 1, GameState.fury > 0 ? 0.6 : 0.2), 2)
+                UI.rect(x + 166, row + 9, 16, 16, Vec4.new(0.55, 0.55, 0.62, GameState.smoke > 0 ? 1 : 0.25))
+                UI.text("x%(GameState.smoke)", x + 190, row + 5, 20, Vec4.new(0.8, 0.8, 0.88, GameState.smoke > 0 ? 1 : 0.4), 0)
+                UI.text(pad ? "B" : "R", x + 296, row + 7, 17, Vec4.new(1, 1, 1, GameState.smoke > 0 ? 0.6 : 0.2), 2)
+            }
+            row = row + 42
+        }
+
         // Bolts left in the archer's crossbow, or the reload filling up.
-        var perksY = y + 134
+        var perksY = row + 2
         var ammo = player != null ? player.ammo : null
         if (ammo != null) {
-            panel(x, y + 132, 320, 34)
+            panel(x, row, 320, 34)
             if (ammo[2] < 1) {
-                UI.text("RELOADING", x + 14, y + 139, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
-                UI.rect(x + 130, y + 145, 176, 8, Vec4.new(1, 1, 1, 0.1))
-                UI.rect(x + 130, y + 145, 176 * ammo[2], 8, Vec4.new(1, 0.8, 0.45, 0.9))
+                UI.text("RELOADING", x + 14, row + 7, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                UI.rect(x + 130, row + 13, 176, 8, Vec4.new(1, 1, 1, 0.1))
+                UI.rect(x + 130, row + 13, 176 * ammo[2], 8, Vec4.new(1, 0.8, 0.45, 0.9))
             } else {
-                UI.text("BOLTS", x + 14, y + 139, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                UI.text("BOLTS", x + 14, row + 7, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
                 for (i in 0...ammo[1]) {
-                    UI.rect(x + 130 + i * 22, y + 141, 14, 16, Vec4.new(1, 0.85, 0.5, i < ammo[0] ? 0.95 : 0.15))
+                    UI.rect(x + 130 + i * 22, row + 9, 14, 16, Vec4.new(1, 0.85, 0.5, i < ammo[0] ? 0.95 : 0.15))
                 }
             }
-            perksY = y + 178
+            perksY = row + 46
         }
 
         // What the merchant has sold the hero this run.
         var perks = []
         if (GameState.whetstone > 0) perks.add("Might +%(GameState.whetstone * 15)\%")
         if (GameState.vigor > 0) perks.add("Vigor +%(GameState.vigor * 20)")
+        if (GameState.ironRind > 0) perks.add("Rind -%(GameState.ironRind * 10)\%")
+        if (GameState.boneCharm) perks.add("Bone Charm")
         if (GameState.secondWinds > 0) perks.add("Second Wind")
         if (perks.count > 0) UI.text(perks.join("   "), x + 4, perksY, 17, Vec4.new(0.8, 0.6, 1, 0.85), 0)
 
@@ -1403,7 +1425,7 @@ class Director {
         var n = party.count
         var gap = 16
         var pw = Math.min(320, (w - 56 - gap * (n - 1)) / n)
-        var ph = 96
+        var ph = 118
         var py = UI.height - ph - 24
         for (i in 0...n) {
             drawMemberPanel(party[i], 28 + i * (pw + gap), py, pw, ph)
@@ -1448,7 +1470,21 @@ class Director {
         if (m.whetstone > 0) perks.add("M+%(m.whetstone * 15)\%")
         if (m.vigor > 0) perks.add("V+%(m.vigor * 20)")
         if (m.secondWinds > 0) perks.add("2nd")
+        if (m.ironRind > 0) perks.add("R-%(m.ironRind * 10)\%")
+        if (m.boneCharm) perks.add("Charm")
         if (perks.count > 0) UI.text(perks.join(" "), x + w - 12, y + 65, 15, Vec4.new(0.8, 0.6, 1, 0.85), 2)
+        // The rest of the belt: Fury Draughts and Smoke Bombs, or the fury burning down.
+        var row = y + 92
+        if (m.furious) {
+            UI.text("FURY", x + 14, row, 16, Vec4.new(1, 0.55, 0.35, 0.95), 0)
+            UI.rect(x + 64, row + 6, w - 78, 7, Vec4.new(1, 1, 1, 0.1))
+            UI.rect(x + 64, row + 6, (w - 78) * m.furyTime / 8, 7, Vec4.new(1, 0.4, 0.2, 0.95))
+        } else if (m.fury > 0 || m.smoke > 0) {
+            UI.rect(x + 16, row + 2, 10, 14, Vec4.new(1, 0.4, 0.2, m.fury > 0 ? 1 : 0.25))
+            UI.text("x%(m.fury)", x + 32, row - 2, 18, Vec4.new(1, 0.65, 0.5, m.fury > 0 ? 1 : 0.4), 0)
+            UI.rect(x + 100, row + 2, 14, 14, Vec4.new(0.55, 0.55, 0.62, m.smoke > 0 ? 1 : 0.25))
+            UI.text("x%(m.smoke)", x + 120, row - 2, 18, Vec4.new(0.8, 0.8, 0.88, m.smoke > 0 ? 1 : 0.4), 0)
+        }
         // The archer's bolts, or the reload.
         var ammo = hero != null && !down ? hero.ammo : null
         if (ammo != null) {

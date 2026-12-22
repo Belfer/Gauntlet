@@ -139,10 +139,15 @@ class PartyMember {
         _vigor = 0
         _whetstone = 0
         _secondWinds = 0
+        _ironRind = 0
+        _boneCharm = false
+        _fury = 0
+        _smoke = 0
+        _furyTime = 0
         markLevelStart()
     }
 
-    markLevelStart() { _levelStart = [_gold, _potions, _health, _maxHealth, _vigor, _whetstone, _secondWinds] }
+    markLevelStart() { _levelStart = [_gold, _potions, _health, _maxHealth, _vigor, _whetstone, _secondWinds, _ironRind, _boneCharm, _fury, _smoke] }
     restoreLevelStart() {
         var s = _levelStart
         _gold = s[0]
@@ -152,6 +157,11 @@ class PartyMember {
         _vigor = s[4]
         _whetstone = s[5]
         _secondWinds = s[6]
+        _ironRind = s[7]
+        _boneCharm = s[8]
+        _fury = s[9]
+        _smoke = s[10]
+        _furyTime = 0
     }
 
     gold { _gold }
@@ -168,7 +178,24 @@ class PartyMember {
     whetstone=(v) { _whetstone = v }
     secondWinds { _secondWinds }
     secondWinds=(v) { _secondWinds = v }
-    might { 1 + _whetstone * 0.15 }
+    // Whetstones, and a Fury Draught while it burns.
+    might { 1 + _whetstone * 0.15 + (_furyTime > 0 ? 0.5 : 0) }
+    // Iron Rind plates bought (each: hits taken land 10% softer), and what hits are multiplied by.
+    ironRind { _ironRind }
+    ironRind=(v) { _ironRind = v }
+    toughness { [1, 0.9, 0.81][_ironRind] }
+    // Bone Charm: every skeleton they fell drops one more coin.
+    boneCharm { _boneCharm }
+    boneCharm=(v) { _boneCharm = v }
+    // Consumables on the belt besides potions: Fury Draughts and Smoke Bombs.
+    fury { _fury }
+    fury=(v) { _fury = v }
+    smoke { _smoke }
+    smoke=(v) { _smoke = v }
+    // Seconds of fury left: more might, quicker feet.
+    furyTime { _furyTime }
+    furyTime=(v) { _furyTime = v }
+    furious { _furyTime > 0 }
 
     toString { name }
 }
@@ -404,8 +431,24 @@ class GameState {
     static vigor=(v) { acting.vigor = v }
     static whetstone { acting.whetstone }
     static whetstone=(v) { acting.whetstone = v }
-    // What the hero's hits are multiplied by.
+    // What the hero's hits are multiplied by: whetstones, and a Fury Draught while it burns.
     static might { acting.might }
+    // Iron Rind plates bought, and what hits taken are multiplied by.
+    static ironRind { acting.ironRind }
+    static ironRind=(v) { acting.ironRind = v }
+    static toughness { acting.toughness }
+    // Bone Charm: every skeleton that falls drops one more coin.
+    static boneCharm { acting.boneCharm }
+    static boneCharm=(v) { acting.boneCharm = v }
+    // Consumables on the belt besides potions: Fury Draughts and Smoke Bombs.
+    static fury { acting.fury }
+    static fury=(v) { acting.fury = v }
+    static smoke { acting.smoke }
+    static smoke=(v) { acting.smoke = v }
+    // Seconds of fury left: more might, quicker feet.
+    static furyTime { acting.furyTime }
+    static furyTime=(v) { acting.furyTime = v }
+    static furious { acting.furious }
     // Second winds carried: the next killing blow leaves the hero at half health instead.
     static secondWinds { acting.secondWinds }
     static secondWinds=(v) { acting.secondWinds = v }
