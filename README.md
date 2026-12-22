@@ -58,7 +58,7 @@ Dungeon shows these off:
 | R / Enter | Retry after death |
 | `` ` `` (backquote) | Cheat console, game paused: `help`, `campaigns`, `warp vaults 2`, `god`, `killall`, `aerie` (the final boss), `runs 2` (the next Sanctum is the boss run), `warp deep 1`, `win` (finish the level), `hero highlander` (swap hero on the spot), `goto secret` (move next to a named object), `gold 300`... Esc closes |
 
-Typing a cheat code as a word during play also works. `vaults` opens the Forgotten Vaults, a hidden three-level campaign outside the main one (`homeward` leads back). In play they are found through loose stones in the east wall of the Crypt's last room: dust trickles from the cracks, and behind it a stair leads down. The other codes are in `demo/assets/Scripts/cheats.wren`.
+Typing a cheat code as a word during play also works. `vaults` opens the Forgotten Vaults, a hidden three-level side quest: two vaults, then the Bone Pit, where five waves of the horde pour out of the walls. Surviving it leads back to the story level after the one the vaults were entered from (`homeward` gives up and goes to the Great Hall). In play they are found through loose stones in the east wall of the Crypt's last room: dust trickles from the cracks, and behind it a stair leads down. The other codes are in `demo/assets/Scripts/cheats.wren`.
 
 | Editor | |
 |---|---|

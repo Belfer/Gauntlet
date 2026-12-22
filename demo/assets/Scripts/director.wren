@@ -104,6 +104,7 @@ class Director {
     static completeLevel() {
         if (__state != "play") return
         if (GameState.inTraining) return finishTraining()
+        if (GameState.inVaults && GameState.isLastLevel) return leaveVaults()
 
         if (GameState.isLastLevel) {
             System.print("Victory in %(GameState.time.round) s")
@@ -136,10 +137,8 @@ class Director {
     // Loads a level of any campaign (a Level from GameState.campaigns), e.g. a cheat warp.
     static warpTo(level) {
         if (__state == "fadeOut" || __state == "loading") return
+        if (GameState.campaignById("vaults").levels.contains(level)) GameState.leaveForVaults()
         keepHealth()
-        for (m in GameState.party) {
-            if (m.health <= 0) m.health = 100  // warping out of death
-        }
         Time.scale = 0
         __targetLevel = level
         __state = "fadeOut"
@@ -459,8 +458,7 @@ class Director {
         load(GameState.level)
     }
 
-    // A new run from the hero picker (or the title, with menu "title"): the story's first
-    // level, or the hidden vaults' when one of those was just won.
+    // A new run from the hero picker (or the title, with menu "title"): the story's first level.
     static restartRun() { restartRun("select") }
     static restartRun(menu) {
         Sfx.play("confirm")
@@ -468,7 +466,6 @@ class Director {
         __trainOnly = false
         __menu = menu
         __menuPick = 0
-        var vaults = GameState.campaign.id == "vaults" && !GameState.onAerie
         // The title starts over with one player; the hero picker keeps who has joined.
         if (menu == "title") leaveParty()
         GameState.resetRun()
@@ -477,7 +474,18 @@ class Director {
         __ready = {}
         var next = GameState.untriedHero
         __pick = next != null && !GameState.ascends ? GameState.heroes.indexOf(next) : 0
-        load(GameState.campaignById(vaults ? "vaults" : "main").levels[0])
+        load(GameState.campaignById("main").levels[0])
+    }
+
+    // The last vault is won: the hero climbs back out to the story, keeping what they found.
+    static leaveVaults() {
+        var back = GameState.vaultReturn
+        GameState.vaultReturn = null
+        System.print("Vaults complete, back to %(back.title)")
+        keepHealth()
+        Sfx.stinger("level_complete")
+        toast("You climb out of the Forgotten Vaults")
+        load(back)
     }
 
     // --- Training ---
@@ -530,6 +538,16 @@ class Director {
         } else if (__state == "loading") {
             drawLoading()
             __loadFrames = __loadFrames + 1
+            // A warp out of death (the console) starts the heroes whole. Done here, once the
+            // fallen heroes are gone: until then they keep writing their 0 back to the party.
+            if (__loadFrames > 2) {
+                for (m in GameState.party) {
+                    if (m.health <= 0) {
+                        m.health = m.maxHealth
+                        if (m.obj != null) m.obj.health = m.maxHealth
+                    }
+                }
+            }
             // Draw one frame of the loading screen before the (blocking) load starts.
             if (__loadFrames == 2) {
                 GameState.clearScene()
