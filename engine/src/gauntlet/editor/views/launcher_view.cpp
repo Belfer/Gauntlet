@@ -267,7 +267,10 @@ String LauncherView::Present()
 				ImGui::PopStyleColor();
 				if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 					ImGui::SetTooltip("Remove from the list");
-				ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + rowHeight + ImGui::GetStyle().ItemSpacing.y));
+				// Back to the row's bottom edge; the empty Dummy adds the item spacing, as the
+				// Selectable would, and keeps ImGui from flagging a cursor move past the content.
+				ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + rowHeight));
+				ImGui::Dummy(ImVec2(0, 0));
 			}
 			ImGui::PopID();
 		}
