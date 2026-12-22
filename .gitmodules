@@ -51,3 +51,6 @@
 	path = engine/extern/wren
 	url = https://github.com/Belfer/wren.git
 	branch = debugger-hooks
+[submodule "engine/extern/recastnavigation"]
+	path = engine/extern/recastnavigation
+	url = https://github.com/recastnavigation/recastnavigation.git

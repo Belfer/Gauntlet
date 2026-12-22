@@ -6,7 +6,7 @@ import "fx" for Fx
 import "math" for Math
 import "dressing" for Dresser
 
-// Graphics settings for slower machines, chosen in the Settings menu (title screen and pause
+// Graphics and display settings, chosen in the Settings menu (title screen and pause
 // menu, see Director) and kept in the player's save. Each option is a list of choices; the
 // preset sets the four quality ones at once, and reads "Custom" once one is changed by hand.
 class Settings {
@@ -19,7 +19,8 @@ class Settings {
             ["Bloom", "Bloom", ["Off", "On"], 1, "The glow around fire, magic and bright lights."],
             ["Particles", "Particles", ["Low", "Medium", "High"], 2, "Embers, sparks, dust and smoke."],
             ["Detail", "Detail", ["Low", "Medium", "High"], 2, "Clutter around the levels: candles, crates, shelves, rubble."],
-            ["VSync", "VSync", ["Off", "On"], 1, "Waits for the screen's refresh: no tearing, but caps the frame rate."]
+            ["VSync", "VSync", ["Off", "On"], 1, "Waits for the screen's refresh: no tearing, but caps the frame rate."],
+            ["Fullscreen", "Fullscreen", ["Off", "On"], 0, "Fills the whole screen. In the editor the game stays in its Game panel."]
         ]
     }
 
@@ -116,5 +117,6 @@ class Settings {
         Fx.particleScale = [0.35, 0.65, 1][value(4)]
         Dresser.detail = value(5)
         Screen.vsync = value(6) == 1
+        Screen.fullscreen = value(7) == 1
     }
 }

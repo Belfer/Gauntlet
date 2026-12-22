@@ -16,6 +16,7 @@
 #include <gauntlet/engine/modules/window.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
 #include <gauntlet/engine/modules/physics.hpp>
+#include <gauntlet/engine/modules/navigation.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/engine/modules/imgui.hpp>
@@ -169,6 +170,8 @@ bool Runtime::Initialize()
 
 	Physics::Initialize();
 	Audio::Initialize();
+	// The navigation mesh is saved in the scene, and rebuilt on load only if the level changed.
+	Scene::RegisterPayload("navmesh", { Navigation::SaveCache, Navigation::LoadCache });
 
 	Module::Initialize();
 	Script::Initialize();
@@ -202,6 +205,7 @@ void Runtime::Shutdown()
 	// context and the audio device still exist (Mesa crashes on GL calls without a context).
 	ResourceManager::Shutdown();
 	Graphics::Shutdown();
+	Navigation::Shutdown();
 	Physics::Shutdown();
 	Audio::Shutdown();
 	Input::Shutdown(Window::GetDevicePtr());

@@ -38,6 +38,12 @@ class Enemy is Character {
 
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
+        // A body on the floor doesn't block the hero (the boss can rise again: solid once more).
+        if (newState == EnemyState.dead) {
+            controller.solid = false
+        } else if (oldState == EnemyState.dead) {
+            controller.solid = true
+        }
     }
 
     // Health bar placement and style, read by the HUD.
@@ -89,7 +95,17 @@ class Enemy is Character {
 
     update_idle() {}
 
+    // Blinded by a smoke bomb: forgets the hero and can't find them again for a while. A hit
+    // still gives the hero away.
+    blinded { _blind != null && _blind > 0 }
+    blind(seconds) {
+        _blind = seconds
+        target = null
+        if (state == EnemyState.seeking || state == EnemyState.attack || state == EnemyState.fleeing) state = EnemyState.roaming
+    }
+
     update_roaming() {
+        if (blinded) return
         var origin = transform.position
         // The cast below only reaches seekDistance (plus its radius): skip it, and the garbage it
         // makes, while the hero is farther away than that.
@@ -138,6 +154,7 @@ class Enemy is Character {
     update() {
         super.update()
 
+        if (_blind != null && _blind > 0) _blind = _blind - Time.deltaTime
         // The hero can be swapped on the start screen: drop a target that is gone.
         if (target != null && !target.isValid) target = null
 

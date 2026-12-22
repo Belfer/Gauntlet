@@ -5,7 +5,7 @@ import "fx" for Fx, Sfx
 // What the merchant sells (Merchant in deep.wren; the Director draws the shop). Gold from
 // chests and skeletons buys potions and healing, and upgrades that last the rest of the run.
 class Shop {
-    static items { ["potion", "mend", "vigor", "whetstone", "wind"] }
+    static items { ["potion", "mend", "vigor", "rind", "whetstone", "charm", "wind", "fury", "smoke"] }
 
     static name(item) {
         return {
@@ -13,7 +13,11 @@ class Shop {
             "mend": "Mend",
             "vigor": "Vigor",
             "whetstone": "Whetstone",
-            "wind": "Second Wind"
+            "wind": "Second Wind",
+            "rind": "Iron Rind",
+            "charm": "Bone Charm",
+            "fury": "Fury Draught",
+            "smoke": "Smoke Bomb"
         }[item]
     }
 
@@ -23,6 +27,10 @@ class Shop {
         if (item == "vigor") return "+20 most health, and heals 20. (%(GameState.vigor) of 3)"
         if (item == "whetstone") return "Every hit lands 15\% harder. (%(GameState.whetstone) of 3)"
         if (item == "wind") return "The next killing blow leaves you at half health instead."
+        if (item == "rind") return "Every hit you take lands 10\% softer. (%(GameState.ironRind) of 2)"
+        if (item == "charm") return "Every skeleton you fell drops one more coin. Pays off over a long run."
+        if (item == "fury") return "F drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
+        if (item == "smoke") return "R throws it: the dead around you lose sight of you. (%(GameState.smoke) carried)"
         return ""
     }
 
@@ -33,6 +41,10 @@ class Shop {
         if (item == "vigor") return GameState.vigor < 3 ? [30, 55, 90][GameState.vigor] : null
         if (item == "whetstone") return GameState.whetstone < 3 ? [35, 65, 100][GameState.whetstone] : null
         if (item == "wind") return 70
+        if (item == "rind") return GameState.ironRind < 2 ? [40, 80][GameState.ironRind] : null
+        if (item == "charm") return GameState.boneCharm ? null : 45
+        if (item == "fury") return 20
+        if (item == "smoke") return 18
         return null
     }
 
@@ -45,6 +57,9 @@ class Shop {
         if (item == "potion" && GameState.potions >= 9) return "BELT FULL"
         if (item == "mend" && p != null && p.health >= GameState.maxHealth) return "UNHURT"
         if (item == "wind" && GameState.secondWinds > 0) return "CARRIED"
+        if (item == "charm" && (GameState.isLastLevel || GameState.onAerie)) return "TOO LATE"
+        if (item == "fury" && GameState.fury >= 3) return "BELT FULL"
+        if (item == "smoke" && GameState.smoke >= 3) return "BELT FULL"
         return null
     }
 
@@ -70,6 +85,14 @@ class Shop {
             GameState.whetstone = GameState.whetstone + 1
         } else if (item == "wind") {
             GameState.secondWinds = GameState.secondWinds + 1
+        } else if (item == "rind") {
+            GameState.ironRind = GameState.ironRind + 1
+        } else if (item == "charm") {
+            GameState.boneCharm = true
+        } else if (item == "fury") {
+            GameState.fury = GameState.fury + 1
+        } else if (item == "smoke") {
+            GameState.smoke = GameState.smoke + 1
         }
         if (p != null) GameState.health = p.health
         Sfx.play("coins")
