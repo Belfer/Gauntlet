@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
@@ -35,7 +36,12 @@ namespace
 	constexpr u32 SEARCH_EVERY_MS = 3000;
 	constexpr const char* GAME_KEY = "gauntlet_game";
 
+	constexpr u32 FAREWELL_WAIT_MS = 500;
+
 	bool s_steamReady = false;
+	// Players told goodbye by Stop: ShutdownSteam waits a moment for those messages to arrive,
+	// since Steam sends them in the background and shutting Steam down drops what's still queued.
+	std::vector<u64> s_farewells;
 
 	u64 NowMs()
 	{
@@ -109,6 +115,22 @@ void SteamTransport::ShutdownSteam()
 {
 	if (!s_steamReady)
 		return;
+	// Wait (briefly) until every goodbye is sent and acknowledged, so the other players hear
+	// "the host ended the game" rather than timing out.
+	const u64 start = NowMs();
+	while (!s_farewells.empty() && Since(NowMs(), start) < FAREWELL_WAIT_MS)
+	{
+		SteamAPI_RunCallbacks();
+		s_farewells.erase(std::remove_if(s_farewells.begin(), s_farewells.end(), [](u64 steamId) {
+			SteamNetConnectionRealTimeStatus_t status{};
+			const ESteamNetworkingConnectionState state = SteamNetworkingMessages()->GetSessionConnectionInfo(Identity(steamId), nullptr, &status);
+			const bool open = state == k_ESteamNetworkingConnectionState_Connecting || state == k_ESteamNetworkingConnectionState_FindingRoute || state == k_ESteamNetworkingConnectionState_Connected;
+			return !open || status.m_cbPendingReliable + status.m_cbSentUnackedReliable == 0;
+		}), s_farewells.end());
+		if (!s_farewells.empty())
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+	}
+	s_farewells.clear();
 	SteamAPI_Shutdown();
 	s_steamReady = false;
 }
@@ -481,6 +503,7 @@ void SteamTransport::Stop()
 		for (auto& [id, peer] : m->peers)
 		{
 			m->SendHandshake(peer, peer.state == Impl::Peer::State::Pending ? REFUSE : BYE, "closed");
+			s_farewells.push_back(peer.steamId);
 		}
 		// Not CloseSessionWithUser: that would drop the goodbyes. Steam closes idle sessions itself.
 	}
@@ -524,6 +547,7 @@ void SteamTransport::Close(PeerId id)
 	if (it == m->peers.end())
 		return;
 	m->SendHandshake(it->second, it->second.state == Impl::Peer::State::Pending ? REFUSE : BYE, "refused");
+	s_farewells.push_back(it->second.steamId);
 	m->Remove(id);
 }
 
