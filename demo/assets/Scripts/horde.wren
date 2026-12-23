@@ -4,6 +4,7 @@ import "graphics" for UI
 import "framework" for GameObject, Transform, Light
 import "gamestate" for GameState
 import "online" for Online
+import "network" for Network
 import "fx" for Fx, Sfx
 import "director" for Director
 import "enemy" for EnemyState
@@ -43,6 +44,8 @@ class Horde {
         __banner = 99
         __fresh = []
         __cleared = false
+        __queued = 0
+        __syncClock = 0
     }
 
     static addGate(g) { __gates.add(g) }
@@ -52,7 +55,7 @@ class Horde {
     static cleared { __cleared }
 
     static update() {
-        if (Online.puppet) return
+        if (Online.puppet) return follow()
         var s = Director.state
         if (s == "loading" || s == "fadeOut") {
             if (__state != "idle") reset()
@@ -69,7 +72,44 @@ class Horde {
         }
         if (s == "play" || s == "shop") step(dt)
         hunt()
+        __queued = __queue.count
+        if (Online.isHost) {
+            __syncClock = __syncClock - Time.unscaledDeltaTime
+            if (__syncClock <= 0) {
+                __syncClock = 0.25
+                Network.rpc(Horde, "sync_", [__state, __wave, __timer, __banner, __queued])
+            }
+        }
         if (s == "play" || s == "fadeIn" || s == "dead") draw(Time.unscaledDeltaTime)
+    }
+
+    // --- Online: a client shows the host's waves (the skeletons come as the host spawns them) ---
+
+    static follow() {
+        var s = Director.state
+        if (s == "loading" || s == "fadeOut") {
+            if (__state != "idle") reset()
+            __gates = __gates.where { |g| g.isValid }.toList
+            return
+        }
+        if (!active) return
+        var dt = Time.deltaTime
+        if (s == "play" || s == "shop") {
+            __banner = __banner + dt
+            if (__state == "lead" || __state == "break") __timer = Math.max(0, __timer - dt)
+        }
+        if (s == "play" || s == "fadeIn" || s == "dead") draw(Time.unscaledDeltaTime)
+    }
+
+    #!rpc(reliability = "unreliable")
+    static sync_(state, wave, timer, banner, queued) {
+        if (!active) return
+        // A new wave's card starts on time even if the message before it was lost.
+        if (wave != __wave || state != __state || (banner - __banner).abs > 0.3) __banner = banner
+        __state = state
+        __wave = wave
+        __timer = timer
+        __queued = queued
     }
 
     static step(dt) {
@@ -186,7 +226,7 @@ class Horde {
             UI.rect(w * 0.5 - tw * 0.5, 24, tw, 40, Vec4.new(0.03, 0.02, 0.04, 0.8))
             UI.text(text, w * 0.5, 30, 26, gold, 1)
             if (__state == "spawning" || __state == "fighting") {
-                var left = GameState.aliveEnemies + __queue.count
+                var left = GameState.aliveEnemies + __queued
                 UI.text("%(left) left", w * 0.5, 72, 18, violet, 1)
             }
         }

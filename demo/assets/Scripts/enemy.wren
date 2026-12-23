@@ -97,6 +97,8 @@ class Enemy is Character {
         super.start()
 
         GameState.addEnemy(this)
+        // Online, the host moves the level's own monsters too (spawned ones are set already).
+        if (Online.active && netId != 0) syncTransform = true
         state = EnemyState.idle
         health = maxHealth
         seekDistance = 10

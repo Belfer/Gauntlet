@@ -68,6 +68,34 @@ class Online {
         Network.rpc(Online, "despawn_", [obj])
     }
 
+    // Host: sends the objects spawned so far now, so an RPC to one of them that follows finds it.
+    static flush() {
+        if (isHost) sendSpawns_()
+    }
+
+    // Host: a breakable at pos was smashed from dir. Clients smash theirs there (set dressing is
+    // spawned to each machine's Detail setting, so it has no network id).
+    static smashed(pos, dir) {
+        if (!isHost) return
+        Network.rpc(Online, "smash_", [pos, dir])
+    }
+
+    #!rpc
+    static smash_(pos, dir) {
+        var best = null
+        var near = 0.35
+        for (b in GameState.breakables.toList) {
+            if (b.isValid) {
+                var d = (b.transform.position - pos).magnitude
+                if (d < near) {
+                    near = d
+                    best = b
+                }
+            }
+        }
+        if (best != null) best.smash(dir)
+    }
+
     #!rpc
     static spawn_(file, id, position, rotation, scale, props) {
         var obj = GameObject.load(file)

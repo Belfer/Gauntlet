@@ -208,9 +208,22 @@ class Skeleton is Enemy {
     keybearer { _keyMark != null }
     giveKey() {
         if (_keyMark == null) _keyMark = GameObject.load("[assets]/GameObjects/Props/KeyMark.gameobject")
+        if (Online.isHost) {
+            Online.flush()
+            rpc("netKey_", [true])
+        }
+    }
+
+    // Online, on a client: the host gave it the key (true) or it dropped it.
+    #!rpc
+    netKey_(on) {
+        if (on) return giveKey()
+        if (_keyMark != null) _keyMark.destroy()
+        _keyMark = null
     }
 
     dropKey() {
+        if (Online.isHost) rpc("netKey_", [false])
         var pos = transform.position
         Pickup.spawn("key", pos + Vec3.up * 1.2, Vec3.new(0, 6, 0), pos.y)
         Fx.gold(pos + Vec3.up * 1.5)

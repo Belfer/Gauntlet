@@ -371,7 +371,7 @@ class Demigod is Enemy {
     // --- Being hit ---
 
     getHit(dir, dmg) {
-        if (_act == "intro" || _act == "dying" || state == EnemyState.dead) return false
+        if (puppet || _act == "intro" || _act == "dying" || state == EnemyState.dead) return false
         if (_ward > 0) {
             Fx.number(transform.position + Vec3.up * 2, "warded", Vec3.new(0.8, 0.55, 1))
             Sfx.at("block", transform.position, 0.6, 1.3)
@@ -418,10 +418,62 @@ class Demigod is Enemy {
         _done = false
     }
 
+    // --- Online: the host flies it; clients get its pose (the body hovers over the hitbox) ---
+
+    flash() {
+        super.flash()
+        if (_rig != null) _rig.flash()
+    }
+
+    sendPose_(dt) {
+        _poseClock = (_poseClock == null ? 0 : _poseClock) - dt
+        if (_poseClock > 0) return
+        _poseClock = 1 / 15
+        var a = _body.animator
+        rpc("netPose_", [_act, _alt, _tilt, _bank, _yaw, a.current, a.looping, _rig.spread, _rig.flap, _ward > 0, _revealed, _phase])
+    }
+
+    #!rpc(reliability = "unreliable")
+    netPose_(act, alt, tilt, bank, yaw, clip, looping, spread, flap, ward, revealed, phase) {
+        if (act != _act) {
+            _act = act
+            _t = 0
+        }
+        _pose = [alt, tilt, bank, yaw]
+        if (_body.animator.current != clip || _body.animator.looping != looping) {
+            _body.animator.looping = looping
+            _body.animator.current = clip
+        }
+        _rig.spread = spread
+        _rig.flap = flap
+        _ward = ward ? 1 : 0
+        _revealed = revealed
+        if (phase == 3 && _phase != 3) _rig.sheen = Vec4.new(1, 0.25, 0.4, 0.06)
+        _phase = phase
+    }
+
+    puppetUpdate() {
+        super.puppetUpdate()
+        var dt = Time.deltaTime
+        _t = _t + dt
+        if (_pose != null) {
+            var k = Math.min(dt * 12, 1)
+            _alt = Math.lerp(_alt, _pose[0], k)
+            _tilt = Math.lerp(_tilt, _pose[1], k)
+            _bank = Math.lerp(_bank, _pose[2], k)
+            _yaw = _yaw + angleTo(_yaw, _pose[3]) * k
+        }
+        if (_act == "dying") _rig.dissolve(Math.clamp((_t - 2) / 1.6, 0, 1))
+        _body.transform.position = transform.position + Vec3.up * _alt
+        _body.transform.rotation = Quat.euler(0, _yaw, 0) * Quat.euler(0, 0, _bank) * Quat.euler(_tilt, 0, 0)
+        _rig.update(dt)
+    }
+
     // Seconds between its attacks; shorter as it weakens.
     pause { __rng.float(1.3, 2.3) * [1, 0.85, 0.65][_phase - 1] }
 
     update() {
+        if (puppet) return super.update()
         var dt = Time.deltaTime
         _clock = _clock + dt
         _t = _t + dt
@@ -643,6 +695,7 @@ class Demigod is Enemy {
         _body.transform.position = transform.position + Vec3.up * _alt
         _body.transform.rotation = Quat.euler(0, _yaw, 0) * Quat.euler(0, 0, _bank) * Quat.euler(_tilt, 0, 0)
         _rig.update(dt)
+        if (Online.isHost) sendPose_(dt)
     }
 
     angleTo(from, to) { Math.mod(to - from + 180, 360) - 180 }

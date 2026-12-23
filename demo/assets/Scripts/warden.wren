@@ -90,6 +90,37 @@ class Warden is Enemy {
         _t = 0
         _done = false
         _struck = false
+        if (Online.isHost) rpc("netAct_", [act, _phase])
+    }
+
+    // --- Online, on a client: the host runs the fight; this shows its act for the boss bar ---
+
+    #!rpc
+    netAct_(act, phase) {
+        _act = act
+        _phase = phase
+        _t = 0
+    }
+
+    puppetUpdate() {
+        super.puppetUpdate()
+        if (_gone) return
+        _t = _t + Time.deltaTime
+        if (_act == "dying") {
+            var fade = Math.clamp((_t - 2.5) / 1.5, 0, 1)
+            meshRenderer.setFloat("Dissolve", fade)
+            _axe.meshRenderer.setFloat("Dissolve", fade)
+            _shield.meshRenderer.setFloat("Dissolve", fade)
+        }
+        attach()
+    }
+
+    netRemove() {
+        if (_gone) return
+        _gone = true
+        _axe.destroy()
+        _shield.destroy()
+        destroy()
     }
 
     // Plays a clip once from its start (or keeps looping one).
@@ -110,7 +141,7 @@ class Warden is Enemy {
     // --- Being hit ---
 
     getHit(dir, dmg) {
-        if (_act == "dying" || state == EnemyState.dead) return false
+        if (puppet || _act == "dying" || state == EnemyState.dead) return false
         if (_act == "dormant") wake()
 
         var share = 1
@@ -162,6 +193,7 @@ class Warden is Enemy {
 
     update() {
         if (_gone) return
+        if (puppet) return super.update()
         var dt = Time.deltaTime
         _t = _t + dt
         _next = _next - dt

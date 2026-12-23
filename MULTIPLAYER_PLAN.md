@@ -378,8 +378,16 @@ About 4–5 weeks.
       by file (`Online.spawned`, `Online.shot`) and removed with the host's. A mouse player's aim goes
       with their input (`Player.aim`). The host ending the game, or losing it, sends clients to the
       title. Engine: `Key.period`, and a bare `#!rpc` (no parentheses) now counts.
-- [ ] Phase 1, step 5, still to do: props on clients (gates, levers, chests, seals, secret walls,
-      barrels, coins and other pickups, the locked chest and its key-bearer), the horde's wave banner,
-      the warden and the demigod as puppets, the merchant's shop for remote players, the archer's
-      ammo and the wizard's field on clients, joining mid-run, and achievements and progress for
-      clients (only the host's save counts now).
+- [x] Phase 1, step 5, second part: the world on clients. Coins, potions and keys are thrown on
+      clients as on the host and go when a hero takes them there. Chests (and their curse), levers,
+      gates, seals and secret walls are object RPCs from the host (`netOpen_`, `netPull_`,
+      `netGate_`, `netLight_`); clients run none of their game logic. Breakables, set dressing
+      included, are smashed on clients by where they stood (`Online.smashed`: dressing follows each
+      machine's Detail setting, so it has no network id). The gold chest is spawned and its
+      key-bearer marked (`netKey_`). The level's own monsters now stream their transforms too. The
+      Bone Pit's wave counter, countdown and wave cards follow the host (`Horde.sync_`). The Warden
+      follows the host's acts for its boss bar and burns away with its axe and shield; the
+      Unchained gets its flying pose 15 times a second (`netPose_`).
+- [ ] Phase 1, step 5, still to do: the merchant's shop for remote players, the archer's ammo and
+      the wizard's field on clients, the bounty line and the captive's rising on clients, joining
+      mid-run, and achievements and progress for clients (only the host's save counts now).

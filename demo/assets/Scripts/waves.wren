@@ -158,6 +158,8 @@ class Waves {
         }
         var pos = spotNear(anchor.transform.position)
         var chest = GameObject.load("[assets]/GameObjects/Props/LockedChest.gameobject")
+        Online.spawned(chest, "[assets]/GameObjects/Props/LockedChest.gameobject")
+        chest.syncTransform = false
         chest.transform.position = Vec3.new(pos.x, anchor.transform.position.y, pos.z)
         if (start != null) {
             var to = start - pos

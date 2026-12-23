@@ -83,8 +83,12 @@ class Pickup is GameObject {
 
     static spawn(kind, position, velocity, ground) {
         var file = kind == "potion" ? "Potion" : (kind == "key" ? "Key" : "Coin")
-        var p = GameObject.load("[assets]/GameObjects/Props/%(file).gameobject")
+        var path = "[assets]/GameObjects/Props/%(file).gameobject"
+        var p = GameObject.load(path)
         p.setup(kind, position, velocity, ground)
+        // Online clients throw the same one, which flies on its own until the host's hero takes it.
+        Online.spawned(p, path, {"netSetup": [kind, velocity, ground]})
+        p.syncTransform = false
         return p
     }
 
@@ -112,6 +116,10 @@ class Pickup is GameObject {
         transform.position = position
     }
 
+    // Online, on a client: thrown where the host's lands (its position is already set).
+    netSetup=(v) { setup(v[0], transform.position, v[1], v[2]) }
+    netRemove() { destroy() }
+
     start() {}
 
     update() {
@@ -127,6 +135,8 @@ class Pickup is GameObject {
             var to = player.transform.position + Vec3.up * 1 - pos
             var dist = to.magnitude
             if (dist < 0.6) {
+                // A client waits for the host to say who took it.
+                if (Online.puppet) return
                 GameState.acting = player.member
                 collect()
                 GameState.acting = null
@@ -182,6 +192,7 @@ class Pickup is GameObject {
             Fx.heal(transform.position)
             Director.toast(GameState.coop ? "%(GameState.acting) found a potion" : "Potion found  -  press Q to drink")
         }
+        Online.despawned(this)
         destroy()
     }
 }
@@ -209,7 +220,13 @@ class Chest is Interactable {
     // Cursed (Waves.curseChest): a faint violet shimmer gives it away. It pays double, but the dead
     // rise around it when it opens.
     cursed { _cursed == true }
-    curse() { _cursed = true }
+    curse() {
+        _cursed = true
+        if (Online.isHost) rpc("netCurse_", [])
+    }
+
+    #!rpc
+    netCurse_() { _cursed = true }
 
     start() {
         super.start()
@@ -232,7 +249,12 @@ class Chest is Interactable {
         _lootTimer = 0.3
         Sfx.at("chest", transform.position)
         Fx.shake(0.04)
+        if (Online.isHost) rpc("netOpen_", [])
     }
+
+    // Online, on a client: the host opened it (its loot comes from the host).
+    #!rpc
+    netOpen_() { _opened = true }
 
     placeLid() {
         // Ease out with a little overshoot.
@@ -253,7 +275,7 @@ class Chest is Interactable {
             _open = Math.min(1, _open + Time.deltaTime * 2.2)
         }
 
-        if (_lootTimer > 0) {
+        if (_lootTimer > 0 && !Online.puppet) {
             _lootTimer = _lootTimer - Time.deltaTime
             if (_lootTimer <= 0) {
                 var top = transform.position + Vec3.up * 0.8
@@ -278,7 +300,7 @@ class Chest is Interactable {
                     _mote = Fx.rng.float(0.5, 1.1)
                     Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.4, 0.4), 0.9, Fx.rng.float(-0.3, 0.3)), Vec4.new(0.7, 0.45, 1, 0.8), 1)
                 }
-            } else if (_risen != null && _riseT != null) {
+            } else if (_risen != null && _riseT != null && !Online.puppet) {
                 // Once every one that rose has fallen, the curse is broken.
                 _riseT = _riseT + Time.deltaTime
                 if (_riseT > 1.5 && _risen.all {|m| !m.isValid || m.health <= 0 }) {
@@ -369,7 +391,11 @@ class Lever is Interactable {
         Sfx.at("lever", transform.position)
         Fx.sparks(transform.position + Vec3.up * 0.9, Vec3.up)
         Gate.openAll(GameState.find(GameState.targetOf(name)))
+        if (Online.isHost) rpc("netPull_", [])
     }
+
+    #!rpc
+    netPull_() { _pulled = true }
 
     placeHandle() {
         _handle.transform.position = transform.position + Vec3.up * 0.8
@@ -441,6 +467,7 @@ class Gate is GameObject {
         if (_opening) return false
         _opening = true
         Sfx.at("gate_open", transform.position)
+        if (Online.isHost) rpc("netGate_", [true])
         return true
     }
 
@@ -449,8 +476,13 @@ class Gate is GameObject {
         if (!_opening) return false
         _opening = false
         Sfx.at("gate_close", transform.position)
+        if (Online.isHost) rpc("netGate_", [false])
         return true
     }
+
+    // Online, on a client: the host opened (true) or closed it.
+    #!rpc
+    netGate_(open) { _opening = open }
 
     update() {
         var want = _opening ? 4.2 : 0
@@ -489,7 +521,7 @@ class Seal is GameObject {
 
     update() {
         _age = _age + Time.deltaTime
-        if (!_lit) {
+        if (!_lit && !Online.puppet) {
             for (player in GameState.heroObjects) {
                 if (!_lit && player.health > 0) {
                     var d = player.transform.position - transform.position
@@ -508,8 +540,16 @@ class Seal is GameObject {
         }
     }
 
+    // Online, on a client: a hero lit it on the host.
+    #!rpc
+    netLight_() {
+        _lit = true
+        Fx.glow(transform.position + Vec3.up * 0.2, Vec4.new(1, 0.75, 0.35, 1), 20)
+    }
+
     light() {
         _lit = true
+        if (Online.isHost) rpc("netLight_", [])
         Sfx.at("button", transform.position)
         Fx.glow(transform.position + Vec3.up * 0.2, Vec4.new(1, 0.75, 0.35, 1), 20)
 
@@ -556,8 +596,12 @@ class SecretWall is Interactable {
         _along = _along * (1 / _along.magnitude)
     }
 
+    #!rpc
+    netOpen_() { _opening = true }
+
     interact(player) {
         _opening = true
+        if (Online.isHost) rpc("netOpen_", [])
         Sfx.at("gate_open", transform.position)
         Fx.shake(0.25)
         if (gilded) {
@@ -870,23 +914,30 @@ class Breakable is GameObject {
         var k = kind
         if (k == null || !Breakable.kinds.containsKey(k)) k = "crate"
         var spec = Breakable.kinds[k]
-        if (k == "barrel") Achievements.barrelSmashed()
-        Bounty.bump("smash")
-
         var base = transform.position
         var mid = base + Vec3.up * 0.6
-        Sfx.at("barrel", mid, k == "pottery" ? 0.55 : 1, spec[2] * Fx.rng.float(0.9, 1.1))
+        // Online, the host breaks it and its sound, sparks and loot reach clients from there;
+        // set dressing differs with the Detail setting, so clients find theirs by where it stood.
+        var puppet = Online.puppet
+        if (!puppet) {
+            if (k == "barrel") Achievements.barrelSmashed()
+            Bounty.bump("smash")
+            Online.smashed(base, dir)
+            Sfx.at("barrel", mid, k == "pottery" ? 0.55 : 1, spec[2] * Fx.rng.float(0.9, 1.1))
+        }
         if (k == "pottery") {
-            Fx.shards(mid, dir)
+            if (!puppet) Fx.shards(mid, dir)
         } else {
-            Fx.splinters(mid, dir)
+            if (!puppet) {
+                Fx.splinters(mid, dir)
+                Fx.bigDust(base, 10)
+                Fx.shake(0.05)
+            }
             Debris.burst(mid, dir, base.y, spec[0], spec[1])
-            Fx.bigDust(base, 10)
-            Fx.shake(0.05)
         }
         // Whatever stood on it comes down with it.
         Dresser.knockOff(this, base, 0.9)
-        spill(base)
+        if (!puppet) spill(base)
         destroy()
         return true
     }
