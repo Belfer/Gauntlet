@@ -334,3 +334,13 @@ About 4–5 weeks.
       reliable ordered and unordered messages on 8 channels with resends from the measured ping,
       unreliable messages, simulated loss, latency and jitter. Library `gauntlet_net`; tests in
       `engine/tests` (`gauntlet_net_tests`, run by CTest and CI's Test step)
+- [x] Phase 1, step 2: `Session` (`network/session.hpp`, in `gauntlet_net`): join checks (engine and
+      game version, RPC hash, input map actions, room for the joiner's players) with a reason on
+      refusal, peer ids (host 1, clients 2, 3...), the roster of player slots kept the same on every
+      machine, players added and removed after joining, game messages (kinds from 16) for the next
+      steps; tested by `gauntlet_session_tests`. The `Network` module (`modules/network.hpp`) runs it
+      in the frame loop (Poll after Input, Flush after the scripts; leaves on stop-play, reload and
+      shutdown), keeps `Players` in step with the roster (`InputDevice::REMOTE`, `Players.peer`,
+      `isLocal`, `localPeer`; a client's joins and leaves go to the host), the "Network Transport",
+      "Network Port" and "Game Version" settings, `--host`, `--port`, `--join`, `--net-sim`, and an
+      ImGui overlay with `--net-overlay` (peers, ping, players, traffic)
