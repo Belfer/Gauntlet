@@ -15,6 +15,7 @@
         "fury": { "deadzone": 0.2, "events": ["key:F", "button:NORTH"] },
         "smoke": { "deadzone": 0.2, "events": ["key:R", "button:EAST"] },
         "pause": { "deadzone": 0.2, "events": ["key:ESCAPE", "button:START"] },
+        "join": { "deadzone": 0.2, "events": ["key:ENTER", "button:START"] },
         "ui_left": { "deadzone": 0.5, "events": ["key:LEFT", "key:A", "button:DPAD_LEFT", "axis:LEFT_X-"] },
         "ui_right": { "deadzone": 0.5, "events": ["key:RIGHT", "key:D", "button:DPAD_RIGHT", "axis:LEFT_X+"] },
         "ui_up": { "deadzone": 0.5, "events": ["key:UP", "key:W", "button:DPAD_UP", "axis:LEFT_Y+"] },

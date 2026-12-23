@@ -14,6 +14,7 @@ import "settings" for Settings
 import "dressing" for Dresser
 import "dares" for Dares
 import "achievements" for Achievements
+import "prompts" for Prompts
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -68,6 +69,10 @@ class Director {
 
     // Menu input: the ui_* actions of the input map, from any device (keys, pads).
     static ui(action) { Input.isActionJustPressed(action) }
+    // Menu prompts for the device last used: "A" / "Cross" / "Enter", "B" / "Circle" / "Esc".
+    static ok { Prompts.label("ui_accept") }
+    static back { Prompts.label("ui_cancel") }
+    static click { Prompts.onPad ? "" : ", or click" }
 
     // A hero fell. With someone still standing they wait to be revived; the run ends when
     // the last one goes down.
@@ -390,7 +395,7 @@ class Director {
         if (dt > 0) __fps = __fps == 0 ? 1 / dt : __fps + (1 / dt - __fps) * Math.min(dt * 2, 1)
         UI.text("%((__fps).round) fps", w * 0.5, tipY + 34, 18, Vec4.new(0.7, 0.9, 0.7, 0.7 * a), 1)
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Up / down to pick, left / right or click to change.   B or Esc: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        UI.text("Up / down to pick, left / right%(click) to change.   %(back): back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -416,7 +421,10 @@ class Director {
             UI.text("%(names): the pad was unplugged", w * 0.5, pauseY(pauseItems.count) + 14, 26, Vec4.new(1, 0.55, 0.45, a), 1)
             UI.text("Plug it back in, or press A / Enter on another device to take over", w * 0.5, pauseY(pauseItems.count) + 50, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         } else {
-            UI.text("Up / down and A or Enter, or click.   B or Esc: resume", w * 0.5, pauseY(pauseItems.count) + 20, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            UI.text("Up / down and %(ok)%(click).   %(back): resume", w * 0.5, pauseY(pauseItems.count) + 20, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            if (Players.max > 1 && GameState.party.count < Players.max && !GameState.inTraining) {
+                UI.text("Another player? While playing, press Start on a pad (or Enter on the keyboard) to join", w * 0.5, pauseY(pauseItems.count) + 52, 18, Vec4.new(0.8, 0.6, 1, 0.8 * a), 1)
+            }
         }
         drawReticle()
     }
@@ -517,8 +525,12 @@ class Director {
             levelStarted()
         }
 
-        // Other players join on the hero picker (not for training, which is one hero's room).
-        Players.joining = __state == "select" && !__trainOnly && !__askTrain && Players.max > 1
+        // Other players join on the hero picker with A / Enter, and during a run with Start / Enter
+        // on a device nobody plays with (not for training, which is one hero's room).
+        var midRun = __state == "play" && !GameState.inTraining && !GameState.consoleOpen
+        Players.joining = Players.max > 1 && ((__state == "select" && !__trainOnly && !__askTrain) || midRun)
+        Players.joinAction = midRun ? "join" : "ui_accept"
+        Prompts.update()
 
         Fx.update(dt, (__state != "play" && __state != "fadeIn") || GameState.consoleOpen)
         updateGloom(dt)
@@ -584,7 +596,9 @@ class Director {
             }
             // Esc or Start pauses (not on the frame the console closed with it), and so does a
             // pad coming unplugged.
-            if (__state == "play" && !GameState.consoleOpen && !__consoleWas && ui("pause")) openPause()
+            // A device pressing Start to join this frame doesn't pause.
+            var joined = __state == "play" && !GameState.inTraining && updatePlayJoins()
+            if (__state == "play" && !joined && !GameState.consoleOpen && !__consoleWas && ui("pause")) openPause()
             if (__state == "play" && lostPlayers.count > 0) openPause()
 
         } else if (__state == "pause") {
@@ -744,7 +758,8 @@ class Director {
                 UI.rect(x + w - 30 - UI.textWidth("%(price)", 26) - 22, ry + 10, 12, 12, Vec4.new(1, 0.78, 0.25, a * (afford ? 1 : 0.5)))
             }
         }
-        var hint = GameState.acting.hasMouse ? "W / S choose     Enter or click to buy     E to leave" : "Up / down choose     A to buy     B to leave"
+        var sd = Prompts.deviceOf(GameState.acting)
+        var hint = sd < 0 ? "W / S choose     Enter or click to buy     E to leave" : "Up / down choose     %(Prompts.label("ui_accept", sd)) to buy     %(Prompts.label("ui_cancel", sd)) to leave"
         UI.text(hint, UI.width * 0.5, y + h - 36, 18, Vec4.new(0.95, 0.85, 0.7, 0.75 * a), 1)
         drawReticle()
     }
@@ -898,6 +913,88 @@ class Director {
             __shown = __shownBy[0]
         }
         return true
+    }
+
+    // --- Joining during a run ---
+    // Start / Enter on a device no player uses joins the run (Players' join action is "join" while
+    // playing; a player's own Start still pauses). Playing alone, the one player is whoever touches the controls: their seat in
+    // Players moves to the device they last played with, so only another device joins.
+    static playActions { ["move_left", "move_right", "move_up", "move_down", "attack", "dodge", "interact", "potion"] }
+
+    // True when a player joined or left this frame.
+    static updatePlayJoins() {
+        if (Players.max < 2) return false
+        if (!GameState.coop) {
+            var seat = Players.list
+            for (a in playActions) {
+                var d = Input.deviceThatJustPressed(a)
+                if (d != Input.noDevice && (seat.count == 0 || seat[0].device != d)) {
+                    Players.leaveAll()
+                    Players.join(d)
+                    GameState.lead.pad = Players.list[0]
+                    break
+                }
+            }
+        }
+        var changed = false
+        for (i in 0...Players.max) {
+            if (Players.joined(i) || Players.left(i)) changed = true
+        }
+        if (!changed) return false
+        var before = GameState.party.toList
+        var list = Players.list
+        // A seat change of the one player is not someone new.
+        if (before.count == 1 && list.count == 1) {
+            GameState.lead.pad = list[0]
+            return false
+        }
+        // The first to join a lone player's run: the lone player keeps their seat.
+        if (before.count == 1 && before[0].pad == null && list.count > 0) before[0].pad = list[0]
+        GameState.setParty(list)
+        for (m in GameState.party) {
+            if (!before.contains(m)) joinRun(m)
+        }
+        for (m in before) {
+            if (!GameState.party.contains(m)) toast("%(m) left")
+        }
+        return true
+    }
+
+    // A player joins the run under way: a hero nobody else plays, a fresh purse and belt (and
+    // the run's dares), beside the nearest standing hero.
+    static joinRun(m) {
+        var heroes = GameState.heroes
+        var used = GameState.party.where {|o| o != m && o.hero != null }.map {|o| heroes.indexOf(o.hero) }.toList
+        var pick = -1
+        for (i in 0...heroes.count) {
+            if (pick < 0 && heroes[i].unlocked && !used.contains(i)) pick = i
+        }
+        if (pick < 0) pick = used.count > 0 ? used[0] : 0
+        m.hero = heroes[pick]
+        if (__picks == null) __picks = {}
+        if (__ready == null) __ready = {}
+        if (__shownBy == null) __shownBy = {}
+        __picks[m.slot] = pick
+        __ready[m.slot] = false
+        __shownBy[m.slot] = null
+        Dares.apply(m)
+        m.markLevelStart()
+
+        var near = null
+        for (o in GameState.party) {
+            if (near == null && o != m && o.standing) near = o.obj
+        }
+        var obj = GameState.spawnHero(m, m.hero)
+        if (obj != null && near != null) {
+            obj.transform.position = near.transform.position + near.transform.rotation * Vec3.new(0.9, 0, -0.5)
+            obj.transform.rotation = near.transform.rotation
+        }
+        if (obj != null) Fx.bigDust(obj.transform.position, 10)
+        toast("%(m) joins as the %(m.hero.name)")
+        Sfx.play("confirm", 0.7)
+        m.rumble(0.4, 0.4, 0.25)
+        if (m.pad != null) m.pad.setPadLight(m.color.x, m.color.y, m.color.z)
+        System.print("%(m) joined the run as the %(m.hero.name)")
     }
 
     // The first open hero nobody has picked yet (or the first open one).
@@ -1228,7 +1325,7 @@ class Director {
             UI.text(subs[i], x + askWidth * 0.5, askY + 52, 17, Vec4.new(c.x, c.y, c.z, a * (on ? 0.9 : 0.5)), 1)
         }
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Left / right and A or Enter, or click.   B or Esc: back", w * 0.5, askY + 130, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        UI.text("Left / right and %(ok)%(click).   %(back): back", w * 0.5, askY + 130, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -1339,7 +1436,7 @@ class Director {
         if (notes.count > 0) UI.text(notes.join("   |   "), w * 0.5, menuY(items.count) + 24, 18, Vec4.new(0.8, 0.6, 1, 0.7 * a), 1)
 
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Up / down and A or Enter, or click", w * 0.5, h - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        UI.text("Up / down and %(ok)%(click)", w * 0.5, h - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -1425,7 +1522,7 @@ class Director {
         if (coop) {
             UI.text("Each player: left / right to choose, A or Enter when ready.   B or Esc: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         } else {
-            UI.text("Click a hero, or left / right and A or Enter.   B or Esc: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            UI.text((Prompts.onPad ? "Left / right and %(ok).   %(back): back" : "Click a hero, or left / right and Enter.   Esc: back"), w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         }
         if (Players.joining && GameState.party.count < Players.max) {
             UI.text("Another player? Press A on a pad (or Enter on the keyboard) to join", w * 0.5, cardY - 56, 20, Vec4.new(0.8, 0.6, 1, p * a), 1)
@@ -1477,7 +1574,8 @@ class Director {
         UI.text("%(GameState.gold)", x + 40, y + 94, 24, Vec4.new(1, 0.85, 0.45, 1), 0)
         UI.rect(x + 150, y + 97, 12, 18, Vec4.new(0.3, 0.85, 0.4, 1))
         UI.text("x%(GameState.potions)", x + 170, y + 94, 24, Vec4.new(0.6, 1, 0.65, 1), 0)
-        UI.text(player != null && !player.aimsWithMouse ? "X" : "Q", x + 296, y + 97, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2), 2)
+        var dev = Prompts.deviceOf(GameState.lead)
+        Prompts.draw("potion", dev, x + 292, y + 106, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2))
 
         // The rest of the belt: Fury Draughts and Smoke Bombs, and the fury burning down.
         var row = y + 132
@@ -1490,11 +1588,10 @@ class Director {
             } else {
                 UI.rect(x + 16, row + 9, 12, 16, Vec4.new(1, 0.4, 0.2, GameState.fury > 0 ? 1 : 0.25))
                 UI.text("x%(GameState.fury)", x + 36, row + 5, 20, Vec4.new(1, 0.65, 0.5, GameState.fury > 0 ? 1 : 0.4), 0)
-                var pad = player != null && !player.aimsWithMouse
-                UI.text(pad ? "Y" : "F", x + 130, row + 7, 17, Vec4.new(1, 1, 1, GameState.fury > 0 ? 0.6 : 0.2), 2)
+                Prompts.draw("fury", dev, x + 126, row + 16, 17, Vec4.new(1, 1, 1, GameState.fury > 0 ? 0.6 : 0.2))
                 UI.rect(x + 166, row + 9, 16, 16, Vec4.new(0.55, 0.55, 0.62, GameState.smoke > 0 ? 1 : 0.25))
                 UI.text("x%(GameState.smoke)", x + 190, row + 5, 20, Vec4.new(0.8, 0.8, 0.88, GameState.smoke > 0 ? 1 : 0.4), 0)
-                UI.text(pad ? "B" : "R", x + 296, row + 7, 17, Vec4.new(1, 1, 1, GameState.smoke > 0 ? 0.6 : 0.2), 2)
+                Prompts.draw("smoke", dev, x + 292, row + 16, 17, Vec4.new(1, 1, 1, GameState.smoke > 0 ? 0.6 : 0.2))
             }
             row = row + 42
         }
@@ -1554,7 +1651,7 @@ class Director {
             var px = w * 0.5 - tw * 0.5
             panel(px, UI.height - 120, tw, 40)
             UI.rect(px + 10, UI.height - 113, 26, 26, Vec4.new(0.95, 0.8, 0.45, 1))
-            UI.text(player.aimsWithMouse ? "E" : "A", px + 23, UI.height - 112, 22, Vec4.new(0.08, 0.05, 0.02, 1), 1)
+            Prompts.draw("interact", Prompts.deviceOf(GameState.lead), px + 23, UI.height - 100, 22, Vec4.new(0.08, 0.05, 0.02, 1))
             UI.text(text, px + 46, UI.height - 113, 24, Vec4.new(1, 0.95, 0.85, 1), 0)
         }
 
@@ -1707,12 +1804,11 @@ class Director {
         UI.text(m.name, p.x, p.y - 22, 18, Vec4.new(c.x, c.y, c.z, 0.9), 1)
         if (hero.focus != null && hero.health > 0) {
             var text = hero.focus.prompt
-            var key = hero.aimsWithMouse ? "E" : "A"
             var tw = UI.textWidth(text, 18) + 36
             var px = p.x - tw * 0.5
             UI.rect(px, p.y - 54, tw, 28, Vec4.new(0.03, 0.02, 0.04, 0.8))
             UI.rect(px + 4, p.y - 50, 20, 20, Vec4.new(c.x, c.y, c.z, 1))
-            UI.text(key, px + 14, p.y - 50, 16, Vec4.new(0.08, 0.05, 0.02, 1), 1)
+            Prompts.draw("interact", Prompts.deviceOf(m), px + 14, p.y - 40, 16, Vec4.new(0.08, 0.05, 0.02, 1))
             UI.text(text, px + 30, p.y - 50, 18, Vec4.new(1, 0.95, 0.85, 1), 0)
         }
     }
@@ -1856,10 +1952,10 @@ class Director {
                 var pop = Math.min((__t - 2) / 0.4, 1)
                 UI.text(dare[0], w * 0.5, y + 290, 34 + (1 - pop) * 10, Vec4.new(1, 0.8, 0.4, pop), 1)
                 UI.text(dare[1], w * 0.5, y + 334, 24, Vec4.new(1, 0.9, 0.8, p), 1)
-                UI.text("B or Esc: title screen", w * 0.5, y + 370, 18, Vec4.new(1, 0.9, 0.8, p * 0.6), 1)
+                UI.text("%(back): title screen", w * 0.5, y + 370, 18, Vec4.new(1, 0.9, 0.8, p * 0.6), 1)
             } else {
                 UI.text("Press A, Enter or R to play again", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, p), 1)
-                UI.text("B or Esc: title screen", w * 0.5, y + 326, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
+                UI.text("%(back): title screen", w * 0.5, y + 326, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
             }
         }
     }

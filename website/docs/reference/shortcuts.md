@@ -50,6 +50,7 @@ Dungeon reads its controls from its input map (`demo/assets/Input/dungeon.inputm
 | F | Y | Drink a Fury Draught (from the merchant) |
 | R | B | Throw a Smoke Bomb (from the merchant) |
 | Esc | Start | Pause |
+| Enter | Start (a pad nobody plays with) | Join the run (local co-op) |
 | Arrows or W A S D, Enter, Esc | D-pad or left stick, A, B | Menus and the hero picker (or click) |
 | R / Enter | A | Retry after dying |
 
@@ -62,3 +63,6 @@ Up to four players (the **Max Players** setting) play on one screen, each with t
 - A hero who falls is **down**: stand next to them for 3 seconds (faster with two of you) to bring them back up with a third of their health. The run ends when everyone is down.
 - Monsters go for the nearest hero still standing. Each extra player adds skeletons to the story levels, and bosses get half again as much health per extra player.
 - Unplugging a pad pauses the game until it comes back, or another device takes that player over by pressing **A** / **Enter**.
+- During a run, press **Start** on a pad nobody plays with (or **Enter** on the keyboard) to join: the new player gets a hero nobody else is playing, starts with an empty purse and the run's dares, and appears beside the nearest standing hero. Playing alone, whichever device you last played with is yours, so only another one joins.
+- In the Deep every hero carries their own lantern; a downed hero's lantern drops beside them and gutters until they are back up.
+- Button prompts follow each player's device: keys on the keyboard, A / B / X / Y on Xbox-style pads, the shapes on PlayStation pads.

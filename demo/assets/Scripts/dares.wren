@@ -68,16 +68,20 @@ class Dares {
     static begin() {
         if (!any) return
         System.print("Dares: %(active.map {|id| name(id) }.join(", ")) (+%(purse) gold each)")
-        for (m in GameState.party) {
-            m.gold = m.gold + purse
-            if (on("glass")) {
-                m.maxHealth = 50
-                m.health = 50
-                if (m.obj != null) m.obj.health = 50
-            }
-            if (on("dry")) m.potions = 0
-        }
+        for (m in GameState.party) apply(m)
         GameState.markLevelStart()
+    }
+
+    // One player's share of the dares: at the start of the run, or on joining it.
+    static apply(m) {
+        if (!any) return
+        m.gold = m.gold + purse
+        if (on("glass")) {
+            m.maxHealth = 50
+            m.health = 50
+            if (m.obj != null) m.obj.health = 50
+        }
+        if (on("dry")) m.potions = 0
     }
 
     // A story run was won: every dare in it is beaten.

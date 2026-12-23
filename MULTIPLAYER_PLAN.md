@@ -324,5 +324,6 @@ About 4–5 weeks.
       per-player reticles; monsters target the nearest standing hero; downed heroes are revived by
       standing beside them, the run ends when all are down; shop serves whoever opened it; co-op HUD
       panels; menus on `ui_*` actions; pause on an unplugged pad; waves and boss health scale.
-- [ ] Dungeon co-op, still to do: joining mid-run (pause menu), a lantern per hero in the Deep,
-      button prompts per pad type (Cross / A), hero select duplicates, playtesting with real pads
+- [x] Dungeon co-op: joining mid-run (Start / Enter on a free device, the `join` action), a lantern
+      per hero in the Deep, button prompts per pad type (`prompts.wren`: keys, A/B/X/Y, PlayStation shapes)
+- [ ] Dungeon co-op, still to do: hero select duplicates, leaving mid-run, playtesting with real pads

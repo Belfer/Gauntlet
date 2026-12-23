@@ -10,38 +10,87 @@ import "dares" for Dares
 // The Deep, below the aerie: dark levels lit by a lantern the hero carries, with spike traps,
 // and a merchant (also in the crypt, the sanctum and the aerie) who takes your gold.
 
-// The hero's light in the dark. Placed in each Deep level; it follows whoever is playing.
+// The heroes' light in the dark. One is placed in each Deep level and the first player carries
+// it; in co-op it lights a copy for every other player (and for one who joins later). A downed
+// hero's lantern lies where they fell and gutters low until they are back up.
 class Lantern is GameObject {
     construct new(data) {
         super(data)
 
         _trx = addComponent(Transform)
         _light = addComponent(Light)
+        _t = 0
+        _down = 0
     }
 
     transform { _trx }
     light { _light }
 
+    // The member carrying it (the placed one: the first player).
+    member { _member != null ? _member : GameState.lead }
+    member=(v) { _member = v }
+
     start() {
-        _base = light.intensity
+        if (_base == null) _base = light.intensity
         _t = Fx.rng.float(0, 10)
+        if (_member == null) __lanterns = {}
     }
+
+    // Copies the placed lantern's light onto a new one for a member.
+    static lightFor(placed, m) {
+        var l = GameObject.create(Lantern)
+        l.member = m
+        var a = placed.light
+        var b = l.light
+        b.constant = a.constant
+        b.linear = a.linear
+        b.quadratic = a.quadratic
+        b.color = a.color
+        b.shadowIgnoreLayers = a.shadowIgnoreLayers
+        b.intensity = a.intensity
+        l.base = placed.base
+        l.transform.position = placed.transform.position
+        return l
+    }
+    // How many copies the placed lantern has lit for the other players.
+    static lit { __lanterns == null ? 0 : __lanterns.count }
+    base { _base }
+    base=(v) { _base = v }
 
     update() {
         var dt = Time.deltaTime
         _t = _t + dt
-        // The first player carries it (while down, whoever is nearest standing).
-        var p = GameState.lead.obj
-        if (p != null && (p.health <= 0 || p.isDown)) {
-            var other = GameState.nearestHero(p.transform.position)
-            if (other != null) p = other
+        if (_base == null) _base = light.intensity
+        if (_member == null) keepLanterns()
+        var m = member
+        // A player who left takes their lantern with them.
+        if (_member != null && !GameState.party.contains(m)) {
+            __lanterns.remove(m.slot)
+            destroy()
+            return
         }
+        var p = m.obj
         if (p == null || !p.isValid) return
-        // Held a little ahead of the hero, swaying as it is carried.
-        var want = p.transform.position + Vec3.up * 2.3 + p.forward * 0.5
+        var down = p.health <= 0 || p.isDown
+        _down = Math.damp(_down, down ? 1 : 0, 3, dt)
+        // Held a little ahead of the hero, swaying as it is carried; dropped beside them when down.
+        var want = down ? p.transform.position + Vec3.up * 0.4 + p.forward * 0.6 : p.transform.position + Vec3.up * 2.3 + p.forward * 0.5
         var now = transform.position
-        transform.position = Vec3.new(Math.damp(now.x, want.x, 10, dt), Math.damp(now.y, want.y, 10, dt), Math.damp(now.z, want.z, 10, dt))
-        light.intensity = _base * (0.93 + (_t * 7.3).sin * 0.04 + (_t * 13.1).sin * 0.03)
+        var k = down ? 4 : 10
+        transform.position = Vec3.new(Math.damp(now.x, want.x, k, dt), Math.damp(now.y, want.y, k, dt), Math.damp(now.z, want.z, k, dt))
+        var flicker = 0.93 + (_t * 7.3).sin * 0.04 + (_t * 13.1).sin * 0.03
+        var gutter = 1 - _down * (0.6 + (_t * 17.0).sin * 0.08)
+        light.intensity = _base * flicker * gutter
+    }
+
+    // The placed lantern makes sure every other member has one.
+    keepLanterns() {
+        if (__lanterns == null) __lanterns = {}
+        for (m in GameState.party) {
+            if (m != GameState.lead && m.obj != null && !__lanterns.containsKey(m.slot)) {
+                __lanterns[m.slot] = Lantern.lightFor(this, m)
+            }
+        }
     }
 }
 
