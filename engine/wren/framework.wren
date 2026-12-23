@@ -116,6 +116,19 @@ foreign class Animator {
     foreign looping=(v)
 
     foreign getBoneMatrix(v)
+    // A socket's matrix in the model's space (made in the skeleton's Asset Editor tab); times
+    // the object's Transform matrix it's where to attach things. A bone's name works too.
+    foreign getSocketMatrix(v)
+
+    // The base clip's playhead in seconds; setting it jumps there.
+    foreign time
+    foreign time=(v)
+
+    // The names of the clip events (made in the animation's Asset Editor tab) that the
+    // playheads passed this frame, in order: e.g. if (animator.events.contains("footstep")) ...
+    events { (0...eventCount_).map {|i| event_(i) }.toList }
+    foreign eventCount_
+    foreign event_(i)
 
     // A layer plays a second clip on one bone and everything below it (layerMask, "spine" by
     // default: the upper body), over the base clip. layerWeight (0..1) is how much it overrides

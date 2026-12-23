@@ -168,9 +168,27 @@ public:
 		return m_boneMatrices2[it->second];
 	}
 
+	// A socket's matrix in the model's space (its bone's, then the socket's offset); a bone's
+	// name works too. Identity if there's neither.
+	Mat4 GetSocketMatrix(const String& name);
+
+	// The playhead of the base track in seconds; setting it jumps there (the Asset Editor's scrubbing).
+	f32 GetTime() const;
+	void SetTime(f32 seconds);
+
+	// The clips' events the playheads passed in the last Update, in order.
+	inline const List<String>& GetFiredEvents() const { return m_firedEvents; }
+	inline SizeType GetFiredEventCount() const { return m_firedEvents.size(); }
+	inline String GetFiredEvent(SizeType index) const { return index < m_firedEvents.size() ? m_firedEvents[index] : String(); }
+
+	// Skins in the bind pose when no clip is playing (the Asset Editor's skeleton preview);
+	// otherwise an idle Animator leaves its bones alone.
+	inline void SetBindPoseWhenIdle(bool bindPose) { m_bindPoseWhenIdle = bindPose; }
+
 	inline GraphicsHandle GetResources() const { return m_resources; }
 
 	void Update();
+	void Update(f32 deltaSeconds);
 
 private:
 	inline void RefreshBones()
@@ -217,6 +235,8 @@ private:
 
 	List<Mat4> m_boneMatrices;
 	List<Mat4> m_boneMatrices2;
+	List<String> m_firedEvents;
+	bool m_bindPoseWhenIdle = false;
 
 	GraphicsHandle m_resources = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_buffer = INVALID_GRAPHICS_HANDLE;

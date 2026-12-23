@@ -1,6 +1,7 @@
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/resources_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
@@ -335,6 +336,12 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 	{
 		if (ImGui::Button(ICON_FA_FOLDER_OPEN "  Open scene"))
 			Toolbar::OpenScene(asset.path);
+		ImGui::SameLine();
+	}
+	if (AssetEditorView::CanOpen(asset.path) && !AssetEditorView::IsOpen(asset.path))
+	{
+		if (ImGui::Button(ICON_FA_PHOTO_VIDEO "  Open in Asset Editor"))
+			AssetEditorView::Open(asset.path);
 		ImGui::SameLine();
 	}
 	if (CanOpenAsText(ext))

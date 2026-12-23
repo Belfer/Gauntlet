@@ -132,6 +132,15 @@ String GameObjectData::ToText(const GameObjectData& data)
 	return stream.str();
 }
 
+GameObjectData GameObjectData::FromText(const String& text)
+{
+	GameObjectData gameObjData;
+	std::istringstream stream(text);
+	cereal::JSONInputArchive ar(stream);
+	ar(cereal::make_nvp("gameobject", gameObjData));
+	return gameObjData;
+}
+
 GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObjectBindObjectFn bindObjFn, GameObjectStartFn startFn, GameObjectUpdateFn updateFn)
 	: m_scene(scene)
 	, m_name(data.name)

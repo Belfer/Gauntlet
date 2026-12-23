@@ -13,6 +13,7 @@
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/views/console_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/views/package_view.hpp"
 #include "gauntlet/editor/core/packager.hpp"
 #include "gauntlet/editor/core/projects.hpp"
@@ -67,6 +68,7 @@ static bool show_data = false;
 static bool show_profiler = false;
 static bool show_resources = false;
 static bool show_script = false;
+static bool show_asset_editor = false;
 static bool show_debug = false;
 static bool show_package = false;
 static bool show_new_project = false;
@@ -241,7 +243,7 @@ bool Toolbar::ConsumeNextFrame()
 // Closing the window (or File > Exit) with an unsaved scene or scripts asks first.
 static bool HasUnsavedWork()
 {
-	return (!playing && IsSceneModified()) || ScriptView::HasUnsavedChanges();
+	return (!playing && IsSceneModified()) || ScriptView::HasUnsavedChanges() || AssetEditorView::HasUnsavedChanges();
 }
 
 static bool RequestQuit()
@@ -293,6 +295,7 @@ void Toolbar::Initialize()
 	show_profiler = Data::GetBool("Toolbar Show Profiler", false, DataTarget::EDITOR);
 	show_resources = Data::GetBool("Toolbar Show Resources", false, DataTarget::EDITOR);
 	show_script = Data::GetBool("Toolbar Show Script", false, DataTarget::EDITOR);
+	show_asset_editor = Data::GetBool("Toolbar Show Asset Editor", false, DataTarget::EDITOR);
 	show_debug = Data::GetBool("Toolbar Show Debugger", false, DataTarget::EDITOR);
 
 	InitializeStyle(Data::GetBool("Toolbar Theme", Projects::GetLightTheme(), DataTarget::EDITOR));
@@ -301,6 +304,7 @@ void Toolbar::Initialize()
 
 	InspectorView::Initialize();
 	ScriptView::Initialize();
+	AssetEditorView::Initialize();
 }
 // An editor font: engine/fonts/ in a release, else where the build found it.
 static String FontFile(const char* builtPath)
@@ -364,6 +368,7 @@ void Toolbar::Shutdown()
 	GameView::Shutdown();
 	InspectorView::Shutdown();
 	ScriptView::Shutdown();
+	AssetEditorView::Shutdown();
 	Packager::Shutdown();
 	CommandHistory::Clear();
 
@@ -379,6 +384,7 @@ void Toolbar::Shutdown()
 	Data::SetBool("Toolbar Show Profiler", show_profiler, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Resources", show_resources, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Script", show_script, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Asset Editor", show_asset_editor, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Debugger", show_debug, DataTarget::EDITOR);
 
 	Data::SetBool("Toolbar Theme", theme, DataTarget::EDITOR);
@@ -405,6 +411,7 @@ static Panel g_panels[] = {
 	{ "Settings", ICON_FA_SLIDERS_H, nullptr, &show_data },
 	{ "Profiler", ICON_FA_CHART_PIE, nullptr, &show_profiler },
 	{ "Resources", ICON_FA_CUBES, nullptr, &show_resources },
+	{ "Asset Editor", ICON_FA_PHOTO_VIDEO, nullptr, &show_asset_editor },
 	{ "Types", ICON_FA_SITEMAP, nullptr, &show_types },
 };
 
@@ -471,12 +478,15 @@ static void QuitPopup()
 
 	const bool scene = !playing && IsSceneModified();
 	const int scripts = ScriptView::UnsavedCount();
+	const int assets = AssetEditorView::UnsavedCount();
 	ImGui::Text("Save your changes before closing?");
 	ImGui::Spacing();
 	if (scene)
 		ImGui::BulletText("Scene %s", SceneName(CurrentScene()).c_str());
 	if (scripts > 0)
 		ImGui::BulletText(scripts == 1 ? "1 script" : "%d scripts", scripts);
+	if (assets > 0)
+		ImGui::BulletText(assets == 1 ? "1 asset in the Asset Editor" : "%d assets in the Asset Editor", assets);
 	ImGui::Spacing();
 
 	const float w = ImGui::GetFrameHeight() * 4.5f;
@@ -485,7 +495,8 @@ static void QuitPopup()
 		// The scene first: saving a script reloads the scene from disk.
 		if (scene)
 			SaveScene();
-		if (ScriptView::SaveAll())
+		const bool savedAssets = AssetEditorView::SaveAll();
+		if (ScriptView::SaveAll() && savedAssets)
 			Runtime::Close();
 		ImGui::CloseCurrentPopup();
 	}
@@ -769,6 +780,9 @@ static void Shortcuts()
 
 	if (!io.KeyCtrl || io.WantTextInput || ScriptEditorFocused())
 		return;
+	// Ctrl+S/Z/Y over the Asset Editor (or the Inspector showing one of its tabs) are its own.
+	if (!playing && AssetEditorView::HandleShortcuts())
+		return;
 
 	if (!playing)
 	{
@@ -881,6 +895,8 @@ void Toolbar::Present()
 	if (show_scene) SceneView::Present(show_scene);
 	if (show_game) GameView::Present(show_game, playing, IsPaused());
 	if (show_script) ScriptView::Present(show_script);
+	if (AssetEditorView::ConsumeShowRequest()) show_asset_editor = true;
+	if (show_asset_editor) AssetEditorView::Present(show_asset_editor);
 	if (show_package) PackageView::Present(show_package);
 	if (show_debug) ScriptView::PresentDebugger(show_debug);
 

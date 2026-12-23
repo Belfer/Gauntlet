@@ -162,6 +162,7 @@ foreign class RenderCamera {
     foreign height
     foreign position
     foreign isSceneView                                 // the editor's scene view
+    foreign isPreview                                   // an Asset Editor preview: one asset, no scene
 }
 
 // What a render pipeline can do for one camera. Render textures are numbers; null is the camera's target.

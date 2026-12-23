@@ -135,6 +135,8 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/assets.cpp"
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
+	"src/gauntlet/editor/core/placed_objects.cpp"
+	"src/gauntlet/editor/core/preview_viewport.cpp"
 	"src/gauntlet/editor/core/projects.cpp"
 	"src/gauntlet/editor/core/selection.cpp"
 	"src/gauntlet/editor/core/toolbar.cpp"
@@ -143,6 +145,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/gizmos/spline_gizmo.cpp"
 	"src/gauntlet/editor/gizmos/transform_gizmo.cpp"
 
+	"src/gauntlet/editor/views/asset_editor_view.cpp"
 	"src/gauntlet/editor/views/asset_inspector.cpp"
 	"src/gauntlet/editor/views/assets_view.cpp"
 	"src/gauntlet/editor/views/console_view.cpp"

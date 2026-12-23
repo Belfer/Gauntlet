@@ -46,6 +46,7 @@
 #include "gauntlet/editor/views/assets_view.hpp"
 #include "gauntlet/editor/views/settings_view.hpp"
 #include "gauntlet/editor/views/resources_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_STATIC
@@ -253,13 +254,14 @@ int Runtime::Launch(int argc, char** argv)
 		Scene::Save(scenePath); // a new project: start its main scene
 
 	// GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect <asset>]
-	// [--scene <scene>] [--object <name>]: draw some frames, save the window to a PNG and exit, for
+	// [--scene <scene>] [--object <name>] [--open <asset>]: draw some frames, save the window to a PNG and exit, for
 	// checking editor UI without someone at the screen. --select opens the Resources panel on that
 	// asset; --inspect selects it in the asset browser, so the Inspector shows it. --scene opens
 	// another scene for this run only, and --object selects the first object of that name.
 	String capturePath;
 	String inspectPath;
 	String objectName;
+	String openPath;	// --open <asset>: opens it in the Asset Editor
 	for (int i = 1; i + 1 < argc; i++)
 	{
 		if (String(argv[i]) == "--capture")
@@ -270,6 +272,8 @@ int Runtime::Launch(int argc, char** argv)
 			inspectPath = argv[i + 1];
 		else if (String(argv[i]) == "--object")
 			objectName = argv[i + 1];
+		else if (String(argv[i]) == "--open")
+			openPath = argv[i + 1];
 		else if (String(argv[i]) == "--scene")
 		{
 			Scene::RequestLoad(argv[i + 1]);
@@ -322,6 +326,11 @@ int Runtime::Launch(int argc, char** argv)
 		ImGuiImpl::EndFrame();
 		Graphics::EndFrame();
 
+		if (!openPath.empty() && AssetManager::GetAssetTree().IsValid(std::hash<String>()(openPath)))
+		{
+			AssetEditorView::Open(openPath);
+			openPath.clear();
+		}
 		if (!inspectPath.empty())
 		{
 			// The asset tree fills in on a thread; its node ids are the hash of the path.

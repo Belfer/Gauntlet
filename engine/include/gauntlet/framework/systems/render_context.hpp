@@ -23,6 +23,7 @@ struct RenderView
 	GraphicsHandle target = INVALID_GRAPHICS_HANDLE; // the camera's colour target; INVALID: the window
 	GraphicsHandle depth = INVALID_GRAPHICS_HANDLE;  // its depth buffer, when it can be attached to other targets
 	bool sceneView = false;                          // the editor's scene view
+	bool preview = false;                            // an asset preview: no scene particles or gizmo lines
 	ViewDebugMode debugMode = ViewDebugMode::NONE;
 };
 

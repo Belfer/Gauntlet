@@ -5,6 +5,7 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
@@ -450,6 +451,10 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		else if (asset.extension == "scene")
 		{
 			Toolbar::OpenScene(asset.path);
+		}
+		else if (AssetEditorView::CanOpen(asset.path))
+		{
+			AssetEditorView::Open(asset.path);
 		}
 		else if (asset.extension == "wren" || asset.extension == "shader" || asset.extension == "glsl" || asset.extension == "txt"
 			|| asset.extension == "json" || asset.extension == "md")

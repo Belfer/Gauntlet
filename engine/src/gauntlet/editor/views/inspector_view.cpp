@@ -1,4 +1,5 @@
 #include "gauntlet/editor/views/inspector_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 
 #include "gauntlet/editor/core/assets.hpp"
 #include "gauntlet/editor/core/command.hpp"
@@ -1293,26 +1294,9 @@ static bool InspectStoredComponent(ComponentBase& cmp)
 	return true;
 }
 
-static void InspectGameObjectAsset(const String& path)
+void InspectorView::InspectGameObject(GameObjectData& data, const String& path, std::function<void(const char*)> edited)
 {
-	if (g_selectedAssetPath != path)
-	{
-		try
-		{
-			g_selectedAsset = GameObjectData::Load(path);
-			g_selectedAssetPath = path;
-			g_selectedAssetSaved = GameObjectData::ToText(g_selectedAsset);
-			g_selectedAssetEdited = false;
-		}
-		catch (std::exception& e)
-		{
-			ImGui::TextDisabled("Can't read %s: %s", path.c_str(), e.what());
-			return;
-		}
-	}
-
-	auto& data = g_selectedAsset;
-	EditContextScope context({ path, [](const char*) { g_selectedAssetEdited = true; } });
+	EditContextScope context({ path, std::move(edited) });
 
 	if (ImGui::CollapsingHeader("GameObject", ImGuiTreeNodeFlags_DefaultOpen))
 	{
@@ -1371,6 +1355,31 @@ static void InspectGameObjectAsset(const String& path)
 	}
 	if (data.components.empty())
 		ImGui::TextDisabled("No components saved yet: place one, set it up and save it over this asset.");
+}
+
+static void InspectGameObjectAsset(const String& path)
+{
+	// Open in the Asset Editor: the tab's copy, saved with Ctrl+S.
+	if (AssetEditorView::Inspect(path))
+		return;
+	if (g_selectedAssetPath != path)
+	{
+		try
+		{
+			g_selectedAsset = GameObjectData::Load(path);
+			g_selectedAssetPath = path;
+			g_selectedAssetSaved = GameObjectData::ToText(g_selectedAsset);
+			g_selectedAssetEdited = false;
+		}
+		catch (std::exception& e)
+		{
+			ImGui::TextDisabled("Can't read %s: %s", path.c_str(), e.what());
+			return;
+		}
+	}
+
+	auto& data = g_selectedAsset;
+	InspectorView::InspectGameObject(data, path, [](const char*) { g_selectedAssetEdited = true; });
 
 	// Save once an edit settles (not every frame of a drag).
 	if (!ImGui::IsAnyItemActive())
@@ -1466,11 +1475,16 @@ void InspectorView::Present(bool& show)
 		if (AssetManager::GetAssetTree().IsValid(nodeId))
 		{
 			const auto& node = AssetManager::GetAssetTree().GetNode(nodeId);
-			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material" || node.data.extension == "data";
+			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material" || node.data.extension == "data"
+				|| AssetEditorView::IsOpen(node.data.path);
 			AssetInspector::Inspect(node.data, ownEditor);
 			if (node.data.extension == "gameobject")
 			{
 				InspectGameObjectAsset(node.data.path);
+			}
+			else if (AssetEditorView::CanOpen(node.data.path))
+			{
+				AssetEditorView::Inspect(node.data.path);
 			}
 			else if (node.data.extension == "data")
 			{

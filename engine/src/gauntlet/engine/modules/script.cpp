@@ -1866,6 +1866,7 @@ void Script::BindApi()
 			Script::BindGetter<RenderView, u32, &RenderView::height>("height");
 			Script::BindGetter<RenderView, Vec3, &RenderView::position>("position");
 			Script::BindGetter<RenderView, bool, &RenderView::sceneView>("isSceneView");
+			Script::BindGetter<RenderView, bool, &RenderView::preview>("isPreview");
 		}
 		Script::EndClass();
 
@@ -2113,6 +2114,11 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Animator::SetLooping), &Animator::SetLooping>(false, "looping=(_)");
 
 			Script::BindFunction<decltype(&Animator::GetBoneMatrix), &Animator::GetBoneMatrix>(false, "getBoneMatrix(_)");
+			Script::BindFunction<decltype(&Animator::GetSocketMatrix), &Animator::GetSocketMatrix>(false, "getSocketMatrix(_)");
+			Script::BindFunction<decltype(&Animator::GetTime), &Animator::GetTime>(false, "time");
+			Script::BindFunction<decltype(&Animator::SetTime), &Animator::SetTime>(false, "time=(_)");
+			Script::BindFunction<decltype(&Animator::GetFiredEventCount), &Animator::GetFiredEventCount>(false, "eventCount_");
+			Script::BindFunction<decltype(&Animator::GetFiredEvent), &Animator::GetFiredEvent>(false, "event_(_)");
 
 			Script::BindFunction<decltype(&Animator::GetLayerMask), &Animator::GetLayerMask>(false, "layerMask");
 			Script::BindFunction<decltype(&Animator::SetLayerMask), &Animator::SetLayerMask>(false, "layerMask=(_)");

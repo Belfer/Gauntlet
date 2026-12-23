@@ -105,9 +105,9 @@ static Mat4 ComposePose(const BonePose& pose)
 }
 
 // Advances a clip's playhead in ticks; returns true when a non-looping clip has reached its end.
-static bool AdvanceTime(const Animation& anim, f32& time, f32 speed, bool looping)
+static bool AdvanceTime(const Animation& anim, f32& time, f32 speed, bool looping, f32 dt)
 {
-    time += speed * anim.GetTicksPerSecond() * Time::GetDeltaTime();
+    time += speed * anim.GetTicksPerSecond() * dt;
     if (looping)
     {
         time = std::fmod(time, anim.GetDuration());
@@ -137,22 +137,43 @@ struct TrackFrame
     f32 weight = 1.0f; // of the current clip against the previous one
 };
 
-static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Animation>>& clips, f32 blendTime)
+// The events a playhead passed going from one time to the next (in ticks), wrapping round a loop.
+static void CollectEvents(const Animation& anim, f32 from, f32 to, bool wrapped, List<String>& out)
+{
+    const f32 tps = anim.GetTicksPerSecond() > 0.0f ? anim.GetTicksPerSecond() : 1.0f;
+    for (const auto& ev : anim.GetEvents())
+    {
+        const f32 t = ev.time * tps;
+        const bool passed = wrapped ? (t > from || t <= to) : (t > from && t <= to);
+        if (passed)
+            out.emplace_back(ev.name);
+    }
+}
+
+static TrackFrame AdvanceTrack(Animator::Track& track, const List<Resource<Animation>>& clips, f32 blendTime, f32 dt, List<String>* events)
 {
     TrackFrame frame;
     if (track.current == -1 || track.current >= clips.size() || !clips[track.current])
         return frame;
 
     frame.current = &clips[track.current].GetData();
-    if (AdvanceTime(*frame.current, track.time, track.speed, track.looping))
+    const f32 before = track.time;
+    const bool wasEnded = track.hasEnded;
+    if (AdvanceTime(*frame.current, track.time, track.speed, track.looping, dt))
         track.hasEnded = true;
+    if (events && dt > 0.0f && track.speed > 0.0f && !wasEnded && !frame.current->GetEvents().empty())
+    {
+        // A clip that just started (time 0) fires the events at 0 too.
+        const f32 from = before <= 0.0f ? -1.0f : before;
+        CollectEvents(*frame.current, from, track.time, track.looping && track.time < before, *events);
+    }
 
     // Crossfade: keep playing the previous clip until the blend completes.
     if (track.blend < 1.0f && track.previous != -1 && track.previous < clips.size() && clips[track.previous])
     {
         frame.previous = &clips[track.previous].GetData();
-        AdvanceTime(*frame.previous, track.previousTime, track.speed, track.previousLooping);
-        track.blend = blendTime > 0.0f ? Math::Min(track.blend + Time::GetDeltaTime() / blendTime, 1.0f) : 1.0f;
+        AdvanceTime(*frame.previous, track.previousTime, track.speed, track.previousLooping, dt);
+        track.blend = blendTime > 0.0f ? Math::Min(track.blend + dt / blendTime, 1.0f) : 1.0f;
     }
     else
     {
@@ -186,29 +207,65 @@ static bool SampleTrack(const TrackFrame& frame, const Animator::Track& track, c
 
 void Animator::Update()
 {
+    Update(Time::GetDeltaTime());
+}
+
+f32 Animator::GetTime() const
+{
+    if (m_base.current == -1 || m_base.current >= m_animations.size() || !m_animations[m_base.current])
+        return 0.0f;
+    const f32 tps = m_animations[m_base.current]->GetTicksPerSecond();
+    return tps > 0.0f ? m_base.time / tps : 0.0f;
+}
+
+void Animator::SetTime(f32 seconds)
+{
+    if (m_base.current == -1 || m_base.current >= m_animations.size() || !m_animations[m_base.current])
+        return;
+    const auto& anim = m_animations[m_base.current].GetData();
+    m_base.time = Math::Clamp(seconds * anim.GetTicksPerSecond(), 0.0f, anim.GetDuration());
+    m_base.hasEnded = false;
+    m_base.blend = 1.0f;
+    m_base.previous = -1;
+}
+
+Mat4 Animator::GetSocketMatrix(const String& name)
+{
+    if (!m_skeleton)
+        return Mat4::Identity();
+    const Skeleton::Socket* socket = m_skeleton->FindSocket(name);
+    if (!socket)
+        return GetBoneMatrix(name); // a bone's name works too
+    return GetBoneMatrix(socket->bone) * socket->GetLocalMatrix();
+}
+
+void Animator::Update(f32 dt)
+{
+    m_firedEvents.clear();
+
     // Reset to identity
     for (auto& mat : m_boneMatrices)
         mat = Mat4::Identity();
     for (auto& mat : m_boneMatrices2)
         mat = Mat4::Identity();
 
-    // Validate state
-    if (!m_skeleton || m_base.current == -1)
+    if (!m_skeleton)
         return;
 
-    const TrackFrame base = AdvanceTrack(m_base, m_animations, m_blendTime);
-    if (!base.current)
+    // With no clip playing the skeleton holds its bind pose.
+    const TrackFrame base = m_base.current == -1 ? TrackFrame() : AdvanceTrack(m_base, m_animations, m_blendTime, dt, &m_firedEvents);
+    if (!base.current && !m_bindPoseWhenIdle)
         return;
 
     // The layer eases towards its target weight over the blend time.
-    const f32 step = m_blendTime > 0.0f ? Time::GetDeltaTime() / m_blendTime : 1.0f;
+    const f32 step = m_blendTime > 0.0f ? dt / m_blendTime : 1.0f;
     m_layerWeight = m_layerWeight < m_layerTarget
         ? Math::Min(m_layerWeight + step, m_layerTarget)
         : Math::Max(m_layerWeight - step, m_layerTarget);
 
     TrackFrame layer;
     if (m_layerWeight > 0.0f)
-        layer = AdvanceTrack(m_layer, m_animations, m_blendTime);
+        layer = AdvanceTrack(m_layer, m_animations, m_blendTime, dt, &m_firedEvents);
     const f32 layerWeight = Smooth(m_layerWeight);
 
     const auto& skelData = m_skeleton.GetData();

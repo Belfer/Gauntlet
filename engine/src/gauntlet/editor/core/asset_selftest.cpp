@@ -13,6 +13,8 @@
 #include <gauntlet/framework/resources/data_asset.hpp>
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
+#include <gauntlet/framework/components/animator.hpp>
+#include "gauntlet/editor/core/placed_objects.hpp"
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
 
@@ -286,6 +288,71 @@ namespace
 		return Resource<T>::Save(a, data, header) && Resource<T>::Load(a, back) && Resource<T>::Save(b, back, header) && Read(a) == Read(b);
 	}
 
+	// The Asset Editor's runtime side: sockets and events reach an Animator, and saving a
+	// .gameobject updates placed objects field by field.
+	void TestAnimatorAndPlacedObjects()
+	{
+		GAUNTLET_LOGI("Animator sockets and events, placed-object updates");
+		List<Skeleton::Bone> bones(2);
+		bones[1].local.data[12] = 0.25f;
+		HashMap<String, SizeType> boneMap{ { "Root", 0 }, { "Spine", 1 } };
+		Tree<String> tree;
+		const TreeNodeId root = tree.CreateNode("Root");
+		const TreeNodeId spine = tree.CreateNode("Spine");
+		tree.AddChild(root, spine);
+		Skeleton skeleton(bones, boneMap, tree);
+		Skeleton::Socket socket;
+		socket.name = "weapon";
+		socket.bone = "Spine";
+		socket.position = Vec3(0, 0.5f, 0);
+		skeleton.SetSockets({ socket });
+		Animation walk("Walk", 24.0f, 30.0f, HashMap<String, Animation::Keyframes>());
+		walk.SetEvents({ { 0.0f, "Start" }, { 0.4f, "Footstep" } });
+
+		Animator anim;
+		anim.SetSkeleton(Resource<Skeleton>::Create(skeleton, "[selftest]/a.skeleton"));
+		anim.AddAnimation(Resource<Animation>::Create(walk, "[selftest]/a.animation"));
+		anim.SetBlendTime(0.0f);
+		anim.SetCurrent(0);
+		anim.Update(0.3f);
+		Check(anim.GetFiredEvents() == List<String>{ "Start" }, "an event at the start fires when the clip starts");
+		anim.Update(0.2f);
+		Check(anim.GetFiredEvents() == List<String>{ "Footstep" }, "an event fires when the playhead passes it");
+		anim.Update(0.5f);
+		Check(anim.GetFiredEvents() == List<String>{ "Start" } && std::fabs(anim.GetTime() - 0.2f) < 1e-4f, "and again round the loop");
+		anim.SetTime(0.4f);
+		anim.Update(0.0f);
+		Check(std::fabs(anim.GetTime() - 0.4f) < 1e-4f && anim.GetFiredEvents().empty(), "setting the time jumps there without firing");
+		const Mat4 bone = anim.GetBoneMatrix("Spine");
+		const Mat4 sock = anim.GetSocketMatrix("weapon");
+		Check(std::fabs(sock.data[12] - bone.data[12]) < 1e-5f && std::fabs(sock.data[13] - (bone.data[13] + 0.5f)) < 1e-5f, "a socket's matrix is its bone's plus its offset");
+		Check(anim.GetSocketMatrix("Spine").data[12] == bone.data[12], "a bone's name works as a socket");
+		anim.OnRemoved();
+
+		auto light = [](const char* id, bool named, const char* intensity, const String& color) {
+			return String("{\"polymorphic_id\":") + id + (named ? ",\"polymorphic_name\":\"Light\"" : "") + ",\"ptr_wrapper\":{\"id\":" + id
+				+ ",\"data\":{\"intensity\":" + intensity + ",\"color\":" + color + ",\"range\":5.0}}}";
+		};
+		const String white = "{\"x\":1.0,\"y\":1.0,\"z\":1.0}", red = "{\"x\":1.0,\"y\":0.0,\"z\":0.0}", green = "{\"x\":0.0,\"y\":1.0,\"z\":0.0}";
+		const String transform = "{\"polymorphic_id\":2147483649,\"polymorphic_name\":\"Transform\",\"ptr_wrapper\":{\"id\":2147483649,\"data\":{\"position\":{\"x\":4.0,\"y\":0.0,\"z\":0.0}}}}";
+		const String base = "{\"gameobject\":{\"name\":\"L\",\"className\":\"L\",\"components\":[" + light("2147483649", true, "1.0", white) + "]}}";
+		const String updated = "{\"gameobject\":{\"name\":\"L\",\"className\":\"L\",\"components\":[" + light("2147483649", true, "2.0", red) + "]}}";
+		String scene = "{\"scene\":{\"gameObjects\":["
+			"{\"name\":\"a\",\"className\":\"L\",\"asset\":\"[assets]/L.gameobject\",\"components\":[" + transform + "," + light("2147483650", true, "1.0", green) + "]},"
+			"{\"name\":\"b\",\"className\":\"L\",\"asset\":\"[assets]/L.gameobject\",\"components\":[" + light("2147483650", false, "3.0", white) + "]},"
+			"{\"name\":\"c\",\"className\":\"L\",\"asset\":\"[assets]/Other.gameobject\",\"components\":[" + light("2147483650", false, "1.0", white) + "]}]}}";
+		const PlacedObjects::Result result = PlacedObjects::UpdateText(scene, "[assets]/L.gameobject", base, updated);
+		const JsonDocument doc = JsonDocument::Parse(scene);
+		const JsonValue objs = doc.Root()["scene"]["gameObjects"];
+		auto data = [&](SizeType o, SizeType c) { return objs.At(o)["components"].At(c)["ptr_wrapper"]["data"]; };
+		Check(result.objects == 2 && result.fields == 2, "two placed objects get one field each");
+		Check(data(0, 1)["intensity"].GetNumber() == 2.0 && data(0, 1)["color"]["y"].GetNumber() == 1.0, "a value the object kept takes the asset's new one; its own colour stays");
+		Check(data(1, 0)["intensity"].GetNumber() == 3.0 && data(1, 0)["color"]["y"].GetNumber() == 0.0, "its own intensity stays; the colour it kept follows the asset");
+		Check(data(2, 0)["intensity"].GetNumber() == 1.0 && data(0, 0)["position"]["x"].GetNumber() == 4.0, "objects from other assets and other components are left alone");
+		String unchanged = scene;
+		Check(PlacedObjects::UpdateText(unchanged, "[assets]/L.gameobject", updated, updated).fields == 0 && unchanged == scene, "no change to the asset changes nothing");
+	}
+
 	void TestFormats()
 	{
 		GAUNTLET_LOGI("Skeleton and animation formats");
@@ -461,6 +528,7 @@ bool RunAssetSelfTest()
 	TestInlineResources();
 	TestDataAssets();
 	TestFormats();
+	TestAnimatorAndPlacedObjects();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

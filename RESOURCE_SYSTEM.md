@@ -353,6 +353,30 @@ Not done yet:
   "data"`) stores a path, so it can name a .data file but not a built-in data asset.
 - Save as File picks the file name itself; there is no save dialog to choose one.
 
+## Asset Editor
+
+View > Asset Editor, or double-click a `.gameobject`, `.skeleton` or `.animation` in Assets (or "Open in Asset Editor" in the Inspector). Tabs like the Script Editor's, for watching an asset while you change it. The Inspector keeps the controls.
+
+- **Working copy.** While an asset is open in a tab, the Inspector edits the tab's copy. Nothing is written until Ctrl+S. The tab shows `*` until then, and has its own undo (Ctrl+Z / Ctrl+Y over the tab or the Inspector). Closing a changed tab asks first, and so does quitting.
+- **GameObject.** Shows the object's meshes in 3D with a studio light rig (key, fill and back), optionally its own Light, and its Animator's clips playing. Right-drag or Alt+drag orbits, middle-drag pans, the wheel zooms, F frames.
+- **Saving a .gameobject updates placed objects** (`PlacedObjects`), a three-way update per component field:
+  - A field an object still has as the asset had it gets the new value. A field the object set itself keeps its value.
+  - Vectors, colours and lists count as one field. Components the asset gained or lost aren't added or removed.
+  - The open scene is reloaded as one undo step. Other scenes that reference the asset are rewritten on disk.
+  - Turn it off with "Update placed objects on save".
+- **Skeleton.** Bones drawn over a `.gameobject` that uses the skeleton, in bind pose. Click a joint (or pick one in the Inspector's bone tree) to add a socket, then move or rotate it with the gizmo or the Inspector. Sockets are saved in the `.skeleton`, and reimporting keeps them. In Wren: `animator.getSocketMatrix("name")` (a bone's name works too).
+- **Animation.** Plays on a `.gameobject` that uses the clip, or one using a skeleton imported from the same file. Falls back to bones only.
+  - The timeline has transport, speed and loop controls, plus a draggable playhead.
+  - Events are diamonds: double-click to add, drag to move, right-click to delete.
+  - Events are saved in the `.animation`. An Animator lists the ones its playheads passed in `animator.events` (Wren) each frame. `animator.time` reads and sets the playhead.
+- **Rendering.** `Renderer::BeginPreview / AddPreviewRenderer / AddPreviewLight / EndPreview` replace the frame's draws and lights with asset data. `RenderView::preview` (`view.isPreview` in Wren pipelines) leaves out the scene's particles and gizmo lines. `PreviewViewport` holds the targets and orbit camera.
+
+Not done yet:
+- A `.gameobject` with no stored components (the script adds them in its constructor) shows nothing; the constructor isn't run for the preview.
+- Particle effects have no tab yet.
+- Edits to a file made elsewhere while its tab is open aren't picked up.
+- `GetBounds` scales the radius by the X axis only.
+
 ## Asset formats
 
 Every asset of ours has a JSON format, so people and AI tools can read, diff and write them;
