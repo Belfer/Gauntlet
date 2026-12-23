@@ -4,6 +4,7 @@ import "device" for Input, Key
 import "math" for Math, Vec3, Vec4, Quat, Mat4
 import "physics" for Physics, CollisionFlags, Navigation
 import "framework" for GameObject, Transform, Camera, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
+import "graphics" for Particles
 import "enemy" for Enemy, EnemyState
 import "player" for Player, PlayerState
 import "gamestate" for GameState
@@ -1126,6 +1127,122 @@ class SkeletonArcher is SkeletonMage {
         super.update()
         if (isValid && health > 0 && elite == null && !keybearer && !flashing) {
             meshRenderer.highlight = Vec4.new(0.9, 0.7, 0.4, 0.1)
+        }
+    }
+}
+
+// A rogue with a smoke bomb in its off hand. Closing on a hero, it throws one at its feet and
+// comes out of the cloud blades first; it carries two. In the smoke a skeleton is hidden: no
+// health bar, no aim assist on it, and a hero's sight dims when aimed in (SmokeCloud).
+// Waves.variants swaps a rogue for one now and then, one a level at most.
+class SkeletonBomber is SkeletonRogue {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "float", default = 60, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 9, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 5.2, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.28, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 3, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/SmokeBomb.gameobject")
+    shieldFile { property("shieldFile") }
+    #!property(type = "float", default = 0.9, min = 0, max = 3, tip = "Seconds it backs off after each strike")
+    retreat { property("retreat") }
+    #!property(type = "int", default = 2, min = 0, max = 6, tip = "Smoke bombs it carries")
+    bombs { property("bombs") }
+    #!property(type = "float", default = 9, min = 2, max = 60, tip = "Seconds between bombs")
+    bombCooldown { property("bombCooldown") }
+
+    start() {
+        super.start()
+        _bombs = bombs
+        _bombCool = 0
+    }
+
+    bombsLeft { _bombs }
+
+    update_seeking() {
+        _bombCool = _bombCool - Time.deltaTime
+        if (_bombs > 0 && _bombCool <= 0 && target != null && !target.isDown && targetDistance > 3 && targetDistance < 9) {
+            throwBomb()
+        }
+        super.update_seeking()
+    }
+
+    // Lobbed to burst just short of the hero, so it comes at them out of the smoke.
+    throwBomb() {
+        _bombs = _bombs - 1
+        _bombCool = bombCooldown
+        var pos = transform.position
+        var to = target.transform.position - pos
+        to.y = 0
+        var at = pos + (to.sqrMagnitude > 0.0001 ? to.normalized * (to.magnitude - 1.2) : Vec3.new(0, 0, 0))
+        Fx.emit(pos + Vec3.up * 1.2, to.normalized * 3 + Vec3.up * 2, 0.3, 8, Vec4.new(0.4, 0.4, 0.44, 0.8), Vec4.new(0.3, 0.3, 0.34, 0), 0.5, 0.6, 3, false)
+        var cloud = GameObject.load("[assets]/GameObjects/Skeletons/SmokeCloud.gameobject")
+        cloud.transform.position = at
+        Sfx.at("whoosh", at, 1, 0.55)
+        Sfx.at("spell_hit", at, 0.5, 0.5)
+    }
+}
+
+// A bomber rogue's smoke: a grey cloud a few metres across that hides whatever is in it (no
+// health bar, no aim assist, a dim sight: GameState.hidden) and thins away after a few seconds.
+class SmokeCloud is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+    }
+
+    transform { _trx }
+
+    #!property(type = "float", default = 6, min = 1, max = 30, tip = "Seconds before it has thinned away")
+    life { property("life") }
+    #!property(type = "float", default = 3, min = 0.5, max = 8, tip = "How far it spreads from its middle (m)")
+    radius { property("radius") }
+
+    start() {
+        GameState.addCloud(this)
+        _age = 0
+        _puff = 0
+        var p = transform.position
+        Fx.bigDust(p, 30)
+        Fx.emit(p + Vec3.up * 0.8, Vec3.up * 0.6, 3.2, 48, Vec4.new(0.34, 0.34, 0.38, 0.95), Vec4.new(0.26, 0.26, 0.3, 0), 2.4, 2.2, -0.05, false)
+    }
+
+    // Whether a point is inside, while it still hides anything.
+    covers(p) {
+        if (_age == null || _age > life - 0.8) return false
+        var d = p - transform.position
+        d.y = 0
+        return d.magnitude < radius
+    }
+
+    update() {
+        var dt = Time.deltaTime
+        _age = _age + dt
+        if (_age >= life) {
+            GameState.removeCloud(this)
+            destroy()
+            return
+        }
+        _puff = _puff - dt
+        if (_puff <= 0 && _age < life - 1.2) {
+            _puff = 0.07 / Fx.particleScale
+            var rng = Fx.rng
+            for (i in 0...3) {
+                var a = rng.float(0, Num.pi * 2)
+                var r = radius * rng.float(0, 1).sqrt * 0.85
+                var p = transform.position + Vec3.new(a.cos * r, rng.float(0.4, 1.6), a.sin * r)
+                Particles.emit(p, Vec3.up * 0.2, 0.3, 1, Vec4.new(0.36, 0.36, 0.4, 0.9), Vec4.new(0.28, 0.28, 0.32, 0), rng.float(2.4, 3.4), 2.0, -0.04, false)
+            }
         }
     }
 }

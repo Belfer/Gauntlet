@@ -742,6 +742,8 @@ def write_materials():
                    "[assets]/Models/Characters/Textures/rogue_texture.texture")
     for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0", "Skeleton_Shield_Large_B_0", "Skeleton_Crossbow_0"):
         write_material("Models/Skeletons/Objects/%s.material" % name, "GlowSimpleLit.shader", skel_tex)
+    write_material("Models/Characters/Objects/smokebomb_0.material", "GlowSimpleLit.shader",
+                   "[assets]/Models/Characters/Textures/rogue_texture.texture")
     write_material("Models/Characters/Objects/sword_1handed_0.material", "GlowSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/knight_texture.texture")
 
@@ -918,7 +920,7 @@ def write_variant_assets():
     their props, a spiked shield and a crossbow."""
     skel = os.path.join(ROOT, "GameObjects", "Skeletons")
     for name, base in (("SkeletonShieldbearer", "SkeletonWarrior"), ("SkeletonNecromancer", "SkeletonMage"),
-                       ("SkeletonArcher", "SkeletonMage")):
+                       ("SkeletonArcher", "SkeletonMage"), ("SkeletonBomber", "SkeletonRogue")):
         with open(os.path.join(skel, base + ".gameobject")) as f:
             doc = json.load(f)
         doc["gameobject"]["name"] = name
@@ -931,6 +933,11 @@ def write_variant_assets():
         save_prefab(os.path.join(skel, name + ".gameobject"),
                     GameObject(name, "Item", [transform((0, 0, 0)), mesh_filter(obj + mesh + "_" + mesh + "_0.mesh"),
                                               mesh_renderer(obj + mesh + "_0.material")]))
+    chars = "[assets]/Models/Characters/Objects/"
+    save_prefab(os.path.join(skel, "SmokeCloud.gameobject"), GameObject("SmokeCloud", "SmokeCloud", [transform((0, 0, 0))]))
+    save_prefab(os.path.join(skel, "SmokeBomb.gameobject"),
+                GameObject("SmokeBomb", "Item", [transform((0, 0, 0)), mesh_filter(chars + "smokebomb_smokebomb_0.mesh"),
+                                                 mesh_renderer(chars + "smokebomb_0.material")]))
 
 
 def write_prefabs():

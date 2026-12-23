@@ -410,7 +410,8 @@ class Player is Character {
         var bestScore = 0
         var pos = transform.position
         for (e in GameState.enemies) {
-            if (e.isValid && e.health > 0) {
+            // Nothing to lock on to in the smoke.
+            if (e.isValid && e.health > 0 && !GameState.hidden(e.transform.position)) {
                 var d = e.transform.position - pos
                 d.y = 0
                 var dist = d.magnitude

@@ -1780,6 +1780,8 @@ class Director {
 
     // A hero's reticle: at the mouse, or where their stick aims.
     static drawHeroReticle(hero, c) {
+        // Aimed into smoke, the sight dims: what's in there can't be seen.
+        if (hero.aim != null && GameState.hidden(hero.aim)) c = Vec4.new(c.x, c.y, c.z, c.w * 0.3)
         if (hero.aimsWithMouse) {
             if (Screen.height <= 0) return
             var s = UI.height / Screen.height
@@ -1917,7 +1919,7 @@ class Director {
     static drawEnemyBars() {
         if (Dares.on("unseen")) return
         for (e in GameState.enemies) {
-            if (e.health > 0 && e.isValid && e != GameState.boss) {
+            if (e.health > 0 && e.isValid && e != GameState.boss && !GameState.hidden(e.transform.position)) {
                 var player = GameState.nearestHero(e.transform.position)
                 var close = player != null && (e.transform.position - player.transform.position).magnitude < 12
                 if (close || e.health < e.maxHealth) {

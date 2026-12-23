@@ -472,6 +472,7 @@ class GameState {
         __projectiles = []
         __interactables = []
         __breakables = []
+        __clouds = []
         __named = {}
         __camera = null
         __spawn = null
@@ -677,6 +678,22 @@ class GameState {
             if (b.isValid && b.isPile) n = n + 1
         }
         return n
+    }
+
+    // Smoke a bomber rogue threw (SmokeCloud in skeleton.wren): what is inside it is hidden.
+    static clouds { __clouds }
+    static addCloud(c) { __clouds.add(c) }
+    static removeCloud(c) {
+        var i = __clouds.indexOf(c)
+        if (i >= 0) __clouds.removeAt(i)
+    }
+    // Whether a point is lost in smoke.
+    static hidden(pos) {
+        if (__clouds == null) return false
+        for (c in __clouds) {
+            if (c.isValid && c.covers(pos)) return true
+        }
+        return false
     }
 
     // Barrels and other things the hero's attacks smash (Barrel in interactables.wren).

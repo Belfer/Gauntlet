@@ -23,7 +23,8 @@ class Waves {
         return {
             "minion": "SkeletonMinion", "rogue": "SkeletonRogue",
             "warrior": "SkeletonWarrior", "mage": "SkeletonMage",
-            "shieldbearer": "SkeletonShieldbearer", "necromancer": "SkeletonNecromancer", "archer": "SkeletonArcher"
+            "shieldbearer": "SkeletonShieldbearer", "necromancer": "SkeletonNecromancer", "archer": "SkeletonArcher",
+            "bomber": "SkeletonBomber"
         }
     }
 
@@ -75,7 +76,8 @@ class Waves {
 
     // Called by the Director once a level is in play, first of all: a few skeletons away from the
     // start are swapped for a variant of their kind, a warrior for a shieldbearer, a mage for a
-    // necromancer or a crossbow archer (skeleton.wren). None in training, the aerie, the Bone Pit
+    // necromancer or a crossbow archer, a rogue for a bomber (one a level at most: its smoke is
+    // best rare) (skeleton.wren). None in training, the aerie, the Bone Pit
     // or the Great Hall on the first run; one on the rest of the first run; up to three after.
     // Returns how many were swapped.
     static variants() {
@@ -90,12 +92,16 @@ class Waves {
         var picks = []
         for (e in GameState.enemies) {
             var kind = e.isValid && e.health > 0 ? e.type.name : null
-            if ((kind == "SkeletonWarrior" || kind == "SkeletonMage") && (start == null || (e.transform.position - start).magnitude > 9)) picks.add(e)
+            if ((kind == "SkeletonWarrior" || kind == "SkeletonMage" || kind == "SkeletonRogue") && (start == null || (e.transform.position - start).magnitude > 9)) picks.add(e)
         }
         var done = 0
+        var bombers = 0
         while (done < n && picks.count > 0) {
             var e = picks.removeAt(Fx.rng.int(0, picks.count))
-            var kind = e.type.name == "SkeletonWarrior" ? "shieldbearer" : (Fx.rng.float() < 0.5 ? "necromancer" : "archer")
+            var was = e.type.name
+            if (was == "SkeletonRogue" && bombers > 0) continue
+            if (was == "SkeletonRogue") bombers = bombers + 1
+            var kind = was == "SkeletonWarrior" ? "shieldbearer" : (was == "SkeletonRogue" ? "bomber" : (Fx.rng.float() < 0.5 ? "necromancer" : "archer"))
             var pos = e.transform.position.copy
             var rot = e.transform.rotation
             e.onDeath() // gone, props and all, without a death
