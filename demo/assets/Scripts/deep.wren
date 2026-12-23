@@ -7,6 +7,7 @@ import "director" for Director
 import "fx" for Fx, Sfx
 import "render" for Layers
 import "dares" for Dares
+import "bounty" for Bounty
 
 // The Deep, below the aerie: dark levels lit by a lantern the hero carries, with spike traps,
 // and a merchant (also in the crypt, the sanctum and the aerie) who takes your gold.
@@ -169,6 +170,7 @@ class SpikeTrap is GameObject {
         _struck.add(obj)
         var dir = d.sqrMagnitude > 0.0001 ? d.normalized : Vec3.new(0, 0, 1)
         if (obj.getHit(dir, damage)) {
+            Bounty.trapHit(obj)
             Sfx.at("hit", obj.transform.position, 0.8, 1.2)
             Fx.sparks(obj.transform.position + Vec3.up * 0.4, Vec3.up)
         }
@@ -282,7 +284,7 @@ class FireVent is GameObject {
                     if (rng.float() < dt * 20 * Fx.particleScale) Fx.flame(obj.transform.position + Vec3.new(rng.float(-0.3, 0.3), rng.float(0.3, 1.5), rng.float(-0.3, 0.3)))
                     if (b[2] <= 0) {
                         b[2] = 0.5
-                        obj.getHit(Vec3.up, Math.max(1, (burn / 4).round))
+                        if (obj.getHit(Vec3.up, Math.max(1, (burn / 4).round))) Bounty.trapHit(obj)
                     }
                 }
             }
@@ -297,6 +299,7 @@ class FireVent is GameObject {
         d.y = 0
         var dir = d.sqrMagnitude > 0.0001 ? d.normalized : Vec3.new(0, 0, 1)
         if (obj.getHit(dir, damage)) {
+            Bounty.trapHit(obj)
             Fx.flame(obj.transform.position + Vec3.up)
             if (burn > 0) {
                 _burning = _burning.where {|b| b[0] != obj }.toList

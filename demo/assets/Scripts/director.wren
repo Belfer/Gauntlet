@@ -15,6 +15,7 @@ import "dressing" for Dresser
 import "dares" for Dares
 import "achievements" for Achievements
 import "prompts" for Prompts
+import "bounty" for Bounty
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -96,6 +97,7 @@ class Director {
     static levelStarted() {
         System.print("Level %(GameState.levelIndex + 1): %(GameState.level.title)")
         GameState.markLevelStart()
+        Bounty.markLevelStart()
         __reinforced = false
         __card = 0
         if (GameState.hero != null && GameState.inTraining) Tutorial.begin()
@@ -107,6 +109,7 @@ class Director {
     static completeLevel() {
         if (__state != "play") return
         if (GameState.inTraining) return finishTraining()
+        Bounty.levelDone()
         if (GameState.inVaults && GameState.isLastLevel) return leaveVaults()
 
         if (GameState.isLastLevel) {
@@ -463,6 +466,7 @@ class Director {
         System.print("Retrying level %(GameState.levelIndex + 1)")
         Sfx.play("confirm")
         GameState.restoreLevelStart()
+        Bounty.restoreLevelStart()
         load(GameState.level)
     }
 
@@ -470,6 +474,7 @@ class Director {
     static restartRun() { restartRun("select") }
     static restartRun(menu) {
         Sfx.play("confirm")
+        Bounty.clear()
         __trueEnd = false
         __trainOnly = false
         __menu = menu
@@ -516,6 +521,11 @@ class Director {
         __t = __t + dt
         __clock = __clock + dt
         GameState.time = GameState.time + (__state == "play" ? dt : 0)
+        // Vesper's board: its news, once the level is in play.
+        if (__state == "play" && Bounty.notices.count > 0) {
+            for (line in Bounty.notices) toast(line)
+            Bounty.notices.clear()
+        }
         // Whether the console was open last frame: its closing Esc must not also pause.
         __consoleWas = __consoleNow == true
         __consoleNow = GameState.consoleOpen
@@ -736,7 +746,13 @@ class Director {
             var c = GameState.acting.color
             UI.text("%(GameState.acting)", x + w - 170, y + 22, 22, Vec4.new(c.x, c.y, c.z, a), 2)
         }
-        UI.text("\"" + __line + "\"", x + 24, y + 56, 18, Vec4.new(0.8, 0.6, 1, 0.9 * a), 0)
+        if (Bounty.spec != null) {
+            // The board instead of his patter while a bounty is up.
+            var line = Bounty.done ? "Bounty paid: %(Bounty.text)" : "Bounty: %(Bounty.text)  %(Bounty.count)/%(Bounty.goal)  (+%(Bounty.reward) gold)"
+            UI.text(line, x + 24, y + 56, 18, Bounty.done ? Vec4.new(0.6, 0.85, 0.5, 0.9 * a) : Vec4.new(1, 0.75, 0.4, 0.95 * a), 0)
+        } else {
+            UI.text("\"" + __line + "\"", x + 24, y + 56, 18, Vec4.new(0.8, 0.6, 1, 0.9 * a), 0)
+        }
         UI.rect(x + w - 150, y + 25, 14, 14, Vec4.new(1, 0.78, 0.25, a))
         UI.text("%(GameState.gold)", x + w - 24, y + 18, 28, Vec4.new(1, 0.85, 0.45, a), 2)
 
@@ -1161,6 +1177,7 @@ class Director {
         }
         __ready = {}
         Dares.begin()
+        Bounty.post()
         Sfx.play("confirm")
         Fx.bigDust(GameState.spawn != null ? GameState.spawn[0] : Vec3.zero, 16)
         __state = "play"
@@ -1702,7 +1719,12 @@ class Director {
         UI.text(level.title, w - 334, 34, 24, Vec4.new(1, 0.85, 0.6, 1), 0)
         UI.text(level.objective, w - 334, 64, 18, Vec4.new(0.85, 0.82, 0.78, 0.85), 0)
         if (enemies > 0) UI.text("%(enemies) left", w - 42, 34, 18, Vec4.new(0.85, 0.6, 1, 0.9), 2)
-        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, 108, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
+        var extra = 108
+        if (Bounty.active) {
+            UI.text("Bounty: %(Bounty.text)  %(Bounty.count)/%(Bounty.goal)", w - 334, extra, 16, Vec4.new(1, 0.75, 0.4, 0.8), 0)
+            extra = extra + 22
+        }
+        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, extra, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
 
         // Combo counter: pops on each hit, fades as the chain runs out.
         if (player != null && player.chain >= 2) {
@@ -1787,7 +1809,12 @@ class Director {
         UI.text(level.title, w - 334, 34, 24, Vec4.new(1, 0.85, 0.6, 1), 0)
         UI.text(level.objective, w - 334, 64, 18, Vec4.new(0.85, 0.82, 0.78, 0.85), 0)
         if (enemies > 0) UI.text("%(enemies) left", w - 42, 34, 18, Vec4.new(0.85, 0.6, 1, 0.9), 2)
-        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, 108, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
+        var extra = 108
+        if (Bounty.active) {
+            UI.text("Bounty: %(Bounty.text)  %(Bounty.count)/%(Bounty.goal)", w - 334, extra, 16, Vec4.new(1, 0.75, 0.4, 0.8), 0)
+            extra = extra + 22
+        }
+        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, extra, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
 
         var party = GameState.party
         var n = party.count

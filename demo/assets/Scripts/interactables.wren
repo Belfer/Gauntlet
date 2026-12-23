@@ -10,6 +10,7 @@ import "waves" for Waves
 import "dares" for Dares
 import "achievements" for Achievements
 import "dressing" for Dresser
+import "bounty" for Bounty
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
@@ -225,6 +226,7 @@ class Chest is Interactable {
 
     interact(player) {
         System.print("%(name) opened")
+        Bounty.bump("chest")
         _opened = true
         _lootTimer = 0.3
         Sfx.at("chest", transform.position)
@@ -867,6 +869,7 @@ class Breakable is GameObject {
         if (k == null || !Breakable.kinds.containsKey(k)) k = "crate"
         var spec = Breakable.kinds[k]
         if (k == "barrel") Achievements.barrelSmashed()
+        Bounty.bump("smash")
 
         var base = transform.position
         var mid = base + Vec3.up * 0.6

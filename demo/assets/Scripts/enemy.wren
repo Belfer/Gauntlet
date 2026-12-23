@@ -5,6 +5,7 @@ import "graphics" for Graphics
 import "character" for Character
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "bounty" for Bounty
 
 class EnemyState {
     static idle { 0 }
@@ -70,6 +71,7 @@ class Enemy is Character {
 
     onKilled() {
         GameState.kills = GameState.kills + 1
+        if (type.name == "SkeletonMage") Bounty.bump("mage")
         Sfx.at("bones", transform.position)
         Fx.death(transform.position)
         Fx.shake(0.1)

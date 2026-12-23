@@ -10,6 +10,7 @@ import "enemy" for Enemy
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
+import "bounty" for Bounty
 import "render" for Layers
 
 class PlayerState {
@@ -239,6 +240,7 @@ class Player is Character {
     registerHit() {
         _chain = _chain + 1
         _chainTimer = 1.6
+        Bounty.reach("combo", _chain)
     }
 
     forward { transform.rotation * Vec3.new(0, 0, 1) }
@@ -268,6 +270,7 @@ class Player is Character {
             return
         }
         _member.potions = _member.potions - 1
+        Bounty.drank()
         var healed = Math.min(40, maxHealth - health)
         health = health + healed
         Fx.heal(transform.position + Vec3.up * 0.5)

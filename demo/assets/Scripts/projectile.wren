@@ -6,6 +6,7 @@ import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "interactables" for Barrel, Breakable
 import "utils" for InvisibleCollider
+import "bounty" for Bounty
 
 class Projectile is GameObject {
     construct new(init) {
@@ -77,6 +78,7 @@ class Projectile is GameObject {
         _damage = 35
         _lifetime = 3
         _reflected = true
+        Bounty.bump("reflect")
         _mr.highlight = Vec4.new(1, 0.7, 0.25, 0.55)
         Fx.sparks(transform.position, _direction)
         Fx.spellBurst(transform.position)
