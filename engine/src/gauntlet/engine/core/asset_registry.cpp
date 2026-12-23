@@ -36,7 +36,7 @@ const char* AssetProblemKindName(AssetProblemKind kind)
 namespace
 {
 	constexpr const char* ASSETS_ROOT = "[assets]";
-	constexpr i64 CACHE_FORMAT = 2;
+	constexpr i64 CACHE_FORMAT = 3;	// 3: .animation and .skeleton files can be binary
 
 	struct ExtInfo
 	{
@@ -238,6 +238,15 @@ namespace
 		case AssetHeaderKind::JSON:
 		{
 			const String text = ReadText(full);
+			// Types with a binary form too (.animation, .skeleton): the binary header, no references.
+			if (text.compare(0, 4, "GRES") == 0)
+			{
+				std::ifstream stream(full, std::ios::binary);
+				hasHeader = stream && AssetFile::ReadBinaryHeader(stream, &header) && header.IsValid();
+				if (!hasHeader)
+					problems.push_back({ AssetProblemKind::BAD_HEADER, AssetId(), path, "The binary header has no valid uuid" });
+				break;
+			}
 			String error;
 			const JsonDocument doc = JsonDocument::Parse(text, &error);
 			if (!doc)

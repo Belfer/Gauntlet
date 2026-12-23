@@ -2,6 +2,10 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/asset_header.hpp>
+#include <gauntlet/engine/core/data.hpp>
+#include <gauntlet/framework/resources/animation.hpp>
+#include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/json.hpp>
@@ -190,6 +194,29 @@ namespace
 
 }
 
+namespace
+{
+	// Loads a clip or rig and saves it in the other form, under the header it has.
+	template <typename T>
+	bool ConvertForm(const String& path, bool binary)
+	{
+		AssetHeader header;
+		AssetFile::ReadHeader(path, AssetHeaderKind::JSON, header);	// reads a binary header too
+		T data;
+		try
+		{
+			if (!Resource<T>::Load(path, data))
+				return false;
+			data.SetBinaryFile(binary);
+			return Resource<T>::Save(path, data, header);
+		}
+		catch (std::exception&)
+		{
+			return false;
+		}
+	}
+}
+
 SizeType AssetMigration::CountLegacy()
 {
 	SizeType count = 0;
@@ -207,36 +234,29 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	const auto start = std::chrono::steady_clock::now();
 	AssetRegistry::Scan();
 
-	// 0. Files of types whose format is JSON now but was binary: load them the old way and save
-	// them the new way, under the header they had (none yet for files from before headers: step 3
-	// gives them one).
+	// 0. Clips and rigs (.animation, .skeleton) have a text and a binary form. Imported ones are
+	// put in the project's chosen form ("Binary Imported Animations"); ones made by hand keep theirs.
 	{
-		List<AssetRecord> binary;
+		const bool binaryImports = Data::GetBool("Binary Imported Animations", false, DataTarget::GAME);
+		SizeType changed = 0;
 		AssetRegistry::ForEach([&](const AssetRecord& rec)
 		{
-			if (rec.kind != AssetHeaderKind::JSON || rec.IsSubresource() || !ResourceCache::FindTypeByName(rec.type))
+			if (rec.IsSubresource() || rec.sourcePath.empty() || (rec.type != "Animation" && rec.type != "Skeleton"))
 				return;
 			const String text = ReadText(rec.path);
 			const SizeType first = text.find_first_not_of(" \t\r\n\xEF\xBB\xBF");
-			if (first != String::npos && text[first] != '{')
-				binary.push_back(rec);
-		});
-		for (const AssetRecord& rec : binary)
-		{
-			const ResourceTypeInfo* info = ResourceCache::FindTypeByName(rec.type);
-			AssetHeader header;
-			AssetFile::ReadHeader(rec.path, AssetHeaderKind::JSON, header);	// reads a binary header too
-			void* data = info->create();
-			bool ok = false;
-			try { ok = info->load(rec.path, data) && info->save(rec.path, data, header); }
-			catch (std::exception&) { ok = false; }
-			info->destroy(data);
+			const bool isBinary = first != String::npos && text[first] != '{';
+			if (isBinary == binaryImports)
+				return;
+			const bool ok = rec.type == "Animation" ? ConvertForm<Animation>(rec.path, binaryImports) : ConvertForm<Skeleton>(rec.path, binaryImports);
 			if (ok)
-				report.converted++;
+				changed++;
 			else
-				report.failures.push_back(rec.path + " (couldn't convert to JSON)");
-		}
-		if (!binary.empty())
+				report.failures.push_back(rec.path + (binaryImports ? " (couldn't write it in binary)" : " (couldn't write it as JSON)"));
+		});
+		report.converted = changed;
+		report.convertedToBinary = binaryImports;
+		if (changed > 0)
 			AssetRegistry::Scan();
 	}
 
@@ -339,6 +359,16 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		if (rec.kind == AssetHeaderKind::JSON)
 		{
 			String text = ReadText(rec.path);
+			// A clip or rig in its binary form: only its header, and only if it changed.
+			if (text.compare(0, 4, "GRES") == 0)
+			{
+				AssetHeader current;
+				if (header != headers.end() && (!AssetFile::ReadHeader(rec.path, AssetHeaderKind::JSON, current)
+					|| current.ToJson(false) != header->second.ToJson(false))
+					&& !AssetFile::RewriteHeader(rec.path, rec.kind, header->second))
+					report.failures.push_back(rec.path);
+				continue;
+			}
 			const String before = text;
 			const SizeType refs = RewriteStorageReferences(text, idForPath) + AddAssetIds(text, idForPath);
 			if (header != headers.end() && !AssetFile::SpliceJsonHeader(text, header->second))
@@ -372,7 +402,7 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	GAUNTLET_LOGI("Converted the project to asset ids in {:.1f} s: {} imported outputs linked to their source, {} other assets, {} references in {} files",
 		seconds, report.outputs, report.assets, report.references, report.files);
 	if (report.converted > 0)
-		GAUNTLET_LOGI("  {} files rewritten from their old binary format to JSON", report.converted);
+		GAUNTLET_LOGI("  {} imported clips and rigs rewritten {}", report.converted, report.convertedToBinary ? "in binary" : "as JSON");
 	for (const String& path : report.unresolved)
 		GAUNTLET_LOGW("  A reference to {}, which doesn't exist, was kept as a path", path);
 	for (const String& path : report.failures)

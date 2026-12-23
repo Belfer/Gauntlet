@@ -39,6 +39,14 @@ void serialize(Archive& ar, Animation::Keyframes& data)
 	ar(cereal::make_nvp("scaleKeys", data.scaleKeys));
 }
 
+template<class Archive>
+void serialize(Archive& ar, Animation::Event& data)
+{
+	ar(cereal::make_nvp("time", data.time));
+	ar(cereal::make_nvp("name", data.name));
+}
+
+// The binary form. Events came later: files from before them end after the channels.
 template <>
 class Serial<Animation>
 {
@@ -50,6 +58,7 @@ public:
 		ar(cereal::make_nvp("duration", data.m_duration));
 		ar(cereal::make_nvp("ticksPerSecond", data.m_ticksPerSecond));
 		ar(cereal::make_nvp("channels", data.m_channels));
+		ar(cereal::make_nvp("events", data.m_events));
 	}
 
 	template<class Archive>
@@ -59,6 +68,8 @@ public:
 		ar(cereal::make_nvp("duration", data.m_duration));
 		ar(cereal::make_nvp("ticksPerSecond", data.m_ticksPerSecond));
 		ar(cereal::make_nvp("channels", data.m_channels));
+		data.m_events.clear();
+		try { ar(cereal::make_nvp("events", data.m_events)); } catch (cereal::Exception&) { data.m_events.clear(); }
 	}
 };
 REGISTER_SERIAL(Animation);

@@ -285,7 +285,16 @@ namespace
 		header.id = AssetId::Generate();
 		header.type = "Test";
 		T back;
-		return Resource<T>::Save(a, data, header) && Resource<T>::Load(a, back) && Resource<T>::Save(b, back, header) && Read(a) == Read(b);
+		if (!Resource<T>::Save(a, data, header) || !Resource<T>::Load(a, back) || back.IsBinaryFile() != data.IsBinaryFile())
+			return false;
+		if (!data.IsBinaryFile())
+			return Resource<T>::Save(b, back, header) && Read(a) == Read(b);
+		// Binary isn't byte-stable (hash maps keep no order): compare what was saved with what
+		// came back, written as JSON.
+		T original = data, loaded = back;
+		original.SetBinaryFile(false);
+		loaded.SetBinaryFile(false);
+		return Resource<T>::Save(a + ".json", original, header) && Resource<T>::Save(b + ".json", loaded, header) && Read(a + ".json") == Read(b + ".json");
 	}
 
 	// The Asset Editor's runtime side: sockets and events reach an Animator, and saving a
@@ -394,6 +403,23 @@ namespace
 		Check(clip.GetName() == "Walk" && clip.GetDuration() == 24.0f && spineKeys.positionKeys.size() == 2 && spineKeys.positionKeys[1].position.x == 1.5f
 			&& spineKeys.positionKeys[1].timeStamp == 12.0f && spineKeys.rotationKeys[0].rotation.w == 0.7071068f, "its keys");
 		Check(clip.GetEvents().size() == 1 && clip.GetEvents()[0].name == "Footstep" && clip.GetEvents()[0].time == 0.4f && clip.GetLength() == 0.8f, "and its events");
+
+		// The binary form, under the same extension: loading tells the forms apart and saving keeps it.
+		Check(!clip.IsBinaryFile() && !back.IsBinaryFile(), "files written as JSON load as JSON");
+		animation.SetBinaryFile(true);
+		skeleton.SetBinaryFile(true);
+		Check(RoundTrips(animation, ROOT + "/c.animation", ROOT + "/d.animation") && RoundTrips(skeleton, ROOT + "/c.skeleton", ROOT + "/d.skeleton"),
+			"binary clips and rigs load back the same, and stay binary");
+		Animation binClip;
+		Skeleton binSkel;
+		Resource<Animation>::Load(ROOT + "/c.animation", binClip);
+		Resource<Skeleton>::Load(ROOT + "/c.skeleton", binSkel);
+		Check(binClip.IsBinaryFile() && binSkel.IsBinaryFile() && Read(ROOT + "/c.animation").compare(0, 4, "GRES") == 0, "they're binary, with the binary header");
+		Check(binClip.GetEvents().size() == 1 && binClip.GetEvents()[0].name == "Footstep" && binClip.GetChannels().at("Spine").positionKeys[1].position.x == 1.5f
+			&& binSkel.FindSocket("weapon") && binSkel.FindSocket("weapon")->position.z == 0.3f, "with their keys, events and sockets");
+		AssetHeader binHeader;
+		Check(AssetFile::ReadHeader(ROOT + "/c.animation", AssetHeaderKind::JSON, binHeader) && binHeader.type == "Test", "the registry reads a binary file's header under the JSON extension");
+		Check(Read(ROOT + "/c.animation").size() * 2 < Read(ROOT + "/a.animation").size() + 400, "binary is smaller");
 
 		// Every skeleton and animation in the project: what's loaded saves and loads back the same.
 		SizeType total = 0;

@@ -279,6 +279,7 @@ void Toolbar::Initialize()
 	panel("Debugger", false, "Debugger");
 	Data::Declare<bool>("Toolbar Theme", Projects::GetLightTheme(), DataTarget::EDITOR, "Light theme (on) or dark (off).");
 	// File > Package game
+	Data::Declare<bool>("Binary Imported Animations", false, DataTarget::GAME, "Write the .animation and .skeleton files imported from models in binary (about a quarter of the size) instead of JSON text. Files made or converted by hand keep their own form. Reimport (or Migrate) to apply it to files already imported.");
 	Data::Declare<String>("Package Exclude", "*.fbx;*.png", DataTarget::GAME, "Asset files left out of packages, separated by ';' (source files the game doesn't load).");
 	Data::Declare<String>("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR, "Where File > Package game writes the package.");
 	Data::Declare<bool>("Package Zip", true, DataTarget::EDITOR, "Whether File > Package game also zips the package.");

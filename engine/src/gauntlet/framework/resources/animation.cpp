@@ -25,7 +25,8 @@
 //   }
 // Key times and the duration are in ticks (ticksPerSecond of them a second), as imported; event
 // times are in seconds. One key per line keeps the files short and easy to read and diff.
-// Files from before this were binary (the "GRES" header, then cereal's portable binary): they still load.
+// Or binary, the same extension (the "GRES" header, then cereal's portable binary): imported files
+// can be, to stay small ("Binary Imported Animations"). Loading reads either; saving keeps the form.
 
 namespace
 {
@@ -72,6 +73,19 @@ namespace
 template<>
 bool Resource<Animation>::Save(const String& filename, const Animation& data, const AssetHeader& header)
 {
+	if (data.m_binaryFile)
+	{
+		// The header, then cereal's portable binary.
+		std::ostringstream out(std::ios::binary);
+		if (header.IsValid())
+			AssetFile::WriteBinaryHeader(out, header);
+		{
+			cereal::PortableBinaryOutputArchive archive(out);
+			archive(cereal::make_nvp("animation", data));
+		}
+		return WriteFileAtomic(filename, out.str());
+	}
+
 	String text = "{\n    \"animation\": {\n        \"name\": ";
 	Json::AppendString(text, data.m_name);
 	text += ",\n        \"duration\": ";
@@ -129,6 +143,7 @@ bool Resource<Animation>::Load(const String& filename, Animation& data)
 		AssetFile::ReadBinaryHeader(stream, nullptr);
 		cereal::PortableBinaryInputArchive archive(stream);
 		archive(cereal::make_nvp("animation", data));
+		data.m_binaryFile = true;
 		return true;
 	}
 

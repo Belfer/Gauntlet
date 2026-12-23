@@ -392,10 +392,23 @@ packaging may store them as compressed binary later. Done so far:
 
 Numbers are written in the shortest form that reads back to the same float, so a load and save
 change nothing (the self-test checks this for every skeleton and animation in the project).
-Sockets and events are ours, not the model's: reimporting keeps them. Old binary skeletons and
-animations still load, and the converter (`--migrate-assets`, File > Convert to asset ids...)
-rewrites them as JSON under the same ids. Dungeon's 769 were converted; as text they take 31 MB
-instead of 8.3 MB.
+Sockets and events are ours, not the model's: reimporting keeps them.
+
+**Text or binary, one extension.** `.skeleton` and `.animation` also have a binary form: the
+`GRES` header, then cereal's portable binary, with sockets and events at the end. Loading tells the
+two apart by the first byte, the way MiniSynth's `.mss` files work. Each file remembers its form,
+and saving keeps it, so a clip written by hand or by AI stays text.
+- "Binary Imported Animations" in the game settings (off by default) picks the form for files
+  imported from models. A reimport applies it, and so does `--migrate-assets` (File > Convert to
+  asset ids...) to imported outputs already there. Files made by hand are left alone.
+- The Inspector shows a clip's or rig's form, with "Save as binary" / "Save as JSON" to switch one file.
+- The registry reads a binary file's header under the JSON extension, and the migration rewrites
+  only the header of a binary file.
+- Binary isn't byte-stable: bone and channel maps are hash maps and keep no order. The self-test
+  compares binary files through their JSON form.
+
+Dungeon's 769 imported clips and rigs are text in the repo. In the working copy they take 127 MB
+as text and 34 MB as binary. Switching to binary and back gave back every file byte for byte.
 
 ## Build order
 

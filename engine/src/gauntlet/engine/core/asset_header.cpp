@@ -369,6 +369,9 @@ bool AssetFile::RewriteHeader(const String& path, AssetHeaderKind kind, const As
 	case AssetHeaderKind::JSON:
 	{
 		String text = ReadAll(path);
+		// Types with a text and a binary form (.animation, .skeleton): this file is binary.
+		if (text.compare(0, 4, "GRES") == 0)
+			return RewriteHeader(path, AssetHeaderKind::BINARY, header);
 		if (text.empty() || !SpliceJsonHeader(text, header))
 			return false;
 		return WriteFileAtomic(path, text);

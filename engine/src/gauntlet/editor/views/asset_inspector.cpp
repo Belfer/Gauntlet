@@ -4,6 +4,7 @@
 #include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 
+#include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/resource.hpp>
@@ -212,6 +213,7 @@ static void Build(const Asset& asset)
 			Fact("Name", anim.GetName());
 			Fact("Length", Num(anim.GetDuration() / tps, 2) + " s");
 			Fact("Channels", std::to_string(anim.GetChannels().size()));
+			Fact("Form", anim.IsBinaryFile() ? "Binary" : "JSON text");
 			for (const auto& channel : anim.GetChannels())
 				g_info.items.push_back(channel.first);
 			std::sort(g_info.items.begin(), g_info.items.end());
@@ -225,6 +227,7 @@ static void Build(const Asset& asset)
 		{
 			const Skeleton& skel = g_info.skeleton.GetData();
 			Fact("Bones", std::to_string(skel.GetBones().size()));
+			Fact("Form", skel.IsBinaryFile() ? "Binary" : "JSON text");
 			for (const auto& bone : skel.GetBoneMap())
 				g_info.items.push_back(bone.first);
 			std::sort(g_info.items.begin(), g_info.items.end());
@@ -361,6 +364,23 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 	}
 	if (ImGui::Button(ICON_FA_EXTERNAL_LINK_ALT "  Show in Explorer"))
 		ShowInExplorer(asset.path);
+	if ((ext == "animation" && g_info.animation) || (ext == "skeleton" && g_info.skeleton))
+	{
+		// Clips and rigs come in two forms under one extension; this file's can be switched.
+		const bool binary = ext == "animation" ? g_info.animation->IsBinaryFile() : g_info.skeleton->IsBinaryFile();
+		ImGui::SameLine();
+		if (ImGui::Button(binary ? ICON_FA_FILE_ALT "  Save as JSON" : ICON_FA_FILE_ARCHIVE "  Save as binary"))
+		{
+			bool ok;
+			if (ext == "animation") { g_info.animation.GetData().SetBinaryFile(!binary); ok = g_info.animation.Save(asset.path); }
+			else { g_info.skeleton.GetData().SetBinaryFile(!binary); ok = g_info.skeleton.Save(asset.path); }
+			if (!ok)
+				GAUNTLET_LOGW("Couldn't rewrite {}", asset.path);
+			Build(asset);
+		}
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip(binary ? "Rewrite it as JSON text: readable, and easy to write by hand or by AI." : "Rewrite it in binary: about a quarter of the size.\nImported files follow \"Binary Imported Animations\" in the game settings when reimported.");
+	}
 
 	ImGui::Separator();
 

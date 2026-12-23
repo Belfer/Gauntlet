@@ -1,6 +1,7 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/json.hpp>
 #include <gauntlet/engine/core/resource.hpp>
@@ -62,6 +63,14 @@ static void KeepAuthored(const String& path, Animation& data)
         data.SetEvents(old.GetEvents());
 }
 
+// Imported clips and rigs are written in the project's chosen form (text unless "Binary Imported
+// Animations" is on); other outputs have one form.
+template <typename T>
+static void ApplyFormat(T&) {}
+
+static void ApplyFormat(Skeleton& data) { data.SetBinaryFile(Data::GetBool("Binary Imported Animations", false, DataTarget::GAME)); }
+static void ApplyFormat(Animation& data) { data.SetBinaryFile(Data::GetBool("Binary Imported Animations", false, DataTarget::GAME)); }
+
 template <typename T>
 static bool ImportResource(ImportSession& session, const String& filename, const String& typeName, const T& data)
 {
@@ -81,6 +90,7 @@ static bool ImportResource(ImportSession& session, const String& filename, const
     T output = data;
     try { KeepAuthored(path, output); }
     catch (std::exception&) {}
+    ApplyFormat(output);
     const bool ok = Resource<T>::Create(output, path).Save(path, &header);
     session.ok &= ok;
     return ok;

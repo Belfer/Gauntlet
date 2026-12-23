@@ -63,6 +63,12 @@ public:
 	inline List<Event>& GetEvents() { return m_events; }
 	inline void SetEvents(const List<Event>& events) { m_events = events; }
 
+	// Which form the file is in: JSON text (the default, easy to read and write by hand or by
+	// AI) or compact binary (for imported clips; "Binary Imported Animations" in the game
+	// settings). Loading sets it and saving keeps it, so a file stays in the form it was made in.
+	inline bool IsBinaryFile() const { return m_binaryFile; }
+	inline void SetBinaryFile(bool binary) { m_binaryFile = binary; }
+
 private:
 	template <typename T>
 	friend class Serial;
@@ -75,4 +81,5 @@ private:
 	f32 m_ticksPerSecond = 0.0f;
 	HashMap<String, Keyframes> m_channels;
 	List<Event> m_events;
+	bool m_binaryFile = false;
 };

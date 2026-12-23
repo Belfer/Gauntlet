@@ -53,6 +53,12 @@ public:
 	inline void SetSockets(const List<Socket>& sockets) { m_sockets = sockets; }
 	const Socket* FindSocket(const String& name) const;
 
+	// Which form the file is in: JSON text (the default, easy to read and write by hand or by
+	// AI) or compact binary (for imported rigs; "Binary Imported Animations" in the game
+	// settings). Loading sets it and saving keeps it, so a file stays in the form it was made in.
+	inline bool IsBinaryFile() const { return m_binaryFile; }
+	inline void SetBinaryFile(bool binary) { m_binaryFile = binary; }
+
 private:
 	template <typename T>
 	friend class Serial;
@@ -64,4 +70,5 @@ private:
 	HashMap<String, SizeType> m_boneMap;
 	Tree<String> m_boneTree;
 	List<Socket> m_sockets;
+	bool m_binaryFile = false;
 };

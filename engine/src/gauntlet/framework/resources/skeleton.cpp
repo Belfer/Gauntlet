@@ -16,7 +16,8 @@
 //       "sockets": [ { "name": "hand_r_weapon", "bone": "hand.r", "position": [x, y, z], "rotation": [x, y, z, w], "scale": [x, y, z] } ]
 //   }
 // Bones are in index order (meshes' bone weights refer to them by index); matrices are column-major.
-// Files from before this were binary (the "GRES" header, then cereal's portable binary): they still load.
+// Or binary, the same extension (the "GRES" header, then cereal's portable binary): imported files
+// can be, to stay small ("Binary Imported Animations"). Loading reads either; saving keeps the form.
 
 const String& Skeleton::GetBoneName(SizeType index) const
 {
@@ -79,6 +80,19 @@ namespace
 template<>
 bool Resource<Skeleton>::Save(const String& filename, const Skeleton& data, const AssetHeader& header)
 {
+	if (data.m_binaryFile)
+	{
+		// The header, then cereal's portable binary.
+		std::ostringstream out(std::ios::binary);
+		if (header.IsValid())
+			AssetFile::WriteBinaryHeader(out, header);
+		{
+			cereal::PortableBinaryOutputArchive archive(out);
+			archive(cereal::make_nvp("skeleton", data));
+		}
+		return WriteFileAtomic(filename, out.str());
+	}
+
 	String text = "{\n    \"skeleton\": {\n        \"bones\": [";
 	for (SizeType i = 0; i < data.m_bones.size(); ++i)
 	{
@@ -129,6 +143,7 @@ bool Resource<Skeleton>::Load(const String& filename, Skeleton& data)
 		AssetFile::ReadBinaryHeader(stream, nullptr);
 		cereal::PortableBinaryInputArchive archive(stream);
 		archive(cereal::make_nvp("skeleton", data));
+		data.m_binaryFile = true;
 		return true;
 	}
 
