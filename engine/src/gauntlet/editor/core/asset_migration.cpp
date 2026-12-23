@@ -5,6 +5,7 @@
 #include <gauntlet/engine/core/asset_header.hpp>
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/framework/placed_objects.hpp>
+#include <gauntlet/framework/gameobject.hpp>
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/engine/core/resource.hpp>
@@ -401,7 +402,29 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		}
 	}
 
-	// 4. Scenes keep the objects placed from a .gameobject as the asset plus what they change.
+	// 4. A .gameobject lists the components its script class declares (#!components), defaults
+	// where it had none, so the file shows what every object made from it has.
+	for (const AssetRecord& rec : records)
+	{
+		if (rec.path.size() < 11 || rec.path.compare(rec.path.size() - 11, 11, ".gameobject") != 0)
+			continue;
+		try
+		{
+			GameObjectData data = GameObjectData::Load(rec.path);
+			if (!GameObject::AddDeclaredComponents(data))
+				continue;
+			GameObjectData::Save(rec.path, data);
+			GameObject::InvalidateAsset(rec.path);
+			report.gameObjects++;
+		}
+		catch (std::exception& e)
+		{
+			GAUNTLET_LOGW("Can't read {}: {}", rec.path, e.what());
+			report.failures.push_back(rec.path);
+		}
+	}
+
+	// 5. Scenes keep the objects placed from a .gameobject as the asset plus what they change.
 	// Rewritten only when that changes something, so a converted project is left as it is.
 	for (const AssetRecord& rec : records)
 	{
@@ -431,6 +454,8 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		seconds, report.outputs, report.assets, report.references, report.files);
 	if (report.converted > 0)
 		GAUNTLET_LOGI("  {} imported clips and rigs put in their import form ({} binary, {} JSON)", report.converted, report.convertedToBinary, report.converted - report.convertedToBinary);
+	if (report.gameObjects > 0)
+		GAUNTLET_LOGI("  {} .gameobject assets given the components their script declares", report.gameObjects);
 	if (report.scenes > 0)
 		GAUNTLET_LOGI("  {} objects in {} scenes kept as their asset plus overrides", report.instances, report.scenes);
 	for (const String& path : report.unresolved)

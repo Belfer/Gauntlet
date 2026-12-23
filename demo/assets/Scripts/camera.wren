@@ -6,12 +6,13 @@ import "fx" for Fx
 
 // Fixed-angle top-down camera in the style of the Gauntlet remakes: high above the player,
 // always facing the same way, easing after the target.
+#!components(Transform, Camera)
 class ThirdPersonCamera is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _cam = addComponent(Camera)
+        _trx = component(Transform)
+        _cam = component(Camera)
     }
 
     // Components
@@ -77,11 +78,12 @@ class ThirdPersonCamera is GameObject {
 }
 
 // Where the game hears from: the player's head, facing the way the camera does.
+#!components(Transform, AudioListener)
 class Ears is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _al = addComponent(AudioListener)
+        _trx = component(Transform)
+        _al = component(AudioListener)
     }
 
     transform { _trx }

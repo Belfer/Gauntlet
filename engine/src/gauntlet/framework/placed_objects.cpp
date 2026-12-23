@@ -3,10 +3,12 @@
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/macros.hpp>
+#include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/framework/gameobject.hpp>
 
 #include <yyjson.h>
 
+#include <algorithm>
 #include <cstring>
 #include <filesystem>
 #include <map>
@@ -298,7 +300,9 @@ namespace
 		}
 	}
 
-	// An asset's components as its file has them, kept until the file changes.
+	// What an instance is compared with: its asset's components as the file has them, and a
+	// default one for each component its class declares that the file lacks. Kept until the file
+	// changes (or the scripts are registered again).
 	struct Asset
 	{
 		std::filesystem::file_time_type time;
@@ -308,6 +312,64 @@ namespace
 	};
 
 	std::unordered_map<String, std::unique_ptr<Asset>> g_assets;
+	std::unordered_map<String, std::unique_ptr<Asset>> g_classOnly;	// by class, for objects whose asset is missing
+
+	// A default component of a type as cereal writes it in a .gameobject ("" if no such type).
+	const String& DefaultComponentText(const String& type)
+	{
+		static std::unordered_map<String, String> s_texts;
+		auto found = s_texts.find(type);
+		if (found != s_texts.end())
+			return found->second;
+		String text;
+		if (const ComponentClassWrapper* cls = Script::FindComponentClass(type); cls && cls->make)
+		{
+			GameObjectData data;
+			data.components.push_back(cls->make());
+			text = GameObjectData::ToText(data);
+		}
+		return s_texts[type] = text;
+	}
+
+	void AddDeclared(Asset& asset)
+	{
+		if (!GameObject::IsRegistered(asset.className))
+			return;
+		for (const String& name : GameObject::GetClassMetaData(asset.className).components)
+		{
+			if (std::any_of(asset.components.begin(), asset.components.end(), [&name](const PlacedComponent& c) { return c.type == name; }))
+				continue;
+			MutDoc def;
+			if (!ParseMut(DefaultComponentText(name), def))
+				continue;
+			std::unordered_map<u64, String> names;
+			NameTypes(def.doc, yyjson_mut_doc_get_root(def.doc), names);
+			yyjson_mut_val* object = yyjson_mut_obj_get(yyjson_mut_doc_get_root(def.doc), "gameobject");
+			yyjson_mut_val* comps = yyjson_mut_is_obj(object) ? yyjson_mut_obj_get(object, "components") : nullptr;
+			yyjson_mut_val* first = yyjson_mut_is_arr(comps) ? yyjson_mut_arr_get_first(comps) : nullptr;
+			if (!IsPolymorphic(first))
+				continue;
+			PlacedComponent c;
+			c.type = name;
+			c.key = name;
+			c.value = yyjson_mut_val_mut_copy(asset.doc.doc, first);
+			asset.components.push_back(c);
+		}
+	}
+
+	// Only the class's declared components: the base of an object whose asset can't be read.
+	const Asset* ClassOnly(const String& className)
+	{
+		auto& slot = g_classOnly[className];
+		if (!slot)
+		{
+			slot = std::make_unique<Asset>();
+			slot->doc.doc = yyjson_mut_doc_new(nullptr);
+			slot->className = className;
+			AddDeclared(*slot);
+		}
+		return slot.get();
+	}
 
 	// Overrides of instances whose asset couldn't be read, by entity id, so saving the scene
 	// before the asset comes back doesn't lose them.
@@ -353,28 +415,24 @@ namespace
 		}
 		asset->className = Str(object, "className");
 		asset->components = Components(comps);
+		AddDeclared(*asset);
 		return (g_assets[path] = std::move(asset)).get();
 	}
 
-	// What [comps] (an object's components) change from [asset]: { components, added, removed }.
-	yyjson_mut_val* BuildOverrides(yyjson_mut_doc* doc, yyjson_mut_val* comps, const Asset& asset)
+	// What [comps] (an object's components) change from [asset]: { components: { key: changed fields } }.
+	// An instance has its asset's components: one it has beyond them isn't kept (with [warnAbout],
+	// the object's name, it says so), and one it lacks comes back when the scene loads.
+	yyjson_mut_val* BuildOverrides(yyjson_mut_doc* doc, yyjson_mut_val* comps, const Asset& asset, const String& warnAbout = String())
 	{
 		const List<PlacedComponent> own = Components(comps);
 		yyjson_mut_val* changed = nullptr;
-		yyjson_mut_val* added = nullptr;
-		yyjson_mut_val* removed = nullptr;
 		for (const PlacedComponent& c : own)
 		{
 			const PlacedComponent* base = Find(asset.components, c.key);
 			if (!base || base->type != c.type)
 			{
-				if (!added)
-					added = yyjson_mut_arr(doc);
-				yyjson_mut_val* entry = yyjson_mut_obj(doc);
-				yyjson_mut_obj_add_strncpy(doc, entry, "type", c.type.data(), c.type.size());
-				yyjson_mut_val* data = c.Data();
-				yyjson_mut_obj_add_val(doc, entry, "data", data ? yyjson_mut_val_mut_copy(doc, data) : yyjson_mut_obj(doc));
-				yyjson_mut_arr_append(added, entry);
+				if (!warnAbout.empty())
+					GAUNTLET_LOGW("{} has a {} that its asset doesn't: not kept, as objects placed in a scene keep their asset's components (add it to the asset)", warnAbout, c.type);
 				continue;
 			}
 			yyjson_mut_val* mine = c.Data();
@@ -390,22 +448,10 @@ namespace
 				changed = yyjson_mut_obj(doc);
 			yyjson_mut_obj_add(changed, yyjson_mut_strncpy(doc, c.key.data(), c.key.size()), diff);
 		}
-		for (const PlacedComponent& base : asset.components)
-		{
-			if (Find(own, base.key))
-				continue;
-			if (!removed)
-				removed = yyjson_mut_arr(doc);
-			yyjson_mut_arr_add_strncpy(doc, removed, base.key.data(), base.key.size());
-		}
 
 		yyjson_mut_val* overrides = yyjson_mut_obj(doc);
 		if (changed)
 			yyjson_mut_obj_add_val(doc, overrides, "components", changed);
-		if (added)
-			yyjson_mut_obj_add_val(doc, overrides, "added", added);
-		if (removed)
-			yyjson_mut_obj_add_val(doc, overrides, "removed", removed);
 		return overrides;
 	}
 
@@ -494,7 +540,7 @@ String PlacedObjects::Compact(const String& sceneText, Stats* stats)
 			continue;
 		}
 
-		yyjson_mut_val* overrides = BuildOverrides(doc, comps, *asset);
+		yyjson_mut_val* overrides = BuildOverrides(doc, comps, *asset, Str(obj, "name"));
 		ReplaceKey(doc, obj, "components", "overrides", overrides);
 		instances++;
 	}
@@ -525,40 +571,16 @@ String PlacedObjects::Expand(const String& sceneText, Stats* stats)
 		if (!yyjson_mut_is_obj(overrides))
 			continue;
 		const String path = AssetPath(obj);
+		const String className = Str(obj, "className");
 		const Asset* asset = LoadAsset(path);
-		yyjson_mut_val* comps = yyjson_mut_arr(doc);
-		if (asset && asset->className == Str(obj, "className"))
+		if (asset && asset->className == className)
 		{
-			yyjson_mut_val* changed = yyjson_mut_obj_get(overrides, "components");
-			yyjson_mut_val* removed = yyjson_mut_obj_get(overrides, "removed");
-			for (const PlacedComponent& base : asset->components)
-			{
-				bool gone = false;
-				yyjson_mut_arr_iter rit = yyjson_mut_arr_iter_with(removed);
-				yyjson_mut_val* r;
-				while (removed && (r = yyjson_mut_arr_iter_next(&rit)))
-					gone |= yyjson_mut_is_str(r) && base.key == yyjson_mut_get_str(r);
-				if (gone)
-					continue;
-				yyjson_mut_val* value = yyjson_mut_val_mut_copy(doc, base.value);
-				yyjson_mut_val* diff = yyjson_mut_is_obj(changed) ? yyjson_mut_obj_getn(changed, base.key.data(), base.key.size()) : nullptr;
-				if (diff)
-				{
-					yyjson_mut_val* wrapper = yyjson_mut_obj_get(value, "ptr_wrapper");
-					yyjson_mut_val* data = yyjson_mut_obj_get(wrapper, "data");
-					if (yyjson_mut_is_obj(data) && yyjson_mut_is_obj(diff))
-						Apply(doc, data, diff);
-					else
-						yyjson_mut_obj_put(wrapper, yyjson_mut_str(doc, "data"), yyjson_mut_val_mut_copy(doc, diff));
-				}
-				yyjson_mut_arr_append(comps, value);
-			}
 			instances++;
 			g_unresolved.erase(EntityIdOf(obj));
 		}
 		else
 		{
-			GAUNTLET_LOGW("{} is placed from {}, which can't be read: it loads with its own components only", Str(obj, "name"), path);
+			GAUNTLET_LOGW("{} is placed from {}, which can't be read: it loads with its class's own components", Str(obj, "name"), path);
 			g_unresolved[EntityIdOf(obj)] = [&] {
 				yyjson_mut_doc* copy = yyjson_mut_doc_new(nullptr);
 				yyjson_mut_doc_set_root(copy, yyjson_mut_val_mut_copy(copy, overrides));
@@ -566,26 +588,45 @@ String PlacedObjects::Expand(const String& sceneText, Stats* stats)
 				yyjson_mut_doc_free(copy);
 				return text;
 			}();
+			asset = ClassOnly(className);
 			missing++;
 		}
 
-		// Components the instance added (also all it has when the asset is missing).
+		// Scenes from before instances kept their asset's components list "added" ones (whole)
+		// and "removed" ones: an added one the base has is read as its changes, others are dropped.
+		yyjson_mut_val* changed = yyjson_mut_obj_get(overrides, "components");
 		yyjson_mut_val* added = yyjson_mut_obj_get(overrides, "added");
-		yyjson_mut_arr_iter ait = yyjson_mut_arr_iter_with(added);
-		yyjson_mut_val* entry;
-		while (added && (entry = yyjson_mut_arr_iter_next(&ait)))
+		if (yyjson_mut_is_arr(added))
 		{
-			const String type = Str(entry, "type");
-			yyjson_mut_val* data = yyjson_mut_obj_get(entry, "data");
-			if (type.empty())
-				continue;
-			yyjson_mut_val* value = yyjson_mut_obj(doc);
-			yyjson_mut_obj_add_uint(doc, value, "polymorphic_id", MSB);
-			yyjson_mut_obj_add_strncpy(doc, value, "polymorphic_name", type.data(), type.size());
-			yyjson_mut_val* wrapper = yyjson_mut_obj(doc);
-			yyjson_mut_obj_add_uint(doc, wrapper, "id", MSB);
-			yyjson_mut_obj_add_val(doc, wrapper, "data", data ? yyjson_mut_val_mut_copy(doc, data) : yyjson_mut_obj(doc));
-			yyjson_mut_obj_add_val(doc, value, "ptr_wrapper", wrapper);
+			if (!yyjson_mut_is_obj(changed))
+				changed = yyjson_mut_obj(doc);
+			yyjson_mut_arr_iter ait = yyjson_mut_arr_iter_with(added);
+			yyjson_mut_val* entry;
+			while ((entry = yyjson_mut_arr_iter_next(&ait)))
+			{
+				const String type = Str(entry, "type");
+				yyjson_mut_val* data = yyjson_mut_obj_get(entry, "data");
+				if (Find(asset->components, type) && yyjson_mut_is_obj(data) && !yyjson_mut_obj_get(changed, type.c_str()))
+					yyjson_mut_obj_add(changed, yyjson_mut_strncpy(doc, type.data(), type.size()), yyjson_mut_val_mut_copy(doc, data));
+				else
+					GAUNTLET_LOGW("{} added a {} in its scene: not kept, as objects placed in a scene keep their asset's components", Str(obj, "name"), type);
+			}
+		}
+
+		yyjson_mut_val* comps = yyjson_mut_arr(doc);
+		for (const PlacedComponent& base : asset->components)
+		{
+			yyjson_mut_val* value = yyjson_mut_val_mut_copy(doc, base.value);
+			yyjson_mut_val* diff = yyjson_mut_is_obj(changed) ? yyjson_mut_obj_getn(changed, base.key.data(), base.key.size()) : nullptr;
+			if (diff)
+			{
+				yyjson_mut_val* wrapper = yyjson_mut_obj_get(value, "ptr_wrapper");
+				yyjson_mut_val* data = yyjson_mut_obj_get(wrapper, "data");
+				if (yyjson_mut_is_obj(data) && yyjson_mut_is_obj(diff))
+					Apply(doc, data, diff);
+				else
+					yyjson_mut_obj_put(wrapper, yyjson_mut_str(doc, "data"), yyjson_mut_val_mut_copy(doc, diff));
+			}
 			yyjson_mut_arr_append(comps, value);
 		}
 		ReplaceKey(doc, obj, "overrides", "components", comps);
@@ -601,6 +642,7 @@ String PlacedObjects::Expand(const String& sceneText, Stats* stats)
 
 void PlacedObjects::InvalidateAsset(const String& path)
 {
+	g_classOnly.clear();
 	if (path.empty())
 		g_assets.clear();
 	else

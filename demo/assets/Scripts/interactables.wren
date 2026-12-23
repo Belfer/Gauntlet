@@ -8,6 +8,7 @@ import "render" for Layers
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Interactable is GameObject {
     // A base for other game objects: not listed in the editor's Add menu.
     static isAbstract { true }
@@ -15,10 +16,10 @@ class Interactable is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     transform { _trx }
@@ -52,13 +53,14 @@ class Interactable is GameObject {
 }
 
 // Loot that pops out of chests and enemies, bounces, then flies to the player.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Pickup is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
 
         _velocity = Vec3.new(0, 0, 0)
         _ground = 0
@@ -278,6 +280,7 @@ class Lever is Interactable {
 
 // A door leaf that sinks into the floor when opened. Its collider follows the transform.
 // A wide gate is several leaves with the same name; they open together.
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Gate is GameObject {
     // Opens every leaf of a gate, with one rumble and one message for all of them.
     static openAll(gates) {
@@ -294,10 +297,10 @@ class Gate is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     transform { _trx }
@@ -332,13 +335,14 @@ class Gate is GameObject {
 
 // A floor seal that lights up when stepped on. When every seal for a gate is lit
 // ("Seal:GateB"), that gate opens.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Seal is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -489,13 +493,14 @@ class Exit is Interactable {
 // A barrel (or keg) that the hero's attacks smash: a blade, a bolt, a spell or a burst, and
 // skeleton spells too. What spills out is a gamble: a few coins most of the time, sometimes a
 // potion, sometimes nothing, and on a looped run sometimes a minion that was hiding inside.
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Barrel is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     transform { _trx }

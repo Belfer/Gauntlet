@@ -14,6 +14,7 @@
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/inspector.hpp>
 #include <gauntlet/engine/core/json.hpp>
+#include <gauntlet/engine/modules/script.hpp>
 
 #include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/gameobject.hpp>
@@ -81,11 +82,59 @@ static bool IsOverridden(const String& component, std::string_view fields)
 	}
 }
 
-static bool IsAddedComponent(const String& component)
+// Where components can be added and removed: a .gameobject asset, or a scene object that isn't
+// placed from one. Those its script class declares (#!components) can't be removed; instances
+// keep their asset's components. Picks are applied after drawing.
+struct ComponentEditState
 {
-	bool added = false;
-	g_overrides.doc.Root()["added"].ForEachElement([&](JsonValue entry) { added |= entry["type"].GetString() == component; });
-	return g_overrides.active && added;
+	bool active = false;
+	String className;
+	String remove;		// a component to remove, picked this frame
+	String add;			// one to add
+};
+static ComponentEditState g_componentEdit;
+
+// The components the Inspector can draw, in component order.
+static const char* const EDITABLE_COMPONENTS[] = { "Transform", "MeshFilter", "MeshRenderer", "Animator", "CharacterController",
+	"Collider", "RigidBody", "Light", "Camera", "AudioSource", "AudioListener", "Spline" };
+
+// "Add Component": a menu of those [has] says it lacks, the ones the script can use first.
+static void AddComponentButton(const std::function<bool(const String&)>& has)
+{
+	ImGui::Spacing();
+	const float width = ImGui::GetContentRegionAvail().x;
+	if (ImGui::Button(ICON_FA_PLUS "  Add Component", ImVec2(width, 0)))
+		ImGui::OpenPopup("##addComponent");
+	if (!ImGui::BeginPopup("##addComponent"))
+		return;
+	const List<String>* optional = GameObject::IsRegistered(g_componentEdit.className) ? &GameObject::GetClassMetaData(g_componentEdit.className).optional : nullptr;
+	bool any = false;
+	if (optional)
+	{
+		for (const String& name : *optional)
+		{
+			if (has(name))
+				continue;
+			if (!any)
+				ImGui::TextDisabled("Used by %s if there", g_componentEdit.className.c_str());
+			any = true;
+			if (ImGui::MenuItem(name.c_str()))
+				g_componentEdit.add = name;
+		}
+		if (any)
+			ImGui::Separator();
+	}
+	for (const char* name : EDITABLE_COMPONENTS)
+	{
+		if (has(name) || (optional && std::find(optional->begin(), optional->end(), name) != optional->end()))
+			continue;
+		any = true;
+		if (ImGui::MenuItem(name))
+			g_componentEdit.add = name;
+	}
+	if (!any)
+		ImGui::TextDisabled("It has every component");
+	ImGui::EndPopup();
 }
 
 static void DrawOverrideBar(float top, float bottom)
@@ -132,24 +181,39 @@ static float RowTop()
 	return ImGui::GetCursorScreenPos().y;
 }
 
-// A component's header: marked when the instance overrides something in it or added it, with
-// right-click to revert the whole component.
+static void HeaderNote(const char* note)
+{
+	const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+	const ImVec2 size = ImGui::CalcTextSize(note);
+	ImGui::GetWindowDrawList()->AddText(ImVec2(max.x - size.x - 8.0f, min.y + (max.y - min.y - size.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_TextDisabled), note);
+}
+
+// A component's header. On an instance: marked when it overrides something in it, with
+// right-click to revert the whole component. Where components can be edited: "required" when the
+// script declares it, else right-click to remove it.
 static bool ComponentHeader(const char* label, const char* type)
 {
 	g_overrides.component = type;
 	const bool open = ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen);
-	if (!g_overrides.active)
+	if (g_componentEdit.active)
+	{
+		const bool required = GameObject::IsRequiredComponent(g_componentEdit.className, type);
+		HeaderNote(required ? "required" : "");
+		if (required && ImGui::IsItemHovered())
+			ImGui::SetTooltip("%s declares it (#!components): every %s has one.", g_componentEdit.className.c_str(), g_componentEdit.className.c_str());
+		if (!required && ImGui::BeginPopupContextItem("##componentEdit"))
+		{
+			if (ImGui::MenuItem(ICON_FA_TRASH "  Remove component"))
+				g_componentEdit.remove = type;
+			ImGui::EndPopup();
+		}
 		return open;
-	const bool changed = IsOverridden(type, {});
-	const bool added = !changed && IsAddedComponent(type);
-	if (!changed && !added)
+	}
+	if (!g_overrides.active || !IsOverridden(type, {}))
 		return open;
-	const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
-	DrawOverrideBar(min.y, max.y);
-	const char* note = added ? "added in this scene" : "overridden";
-	const ImVec2 size = ImGui::CalcTextSize(note);
-	ImGui::GetWindowDrawList()->AddText(ImVec2(max.x - size.x - 8.0f, min.y + (max.y - min.y - size.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_TextDisabled), note);
-	if (changed && ImGui::BeginPopupContextItem("##componentOverride"))
+	DrawOverrideBar(ImGui::GetItemRectMin().y, ImGui::GetItemRectMax().y);
+	HeaderNote("overridden");
+	if (ImGui::BeginPopupContextItem("##componentOverride"))
 	{
 		if (ImGui::MenuItem(ICON_FA_UNDO "  Revert component to asset"))
 			g_pendingReverts.emplace_back(type, String());
@@ -591,37 +655,25 @@ public:
 				if (g_overrides.active)
 				{
 					const JsonValue overrides = g_overrides.doc.Root();
-					String changed, added, removed;
+					String changed;
 					List<String> revertable;
 					overrides["components"].ForEachMember([&](std::string_view key, JsonValue) {
 						changed += (changed.empty() ? "" : ", ") + String(key);
 						if (key != "Transform")
 							revertable.emplace_back(key);
 					});
-					overrides["added"].ForEachElement([&](JsonValue entry) { added += (added.empty() ? "" : ", ") + entry["type"].GetString(); });
-					overrides["removed"].ForEachElement([&](JsonValue entry) { removed += (removed.empty() ? "" : ", ") + entry.GetString(); });
 					ImGui::TextDisabled("Overrides");
 					ImGui::SameLine(110);
-					if (changed.empty() && added.empty() && removed.empty())
+					if (changed.empty())
 						ImGui::TextDisabled("None: it's the asset as it is");
 					else
 					{
 						ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(OVERRIDE_COLOR));
-						ImGui::TextWrapped("%s", changed.empty() ? "No component values" : changed.c_str());
+						ImGui::TextWrapped("%s", changed.c_str());
 						ImGui::PopStyleColor();
 					}
-					if (!added.empty())
-					{
-						ImGui::TextDisabled("Added here");
-						ImGui::SameLine(110);
-						ImGui::TextWrapped("%s", added.c_str());
-					}
-					if (!removed.empty())
-					{
-						ImGui::TextDisabled("Removed here");
-						ImGui::SameLine(110);
-						ImGui::TextWrapped("%s", removed.c_str());
-					}
+					if (ImGui::IsItemHovered())
+						ImGui::SetTooltip("An object placed from an asset has the asset's components: add or\nremove them in the asset, which changes every object placed from it.");
 					if (!revertable.empty())
 					{
 						if (ImGui::Button(ICON_FA_UNDO "  Revert to asset"))
@@ -1546,6 +1598,7 @@ void InspectorView::InspectGameObject(GameObjectData& data, const String& path, 
 	}
 	ImGui::Spacing();
 
+	g_componentEdit = ComponentEditState{ true, data.className };
 	for (SizeType i = 0; i < data.components.size(); ++i)
 	{
 		ComponentBase& cmp = *data.components[i];
@@ -1557,8 +1610,34 @@ void InspectorView::InspectGameObject(GameObjectData& data, const String& path, 
 			|| InspectStoredComponent<Collider>(cmp) || InspectStoredComponent<RigidBody>(cmp) || InspectStoredComponent<Spline>(cmp);
 		ImGui::PopID();
 	}
-	if (data.components.empty())
-		ImGui::TextDisabled("No components saved yet: place one, set it up and save it over this asset.");
+	auto typeOf = [](const std::shared_ptr<ComponentBase>& c) -> String
+	{
+		const ComponentClassWrapper* cls = c ? Script::FindComponentClass(c->GetTypeId()) : nullptr;
+		return cls ? cls->name : String();
+	};
+	AddComponentButton([&](const String& name)
+		{
+			return std::any_of(data.components.begin(), data.components.end(), [&](const auto& c) { return typeOf(c) == name; });
+		});
+
+	// Added and removed in the asset itself; objects placed from it follow when it's saved.
+	const ComponentEditState edit = g_componentEdit;
+	g_componentEdit = ComponentEditState();
+	if (!edit.remove.empty() && !GameObject::IsRequiredComponent(data.className, edit.remove))
+	{
+		data.components.erase(std::remove_if(data.components.begin(), data.components.end(),
+			[&](const auto& c) { return typeOf(c) == edit.remove; }), data.components.end());
+		MarkEdited(("Remove " + edit.remove).c_str());
+	}
+	if (!edit.add.empty())
+	{
+		if (const ComponentClassWrapper* cls = Script::FindComponentClass(edit.add); cls && cls->make)
+		{
+			data.components.push_back(cls->make());
+			GameObject::AddDeclaredComponents(data); // into component order
+			MarkEdited(("Add " + edit.add).c_str());
+		}
+	}
 }
 
 static void InspectGameObjectAsset(const String& path)
@@ -1571,6 +1650,7 @@ static void InspectGameObjectAsset(const String& path)
 		try
 		{
 			g_selectedAsset = GameObjectData::Load(path);
+			GameObject::AddDeclaredComponents(g_selectedAsset); // shown; written with the next edit
 			g_selectedAssetPath = path;
 			g_selectedAssetSaved = GameObjectData::ToText(g_selectedAsset);
 			g_selectedAssetEdited = false;
@@ -1653,6 +1733,9 @@ void InspectorView::Present(bool& show)
 			}
 
 			Inspector<GameObjectBase>::Inspect(gameObj);
+			// Not placed from an asset: the object's own components can be added and removed.
+			if (gameObj.GetAsset().empty())
+				g_componentEdit = ComponentEditState{ true, gameObj.GetClassName() };
 			if (entity.IsValid())
 			{
 				INSPECT_COMPONENT(entity, Transform);
@@ -1675,6 +1758,34 @@ void InspectorView::Present(bool& show)
 					Inspector<Animator>::DebugDraw(trx.GetMatrix(), anim);
 				}
 			}
+
+			if (g_componentEdit.active && entity.IsValid())
+			{
+				AddComponentButton([entity](const String& name)
+					{
+						const ComponentClassWrapper* cls = Script::FindComponentClass(name);
+						if (!cls)
+							return true;
+						for (ComponentBase* c : entity.GetComponents())
+							if (c->GetTypeId() == cls->typeId)
+								return true;
+						return false;
+					});
+				const ComponentEditState edit = g_componentEdit;
+				const ComponentClassWrapper* removeCls = edit.remove.empty() ? nullptr : Script::FindComponentClass(edit.remove);
+				if (removeCls && removeCls->remove && !GameObject::IsRequiredComponent(edit.className, edit.remove))
+				{
+					removeCls->remove(entity);
+					MarkEdited(("Remove " + edit.remove).c_str());
+				}
+				const ComponentClassWrapper* addCls = edit.add.empty() ? nullptr : Script::FindComponentClass(edit.add);
+				if (addCls && addCls->add)
+				{
+					addCls->add(entity);
+					MarkEdited(("Add " + edit.add).c_str());
+				}
+			}
+			g_componentEdit = ComponentEditState();
 
 			// Reverts picked while drawing, applied once nothing is drawing the components.
 			if (!g_pendingReverts.empty())

@@ -16,7 +16,8 @@
 //
 // It also rewrites files of types that are JSON now but were binary before (.skeleton,
 // .animation) in the JSON format, keeping their ids, and scenes so that objects placed from a
-// .gameobject keep only their overrides (framework/placed_objects.hpp).
+// .gameobject keep only their overrides (framework/placed_objects.hpp); a .gameobject gets the
+// components its script class declares.
 struct AssetMigrationReport
 {
 	SizeType outputs = 0;		// imported outputs linked to their source
@@ -25,6 +26,7 @@ struct AssetMigrationReport
 	SizeType references = 0;	// references rewritten
 	SizeType converted = 0;		// imported clips and rigs rewritten in the project's chosen form
 	SizeType convertedToBinary = 0;	// of those, how many to binary
+	SizeType gameObjects = 0;	// .gameobject assets given their script's declared components
 	SizeType scenes = 0;		// scenes whose placed objects became asset + overrides
 	SizeType instances = 0;		// those objects
 	List<String> unresolved;	// references to paths no asset has

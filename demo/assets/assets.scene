@@ -8656,45 +8656,21 @@
                     "id": 7721929242496608188
                 },
                 "overrides": {
-                    "added": [
-                        {
-                            "type": "Transform",
-                            "data": {
-                                "position": {
-                                    "x": 72.87345123291016,
-                                    "y": 8.227287292480469,
-                                    "z": 3.5307722091674805
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
+                    "components": {
+                        "Transform": {
+                            "position": {
+                                "x": 72.87345123291016,
+                                "y": 8.227287292480469,
+                                "z": 3.5307722091674805
                             }
                         },
-                        {
-                            "type": "Light",
-                            "data": {
-                                "intensity": 100000.0,
-                                "constant": 310.0,
-                                "linear": 324.1000061035156,
-                                "quadratic": 242.00999450683594,
-                                "cutoff": 0.0,
-                                "outerCutoff": 0.0,
-                                "color": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
+                        "Light": {
+                            "intensity": 100000.0,
+                            "constant": 310.0,
+                            "linear": 324.1000061035156,
+                            "quadratic": 242.00999450683594
                         }
-                    ]
+                    }
                 },
                 "asset": "[assets]/GameObjects/Misc/Sun.gameobject",
                 "assetUuid": "a598c35b-4f3f-497e-bd3f-12c447fecb41",

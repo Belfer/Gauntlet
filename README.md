@@ -154,6 +154,22 @@ class SkeletonWarrior is SkeletonMelee {
 
 Types are `float`, `int`, `bool`, `string`, `color`, `vec3` and `asset`.
 
+A class lists its components before the class. They are on the object, holding its saved values, when the constructor runs; subclasses get their base classes' components:
+
+```wren
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
+#!optional(Light)              // used if the object's asset adds one
+class Barrel is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = component(Transform)
+        _light = component(Light)   // null when there is none
+    }
+}
+```
+
+A `.gameobject` asset can add the components the engine runs by itself (a light, a sound, a collider) and remove those it added, but not the ones its class lists. Objects placed in a scene have their asset's components and change only their values.
+
 A `.gameobject` asset uses a script class and sets its own defaults for it, the way a material does for a shader. `property(name)` returns the first value it finds:
 
 1. the value set on the object in the scene;

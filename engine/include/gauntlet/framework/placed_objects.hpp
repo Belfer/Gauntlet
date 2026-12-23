@@ -12,12 +12,12 @@
 //
 // In a scene file an instance has, instead of "components":
 //   "overrides": {
-//       "components": { "Transform": { "position": { ... } }, "Light#1": { "intensity": 2.0 } },
-//       "added": [ { "type": "AudioSource", "data": { ... } } ],
-//       "removed": [ "Collider" ]
+//       "components": { "Transform": { "position": { ... } }, "Light": { "intensity": 2.0 } }
 //   }
-// Components are named by type, "#n" for the n-th of a type after the first. An override names
-// only the fields that differ from the asset; vectors, colours and lists count as one field.
+// Components are named by type. An override names only the fields that differ from the asset;
+// vectors, colours and lists count as one field. An instance has its asset's components, plus a
+// default one for each component its script class declares (#!components) that the asset lacks:
+// it can't add or remove any (older scenes' "added" and "removed" are read as far as they fit).
 // Objects not placed from an asset keep their components as before.
 //
 // Both work on the JSON text cereal reads and writes, so they cover every component type

@@ -19,6 +19,22 @@ foreign class GameObjectBase {
     foreign property(name)
 }
 
+// A game object class says which components it has before the class, so the engine and the
+// editor know them without making one; they are there, holding the object's saved values, when
+// the constructor runs:
+//
+//   #!components(Transform, MeshFilter, MeshRenderer, Collider)
+//   #!optional(Light)          // not required: used if the object's asset adds one
+//   class Barrel is GameObject {
+//       construct new(data) {
+//           super(data)
+//           _trx = component(Transform)
+//           _light = component(Light)   // null when the asset has none
+//       }
+//   }
+//
+// Subclasses get their base classes' components. An asset can add components the engine runs by
+// itself (a light, a sound, a collider); objects placed in a scene keep their asset's components.
 class GameObject {
     construct new(data) {
         _base = GameObjectBase.new(data, this)
@@ -36,6 +52,9 @@ class GameObject {
 
     isValid { _base.entity.isValid }
     hasComponent(cmp) { _base.entity.hasComponent(cmp) }
+    // The object's component of that type, or null.
+    component(cmp) { _base.entity.hasComponent(cmp) ? _base.entity.getComponent(cmp) : null }
+    // Adds one at run time (or gives back the one it has).
     addComponent(cmp) { _base.entity.addComponent(cmp) }
     getComponent(cmp) { _base.entity.getComponent(cmp) }
     removeComponent(cmp) { _base.entity.removeComponent(cmp) }

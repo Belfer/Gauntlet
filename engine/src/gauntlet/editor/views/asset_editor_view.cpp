@@ -401,6 +401,7 @@ namespace
 			try
 			{
 				data = GameObjectData::Load(path);
+				GameObject::AddDeclaredComponents(data); // the script's components, shown; saved with the next edit
 			}
 			catch (std::exception& e)
 			{

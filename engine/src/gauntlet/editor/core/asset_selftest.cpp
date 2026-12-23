@@ -374,11 +374,11 @@ namespace
 		auto overrides = [&](SizeType o) { return cobjs.At(o)["overrides"]; };
 		Check(stats.instances == 4 && stats.missing == 1, "a scene keeps the objects placed from an asset as asset + overrides");
 		Check(!cobjs.At(0)["components"].Exists() && overrides(0)["components"]["Light"]["color"]["y"].GetNumber() == 1.0
-			&& !overrides(0)["components"]["Light"]["intensity"].Exists() && overrides(0)["added"].At(0)["type"].GetString() == "Transform",
-			"an override holds only the values that differ from the asset, and the components it added");
+			&& !overrides(0)["components"]["Light"]["intensity"].Exists(), "an override holds only the values that differ from the asset");
+		Check(!overrides(0)["components"]["Transform"].Exists() && !overrides(0)["added"].Exists(), "a component the asset doesn't have isn't kept: instances have their asset's components");
 		Check(overrides(1)["components"]["Light"]["intensity"].GetNumber() == 3.0 && !overrides(1)["components"]["Light"]["color"].Exists(), "another instance keeps its own overrides");
-		Check(overrides(3).IsObject() && !overrides(3)["components"].Exists() && !overrides(3)["added"].Exists(), "an instance like its asset overrides nothing");
-		Check(overrides(4)["removed"].At(0).GetString() == "Light", "a component an instance lacks is listed as removed");
+		Check(overrides(3).IsObject() && !overrides(3)["components"].Exists(), "an instance like its asset overrides nothing");
+		Check(overrides(4).IsObject() && !overrides(4)["removed"].Exists() && !overrides(4)["components"].Exists(), "nor does one that lacks an asset component: it comes back");
 		Check(cobjs.At(2)["components"].IsArray() && cobjs.At(5)["components"].IsArray(), "objects whose asset is missing, or with none, keep their components");
 		Check(compact.find("\"polymorphic_name\": \"Light\"") != String::npos && compact.find("polymorphic_name") == compact.rfind("polymorphic_name")
 			&& compact.find("\"id\": 2147483650") != String::npos && compact.find("\"id\": 2147483651") == String::npos,
@@ -395,13 +395,24 @@ namespace
 			const String expanded = PlacedObjects::Expand(compact);
 			const JsonDocument edoc = JsonDocument::Parse(expanded);
 			const JsonValue objs = edoc.Root()["scene"]["gameObjects"];
-			Check(light0(objs, 0)["intensity"].GetNumber() == 1.0 && light0(objs, 0)["color"]["y"].GetNumber() == 1.0 && objs.At(0)["components"].Size() == 2
-				&& light0(objs, 1)["intensity"].GetNumber() == 3.0 && objs.At(4)["components"].Size() == 1, "loading puts each instance back as it was saved");
+			Check(light0(objs, 0)["intensity"].GetNumber() == 1.0 && light0(objs, 0)["color"]["y"].GetNumber() == 1.0 && objs.At(0)["components"].Size() == 1
+				&& light0(objs, 1)["intensity"].GetNumber() == 3.0, "loading puts each instance back as it was saved");
+			Check(objs.At(4)["components"].Size() == 1 && light0(objs, 4)["intensity"].GetNumber() == 1.0, "with its asset's components");
 			Check(PlacedObjects::Compact(expanded) == compact, "compacting what loading gives is the same scene");
 			SizeType names = 0, pos = 0;
 			while ((pos = expanded.find("polymorphic_name", pos)) != String::npos) { names++; pos++; }
-			Check(names == 2 && expanded.find("\"id\": 2147483655") != String::npos && expanded.find("\"id\": 2147483656") == String::npos,
+			Check(names == 1 && expanded.find("\"id\": 2147483654") != String::npos && expanded.find("\"id\": 2147483655") == String::npos,
 				"types and pointers are numbered as cereal numbers them");
+		}
+		{
+			// Scenes from before: an "added" component the asset has is read as its changes, others go.
+			const String legacy = "{\"scene\":{\"gameObjects\":[{\"name\":\"g\",\"className\":\"L\",\"entity\":{\"id\":1},\"overrides\":{"
+				"\"added\":[{\"type\":\"Light\",\"data\":{\"intensity\":9.0}},{\"type\":\"Camera\",\"data\":{}}],\"removed\":[\"Light\"]},"
+				"\"asset\":\"" + L + "\",\"properties\":[]}]}}";
+			const JsonDocument edoc = JsonDocument::Parse(PlacedObjects::Expand(legacy));
+			const JsonValue objs = edoc.Root()["scene"]["gameObjects"];
+			Check(objs.At(0)["components"].Size() == 1 && light0(objs, 0)["intensity"].GetNumber() == 9.0 && light0(objs, 0)["range"].GetNumber() == 5.0,
+				"an older scene's added component the asset has becomes its overrides; one it hasn't, and removals, are dropped");
 		}
 
 		asset("2.0", red);
@@ -473,6 +484,33 @@ namespace
 				Check(!PlacedObjects::Revert(*instance, component, field), "reverting a field that isn't overridden changes nothing");
 				PlacedObjects::Revert(*instance, component);
 				Check(!overridden("") && transform(), "reverting a component puts all of it back and leaves the others");
+			}
+
+			// Components a class declares (#!components): there before its constructor, and required.
+			auto names = [](const List<String>& list) { String s; for (const auto& n : list) s += n + " "; return s; };
+			if (GameObject::IsRegistered("Barrel") && GameObject::IsRegistered("Chest"))
+			{
+				const auto& barrel = GameObject::GetClassMetaData("Barrel");
+				Check(names(barrel.components) == "Transform MeshFilter MeshRenderer Collider ", "a class's #!components are read, in component order (" + names(barrel.components) + ")");
+				Check(names(GameObject::GetClassMetaData("Chest").components) == "Transform MeshFilter MeshRenderer Collider ",
+					"a subclass (Chest) has its base class's components (Interactable's)");
+
+				GameObjectData data;
+				data.name = "SelfTestBarrel";
+				data.className = "Barrel";
+				data.entity = Entity::Invalid();
+				data.components.push_back(Script::FindComponentClass("Light")->make());
+				GameObjectBase& made = GameObject::NewFromData(Scene::GetCurrent(), data);
+				String order;
+				for (ComponentBase* c : made.GetEntity().GetComponents())
+					order += Script::FindComponentClass(c->GetTypeId())->name + " ";
+				Check(order == "Transform MeshFilter MeshRenderer Collider Light ", "an object has its class's components and its data's (an asset's light), in component order (" + order + ")");
+
+				GameObjectData bare;
+				bare.className = "Barrel";
+				bare.components.push_back(Script::FindComponentClass("Light")->make());
+				Check(GameObject::AddDeclaredComponents(bare) && bare.components.size() == 5 && bare.components[0]->GetTypeId() == Script::FindComponentClass("Transform")->typeId
+					&& !GameObject::AddDeclaredComponents(bare), "an asset is given the components its class declares, once");
 			}
 			Scene::LoadFromString("{\"scene\":{\"gameObjects\":[]}}");	// no objects left for shutdown
 		}

@@ -369,9 +369,7 @@ is its own instance: overriding one doesn't touch the others.
         "components": {
             "Transform": { "position": { "x": 3.0, "y": 3.35, "z": 32.0 } },
             "Light": { "linear": 0.2 }
-        },
-        "added": [ { "type": "AudioSource", "data": { ... } } ],
-        "removed": [ "Collider" ]
+        }
     },
     "asset": "[assets]/GameObjects/Props/Torch.gameobject",
     "assetUuid": "019821f8-...",
@@ -379,16 +377,20 @@ is its own instance: overriding one doesn't touch the others.
 }
 ```
 
-- Components are named by type, with `#n` for the n-th of a type after the first (`Light#1`).
+- Components are named by type (an entity has one of each).
 - An override names only the fields that differ from the asset. Vectors, colours and lists count
   as one field. An instance with no overrides has `"overrides": {}`.
-- `added` holds components the instance has and the asset doesn't, whole; `removed` the ones the
-  asset has and the instance doesn't.
+- An instance has its asset's components, and a default one for each component its class declares
+  (`#!components`, below) that the asset file lacks. It changes their values only: one it has
+  beyond them isn't saved (with a warning), and one it lacks comes back on load. Scenes written
+  before this kept `added` and `removed` lists: an added component the base has is read as its
+  overrides, the rest are dropped with a warning (Dungeon had one, a LightSource's Transform and
+  Light, which its class declares).
 - Script values (`properties`) were already linked to the asset this way.
 - Objects not placed from an asset keep their `"components"` as before. So does an instance whose
   asset can't be read when the scene is saved. If the asset is missing when a scene loads, the
-  instance gets only its added components and a warning, and its overrides are kept for the next
-  save.
+  instance gets its class's declared components with its overrides and a warning, and its
+  overrides are kept for the next save.
 
 `framework/placed_objects.hpp` does it on the JSON text cereal reads and writes, so it covers every
 component type, Wren ones too: `PlacedObjects::Compact` after `Scene::Save` and `SaveToString`
@@ -397,14 +399,14 @@ component type, Wren ones too: `PlacedObjects::Compact` after `Scene::Save` and 
 ids to what cereal would have written. An asset's components are read once and re-read when the
 file changes. `--migrate-assets` converts scenes written before this; Dungeon's 15 scenes hold 306
 instances (most of their objects are placed by hand, not from assets). The self-test checks the overrides kept,
-an asset change reaching instances, added and removed components, the renumbering, that every
-scene in the project expands and compacts back to itself, and reverting a real instance's field
-and component in a loaded scene (106 checks).
+an asset change reaching instances, that instances keep their asset's components, older scenes'
+added components, the renumbering, that every scene in the project expands and compacts back to
+itself, and reverting a real instance's field and component in a loaded scene.
 
 **In the Inspector**, an instance shows what it overrides:
 
 - A blue bar in the margin marks each overridden field, and a component's header says
-  "overridden" (or "added in this scene").
+  "overridden".
 - Right-click a marked field for **Revert to asset**, or a header for **Revert component to
   asset**. Under Script, "Overrides" lists the components it changes and **Revert to asset**
   reverts all of them except the Transform (where it stands in the scene).
@@ -416,9 +418,45 @@ and component in a loaded scene (106 checks).
   `--migrate-assets` drops such overrides from scenes converted before; it rewrites a scene only
   when that changes it.
 
-Not done yet: an added component can't be removed, or a removed one restored, from the
-Inspector; script values (`properties`) keep their own reset button. A `.gameobject` made from
+Not done yet: script values (`properties`) keep their own reset button. A `.gameobject` made from
 another one still keeps its full components (assets aren't instances of each other).
+
+## Components a class declares
+
+A GameObject class lists its components before the class, so the engine and the editor know them
+without running its constructor:
+
+```wren
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
+#!optional(Light)
+class Barrel is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = component(Transform)
+        _light = component(Light)   // null when the asset adds none
+    }
+}
+```
+
+- Read when the class is registered, with its base classes' (`GameObjectMetaData::components`,
+  `optional`); a name that isn't a component is reported. Shown in View > Types.
+- `GameObjectBase` adds the declared components and the ones in the object's data, in component
+  order (Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Collider, RigidBody,
+  Attributes, Light, Camera, AudioSource, AudioListener, Spline), with the saved values copied in,
+  before the constructor runs. `Initialize` copies the values again afterwards, so saved values
+  still win over what a constructor sets (as before). Measured on Dungeon: no difference in load
+  time.
+- `component(Type)` returns the object's component or null. `addComponent` still works at run
+  time and returns the existing component when there is one, so scripts written the old way run.
+- Declared components are required. A `.gameobject` asset can add any other component the engine
+  runs by itself and remove those it added (Inspector: **Add Component**, right-click a header for
+  **Remove component**; declared ones say "required"); `#!optional` ones come first in the menu.
+  Opening an asset shows a default for any declared component its file lacks
+  (`GameObject::AddDeclaredComponents`), written with the next edit. A scene object not placed from
+  an asset can add and remove components the same way, as one undo step each.
+- Instances can't add or remove components (above). To discuss: letting them add data components.
+- Dungeon's 20 GameObject classes declare their components; `--migrate-assets` gives each
+  `.gameobject` the components its class declares (Sun.gameobject was the one without).
 
 ## Asset Editor
 

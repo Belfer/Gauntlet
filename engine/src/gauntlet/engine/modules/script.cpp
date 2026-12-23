@@ -819,6 +819,31 @@ void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& 
 	s_componentClassWrappers.insert(std::make_pair(typeId, wrapper));
 }
 
+const ComponentClassWrapper* Script::FindComponentClass(const String& name)
+{
+	for (const auto& entry : s_componentClassWrappers)
+		if (entry.second.name == name)
+			return &entry.second;
+	return nullptr;
+}
+
+const ComponentClassWrapper* Script::FindComponentClass(TypeId typeId)
+{
+	auto it = s_componentClassWrappers.find(typeId);
+	return it != s_componentClassWrappers.end() ? &it->second : nullptr;
+}
+
+i32 Script::ComponentOrder(const String& name)
+{
+	// Where it sits, then what draws it, what moves it, what it gives off; the rest by name after.
+	static const char* order[] = { "Transform", "MeshFilter", "MeshRenderer", "Animator", "CharacterController",
+		"Collider", "RigidBody", "Attributes", "Light", "Camera", "AudioSource", "AudioListener", "Spline" };
+	for (i32 i = 0; i < (i32)(sizeof(order) / sizeof(order[0])); ++i)
+		if (name == order[i])
+			return i;
+	return 1000;
+}
+
 static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapper& wrapper)
 {
 	wrenEnsureSlots(vm, 2);
@@ -1007,6 +1032,46 @@ static void ReadPropertyDecls(WrenVM* vm, ObjClass* classObj, List<GameObjectPro
 		[&symbol](const GameObjectPropertyDecl& a, const GameObjectPropertyDecl& b) { return symbol(a) < symbol(b); });
 }
 
+// `#!components(Transform, MeshFilter)` before a class lands in its ClassAttributes too, as
+// self[group][key] = [null]: the keys are the names. Base classes' come first; a name the engine
+// has no component class for is reported and left out.
+static void ReadComponentDecls(ObjClass* classObj, const char* groupName, List<String>& out)
+{
+	if (classObj == nullptr)
+		return;
+	ReadComponentDecls(classObj->superclass, groupName, out);
+	if (!IS_INSTANCE(classObj->attributes))
+		return;
+	const Value group = AttrFind(AS_INSTANCE(classObj->attributes)->fields[0], groupName);
+	if (!IS_MAP(group))
+		return;
+
+	ObjMap* m = AS_MAP(group);
+	for (uint32_t i = 0; i < m->capacity; i++)
+	{
+		const MapEntry& e = m->entries[i];
+		if (IS_UNDEFINED(e.key) || !IS_STRING(e.key))
+			continue;
+		const String name = AS_CSTRING(e.key);
+		if (Script::FindComponentClass(name) == nullptr)
+		{
+			GAUNTLET_LOGW("{}: #!{}({}): there is no component called {}", ClassName(classObj), groupName, name, name);
+			continue;
+		}
+		if (std::find(out.begin(), out.end(), name) == out.end())
+			out.emplace_back(name);
+	}
+}
+
+static void SortComponentNames(List<String>& names)
+{
+	std::sort(names.begin(), names.end(), [](const String& a, const String& b)
+		{
+			const i32 oa = Script::ComponentOrder(a), ob = Script::ComponentOrder(b);
+			return oa != ob ? oa < ob : a < b;
+		});
+}
+
 // GameObjectBase.property(name): the value in effect for this object, typed as declared.
 static void GameObjectBaseProperty(WrenVM* vm)
 {
@@ -1136,7 +1201,15 @@ static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const S
 			return ScriptDebug::Call(vm, s_goNewMethod, false);
 		}
 	};
-	ReadPropertyDecls(vm, IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr, metaData.properties);
+	ObjClass* classObj = IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr;
+	ReadPropertyDecls(vm, classObj, metaData.properties);
+	ReadComponentDecls(classObj, "components", metaData.components);
+	ReadComponentDecls(classObj, "optional", metaData.optional);
+	SortComponentNames(metaData.components);
+	SortComponentNames(metaData.optional);
+	metaData.optional.erase(std::remove_if(metaData.optional.begin(), metaData.optional.end(),
+		[&metaData](const String& n) { return std::find(metaData.components.begin(), metaData.components.end(), n) != metaData.components.end(); }),
+		metaData.optional.end());
 
 	GameObject::Register(className, metaData);
 }

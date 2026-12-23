@@ -10,12 +10,13 @@ import "render" for Layers
 // and a merchant (also in the crypt, the sanctum and the aerie) who takes your gold.
 
 // The hero's light in the dark. Placed in each Deep level; it follows whoever is playing.
+#!components(Transform, Light)
 class Lantern is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _light = addComponent(Light)
+        _trx = component(Transform)
+        _light = component(Light)
     }
 
     transform { _trx }
@@ -41,13 +42,14 @@ class Lantern is GameObject {
 
 // Spikes in a trap tile: they wait under the floor, peek out as a warning, then shoot up and
 // hurt whatever stands on the tile, hero or skeleton.
+#!components(Transform, MeshFilter, MeshRenderer)
 class SpikeTrap is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -119,15 +121,16 @@ class SpikeTrap is GameObject {
 }
 
 // Vesper, the hooded trader who turns up wherever there's gold to be spent. E opens the shop.
+#!components(Transform, MeshFilter, MeshRenderer, Animator, Collider)
 class Merchant is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _anim = addComponent(Animator)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _anim = component(Animator)
+        _coll = component(Collider)
     }
 
     transform { _trx }
