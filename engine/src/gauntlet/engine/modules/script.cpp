@@ -1710,6 +1710,8 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&UI::Rect), &UI::Rect>(true, "rect(_,_,_,_,_)");
 			Script::BindFunction<decltype(&UI::Text), &UI::Text>(true, "text(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&UI::TextWidth), &UI::TextWidth>(true, "textWidth(_,_)");
+			Script::BindFunction<decltype(&UI::IconFont), &UI::IconFont>(true, "iconFont(_,_)");
+			Script::BindFunction<decltype(&UI::Icon), &UI::Icon>(true, "icon(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&UI::WorldToScreen), &UI::WorldToScreen>(true, "worldToScreen(_)");
 		}
 		Script::EndClass();

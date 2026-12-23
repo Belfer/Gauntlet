@@ -5,6 +5,7 @@ import "director" for Director
 import "cheats" for Cheats
 import "settings" for Settings
 import "horde" for Horde
+import "prompts" for Prompts
 
 class Game {
     // Runs before the window opens. The title and window size live in
@@ -36,6 +37,7 @@ class Game {
         Fx.init()
         Settings.detect()
         Settings.apply()
+        Prompts.init()
         Director.init()
         Horde.init()
         Cheats.init()

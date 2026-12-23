@@ -1637,7 +1637,7 @@ class Director {
         UI.rect(x + 150, y + 97, 12, 18, Vec4.new(0.3, 0.85, 0.4, 1))
         UI.text("x%(GameState.potions)", x + 170, y + 94, 24, Vec4.new(0.6, 1, 0.65, 1), 0)
         var dev = Prompts.deviceOf(GameState.lead)
-        Prompts.draw("potion", dev, x + 292, y + 106, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2))
+        Prompts.drawIcon("potion", dev, x + 292, y + 106, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2))
 
         // The rest of the belt: Fury Draughts and Smoke Bombs, and the fury burning down.
         var row = y + 132
@@ -1650,10 +1650,10 @@ class Director {
             } else {
                 UI.rect(x + 16, row + 9, 12, 16, Vec4.new(1, 0.4, 0.2, GameState.fury > 0 ? 1 : 0.25))
                 UI.text("x%(GameState.fury)", x + 36, row + 5, 20, Vec4.new(1, 0.65, 0.5, GameState.fury > 0 ? 1 : 0.4), 0)
-                Prompts.draw("fury", dev, x + 126, row + 16, 17, Vec4.new(1, 1, 1, GameState.fury > 0 ? 0.6 : 0.2))
+                Prompts.drawIcon("fury", dev, x + 126, row + 16, 17, Vec4.new(1, 1, 1, GameState.fury > 0 ? 0.6 : 0.2))
                 UI.rect(x + 166, row + 9, 16, 16, Vec4.new(0.55, 0.55, 0.62, GameState.smoke > 0 ? 1 : 0.25))
                 UI.text("x%(GameState.smoke)", x + 190, row + 5, 20, Vec4.new(0.8, 0.8, 0.88, GameState.smoke > 0 ? 1 : 0.4), 0)
-                Prompts.draw("smoke", dev, x + 292, row + 16, 17, Vec4.new(1, 1, 1, GameState.smoke > 0 ? 0.6 : 0.2))
+                Prompts.drawIcon("smoke", dev, x + 292, row + 16, 17, Vec4.new(1, 1, 1, GameState.smoke > 0 ? 0.6 : 0.2))
             }
             row = row + 42
         }
@@ -1712,8 +1712,7 @@ class Director {
             var tw = UI.textWidth(text, 24) + 60
             var px = w * 0.5 - tw * 0.5
             panel(px, UI.height - 120, tw, 40)
-            UI.rect(px + 10, UI.height - 113, 26, 26, Vec4.new(0.95, 0.8, 0.45, 1))
-            Prompts.draw("interact", Prompts.deviceOf(GameState.lead), px + 23, UI.height - 100, 22, Vec4.new(0.08, 0.05, 0.02, 1))
+            Prompts.drawCap("interact", Prompts.deviceOf(GameState.lead), px + 23, UI.height - 100, 26, Vec4.new(0.95, 0.8, 0.45, 1), Vec4.new(0.08, 0.05, 0.02, 1))
             UI.text(text, px + 46, UI.height - 113, 24, Vec4.new(1, 0.95, 0.85, 1), 0)
         }
 
@@ -1869,8 +1868,7 @@ class Director {
             var tw = UI.textWidth(text, 18) + 36
             var px = p.x - tw * 0.5
             UI.rect(px, p.y - 54, tw, 28, Vec4.new(0.03, 0.02, 0.04, 0.8))
-            UI.rect(px + 4, p.y - 50, 20, 20, Vec4.new(c.x, c.y, c.z, 1))
-            Prompts.draw("interact", Prompts.deviceOf(m), px + 14, p.y - 40, 16, Vec4.new(0.08, 0.05, 0.02, 1))
+            Prompts.drawCap("interact", Prompts.deviceOf(m), px + 14, p.y - 40, 20, Vec4.new(c.x, c.y, c.z, 1), Vec4.new(0.08, 0.05, 0.02, 1))
             UI.text(text, px + 30, p.y - 50, 18, Vec4.new(1, 0.95, 0.85, 1), 0)
         }
     }

@@ -22,6 +22,8 @@ Coordinates are on a canvas that is always 720 units high, with (0, 0) at the to
 | `UI.rect(x, y, w, h, color)` | A filled rectangle. |
 | `UI.text(text, x, y, size, color, align)` | Text with a soft drop shadow. `align` is 0 for left of `x`, 1 for centred on `x`, 2 for right of `x`. |
 | `UI.textWidth(text, size)` | How wide `text` is at `size`. |
+| `UI.iconFont(path, codepoints)` | Bakes the listed codepoints of a TrueType icon font (button prompts and the like) into the UI atlas and returns the font's number, or -1 if it can't be read. Calling it again with the same path adds glyphs. The atlas is rebuilt each time, so register icons at start-up. |
+| `UI.icon(font, codepoint, x, y, size, color)` | One registered glyph, centred on `(x, y)` and `size` tall. |
 | `UI.worldToScreen(position)` | Projects a world position with the game camera onto the canvas. Returns a `Vec3(x, y, w)`; `w` of 0 or less means the point is behind the camera. |
 
 ```wren

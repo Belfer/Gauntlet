@@ -65,6 +65,67 @@ class Prompts {
     static label(action) { label(action, lastDevice) }
     static onPad { lastDevice >= 0 }
 
+    // --- Icons: Kenney's Input Prompts fonts (CC0, Fonts/Input), one per family ---
+
+    static fontFiles {
+        return {
+            "keyboard": "[assets]/Fonts/Input/kenney_input_keyboard_mouse.ttf",
+            "xbox": "[assets]/Fonts/Input/kenney_input_xbox_series.ttf",
+            "playstation": "[assets]/Fonts/Input/kenney_input_playstation_series.ttf",
+            "nintendo": "[assets]/Fonts/Input/kenney_input_nintendo_switch.ttf"
+        }
+    }
+    // The glyphs used, by family: pad buttons by position, keys by action (from each font's
+    // character map).
+    static glyphs {
+        if (__glyphs == null) __glyphs = {
+            "keyboard": {
+                "interact": 0xE05A, "potion": 0xE0B3, "fury": 0xE066, "smoke": 0xE0B9,
+                "attack": 0xE0EB, "dodge": 0xE0EF, "pause": 0xE062, "join": 0xE05E,
+                "ui_accept": 0xE05E, "ui_cancel": 0xE062
+            },
+            "xbox": { "south": 0xE004, "east": 0xE006, "west": 0xE01E, "north": 0xE020, "rt": 0xE04D, "lt": 0xE047, "start": 0xE014 },
+            "playstation": { "south": 0xE04B, "east": 0xE041, "west": 0xE051, "north": 0xE053, "rt": 0xE084, "lt": 0xE07C, "start": 0xE024 },
+            "nintendo": { "south": 0xE004, "east": 0xE006, "west": 0xE018, "north": 0xE01A, "rt": 0xE01E, "lt": 0xE01C, "start": 0xE00E }
+        }
+        return __glyphs
+    }
+
+    // Bakes the icons into the UI atlas: once, at start-up.
+    static init() {
+        __fonts = {}
+        for (family in glyphs.keys) {
+            var id = UI.iconFont(fontFiles[family], glyphs[family].values.toList)
+            if (id >= 0) __fonts[family] = id
+        }
+    }
+
+    // The icon font and codepoint for the action on a device, or null.
+    static icon(action, device) {
+        if (__fonts == null) return null
+        var family = padType(device)
+        var font = __fonts[family]
+        if (font == null) return null
+        var cp = glyphs[family][device < 0 ? action : pads[action]]
+        return cp == null ? null : [font, cp]
+    }
+
+    // A prompt on its own: the button's icon centred on (x, y), size tall, in color.
+    static drawIcon(action, device, x, y, size, color) {
+        var i = icon(action, device)
+        if (i != null) return UI.icon(i[0], i[1], x, y, size * 1.25, color)
+        draw(action, device, x, y, size, color)
+    }
+
+    // A prompt as a key cap: the icon in the cap's colour, or (without icons) a cap of that
+    // colour with the label on it.
+    static drawCap(action, device, x, y, size, capColor, inkColor) {
+        var i = icon(action, device)
+        if (i != null) return UI.icon(i[0], i[1], x, y, size * 1.45, capColor)
+        UI.rect(x - size * 0.5, y - size * 0.5, size, size, capColor)
+        draw(action, device, x, y, size * 0.85, inkColor)
+    }
+
     // The action's button drawn centred on (x, y) at about size pixels: the PlayStation shapes
     // as shapes, everything else as its label.
     static draw(action, device, x, y, size, color) {

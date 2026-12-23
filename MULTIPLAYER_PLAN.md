@@ -327,4 +327,5 @@ About 4–5 weeks.
 - [x] Dungeon co-op: joining mid-run (Start / Enter on a free device, the `join` action), a lantern
       per hero in the Deep, button prompts per pad type (`prompts.wren`: keys, A/B/X/Y, PlayStation shapes)
 - [x] Dungeon co-op: no two players ready with the same hero (unless the open heroes run out), "Leave the run" in the pause menu
-- [ ] Dungeon co-op, still to do: an icon font for button prompts, playtesting with real pads
+- [x] Button prompt icons: `UI.iconFont` / `UI.icon` bake glyphs of TrueType icon fonts into the UI atlas; the Dungeon uses Kenney's Input Prompts fonts (CC0, `demo/assets/Fonts/Input`) for keyboard and mouse, Xbox, PlayStation and Switch
+- [ ] Dungeon co-op, still to do: playtesting with real pads

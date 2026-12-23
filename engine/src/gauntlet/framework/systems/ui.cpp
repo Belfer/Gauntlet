@@ -19,6 +19,10 @@
 static const char* FONT_PATH = "[assets]/Fonts/DroidSerif-Bold.ttf";
 
 static constexpr i32 ATLAS_SIZE = 1024;
+// With icon fonts registered the atlas grows to make room for them.
+static constexpr i32 ATLAS_SIZE_ICONS = 2048;
+// Icons are baked once at this height and scaled when drawn.
+static constexpr f32 ICON_BAKE_SIZE = 64.0f;
 static constexpr i32 FIRST_CHAR = 32;
 static constexpr i32 NUM_CHARS = 95;
 
@@ -68,10 +72,19 @@ struct UIVertex
     Vec4 color;
 };
 
+struct IconFontData
+{
+    String path;
+    List<u8> ttf;
+    List<i32> codepoints;
+    List<stbtt_packedchar> chars; // one per codepoint
+};
+
 struct UIState
 {
     stbtt_packedchar chars[2][NUM_CHARS];
     bool fontLoaded = false;
+    i32 atlasSize = ATLAS_SIZE;
 
     GraphicsHandle atlas = INVALID_GRAPHICS_HANDLE;
     GraphicsHandle shaders[2] = { INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE };
@@ -89,6 +102,9 @@ struct UIState
 };
 
 static UIState* g_ui = nullptr;
+// Registered icon fonts: kept outside the UI state so a game can register them before the
+// renderer starts the UI (its init runs first); they are baked when it does.
+static List<IconFontData> s_iconFonts;
 
 static void PushQuad(f32 x0, f32 y0, f32 x1, f32 y1, f32 u0, f32 v0, f32 u1, f32 v1, const Vec4& color)
 {
@@ -106,20 +122,23 @@ static i32 PickBakeSize(f32 size)
     return size <= 30.0f ? 0 : 1;
 }
 
-static void BakeFont()
+static bool ReadFile(const String& path, List<u8>& out)
 {
-    std::ifstream stream(File::GetPath(FONT_PATH), std::ios::binary);
+    std::ifstream stream(File::GetPath(path), std::ios::binary);
     if (stream.fail())
-    {
-        GAUNTLET_LOGE("UI font not found: {}", FONT_PATH);
-        return;
-    }
-    const List<u8> ttf((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+        return false;
+    out.assign(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
+    return !out.empty();
+}
 
-    List<u8> alpha(ATLAS_SIZE * ATLAS_SIZE, 0);
+// Packs the text font (and any icon fonts) into an alpha atlas of the given size. False when
+// it doesn't fit.
+static bool PackAtlas(const List<u8>& ttf, i32 size, List<u8>& alpha)
+{
+    alpha.assign(static_cast<SizeType>(size) * size, 0);
 
     stbtt_pack_context pack;
-    stbtt_PackBegin(&pack, alpha.data(), ATLAS_SIZE, ATLAS_SIZE, 0, 2, nullptr);
+    stbtt_PackBegin(&pack, alpha.data(), size, size, 0, 2, nullptr);
     stbtt_PackSetOversampling(&pack, 2, 2);
 
     // Reserve a small solid white block so rectangles can share the text pipeline.
@@ -129,29 +148,63 @@ static void BakeFont()
     stbtt_PackFontRangesPackRects(&pack, &white, 1);
     for (i32 y = 0; y < 4; ++y)
         for (i32 x = 0; x < 4; ++x)
-            alpha[(white.y + y) * ATLAS_SIZE + white.x + x] = 255;
+            alpha[(white.y + y) * size + white.x + x] = 255;
 
+    bool ok = white.was_packed != 0;
     for (i32 i = 0; i < 2; ++i)
-        stbtt_PackFontRange(&pack, ttf.data(), 0, BAKE_SIZES[i], FIRST_CHAR, NUM_CHARS, g_ui->chars[i]);
+        ok = stbtt_PackFontRange(&pack, ttf.data(), 0, BAKE_SIZES[i], FIRST_CHAR, NUM_CHARS, g_ui->chars[i]) && ok;
+
+    stbtt_PackSetOversampling(&pack, 1, 1);
+    for (auto& icons : s_iconFonts)
+    {
+        icons.chars.assign(icons.codepoints.size(), stbtt_packedchar{});
+        stbtt_pack_range range = {};
+        range.font_size = ICON_BAKE_SIZE;
+        range.array_of_unicode_codepoints = icons.codepoints.data();
+        range.num_chars = static_cast<i32>(icons.codepoints.size());
+        range.chardata_for_range = icons.chars.data();
+        ok = stbtt_PackFontRanges(&pack, icons.ttf.data(), 0, &range, 1) && ok;
+    }
     stbtt_PackEnd(&pack);
 
-    g_ui->whiteUV = Vec2((white.x + 2.0f) / ATLAS_SIZE, (white.y + 2.0f) / ATLAS_SIZE);
+    g_ui->whiteUV = Vec2((white.x + 2.0f) / size, (white.y + 2.0f) / size);
+    return ok;
+}
 
-    List<u8> rgba(ATLAS_SIZE * ATLAS_SIZE * 4, 255);
+static void BakeFont()
+{
+    List<u8> ttf;
+    if (!ReadFile(FONT_PATH, ttf))
+    {
+        GAUNTLET_LOGE("UI font not found: {}", FONT_PATH);
+        return;
+    }
+
+    List<u8> alpha;
+    g_ui->atlasSize = s_iconFonts.empty() ? ATLAS_SIZE : ATLAS_SIZE_ICONS;
+    if (!PackAtlas(ttf, g_ui->atlasSize, alpha))
+        GAUNTLET_LOGW("UI atlas is full: some glyphs or icons are missing");
+    const i32 size = g_ui->atlasSize;
+
+    List<u8> rgba(static_cast<SizeType>(size) * size * 4, 255);
     for (SizeType i = 0; i < alpha.size(); ++i)
         rgba[i * 4 + 3] = alpha[i];
 
     TextureInfo info;
-    info.width = ATLAS_SIZE;
-    info.height = ATLAS_SIZE;
+    info.width = size;
+    info.height = size;
     info.format = TextureFormat::RGBA8_UNORM;
     info.flags = TextureFlags::SHADER_RESOURCE | TextureFlags::LINEAR_FILTER;
 
     BufferData data;
     data.pData = rgba.data();
     data.dataSize = static_cast<u32>(rgba.size());
+    if (g_ui->atlas != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyTexture(g_ui->atlas);
     g_ui->atlas = Graphics::CreateTexture(info, data);
     g_ui->fontLoaded = true;
+    if (g_ui->resources != INVALID_GRAPHICS_HANDLE)
+        Graphics::BindResource(g_ui->resources, "FontAtlas", g_ui->atlas);
 }
 
 void UI::Initialize()
@@ -284,7 +337,7 @@ static void PushText(const String& text, f32 x, f32 y, f32 size, const Vec4& col
 
         f32 qx = penX, qy = penY;
         stbtt_aligned_quad q;
-        stbtt_GetPackedQuad(g_ui->chars[bake], ATLAS_SIZE, ATLAS_SIZE, index, &qx, &qy, &q, 0);
+        stbtt_GetPackedQuad(g_ui->chars[bake], g_ui->atlasSize, g_ui->atlasSize, index, &qx, &qy, &q, 0);
         penX = qx;
 
         PushQuad(q.x0 * scale, q.y0 * scale, q.x1 * scale, q.y1 * scale, q.s0, q.t0, q.s1, q.t1, color);
@@ -304,6 +357,60 @@ void UI::Text(const String& text, f32 x, f32 y, f32 size, const Vec4& color, i32
     const f32 offset = std::max(1.0f, size * 0.06f);
     PushText(text, x + offset, y + offset, size, Vec4(0.0f, 0.0f, 0.0f, color.w * 0.6f));
     PushText(text, x, y, size, color);
+}
+
+i32 UI::IconFont(const String& path, const List<i32>& codepoints)
+{
+    i32 font = -1;
+    for (SizeType i = 0; i < s_iconFonts.size(); ++i)
+        if (s_iconFonts[i].path == path)
+            font = static_cast<i32>(i);
+
+    if (font < 0)
+    {
+        IconFontData data;
+        data.path = path;
+        if (!ReadFile(path, data.ttf))
+        {
+            GAUNTLET_LOGE("Icon font not found: {}", path);
+            return -1;
+        }
+        s_iconFonts.push_back(std::move(data));
+        font = static_cast<i32>(s_iconFonts.size() - 1);
+    }
+
+    auto& icons = s_iconFonts[font];
+    bool added = false;
+    for (i32 c : codepoints)
+        if (std::find(icons.codepoints.begin(), icons.codepoints.end(), c) == icons.codepoints.end())
+        {
+            icons.codepoints.push_back(c);
+            added = true;
+        }
+    if (added && g_ui != nullptr)
+        BakeFont();
+    return font;
+}
+
+void UI::Icon(i32 font, i32 codepoint, f32 x, f32 y, f32 size, const Vec4& color)
+{
+    if (g_ui == nullptr || color.w <= 0.0f || font < 0 || font >= static_cast<i32>(s_iconFonts.size()))
+        return;
+
+    const auto& icons = s_iconFonts[font];
+    const auto it = std::find(icons.codepoints.begin(), icons.codepoints.end(), codepoint);
+    if (it == icons.codepoints.end() || icons.chars.size() != icons.codepoints.size())
+        return;
+
+    f32 qx = 0.0f, qy = 0.0f;
+    stbtt_aligned_quad q;
+    stbtt_GetPackedQuad(icons.chars.data(), g_ui->atlasSize, g_ui->atlasSize, static_cast<i32>(it - icons.codepoints.begin()), &qx, &qy, &q, 0);
+
+    // The glyph's own box, centred on (x, y): ICON_BAKE_SIZE high glyphs are size units high.
+    const f32 scale = size / ICON_BAKE_SIZE;
+    const f32 w = (q.x1 - q.x0) * scale;
+    const f32 h = (q.y1 - q.y0) * scale;
+    PushQuad(x - w * 0.5f, y - h * 0.5f, x + w * 0.5f, y + h * 0.5f, q.s0, q.t0, q.s1, q.t1, color);
 }
 
 Vec3 UI::WorldToScreen(const Vec3& position)

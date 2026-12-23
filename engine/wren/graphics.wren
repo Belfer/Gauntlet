@@ -118,6 +118,11 @@ class UI {
     foreign static rect(x, y, w, h, color)
     foreign static text(text, x, y, size, color, align) // align: 0 left, 1 centre, 2 right
     foreign static textWidth(text, size)
+    // Icon fonts (button prompts and the like): bakes these codepoints of a .ttf into the UI
+    // atlas and returns the font's number for icon(). Register icons at start-up.
+    foreign static iconFont(path, codepoints)
+    // One registered glyph, centred on (x, y), size units tall.
+    foreign static icon(font, codepoint, x, y, size, color)
     foreign static worldToScreen(position)              // Vec3(x, y, w), w <= 0 means behind the camera
 }
 
