@@ -3,6 +3,7 @@ import "math" for Math, Vec3, Vec4, Quat, Mat4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, Light
 import "gamestate" for GameState
 import "online" for Online
+import "network" for Network
 import "fx" for Fx, Sfx
 import "director" for Director
 import "render" for Layers
@@ -122,6 +123,49 @@ class Pickup is GameObject {
     netSetup=(v) { setup(v[0], transform.position, v[1], v[2]) }
     netRemove() { destroy() }
 
+    // Online: the host says which hero its copy flies to (hero 0: none, it falls from pos with
+    // velocity), so a client's copy goes the same way rather than to whoever stands nearest on
+    // its own screen. One that reaches its hero hides until the host says it was taken.
+    #!rpc
+    netChase_(hero, pos, velocity) {
+        _chase = hero == 0 ? null : Network.find(hero)
+        if (_chase == null) {
+            transform.position = pos
+            _velocity = velocity
+            if (_hidden == true) transform.scale = _baseScale
+            _hidden = false
+        }
+    }
+
+    // On the host: who it flies to now (or null); clients hear when that changes.
+    chasing_=(hero) {
+        if (hero == _chasing) return
+        _chasing = hero
+        if (Online.isHost && netId != 0) rpc("netChase_", [hero == null ? 0 : hero.netId, transform.position, _velocity])
+    }
+
+    // On a client: flies to the hero the host chose, if any. True when that's all for this frame.
+    netFly_(dt) {
+        if (_chase == null) return false
+        if (!_chase.isValid) {
+            _chase = null
+            return false
+        }
+        if (_hidden == true) return true
+        var pos = transform.position
+        var to = _chase.transform.position + Vec3.up * 1 - pos
+        var dist = to.magnitude
+        if (dist < 0.6) {
+            _hidden = true
+            transform.scale = _baseScale * 0.001
+            return true
+        }
+        var speed = Math.lerp(14, 4, Math.min(dist / 3.5, 1))
+        transform.position = pos + to / dist * Math.min(speed * dt, dist)
+        transform.rotation = Quat.euler(0, _spin * 2, 0) * Quat.euler(_kind == "coin" ? 90 : 0, 0, 0)
+        return true
+    }
+
     start() {}
 
     update() {
@@ -130,22 +174,29 @@ class Pickup is GameObject {
         _spin = _spin + dt * 180
 
         var pos = transform.position
-        // It flies to the nearest hero standing, and is theirs.
-        var player = GameState.nearestHero(pos)
-
-        if (_age > 0.9 && player != null) {
-            var to = player.transform.position + Vec3.up * 1 - pos
-            var dist = to.magnitude
-            if (dist < 0.6) {
-                // A client waits for the host to say who took it.
-                if (Online.puppet) return
-                GameState.acting = player.member
-                collect()
-                GameState.acting = null
-                return
+        if (Online.puppet) {
+            // A client's copy goes where the host's does (netChase_).
+            if (netFly_(dt)) return
+        } else {
+            // It flies to the nearest hero standing, and is theirs.
+            var player = GameState.nearestHero(pos)
+            var chase = null
+            if (_age > 0.9 && player != null) {
+                var to = player.transform.position + Vec3.up * 1 - pos
+                var dist = to.magnitude
+                if (dist < 0.6) {
+                    GameState.acting = player.member
+                    collect()
+                    GameState.acting = null
+                    return
+                }
+                if (dist < 3.5) chase = player
             }
-            if (dist < 3.5) {
+            chasing_ = chase
+            if (chase != null) {
                 // Magnet: accelerates as it gets closer.
+                var to = chase.transform.position + Vec3.up * 1 - pos
+                var dist = to.magnitude
                 var speed = Math.lerp(14, 4, dist / 3.5)
                 transform.position = pos + to / dist * Math.min(speed * dt, dist)
                 transform.rotation = Quat.euler(0, _spin * 2, 0) * Quat.euler(_kind == "coin" ? 90 : 0, 0, 0)

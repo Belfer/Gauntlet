@@ -19,7 +19,7 @@
         "interact": { "deadzone": 0.2, "events": ["key:E", "button:SOUTH"] },
         "potion": { "deadzone": 0.2, "events": ["key:Q", "button:WEST"] },
         "fury": { "deadzone": 0.2, "events": ["key:F", "button:NORTH"] },
-        "smoke": { "deadzone": 0.2, "events": ["key:R", "button:EAST"] },
+        "flask": { "deadzone": 0.2, "events": ["key:R", "button:EAST"] },
         "pause": { "deadzone": 0.2, "events": ["key:ESCAPE", "button:START"] },
         "join": { "deadzone": 0.2, "events": ["key:ENTER", "button:START"] },
         "ui_left": { "deadzone": 0.5, "events": ["key:LEFT", "key:A", "button:DPAD_LEFT", "axis:LEFT_X-"] },

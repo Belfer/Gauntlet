@@ -8,6 +8,7 @@ import "interactables" for Barrel, Breakable
 import "utils" for InvisibleCollider
 import "bounty" for Bounty
 import "online" for Online
+import "network" for Network
 
 #!components(Transform, MeshFilter, MeshRenderer)
 class Projectile is GameObject {
@@ -98,7 +99,68 @@ class Projectile is GameObject {
         if (Online.isHost) rpc("netDeflect_", [transform.position, _direction, _speed])
     }
 
-    // --- Online: a client's shots fly on their own and hit nothing; the host removes them ---
+    // --- Online: a client's shots fly on their own; the host removes them ---
+    //
+    // A shot of a hero played on a client is judged by that client: it sees the monsters a moment
+    // behind the host, and aims at what it sees. When its copy runs into one, it tells the host
+    // (netClaim_), which lands the hit if that monster still stands close to where the client
+    // saw it, and otherwise lets the shot fly on.
+
+    // Online, on a client: the hero who fired it (their network id; heroes have the same one
+    // everywhere).
+    ownerId=(v) { _owner = Network.find(v) }
+
+    // How far the monster may stand from where a client saw its shot hit (m): the client sees it
+    // up to a ping and a bit behind.
+    static claimReach { 3 }
+
+    // On a client: whether this machine plays the hero who fired it.
+    mine_ {
+        if (_mine == null) {
+            var m = _owner != null && _owner.isValid ? GameState.memberOf(_owner) : null
+            _mine = m != null && Online.isLocal(m)
+        }
+        return _mine
+    }
+
+    // On a client: the monster this shot's copy runs into on the way from origin over step, before
+    // any wall, or null.
+    claimSweep_(origin, step) {
+        var reach = step
+        var walls = CollisionFlags.default | CollisionFlags.Static
+        var wall = Physics.sphereCast(origin, direction, step, Projectile.radius, walls, walls)
+        if (wall.hasHit) reach = (wall.point - origin).magnitude
+        var best = null
+        var bestAlong = 0
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0) {
+                var to = e.transform.position - origin
+                to.y = 0
+                var along = Vec3.dot(to, direction)
+                if (along >= -0.3 && along <= reach + 0.3) {
+                    var side = to - direction * along
+                    if (side.magnitude < Projectile.radius + 0.55 && (best == null || along < bestAlong)) {
+                        best = e
+                        bestAlong = along
+                    }
+                }
+            }
+        }
+        return best
+    }
+
+    // On the host: the client that plays this shot's hero saw it hit enemy at pos.
+    #!rpc(mode = "any")
+    netClaim_(enemy, pos) {
+        if (!Online.isHost) return
+        var m = _owner != null && _owner.isValid ? GameState.memberOf(_owner) : null
+        if (m == null || m.pad == null || m.pad.peer != Network.remoteSender) return
+        if (enemy == null || !enemy.isValid || enemy.health <= 0 || !(enemy is target)) return
+        var d = enemy.transform.position - pos
+        d.y = 0
+        if (d.magnitude > Projectile.claimReach) return
+        strike_(enemy)
+    }
 
     #!rpc
     netDeflect_(position, dir, speed) {
@@ -189,11 +251,14 @@ class Projectile is GameObject {
 
     // The nearest thing on the way from origin over step metres, or null. Invisible colliders
     // (the blockers that keep characters out of lava) don't stop shots.
+    // A hero's shot flies past the other heroes.
     sweep(origin, step) {
         var best = null
         var bestDist = 0
+        var heroShot = _owner != null && _owner.isValid && GameState.memberOf(_owner) != null
         for (hit in Physics.sphereCastAll(origin, direction, step, Projectile.radius, CollisionFlags.default, Projectile.mask)) {
             if (hit.gameObject is InvisibleCollider) continue
+            if (heroShot && GameState.heroObjects.contains(hit.gameObject)) continue
             var d = (hit.point - origin).magnitude
             if (best == null || d < bestDist) {
                 best = hit
@@ -203,8 +268,42 @@ class Projectile is GameObject {
         return best
     }
 
+    // It runs into struck (or nothing): hurts or smashes it, bursts, and is gone.
+    strike_(struck) {
+        if (struck != null) {
+            // Any shot breaks a barrel or crate it runs into, a skeleton's spell as much as a bolt.
+            if (struck is Breakable) {
+                struck.smash(direction)
+            } else {
+                hurt(struck, direction)
+            }
+        }
+        if (_burst > 0) Barrel.smashAround(transform.position, _burst, direction)
+        if (_burst > 0) {
+            // The blast catches everything else around the impact.
+            for (e in GameState.enemies.toList) {
+                if (e != struck && e.health > 0 && e is target) {
+                    var d = e.transform.position - transform.position
+                    d.y = 0
+                    if (d.magnitude < _burst) hurt(e, d.magnitude > 0.01 ? d.normalized : direction)
+                }
+            }
+        }
+        impact()
+        remove()
+    }
+
     update() {
         if (Online.puppet) {
+            if (mine_) {
+                var claimed = claimSweep_(transform.position, speed * Time.deltaTime)
+                if (claimed != null) {
+                    // The host's hit brings its sparks and sound back here.
+                    rpc("netClaim_", [claimed, claimed.transform.position])
+                    netRemove()
+                    return
+                }
+            }
             transform.position = transform.position + direction * speed * Time.deltaTime
             trail()
             lifetime = lifetime - Time.deltaTime
@@ -219,28 +318,7 @@ class Projectile is GameObject {
         trail()
 
         if (hit != null) {
-            var struck = hit.gameObject
-            if (struck != null) {
-                // Any shot breaks a barrel or crate it runs into, a skeleton's spell as much as a bolt.
-                if (struck is Breakable) {
-                    struck.smash(direction)
-                } else {
-                    hurt(struck, direction)
-                }
-            }
-            if (_burst > 0) Barrel.smashAround(transform.position, _burst, direction)
-            if (_burst > 0) {
-                // The blast catches everything else around the impact.
-                for (e in GameState.enemies.toList) {
-                    if (e != struck && e.health > 0 && e is target) {
-                        var d = e.transform.position - transform.position
-                        d.y = 0
-                        if (d.magnitude < _burst) hurt(e, d.magnitude > 0.01 ? d.normalized : direction)
-                    }
-                }
-            }
-            impact()
-            remove()
+            strike_(hit.gameObject)
             return
         }
 

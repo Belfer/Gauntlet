@@ -18,6 +18,7 @@ import "prompts" for Prompts
 import "bounty" for Bounty
 import "network" for Network
 import "online" for Online
+import "camera" for ThirdPersonCamera
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -2313,9 +2314,9 @@ class Director {
         var dev = Prompts.deviceOf(GameState.lead)
         Prompts.drawIcon("potion", dev, x + 292, y + 106, 18, Vec4.new(1, 1, 1, GameState.potions > 0 ? 0.6 : 0.2))
 
-        // The rest of the belt: Fury Draughts and Smoke Bombs, and the fury burning down.
+        // The rest of the belt: Fury Draughts and Thunder Flasks, and the fury burning down.
         var row = y + 132
-        if (GameState.fury > 0 || GameState.smoke > 0 || GameState.furious) {
+        if (GameState.fury > 0 || GameState.flask > 0 || GameState.furious) {
             panel(x, row, 320, 34)
             if (GameState.furious) {
                 UI.text("FURY", x + 14, row + 7, 17, Vec4.new(1, 0.55, 0.35, 0.95), 0)
@@ -2325,9 +2326,9 @@ class Director {
                 UI.rect(x + 16, row + 9, 12, 16, Vec4.new(1, 0.4, 0.2, GameState.fury > 0 ? 1 : 0.25))
                 UI.text("x%(GameState.fury)", x + 36, row + 5, 20, Vec4.new(1, 0.65, 0.5, GameState.fury > 0 ? 1 : 0.4), 0)
                 Prompts.drawIcon("fury", dev, x + 126, row + 16, 17, Vec4.new(1, 1, 1, GameState.fury > 0 ? 0.6 : 0.2))
-                UI.rect(x + 166, row + 9, 16, 16, Vec4.new(0.55, 0.55, 0.62, GameState.smoke > 0 ? 1 : 0.25))
-                UI.text("x%(GameState.smoke)", x + 190, row + 5, 20, Vec4.new(0.8, 0.8, 0.88, GameState.smoke > 0 ? 1 : 0.4), 0)
-                Prompts.drawIcon("smoke", dev, x + 292, row + 16, 17, Vec4.new(1, 1, 1, GameState.smoke > 0 ? 0.6 : 0.2))
+                UI.rect(x + 166, row + 9, 16, 16, Vec4.new(0.45, 0.75, 1, GameState.flask > 0 ? 1 : 0.25))
+                UI.text("x%(GameState.flask)", x + 190, row + 5, 20, Vec4.new(0.7, 0.85, 1, GameState.flask > 0 ? 1 : 0.4), 0)
+                Prompts.drawIcon("flask", dev, x + 292, row + 16, 17, Vec4.new(1, 1, 1, GameState.flask > 0 ? 0.6 : 0.2))
             }
             row = row + 42
         }
@@ -2478,6 +2479,10 @@ class Director {
 
         for (m in party) {
             var hero = m.obj
+            if (hero != null) drawLeash(m, hero)
+        }
+        for (m in party) {
+            var hero = m.obj
             if (hero != null) drawOverHero(m, hero)
         }
         drawToasts(dt)
@@ -2518,23 +2523,50 @@ class Director {
         if (m.ironRind > 0) perks.add("R-%(m.ironRind * 10)\%")
         if (m.boneCharm) perks.add("Charm")
         if (perks.count > 0) UI.text(perks.join(" "), x + w - 12, y + 65, 15, Vec4.new(0.8, 0.6, 1, 0.85), 2)
-        // The rest of the belt: Fury Draughts and Smoke Bombs, or the fury burning down.
+        // The rest of the belt: Fury Draughts and Thunder Flasks, or the fury burning down.
         var row = y + 92
         if (m.furious) {
             UI.text("FURY", x + 14, row, 16, Vec4.new(1, 0.55, 0.35, 0.95), 0)
             UI.rect(x + 64, row + 6, w - 78, 7, Vec4.new(1, 1, 1, 0.1))
             UI.rect(x + 64, row + 6, (w - 78) * m.furyTime / 8, 7, Vec4.new(1, 0.4, 0.2, 0.95))
-        } else if (m.fury > 0 || m.smoke > 0) {
+        } else if (m.fury > 0 || m.flask > 0) {
             UI.rect(x + 16, row + 2, 10, 14, Vec4.new(1, 0.4, 0.2, m.fury > 0 ? 1 : 0.25))
             UI.text("x%(m.fury)", x + 32, row - 2, 18, Vec4.new(1, 0.65, 0.5, m.fury > 0 ? 1 : 0.4), 0)
-            UI.rect(x + 100, row + 2, 14, 14, Vec4.new(0.55, 0.55, 0.62, m.smoke > 0 ? 1 : 0.25))
-            UI.text("x%(m.smoke)", x + 120, row - 2, 18, Vec4.new(0.8, 0.8, 0.88, m.smoke > 0 ? 1 : 0.4), 0)
+            UI.rect(x + 100, row + 2, 14, 14, Vec4.new(0.45, 0.75, 1, m.flask > 0 ? 1 : 0.25))
+            UI.text("x%(m.flask)", x + 120, row - 2, 18, Vec4.new(0.7, 0.85, 1, m.flask > 0 ? 1 : 0.4), 0)
         }
         // The archer's bolts, or the reload.
         var ammo = hero != null && !down ? hero.ammo : null
         if (ammo != null) {
             var label = ammo[2] < 1 ? "RELOAD" : "%(ammo[0])/%(ammo[1])"
             UI.text(label, x + 176, y + 65, 16, Vec4.new(0.95, 0.85, 0.7, ammo[2] < 1 ? 0.6 : 0.85), 0)
+        }
+    }
+
+    // Co-op: a hero straying from the others sees the leash's edge on the floor ahead of them,
+    // dots in their colour that firm up as it pulls harder (ThirdPersonCamera.leashOf).
+    static drawLeash(m, hero) {
+        if (!GameState.coop || hero.health <= 0 || hero.isDown) return
+        var l = ThirdPersonCamera.leashOf(hero)
+        if (l == null) return
+        var k = ThirdPersonCamera.leashPull(l[0] + 0.08)
+        if (k <= 0) return
+        var ax = ThirdPersonCamera.leashX
+        var az = ThirdPersonCamera.leashZ
+        var c = l[1]
+        var d = hero.transform.position - c
+        var at = (d.z / az).atan(d.x / ax)
+        var y = hero.transform.position.y + 0.05
+        var col = m.color
+        var steps = 24
+        for (i in 0..steps) {
+            var u = i / steps * 2 - 1
+            var a = at + u * 0.55
+            var p = UI.worldToScreen(Vec3.new(c.x + a.cos * ax, y, c.z + a.sin * az))
+            if (p.z > 0) {
+                var s = 7 - u.abs * 3
+                UI.rect(p.x - s * 0.5, p.y - s * 0.5, s, s, Vec4.new(col.x, col.y, col.z, k * 0.85 * (1 - u.abs * 0.8)))
+            }
         }
     }
 

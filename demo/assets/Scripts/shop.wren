@@ -6,7 +6,7 @@ import "dares" for Dares
 // What the merchant sells (Merchant in deep.wren; the Director draws the shop). Gold from
 // chests and skeletons buys potions and healing, and upgrades that last the rest of the run.
 class Shop {
-    static items { ["potion", "mend", "vigor", "rind", "whetstone", "charm", "wind", "fury", "smoke"] }
+    static items { ["potion", "mend", "vigor", "rind", "whetstone", "charm", "wind", "fury", "flask"] }
 
     static name(item) {
         return {
@@ -18,7 +18,7 @@ class Shop {
             "rind": "Iron Rind",
             "charm": "Bone Charm",
             "fury": "Fury Draught",
-            "smoke": "Smoke Bomb"
+            "flask": "Thunder Flask"
         }[item]
     }
 
@@ -32,7 +32,7 @@ class Shop {
         if (item == "rind") return "Every hit you take lands 10\% softer. (%(GameState.ironRind) of 2)"
         if (item == "charm") return "Every skeleton you fell drops one more coin. Pays off over a long run."
         if (item == "fury") return "{fury} drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
-        if (item == "smoke") return "{smoke} throws it: the dead around you lose sight of you. (%(GameState.smoke) carried)"
+        if (item == "flask") return "{flask} smashes it at your feet: a blast that hurts the dead around you and throws them back. (%(GameState.flask) carried)"
         return ""
     }
 
@@ -46,7 +46,7 @@ class Shop {
         if (item == "rind") return GameState.ironRind < 2 ? [40, 80][GameState.ironRind] : null
         if (item == "charm") return GameState.boneCharm ? null : 45
         if (item == "fury") return 20
-        if (item == "smoke") return 18
+        if (item == "flask") return 22
         return null
     }
 
@@ -62,7 +62,7 @@ class Shop {
         if (item == "wind" && GameState.secondWinds > 0) return "CARRIED"
         if (item == "charm" && (GameState.isLastLevel || GameState.onAerie)) return "TOO LATE"
         if (item == "fury" && GameState.fury >= 3) return "BELT FULL"
-        if (item == "smoke" && GameState.smoke >= 3) return "BELT FULL"
+        if (item == "flask" && GameState.flask >= 3) return "BELT FULL"
         return null
     }
 
@@ -94,8 +94,8 @@ class Shop {
             GameState.boneCharm = true
         } else if (item == "fury") {
             GameState.fury = GameState.fury + 1
-        } else if (item == "smoke") {
-            GameState.smoke = GameState.smoke + 1
+        } else if (item == "flask") {
+            GameState.flask = GameState.flask + 1
         }
         if (p != null) GameState.health = p.health
         Sfx.play("coins")

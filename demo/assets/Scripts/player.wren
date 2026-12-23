@@ -312,25 +312,40 @@ class Player is Character {
         Director.toast(GameState.coop ? "%(_member): Fury!" : "Fury!")
     }
 
-    // A Smoke Bomb: every skeleton close by loses sight of the hero.
-    throwSmoke() {
-        if (GameState.smoke <= 0) {
+    // A Thunder Flask, smashed at the hero's feet: a blast that hurts every skeleton close by
+    // (with the hero's might) and throws them back. A way out when the dead close in.
+    static flaskRadius { 4.5 }
+    static flaskDamage { 30 }
+
+    smashFlask() {
+        if (GameState.flask <= 0) {
             Sfx.play("denied", 0.6)
             return
         }
-        GameState.smoke = GameState.smoke - 1
+        GameState.flask = GameState.flask - 1
         var at = transform.position
-        Fx.bigDust(at, 50)
-        Fx.emit(at + Vec3.up * 0.6, Vec3.up * 0.4, 3, 40, Vec4.new(0.2, 0.2, 0.24, 0.7), Vec4.new(0.15, 0.15, 0.18, 0), 0.9, 2.2, 0.1, false)
-        Sfx.at("whoosh", at, 1, 0.6)
+        Fx.arcaneBurst(at + Vec3.up * 0.5, Player.flaskRadius * 0.7)
+        Fx.bigDust(at, 40)
+        Fx.glow(at + Vec3.up, Vec4.new(0.45, 0.75, 1, 1), 30)
+        Fx.shake(0.25)
+        Fx.hitStop(0.05)
+        Sfx.at("spell_hit", at, 1, 0.55)
+        Sfx.at("whoosh", at, 0.8, 0.7)
         var n = 0
-        for (e in GameState.enemies) {
-            if (e.isValid && e.health > 0 && !e.isBoss && (e.transform.position - at).magnitude < 5) {
-                e.blind(3)
-                n = n + 1
+        for (e in GameState.enemies.toList) {
+            if (e.isValid && e.health > 0) {
+                var away = e.transform.position - at
+                away.y = 0
+                var dist = away.magnitude
+                if (dist < Player.flaskRadius) {
+                    var dir = dist > 0.01 ? away / dist : forward
+                    if (e.getHit(dir, Player.flaskDamage)) n = n + 1
+                    if (!e.isBoss && e.controller != null) e.controller.applyImpulse(dir * Math.lerp(16, 8, dist / Player.flaskRadius))
+                }
             }
         }
-        System.print("Smoke bomb: %(n) lost sight of the hero")
+        Director.toast(GameState.coop ? "%(_member): Thunder Flask!" : "Thunder Flask!")
+        System.print("Thunder flask: %(n) hit")
     }
 
     // Quicker on their feet while a Fury Draught burns.
@@ -392,7 +407,7 @@ class Player is Character {
             drinkPotion()
         }
         if (m.justPressed("fury")) drinkFury()
-        if (m.justPressed("smoke")) throwSmoke()
+        if (m.justPressed("flask")) smashFlask()
 
         var v = m.vector("move_left", "move_right", "move_down", "move_up")
         move = Vec3.new(-v.x, 0, v.y)
@@ -435,23 +450,26 @@ class Player is Character {
         return best != null ? best : dir
     }
 
-    // Co-op: one shared screen, so a hero can't walk away from the others; at the edge of the
-    // leash the step that takes them further is dropped.
+    // Co-op: one shared screen, so a hero can't walk away from the others. Like a rubber band:
+    // past leashSoft of the way to the edge each step outwards is shorter and the hero is drawn
+    // back a little, more so further out, until at the edge they get no further.
     leash() {
         if (!GameState.coop || move.sqrMagnitude == 0) return
-        var others = []
-        for (h in GameState.heroObjects) {
-            if (h != this && h.health > 0 && !h.isDown) others.add(h.transform.position)
-        }
-        if (others.count == 0) return
-        var c = Vec3.new(0, 0, 0)
-        for (o in others) c = c + o
-        c = c / others.count
-        var d = transform.position - c
+        var l = ThirdPersonCamera.leashOf(this)
+        if (l == null) return
+        var k = ThirdPersonCamera.leashPull(l[0])
+        if (k <= 0) return
+        var d = transform.position - l[1]
+        var ax = ThirdPersonCamera.leashX
+        var az = ThirdPersonCamera.leashZ
+        // Outwards, across the ellipse.
+        var n = Vec3.new(d.x / (ax * ax), 0, d.z / (az * az))
+        if (n.sqrMagnitude < 0.0000001) return
+        n = n.normalized
         var w = state == PlayerState.idle ? screenMove : move
-        if (d.x.abs > ThirdPersonCamera.leashX && d.x * w.x > 0) w.x = 0
-        if (d.z.abs > ThirdPersonCamera.leashZ && d.z * w.z > 0) w.z = 0
-        move = w
+        var out = Vec3.dot(w, n)
+        if (out > 0) w = w - n * (out * k)
+        move = w - n * (0.35 * k)
     }
 
     // While down, a standing hero beside them brings them back up (faster with more helpers).

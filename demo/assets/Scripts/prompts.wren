@@ -10,7 +10,7 @@ class Prompts {
     // The pad button (by position) and key behind each action of the input map that has a prompt.
     static pads {
         if (__pads == null) __pads = {
-            "interact": "south", "potion": "west", "fury": "north", "smoke": "east",
+            "interact": "south", "potion": "west", "fury": "north", "flask": "east",
             "attack": "rt", "dodge": "lt", "pause": "start", "join": "start",
             "ui_accept": "south", "ui_cancel": "east",
             "updown": "dpad_v", "leftright": "dpad_h", "retry": "south"
@@ -19,7 +19,7 @@ class Prompts {
     }
     static keys {
         if (__keys == null) __keys = {
-            "interact": "E", "potion": "Q", "fury": "F", "smoke": "R",
+            "interact": "E", "potion": "Q", "fury": "F", "flask": "R",
             "attack": "Left mouse", "dodge": "Right mouse", "pause": "Esc", "join": "Enter",
             "ui_accept": "Enter", "ui_cancel": "Esc",
             "updown": "Up / down", "leftright": "Left / right", "click": "click", "retry": "R"
@@ -87,7 +87,7 @@ class Prompts {
     static glyphs {
         if (__glyphs == null) __glyphs = {
             "keyboard": {
-                "interact": 0xE05A, "potion": 0xE0B3, "fury": 0xE066, "smoke": 0xE0B9,
+                "interact": 0xE05A, "potion": 0xE0B3, "fury": 0xE066, "flask": 0xE0B9,
                 "attack": 0xE0EB, "dodge": 0xE0EF, "pause": 0xE062, "join": 0xE05E,
                 "ui_accept": 0xE05E, "ui_cancel": 0xE062,
                 "updown": [0xE023, 0xE01D], "leftright": [0xE01F, 0xE021], "click": 0xE0EB, "retry": 0xE0B9

@@ -31,10 +31,37 @@ class ThirdPersonCamera is GameObject {
     static yaw { 0 }
     static distance { 17 }
     // Co-op: how much further out it may pull to keep every hero in view, and how far (in metres,
-    // across and along the view) a hero may get from the others before the leash holds them.
+    // across and along the view) a hero may get from the others before the leash holds them:
+    // an ellipse around the others' middle. From leashSoft of the way out it starts to pull
+    // (Player.leash), harder towards the edge, and its edge shows on the floor (Director).
     static maxZoom { 1.45 }
-    static leashX { 11 }
-    static leashZ { 7 }
+    static leashX { 13.5 }
+    static leashZ { 8.5 }
+    static leashSoft { 0.7 }
+
+    // Where hero stands against the leash: [r, centre], r its distance from the middle of the
+    // other heroes standing as a share of the way to the edge (1 on it), or null with nobody else.
+    static leashOf(hero) {
+        var c = Vec3.new(0, 0, 0)
+        var n = 0
+        for (h in GameState.heroObjects) {
+            if (h != hero && h.health > 0 && !h.isDown) {
+                c = c + h.transform.position
+                n = n + 1
+            }
+        }
+        if (n == 0) return null
+        c = c / n
+        var d = hero.transform.position - c
+        var r = ((d.x / leashX) * (d.x / leashX) + (d.z / leashZ) * (d.z / leashZ)).sqrt
+        return [r, c]
+    }
+
+    // How hard the leash pulls at r: 0 inside leashSoft, rising to 1 at the edge and beyond.
+    static leashPull(r) {
+        var t = Math.clamp((r - leashSoft) / (1 - leashSoft), 0, 1)
+        return t * t
+    }
 
     start() {
         _angles = Vec3.new(ThirdPersonCamera.pitch, ThirdPersonCamera.yaw, 0)

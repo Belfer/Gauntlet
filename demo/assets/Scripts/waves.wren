@@ -3,6 +3,7 @@ import "physics" for Physics, CollisionFlags
 import "framework" for GameObject
 import "gamestate" for GameState
 import "online" for Online
+import "network" for Network
 import "fx" for Fx, Sfx
 import "dares" for Dares
 
@@ -158,6 +159,7 @@ class Waves {
 
     static raiseBloodMoon() {
         GameState.bloodMoon = true
+        if (Online.isHost) Network.rpc(Waves, "moon_", [])
         var start = GameState.spawn != null ? GameState.spawn[0] : null
         var foes = []
         var anchors = []
@@ -179,6 +181,11 @@ class Waves {
         Sfx.stinger("defeat")
         return "A blood moon rises. The dead are restless, and their pockets heavy."
     }
+
+    // Online: the moon rises on clients too (red sky, double coins on the HUD), and for one
+    // that joins later in the level.
+    #!rpc(replay = true)
+    static moon_() { GameState.bloodMoon = true }
 
     // Called by the Director once a level is in play: where the events happen, one chest in the
     // level, away from where the heroes start, is cursed (Chest.curse in interactables.wren). The

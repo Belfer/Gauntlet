@@ -533,16 +533,43 @@ class Archer is Shooter {
 
     catchUp(peer) { rpcId(peer, "netAmmo_", [_bolts, _reload]) }
 
+    // The last bolt of a load goes out as a spread: this many bolts across this many degrees,
+    // each a little weaker and shorter-lived, so emptying the crossbow ends with a bang.
+    spreadBolts { 5 }
+    spreadAngle { 32 }
+
     fire(dir) {
         _bolts = _bolts - 1
-        if (_bolts <= 0) {
+        var last = _bolts <= 0
+        if (last) {
             _reload = reloadTime
             Sfx.at("lever", transform.position, 0.45, 1.4)
         }
         if (Online.isHost) rpc("netAmmo_", [_bolts, _reload])
 
-        var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         var origin = muzzle
+        if (last) {
+            var yaw = Math.degrees(dir.x.atan(dir.z))
+            for (i in 0...spreadBolts) {
+                var a = yaw + (i / (spreadBolts - 1) - 0.5) * spreadAngle
+                var d = Quat.euler(0, a, 0) * Vec3.new(0, 0, 1)
+                bolt(origin, Vec3.new(d.x, 0, d.z).normalized, 22, 0.75)
+            }
+            Sfx.at("crossbow", origin, 1, 0.75)
+            Sfx.at("spell_hit", origin, 0.5, 1.6)
+            Fx.sparks(origin, dir)
+            Fx.shake(0.12)
+            controller.applyImpulse(-dir * 5)
+        } else {
+            bolt(origin, dir, 30, 1.2)
+            Sfx.at("crossbow", origin, 0.9)
+            Fx.shake(0.04)
+            controller.applyImpulse(-dir * 1.5)
+        }
+    }
+
+    bolt(origin, dir, damage, lifetime) {
+        var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         bolt.transform.position = origin
         // The bolt model points up its own Y axis: tip it forward, then turn it to the shot.
         bolt.transform.rotation = Quat.euler(0, Math.degrees(dir.x.atan(dir.z)), 0) * Quat.euler(-90, 0, 0)
@@ -551,14 +578,11 @@ class Archer is Shooter {
         bolt.owner = this
         bolt.direction = dir
         bolt.speed = 30
-        bolt.lifetime = 1.2
-        bolt.damage = 30
+        bolt.lifetime = lifetime
+        bolt.damage = damage
         bolt.knockback = 6
         bolt.onHit = Fn.new { |enemy, dmg| Shooter.landed(this, enemy, dmg, Vec3.new(1, 0.9, 0.6)) }
         Online.shot(bolt, "[assets]/GameObjects/Characters/Bolt.gameobject")
-        Sfx.at("crossbow", origin, 0.9)
-        Fx.shake(0.04)
-        controller.applyImpulse(-dir * 1.5)
     }
 }
 

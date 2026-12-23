@@ -142,12 +142,12 @@ class PartyMember {
         _ironRind = 0
         _boneCharm = false
         _fury = 0
-        _smoke = 0
+        _flask = 0
         _furyTime = 0
         markLevelStart()
     }
 
-    markLevelStart() { _levelStart = [_gold, _potions, _health, _maxHealth, _vigor, _whetstone, _secondWinds, _ironRind, _boneCharm, _fury, _smoke] }
+    markLevelStart() { _levelStart = [_gold, _potions, _health, _maxHealth, _vigor, _whetstone, _secondWinds, _ironRind, _boneCharm, _fury, _flask] }
     restoreLevelStart() {
         var s = _levelStart
         _gold = s[0]
@@ -160,7 +160,7 @@ class PartyMember {
         _ironRind = s[7]
         _boneCharm = s[8]
         _fury = s[9]
-        _smoke = s[10]
+        _flask = s[10]
         _furyTime = 0
     }
 
@@ -187,11 +187,11 @@ class PartyMember {
     // Bone Charm: every skeleton they fell drops one more coin.
     boneCharm { _boneCharm }
     boneCharm=(v) { _boneCharm = v }
-    // Consumables on the belt besides potions: Fury Draughts and Smoke Bombs.
+    // Consumables on the belt besides potions: Fury Draughts and Thunder Flasks.
     fury { _fury }
     fury=(v) { _fury = v }
-    smoke { _smoke }
-    smoke=(v) { _smoke = v }
+    flask { _flask }
+    flask=(v) { _flask = v }
     // Seconds of fury left: more might, quicker feet.
     furyTime { _furyTime }
     furyTime=(v) { _furyTime = v }
@@ -264,7 +264,7 @@ class GameState {
                 "Chains a four-hit combo and swings spells back at their casters.",
                 "Right mouse / LT: block", Vec4.new(0.95, 0.45, 0.25, 1)),
             Hero.new("archer", "Archer", "CROSSBOW",
-                "Fires heavy bolts from afar. Keep moving and keep your distance.",
+                "Fires heavy bolts from afar; the last of each five fans out in a spread.",
                 "Right mouse / LT: dodge roll", Vec4.new(0.45, 0.85, 0.45, 1)),
             Hero.new("wizard", "Wizard", "STAFF",
                 "Casts fast arcane bolts; every fourth one bursts.",
@@ -441,11 +441,11 @@ class GameState {
     // Bone Charm: every skeleton that falls drops one more coin.
     static boneCharm { acting.boneCharm }
     static boneCharm=(v) { acting.boneCharm = v }
-    // Consumables on the belt besides potions: Fury Draughts and Smoke Bombs.
+    // Consumables on the belt besides potions: Fury Draughts and Thunder Flasks.
     static fury { acting.fury }
     static fury=(v) { acting.fury = v }
-    static smoke { acting.smoke }
-    static smoke=(v) { acting.smoke = v }
+    static flask { acting.flask }
+    static flask=(v) { acting.flask = v }
     // Seconds of fury left: more might, quicker feet.
     static furyTime { acting.furyTime }
     static furyTime=(v) { acting.furyTime = v }

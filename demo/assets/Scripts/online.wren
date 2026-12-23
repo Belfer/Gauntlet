@@ -62,6 +62,8 @@ class Online {
         var props = {"kind": shot.kind, "direction": shot.direction, "speed": shot.speed, "lifetime": shot.lifetime + 1}
         if (shot.coreColor != null) props["coreColor"] = shot.coreColor
         if (shot.rimColor != null) props["rimColor"] = shot.rimColor
+        // A hero's: the client that plays them judges its hits (Projectile.netClaim_).
+        if (shot.owner != null && shot.owner.isValid && shot.owner.netId != 0 && GameState.memberOf(shot.owner) != null) props["ownerId"] = shot.owner.netId
         spawned(shot, file, props)
         shot.syncTransform = false
     }
@@ -302,7 +304,7 @@ class Online {
     static sendMembers_() {
         var list = [GameState.kills, GameState.keys, GameState.time]
         for (m in GameState.party) {
-            list.add([m.health, m.maxHealth, m.gold, m.potions, m.fury, m.smoke, m.furyTime, m.secondWinds, m.vigor, m.whetstone, m.ironRind, m.boneCharm])
+            list.add([m.health, m.maxHealth, m.gold, m.potions, m.fury, m.flask, m.furyTime, m.secondWinds, m.vigor, m.whetstone, m.ironRind, m.boneCharm])
         }
         Network.rpc(Online, "members_", [list])
     }
@@ -323,7 +325,7 @@ class Online {
                 m.gold = s[2]
                 m.potions = s[3]
                 m.fury = s[4]
-                m.smoke = s[5]
+                m.flask = s[5]
                 m.furyTime = s[6]
                 m.secondWinds = s[7]
                 m.vigor = s[8]

@@ -185,6 +185,8 @@ class Cheats {
             ["heal", "", "restore full health"],
             ["gold", "[amount] [player]", "add gold (100), to the first player or another: gold 50 2"],
             ["potions", "[amount]", "add potions (3)"],
+            ["flasks", "[amount]", "add Thunder Flasks (3)"],
+            ["moon", "", "raise a blood moon over this level"],
             ["killall", "", "destroy every skeleton in the level"],
             ["plunge", "[skeleton]", "drop the hero, or the nearest skeleton, below the world (the death plane)"],
             ["aerie", "", "go to the demigod's arena, the true final fight"],
@@ -259,6 +261,15 @@ class Cheats {
             GameState.acting = party[who - 1]
             addGold(n)
             GameState.acting = null
+        } else if (cmd == "flasks") {
+            var n = args.count > 0 ? Num.fromString(args[0]) : 3
+            if (n == null) return say("amount must be a number", bad)
+            GameState.flask = Math.max(0, GameState.flask + n)
+            say("flasks: %(GameState.flask)", good)
+        } else if (cmd == "moon") {
+            if (GameState.bloodMoon) return say("the moon is already up", bad)
+            Director.toast(Waves.raiseBloodMoon())
+            say("a blood moon rises", good)
         } else if (cmd == "potions") {
             var n = args.count > 0 ? Num.fromString(args[0]) : 3
             if (n == null) return say("amount must be a number", bad)
