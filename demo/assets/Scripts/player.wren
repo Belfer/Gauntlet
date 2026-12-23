@@ -353,8 +353,8 @@ class Player is Character {
         var m = _member
 
         // Aim: the mouse cursor on the floor, or the right stick (a pad player, or one playing
-        // alone who last aimed with a stick). With no stick held a pad player aims where they
-        // move, or where they last aimed.
+        // alone who last aimed with a stick). Only the right stick aims: with it at rest a pad
+        // player keeps aiming where they last aimed, whichever way the left stick moves them.
         var stick = m.vector("aim_left", "aim_right", "aim_down", "aim_up")
         var stickHeld = stick.x * stick.x + stick.y * stick.y > 0.04
         if (m.hasMouse) {
@@ -380,8 +380,6 @@ class Player is Character {
                 if (stickHeld) {
                     _aimDir = Quat.euler(0, ThirdPersonCamera.yaw, 0) * Vec3.new(-stick.x, 0, stick.y)
                     _aimDir = _aimDir.normalized
-                } else if (move.sqrMagnitude > 0 && state != PlayerState.dodge) {
-                    _aimDir = screenMove
                 } else if (_aimDir == null) {
                     _aimDir = forward
                 }
