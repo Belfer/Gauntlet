@@ -46,6 +46,7 @@ class Skeleton is Enemy {
                 _timer = 4.0
                 state = EnemyState.dead
                 // The Bone Charm from the merchant shakes one more coin loose.
+                if (keybearer) dropKey()
                 // Under a blood moon, twice the coins.
                 var coins = (loot + (GameState.boneCharm ? 1 : 0)) * (GameState.bloodMoon ? 2 : 1)
                 Pickup.burst(transform.position + Vec3.up, transform.position.y, coins, 0)
@@ -185,8 +186,24 @@ class Skeleton is Enemy {
         }
     }
 
+    // Carries the key to the level's gold chest (Waves.placeLockedChest): it glows, with the key
+    // turning over its head, and drops it when it falls.
+    keybearer { _keyMark != null }
+    giveKey() {
+        if (_keyMark == null) _keyMark = GameObject.load("[assets]/GameObjects/Props/KeyMark.gameobject")
+    }
+
+    dropKey() {
+        var pos = transform.position
+        Pickup.spawn("key", pos + Vec3.up * 1.2, Vec3.new(0, 6, 0), pos.y)
+        Fx.gold(pos + Vec3.up * 1.5)
+        _keyMark.destroy()
+        _keyMark = null
+    }
+
     onDeath() {
         System.print(isBoss ? "Boss %(name) defeated" : "%(name) defeated")
+        if (_keyMark != null) _keyMark.destroy()
         onRemoved()
         destroy()
     }
@@ -216,6 +233,13 @@ class Skeleton is Enemy {
 
     update() {
         super.update()
+        if (_keyMark != null && isValid) {
+            var t = Time.time
+            _keyMark.transform.position = transform.position + Vec3.up * (2.75 + (t * 3).sin * 0.08)
+            _keyMark.transform.rotation = Quat.euler(0, t * 120, 0) * Quat.euler(0, 0, 90)
+            _keyMark.meshRenderer.highlight = Vec4.new(1, 0.82, 0.35, 0.55 + (t * 4).sin * 0.15)
+            meshRenderer.highlight = Vec4.new(0.6, 0.85, 1, 0.18 + (t * 4).sin * 0.06)
+        }
     }
 }
 
@@ -686,7 +710,7 @@ class SkeletonGilded is SkeletonMelee {
     runSpeed { property("runSpeed") }
     #!property(type = "float", default = 0.3, min = 0.1, max = 2, tip = "Unused: it never swings")
     windup { property("windup") }
-    #!property(type = "int", default = 30, min = 0, max = 60, tip = "Coins it bursts into when caught")
+    #!property(type = "int", default = 10, min = 0, max = 60, tip = "Coins it bursts into when caught (5 gold each)")
     loot { property("loot") }
     #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Dressing/CoinsSmall.gameobject")
     weaponFile { property("weaponFile") }

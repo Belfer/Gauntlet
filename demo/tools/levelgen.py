@@ -856,9 +856,28 @@ def write_hero_assets():
     print("wrote GameObjects/Characters/Claymore.gameobject")
 
 
+def write_key_assets():
+    """The gold chest a key opens, its lid, the key that drops, and the key a keybearer carries
+    over its head (LockedChest, Pickup and Skeleton in the game's scripts)."""
+    props = os.path.join(ROOT, "GameObjects", "Props")
+    save_prefab(os.path.join(props, "LockedChest.gameobject"),
+                GameObject("LockedChest", "LockedChest", [transform((0, 0, 0), scale=(S, S, S)),
+                                                          mesh_filter(ENV + "chest_gold_chest_gold_0.mesh"), mesh_renderer(),
+                                                          collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))]))
+    save_prefab(os.path.join(props, "ChestGoldLid.gameobject"),
+                GameObject("ChestGoldLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_gold_chest_gold_lid_1.mesh"), mesh_renderer()]))
+    save_prefab(os.path.join(props, "Key.gameobject"),
+                GameObject("Key", "Pickup", [transform((0, 0, 0), scale=(0.007, 0.007, 0.007)),
+                                             mesh_filter(ENV + "key_key_0.mesh"), mesh_renderer()]))
+    save_prefab(os.path.join(props, "KeyMark.gameobject"),
+                GameObject("KeyMark", "Item", [transform((0, 0, 0), scale=(0.01, 0.01, 0.01)),
+                                               mesh_filter(ENV + "key_key_0.mesh"), mesh_renderer(shadows=0)]))
+
+
 def write_prefabs():
     write_materials()
     write_hero_assets()
+    write_key_assets()
     props = os.path.join(ROOT, "GameObjects", "Props")
     save_prefab(os.path.join(props, "ChestLid.gameobject"),
                 GameObject("ChestLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_chest_lid_1.mesh"), mesh_renderer()]))

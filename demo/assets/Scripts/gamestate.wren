@@ -467,6 +467,7 @@ class GameState {
 
     static clearScene() {
         __bloodMoon = false
+        __keys = 0
         __enemies = []
         __projectiles = []
         __interactables = []
@@ -657,6 +658,10 @@ class GameState {
         var i = __enemies.indexOf(e)
         if (i >= 0) __enemies.removeAt(i)
     }
+
+    // Keys picked up in this level (for its LockedChest; shared by the party).
+    static keys { __keys == null ? 0 : __keys }
+    static keys=(v) { __keys = v }
 
     // A blood moon over this level (waves.wren): more dead, and each drops twice the coins.
     static bloodMoon { __bloodMoon == true }
