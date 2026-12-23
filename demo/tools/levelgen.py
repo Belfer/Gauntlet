@@ -1,4 +1,4 @@
-"""Builds the Dungeon demo's levels and the prefabs the gameplay scripts spawn.
+"""Builds the Gilded Sin demo's levels and the prefabs the gameplay scripts spawn.
 
     python demo/tools/levelgen.py
 
@@ -17,7 +17,10 @@ X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
 r rogue, ^ spike trap, M the merchant (gold for upgrades), A an ambush (springs when the hero comes
 close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close,
-F a fire vent (a grate by the lava that bursts into flame on a cycle).
+F a fire vent (a grate by the lava that bursts into flame on a cycle),
+O an open grate (a hole: skeletons fall to their end, heroes climb out hurt), Q a grate that a lever
+opens (named gates["Q"]: a lever with the same name drops it), T a grate that opens on a timer,
+B a bone pile (raises minions until it is smashed).
 
     python demo/tools/levelgen.py boss     # only the boss: its assets, the sanctum and the aerie
     python demo/tools/levelgen.py deep     # the Deep and everything with a merchant: leaves main.scene alone
@@ -121,7 +124,7 @@ def folder_for(class_name, name):
         return "Audio"
     if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
         return "Enemies"
-    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Lantern", "HordeGate") or name == "HordeGrate":
+    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Grate", "BonePile", "Lantern", "HordeGate") or name == "HordeGrate":
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
@@ -129,10 +132,10 @@ def folder_for(class_name, name):
         return "Dressing"
     if class_name in ("Torch", "LightSource") or name == "GenTorchMount":
         return "Lights"
-    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
-        return "Level/Lava"
     if name.startswith("FloorTile"):
         return "Level/Floors"
+    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
+        return "Level/Lava"
     if class_name == "WallCap" or name in ("Wall", "WallArched", "Pillar", "GenDoorway", "GenCap"):
         return "Level/Walls"
     return "Props"
@@ -643,6 +646,34 @@ def fire_vent(pos, phase):
     return GameObject("FireVent", "FireVent", [transform(pos)], properties=[prop("phase", phase)])
 
 
+def bone_pile(pos, facing=0.0):
+    """A heap of bones that raises minions until it is smashed (BonePile in interactables.wren):
+    a stone rubble heap squashed low, which the script tints the colour of old bone."""
+    return GameObject("BonePile", "BonePile", [transform(pos, yaw(facing), BONE_PILE_SCALE), mesh_filter(ENV + "rubble_large_rubble_large_0.mesh"),
+                                               mesh_renderer(), collider("box", (0, 0.35, 0), (0.7, 0.35, 0.6))],
+                      GAMEOBJECTS + "Props/BonePile.gameobject")
+
+
+BONE_PILE_SCALE = (S * 0.24, S * 0.27, S * 0.55)
+
+
+GRATE_SHUT = "floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+GRATE_OPEN = "floor_tile_big_grate_open_floor_tile_big_grate_open_0.mesh"
+
+
+def grate(pos, name="Grate", start_open=False, period=0.0, phase=0.0):
+    """A grate over a shaft (deep.wren Grate), on an invisible floor: it draws both its looks."""
+    props = []
+    if start_open:
+        props.append(prop("startOpen", True))
+    if period:
+        props += [prop("period", period), prop("phase", phase)]
+    floor_box = invisible_box((pos[0], pos[1] - 0.05, pos[2]), (2, 0.05, 2))
+    floor_box.name = "FloorTileGrate"
+    return [floor_box,
+            GameObject(name, "Grate", [transform(pos)], properties=props)]
+
+
 def spike_trap(pos, phase):
     """The spikes of a trap tile (the tile itself is the floor): they rise and drop on a cycle."""
     return GameObject("SpikeTrap", "SpikeTrap", [transform(pos, scale=(S, S, S)),
@@ -709,8 +740,10 @@ def write_materials():
         write_material("Models/Skeletons/Skeleton_%s/Skeleton_%s_0.material" % (kind, kind), "SkinnedSimpleLit.shader", skel_tex)
     write_material("Models/Characters/RogueHooded/RogueHooded_0.material", "SkinnedSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/rogue_texture.texture")
-    for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0"):
+    for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0", "Skeleton_Shield_Large_B_0", "Skeleton_Crossbow_0"):
         write_material("Models/Skeletons/Objects/%s.material" % name, "GlowSimpleLit.shader", skel_tex)
+    write_material("Models/Characters/Objects/smokebomb_0.material", "GlowSimpleLit.shader",
+                   "[assets]/Models/Characters/Textures/rogue_texture.texture")
     write_material("Models/Characters/Objects/sword_1handed_0.material", "GlowSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/knight_texture.texture")
 
@@ -874,10 +907,48 @@ def write_key_assets():
                                                mesh_filter(ENV + "key_key_0.mesh"), mesh_renderer(shadows=0)]))
 
 
+def write_grate_assets():
+    """The two looks of a grate over a shaft (Grate in deep.wren swaps them)."""
+    props = os.path.join(ROOT, "GameObjects", "Props")
+    for name, mesh in (("GrateShut", GRATE_SHUT), ("GrateOpen", GRATE_OPEN)):
+        save_prefab(os.path.join(props, name + ".gameobject"),
+                    GameObject(name, "Item", [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + mesh), mesh_renderer()]))
+
+
+def write_variant_assets():
+    """The skeleton variants (skeleton.wren): each the asset of its kind under a new class, and
+    their props, a spiked shield and a crossbow."""
+    skel = os.path.join(ROOT, "GameObjects", "Skeletons")
+    for name, base in (("SkeletonShieldbearer", "SkeletonWarrior"), ("SkeletonNecromancer", "SkeletonMage"),
+                       ("SkeletonArcher", "SkeletonMage"), ("SkeletonBomber", "SkeletonRogue")):
+        with open(os.path.join(skel, base + ".gameobject")) as f:
+            doc = json.load(f)
+        doc["gameobject"]["name"] = name
+        doc["gameobject"]["className"] = name
+        with open(os.path.join(skel, name + ".gameobject"), "w", newline="\n") as f:
+            json.dump(doc, f, indent=4)
+        print("wrote", os.path.relpath(os.path.join(skel, name + ".gameobject"), ROOT))
+    obj = "[assets]/Models/Skeletons/Objects/"
+    for name, mesh in (("ShieldSpiked", "Skeleton_Shield_Large_B"), ("Crossbow", "Skeleton_Crossbow")):
+        save_prefab(os.path.join(skel, name + ".gameobject"),
+                    GameObject(name, "Item", [transform((0, 0, 0)), mesh_filter(obj + mesh + "_" + mesh + "_0.mesh"),
+                                              mesh_renderer(obj + mesh + "_0.material")]))
+    chars = "[assets]/Models/Characters/Objects/"
+    save_prefab(os.path.join(skel, "SmokeCloud.gameobject"), GameObject("SmokeCloud", "SmokeCloud", [transform((0, 0, 0))]))
+    save_prefab(os.path.join(skel, "SmokeBomb.gameobject"),
+                GameObject("SmokeBomb", "Item", [transform((0, 0, 0)), mesh_filter(chars + "smokebomb_smokebomb_0.mesh"),
+                                                 mesh_renderer(chars + "smokebomb_0.material")]))
+
+
 def write_prefabs():
     write_materials()
     write_hero_assets()
     write_key_assets()
+    write_grate_assets()
+    write_variant_assets()
+    pile = fit_colliders([bone_pile((0, 0, 0))])[0]
+    pile.asset = ""
+    save_prefab(os.path.join(ROOT, "GameObjects", "Props", "BonePile.gameobject"), pile)
     props = os.path.join(ROOT, "GameObjects", "Props")
     save_prefab(os.path.join(props, "ChestLid.gameobject"),
                 GameObject("ChestLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_chest_lid_1.mesh"), mesh_renderer()]))
@@ -1111,7 +1182,9 @@ class MapBuilder:
                     mesh = SPIKE_BASE
                 if ch == "F":
                     mesh = VENT_BASE
-                if ch == "~":
+                if ch in "OQT":
+                    pass  # the grate draws its own floor
+                elif ch == "~":
                     lava = lambda rr, cc: 0 <= rr < len(self.rows) and 0 <= cc < len(self.rows[0]) and self.rows[rr][cc] == "~"
                     sides = [(dc, dr) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)) if not lava(r + dr, c + dc)]
                     self.objs += lava_pit((x, y, z), sides)
@@ -1203,6 +1276,14 @@ class MapBuilder:
                     self.objs.append(spike_trap(p, (r + c) * 0.45))
                 elif ch == "F":
                     self.objs.append(fire_vent(p, (r * 3 + c) * 0.7 % 4.6))
+                elif ch == "B":
+                    self.objs.append(bone_pile(p, (r * 37 + c * 53) % 360))
+                elif ch == "O":
+                    self.objs += grate(p, start_open=True)
+                elif ch == "Q":
+                    self.objs += grate(p, gates["Q"])
+                elif ch == "T":
+                    self.objs += grate(p, period=6.5, phase=(r * 2 + c) * 1.3 % 6.5)
                 elif ch == "M":
                     facing, off = self.against_wall(r, c)
                     if off == (0, 0):
@@ -1264,7 +1345,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYF"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQTB"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1359,15 +1440,15 @@ class MapBuilder:
 CRYPT = [
     "################",
     "#M..############",
-    "#.P.#.......####",
+    "#.P.#...T...####",
     "#.C...S.m.S.####",
     "#b..#.......####",
-    "##.##.n.....####",
+    "##.##.n...T.####",
     "##a##.S..m..####",
     "#...#####H######",
     "#An.#...n..#...#",
     "#.c.#..X...Z.V.#",
-    "#...#b.....#.c.#",
+    "#...#b...B.#.c.#",
     "################",
 ]
 
@@ -1448,24 +1529,25 @@ BREACH = [
     "##.#####..~F..#",
     "##.##.....###G#",
     "#..r..^^..###.#",
-    "#.....^^..#...#",
+    "#.B...^^..#...#",
     "#.n...r...#.X.#",
     "#b........#...#",
     "###############",
 ]
 
-# Three seals among the spikes open the gallery gate; spikes guard the stair below.
+# Three seals among the spikes open the gallery gate; spikes guard the stair below, and a lever by
+# its door drops the grates between them (Q) under whatever is chasing you.
 GALLERIES = [
     "#################",
     "#...#..........b#",
     "#.P.#.S.^^^.m.S.#",
-    "#.M.....^^^.....#",
+    "#.M.....^^^...B.#",
     "#...#.r.^^^..r..#",
     "##.##.....S.....#",
     "##.######H#######",
-    "##.###.......####",
+    "##.###.....K.####",
     "#.c.##.^^^^^.####",
-    "#b..##.r...r.####",
+    "#b..##.rQ.Qr.####",
     "######.^^^^^.####",
     "#######..X..#####",
     "#################",
@@ -1490,7 +1572,7 @@ HEART = [
 
 DEEP = [
     ("breach", BREACH, 41, {"L": "BreachGate", "G": "BreachGate"}),
-    ("galleries", GALLERIES, 43, {"S": "GalleryGate", "H": "GalleryGate"}),
+    ("galleries", GALLERIES, 43, {"S": "GalleryGate", "H": "GalleryGate", "K": "GalleryPit", "Q": "GalleryPit"}),
     ("heart", HEART, 47, {"X": "clear"}),
 ]
 
@@ -1624,12 +1706,12 @@ OSSUARY = [
     "#..b#.....#...#",
     "#.P.#.n.S.#.c.#",
     "#.C...........#",
-    "#...#.m...#.n.#",
+    "#...#.mB..#.n.#",
     "##.######.###.#",
     "#.S..n..#.....#",
-    "#.......o..m..#",
+    "#...O...o..m..#",
     "#..n..m.#..S..#",
-    "#.......#..b..#",
+    "#.B.....#..b..#",
     "#######H#######",
     "#####.....#####",
     "#####..X..#####",
@@ -1648,7 +1730,7 @@ CINDERS = [
     "#.....#...~~~F..#",
     "#######.b.~~~.K.#",
     "#######..F~~~...#",
-    "#######.......n.#",
+    "#######..T.T..n.#",
     "###########H#####",
     "#########.....###",
     "#########..X..###",
@@ -1781,7 +1863,7 @@ def resave(scenes):
         path = os.path.join(ROOT, scene.replace("[assets]/", ""))
         with open(path, "rb") as f:
             before = f.read()
-        r = subprocess.run([exe, os.path.join(ROOT, "..", "Dungeon.project"), "--resave", scene], cwd=os.path.join(ROOT, ".."), capture_output=True, text=True)
+        r = subprocess.run([exe, os.path.join(ROOT, "..", "GildedSin.project"), "--resave", scene], cwd=os.path.join(ROOT, ".."), capture_output=True, text=True)
         with open(path, "rb") as f:
             after = f.read()
         # A script that fails to compile leaves the scene's objects unknown, and the editor then

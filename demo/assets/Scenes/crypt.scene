@@ -2566,134 +2566,6 @@
                 }
             },
             {
-                "name": "FloorTileLarge",
-                "className": "StaticModel",
-                "entity": {
-                    "id": 7400000000000000020
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147483729,
-                            "data": {
-                                "position": {
-                                    "x": 32.0,
-                                    "y": 0.0,
-                                    "z": 8.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147483730,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
-                            "id": 2147483731,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 4,
-                        "ptr_wrapper": {
-                            "id": 2147483732,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 2.0,
-                                    "y": 0.05000000074505806,
-                                    "z": 2.0
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "folder": "Level/Floors",
-                "bounds": {
-                    "min": {
-                        "x": 30.0,
-                        "y": -0.10000033676624298,
-                        "z": 6.0
-                    },
-                    "max": {
-                        "x": 34.0,
-                        "y": 0.05000033229589462,
-                        "z": 10.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 30.0,
-                        "y": -0.10000033676624298,
-                        "z": 6.0
-                    },
-                    "max": {
-                        "x": 34.0,
-                        "y": 0.050000324845314029,
-                        "z": 10.0
-                    }
-                }
-            },
-            {
                 "name": "Wall",
                 "className": "StaticModel",
                 "entity": {
@@ -8833,134 +8705,6 @@
                     "max": {
                         "x": 38.0,
                         "y": 0.5361739993095398,
-                        "z": 22.0
-                    }
-                }
-            },
-            {
-                "name": "FloorTileLarge",
-                "className": "StaticModel",
-                "entity": {
-                    "id": 7400000000000000069
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147483925,
-                            "data": {
-                                "position": {
-                                    "x": 40.0,
-                                    "y": 0.0,
-                                    "z": 20.0
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 0.009999999776482582,
-                                    "y": 0.009999999776482582,
-                                    "z": 0.009999999776482582
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 2,
-                        "ptr_wrapper": {
-                            "id": 2147483926,
-                            "data": {
-                                "meshes": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_floor_tile_large_0.mesh"
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 3,
-                        "ptr_wrapper": {
-                            "id": 2147483927,
-                            "data": {
-                                "materials": [
-                                    {
-                                        "storage": 1,
-                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
-                                    }
-                                ],
-                                "shadowCastingMode": 1,
-                                "receiveShadows": true,
-                                "contributeGI": true,
-                                "receiveGI": true
-                            }
-                        }
-                    },
-                    {
-                        "polymorphic_id": 4,
-                        "ptr_wrapper": {
-                            "id": 2147483928,
-                            "data": {
-                                "shape": {
-                                    "value0": 1
-                                },
-                                "center": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "size": {
-                                    "x": 2.0,
-                                    "y": 0.05000000074505806,
-                                    "z": 2.0
-                                },
-                                "radius": 1.0,
-                                "height": 1.0,
-                                "axis": {
-                                    "value0": 1
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                },
-                                "isConcave": false,
-                                "mesh": {
-                                    "storage": 0
-                                },
-                                "fitToMesh": true
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [],
-                "folder": "Level/Floors",
-                "bounds": {
-                    "min": {
-                        "x": 38.0,
-                        "y": -0.10000033676624298,
-                        "z": 18.0
-                    },
-                    "max": {
-                        "x": 42.0,
-                        "y": 0.05000033229589462,
-                        "z": 22.0
-                    }
-                },
-                "colliderBounds": {
-                    "min": {
-                        "x": 38.0,
-                        "y": -0.10000033676624298,
-                        "z": 18.0
-                    },
-                    "max": {
-                        "x": 42.0,
-                        "y": 0.050000324845314029,
                         "z": 22.0
                     }
                 }
@@ -39154,53 +38898,6 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000385
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484911,
-                            "data": {
-                                "position": {
-                                    "x": 40.771751837654804,
-                                    "y": 0.0,
-                                    "z": 19.243764249452077
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0,
-                                    "w": 1.0
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "floor"
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
                     "id": 7400000000000000386
                 },
                 "components": [
@@ -40047,53 +39744,6 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000404
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484930,
-                            "data": {
-                                "position": {
-                                    "x": 37.0,
-                                    "y": 0.0,
-                                    "z": 41.5
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 1.0,
-                                    "z": 0.0,
-                                    "w": 6.123233995736766e-17
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "wall"
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
                     "id": 7400000000000000405
                 },
                 "components": [
@@ -40277,6 +39927,368 @@
                     }
                 ],
                 "folder": "Dressing"
+            },
+            {
+                "name": "FloorTileGrate",
+                "className": "InvisibleCollider",
+                "entity": {
+                    "id": 7400000000000000409
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484935,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": -0.05,
+                                    "z": 8.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484936,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 2.0,
+                                    "y": 0.05,
+                                    "z": 2.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": false
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Level/Floors"
+            },
+            {
+                "name": "Grate",
+                "className": "Grate",
+                "entity": {
+                    "id": 7400000000000000410
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484937,
+                            "data": {
+                                "position": {
+                                    "x": 32.0,
+                                    "y": 0.0,
+                                    "z": 8.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "period",
+                        "value": {
+                            "x": 6.5,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    },
+                    {
+                        "name": "phase",
+                        "value": {
+                            "x": 2.6000000000000014,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    }
+                ],
+                "folder": "Gameplay"
+            },
+            {
+                "name": "FloorTileGrate",
+                "className": "InvisibleCollider",
+                "entity": {
+                    "id": 7400000000000000411
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484938,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": -0.05,
+                                    "z": 20.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484939,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 2.0,
+                                    "y": 0.05,
+                                    "z": 2.0
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": false
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [],
+                "folder": "Level/Floors"
+            },
+            {
+                "name": "Grate",
+                "className": "Grate",
+                "entity": {
+                    "id": 7400000000000000412
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484940,
+                            "data": {
+                                "position": {
+                                    "x": 40.0,
+                                    "y": 0.0,
+                                    "z": 20.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0,
+                                    "w": 1.0
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                }
+                            }
+                        }
+                    }
+                ],
+                "asset": "",
+                "properties": [
+                    {
+                        "name": "period",
+                        "value": {
+                            "x": 6.5,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    },
+                    {
+                        "name": "phase",
+                        "value": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 0.0
+                        },
+                        "text": ""
+                    }
+                ],
+                "folder": "Gameplay"
+            },
+            {
+                "name": "BonePile",
+                "className": "BonePile",
+                "entity": {
+                    "id": 7400000000000000413
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484941,
+                            "data": {
+                                "position": {
+                                    "x": 36.0,
+                                    "y": 0.0,
+                                    "z": 40.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.8949343616020251,
+                                    "z": 0.0,
+                                    "w": 0.4461978131098087
+                                },
+                                "scale": {
+                                    "x": 0.0024,
+                                    "y": 0.0027,
+                                    "z": 0.0055000000000000005
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484942,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484943,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484944,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.7,
+                                    "y": 0.35,
+                                    "z": 0.6
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/BonePile.gameobject",
+                "properties": [],
+                "folder": "Gameplay"
             }
         ],
         "emptyFolders": []

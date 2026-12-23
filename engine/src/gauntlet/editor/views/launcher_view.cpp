@@ -7,6 +7,7 @@
 
 #include <imgui.h>
 #include <IconsFontAwesome5.h>
+#include "logo_shapes.hpp"
 
 #include <filesystem>
 
@@ -22,7 +23,8 @@ static String g_error;
 static bool g_focusName = false;
 
 // ---- Logo -------------------------------------------------------------------------------------
-// The same drawing as tools/make_icon.py (and engine/resources/icon.svg), in a 64x64 box.
+// The same drawing as tools/make_icon.py (and engine/resources/icon.svg), in a 64x64 box: the
+// shapes come from logo_shapes.hpp, which that script writes.
 
 static ImVec2 Map(const ImVec2& pos, float size, float x, float y)
 {
@@ -32,35 +34,41 @@ static ImVec2 Map(const ImVec2& pos, float size, float x, float y)
 void LauncherView::DrawLogo(ImDrawList* dl, const ImVec2& pos, float size)
 {
 	const float k = size / 64.0f;
-	const ImU32 bg = IM_COL32(0x23, 0x28, 0x33, 0xff);
-	const ImU32 shield = IM_COL32(0xf2, 0x9e, 0x38, 0xff);
+	dl->AddRectFilled(Map(pos, size, 2, 2), Map(pos, size, 62, 62), LOGO_BACKGROUND, 13.0f * k);
 
-	dl->AddRectFilled(Map(pos, size, 2, 2), Map(pos, size, 62, 62), bg, 13.0f * k);
-
-	// Shield: a straight top and sides, then two curves meeting in a point.
-	ImVec2 pts[40];
-	int n = 0;
-	pts[n++] = Map(pos, size, 15, 11);
-	pts[n++] = Map(pos, size, 49, 11);
-	for (int i = 0; i <= 16; i++)
+	// The warm glow behind the fist, as stacked faint discs (brightest in the middle), then the rim.
+	const ImU32 glow = (LOGO_GLOW & ~IM_COL32_A_MASK) | IM_COL32(0, 0, 0, 40);
+	for (int i = 0; i < 8; i++)
+		dl->AddCircleFilled(Map(pos, size, LOGO_GLOW_X, LOGO_GLOW_Y), LOGO_GLOW_RADIUS * (1.0f - i / 8.0f) * k, glow, 48);
+	if (size > 24.0f)
 	{
-		const float t = i / 16.0f, u = 1.0f - t;
-		pts[n++] = Map(pos, size, u * u * 49 + 2 * u * t * 49 + t * t * 32, u * u * 30 + 2 * u * t * 47 + t * t * 55);
+		const float inset = 2.0f + LOGO_RIM_INSET;
+		dl->AddRect(Map(pos, size, inset, inset), Map(pos, size, 64 - inset, 64 - inset), LOGO_RIM, (13.0f - LOGO_RIM_INSET) * k, 0, LOGO_RIM_WIDTH * k);
 	}
-	for (int i = 1; i <= 16; i++)
-	{
-		const float t = i / 16.0f, u = 1.0f - t;
-		pts[n++] = Map(pos, size, u * u * 32 + 2 * u * t * 15 + t * t * 15, u * u * 55 + 2 * u * t * 47 + t * t * 30);
-	}
-	dl->AddConvexPolyFilled(pts, n, shield);
 
-	// Sword, point down: pommel, grip, guard and blade.
-	dl->AddCircleFilled(Map(pos, size, 32, 15.5f), 2.8f * k, bg);
-	dl->AddLine(Map(pos, size, 32, 16), Map(pos, size, 32, 22), bg, 3.6f * k);
-	dl->AddLine(Map(pos, size, 23.5f, 23), Map(pos, size, 40.5f, 23), bg, 4.0f * k);
-	dl->AddRectFilled(Map(pos, size, 29.25f, 23), Map(pos, size, 34.75f, 42), bg);
-	const ImVec2 tip[3] = { Map(pos, size, 29.25f, 42), Map(pos, size, 34.75f, 42), Map(pos, size, 32, 47.5f) };
-	dl->AddConvexPolyFilled(tip, 3, bg);
+	for (const LogoShape& s : LOGO_SHAPES)
+	{
+		const float* v = s.v;
+		switch (s.kind)
+		{
+		case LogoShape::POLY:
+		{
+			ImVec2 pts[5];
+			for (int i = 0; i < s.count; i++)
+				pts[i] = Map(pos, size, v[i * 2], v[i * 2 + 1]);
+			dl->AddConvexPolyFilled(pts, s.count, s.colour);
+			break;
+		}
+		case LogoShape::SEG:
+			dl->AddLine(Map(pos, size, v[0], v[1]), Map(pos, size, v[2], v[3]), s.colour, v[4] * k);
+			dl->AddCircleFilled(Map(pos, size, v[0], v[1]), v[4] * 0.5f * k, s.colour);
+			dl->AddCircleFilled(Map(pos, size, v[2], v[3]), v[4] * 0.5f * k, s.colour);
+			break;
+		case LogoShape::CIRCLE:
+			dl->AddCircleFilled(Map(pos, size, v[0], v[1]), v[2] * k, s.colour);
+			break;
+		}
+	}
 }
 
 // ---- New project ------------------------------------------------------------------------------

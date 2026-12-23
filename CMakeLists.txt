@@ -4,7 +4,11 @@ project (Gauntlet VERSION 1.0.1 LANGUAGES C CXX)
 
 # The project the player runs when started without one, and the one the start screen lists
 # on a fresh checkout.
-set (GAUNTLET_DEFAULT_PROJECT "${CMAKE_CURRENT_SOURCE_DIR}/demo/Dungeon.project" CACHE FILEPATH "Project the player runs by default")
+set (GAUNTLET_DEFAULT_PROJECT "${CMAKE_CURRENT_SOURCE_DIR}/demo/GildedSin.project" CACHE FILEPATH "Project the player runs by default")
+# A build folder configured before the demo was renamed (Dungeon.project) still caches the old path.
+if (NOT EXISTS "${GAUNTLET_DEFAULT_PROJECT}")
+	set (GAUNTLET_DEFAULT_PROJECT "${CMAKE_CURRENT_SOURCE_DIR}/demo/GildedSin.project" CACHE FILEPATH "Project the player runs by default" FORCE)
+endif ()
 
 # ctest runs the engine's tests (engine/tests).
 enable_testing ()
@@ -19,9 +23,9 @@ gauntlet_add_executables ()
 # sample (on Windows an installer, with Inno Setup 6; see .github/workflows/build.yml).
 option (GAUNTLET_PACKAGE_EDITOR "CPack packages the editor (a release) instead of the demo game" OFF)
 
-gauntlet_package_project ("${CMAKE_CURRENT_SOURCE_DIR}/demo/Dungeon.project")
+gauntlet_package_project ("${CMAKE_CURRENT_SOURCE_DIR}/demo/GildedSin.project")
 if (GAUNTLET_BUILD_EDITOR)
-	gauntlet_install_editor ("${CMAKE_CURRENT_SOURCE_DIR}/demo/Dungeon.project")
+	gauntlet_install_editor ("${CMAKE_CURRENT_SOURCE_DIR}/demo/GildedSin.project")
 endif ()
 
 if (GAUNTLET_PACKAGE_EDITOR)

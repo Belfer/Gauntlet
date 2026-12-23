@@ -331,7 +331,7 @@ class Director {
     // --- Settings (graphics options for slower machines, see settings.wren) ---
 
     static settingsWidth { 640 }
-    static settingsY(i) { UI.height * 0.22 + i * 52 }
+    static settingsY(i) { UI.height * 0.2 + i * 46 }
 
     static openSettings(back) {
         __settingsBack = back
@@ -362,7 +362,7 @@ class Director {
         var x = UI.width * 0.5 - settingsWidth * 0.5
         var over = null
         for (i in 0...rows) {
-            if (mx >= x && mx <= x + settingsWidth && my >= settingsY(i) && my <= settingsY(i) + 46) over = i
+            if (mx >= x && mx <= x + settingsWidth && my >= settingsY(i) && my <= settingsY(i) + 40) over = i
         }
         var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
         __mouse = [mx, my]
@@ -401,23 +401,23 @@ class Director {
         for (i in 0...rows) {
             var on = i == __setPick
             var y = settingsY(i) + (i == rows - 1 ? 14 : 0)
-            UI.rect(x - 2, y - 2, settingsWidth + 4, 50, on ? Vec4.new(1, 0.75, 0.4, a) : Vec4.new(0.85, 0.65, 0.35, 0.25 * a))
-            UI.rect(x, y, settingsWidth, 46, Vec4.new(0.03, 0.02, 0.04, (on ? 0.95 : 0.8) * a))
+            UI.rect(x - 2, y - 2, settingsWidth + 4, 44, on ? Vec4.new(1, 0.75, 0.4, a) : Vec4.new(0.85, 0.65, 0.35, 0.25 * a))
+            UI.rect(x, y, settingsWidth, 40, Vec4.new(0.03, 0.02, 0.04, (on ? 0.95 : 0.8) * a))
             var c = Vec4.new(1, 0.9, 0.75, a * (on ? 1 : 0.65))
             if (i == rows - 1) {
-                UI.text("Back", w * 0.5, y + 9, 26, c, 1)
+                UI.text("Back", w * 0.5, y + 7, 24, c, 1)
             } else {
-                UI.text(Settings.name(i), x + 22, y + 9, 26, c, 0)
+                UI.text(Settings.name(i), x + 22, y + 7, 24, c, 0)
                 var v = Settings.label(i)
-                UI.text(on ? "<  %(v)  >" : v, x + settingsWidth - 22, y + 9, 26, on ? Vec4.new(1, 0.8, 0.45, a) : c, 2)
+                UI.text(on ? "<  %(v)  >" : v, x + settingsWidth - 22, y + 7, 24, on ? Vec4.new(1, 0.8, 0.45, a) : c, 2)
             }
         }
 
-        // What the picked option does, and how fast the game is running.
-        var tipY = settingsY(rows) + 30
+        // What the picked option does, and (beside the subtitle) how fast the game is running.
+        var tipY = settingsY(rows) + 26
         if (__setPick < Settings.count) UI.text(Settings.tip(__setPick), w * 0.5, tipY, 20, Vec4.new(0.9, 0.85, 0.8, 0.85 * a), 1)
         if (dt > 0) __fps = __fps == 0 ? 1 / dt : __fps + (1 / dt - __fps) * Math.min(dt * 2, 1)
-        UI.text("%((__fps).round) fps", w * 0.5, tipY + 34, 18, Vec4.new(0.7, 0.9, 0.7, 0.7 * a), 1)
+        UI.text("%((__fps).round) fps", x + settingsWidth, settingsY(0) - 26, 18, Vec4.new(0.7, 0.9, 0.7, 0.7 * a), 2)
         var p = 0.6 + (__clock * 3).sin * 0.3
         Prompts.hint(Prompts.onPad ? "{updown} pick   {leftright} change   {ui_cancel} back" : "{updown} pick   {leftright} or {click} change   {ui_cancel} back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
@@ -1559,6 +1559,7 @@ class Director {
         if (Online.puppet) return
         if (__reinforced) return
         __reinforced = true
+        Waves.variants()
         var line = Waves.reinforce()
         if (line != null) toast(line)
         if (Waves.keys() != null) toast("A gold chest stands somewhere here. One of the dead has its key")
@@ -1566,6 +1567,8 @@ class Director {
         if (moon != null) toast(moon)
         Waves.curseChest()
         Waves.gilded()
+        var elite = Waves.elites()
+        if (elite != null) toast(elite)
     }
 
     // --- Online (online.wren, MULTIPLAYER_PLAN.md) ---
@@ -1947,7 +1950,7 @@ class Director {
         var ty = h * 0.2
         var glow = 0.85 + (__clock * 1.3).sin * 0.15
         UI.text("THE BONE SANCTUM AWAITS", w * 0.5, ty - 30, 20, Vec4.new(0.85, 0.6, 1, a * 0.9), 1)
-        UI.text(Data.getString("Title", "Dungeon", DataTarget.game), w * 0.5, ty, 96, Vec4.new(1, 0.85 * glow, 0.55 * glow, a), 1)
+        UI.text(Data.getString("Title", "Gilded Sin", DataTarget.game), w * 0.5, ty, 96, Vec4.new(1, 0.85 * glow, 0.55 * glow, a), 1)
         UI.rect(w * 0.5 - 220, ty + 118, 440, 1, Vec4.new(0.85, 0.65, 0.35, 0.35 * a))
 
         var items = menuItems
@@ -2224,6 +2227,8 @@ class Director {
 
     // A hero's reticle: at the mouse, or where their stick aims.
     static drawHeroReticle(hero, c) {
+        // Aimed into smoke, the sight dims: what's in there can't be seen.
+        if (hero.aim != null && GameState.hidden(hero.aim)) c = Vec4.new(c.x, c.y, c.z, c.w * 0.3)
         if (hero.aimsWithMouse) {
             if (Screen.height <= 0) return
             var s = UI.height / Screen.height
@@ -2361,7 +2366,7 @@ class Director {
     static drawEnemyBars() {
         if (Dares.on("unseen")) return
         for (e in GameState.enemies) {
-            if (e.health > 0 && e.isValid && e != GameState.boss) {
+            if (e.health > 0 && e.isValid && e != GameState.boss && !GameState.hidden(e.transform.position)) {
                 var player = GameState.nearestHero(e.transform.position)
                 var close = player != null && (e.transform.position - player.transform.position).magnitude < 12
                 if (close || e.health < e.maxHealth) {

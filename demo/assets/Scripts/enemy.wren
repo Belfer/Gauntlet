@@ -62,6 +62,11 @@ class Enemy is Character {
     // Treasure to chase rather than a foe (the gilded skeleton): not counted as one left to kill.
     isTreasure { false }
 
+    // Where it went over the edge of an open grate, while it dies there: what it carried
+    // spills at the rim instead of down the shaft (Grate in deep.wren).
+    fellAt { _fellAt }
+    fellAt=(v) { _fellAt = v }
+
     getHit(dir, dmg) {
         if (puppet) return false
         // Hits still land while staggered, so player combos can chain.

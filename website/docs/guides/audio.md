@@ -51,7 +51,7 @@ Audio.stopMusic(1.5)                                       // fade-out seconds
 - Starting a new track crossfades from the old one over the fade time.
 - Starting the track that's already playing just changes its volume, so it's safe to call every time a level loads.
 
-The Dungeon sample starts its ambient track this way, and plays short stingers for a finished level, victory and defeat.
+The Gilded Sin sample starts its ambient track this way, and plays short stingers for a finished level, victory and defeat.
 
 ## Volume
 

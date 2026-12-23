@@ -27,7 +27,7 @@ The project file is JSON. Its name and engine version come first, then the proje
 
 ```json
 {
-    "Name": "Dungeon",
+    "Name": "Gilded Sin",
     "Engine": "1.0.0",
     "int": {
         "Window Height": 720,
@@ -37,7 +37,7 @@ The project file is JSON. Its name and engine version come first, then the proje
         "Main Scene": "[assets]/main.scene",
         "Package Exclude": "*.fbx;*.png",
         "Render Pipeline": "ForwardPipeline",
-        "Title": "Dungeon"
+        "Title": "Gilded Sin"
     }
 }
 ```
@@ -66,7 +66,7 @@ Settings are kept in five places, called targets. The Settings panel has a secti
 
 | Setting | Type | Default | What it does |
 |---|---|---|---|
-| Title | string | the project name | The window title, the packaged executable's name and the save folder |
+| Title | string | the project name | The window title; without its spaces, the packaged executable's name and the save folder ("Gilded Sin" saves to `GildedSin`) |
 | Window Width | int | 1280 | The window's width the first time the game runs |
 | Window Height | int | 720 | The window's height the first time the game runs |
 | Main Scene | string | `[assets]/main.scene` | The scene the game starts in |

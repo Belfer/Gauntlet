@@ -37,7 +37,7 @@ public:
 
 	// The game executable the editor would package, and whether it exists.
 	static String GetGameExecutable();
-	// The game's file name in the package: its title, e.g. Dungeon.exe.
+	// The game's file name in the package: its title without spaces, e.g. GildedSin.exe.
 	static String GetPackagedExecutableName();
 	static bool IsDebugBuild();
 };

@@ -5,7 +5,7 @@ sidebar_label: First project
 
 In this tutorial you make a new project, give it a script with a few GameObject classes, put a floor, a light and a camera in its scene, and play it.
 
-You'll borrow a shader and some models from the Dungeon sample, so find its folder first: `samples/Dungeon` next to the editor.
+You'll borrow a shader and some models from the Gilded Sin sample, so find its folder first: `samples/GildedSin` next to the editor.
 
 ## Create the project
 
@@ -32,7 +32,7 @@ Everything the game uses lives in `assets/`. The editor keeps its own things (la
 
 ## Bring in a shader and some models
 
-A new project has no shaders or models yet. Copy these folders from `samples/Dungeon/assets` into your project's `assets` folder, keeping their names and places:
+A new project has no shaders or models yet. Copy these folders from `samples/GildedSin/assets` into your project's `assets` folder, keeping their names and places:
 
 - `Shaders`
 - `Models/Environment`

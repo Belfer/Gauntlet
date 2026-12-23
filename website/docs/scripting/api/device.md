@@ -37,7 +37,7 @@ if (Input.getKeyOnce(Key.e)) useNearest()
 | `Input.getMouseX()` | The mouse's x position. |
 | `Input.getMouseY()` | The mouse's y position. |
 
-The mouse position is in the game's pixels, measured like `Screen.width` and `Screen.height`. To use it with `UI`, which works on a 720-unit-high canvas, scale it the way Dungeon's hero picker does:
+The mouse position is in the game's pixels, measured like `Screen.width` and `Screen.height`. To use it with `UI`, which works on a 720-unit-high canvas, scale it the way Gilded Sin's hero picker does:
 
 ```wren
 var s = Screen.height > 0 ? UI.height / Screen.height : 1

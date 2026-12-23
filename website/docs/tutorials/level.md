@@ -5,7 +5,7 @@ sidebar_label: Building a level
 
 This tutorial builds a small room: a floor, walls, a couple of torches, with colliders the player can't walk through. Along the way you save the pieces as `.gameobject` assets so you can reuse them.
 
-It carries on from [your first project](first-project.md): you need the `Prop` and `Lamp` classes from there, and the `Shaders` and `Models/Environment` folders copied from the Dungeon sample. The Dungeon sample's own levels are built the same way, from the assets in its `GameObjects/Environment` and `GameObjects/Props` folders.
+It carries on from [your first project](first-project.md): you need the `Prop` and `Lamp` classes from there, and the `Shaders` and `Models/Environment` folders copied from the Gilded Sin sample. The Gilded Sin sample's own levels are built the same way, from the assets in its `GameObjects/Environment` and `GameObjects/Props` folders.
 
 ## Lay the floor
 
@@ -14,7 +14,7 @@ It carries on from [your first project](first-project.md): you need the `Prop` a
 3. Name it `FloorTile`.
 4. Set its **Position** to whole numbers, such as 0, 0, 0.
 
-The Dungeon's floor and wall models are 4 metres across, so tiles line up when their positions are multiples of 4. Turn on **Snap** in the gizmo bar and set the step to 4 to place them by dragging.
+Gilded Sin's floor and wall models are 4 metres across, so tiles line up when their positions are multiples of 4. Turn on **Snap** in the gizmo bar and set the step to 4 to place them by dragging.
 
 ## Give it a collider
 
@@ -42,7 +42,7 @@ To place more tiles, drag `FloorTile.gameobject` into the scene as many times as
 
 Make a wall the same way:
 
-1. Drag `Prop.gameobject` into the scene, give it `wall_wall_0.mesh` or any other wall mesh from `Models/Environment`, and the same material as the floor (the Dungeon's environment models share one texture).
+1. Drag `Prop.gameobject` into the scene, give it `wall_wall_0.mesh` or any other wall mesh from `Models/Environment`, and the same material as the floor (Gilded Sin's environment models share one texture).
 2. Name it `Wall`, tick **Fit to mesh** on its collider, and drag it into the `Level` folder.
 3. Place walls around the floor. Rotate them by 90 degrees with **E** and snapping on, or type the angle into **Rotation**.
 
@@ -72,7 +72,7 @@ To block a gap with nothing to see, such as the edge of a drop, use an object wi
 
 The scene view shows a light bulb icon for each light. The four lights nearest the camera cast shadows. The renderer uses up to 32 lights; any after the first 32 in the scene are left out.
 
-The Dungeon sample's torches are a `Torch` class (in its `Scripts/utils.wren`) that flickers and throws flame particles. Copy that idea once you've read [your first script](first-script.md).
+The Gilded Sin sample's torches are a `Torch` class (in its `Scripts/utils.wren`) that flickers and throws flame particles. Copy that idea once you've read [your first script](first-script.md).
 
 ## Change a piece everywhere
 
@@ -88,7 +88,7 @@ See [scenes and GameObjects](../guides/scenes-and-gameobjects.md) for how proper
 
 ## Save and walk around
 
-Press **Ctrl + S**. To walk around the room you need a player: a GameObject with a **CharacterController** and a script that moves it. See [physics](../guides/physics.md) and the Dungeon sample's `Scripts/player.wren`.
+Press **Ctrl + S**. To walk around the room you need a player: a GameObject with a **CharacterController** and a script that moves it. See [physics](../guides/physics.md) and the Gilded Sin sample's `Scripts/player.wren`.
 
 ## Check a level from its files
 

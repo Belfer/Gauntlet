@@ -83,7 +83,7 @@ A `.shader` file is GLSL ES. One file holds both stages: the engine compiles it 
 #endif
 ```
 
-The easiest start is to copy a shader from the Dungeon sample's `Shaders` folder, such as `SimpleLit.shader`, and change it. Double-click a shader in the asset browser to edit it in the Script Editor.
+The easiest start is to copy a shader from the Gilded Sin sample's `Shaders` folder, such as `SimpleLit.shader`, and change it. Double-click a shader in the asset browser to edit it in the Script Editor.
 
 ### Shader directives
 
@@ -118,7 +118,7 @@ Older shaders used `// @property` comments for these. They aren't read any more:
 
 ### Includes
 
-**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. The path is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Dungeon's `Include/Dissolve.glsl` brings its `Dissolve` and `DissolveEdge` properties with it.
+**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. The path is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Gilded Sin's `Include/Dissolve.glsl` brings its `Dissolve` and `DissolveEdge` properties with it.
 
 Compiler messages name the file and line as `N:line`: `0` is the shader itself and the console lists which file each other number is.
 
@@ -163,13 +163,13 @@ meshRenderer.setFloat("Dissolve", t)
 meshRenderer.setColor("DissolveEdge", Vec4.new(1, 0.4, 0.1, 1))
 ```
 
-The Dungeon sample's skeletons dissolve this way when they die. These values aren't saved. See the [graphics API](../scripting/api/graphics.md) and the [framework API](../scripting/api/framework.md).
+The Gilded Sin sample's skeletons dissolve this way when they die. These values aren't saved. See the [graphics API](../scripting/api/graphics.md) and the [framework API](../scripting/api/framework.md).
 
 If a shader change doesn't show after reloading with Ctrl + R, reopen the project.
 
 ## Particles
 
-Particles come from scripts, not from a component or an asset: `Particles.emit(...)` fires a burst of soft, camera-facing quads that move, fade and shrink. Additive particles glow; the others are alpha blended, so they can be dark, like smoke. A render pipeline draws them with `drawParticles()`. The Dungeon sample's torch flames, embers, spell trails and lava smoke are all particles. See the [graphics API](../scripting/api/graphics.md).
+Particles come from scripts, not from a component or an asset: `Particles.emit(...)` fires a burst of soft, camera-facing quads that move, fade and shrink. Additive particles glow; the others are alpha blended, so they can be dark, like smoke. A render pipeline draws them with `drawParticles()`. The Gilded Sin sample's torch flames, embers, spell trails and lava smoke are all particles. See the [graphics API](../scripting/api/graphics.md).
 
 ## Audio
 

@@ -122,7 +122,7 @@ How the object's meshes are drawn.
 
 | Member | Description |
 |---|---|
-| `highlight`, `highlight=(v)` | A colour mixed over the object, a `Vec4`: rgb is the colour and a is how much (0 for none). Dungeon uses it for hit flashes and the glow on things you can use. |
+| `highlight`, `highlight=(v)` | A colour mixed over the object, a `Vec4`: rgb is the colour and a is how much (0 for none). Gilded Sin uses it for hit flashes and the glow on things you can use. |
 | `layers`, `layers=(v)` | A bit mask a render pipeline can filter on. 1 by default. |
 | `setFloat(name, value)` | Sets a float material property, by the shader's `#pragma property` name, for this renderer only. |
 | `setColor(name, value)` | Sets a colour property, a `Vec4` (r, g, b, a), for this renderer only. |
@@ -159,7 +159,7 @@ A capsule that walks and slides along the level, for players and enemies.
 | `moveVector=(v)` | Moves the character by `v` (a `Vec3`) this step. Multiply by `Time.deltaTime`. |
 | `linearVelocity=(v)` | Sets the character's velocity, a `Vec3`. |
 | `rotation=(v)` | Sets the character's rotation, a `Quat`. |
-| `applyImpulse(v)` | Pushes the character, a `Vec3`. Dungeon uses it for knockback. |
+| `applyImpulse(v)` | Pushes the character, a `Vec3`. Gilded Sin uses it for knockback. |
 
 ```wren
 controller.moveVector = move * moveSpeed * Time.deltaTime
@@ -178,7 +178,7 @@ Plays the object's animation clips, by their index in the Animator's list in the
 | `speed`, `speed=(v)` | Playback speed, 1 is normal. |
 | `blendTime`, `blendTime=(v)` | Crossfade time in seconds. |
 | `looping`, `looping=(v)` | Whether the clip loops. |
-| `getBoneMatrix(name)` | The matrix of the bone called `name`, a `Mat4`. The identity if there's no such bone. It's relative to the object, so Dungeon multiplies it onto `transform.matrix` to put weapons in hands: `transform.matrix * animator.getBoneMatrix("handslot.r")`. |
+| `getBoneMatrix(name)` | The matrix of the bone called `name`, a `Mat4`. The identity if there's no such bone. It's relative to the object, so Gilded Sin multiplies it onto `transform.matrix` to put weapons in hands: `transform.matrix * animator.getBoneMatrix("handslot.r")`. |
 
 A layer plays a second clip on one bone and everything below it, over the base clip. The bone is `layerMask`, `"spine"` by default, which is the upper body.
 
@@ -196,7 +196,7 @@ A layer plays a second clip on one bone and everything below it, over the base c
 
 | Member | Description |
 |---|---|
-| `fov`, `fov=(v)` | Field of view. Dungeon's camera uses 45. |
+| `fov`, `fov=(v)` | Field of view. Gilded Sin's camera uses 45. |
 | `aspect`, `aspect=(v)` | Aspect ratio. |
 | `near`, `near=(v)` | Near clip distance. |
 | `far`, `far=(v)` | Far clip distance. |
@@ -213,7 +213,7 @@ A light, such as a torch.
 | `quadratic`, `quadratic=(v)` | The quadratic term of the falloff. |
 | `color`, `color=(v)` | The colour, a `Vec3` (r, g, b). |
 
-Dungeon's torches flicker by changing `intensity` and `color` in `update()`.
+Gilded Sin's torches flicker by changing `intensity` and `color` in `update()`.
 
 ### Others
 

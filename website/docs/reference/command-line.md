@@ -17,10 +17,10 @@ GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip]] [--resave 
 | `--no-zip` | With `--package`: leave the package as a folder, without the zip. |
 | `--resave <scene>...` | Loads each scene and saves it again, then exits. Scenes are given as asset paths such as `[assets]/main.scene`. Saving refreshes each object's `bounds` and `colliderBounds` in the file. |
 
-For example, to package the Dungeon sample from a script:
+For example, to package the Gilded Sin sample from a script:
 
 ```sh
-GauntletEditor samples/Dungeon/Dungeon.project --package out --no-zip
+GauntletEditor samples/GildedSin/GildedSin.project --package out --no-zip
 ```
 
 See [packaging your game](../tutorials/packaging.md) and [scenes and GameObjects](../guides/scenes-and-gameobjects.md).
@@ -34,6 +34,6 @@ Gauntlet [path/to/Name.project]
 | Argument | |
 |---|---|
 | `path/to/Name.project` | Plays that project. |
-| *(none)* | A packaged game plays the project next to it. Otherwise it plays the Dungeon sample. |
+| *(none)* | A packaged game plays the project next to it. Otherwise it plays the Gilded Sin sample. |
 
-A packaged game is the player renamed after the game (`Dungeon.exe`), with `Dungeon.project` and `assets/` next to it; it finds them on its own.
+A packaged game is the player renamed after the game (`GildedSin.exe`), with `GildedSin.project` and `assets/` next to it; it finds them on its own.

@@ -23,9 +23,9 @@ All members are static. Clips are paths to Ogg files, such as `"[assets]/Audio/W
 | `Audio.stopAll()` | Stops every sound. The editor does this when you stop playing. |
 | `Audio.masterVolume=(v)` | Sets the overall volume. |
 
-The listener is the object with an `AudioListener` component; Dungeon puts one on its camera.
+The listener is the object with an `AudioListener` component; Gilded Sin puts one on its camera.
 
-Dungeon's `Sfx` class preloads every clip in `Sfx.init()`, picks a random variant and adds a little pitch jitter so repeats don't sound the same:
+Gilded Sin's `Sfx` class preloads every clip in `Sfx.init()`, picks a random variant and adds a little pitch jitter so repeats don't sound the same:
 
 ```wren
 static path(name) { "[assets]/Audio/" + name + ".ogg" }

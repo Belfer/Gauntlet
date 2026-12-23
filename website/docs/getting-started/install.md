@@ -10,7 +10,7 @@ Download Gauntlet from the [download page](/download). Every download has the sa
 | `GauntletEditor` | The editor. |
 | `Gauntlet` | The player. It plays a project without the editor, and it's what the editor packages your games with. |
 | `engine/` | The engine's own files: the editor's resources, the engine's Wren modules and the editor's fonts. |
-| `samples/Dungeon/` | The Dungeon sample project. |
+| `samples/GildedSin/` | The Gilded Sin sample project. |
 
 Gauntlet needs a 64-bit system and a graphics driver with **OpenGL ES 3.0** or newer. Current Windows and Linux drivers for NVIDIA, AMD and Intel all have it. Gauntlet uses ES 3.1 and 3.2 features when the driver has them and falls back when it doesn't; the log says which version it got.
 
@@ -40,9 +40,9 @@ The editor uses the system's SDL2 and OpenGL ES drivers. Desktop distributions u
 
 ## The first start
 
-The editor opens on its start screen, with the Dungeon sample in the list of recent projects. Click it to open it, then press F5 to play. See [a tour of the editor](tour.md) for what's on screen.
+The editor opens on its start screen, with the Gilded Sin sample in the list of recent projects. Click it to open it, then press F5 to play. See [a tour of the editor](tour.md) for what's on screen.
 
-The editor keeps its state for each project (window layout, open scripts, play-mode saves) in the project's `user/` folder, so a project needs to be somewhere you can write to. That's true of the sample in a portable folder or in an install just for you. If you installed for everyone, copy `samples/Dungeon` to your own folders and open the copy (start screen > Open project).
+The editor keeps its state for each project (window layout, open scripts, play-mode saves) in the project's `user/` folder, so a project needs to be somewhere you can write to. That's true of the sample in a portable folder or in an install just for you. If you installed for everyone, copy `samples/GildedSin` to your own folders and open the copy (start screen > Open project).
 
 Your list of recent projects is kept in `%APPDATA%\Gauntlet Editor` on Windows and `~/.local/share/Gauntlet Editor` on Linux. Uninstalling leaves it, and your projects, in place.
 
@@ -54,4 +54,4 @@ Your list of recent projects is kept in `%APPDATA%\Gauntlet Editor` on Windows a
 Gauntlet path/to/Name.project
 ```
 
-Without a project, it plays the Dungeon sample. See the [command line reference](../reference/command-line.md).
+Without a project, it plays the Gilded Sin sample. See the [command line reference](../reference/command-line.md).

@@ -5,7 +5,7 @@ sidebar_label: Render pipeline
 
 In Gauntlet, the steps that draw a frame are a Wren class, in the spirit of Unity's scriptable render pipelines. In this tutorial you write one with a colour-grading pass, switch your project over to it, then write a glowing shader whose material you edit in the inspector and change from a script.
 
-Use your own project for this, such as the one from [Your first project](first-project.md). It needs a scene with a camera, a light and some models. The Dungeon sample already has its own pipeline, `ForwardPipeline` in `assets/Scripts/render.wren`, which is worth reading once you've finished.
+Use your own project for this, such as the one from [Your first project](first-project.md). It needs a scene with a camera, a light and some models. The Gilded Sin sample already has its own pipeline, `ForwardPipeline` in `assets/Scripts/render.wren`, which is worth reading once you've finished.
 
 ## How a frame is drawn
 
@@ -206,7 +206,7 @@ void main()
 #endif
 ```
 
-`ConstantBuffer` and `ModelBuffer` are filled by the engine for every mesh; this shader uses the first members of each, as Dungeon's shield shader does. Objects that share a mesh and a material are drawn together in one instanced draw: the engine compiles a second vertex stage in which `ModelBuffer` is an array and `WorldMtx` and the rest read the object being drawn. That works when `ModelBuffer` is declared once, in the `VERTEX` part, with the engine's members in order (`WorldMtx`, `MeshMtx`, `LightIndices`, `ModelParams`, `ModelHighlight`, or the first few of them). Pass what the pixel stage needs through `out` variables, as here; a shader that declares `ModelBuffer` differently is simply drawn one object at a time. `DisplayToHdr` is a helper the engine adds to every shader: it turns a colour you picked into the linear HDR the scene renders in, so after the tonemap it looks as you picked it.
+`ConstantBuffer` and `ModelBuffer` are filled by the engine for every mesh; this shader uses the first members of each, as Gilded Sin's shield shader does. Objects that share a mesh and a material are drawn together in one instanced draw: the engine compiles a second vertex stage in which `ModelBuffer` is an array and `WorldMtx` and the rest read the object being drawn. That works when `ModelBuffer` is declared once, in the `VERTEX` part, with the engine's members in order (`WorldMtx`, `MeshMtx`, `LightIndices`, `ModelParams`, `ModelHighlight`, or the first few of them). Pass what the pixel stage needs through `out` variables, as here; a shader that declares `ModelBuffer` differently is simply drawn one object at a time. `DisplayToHdr` is a helper the engine adds to every shader: it turns a colour you picked into the linear HDR the scene renders in, so after the tonemap it looks as you picked it.
 
 Make a material for it, `assets/Materials/Glow.material`:
 
@@ -261,9 +261,9 @@ class Beacon is GameObject {
 
 Place a Beacon (right-click in the asset browser, New GameObject > Beacon, then drag the asset into the scene), give it a mesh and `Glow.material` as before, and play.
 
-The values a script sets on a renderer win over the material's until it clears them with `meshRenderer.clearProperty("Brightness")` or `meshRenderer.clearProperties()`. Dungeon does the same thing to dissolve dying skeletons (`meshRenderer.setFloat("Dissolve", amount)`) and to fade the Wizard's shield.
+The values a script sets on a renderer win over the material's until it clears them with `meshRenderer.clearProperty("Brightness")` or `meshRenderer.clearProperties()`. Gilded Sin does the same thing to dissolve dying skeletons (`meshRenderer.setFloat("Dissolve", amount)`) and to fade the Wizard's shield.
 
-A pipeline can change its own materials too, with `Material.setFloat`, `setColor` and `setVector`. Dungeon's bloom sets the blur direction before each of its two passes:
+A pipeline can change its own materials too, with `Material.setFloat`, `setColor` and `setVector`. Gilded Sin's bloom sets the blur direction before each of its two passes:
 
 ```wren
 _blur.setVector("Direction", Vec4.new(1, 0, 0, 0))
@@ -293,9 +293,10 @@ The editor loads a shader the first time something uses it. If you change a shad
 
 ## Going further
 
-- Render textures can be smaller than the camera: Dungeon's bloom works at half and quarter size with `context.temporary(0.5, true)` and `context.temporary(0.25, true)`.
+- Render textures can be smaller than the camera: Gilded Sin's bloom works at half and quarter size with `context.temporary(0.5, true)` and `context.temporary(0.25, true)`.
 - `context.setGlobalTexture(name, texture)` lets a later `blit` shader sample a render texture by name. Declare it in that shader as a texture property with the same name.
-- Use `MeshRenderer.layers` to pick out objects: Dungeon gives the object you can use an extra layer bit, draws just that layer into a mask with `drawRenderers(RenderQueue.all, Layers.outline, _outlineMask)`, and outlines it in its last pass.
+- `context.depth(texture)` is the depth buffer the scene was drawn with, at whatever size `texture` is. Pass it to `setGlobalTexture` to read depth in a blit, for effects like ambient occlusion, fog or edge outlines. Gilded Sin's ambient occlusion does this. See [Reading depth](../scripting/api/graphics.md#reading-depth); the torch shadow atlas can be read too.
+- Use `MeshRenderer.layers` to pick out objects: Gilded Sin gives the object you can use an extra layer bit, draws just that layer into a mask with `drawRenderers(RenderQueue.all, Layers.outline, _outlineMask)`, and outlines it in its last pass.
 - `camera.isSceneView` tells you when you're drawing the editor's Scene view, if you want it to look different from the game.
 
 See the [graphics reference](../scripting/api/graphics.md) for every `RenderContext` method, and [Assets and materials](../guides/assets-and-materials.md) for materials in the editor.

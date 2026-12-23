@@ -77,16 +77,33 @@ class Player is Character {
     // Whether right mouse went down this frame.
     altPressed { _altPressed == true }
 
+    // A heavy crossbow bolt (a skeleton archer's): no shield, guard or bubble stops it, but a
+    // dodge still does.
+    getHitThrough(dir, dmg) {
+        _through = true
+        var hurt = getHit(dir, dmg)
+        _through = false
+        return hurt
+    }
+
+    // A fall into an open grate (Grate in deep.wren): no shield, guard or dodge stops it.
+    fall(dmg) {
+        _falling = true
+        var hurt = getHit(Vec3.new(0, 0, 0), dmg)
+        _falling = false
+        return hurt
+    }
+
     getHit(dir, dmg) {
         if (puppet) return false
-        if (blocks(dir)) return false
+        if (_falling != true && _through != true && blocks(dir)) return false
         if (GameState.god && state != PlayerState.dead) {
             flash()
             Fx.number(transform.position, "immune", Vec3.new(1, 0.85, 0.4))
             return true
         }
 
-        if (state != PlayerState.dead && state != PlayerState.hit && _invulnerable <= 0) {
+        if (state != PlayerState.dead && (_falling == true || (state != PlayerState.hit && _invulnerable <= 0))) {
             // Iron Rind from the merchant takes the edge off every hit.
             dmg = Math.max(1, (dmg * _member.toughness).round)
             super.getHit(dir, dmg)
@@ -401,7 +418,8 @@ class Player is Character {
         var bestScore = 0
         var pos = transform.position
         for (e in GameState.enemies) {
-            if (e.isValid && e.health > 0) {
+            // Nothing to lock on to in the smoke.
+            if (e.isValid && e.health > 0 && !GameState.hidden(e.transform.position)) {
                 var d = e.transform.position - pos
                 d.y = 0
                 var dist = d.magnitude

@@ -1740,12 +1740,60 @@ namespace
             info.width = s_view.width;
             info.height = s_view.height;
             info.format = TextureFormat::D24_UNORM_S8_UINT;
-            info.flags = TextureFlags::DEPTH_STENCIL;
+            info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE;
             s_depth = Graphics::CreateTexture(info);
             s_depthWidth = s_view.width;
             s_depthHeight = s_view.height;
         }
         return s_depth;
+    }
+
+    // The depth a render texture draws with: the view's at full size, its own when smaller.
+    GraphicsHandle TempDepth(TempTexture& temp)
+    {
+        if (temp.width == s_view.width && temp.height == s_view.height)
+            return ViewDepth();
+        if (temp.depth == INVALID_GRAPHICS_HANDLE)
+        {
+            TextureInfo info;
+            info.width = temp.width;
+            info.height = temp.height;
+            info.format = TextureFormat::D24_UNORM_S8_UINT;
+            info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE;
+            temp.depth = Graphics::CreateTexture(info);
+        }
+        return temp.depth;
+    }
+
+    TempTexture* FindTempMutable(GraphicsHandle handle)
+    {
+        for (auto& temp : s_temps)
+            if (temp.handle == handle)
+                return &temp;
+        return nullptr;
+    }
+
+    // What a blit may sample: render textures and the depth buffers GetDepth hands out.
+    bool IsReadable(GraphicsHandle handle)
+    {
+        if (handle == INVALID_GRAPHICS_HANDLE)
+            return false;
+        if (handle == s_depth || handle == s_view.depth)
+            return true;
+        for (const auto& temp : s_temps)
+            if (temp.handle == handle || temp.depth == handle)
+                return true;
+        return false;
+    }
+
+    // Binds target (a render texture, or the camera's) with its depth, or without any.
+    void BindTarget(GraphicsHandle target, bool depth)
+    {
+        TempTexture* temp = FindTempMutable(target);
+        if (!temp)
+            Graphics::SetRenderTarget(s_view.target, depth ? s_view.depth : INVALID_GRAPHICS_HANDLE);
+        else
+            Graphics::SetRenderTarget(target, depth ? TempDepth(*temp) : INVALID_GRAPHICS_HANDLE);
     }
 }
 
@@ -1846,32 +1894,19 @@ u32 RenderContext::GetHeight(GraphicsHandle texture)
     return temp ? temp->height : s_view.height;
 }
 
+GraphicsHandle RenderContext::GetDepth(GraphicsHandle texture)
+{
+    if (TempTexture* temp = FindTempMutable(texture))
+        return TempDepth(*temp);
+    return s_view.depth;
+}
+
 void RenderContext::SetTarget(GraphicsHandle target)
 {
-    TempTexture* temp = nullptr;
-    for (auto& t : s_temps)
-        if (t.handle == target)
-            temp = &t;
-    if (!temp)
-    {
+    // Full size shares the view's depth; a smaller one (a reduced render scale) gets its own.
+    if (!FindTemp(target))
         target = INVALID_GRAPHICS_HANDLE;
-        Graphics::SetRenderTarget(s_view.target, s_view.depth);
-    }
-    else
-    {
-        // Full size shares the view's depth; a smaller one (a reduced render scale) gets its own.
-        const bool fullSize = temp->width == s_view.width && temp->height == s_view.height;
-        if (!fullSize && temp->depth == INVALID_GRAPHICS_HANDLE)
-        {
-            TextureInfo info;
-            info.width = temp->width;
-            info.height = temp->height;
-            info.format = TextureFormat::D24_UNORM_S8_UINT;
-            info.flags = TextureFlags::DEPTH_STENCIL;
-            temp->depth = Graphics::CreateTexture(info);
-        }
-        Graphics::SetRenderTarget(target, fullSize ? ViewDepth() : temp->depth);
-    }
+    BindTarget(target, true);
 
     s_currentTarget = target;
     const f32 viewport[] = { 0.0f, 0.0f, (f32)GetWidth(target), (f32)GetHeight(target) };
@@ -1981,7 +2016,9 @@ void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Mat
     if (pipeline == INVALID_GRAPHICS_HANDLE)
         return;
 
+    // Without depth: a blit tests none, and may be reading the target's.
     SetTarget(target);
+    BindTarget(s_currentTarget, false);
     material.BindTextures();
 
     MaterialData params;
@@ -1991,14 +2028,14 @@ void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Mat
     // "Source" and the global textures, bound after the material's own so they win.
     List<ResourceBindingElement> elems;
     List<GraphicsHandle> textures;
-    if (FindTemp(source))
+    if (IsReadable(source))
     {
         elems.push_back(ResourceBindingElement { ShaderType::PIXEL, "Source", 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::DYNAMIC });
         textures.push_back(source);
     }
     for (const auto& global : s_globals)
     {
-        if (!FindTemp(global.second))
+        if (!IsReadable(global.second))
             continue;
         elems.push_back(ResourceBindingElement { ShaderType::PIXEL, global.first.c_str(), 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::DYNAMIC });
         textures.push_back(global.second);
@@ -2026,6 +2063,9 @@ void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Mat
     }
 
     Graphics::Draw(DrawAttribs(3));
+
+    // Drawing into the target after this tests depth again, as after SetTarget.
+    BindTarget(s_currentTarget, true);
 }
 
 Vec3 RenderContext::DisplayToHdr(const Vec3& color)

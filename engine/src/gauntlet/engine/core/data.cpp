@@ -31,7 +31,7 @@
 //   PLAYER  [save]/player.json     save game
 //   DEBUG   [save]/debug.json      debug toggles
 //   EDITOR  [save]/editor.json     editor state (editor builds only)
-// [save] is %APPDATA%/<Title> for a game and editor/user (git-ignored) for the editor.
+// [save] is %APPDATA%/<Title> (without spaces) for a game and editor/user (git-ignored) for the editor.
 
 namespace
 {

@@ -10,7 +10,7 @@ import "online" for Online
 
 class Game {
     // Runs before the window opens. The title and window size live in
-    // Dungeon.project (edit them in the editor's Settings panel).
+    // GildedSin.project (edit them in the editor's Settings panel).
     static config() {
         Data.declareInt("Runs Finished", 0, DataTarget.player, "Story runs won. From the third run the captive in the sanctum rises as the demigod.")
         Data.declareBool("Demigod Slain", false, DataTarget.player, "Whether the demigod (the true final boss) has been beaten.")
@@ -27,6 +27,7 @@ class Game {
         Data.declareInt("Bloom", 1, DataTarget.player, "Glow around bright light: 0 off, 1 on.")
         Data.declareInt("Particles", 2, DataTarget.player, "Particle amount: 0 low, 1 medium, 2 high.")
         Data.declareInt("Detail", 2, DataTarget.player, "Set dressing around the levels (dressing.wren): 0 low (big pieces), 1 medium, 2 high (every candle).")
+        Data.declareInt("Ambient Occlusion", 1, DataTarget.player, "Screen-space ambient occlusion (render.wren): 0 off, 1 on.")
         Data.declareInt("VSync", 1, DataTarget.player, "Wait for the screen's refresh: 0 off, 1 on.")
         Data.declareInt("Fullscreen", 0, DataTarget.player, "Fill the whole screen: 0 off (a window), 1 on. Ignored in the editor.")
         Data.declareString("Join Address", "127.0.0.1", DataTarget.player, "The address Online > Join last used (the host's IP; the port is the Network Port setting).")

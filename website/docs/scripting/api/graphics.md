@@ -102,6 +102,7 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 | `RenderContext.temporary(scale, hdr)` | A render texture for this camera only, `scale` times the camera's size (1 is full size, 0.5 half). `hdr` is a Bool. Returns its number. |
 | `RenderContext.width(texture)` | A render texture's width. `null` for the camera's target. |
 | `RenderContext.height(texture)` | A render texture's height. |
+| `RenderContext.depth(texture)` | The depth buffer that drawing into `texture` uses, for `setGlobalTexture`. `null` for the camera's target. Full-size render textures share the camera's depth; smaller ones have their own of the same size, so a scene drawn at a lower render scale still has a depth buffer to read. Returns `null` when there is none to read: the game window's own depth can't be read, so draw the scene into a render texture first. |
 | `RenderContext.setTarget(texture)` | Draws into `texture` from now on, and sets the viewport to it. |
 | `RenderContext.clear(color, depth)` | Clears the target to `color` (`Vec4`), and its depth too if `depth` is `true`. |
 | `RenderContext.clearBackground()` | Clears the target to the scene's background colour, and clears depth. |
@@ -149,8 +150,37 @@ drawShadows(context) {
 
 | Method | Description |
 |---|---|
-| `RenderContext.setGlobalTexture(name, texture)` | Makes a render texture available to blit shaders under `name`. A shader samples it by declaring `#pragma property <name> texture black`. |
-| `RenderContext.blit(source, target, material)` | Draws a full-screen pass with `material` into `target`. The shader samples `source` as `Source`. Does nothing if `material` is `null`. |
+| `RenderContext.setGlobalTexture(name, texture)` | Makes a render texture, or a depth buffer from `depth`, available to blit shaders under `name`. A shader samples it by declaring `#pragma property <name> texture black`. |
+| `RenderContext.blit(source, target, material)` | Draws a full-screen pass with `material` into `target`. The shader samples `source` as `Source`. Does nothing if `material` is `null`. A blit draws without depth, so it can read the depth buffer of the target it draws into. |
+
+#### Reading depth
+
+A depth buffer is sampled without filtering. `.r` holds the stored depth, from 0 at the near plane to 1 at the far plane; where nothing was drawn, it is 1. To turn it into the distance from the camera, use the projection matrix from `ConstantBuffer`:
+
+```glsl
+float Distance(vec2 uv)
+{
+    float d = texture(SceneDepth, uv).r;
+    return ProjMtx[3][2] / (d * 2.0 - 1.0 + ProjMtx[2][2]);
+}
+```
+
+Read it before anything clears that depth (`clear(color, true)` or `clearBackground()` on a texture that shares it). Gilded Sin's ambient occlusion (`Shaders/Post/Ssao.shader`) reads the scene's depth this way and rebuilds normals from it.
+
+#### Reading the shadow atlas
+
+The torch shadow atlas is bound for every blit and material shader, as it is for the lit shaders. A shader reads it by declaring the same uniforms as `Shaders/Include/Lighting.glsl`:
+
+```glsl
+layout (std140) uniform ShadowBuffer
+{
+    mat4 ShadowMtx[4 * 6];
+    vec4 ShadowParams; // x: far distance, yz: atlas texel size, w: 1 soft, 0 hard
+};
+uniform sampler2DShadow ShadowMap;
+```
+
+Each light that casts has a row of six cube faces (+X, -X, +Y, -Y, +Z, -Z), and each texel stores the distance to the light divided by `ShadowParams.x`. The atlas is a depth-comparison texture, so sample it with `texture(ShadowMap, vec3(uv, distance / far))`. That returns how lit the point is (0 to 1), not the stored distance. It holds this frame's shadows once `drawShadows` or `endShadows` has run.
 
 ## RenderQueue
 

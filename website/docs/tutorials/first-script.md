@@ -3,9 +3,9 @@ title: Your first script
 sidebar_label: First script
 ---
 
-In this tutorial you write a GameObject script for the Dungeon sample: a gold pickup that spins, bobs and glows, and disappears with a sound when the hero walks into it. On the way you give it properties you can tune in the inspector, place it in a level, play it, and change the script while the editor is open.
+In this tutorial you write a GameObject script for the Gilded Sin sample: a gold pickup that spins, bobs and glows, and disappears with a sound when the hero walks into it. On the way you give it properties you can tune in the inspector, place it in a level, play it, and change the script while the editor is open.
 
-You need the Dungeon sample open in the editor, somewhere you can write to. See [Install](../getting-started/install.md) if you're not sure, and [the tour](../getting-started/tour.md) for the panels.
+You need the Gilded Sin sample open in the editor, somewhere you can write to. See [Install](../getting-started/install.md) if you're not sure, and [the tour](../getting-started/tour.md) for the panels.
 
 ## Make the script file
 
@@ -78,7 +78,7 @@ What it does:
 - `start()` remembers where the pickup was placed. It takes a `copy`, because `transform.position` refers to the transform's own value and would move with it.
 - `update()` runs every frame. `Time.deltaTime` keeps the motion the same speed at any frame rate.
 - `meshRenderer.highlight` mixes a colour over the mesh; its alpha is how much.
-- The sphere cast looks for character controllers within 0.8 units. Each hit knows its GameObject, and `is Player` picks out the hero from the skeletons, which are characters too. This is how Dungeon's skeletons spot the player.
+- The sphere cast looks for character controllers within 0.8 units. Each hit knows its GameObject, and `is Player` picks out the hero from the skeletons, which are characters too. This is how Gilded Sin's skeletons spot the player.
 - `destroy()` removes the pickup at the end of the frame.
 
 Press **Ctrl + S** in the Script Editor. Saving a script while the game isn't playing reloads the scripts, and the toolbar shows "Scripts reloaded". If it shows "Script error" instead, the Script Editor marks the line with the problem; fix it and save again.
@@ -96,8 +96,8 @@ Objects are placed from `.gameobject` assets.
 It has no mesh yet, so give it one in the inspector:
 
 1. Under **Mesh Filter**, click **+**, then drag `Models/Environment/coin_coin_0.mesh` from the asset browser onto the new Mesh row.
-2. Under **Mesh Renderer**, click **+**, then drag `Models/Environment/floor_tile_large_0.material` onto the new Material row. Dungeon's own coins use this material; it shares the dungeon's texture.
-3. Under **Transform**, set the scale to 0.013 on every axis, as Dungeon's coin asset does, and move the coin so it floats a little above the floor where the hero can reach it.
+2. Under **Mesh Renderer**, click **+**, then drag `Models/Environment/floor_tile_large_0.material` onto the new Material row. Gilded Sin's own coins use this material; it shares the dungeon's texture.
+3. Under **Transform**, set the scale to 0.013 on every axis, as Gilded Sin's coin asset does, and move the coin so it floats a little above the floor where the hero can reach it.
 
 Save the scene with **Ctrl + S** (outside the Script Editor).
 

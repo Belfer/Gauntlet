@@ -72,7 +72,7 @@ void PackageView::Present(bool& show)
 	ImGui::EndDisabled();
 
 	ImGui::Spacing();
-	const String target = outputDir + "/" + title;
+	const String target = outputDir + "/" + File::FileNameFromTitle(title);
 	ImGui::Text("Creates  %s/", target.c_str());
 	if (zip)
 		ImGui::Text("and  %s/%s.zip", outputDir.c_str(), title.c_str());
