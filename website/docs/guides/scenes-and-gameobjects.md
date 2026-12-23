@@ -21,18 +21,19 @@ Every object in a scene is a GameObject: an entity with components, driven by an
 
 The class is to the object what a shader is to a material. It decides:
 
-- which components the object has, by adding them in its constructor;
+- which components the object has, with `#!components(...)` above the class;
 - which values can be edited in the Inspector, by marking getters with `#!property(...)`;
 - what the object does, in `start()` and `update()`.
 
 ```wren
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Chest is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     #!property(type = "int", default = 3, min = 0, max = 10, tip = "Coins inside")
@@ -40,7 +41,7 @@ class Chest is GameObject {
 }
 ```
 
-The scene stores each object's class name, its component values and the property values set on it. When the scene loads, the engine builds each object from its class and then fills in the saved values. The editor can't add or remove components on an object: change the class instead.
+The scene stores each object's class name, its component values and the property values set on it. When the scene loads, the engine gives each object its components with their saved values, then runs the constructor. `#!optional(Light)` names a component the class uses when the object has one; `component(Light)` is then `null` when it hasn't. An object can have components its class doesn't name: see [components](components.md).
 
 Writing classes is covered in [GameObjects in script](../scripting/gameobjects.md) and [your first script](../tutorials/first-script.md).
 
@@ -59,7 +60,7 @@ A `.gameobject` asset is a class plus its own values for that class's properties
 
 ### Placing one
 
-Drag a `.gameobject` asset into the Scene panel or the hierarchy. The new object starts with copies of the asset's components and is placed 5 metres in front of the scene camera. If its class isn't loaded (a script error, or the class was renamed) the console says so and nothing is placed.
+Drag a `.gameobject` asset into the Scene panel or the hierarchy. The new object is an instance of the asset (see below) and is placed 5 metres in front of the scene camera. If its class isn't loaded (a script error, or the class was renamed) the console says so and nothing is placed.
 
 ### Where a property's value comes from
 
@@ -78,13 +79,27 @@ In the Inspector:
 - The reset button next to an object's own value clears it, so it follows the asset (or the script) again.
 - **Apply to asset** moves every value the object sets into its `.gameobject`, then clears them on the object. Every object that uses that asset and doesn't set its own value picks them up.
 
-Select a `.gameobject` asset in the asset browser to edit its values directly. The Inspector shows its name, class, the asset it's based on and how many components it holds. Changes are saved straight away.
+Select a `.gameobject` asset in the asset browser to edit it in the Inspector: its name, property values and every component, with the same editors as an object in the scene. Changes are saved once an edit settles.
 
-### Components are copied, not linked
+### Placed objects are instances
 
-Only property values stay linked to the asset. Components (meshes, materials, colliders, lights and their settings) are copied when you place the object and then saved with the scene. Changing the asset's components changes the objects you place after that, not the ones already in scenes.
+An object placed from a `.gameobject` keeps a link to it. The scene saves only what the object changes, its overrides, so changing the asset changes every object placed from it, in every scene, except where an object overrides that value.
 
-To change an asset's components, place one, change it, and drag it back into the same folder to save over the asset.
+- A blue bar beside a field marks an override, and a component's header says "overridden".
+- Right-click a field for **Revert to asset**, or a component's header for **Revert component to asset**.
+- An instance has its asset's components: it can change their values, but not add or remove components. Do that on the asset.
+
+## The Asset Editor
+
+**View > Asset Editor**, or double-click a `.gameobject`, `.skeleton` or `.animation`. Each file opens in a tab with a 3D preview; the Inspector edits the tab's copy, which is saved with Ctrl + S (and has its own undo).
+
+| Tab | What it shows |
+|---|---|
+| GameObject | The object's meshes under a studio light rig, its own light, and its Animator's clips playing |
+| Skeleton | The bones over a model that uses them. Click a joint to add a socket, then move it with the gizmo |
+| Animation | The clip playing on a model, with a timeline. Double-click the timeline to add an event, drag to move one, right-click to delete it |
+
+Right-drag (or Alt + drag) orbits, middle-drag pans, the wheel zooms and F frames the asset.
 
 ## Working in the hierarchy
 
@@ -142,14 +157,20 @@ A `.scene` is JSON:
 
 ```json
 {
+    "meta": { "uuid": "...", "type": "Scene", ... },
     "scene": {
         "gameObjects": [
             {
                 "name": "Torch",
                 "className": "Torch",
                 "entity": { "id": 7400000000000000012 },
-                "components": [ ... ],
                 "asset": "[assets]/GameObjects/Props/Torch.gameobject",
+                "overrides": {
+                    "components": {
+                        "Transform": { "position": { "x": 3.0, "y": 3.35, "z": 32.0 } },
+                        "Light": { "linear": 0.2 }
+                    }
+                },
                 "properties": [ ... ],
                 "bounds": { ... },
                 "colliderBounds": { ... }
@@ -159,4 +180,4 @@ A `.scene` is JSON:
 }
 ```
 
-A `.gameobject` file has the same fields under `"gameobject"` instead of a list. See [files](../reference/files.md).
+An object placed from an asset saves its `overrides`; any other object saves all its `"components"`. Built-in resources, such as a material made with **New Material**, are in a `"resources"` section after `"meta"`. A `.gameobject` file has the same fields under `"gameobject"` instead of a list. See [files](../reference/files.md).

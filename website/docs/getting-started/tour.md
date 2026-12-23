@@ -44,11 +44,12 @@ The editor remembers which panels are open, the layout and the scene camera for 
 | | Save scene | Ctrl + S | Saves the open scene |
 | | Reload scripts | Ctrl + R | Recompiles every script and reloads the scene from its file |
 | | Package game... | | Opens the Package Game panel (see [packaging](../tutorials/packaging.md)) |
+| | Convert to asset ids... | | Gives an older project's files ids (see [asset ids](../guides/assets-and-materials.md#asset-ids)) |
 | | Exit | | Closes the editor |
 | Edit | Undo | Ctrl + Z | Undoes the last edit; the item names it, such as "Undo Move Torch" |
 | | Redo | Ctrl + Y | Redoes it (Ctrl + Shift + Z works too) |
 | View | Scene ... Debugger | Ctrl + 1 to 7 | Shows or hides a panel |
-| | Settings, Profiler, Types | | Shows or hides a panel |
+| | Settings, Profiler, Resources, Asset Editor, Types | | Shows or hides a panel |
 | | Maximize game | F11 | Gives the game the whole window while it plays |
 | | Reset layout | | Puts the panels back where they started |
 | | UI scale | | The size of the editor's text and widgets, 0.75x to 2x |
@@ -120,21 +121,21 @@ The game only gets keyboard and mouse input while the Game panel is focused. Cli
 The Inspector shows whatever is selected.
 
 - **An object in the scene:** its name, its script class and the `.gameobject` asset it came from, the properties its script declares, then each of its components. See [scenes and GameObjects](../guides/scenes-and-gameobjects.md) and [components](../guides/components.md).
-- **A `.gameobject` asset:** its class and the default values it sets for that class's properties.
+- **A `.gameobject` asset:** its class, the values it sets for that class's properties, and its components.
 - **A material:** its shader and a widget for each property the shader declares. See [assets and materials](../guides/assets-and-materials.md).
-- **Any other file:** its size and date, and what the editor can tell about it (a mesh's vertex count, a texture's preview, a script's classes, a shader's properties). Buttons open scenes and text files, play sounds, or show the file in Explorer.
+- **Any other file:** its id, size and date, and what the editor can tell about it (a mesh's vertex count, a texture's preview, a script's classes, a shader's properties). Buttons open scenes and text files, play sounds, or show the file in Explorer.
 
 ### Assets
 
 The asset browser shows the project's `assets/` folder: a folder tree on the left, the open folder's files on the right.
 
-- Double-click a folder to open it, a scene to open it, or a `.wren`, `.shader`, `.txt`, `.json` or `.md` file to edit it in the Script Editor.
+- Double-click a folder to open it, a scene to open it, a `.gameobject`, `.skeleton` or `.animation` to open it in the Asset Editor, or a `.wren`, `.shader`, `.txt`, `.json` or `.md` file to edit it in the Script Editor.
 - Back, forward and up buttons sit at the top; the mouse's back and forward buttons and Backspace work too. Click a part of the path to go there.
 - The search box filters the open folder by name.
 - Double-click a file's name, or press F2, to rename it.
-- Drag a file onto a part of the path to move it into that folder.
+- Drag a file onto a part of the path to move it into that folder. References to it keep working.
 - Right-click a file for **Import** (models and PNG images) and **Delete**. Right-click a folder for **Import**, which imports every model and PNG directly inside it.
-- Right-click an empty space for **New Folder** and **New GameObject**, which makes a `.gameobject` asset from any GameObject class in your scripts.
+- Right-click an empty space for **New Folder**, **New Input Map**, **New GameObject** (a `.gameobject` asset of any GameObject class in your scripts) and **New Data Asset** (a `.data` file of any `DataAsset` class).
 
 Delete removes the file from disk; there's no recycle bin.
 
@@ -159,6 +160,10 @@ The Settings panel edits the project's settings, your own, and the editor's. See
 ### Profiler
 
 The Profiler graphs where each frame's time goes. See [the profiler](../guides/profiler.md).
+
+### Resources and Asset Editor
+
+The Resources panel lists every asset the engine knows, what's loaded and what's wrong; see [asset ids](../guides/assets-and-materials.md#asset-ids). The Asset Editor previews a `.gameobject`, skeleton or animation in its own tab, for adding sockets and animation events; see [the Asset Editor](../guides/scenes-and-gameobjects.md#the-asset-editor).
 
 ### Types
 

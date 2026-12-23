@@ -27,16 +27,17 @@ Asset paths in files and scripts start with a wildcard instead of a folder:
 
 ## File types
 
-All of Gauntlet's own files are JSON, with sorted keys so diffs stay small.
+Gauntlet's own files are JSON, with sorted keys so diffs stay small, except meshes and textures, which are binary. Each starts with a `"meta"` header holding its id; see [asset ids](../guides/assets-and-materials.md#asset-ids).
 
 | File | What |
 |---|---|
 | `.project` | The project file and its settings. |
 | `.scene` | A scene: its GameObjects, their components and properties, and each object's world `bounds` and `colliderBounds` (written for tools, never read back). |
 | `.gameobject` | A GameObject asset: a script class, components and property values that objects made from it use. |
+| `.data` | A data asset: values for a `DataAsset` class's fields. |
 | `.material` | A shader and the values of its properties. |
 | `.shader` | GLSL ES, with `#pragma property` lines that declare what a material can set. Shared code goes in `.glsl` files that shaders `#include`. |
-| `.mesh`, `.animation` | Imported from a model (`.fbx`, `.glb` and other formats). |
+| `.mesh`, `.skeleton`, `.animation`, `.texture` | Imported from a model (`.fbx`, `.glb` and other formats) or an image. Skeletons and clips are JSON text or binary, under the same extension. |
 | `.inputmap` | An input map: the game's actions and the keys, buttons and sticks that trigger them. See [input and local players](../guides/input.md). |
 | `.wren` | A script. |
 

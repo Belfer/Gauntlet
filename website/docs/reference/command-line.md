@@ -6,7 +6,7 @@ sidebar_label: Command line
 ## GauntletEditor
 
 ```sh
-GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip]] [--resave <scene>...]
+GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip]] [--resave <scene>...] [--migrate-assets]
 ```
 
 | Argument | |
@@ -16,6 +16,8 @@ GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip]] [--resave 
 | `--package <folder>` | Packages the project into `<folder>`, as File > Package Game does, then exits. It doesn't open a window. |
 | `--no-zip` | With `--package`: leave the package as a folder, without the zip. |
 | `--resave <scene>...` | Loads each scene and saves it again, then exits. Scenes are given as asset paths such as `[assets]/main.scene`. Saving refreshes each object's `bounds` and `colliderBounds` in the file. |
+| `--migrate-assets` | Converts a project from before asset ids, as File > Convert to asset ids... does, then exits. See [asset ids](../guides/assets-and-materials.md#asset-ids). |
+| `--capture <file.png>` | Saves a picture of the editor after a few frames, then exits. `--scene <scene>` opens another scene for this run, `--object <name>` selects an object in it, `--inspect <asset>` selects an asset and `--open <asset>` opens one in the Asset Editor. |
 
 For example, to package the Gilded Sin sample from a script:
 

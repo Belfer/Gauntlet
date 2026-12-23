@@ -122,12 +122,13 @@ import "core" for Time
 import "math" for Quat
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 
+#!components(Transform, MeshFilter, MeshRenderer)
 class Spinner is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
         _angle = 0
     }
 
@@ -144,7 +145,7 @@ class Spinner is GameObject {
 
 The lifecycle:
 
-- **`construct new(data)`** runs when the object is created: when a scene loads, when it's placed in the editor, or when a script spawns it. Call `super(data)` first, then add the components the object has. The engine then copies the values saved in the scene or `.gameobject` asset into those components. The constructor also runs in the editor while the game isn't playing, so keep gameplay out of it.
+- **`construct new(data)`** runs when the object is created: when a scene loads, when it's placed in the editor, or when a script spawns it. Call `super(data)` first. The components the class declares with `#!components` are already there, holding the values saved in the scene or `.gameobject` asset. The constructor also runs in the editor while the game isn't playing, so keep gameplay out of it.
 - **`start()`** runs once, before the object's first `update()`. An object spawned during a frame starts in that frame.
 - **`update()`** runs every frame while the game plays. Use `Time.deltaTime` for anything that moves.
 - **`destroy()`** removes the object. It goes at the end of the frame's GameObject updates.

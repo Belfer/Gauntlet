@@ -26,13 +26,14 @@ import "audio" for Audio
 import "player" for Player
 
 // A pickup that spins, bobs and glows until the hero walks into it.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Spinner is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     // Components
@@ -74,7 +75,7 @@ class Spinner is GameObject {
 
 What it does:
 
-- The constructor adds the three components a visible object needs. Their values (which mesh, which material, where it stands) come from the scene.
+- `#!components` gives the object the three components a visible object needs, and the constructor keeps them in fields. Their values (which mesh, which material, where it stands) come from the scene.
 - `start()` remembers where the pickup was placed. It takes a `copy`, because `transform.position` refers to the transform's own value and would move with it.
 - `update()` runs every frame. `Time.deltaTime` keeps the motion the same speed at any frame rate.
 - `meshRenderer.highlight` mixes a colour over the mesh; its alpha is how much.
