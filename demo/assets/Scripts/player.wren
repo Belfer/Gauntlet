@@ -76,6 +76,15 @@ class Player is Character {
     // Whether right mouse went down this frame.
     altPressed { _altPressed == true }
 
+    // A heavy crossbow bolt (a skeleton archer's): no shield, guard or bubble stops it, but a
+    // dodge still does.
+    getHitThrough(dir, dmg) {
+        _through = true
+        var hurt = getHit(dir, dmg)
+        _through = false
+        return hurt
+    }
+
     // A fall into an open grate (Grate in deep.wren): no shield, guard or dodge stops it.
     fall(dmg) {
         _falling = true
@@ -85,7 +94,7 @@ class Player is Character {
     }
 
     getHit(dir, dmg) {
-        if (_falling != true && blocks(dir)) return false
+        if (_falling != true && _through != true && blocks(dir)) return false
         if (GameState.god && state != PlayerState.dead) {
             flash()
             Fx.number(transform.position, "immune", Vec3.new(1, 0.85, 0.4))

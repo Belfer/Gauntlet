@@ -1416,6 +1416,7 @@ class Director {
     static beginPlay() {
         if (__reinforced) return
         __reinforced = true
+        Waves.variants()
         var line = Waves.reinforce()
         if (line != null) toast(line)
         if (Waves.keys() != null) toast("A gold chest stands somewhere here. One of the dead has its key")
@@ -1423,6 +1424,8 @@ class Director {
         if (moon != null) toast(moon)
         Waves.curseChest()
         Waves.gilded()
+        var elite = Waves.elites()
+        if (elite != null) toast(elite)
     }
 
     // --- Title screen ---

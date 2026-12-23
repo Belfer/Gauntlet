@@ -23,6 +23,7 @@ class Projectile is GameObject {
         _lifetime = 3
         _damage = 12
         _reflected = false
+        _reflectable = true
         _kind = "spell"
         _knockback = 0
         _burst = 0
@@ -69,6 +70,12 @@ class Projectile is GameObject {
     damage { _damage }
     damage=(v) { _damage = v }
     reflected { _reflected }
+
+    // False for a shot no blade or shield can turn back: it goes through a block (a skeleton
+    // archer's bolt), and only a dodge escapes it.
+    reflectable { _reflectable }
+    reflectable=(v) { _reflectable = v }
+    canDeflect { !_reflected && _reflectable }
 
     // Knocked back by the player's weapon: now it hurts enemies, harder and faster.
     deflect(dir, newTarget) {
@@ -129,7 +136,7 @@ class Projectile is GameObject {
         // A hero's shot hits with that hero's might (their whetstones).
         var by = _owner != null && _owner.isValid ? GameState.memberOf(_owner) : null
         if (by != null) GameState.acting = by
-        var took = obj is target && obj.getHit(dir, _damage)
+        var took = obj is target && (_reflectable ? obj.getHit(dir, _damage) : obj.getHitThrough(dir, _damage))
         if (by != null) GameState.acting = null
         if (!took) return false
         if (_knockback > 0 && obj.controller != null) obj.controller.applyImpulse(Vec3.new(dir.x, 0, dir.z).normalized * _knockback)

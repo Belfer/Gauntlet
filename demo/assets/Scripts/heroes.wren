@@ -118,7 +118,7 @@ class Barbarian is Player {
         var fwd = forward
         var chest = transform.position + Vec3.up * 1.0
         for (p in GameState.projectiles.toList) {
-            if (!p.reflected && p.target != Enemy) {
+            if (p.canDeflect && p.target != Enemy) {
                 var d = p.transform.position - chest
                 var dist = d.magnitude
                 var flat = Vec3.new(d.x, 0, d.z)
@@ -547,7 +547,7 @@ class Wizard is Shooter {
     deflectSpells() {
         var c = chest
         for (p in GameState.projectiles.toList) {
-            if (!p.reflected && p.target != Enemy && (p.transform.position - c).magnitude < shieldRadius + 0.2) {
+            if (p.canDeflect && p.target != Enemy && (p.transform.position - c).magnitude < shieldRadius + 0.2) {
                 var back = p.owner != null && p.owner.isValid && p.owner.health > 0 ? p.owner.transform.position + Vec3.up - p.transform.position : p.direction * -1
                 p.deflect(back, Enemy)
                 _pulse = 1

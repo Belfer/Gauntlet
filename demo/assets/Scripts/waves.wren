@@ -22,7 +22,8 @@ class Waves {
     static files {
         return {
             "minion": "SkeletonMinion", "rogue": "SkeletonRogue",
-            "warrior": "SkeletonWarrior", "mage": "SkeletonMage"
+            "warrior": "SkeletonWarrior", "mage": "SkeletonMage",
+            "shieldbearer": "SkeletonShieldbearer", "necromancer": "SkeletonNecromancer", "archer": "SkeletonArcher"
         }
     }
 
@@ -70,6 +71,69 @@ class Waves {
         if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return false
         var id = GameState.campaign.id
         return (id == "main" && GameState.loop >= 1) || id == "deep" || id == "vaults"
+    }
+
+    // Called by the Director once a level is in play, first of all: a few skeletons away from the
+    // start are swapped for a variant of their kind, a warrior for a shieldbearer, a mage for a
+    // necromancer or a crossbow archer (skeleton.wren). None in training, the aerie, the Bone Pit
+    // or the Great Hall on the first run; one on the rest of the first run; up to three after.
+    // Returns how many were swapped.
+    static variants() {
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return 0
+        var first = GameState.campaign.id == "main" && GameState.loop == 0
+        if (first && GameState.levelIndex == 0) return 0
+        return swapVariants(first ? 1 : (eventful ? 3 : 1))
+    }
+
+    static swapVariants(n) {
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var picks = []
+        for (e in GameState.enemies) {
+            var kind = e.isValid && e.health > 0 ? e.type.name : null
+            if ((kind == "SkeletonWarrior" || kind == "SkeletonMage") && (start == null || (e.transform.position - start).magnitude > 9)) picks.add(e)
+        }
+        var done = 0
+        while (done < n && picks.count > 0) {
+            var e = picks.removeAt(Fx.rng.int(0, picks.count))
+            var kind = e.type.name == "SkeletonWarrior" ? "shieldbearer" : (Fx.rng.float() < 0.5 ? "necromancer" : "archer")
+            var pos = e.transform.position.copy
+            var rot = e.transform.rotation
+            e.onDeath() // gone, props and all, without a death
+            var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(files[kind]).gameobject")
+            obj.transform.position = pos
+            obj.transform.rotation = rot
+            done = done + 1
+        }
+        return done
+    }
+
+    // Chance a level where the events happen has an elite (Skeleton.makeElite).
+    static eliteChance { 0.5 }
+
+    // Called by the Director once a level is in play: where the events happen, now and then one
+    // skeleton away from the start becomes an elite with a trait. Returns what to tell the heroes,
+    // or null.
+    static elites() {
+        if (!eventful || Fx.rng.float() >= eliteChance) return null
+        return raiseElite(null)
+    }
+
+    // trait: one of Skeleton.eliteTraits, or null for any.
+    static raiseElite(trait) {
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var picks = []
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isBoss && !e.isTreasure && e.type.name.startsWith("Skeleton") && e.elite == null) {
+                if (start == null || (e.transform.position - start).magnitude > 9) picks.add(e)
+            }
+        }
+        if (picks.count == 0) return null
+        var e = picks[Fx.rng.int(0, picks.count)]
+        var traits = ["hasted", "vampiric", "splitting", "warded"].where {|t| e.canBeElite(t) }.toList
+        var t = trait != null ? trait : traits[Fx.rng.int(0, traits.count)]
+        e.makeElite(t)
+        var name = {"hasted": "Hasted", "vampiric": "Vampiric", "splitting": "Splitting", "warded": "Warded"}[t]
+        return "An elite skeleton stalks this place: %(name)"
     }
 
     // Chance a level of those starts under a blood moon.

@@ -740,7 +740,7 @@ def write_materials():
         write_material("Models/Skeletons/Skeleton_%s/Skeleton_%s_0.material" % (kind, kind), "SkinnedSimpleLit.shader", skel_tex)
     write_material("Models/Characters/RogueHooded/RogueHooded_0.material", "SkinnedSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/rogue_texture.texture")
-    for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0"):
+    for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0", "Skeleton_Shield_Large_B_0", "Skeleton_Crossbow_0"):
         write_material("Models/Skeletons/Objects/%s.material" % name, "GlowSimpleLit.shader", skel_tex)
     write_material("Models/Characters/Objects/sword_1handed_0.material", "GlowSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/knight_texture.texture")
@@ -913,11 +913,32 @@ def write_grate_assets():
                     GameObject(name, "Item", [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + mesh), mesh_renderer()]))
 
 
+def write_variant_assets():
+    """The skeleton variants (skeleton.wren): each the asset of its kind under a new class, and
+    their props, a spiked shield and a crossbow."""
+    skel = os.path.join(ROOT, "GameObjects", "Skeletons")
+    for name, base in (("SkeletonShieldbearer", "SkeletonWarrior"), ("SkeletonNecromancer", "SkeletonMage"),
+                       ("SkeletonArcher", "SkeletonMage")):
+        with open(os.path.join(skel, base + ".gameobject")) as f:
+            doc = json.load(f)
+        doc["gameobject"]["name"] = name
+        doc["gameobject"]["className"] = name
+        with open(os.path.join(skel, name + ".gameobject"), "w", newline="\n") as f:
+            json.dump(doc, f, indent=4)
+        print("wrote", os.path.relpath(os.path.join(skel, name + ".gameobject"), ROOT))
+    obj = "[assets]/Models/Skeletons/Objects/"
+    for name, mesh in (("ShieldSpiked", "Skeleton_Shield_Large_B"), ("Crossbow", "Skeleton_Crossbow")):
+        save_prefab(os.path.join(skel, name + ".gameobject"),
+                    GameObject(name, "Item", [transform((0, 0, 0)), mesh_filter(obj + mesh + "_" + mesh + "_0.mesh"),
+                                              mesh_renderer(obj + mesh + "_0.material")]))
+
+
 def write_prefabs():
     write_materials()
     write_hero_assets()
     write_key_assets()
     write_grate_assets()
+    write_variant_assets()
     pile = fit_colliders([bone_pile((0, 0, 0))])[0]
     pile.asset = ""
     save_prefab(os.path.join(ROOT, "GameObjects", "Props", "BonePile.gameobject"), pile)
