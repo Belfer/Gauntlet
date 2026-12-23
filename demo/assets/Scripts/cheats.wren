@@ -5,6 +5,7 @@ import "graphics" for UI
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
+import "bounty" for Bounty
 
 // Cheats, two ways in:
 // - Codes typed during play (no box, just type the word): see codes below.
@@ -181,6 +182,7 @@ class Cheats {
             ["potions", "[amount]", "add potions (3)"],
             ["killall", "", "destroy every skeleton in the level"],
             ["aerie", "", "go to the demigod's arena, the true final fight"],
+            ["bounty", "[kind | bump]", "show Vesper's bounty, post one (bounty chest) or count one towards it"],
             ["runs", "[count]", "show or set the story runs won (3rd run: the captive rises; 0 resets the save)"],
             ["clear", "", "clear the console"],
             ["close", "", "close the console (or press ` / Escape)"]
@@ -265,6 +267,14 @@ class Cheats {
             say("warping to " + GameState.aerie.title, good)
             close()
             Director.warpTo(GameState.aerie)
+        } else if (cmd == "bounty") {
+            if (args.count > 0 && args[0] == "bump") {
+                Bounty.bump(Bounty.id)
+            } else if (args.count > 0) {
+                if (!Bounty.kinds.any {|k| k[0] == args[0] }) return say("kinds: " + Bounty.kinds.map {|k| k[0] }.join(", "), bad)
+                Bounty.post(args[0])
+            }
+            say(Bounty.spec == null ? "no bounty" : "%(Bounty.text)  %(Bounty.count)/%(Bounty.goal)" + (Bounty.done ? "  (paid)" : ""), good)
         } else if (cmd == "runs") {
             if (args.count > 0) {
                 var n = Num.fromString(args[0])

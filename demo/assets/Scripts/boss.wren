@@ -213,14 +213,42 @@ class Captive is SkeletonMinion {
         if (_ascends) {
             _rising = true
             _rise = 0
+            if (Online.isHost) rpc("netRise_", [])
             return
         }
         var runs = GameState.runsFinished
         Director.toast(runs == 0 ? "He only wanted out." : "His bones twitch... then settle. For now.")
     }
 
+    // Online, on a client: the host's captive is rising. The client plays the rising here (the
+    // light, the body he sheds, the drake climbing out); the host sends the rest, as for any
+    // character: his clips, the toasts, shakes and sounds, and the warp.
+    #!rpc
+    netRise_() {
+        _rising = true
+        _rise = 0
+    }
+
+    puppetUpdate() {
+        super.puppetUpdate()
+        if (_rising) rise()
+    }
+
+    // While he rises, a client's skeleton doesn't burn his body away when the host's word of his
+    // death comes in: the rising does, when he sheds it.
+    dissolve(amount) {
+        if (!puppet || !_rising || _shedding) super.dissolve(amount)
+    }
+
     update_dead() {
         if (!_rising) return super.update_dead()
+        rise()
+    }
+
+    // The rising, a step at a time. What changes the game (and what the host's echoes bring) is
+    // the host's alone.
+    rise() {
+        var host = !puppet
         move = Vec3.new(0, 0, 0)
         var dt = Time.deltaTime
         var was = _rise
@@ -229,12 +257,14 @@ class Captive is SkeletonMinion {
         var pos = transform.position
 
         if (t < 1.4) {
-            animator.looping = false
-            animator.current = death_anim
+            if (host) {
+                animator.looping = false
+                animator.current = death_anim
+            }
             return
         }
 
-        if (was < 1.4) {
+        if (host && was < 1.4) {
             Director.beginAscension()
             Director.toast("...he's getting back up?")
             Sfx.at("spell_cast", pos, 1, 0.5)
@@ -252,11 +282,13 @@ class Captive is SkeletonMinion {
             var r = Fx.rng.float(0.4, 2.4) * (1.2 - k * 0.6)
             Fx.glow(pos + Vec3.new(a.cos * r, Fx.rng.float(0, 2.2), a.sin * r), Vec4.new(0.7, 0.4, 1, 0.9), 1)
         }
-        Fx.shake(0.04 + k * 0.08)
+        if (host) Fx.shake(0.04 + k * 0.08)
 
         if (t < 3.4) {
-            animator.looping = false
-            animator.current = resurrect_anim
+            if (host) {
+                animator.looping = false
+                animator.current = resurrect_anim
+            }
             meshRenderer.highlight = Vec4.new(0.75, 0.4, 1, k * 0.6)
             return
         }
@@ -272,14 +304,18 @@ class Captive is SkeletonMinion {
             _rig.spread = 0
             var fwd = transform.rotation * Vec3.new(0, 0, 1)
             _yaw = Math.degrees(fwd.x.atan(fwd.z))
-            Fx.bigDust(pos, 30)
-            Fx.death(pos)
-            Sfx.at("bones", pos, 1, 0.6)
-            Fx.shake(0.3)
+            if (host) {
+                Fx.bigDust(pos, 30)
+                Fx.death(pos)
+                Sfx.at("bones", pos, 1, 0.6)
+                Fx.shake(0.3)
+            }
         }
         var u = Math.min((t - 3.4) / 2.4, 1)
         var e = 1 - (1 - u) * (1 - u)
+        _shedding = true
         dissolve(Math.min((t - 3.4) / 0.5, 1))
+        _shedding = false
         if (u > 0.35) _body.play(BoneAvatar.fly, true)
         // Turns to face the camera (down the screen) as it climbs.
         _yaw = _yaw + angleTo(_yaw, 180) * Math.min(dt * 2, 1)
@@ -291,12 +327,12 @@ class Captive is SkeletonMinion {
         _rig.flap = 0.6 + e * 0.8
         _rig.update(dt)
 
-        if (was < 4.6 && t >= 4.6) {
+        if (host && was < 4.6 && t >= 4.6) {
             Director.toast("THE CAPTIVE IS UNCHAINED")
             Sfx.at("spell_cast", pos, 1, 0.35)
             Fx.shake(0.35)
         }
-        if (was < 6.2 && t >= 6.2) Director.warpTo(GameState.aerie)
+        if (host && was < 6.2 && t >= 6.2) Director.warpTo(GameState.aerie)
     }
 
     // The signed turn, in degrees, from one heading to another (-180..180).

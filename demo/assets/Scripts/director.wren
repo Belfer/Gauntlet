@@ -1810,7 +1810,7 @@ class Director {
             }
             __shownBy = {}
         }
-        if (to == "dead") Audio.stopMusic(2)
+        if (to == "dead" || to == "ascend") Audio.stopMusic(2)
         if (to == "victory") Audio.stopMusic(1)
         // The host's world stands still while someone trades.
         if (to == "shop") Time.scale = 0

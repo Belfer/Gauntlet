@@ -401,5 +401,11 @@ About 4–5 weeks.
       and the reload click plays only where the hero is simulated. The Wizard raises the field on
       the host; clients get it with `netShield_` and its flare when it turns a blow or a spell
       with `netPulse_`. Only the host deflects spells.
-- [ ] Phase 1, step 5, still to do: the bounty line and the captive's rising on clients, joining
+- [x] Phase 1, step 5: the bounty and the captive's rising on clients. The host keeps Vesper's
+      board and sends each change (`Bounty.sync_`): the HUD and shop line, the notices, and the
+      coins when it pays (the gold itself comes with the purses). The captive tells clients he is
+      rising (`netRise_`); they play the violet light, the shed body and the drake climbing out
+      themselves, and the host's clips, toasts, shakes and warp come as for anything else. The
+      ascension's silence follows the host too. Console: `bounty [kind | bump]`.
+- [ ] Phase 1, step 5, still to do: joining
       mid-run, and achievements and progress for clients (only the host's save counts now).
