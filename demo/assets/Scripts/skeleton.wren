@@ -1,7 +1,7 @@
 import "random" for Random
 import "core" for Time
 import "device" for Input, Key
-import "math" for Math, Vec3, Quat, Mat4
+import "math" for Math, Vec3, Vec4, Quat, Mat4
 import "physics" for Physics, CollisionFlags, Navigation
 import "framework" for GameObject, Transform, Camera, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 import "enemy" for Enemy, EnemyState
@@ -9,6 +9,8 @@ import "player" for Player, PlayerState
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "interactables" for Pickup
+import "director" for Director
+import "achievements" for Achievements
 
 class Skeleton is Enemy {
     // A base for other game objects: not listed in the editor's Add menu.
@@ -662,5 +664,133 @@ class SkeletonRogue is SkeletonMelee {
             return
         }
         super.update_seeking()
+    }
+}
+
+// A rare treasure skeleton, clutching a coin stack in each hand. It never fights: once a hero is
+// seen it runs, along the navigation mesh, always to the spot farthest from the heroes, and after
+// a few seconds it slips away for good. Caught in time, it bursts into a pile of coins.
+class SkeletonGilded is SkeletonMelee {
+    construct new(data) {
+        super(data)
+    }
+
+    // Tunables: set them on the .gameobject asset or per object in the inspector.
+    #!property(type = "float", default = 45, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 0, min = 0, max = 60, tip = "Damage per hit (it never swings)")
+    damage { property("damage") }
+    #!property(type = "float", default = 4.8, min = 0.5, max = 10, tip = "Running speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.3, min = 0.1, max = 2, tip = "Unused: it never swings")
+    windup { property("windup") }
+    #!property(type = "int", default = 30, min = 0, max = 60, tip = "Coins it bursts into when caught")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Dressing/CoinsSmall.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Dressing/CoinsSmall.gameobject")
+    shieldFile { property("shieldFile") }
+    #!property(type = "float", default = 12, min = 3, max = 60, tip = "Seconds from being seen until it slips away")
+    escape { property("escape") }
+
+    // Treasure, not a foe: the level's "left" count, cleared exits and ambushes don't wait on it.
+    isTreasure { true }
+
+    // Seconds left before it slips away (null until a hero sees it).
+    clock { _clock }
+
+    start() {
+        super.start()
+        seekDistance = 9
+        _clock = null
+        _goalT = 0
+        _sparkle = 0
+        _hitT = 0
+    }
+
+    getHit(dir, dmg) {
+        if (!super.getHit(dir, dmg)) return false
+        _hitT = 0.15
+        return true
+    }
+
+    onKilled() {
+        super.onKilled()
+        Fx.gold(transform.position + Vec3.up)
+        Sfx.at("coins", transform.position, 1, 0.9)
+        Director.toast("Caught! The gilded one bursts into coins")
+        Achievements.unlock("ACH_GILDED_CATCH")
+    }
+
+    // The farthest reachable spot from the heroes of a few tried around it.
+    pickRefuge() {
+        var pos = transform.position
+        var best = null
+        var bestScore = -1
+        for (i in 0...4) {
+            var p = Navigation.randomPoint(pos, 7)
+            var h = GameState.nearestHero(p)
+            var score = h == null ? 0 : (h.transform.position - p).magnitude
+            if (score > bestScore) {
+                best = p
+                bestScore = score
+            }
+        }
+        _refuge = best
+    }
+
+    update_seeking() {
+        // Seen: the clock starts, and it runs.
+        if (_clock == null) {
+            _clock = escape
+            Sfx.at("coins", transform.position, 0.8, 1.2)
+            Director.toast("A gilded skeleton! Catch it before it slips away")
+        }
+        if (target == null || !target.isValid) target = GameState.nearestHero(transform.position)
+        _goalT = _goalT - Time.deltaTime
+        if (_refuge == null || _goalT <= 0 || (_refuge - transform.position).magnitude < 1) {
+            _goalT = 0.8
+            pickRefuge()
+        }
+        moveSpeed = runSpeed
+        move = _refuge != null ? steerTo(_refuge) : Vec3.new(0, 0, 0)
+        alignToMove()
+        animator.looping = true
+        animator.current = move.sqrMagnitude > 0 ? running_anim : idle_anim
+    }
+
+    // It never swings, it runs.
+    update_attack() { state = EnemyState.seeking }
+    update_cheer() { state = EnemyState.seeking }
+
+    // Out of time: a puff of gold and it's gone, coins and all.
+    vanish() {
+        var pos = transform.position
+        Fx.gold(pos + Vec3.up)
+        Fx.bigDust(pos, 12)
+        Sfx.at("coins", pos, 0.7, 0.7)
+        Director.toast("The gilded skeleton slipped away")
+        onDeath()
+    }
+
+    update() {
+        super.update()
+        if (!isValid) return
+        var dt = Time.deltaTime
+        var alive = health > 0 && state != EnemyState.dead
+        if (alive && _clock != null) {
+            _clock = _clock - dt
+            if (_clock <= 0) return vanish()
+        }
+        if (!alive) return
+        // Gilt glow (white for a moment when struck), and a trail of glints, faster as time runs out.
+        _hitT = _hitT - dt
+        var pulse = 0.3 + (Time.time * 6).sin * 0.08
+        meshRenderer.highlight = _hitT > 0 ? Vec4.new(1, 0.95, 0.9, 0.7) : Vec4.new(1, 0.75, 0.2, pulse)
+        _sparkle = _sparkle - dt
+        if (_sparkle <= 0) {
+            _sparkle = _clock != null && _clock < 4 ? 0.08 : 0.2
+            Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.3, 0.3), Fx.rng.float(0.4, 1.6), Fx.rng.float(-0.3, 0.3)), Vec4.new(1, 0.8, 0.3, 1), 1)
+        }
     }
 }

@@ -1,6 +1,7 @@
 import "core" for Time
 import "math" for Math, Vec3, Vec4, Quat
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, Collider, Light
+import "graphics" for Particles
 import "gamestate" for GameState
 import "director" for Director
 import "fx" for Fx, Sfx
@@ -121,6 +122,137 @@ class SpikeTrap is GameObject {
         if (obj.getHit(dir, damage)) {
             Sfx.at("hit", obj.transform.position, 0.8, 1.2)
             Fx.sparks(obj.transform.position + Vec3.up * 0.4, Vec3.up)
+        }
+    }
+}
+
+// A grate by the lava that breathes fire: it smokes and spits embers as a warning, then a column
+// of flame roars up through it. Whatever stands on it (heroes and skeletons alike) is hurt and
+// set burning for a moment. levelgen.py places one on each F of a map, its floor a grate tile.
+// No light of its own: the flame is particles, so it costs what the spikes do.
+class FireVent is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+    }
+
+    transform { _trx }
+
+    #!property(type = "float", default = 0, min = 0, max = 10, tip = "Seconds into the cycle it starts at, so neighbouring vents take turns")
+    phase { property("phase") }
+    #!property(type = "float", default = 10, min = 0, max = 60, tip = "Damage when the flame catches you")
+    damage { property("damage") }
+    #!property(type = "float", default = 3, min = 0, max = 30, tip = "Burning damage after, spread over two seconds")
+    burn { property("burn") }
+    #!property(type = "float", default = 4.6, min = 2, max = 15, tip = "Seconds for one whole cycle")
+    period { property("period") }
+    #!property(type = "float", default = 1.6, min = 0.5, max = 2, tip = "Half the size of the flame's square (m)")
+    reach { property("reach") }
+
+    // Seconds of smoke before it fires, and of flame.
+    static warnTime { 1.3 }
+    static fireTime { 1.1 }
+
+    // 0 quiet, 1 smoking, 2 aflame.
+    stageNow { stage(_t % period) }
+
+    start() {
+        GameState.register(name, this)
+        _base = transform.position.copy
+        _t = phase
+        _struck = []
+        _burning = [] // [obj, seconds left, until next tick]
+        _puff = 0
+    }
+
+    // In the cycle: 0 quiet, 1 warning, 2 flame.
+    stage(t) {
+        var fire = period - FireVent.fireTime
+        if (t >= fire) return 2
+        if (t >= fire - FireVent.warnTime) return 1
+        return 0
+    }
+
+    update() {
+        var dt = Time.deltaTime
+        var was = _t % period
+        _t = _t + dt
+        var t = _t % period
+        if (t < was) _struck.clear()
+        var s = stage(t)
+        var before = stage(was)
+        var rng = Fx.rng
+
+        _puff = _puff - dt
+        if (s == 1) {
+            if (before != 1) Sfx.at("swing", _base, 0.3, 0.45)
+            // Smoke and the odd ember through the bars.
+            if (_puff <= 0) {
+                _puff = 0.07 / Fx.particleScale
+                var p = _base + Vec3.new(rng.float(-reach, reach) * 0.7, 0.1, rng.float(-reach, reach) * 0.7)
+                Particles.emit(p, Vec3.up * 0.8, 0.3, 1, Vec4.new(0.25, 0.22, 0.2, 0.35), Vec4.new(0.2, 0.18, 0.16, 0), 0.5, 1.0, 0.1, false)
+                Fx.ember(p)
+            }
+        } else if (s == 2) {
+            if (before != 2) {
+                Sfx.at("whoosh", _base, 1, 0.45)
+                Sfx.at("spell_hit", _base, 0.6, 0.55)
+                Fx.shake(0.04)
+            }
+            // The column: a roar of flame across the grate.
+            if (_puff <= 0) {
+                _puff = 0.016 / Fx.particleScale
+                for (i in 0...4) {
+                    var p = _base + Vec3.new(rng.float(-reach, reach) * 0.75, 0.15, rng.float(-reach, reach) * 0.75)
+                    Particles.emit(p, Vec3.up * rng.float(5, 8), 0.5, 1, Vec4.new(1, rng.float(0.55, 0.8), 0.2, 1), Vec4.new(1, 0.12, 0, 0), rng.float(0.7, 1.1), rng.float(0.45, 0.7), 2, true)
+                }
+                // A hot core low over the bars.
+                Particles.emit(_base + Vec3.new(rng.float(-0.6, 0.6), 0.3, rng.float(-0.6, 0.6)), Vec3.up * 2, 0.6, 1, Vec4.new(1, 0.9, 0.5, 0.9), Vec4.new(1, 0.4, 0.05, 0), 1.4, 0.3, 0, true)
+            }
+            for (p in GameState.heroObjects) {
+                if (p.health > 0) scorch(p)
+            }
+            for (e in GameState.enemies.toList) {
+                if (e.isValid && e.health > 0 && !e.isBoss) scorch(e)
+            }
+        } else if (_puff <= 0) {
+            // Quiet: a lazy ember now and then.
+            _puff = rng.float(0.4, 0.9) / Fx.particleScale
+            Fx.ember(_base + Vec3.new(rng.float(-reach, reach) * 0.6, 0.1, rng.float(-reach, reach) * 0.6))
+        }
+
+        // The burning: a little damage every half second, with flames licking off them.
+        if (_burning.count > 0) {
+            for (b in _burning.toList) {
+                var obj = b[0]
+                b[1] = b[1] - dt
+                b[2] = b[2] - dt
+                if (!obj.isValid || obj.health <= 0 || b[1] <= 0) {
+                    _burning.removeAt(_burning.indexOf(b))
+                } else {
+                    if (rng.float() < dt * 20 * Fx.particleScale) Fx.flame(obj.transform.position + Vec3.new(rng.float(-0.3, 0.3), rng.float(0.3, 1.5), rng.float(-0.3, 0.3)))
+                    if (b[2] <= 0) {
+                        b[2] = 0.5
+                        obj.getHit(Vec3.up, Math.max(1, (burn / 4).round))
+                    }
+                }
+            }
+        }
+    }
+
+    scorch(obj) {
+        if (_struck.contains(obj)) return
+        var d = obj.transform.position - _base
+        if (d.x.abs > reach || d.z.abs > reach || d.y.abs > 1.5) return
+        _struck.add(obj)
+        d.y = 0
+        var dir = d.sqrMagnitude > 0.0001 ? d.normalized : Vec3.new(0, 0, 1)
+        if (obj.getHit(dir, damage)) {
+            Fx.flame(obj.transform.position + Vec3.up)
+            if (burn > 0) {
+                _burning = _burning.where {|b| b[0] != obj }.toList
+                _burning.add([obj, 2, 0.5])
+            }
         }
     }
 }

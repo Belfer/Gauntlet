@@ -49,6 +49,8 @@ class Enemy is Character {
     // Health bar placement and style, read by the HUD.
     barHeight { 2.4 }
     isBoss { false }
+    // Treasure to chase rather than a foe (the gilded skeleton): not counted as one left to kill.
+    isTreasure { false }
 
     getHit(dir, dmg) {
         // Hits still land while staggered, so player combos can chain.

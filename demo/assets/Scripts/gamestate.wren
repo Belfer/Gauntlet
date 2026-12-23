@@ -660,7 +660,7 @@ class GameState {
     static aliveEnemies {
         var n = 0
         for (e in __enemies) {
-            if (e.health > 0) n = n + 1
+            if (e.health > 0 && !e.isTreasure) n = n + 1
         }
         return n
     }

@@ -64,6 +64,31 @@ class Waves {
         return GameState.levelIndex == 0 ? omen(loop) : null
     }
 
+    // Chance a level is visited by a gilded skeleton (skeleton.wren SkeletonGilded).
+    static gildedChance { 0.3 }
+
+    // Called by the Director once a level is in play: now and then, a gilded skeleton wanders
+    // the far side of the level. Not in training, the aerie or the Bone Pit. True if one came.
+    static gilded() {
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return false
+        if (Fx.rng.float() >= gildedChance) return false
+        return spawnGilded() != null
+    }
+
+    // One gilded skeleton near a skeleton far from where the heroes start: it, or null.
+    static spawnGilded() {
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var anchors = []
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isBoss && (start == null || (e.transform.position - start).magnitude > 14)) anchors.add(e)
+        }
+        if (anchors.count == 0) return null
+        var pos = spotNear(anchors[Fx.rng.int(0, anchors.count)].transform.position)
+        var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonGilded.gameobject")
+        obj.transform.position = pos
+        return obj
+    }
+
     // A free spot on the floor a little way from a point: no wall between them, and floor
     // (not a lava cover) under it. Falls back to the point itself.
     static spotNear(p) {

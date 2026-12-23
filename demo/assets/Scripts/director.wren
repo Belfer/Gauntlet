@@ -1238,6 +1238,7 @@ class Director {
         __reinforced = true
         var line = Waves.reinforce()
         if (line != null) toast(line)
+        Waves.gilded()
     }
 
     // --- Title screen ---

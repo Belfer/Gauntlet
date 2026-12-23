@@ -4,7 +4,7 @@ import "physics" for Physics, CollisionFlags
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
-import "interactables" for Barrel
+import "interactables" for Barrel, Breakable
 import "utils" for InvisibleCollider
 
 class Projectile is GameObject {
@@ -173,8 +173,8 @@ class Projectile is GameObject {
         if (hit != null) {
             var struck = hit.gameObject
             if (struck != null) {
-                // Any shot breaks a barrel it runs into, a skeleton's spell as much as a bolt.
-                if (struck is Barrel) {
+                // Any shot breaks a barrel or crate it runs into, a skeleton's spell as much as a bolt.
+                if (struck is Breakable) {
                     struck.smash(direction)
                 } else {
                     hurt(struck, direction)

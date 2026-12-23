@@ -24,7 +24,8 @@ class Achievements {
             ["ACH_DARE_IRON", "Iron Will", "Win a run on the Iron Will dare."],
             ["ACH_DARE_UNSEEN", "Unseen", "Win a run on the Unseen dare."],
             ["ACH_ALL_DARES", "Every Dare at Once", "Win a run with all six dares."],
-            ["ACH_GILDED", "The Gilded Door", "Open the gilded door in the Bone Sanctum."]
+            ["ACH_GILDED", "The Gilded Door", "Open the gilded door in the Bone Sanctum."],
+            ["ACH_GILDED_CATCH", "Fool's Gold", "Catch a gilded skeleton before it slips away."]
         ]
     }
 
