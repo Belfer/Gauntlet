@@ -6,6 +6,9 @@ project (Gauntlet VERSION 1.0.1 LANGUAGES C CXX)
 # on a fresh checkout.
 set (GAUNTLET_DEFAULT_PROJECT "${CMAKE_CURRENT_SOURCE_DIR}/demo/Dungeon.project" CACHE FILEPATH "Project the player runs by default")
 
+# ctest runs the engine's tests (engine/tests).
+enable_testing ()
+
 add_subdirectory (engine)
 
 # Builds Gauntlet (the player) and GauntletEditor.

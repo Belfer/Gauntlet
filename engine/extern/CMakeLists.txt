@@ -134,7 +134,8 @@ set_property(TARGET stb APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_CU
 
 if (GAUNTLET_BUILD_EDITOR)
 
-	# Assimp
+	# Assimp (without its own unit tests: ctest runs Gauntlet's)
+	set (ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 	add_subdirectory (assimp)
 
 	# ImPlot lib

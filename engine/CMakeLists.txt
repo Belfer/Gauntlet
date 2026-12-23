@@ -119,7 +119,15 @@ set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/audio/backend/audio_sdl.cpp"
 )
 
-set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net imgui_sdl2 glad imgui_opengl3 bullet3 recast_detour stb)
+# Network transports (see MULTIPLAYER_PLAN.md): a library of their own, so the tests link them
+# without the rest of the engine.
+add_library (gauntlet_net STATIC
+	"src/gauntlet/engine/network/lan_transport.cpp"
+)
+target_include_directories (gauntlet_net PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries (gauntlet_net PUBLIC sdl2_net)
+
+set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net gauntlet_net imgui_sdl2 glad imgui_opengl3 bullet3 recast_detour stb)
 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS
@@ -189,3 +197,9 @@ if (GAUNTLET_BUILD_EDITOR)
 endif ()
 
 include (${CMAKE_CURRENT_LIST_DIR}/cmake/GauntletPackage.cmake)
+
+# Unit tests, run by ctest (and CI's Test step).
+option (GAUNTLET_BUILD_TESTS "Build the engine's tests" ON)
+if (GAUNTLET_BUILD_TESTS)
+	add_subdirectory (tests)
+endif ()

@@ -329,3 +329,8 @@ About 4–5 weeks.
 - [x] Dungeon co-op: no two players ready with the same hero (unless the open heroes run out), "Leave the run" in the pause menu
 - [x] Button prompt icons: `UI.iconFont` / `UI.icon` bake glyphs of TrueType icon fonts into the UI atlas; the Dungeon uses Kenney's Input Prompts fonts (CC0, `demo/assets/Fonts/Input`) for keyboard and mouse, Xbox, PlayStation and Switch
 - [ ] Dungeon co-op, still to do: playtesting with real pads
+- [x] Phase 1, step 1: `Transport` interface (`network/transport.hpp`) and `LanTransport` on SDL_net UDP:
+      request/accept/reject handshake with a salt, keepalives and timeouts, acks with a 32-bit window,
+      reliable ordered and unordered messages on 8 channels with resends from the measured ping,
+      unreliable messages, simulated loss, latency and jitter. Library `gauntlet_net`; tests in
+      `engine/tests` (`gauntlet_net_tests`, run by CTest and CI's Test step)
