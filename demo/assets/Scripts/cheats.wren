@@ -6,6 +6,7 @@ import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "director" for Director
 import "bounty" for Bounty
+import "waves" for Waves
 
 // Cheats, two ways in:
 // - Codes typed during play (no box, just type the word): see codes below.
@@ -182,6 +183,8 @@ class Cheats {
             ["potions", "[amount]", "add potions (3)"],
             ["killall", "", "destroy every skeleton in the level"],
             ["aerie", "", "go to the demigod's arena, the true final fight"],
+            ["elite", "[trait]", "make a skeleton an elite: hasted, vampiric, splitting or warded"],
+            ["variants", "[count]", "swap skeletons for variants: shieldbearer, necromancer, archer, bomber (1)"],
             ["bounty", "[kind | bump]", "show Vesper's bounty, post one (bounty chest) or count one towards it"],
             ["runs", "[count]", "show or set the story runs won (3rd run: the captive rises; 0 resets the save)"],
             ["clear", "", "clear the console"],
@@ -267,6 +270,15 @@ class Cheats {
             say("warping to " + GameState.aerie.title, good)
             close()
             Director.warpTo(GameState.aerie)
+        } else if (cmd == "elite") {
+            var trait = args.count > 0 ? args[0] : null
+            if (trait != null && !["hasted", "vampiric", "splitting", "warded"].contains(trait)) return say("traits: hasted, vampiric, splitting, warded", bad)
+            var line = Waves.raiseElite(trait)
+            say(line != null ? line : "no skeleton to make an elite", line != null ? good : bad)
+        } else if (cmd == "variants") {
+            var n = args.count > 0 ? Num.fromString(args[0]) : 1
+            if (n == null || n < 1) return say("count must be 1 or more", bad)
+            say("swapped %(Waves.swapVariants(n))", good)
         } else if (cmd == "bounty") {
             if (args.count > 0 && args[0] == "bump") {
                 Bounty.bump(Bounty.id)

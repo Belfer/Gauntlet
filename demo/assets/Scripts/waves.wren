@@ -108,6 +108,7 @@ class Waves {
             var rot = e.transform.rotation
             e.onDeath() // gone, props and all, without a death
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(files[kind]).gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(files[kind]).gameobject")
             obj.transform.position = pos
             obj.transform.rotation = rot
             done = done + 1

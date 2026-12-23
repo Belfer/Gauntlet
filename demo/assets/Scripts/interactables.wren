@@ -1097,13 +1097,14 @@ class BonePile is BreakableSolid {
         var near = GameState.nearestHero(p)
         var awake = near != null && (near.transform.position - p).magnitude < wake
         var knitting = false
-        if (awake && _minions.count < most) {
+        // Online, a client keeps the same clock for the glow; the host knits and sends it (netKnit_).
+        if (awake && (Online.puppet || _minions.count < most)) {
             _t = _t - dt
-            knitting = _t < BonePile.knitTime
+            knitting = _t < BonePile.knitTime && _t > 0
             if (knitting && Fx.rng.float() < dt * 14 * Fx.particleScale) {
                 Fx.glow(p + Vec3.new(Fx.rng.float(-0.6, 0.6), Fx.rng.float(0.1, 0.6), Fx.rng.float(-0.6, 0.6)), Vec4.new(0.55, 1, 0.5, 0.9), 1)
             }
-            if (_t <= 0) {
+            if (_t <= 0 && !Online.puppet) {
                 _t = period
                 raise()
             }
@@ -1124,6 +1125,7 @@ class BonePile is BreakableSolid {
         var p = transform.position
         var pos = Waves.spotNear(p)
         var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+        Online.spawned(obj, "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
         obj.transform.position = pos
         obj.target = GameState.nearestHero(pos)
         obj.barren = true
@@ -1131,15 +1133,34 @@ class BonePile is BreakableSolid {
         Fx.death(pos)
         Fx.dust(p)
         Sfx.at("bones", pos, 0.9, 0.75)
+        if (Online.isHost) rpc("netKnit_", [_t])
+    }
+
+    // Online, on a client: the host's knitting clock (a minion stood up, or a blow set it back).
+    #!rpc(reliability = "unreliable")
+    netKnit_(t) { _t = t }
+
+    // Online, on a client: the host's pile took a blow. The host sends the sounds, dust, coins
+    // and toast, and fells its minions; the client only cracks it and, at the last blow, takes it
+    // away.
+    #!rpc
+    netBlow_(left) {
+        _left = left
+        _flash = 1
+        if (_left > 0) return
+        GameState.removeBreakable(this)
+        for (b in _bits) b.destroy()
+        destroy()
     }
 
     // A blow, from a swing, a bolt or a blast. One per swing: a sweep that touches it for several
     // frames still counts once.
     smash(dir) {
-        if (_left <= 0 || _cool > 0) return false
+        if (Online.puppet || _left <= 0 || _cool > 0) return false
         _cool = 0.3
         _left = _left - 1
         _flash = 1
+        if (Online.isHost) rpc("netBlow_", [_left])
         var p = transform.position
         Sfx.at("bones", p + Vec3.up * 0.4, 0.8, Fx.rng.float(1.0, 1.25))
         Fx.shards(p + Vec3.up * 0.5, dir)
@@ -1148,6 +1169,7 @@ class BonePile is BreakableSolid {
         if (_left > 0) {
             // Struck, it is set back a little.
             _t = Math.max(_t, BonePile.knitTime + 1)
+            if (Online.isHost) rpc("netKnit_", [_t])
             return true
         }
         GameState.removeBreakable(this)

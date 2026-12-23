@@ -381,6 +381,14 @@ class Grate is GameObject {
         Fx.bigDust(_base, v ? 12 : 6)
         Fx.shake(v ? 0.08 : 0.04)
         place()
+        if (Online.isHost) rpc("netOpen_", [v])
+    }
+
+    // Online, on a client: the host's grate dropped open or shut (its sound and dust come too).
+    #!rpc
+    netOpen_(v) {
+        _open = v
+        place()
     }
 
     // Shut, the grate lies in the floor. Open, it has dropped far down the shaft: the cell is a
@@ -405,16 +413,17 @@ class Grate is GameObject {
             var t = _t % period
             var opensAt = period - openTime
             var shake = t >= opensAt - Grate.warnTime && t < opensAt
-            if (shake && Fx.rng.float() < dt * 10) {
+            // Online, a client only rattles it: the host opens and shuts it, and sends the noise.
+            if (shake && !Online.puppet && Fx.rng.float() < dt * 10) {
                 Sfx.at("block", _base, 0.25, Fx.rng.float(0.6, 0.8))
                 Fx.dust(_base + Vec3.new(Fx.rng.float(-1, 1), 0.05, Fx.rng.float(-1, 1)))
             }
             _rattle = shake ? 1 : 0
-            if (!_open && t >= opensAt && was < opensAt) setOpen(true)
-            if (_open && t < was) setOpen(false)
+            if (!Online.puppet && !_open && t >= opensAt && was < opensAt) setOpen(true)
+            if (!Online.puppet && _open && t < was) setOpen(false)
             if (shake) place()
         }
-        if (__all.count > 0 && __all[0] == this) Grate.tick(dt)
+        if (__all.count > 0 && __all[0] == this && !Online.puppet) Grate.tick(dt)
     }
 
     // Once a frame for every grate: who has stepped over a hole, and the bodies still falling.

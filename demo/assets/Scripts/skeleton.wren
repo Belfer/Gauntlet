@@ -76,7 +76,17 @@ class Skeleton is Enemy {
         _elite = trait
         if (trait == "hasted") speedScale = 1.4
         if (trait == "warded") _ward = 3
+        if (Online.isHost) {
+            Online.flush()
+            rpc("netElite_", [trait])
+        }
     }
+
+    // Online, on a client: the host made it an elite, or its ward took a blow (n left).
+    #!rpc
+    netElite_(trait) { makeElite(trait) }
+    #!rpc
+    netWard_(n) { _ward = n }
 
     // A vampiric elite drinks from a blow it landed.
     drink(dmg) {
@@ -90,6 +100,7 @@ class Skeleton is Enemy {
         // The ward takes the blow instead, until it breaks.
         if (_ward != null && _ward > 0 && health > 0 && state != EnemyState.dead) {
             _ward = _ward - 1
+            if (Online.isHost) rpc("netWard_", [_ward])
             flash()
             var c = transform.position + Vec3.up * 1.1
             Sfx.at("block", c, 0.8, 1.3)
@@ -289,6 +300,7 @@ class Skeleton is Enemy {
         var at = transform.position
         for (i in 0...2) {
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
             obj.transform.position = Waves.spotNear(at)
             obj.target = GameState.nearestHero(at)
             obj.barren = true
@@ -1059,6 +1071,7 @@ class SkeletonNecromancer is SkeletonMage {
         var at = transform.position + (flat.sqrMagnitude > 0.0001 ? flat.normalized * 2 : Vec3.new(0, 0, 0))
         var pos = Waves.spotNear(at)
         var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+        Online.spawned(obj, "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
         obj.transform.position = pos
         obj.target = target
         obj.barren = true
@@ -1151,6 +1164,7 @@ class SkeletonArcher is SkeletonMage {
         bolt.damage = damage
         bolt.knockback = 8
         bolt.reflectable = false
+        Online.shot(bolt, "[assets]/GameObjects/Characters/Bolt.gameobject")
         Sfx.at("crossbow", origin, 0.8, 0.8)
     }
 
@@ -1219,6 +1233,9 @@ class SkeletonBomber is SkeletonRogue {
         Fx.emit(pos + Vec3.up * 1.2, to.normalized * 3 + Vec3.up * 2, 0.3, 8, Vec4.new(0.4, 0.4, 0.44, 0.8), Vec4.new(0.3, 0.3, 0.34, 0), 0.5, 0.6, 3, false)
         var cloud = GameObject.load("[assets]/GameObjects/Skeletons/SmokeCloud.gameobject")
         cloud.transform.position = at
+        // Clients have a cloud of their own, which thins away by itself as the host's does.
+        Online.spawned(cloud, "[assets]/GameObjects/Skeletons/SmokeCloud.gameobject")
+        cloud.syncTransform = false
         Sfx.at("whoosh", at, 1, 0.55)
         Sfx.at("spell_hit", at, 0.5, 0.5)
     }
@@ -1244,7 +1261,7 @@ class SmokeCloud is GameObject {
         _age = 0
         _puff = 0
         var p = transform.position
-        Fx.bigDust(p, 30)
+        if (!Online.puppet) Fx.bigDust(p, 30)
         Fx.emit(p + Vec3.up * 0.8, Vec3.up * 0.6, 3.2, 48, Vec4.new(0.34, 0.34, 0.38, 0.95), Vec4.new(0.26, 0.26, 0.3, 0), 2.4, 2.2, -0.05, false)
     }
 

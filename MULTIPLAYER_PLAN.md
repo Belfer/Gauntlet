@@ -407,5 +407,12 @@ About 4–5 weeks.
       rising (`netRise_`); they play the violet light, the shed body and the drake climbing out
       themselves, and the host's clips, toasts, shakes and warp come as for anything else. The
       ascension's silence follows the host too. Console: `bounty [kind | bump]`.
+- [x] Phase 1, step 5: main's new foes and traps online. The host's variant swaps, the minions a
+      necromancer, a bone pile or a splitting elite raises, the archer's bolts and the bomber's
+      smoke are spawned on clients (a cloud thins away on each machine by itself and hides what
+      is in it there too). An elite's trait and what is left of its ward come with
+      `netElite_`/`netWard_`. A bone pile knits on the host; clients follow its clock
+      (`netKnit_`) and its blows (`netBlow_`). Grates open and shut on the host (`netOpen_`);
+      clients only rattle them. Console: `elite [trait]` and `variants [count]`.
 - [ ] Phase 1, step 5, still to do: joining
       mid-run, and achievements and progress for clients (only the host's save counts now).
