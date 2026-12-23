@@ -22,16 +22,17 @@ class Shop {
         }[item]
     }
 
+    // Item text; {action} tokens are drawn as the shopper's buttons (Prompts.hint).
     static blurb(item) {
-        if (item == "potion") return "One more for the belt. Q drinks it."
+        if (item == "potion") return "One more for the belt. {potion} drinks it."
         if (item == "mend") return "Closes every wound, here and now."
         if (item == "vigor") return "+20 most health, and heals 20. (%(GameState.vigor) of 3)"
         if (item == "whetstone") return "Every hit lands 15\% harder. (%(GameState.whetstone) of 3)"
         if (item == "wind") return "The next killing blow leaves you at half health instead."
         if (item == "rind") return "Every hit you take lands 10\% softer. (%(GameState.ironRind) of 2)"
         if (item == "charm") return "Every skeleton you fell drops one more coin. Pays off over a long run."
-        if (item == "fury") return "F (Y on a pad) drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
-        if (item == "smoke") return "R (B on a pad) throws it: the dead around you lose sight of you. (%(GameState.smoke) carried)"
+        if (item == "fury") return "{fury} drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
+        if (item == "smoke") return "{smoke} throws it: the dead around you lose sight of you. (%(GameState.smoke) carried)"
         return ""
     }
 

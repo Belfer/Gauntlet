@@ -748,7 +748,7 @@ class Director {
             if (on) UI.rect(x + 12, ry - 4, 4, shopRow - 6, Vec4.new(1, 0.8, 0.45, a))
             var dim = ok ? 1 : 0.5
             UI.text(Shop.name(item), x + 30, ry, 24, Vec4.new(1, 0.9, 0.75, a * dim), 0)
-            UI.text(Shop.blurb(item), x + 30, ry + 30, 16, Vec4.new(0.85, 0.82, 0.78, 0.85 * a * dim), 0)
+            Prompts.hint(Shop.blurb(item), x + 30, ry + 30, 16, Vec4.new(0.85, 0.82, 0.78, 0.85 * a * dim), 0, Prompts.deviceOf(GameState.acting))
             if (why != null) {
                 UI.text(why, x + w - 30, ry + 6, 18, Vec4.new(0.7, 0.66, 0.6, 0.8 * a), 2)
             } else {
