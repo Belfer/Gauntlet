@@ -3,6 +3,7 @@ import "core" for Benchmark
 import "math" for Math, Vec3, Quat
 import "framework" for GameObject, Scene, Transform
 import "gamestate" for GameState
+import "fx" for Fx
 
 // Set dressing: candles, crates, shelves, banners and rubble spawned around the level when it
 // loads, so how much of it there is can follow the Detail setting.
@@ -131,9 +132,13 @@ class Dresser {
         for (s in __sockets) {
             for (i in 0...s[1].count) {
                 var obj = s[2][i]
+                if (obj == false) continue
                 if (obj != null) {
-                    if (s[1][i][4] > maxTier || !obj.isValid) {
-                        if (obj.isValid) obj.destroy()
+                    if (!obj.isValid) {
+                        // Smashed: it stays gone, whatever the setting.
+                        s[2][i] = false
+                    } else if (s[1][i][4] > maxTier) {
+                        obj.destroy()
                         s[2][i] = null
                     } else {
                         n = n + 1
@@ -157,6 +162,32 @@ class Dresser {
         if (Benchmark.requested && !__reported) {
             __reported = true
             Benchmark.note("Set dressing in %(GameState.level.title): %(n) pieces from %(__sockets.count) sockets (detail %(detail))")
+        }
+    }
+
+    // A piece was broken (Breakable.smash): it stays gone, and the small things standing on it
+    // (candles, bottles on a table) fall with it.
+    static knockOff(broken, pos, radius) {
+        if (__sockets == null) return
+        for (s in __sockets) {
+            for (i in 0...s[1].count) {
+                var obj = s[2][i]
+                if (obj == null || obj == false) continue
+                if (obj == broken) {
+                    s[2][i] = false
+                } else if (obj.isValid) {
+                    var d = obj.transform.position - pos
+                    if (d.y > 0.35 && d.y < 2 && d.x * d.x + d.z * d.z < radius * radius) {
+                        s[2][i] = false
+                        if (GameState.breakables.contains(obj)) {
+                            obj.smash(Vec3.up)
+                        } else {
+                            Fx.dust(obj.transform.position)
+                            obj.destroy()
+                        }
+                    }
+                }
+            }
         }
     }
 

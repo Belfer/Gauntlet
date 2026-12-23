@@ -16,7 +16,8 @@ L/K levers (opening gates[ch]), G/H gates in a doorway, S seal (all break -> gat
 X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrels (2-3 that break),
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
 r rogue, ^ spike trap, M the merchant (gold for upgrades), A an ambush (springs when the hero comes
-close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close.
+close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close,
+F a fire vent (a grate by the lava that bursts into flame on a cycle).
 
     python demo/tools/levelgen.py boss     # only the boss: its assets, the sanctum and the aerie
     python demo/tools/levelgen.py deep     # the Deep and everything with a merchant: leaves main.scene alone
@@ -120,7 +121,7 @@ def folder_for(class_name, name):
         return "Audio"
     if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
         return "Enemies"
-    if class_name in ("Merchant", "SpikeTrap", "Lantern", "HordeGate") or name == "HordeGrate":
+    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Lantern", "HordeGate") or name == "HordeGrate":
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
@@ -368,7 +369,8 @@ def barrel_cluster(pos, wall_dir, seed):
 # --- Set dressing (dressing.wren) ---------------------------------------------------------------
 
 # The pieces the Dresser spawns into sockets: [asset name, model, collider, casts shadows]. Big
-# pieces block and cast shadows; the small ones do neither, so they stay cheap.
+# pieces block and cast shadows; the small ones do neither, so they stay cheap. Pieces named in
+# BREAKS smash into splinters when struck (interactables.wren Breakable), as the given kind.
 DRESSING = [
     ("CandleTriple", "candle_triple", False, False),
     ("CandleLit", "candle_lit", False, False),
@@ -397,17 +399,33 @@ DRESSING = [
     ("Column", "column", True, True),
 ]
 
+BREAKS = {
+    "BarrelStack": "barrel", "CratesStacked": "crate", "BoxSmall": "crate", "BoxLarge": "crate",
+    "TrunkMedium": "trunk", "TableSmall": "furniture", "TableBroken": "furniture", "Chair": "furniture",
+    "Stool": "furniture", "Bottle": "pottery", "Plate": "pottery",
+}
+
+# The splinters a smashed prop throws: a sliver of the wooden floor's planks (Debris).
+SPLINTER_SCALE = (S * 0.13, S * 0.9, S * 0.3)
+
 
 def write_dressing_assets():
     folder = os.path.join(ROOT, "GameObjects", "Dressing")
     for name, model, solid, shadows in DRESSING:
         comps = [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + "%s_%s_0.mesh" % (model, model)),
                  mesh_renderer(shadows=1 if shadows else 0)]
+        kind = BREAKS.get(name)
+        props = [prop("kind", 0, kind)] if kind else []
         if solid:
-            obj = fit_colliders([GameObject(name, "StaticModel", comps + [collider("box")])])[0]
+            obj = fit_colliders([GameObject(name, "BreakableSolid" if kind else "StaticModel",
+                                            comps + [collider("box")], "", props)])[0]
         else:
-            obj = GameObject(name, "Item", comps)
+            obj = GameObject(name, "Breakable" if kind else "Item", comps, "", props)
         save_prefab(os.path.join(folder, name + ".gameobject"), obj)
+    splinter = GameObject("Splinter", "Debris", [
+        transform((0, 0, 0), scale=SPLINTER_SCALE),
+        mesh_filter(ENV + "floor_wood_small_floor_wood_small_0.mesh"), mesh_renderer(shadows=0)])
+    save_prefab(os.path.join(ROOT, "GameObjects", "Props", "Splinter.gameobject"), splinter)
 
 
 def dress_socket(pos, facing, tag, narrow=False):
@@ -615,6 +633,14 @@ def warden(template, pos, facing):
 
 
 SPIKE_BASE = "floor_tile_big_spikes_floor_tile_big_spikes_0.mesh"
+
+
+VENT_BASE = "floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+
+
+def fire_vent(pos, phase):
+    """A grate by the lava that bursts into a column of flame on a cycle (deep.wren FireVent)."""
+    return GameObject("FireVent", "FireVent", [transform(pos)], properties=[prop("phase", phase)])
 
 
 def spike_trap(pos, phase):
@@ -1064,6 +1090,8 @@ class MapBuilder:
                 mesh = rng.choice(floor_meshes)
                 if ch == "^":
                     mesh = SPIKE_BASE
+                if ch == "F":
+                    mesh = VENT_BASE
                 if ch == "~":
                     lava = lambda rr, cc: 0 <= rr < len(self.rows) and 0 <= cc < len(self.rows[0]) and self.rows[rr][cc] == "~"
                     sides = [(dc, dr) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)) if not lava(r + dr, c + dc)]
@@ -1154,6 +1182,8 @@ class MapBuilder:
                     self.objs.append(skeleton_character(self.t["mage"], "Rogue", jitter, rng.uniform(0, 360)))
                 elif ch == "^":
                     self.objs.append(spike_trap(p, (r + c) * 0.45))
+                elif ch == "F":
+                    self.objs.append(fire_vent(p, (r * 3 + c) * 0.7 % 4.6))
                 elif ch == "M":
                     facing, off = self.against_wall(r, c)
                     if off == (0, 0):
@@ -1215,7 +1245,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaY"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYF"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1332,7 +1362,7 @@ SANCTUM = [
     "##.w.o.o.w.##",
     "##.m.....m.##",
     "##.o~.n.~o.##",
-    "##..~.N.~..##",
+    "##.F~.N.~F.##",
     "######G######",
     "#b.L#...#.M.#",
     "#.n.....P.c.#",
@@ -1394,9 +1424,9 @@ BREACH = [
     "###############",
     "#...#####....b#",
     "#.P.M####.r.r.#",
-    "#.c.......~...#",
+    "#.c......F~...#",
     "#...####..~.L.#",
-    "##.#####..~...#",
+    "##.#####..~F..#",
     "##.##.....###G#",
     "#..r..^^..###.#",
     "#.....^^..#...#",
@@ -1431,7 +1461,7 @@ HEART = [
     "##...o.r.o...##",
     "##..r..W..r..##",
     "##.o.m.^.m.o.##",
-    "##~....^....~##",
+    "##~F...^...F~##",
     "##~.n.....n.~##",
     "#####.....#####",
     "#####.M.P.#####",
@@ -1594,11 +1624,11 @@ CINDERS = [
     "#################",
     "#.....#.........#",
     "#.P...#.m.~~~.m.#",
-    "#.....G...~~~...#",
+    "#.....G..F~~~...#",
     "#.c.L.#.n.~~~.n.#",
-    "#.....#...~~~...#",
+    "#.....#...~~~F..#",
     "#######.b.~~~.K.#",
-    "#######...~~~...#",
+    "#######..F~~~...#",
     "#######.......n.#",
     "###########H#####",
     "#########.....###",

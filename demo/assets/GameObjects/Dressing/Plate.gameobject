@@ -1,7 +1,7 @@
 {
     "gameobject": {
         "name": "Plate",
-        "className": "Item",
+        "className": "Breakable",
         "entity": {
             "id": 0
         },
@@ -67,6 +67,17 @@
             }
         ],
         "asset": "",
-        "properties": []
+        "properties": [
+            {
+                "name": "kind",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "pottery"
+            }
+        ]
     }
 }

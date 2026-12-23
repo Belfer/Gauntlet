@@ -9,6 +9,7 @@ import "enemy" for EnemyState
 import "waves" for Waves
 import "dares" for Dares
 import "achievements" for Achievements
+import "dressing" for Dresser
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
@@ -196,6 +197,11 @@ class Chest is Interactable {
     hasPotion { property("hasPotion") }
     interactRadius { 2.4 }
 
+    // Cursed (Waves.curseChest): a faint violet shimmer gives it away. It pays double, but the dead
+    // rise around it when it opens.
+    cursed { _cursed == true }
+    curse() { _cursed = true }
+
     start() {
         super.start()
         _opened = false
@@ -244,13 +250,56 @@ class Chest is Interactable {
                 var potion = hasPotion || GameState.targetOf(name) == "potion"
                 var potions = potion ? 1 : (Fx.rng.float() < 0.35 ? 1 : 0)
                 var coins = Fx.rng.int(minCoins, Math.max(minCoins, maxCoins) + 1) // end is exclusive
+                if (cursed) coins = coins * 2
                 Pickup.burst(top, transform.position.y, coins, potions)
                 Fx.gold(top)
                 Sfx.at("coins", top, 0.7)
+                if (cursed) spring()
+            }
+        }
+
+        if (cursed) {
+            if (!_opened) {
+                // The tell: a slow violet shimmer, and now and then a mote rising off the lid.
+                var a = (focused ? 0.26 : 0.15) + (Time.time * 2.2).sin * 0.06
+                meshRenderer.highlight = Vec4.new(0.7, 0.45, 1, a)
+                _mote = (_mote == null ? 0 : _mote) - Time.deltaTime
+                if (_mote <= 0) {
+                    _mote = Fx.rng.float(0.5, 1.1)
+                    Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.4, 0.4), 0.9, Fx.rng.float(-0.3, 0.3)), Vec4.new(0.7, 0.45, 1, 0.8), 1)
+                }
+            } else if (_risen != null && _riseT != null) {
+                // Once every one that rose has fallen, the curse is broken.
+                _riseT = _riseT + Time.deltaTime
+                if (_riseT > 1.5 && _risen.all {|m| !m.isValid || m.health <= 0 }) {
+                    _risen = null
+                    Director.toast("The curse is broken")
+                    Achievements.unlock("ACH_CURSED")
+                }
             }
         }
 
         placeLid()
+    }
+
+    // A cursed chest's ring of rising dead.
+    spring() {
+        var base = transform.position
+        var n = GameState.loop >= 2 || GameState.campaign.id != "main" ? 4 : 3
+        _risen = []
+        _riseT = 0
+        for (i in 0...n) {
+            var pos = Waves.spotNear(base)
+            var kind = i == 3 ? "SkeletonRogue" : "SkeletonMinion"
+            var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(kind).gameobject")
+            obj.transform.position = pos
+            obj.target = GameState.nearestHero(base)
+            Fx.death(pos)
+            _risen.add(obj)
+        }
+        Sfx.at("bones", base, 1, 0.7)
+        Fx.shake(0.12)
+        Director.toast("The chest was cursed!")
     }
 }
 
@@ -660,32 +709,108 @@ class Exit is Interactable {
     }
 }
 
-// A barrel (or keg) that the hero's attacks smash: a blade, a bolt, a spell or a burst, and
-// skeleton spells too. What spills out is a gamble: a few coins most of the time, sometimes a
-// potion, sometimes nothing, and on a looped run sometimes a minion that was hiding inside.
-class Barrel is GameObject {
+// A splinter of a smashed prop: tumbles out along the blow, bounces, lies a moment, then sinks
+// into the floor and is gone. No collider and no shadow, and the count follows the Particles
+// setting, so a smash stays cheap.
+class Debris is GameObject {
     construct new(data) {
         super(data)
         _trx = addComponent(Transform)
         _mf = addComponent(MeshFilter)
         _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+    }
+
+    transform { _trx }
+
+    // Throws count splinters from pos, mostly along dir, to land on the floor at ground.
+    static burst(pos, dir, ground, count, size) {
+        var n = Math.max(2, (count * Fx.particleScale).round)
+        for (i in 0...n) {
+            var d = GameObject.load("[assets]/GameObjects/Props/Splinter.gameobject")
+            var a = Fx.rng.float(0, Num.pi * 2)
+            var out = Vec3.new(a.cos, 0, a.sin) * Fx.rng.float(1.2, 2.8) + Vec3.new(dir.x, 0, dir.z) * Fx.rng.float(1.5, 3.5)
+            var at = pos + Vec3.new(Fx.rng.float(-0.25, 0.25), Fx.rng.float(-0.3, 0.3), Fx.rng.float(-0.25, 0.25))
+            d.launch(at, out + Vec3.up * Fx.rng.float(3, 6), ground, size * Fx.rng.float(0.6, 1.25))
+        }
+    }
+
+    launch(pos, velocity, ground, size) {
+        _vel = velocity
+        _ground = ground
+        _age = 0
+        _resting = false
+        _angles = Vec3.new(Fx.rng.float(0, 360), Fx.rng.float(0, 360), Fx.rng.float(0, 360))
+        _spin = Vec3.new(Fx.rng.float(-720, 720), Fx.rng.float(-360, 360), Fx.rng.float(-720, 720))
+        transform.scale = transform.scale * size
+        transform.position = pos
+        transform.rotation = Quat.euler(_angles.x, _angles.y, _angles.z)
+    }
+
+    start() {}
+
+    update() {
+        var dt = Time.deltaTime
+        _age = _age + dt
+        var pos = transform.position
+        if (_age > 2.2) {
+            // Sinks out of sight, then goes.
+            pos.y = pos.y - dt * 0.35
+            transform.position = pos
+            if (_age > 2.8) destroy()
+            return
+        }
+        if (_resting) return
+        _vel.y = _vel.y - 18 * dt
+        pos = pos + _vel * dt
+        _angles = _angles + _spin * dt
+        var floor = _ground + 0.02
+        if (pos.y <= floor) {
+            pos.y = floor
+            if (_vel.y > -2.5) {
+                // Settles flat where it fell.
+                _resting = true
+                transform.position = pos
+                transform.rotation = Quat.euler(0, _angles.y, 0)
+                return
+            }
+            _vel = Vec3.new(_vel.x * 0.45, -_vel.y * 0.35, _vel.z * 0.45)
+            _spin = _spin * 0.5
+        }
+        transform.position = pos
+        transform.rotation = Quat.euler(_angles.x, _angles.y, _angles.z)
+    }
+}
+
+// A prop a blow, a bolt or a burst breaks apart: crates, boxes, stools, tables, bottles. Its kind
+// picks the sound, the splinters and what (if anything) rolls out. The set dressing's pieces are
+// these (levelgen.py BREAKS), so most of what furnishes a level can be wrecked.
+class Breakable is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+        _mf = addComponent(MeshFilter)
+        _mr = addComponent(MeshRenderer)
     }
 
     transform { _trx }
     meshRenderer { _mr }
-    collider { _coll }
 
-    #!property(type = "int", default = 1, min = 0, max = 10, tip = "Fewest coins inside, when it holds coins")
-    minCoins { property("minCoins") }
-    #!property(type = "int", default = 2, min = 0, max = 10, tip = "Most coins inside, when it holds coins")
-    maxCoins { property("maxCoins") }
-    #!property(type = "float", default = 0.1, min = 0, max = 1, tip = "Chance it holds a potion")
-    potionChance { property("potionChance") }
-    #!property(type = "float", default = 0.15, min = 0, max = 1, tip = "Chance it holds nothing at all")
-    emptyChance { property("emptyChance") }
-    #!property(type = "float", default = 0.15, min = 0, max = 1, tip = "Chance a minion bursts out, on looped story runs only")
-    minionChance { property("minionChance") }
+    #!property(type = "string", default = "crate", tip = "barrel, crate, trunk, furniture or pottery: the sound, the splinters and the loot")
+    kind { property("kind") }
+
+    // [splinters, their size, pitch, chance of a coin, most coins]
+    static kinds {
+        if (__kinds == null) {
+            __kinds = {
+                "barrel": [10, 1.0, 1.0, 0.6, 2],
+                "crate": [7, 0.9, 0.85, 0.2, 1],
+                "trunk": [7, 1.0, 0.75, 0.45, 3],
+                "furniture": [5, 0.8, 1.15, 0, 0],
+                "pottery": [0, 0, 1.7, 0.08, 1]
+            }
+        }
+        return __kinds
+    }
 
     start() {
         GameState.addBreakable(this)
@@ -699,18 +824,68 @@ class Barrel is GameObject {
         if (_smashed) return false
         _smashed = true
         GameState.removeBreakable(this)
-        Achievements.barrelSmashed()
+        var k = kind
+        if (k == null || !Breakable.kinds.containsKey(k)) k = "crate"
+        var spec = Breakable.kinds[k]
+        if (k == "barrel") Achievements.barrelSmashed()
 
         var base = transform.position
         var mid = base + Vec3.up * 0.6
-        Sfx.at("barrel", mid, 1, Fx.rng.float(0.9, 1.1))
-        Fx.splinters(mid, dir)
-        Fx.bigDust(base, 10)
-        Fx.shake(0.05)
+        Sfx.at("barrel", mid, k == "pottery" ? 0.55 : 1, spec[2] * Fx.rng.float(0.9, 1.1))
+        if (k == "pottery") {
+            Fx.shards(mid, dir)
+        } else {
+            Fx.splinters(mid, dir)
+            Debris.burst(mid, dir, base.y, spec[0], spec[1])
+            Fx.bigDust(base, 10)
+            Fx.shake(0.05)
+        }
+        // Whatever stood on it comes down with it.
+        Dresser.knockOff(this, base, 0.9)
         spill(base)
         destroy()
         return true
     }
+
+    // What falls out, rolled once.
+    spill(base) {
+        var spec = Breakable.kinds[Breakable.kinds.containsKey(kind) ? kind : "crate"]
+        if (spec[4] <= 0 || Fx.rng.float() >= spec[3]) return
+        Pickup.burst(base + Vec3.up * 0.8, base.y, Fx.rng.int(1, spec[4] + 1), 0)
+        Sfx.at("coins", base, 0.4)
+    }
+}
+
+// A breakable that blocks: big crates, tables, barrel stacks. Shots stop on it, and break it.
+class BreakableSolid is Breakable {
+    construct new(data) {
+        super(data)
+        _coll = addComponent(Collider)
+    }
+
+    collider { _coll }
+}
+
+// A barrel (or keg) that the hero's attacks smash: a blade, a bolt, a spell or a burst, and
+// skeleton spells too. What spills out is a gamble: a few coins most of the time, sometimes a
+// potion, sometimes nothing, and on a looped run sometimes a minion that was hiding inside.
+class Barrel is BreakableSolid {
+    construct new(data) {
+        super(data)
+    }
+
+    kind { "barrel" }
+
+    #!property(type = "int", default = 1, min = 0, max = 10, tip = "Fewest coins inside, when it holds coins")
+    minCoins { property("minCoins") }
+    #!property(type = "int", default = 2, min = 0, max = 10, tip = "Most coins inside, when it holds coins")
+    maxCoins { property("maxCoins") }
+    #!property(type = "float", default = 0.1, min = 0, max = 1, tip = "Chance it holds a potion")
+    potionChance { property("potionChance") }
+    #!property(type = "float", default = 0.15, min = 0, max = 1, tip = "Chance it holds nothing at all")
+    emptyChance { property("emptyChance") }
+    #!property(type = "float", default = 0.15, min = 0, max = 1, tip = "Chance a minion bursts out, on looped story runs only")
+    minionChance { property("minionChance") }
 
     // What falls out, rolled once.
     spill(base) {
@@ -739,11 +914,16 @@ class Barrel is GameObject {
         }
     }
 
-    // Smashes every barrel within reach in front of a point (dot with fwd above cone; -1 all round).
-    // True if any broke.
+    // Smashes every breakable within reach in front of a point (dot with fwd above cone; -1 all
+    // round). True if any broke.
     static smashArc(origin, fwd, reach, cone) {
         var any = false
         for (b in GameState.breakables.toList) {
+            // One the Detail setting took away is no longer there to hit.
+            if (!b.isValid) {
+                GameState.removeBreakable(b)
+                continue
+            }
             var d = b.transform.position - origin
             d.y = 0
             var m = d.magnitude
@@ -754,7 +934,7 @@ class Barrel is GameObject {
         return any
     }
 
-    // Smashes every barrel within a radius of a point (a burst).
+    // Smashes every breakable within a radius of a point (a burst).
     static smashAround(center, radius, dir) { smashArc(center, dir, radius, -2) }
 }
 
@@ -823,7 +1003,7 @@ class Ambush is GameObject {
         _state = "rising"
         _t = 0.6
         for (e in GameState.enemies) {
-            if (e.isValid && e.health > 0 && !e.isBoss) {
+            if (e.isValid && e.health > 0 && !e.isBoss && !e.isTreasure) {
                 var d = e.transform.position - transform.position
                 d.y = 0
                 if (d.magnitude < roomRadius) _foes.add(e)
