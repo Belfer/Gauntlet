@@ -24,6 +24,7 @@
 #include <gauntlet/engine/modules/navigation.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
 #include <gauntlet/engine/modules/script.hpp>
+#include <gauntlet/engine/modules/network.hpp>
 #include <gauntlet/engine/modules/script_debug.hpp>
 #include <gauntlet/engine/modules/imgui.hpp>
 
@@ -109,6 +110,7 @@ void Runtime::Close()
 
 void Runtime::Reload()
 {
+	Network::Leave();
 	Script::DestroyVm();
 	GameObject::Shutdown();
 	EntityManager::Shutdown();
@@ -231,6 +233,7 @@ int Runtime::Launch(int argc, char** argv)
 		Time::Update();
 		Window::PollEvents();
 		Input::Poll();
+		Network::Poll();
 
 		// Resume the script a debugger step or continue asked for
 		ScriptDebug::Tick();
@@ -244,6 +247,8 @@ int Runtime::Launch(int argc, char** argv)
 			if (Screen::ConsumeQuitRequest())
 				Toolbar::StopPlaying();
 		}
+		// Every frame, paused too, so connections stay alive.
+		Network::Flush();
 
 		Graphics::NewFrame();
 		ImGuiImpl::NewFrame();
@@ -255,6 +260,7 @@ int Runtime::Launch(int argc, char** argv)
 		}
 		
 		Toolbar::Present();
+		Network::DrawOverlay();
 		
 		ImGuiImpl::EndFrame();
 		Graphics::EndFrame();
@@ -307,6 +313,7 @@ bool Runtime::Initialize()
 
 	Input::Initialize(Window::GetDevicePtr());
 	InputMap::LoadProject();
+	Network::Initialize();
 
 	if (!Graphics::Initialize(Window::GetDevicePtr()))
 	{
@@ -341,6 +348,7 @@ bool Runtime::Initialize()
 void Runtime::Shutdown()
 {
 	Application::Shutdown();
+	Network::Shutdown();
 
 	SystemManager::Shutdown();
 

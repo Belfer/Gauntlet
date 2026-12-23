@@ -17,6 +17,7 @@
 #include "gauntlet/editor/core/projects.hpp"
 #include "gauntlet/editor/views/launcher_view.hpp"
 #include <gauntlet/engine/modules/script_debug.hpp>
+#include <gauntlet/engine/modules/network.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
 #include <gauntlet/engine/core/input_map.hpp>
 
@@ -148,6 +149,7 @@ static void TogglePlay()
 		paused = false;
 		GameView::OnStop();
 		Audio::StopAll();
+		Network::Leave(); // a game hosted or joined from this run ends with it
 		InputMap::LoadProject();
 		ReloadAll(false);
 	}

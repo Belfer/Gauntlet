@@ -19,6 +19,7 @@
 #include <gauntlet/engine/modules/navigation.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
 #include <gauntlet/engine/modules/script.hpp>
+#include <gauntlet/engine/modules/network.hpp>
 #include <gauntlet/engine/modules/imgui.hpp>
 
 #include <gauntlet/framework/systems/renderer.hpp>
@@ -47,6 +48,7 @@ void Runtime::Close()
 
 void Runtime::Reload()
 {
+	Network::Leave();
 	Script::DestroyVm();
 	GameObject::Shutdown();
 	EntityManager::Shutdown();
@@ -78,6 +80,7 @@ int Runtime::Launch(int argc, char** argv)
 	if (s_project.empty())
 		s_project = File::GetDefaultProject();
 	Benchmark::Configure(argc, argv);
+	Network::Configure(argc, argv);
 
 	if (!Initialize())
 		return EXIT_FAILURE;
@@ -102,10 +105,12 @@ int Runtime::Launch(int argc, char** argv)
 		Time::Update();
 		Window::PollEvents();
 		Input::Poll();
+		Network::Poll();
 
 		SystemManager::Update();
 		Scene::GetCurrent().Update();
 		Script::Update();
+		Network::Flush();
 		Scene::ApplyPendingLoad();
 		if (Screen::ConsumeQuitRequest())
 			s_running = false;
@@ -115,6 +120,7 @@ int Runtime::Launch(int argc, char** argv)
 
 		SystemManager::Render();
 		Script::Render();
+		Network::DrawOverlay();
 
 		ImGuiImpl::EndFrame();
 		Graphics::EndFrame();
@@ -155,6 +161,7 @@ bool Runtime::Initialize()
 
 	Input::Initialize(Window::GetDevicePtr());
 	InputMap::LoadProject();
+	Network::Initialize();
 
 	if (!Graphics::Initialize(Window::GetDevicePtr()))
 	{
@@ -189,6 +196,7 @@ bool Runtime::Initialize()
 void Runtime::Shutdown()
 {
 	Application::Shutdown();
+	Network::Shutdown();
 
 	SystemManager::Shutdown();
 

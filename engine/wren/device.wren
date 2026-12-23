@@ -128,6 +128,8 @@ class Input {
     static keyboardMouse { -1 }
     static anyDevice { -2 }
     static noDevice { -3 }
+    // A player on another machine in a network game.
+    static remoteDevice { -4 }
 
     foreign static isActionPressed(action)
     foreign static isActionPressed(action, device)
@@ -221,6 +223,11 @@ class Players {
     foreign static left(player)
     foreign static deviceLost(player)
     foreign static deviceRestored(player)
+    // Network games: the machine a player plays on (1 is the host, and every player offline),
+    // and whether that is this one. Every machine has the same player slots.
+    foreign static peer(player)
+    foreign static isLocal(player)
+    foreign static localPeer
 
     // The active players, as Player objects.
     static list {
@@ -237,6 +244,8 @@ class Player {
     isActive { Players.isActive(_index) }
     device { Players.device(_index) }
     isDeviceLost { Players.isDeviceLost(_index) }
+    peer { Players.peer(_index) }
+    isLocal { Players.isLocal(_index) }
     // Whether this player plays with the keyboard and mouse (aim with the mouse) or a pad (aim with a stick).
     usesKeyboardMouse { device == Input.keyboardMouse }
     usesGamepad { device >= 0 }

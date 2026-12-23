@@ -643,6 +643,7 @@ struct PlayerSlot
 	bool active = false;
 	int device = InputDevice::NONE;
 	int lostPad = -1;          // the pad a player lost, to give it back when it returns
+	u32 peer = 1;              // the machine the player plays on
 	bool joined = false, left = false, lost = false, restored = false;              // this frame
 	bool joinedNext = false, leftNext = false, lostNext = false, restoredNext = false; // next frame
 };
@@ -651,6 +652,9 @@ static PlayerSlot s_players[Players::MAX_PLAYERS];
 static int s_maxPlayers = 4;
 static bool s_joining = false;
 static String s_joinAction = "ui_accept";
+static u32 s_localPeer = 1;
+static Players::JoinHook s_joinHook;
+static Players::LeaveHook s_leaveHook;
 
 static bool ValidPlayer(int player) { return player >= 0 && player < Players::MAX_PLAYERS; }
 
@@ -686,6 +690,8 @@ int Players::Join(int device)
 	const int existing = FindByDevice(device);
 	if (existing >= 0)
 		return existing;
+	if (s_joinHook && s_joinHook(device))
+		return -1;
 	for (int i = 0; i < s_maxPlayers; ++i)
 	{
 		PlayerSlot& p = s_players[i];
@@ -694,6 +700,7 @@ int Players::Join(int device)
 		p.active = true;
 		p.device = device;
 		p.lostPad = -1;
+		p.peer = s_localPeer;
 		p.joinedNext = true;
 		return i;
 	}
@@ -701,6 +708,15 @@ int Players::Join(int device)
 }
 
 void Players::Leave(int player)
+{
+	if (!IsActive(player))
+		return;
+	if (s_leaveHook && s_leaveHook(player))
+		return;
+	Remove(player);
+}
+
+void Players::Remove(int player)
 {
 	if (!IsActive(player))
 		return;
@@ -715,6 +731,41 @@ void Players::LeaveAll()
 {
 	for (int i = 0; i < MAX_PLAYERS; ++i)
 		Leave(i);
+}
+
+u32 Players::GetPeer(int player) { return IsActive(player) ? s_players[player].peer : 0; }
+bool Players::IsLocal(int player) { return IsActive(player) && s_players[player].device != InputDevice::REMOTE; }
+u32 Players::GetLocalPeer() { return s_localPeer; }
+
+void Players::SetLocalPeer(u32 peer)
+{
+	for (auto& p : s_players)
+		if (p.active && p.device != InputDevice::REMOTE)
+			p.peer = peer;
+	s_localPeer = peer;
+}
+
+void Players::Assign(int player, int device, u32 peer)
+{
+	if (!ValidPlayer(player))
+		return;
+	PlayerSlot& p = s_players[player];
+	const bool same = p.active && p.peer == peer && (device == InputDevice::REMOTE) == (p.device == InputDevice::REMOTE);
+	if (same)
+		return; // already theirs: keep the device (a pad that was swapped here stays swapped)
+	if (p.active)
+		p.leftNext = true;
+	p.active = true;
+	p.device = device;
+	p.lostPad = -1;
+	p.peer = peer;
+	p.joinedNext = true;
+}
+
+void Players::SetNetworkHooks(JoinHook join, LeaveHook leave)
+{
+	s_joinHook = std::move(join);
+	s_leaveHook = std::move(leave);
 }
 
 bool Players::IsJoining() { return s_joining; }
@@ -802,6 +853,7 @@ void InputMap::LoadProject()
 	Players::SetMax(Data::GetInt("Max Players", 4, DataTarget::GAME));
 	for (auto& p : s_players)
 		p = PlayerSlot{};
+	s_localPeer = 1;
 	s_joining = false;
 	s_joinAction = "ui_accept";
 }

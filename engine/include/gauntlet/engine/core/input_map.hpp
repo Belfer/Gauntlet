@@ -5,6 +5,8 @@
 #include "gauntlet/engine/containers/string.hpp"
 #include "gauntlet/engine/containers/list.hpp"
 
+#include <functional>
+
 // Input devices, as the input map and players see them: keyboard and mouse together are one
 // device, each gamepad (0 .. Input::MAX_GAMEPADS-1) is another.
 namespace InputDevice
@@ -12,6 +14,7 @@ namespace InputDevice
 	constexpr int KEYBOARD_MOUSE = -1;
 	constexpr int ANY = -2;   // queries: any device
 	constexpr int NONE = -3;  // e.g. a player whose pad was unplugged
+	constexpr int REMOTE = -4; // a player on another machine (networking): reads nothing here yet
 	constexpr int COUNT = 1 + 8; // keyboard+mouse and the pads (Input::MAX_GAMEPADS)
 }
 
@@ -156,6 +159,26 @@ public:
 	static bool LeftThisFrame(int player);
 	static bool DeviceLostThisFrame(int player);
 	static bool DeviceRestoredThisFrame(int player);   // the pad came back, or another device took over
+
+	// --- Networking (see modules/network.hpp) ---
+	// Offline every player is local and belongs to peer 1. In a network game the host decides
+	// which slot is whose, and every machine has the same slots: a player of another machine has
+	// the REMOTE device here.
+
+	static u32 GetPeer(int player);      // the machine the player plays on (1: the host), 0 if inactive
+	static bool IsLocal(int player);     // active, and plays on this machine
+	static u32 GetLocalPeer();
+	static void SetLocalPeer(u32 peer);  // also moves this machine's players to it
+
+	// Puts a player in a slot as the roster says (the joined/left flags follow), or takes them out.
+	static void Assign(int player, int device, u32 peer);
+	static void Remove(int player);
+
+	// While a network game runs, joins and leaves go through these first. A hook that returns
+	// true took care of it (a client asks the host and waits for the roster), and Join returns -1.
+	using JoinHook = std::function<bool(int device)>;
+	using LeaveHook = std::function<bool(int player)>;
+	static void SetNetworkHooks(JoinHook join, LeaveHook leave);
 
 	// Called by Input::Poll after the input map.
 	static void Update();
