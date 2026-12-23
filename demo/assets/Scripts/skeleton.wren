@@ -34,6 +34,10 @@ class Skeleton is Enemy {
     // Gold dropped on death.
     loot { 1 }
 
+    // Raised by a bone pile: nothing in its pockets.
+    barren { _barren == true }
+    barren=(v) { _barren = v }
+
     getHit(dir, dmg) {
         if (super.getHit(dir, dmg)) {
             controller.applyImpulse(Vec3.new(dir.x, 0, dir.z) * 10)
@@ -48,7 +52,7 @@ class Skeleton is Enemy {
                 // The Bone Charm from the merchant shakes one more coin loose.
                 if (keybearer) dropKey()
                 // Under a blood moon, twice the coins.
-                var coins = (loot + (GameState.boneCharm ? 1 : 0)) * (GameState.bloodMoon ? 2 : 1)
+                var coins = barren ? 0 : (loot + (GameState.boneCharm ? 1 : 0)) * (GameState.bloodMoon ? 2 : 1)
                 var at = fellAt != null ? fellAt : transform.position
                 Pickup.burst(at + Vec3.up, at.y, coins, 0)
             }

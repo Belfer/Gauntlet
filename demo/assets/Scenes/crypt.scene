@@ -39744,53 +39744,6 @@
                 "name": "DressSocket",
                 "className": "DressSocket",
                 "entity": {
-                    "id": 7400000000000000404
-                },
-                "components": [
-                    {
-                        "polymorphic_id": 1,
-                        "ptr_wrapper": {
-                            "id": 2147484930,
-                            "data": {
-                                "position": {
-                                    "x": 37.0,
-                                    "y": 0.0,
-                                    "z": 41.5
-                                },
-                                "rotation": {
-                                    "x": 0.0,
-                                    "y": 1.0,
-                                    "z": 0.0,
-                                    "w": 6.123233995736766e-17
-                                },
-                                "scale": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0
-                                }
-                            }
-                        }
-                    }
-                ],
-                "asset": "",
-                "properties": [
-                    {
-                        "name": "tag",
-                        "value": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0,
-                            "w": 0.0
-                        },
-                        "text": "wall"
-                    }
-                ],
-                "folder": "Dressing"
-            },
-            {
-                "name": "DressSocket",
-                "className": "DressSocket",
-                "entity": {
                     "id": 7400000000000000405
                 },
                 "components": [
@@ -40231,6 +40184,110 @@
                         "text": ""
                     }
                 ],
+                "folder": "Gameplay"
+            },
+            {
+                "name": "BonePile",
+                "className": "BonePile",
+                "entity": {
+                    "id": 7400000000000000413
+                },
+                "components": [
+                    {
+                        "polymorphic_id": 1,
+                        "ptr_wrapper": {
+                            "id": 2147484941,
+                            "data": {
+                                "position": {
+                                    "x": 36.0,
+                                    "y": 0.0,
+                                    "z": 40.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.8949343616020251,
+                                    "z": 0.0,
+                                    "w": 0.4461978131098087
+                                },
+                                "scale": {
+                                    "x": 0.0024,
+                                    "y": 0.0027,
+                                    "z": 0.0055000000000000005
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 2,
+                        "ptr_wrapper": {
+                            "id": 2147484942,
+                            "data": {
+                                "meshes": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 3,
+                        "ptr_wrapper": {
+                            "id": 2147484943,
+                            "data": {
+                                "materials": [
+                                    {
+                                        "storage": 1,
+                                        "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                    }
+                                ],
+                                "shadowCastingMode": 1,
+                                "receiveShadows": true,
+                                "contributeGI": true,
+                                "receiveGI": true
+                            }
+                        }
+                    },
+                    {
+                        "polymorphic_id": 4,
+                        "ptr_wrapper": {
+                            "id": 2147484944,
+                            "data": {
+                                "shape": {
+                                    "value0": 1
+                                },
+                                "center": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "size": {
+                                    "x": 0.7,
+                                    "y": 0.35,
+                                    "z": 0.6
+                                },
+                                "radius": 1.0,
+                                "height": 1.0,
+                                "axis": {
+                                    "value0": 1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "isConcave": false,
+                                "mesh": {
+                                    "storage": 0
+                                },
+                                "fitToMesh": true
+                            }
+                        }
+                    }
+                ],
+                "asset": "[assets]/GameObjects/Props/BonePile.gameobject",
+                "properties": [],
                 "folder": "Gameplay"
             }
         ],

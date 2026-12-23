@@ -19,7 +19,8 @@ r rogue, ^ spike trap, M the merchant (gold for upgrades), A an ambush (springs 
 close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close,
 F a fire vent (a grate by the lava that bursts into flame on a cycle),
 O an open grate (a hole: skeletons fall to their end, heroes climb out hurt), Q a grate that a lever
-opens (named gates["Q"]: a lever with the same name drops it), T a grate that opens on a timer.
+opens (named gates["Q"]: a lever with the same name drops it), T a grate that opens on a timer,
+B a bone pile (raises minions until it is smashed).
 
     python demo/tools/levelgen.py boss     # only the boss: its assets, the sanctum and the aerie
     python demo/tools/levelgen.py deep     # the Deep and everything with a merchant: leaves main.scene alone
@@ -123,7 +124,7 @@ def folder_for(class_name, name):
         return "Audio"
     if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
         return "Enemies"
-    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Grate", "Lantern", "HordeGate") or name == "HordeGrate":
+    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Grate", "BonePile", "Lantern", "HordeGate") or name == "HordeGrate":
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
@@ -645,6 +646,17 @@ def fire_vent(pos, phase):
     return GameObject("FireVent", "FireVent", [transform(pos)], properties=[prop("phase", phase)])
 
 
+def bone_pile(pos, facing=0.0):
+    """A heap of bones that raises minions until it is smashed (BonePile in interactables.wren):
+    a stone rubble heap squashed low, which the script tints the colour of old bone."""
+    return GameObject("BonePile", "BonePile", [transform(pos, yaw(facing), BONE_PILE_SCALE), mesh_filter(ENV + "rubble_large_rubble_large_0.mesh"),
+                                               mesh_renderer(), collider("box", (0, 0.35, 0), (0.7, 0.35, 0.6))],
+                      GAMEOBJECTS + "Props/BonePile.gameobject")
+
+
+BONE_PILE_SCALE = (S * 0.24, S * 0.27, S * 0.55)
+
+
 GRATE_SHUT = "floor_tile_big_grate_floor_tile_big_grate_0.mesh"
 GRATE_OPEN = "floor_tile_big_grate_open_floor_tile_big_grate_open_0.mesh"
 
@@ -906,6 +918,9 @@ def write_prefabs():
     write_hero_assets()
     write_key_assets()
     write_grate_assets()
+    pile = fit_colliders([bone_pile((0, 0, 0))])[0]
+    pile.asset = ""
+    save_prefab(os.path.join(ROOT, "GameObjects", "Props", "BonePile.gameobject"), pile)
     props = os.path.join(ROOT, "GameObjects", "Props")
     save_prefab(os.path.join(props, "ChestLid.gameobject"),
                 GameObject("ChestLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_chest_lid_1.mesh"), mesh_renderer()]))
@@ -1233,6 +1248,8 @@ class MapBuilder:
                     self.objs.append(spike_trap(p, (r + c) * 0.45))
                 elif ch == "F":
                     self.objs.append(fire_vent(p, (r * 3 + c) * 0.7 % 4.6))
+                elif ch == "B":
+                    self.objs.append(bone_pile(p, (r * 37 + c * 53) % 360))
                 elif ch == "O":
                     self.objs += grate(p, start_open=True)
                 elif ch == "Q":
@@ -1300,7 +1317,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQT"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQTB"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1403,7 +1420,7 @@ CRYPT = [
     "#...#####H######",
     "#An.#...n..#...#",
     "#.c.#..X...Z.V.#",
-    "#...#b.....#.c.#",
+    "#...#b...B.#.c.#",
     "################",
 ]
 
@@ -1484,7 +1501,7 @@ BREACH = [
     "##.#####..~F..#",
     "##.##.....###G#",
     "#..r..^^..###.#",
-    "#.....^^..#...#",
+    "#.B...^^..#...#",
     "#.n...r...#.X.#",
     "#b........#...#",
     "###############",
@@ -1496,7 +1513,7 @@ GALLERIES = [
     "#################",
     "#...#..........b#",
     "#.P.#.S.^^^.m.S.#",
-    "#.M.....^^^.....#",
+    "#.M.....^^^...B.#",
     "#...#.r.^^^..r..#",
     "##.##.....S.....#",
     "##.######H#######",
@@ -1661,12 +1678,12 @@ OSSUARY = [
     "#..b#.....#...#",
     "#.P.#.n.S.#.c.#",
     "#.C...........#",
-    "#...#.m...#.n.#",
+    "#...#.mB..#.n.#",
     "##.######.###.#",
     "#.S..n..#.....#",
     "#...O...o..m..#",
     "#..n..m.#..S..#",
-    "#.......#..b..#",
+    "#.B.....#..b..#",
     "#######H#######",
     "#####.....#####",
     "#####..X..#####",

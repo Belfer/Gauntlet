@@ -672,6 +672,10 @@ class GameState {
         for (e in __enemies) {
             if (e.health > 0 && !e.isTreasure) n = n + 1
         }
+        // Bone piles still raising the dead (BonePile in interactables.wren).
+        for (b in __breakables) {
+            if (b.isValid && b.isPile) n = n + 1
+        }
         return n
     }
 

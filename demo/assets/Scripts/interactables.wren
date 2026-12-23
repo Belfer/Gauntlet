@@ -853,6 +853,9 @@ class Breakable is GameObject {
         return __kinds
     }
 
+    // A bone pile (BonePile) is one too, and counts as a foe left standing.
+    isPile { false }
+
     start() {
         GameState.addBreakable(this)
         _smashed = false
@@ -978,6 +981,137 @@ class Barrel is BreakableSolid {
 
     // Smashes every breakable within a radius of a point (a burst).
     static smashAround(center, radius, dir) { smashArc(center, dir, radius, -2) }
+}
+
+// A heap of bones that knits a minion back together every few seconds while a hero is near, two
+// up at a time at most, until it is smashed: a target to go for first. It takes four blows (one
+// per swing, bolt or spell); when it breaks, every minion it raised falls apart with it. Its
+// minions carry no coins, so it can't be farmed; the heap itself holds a few. It counts as a foe
+// left standing, so a cleared exit waits for it. levelgen.py places one on each B of a map.
+class BonePile is BreakableSolid {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "int", default = 4, min = 1, max = 20, tip = "Blows it takes to smash")
+    hits { property("hits") }
+    #!property(type = "float", default = 8, min = 2, max = 60, tip = "Seconds to knit each minion")
+    period { property("period") }
+    #!property(type = "int", default = 2, min = 1, max = 6, tip = "Most of its minions up at once")
+    most { property("most") }
+    #!property(type = "float", default = 13, min = 3, max = 40, tip = "How close a hero comes before it stirs (m)")
+    wake { property("wake") }
+
+    kind { "pottery" }
+    isPile { true }
+
+    // Seconds of green glow before a minion stands up.
+    static knitTime { 1.6 }
+
+    start() {
+        super.start()
+        _left = hits
+        _t = period * 0.5
+        _cool = 0
+        _flash = 0
+        _age = Fx.rng.float(0, 5)
+        _minions = []
+        _bits = []
+        // What's left of the last ones to fall: a blade and a shield on the heap.
+        var p = transform.position
+        var r = transform.rotation
+        var blade = GameObject.load("[assets]/GameObjects/Skeletons/Blade.gameobject")
+        blade.transform.position = p + r * Vec3.new(-0.35, 0.62, 0.1)
+        blade.transform.rotation = r * Quat.euler(80, 20, 0)
+        blade.transform.scale = Vec3.new(0.006, 0.006, 0.006)
+        _bits.add(blade)
+        var shield = GameObject.load("[assets]/GameObjects/Skeletons/Shield.gameobject")
+        shield.transform.position = p + r * Vec3.new(0.45, 0.55, -0.2)
+        shield.transform.rotation = r * Quat.euler(-60, 0, 25)
+        shield.transform.scale = Vec3.new(0.0065, 0.0065, 0.0065)
+        _bits.add(shield)
+    }
+
+    update() {
+        var dt = Time.deltaTime
+        _age = _age + dt
+        _cool = _cool - dt
+        _flash = Math.max(0, _flash - dt * 5)
+        _minions = _minions.where {|m| m.isValid && m.health > 0 }.toList
+
+        var p = transform.position
+        var near = GameState.nearestHero(p)
+        var awake = near != null && (near.transform.position - p).magnitude < wake
+        var knitting = false
+        if (awake && _minions.count < most) {
+            _t = _t - dt
+            knitting = _t < BonePile.knitTime
+            if (knitting && Fx.rng.float() < dt * 14 * Fx.particleScale) {
+                Fx.glow(p + Vec3.new(Fx.rng.float(-0.6, 0.6), Fx.rng.float(0.1, 0.6), Fx.rng.float(-0.6, 0.6)), Vec4.new(0.55, 1, 0.5, 0.9), 1)
+            }
+            if (_t <= 0) {
+                _t = period
+                raise()
+            }
+        }
+
+        // Pale as old bone; green while it knits; white for a blink when struck.
+        var glow = knitting ? 0.18 + (_age * 12).sin.abs * 0.2 : 0
+        if (_flash > 0) {
+            meshRenderer.highlight = Vec4.new(1, 0.95, 0.9, _flash * 0.7)
+        } else if (glow > 0) {
+            meshRenderer.highlight = Vec4.new(0.5, 1, 0.45, glow)
+        } else {
+            meshRenderer.highlight = Vec4.new(0.95, 0.9, 0.75, 0.22 + (_age * 1.5).sin * 0.04)
+        }
+    }
+
+    raise() {
+        var p = transform.position
+        var pos = Waves.spotNear(p)
+        var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+        obj.transform.position = pos
+        obj.target = GameState.nearestHero(pos)
+        obj.barren = true
+        _minions.add(obj)
+        Fx.death(pos)
+        Fx.dust(p)
+        Sfx.at("bones", pos, 0.9, 0.75)
+    }
+
+    // A blow, from a swing, a bolt or a blast. One per swing: a sweep that touches it for several
+    // frames still counts once.
+    smash(dir) {
+        if (_left <= 0 || _cool > 0) return false
+        _cool = 0.3
+        _left = _left - 1
+        _flash = 1
+        var p = transform.position
+        Sfx.at("bones", p + Vec3.up * 0.4, 0.8, Fx.rng.float(1.0, 1.25))
+        Fx.shards(p + Vec3.up * 0.5, dir)
+        Fx.dust(p)
+        Fx.shake(0.03)
+        if (_left > 0) {
+            // Struck, it is set back a little.
+            _t = Math.max(_t, BonePile.knitTime + 1)
+            return true
+        }
+        GameState.removeBreakable(this)
+        Bounty.bump("smash")
+        Sfx.at("bones", p, 1, 0.7)
+        Sfx.at("barrel", p, 0.6, 0.6)
+        Fx.death(p)
+        Fx.bigDust(p, 16)
+        Fx.shake(0.1)
+        Director.toast(_minions.count > 0 ? "The bone pile shatters, and its dead fall still" : "The bone pile shatters")
+        for (m in _minions) {
+            if (m.isValid && m.health > 0) m.getHit(Vec3.up, 99999)
+        }
+        for (b in _bits) b.destroy()
+        Pickup.burst(p + Vec3.up * 0.8, p.y, Fx.rng.int(2, 4), 0)
+        destroy()
+        return true
+    }
 }
 
 // An ambush: when the hero steps within reach, the gates named after the colon
