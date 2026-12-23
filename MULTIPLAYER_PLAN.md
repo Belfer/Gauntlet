@@ -326,4 +326,5 @@ About 4–5 weeks.
       panels; menus on `ui_*` actions; pause on an unplugged pad; waves and boss health scale.
 - [x] Dungeon co-op: joining mid-run (Start / Enter on a free device, the `join` action), a lantern
       per hero in the Deep, button prompts per pad type (`prompts.wren`: keys, A/B/X/Y, PlayStation shapes)
-- [ ] Dungeon co-op, still to do: hero select duplicates, leaving mid-run, playtesting with real pads
+- [x] Dungeon co-op: no two players ready with the same hero (unless the open heroes run out), "Leave the run" in the pause menu
+- [ ] Dungeon co-op, still to do: an icon font for button prompts, playtesting with real pads

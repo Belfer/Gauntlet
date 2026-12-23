@@ -194,7 +194,7 @@ class Director {
 
     // --- Pause ---
 
-    static pauseItems { ["Resume", "Restart level", "Settings", "Title screen", "Quit"] }
+    static pauseItems { GameState.coop && !GameState.inTraining ? ["Resume", "Restart level", "Settings", "Leave the run", "Title screen", "Quit"] : ["Resume", "Restart level", "Settings", "Title screen", "Quit"] }
     static pauseWidth { 360 }
     static pauseY(i) { UI.height * 0.4 + i * 60 }
 
@@ -248,6 +248,7 @@ class Director {
             return retry()
         }
         if (item == "Settings") return openSettings("pause")
+        if (item == "Leave the run") return leaveRun(clicked ? Input.keyboardMouse : Input.deviceThatJustPressed("ui_accept"))
         if (item == "Title screen") return restartRun("title")
         if (item == "Quit") Screen.quit()
     }
@@ -915,6 +916,28 @@ class Director {
         return true
     }
 
+    // The player on this device leaves the run (from the pause menu): their hero, purse and
+    // lantern go with them. The first player stays; they can end the run from the title instead.
+    static leaveRun(device) {
+        var m = GameState.party.where {|o| o.device == device }.toList
+        m = m.count > 0 ? m[0] : null
+        if (m == null) return
+        if (m == GameState.lead) {
+            Sfx.play("block", 0.5)
+            toast("%(m) leads the party: choose Title screen to end the run")
+            return
+        }
+        if (m.pad != null) Players.leave(m.pad.index)
+        GameState.setParty(Players.list)
+        if (__picks != null) __picks.remove(m.slot)
+        if (__ready != null) __ready.remove(m.slot)
+        if (__shownBy != null) __shownBy.remove(m.slot)
+        toast("%(m) left the run")
+        System.print("%(m) left the run")
+        __pausePick = 0
+        closePause()
+    }
+
     // --- Joining during a run ---
     // Start / Enter on a device no player uses joins the run (Players' join action is "join" while
     // playing; a player's own Start still pauses). Playing alone, the one player is whoever touches the controls: their seat in
@@ -997,6 +1020,37 @@ class Director {
         System.print("%(m) joined the run as the %(m.hero.name)")
     }
 
+    // The member other than slot k who is ready with hero i, or null.
+    static takenBy(i, k) {
+        for (m in GameState.party) {
+            if (m.slot != k && __ready[m.slot] == true && __picks[m.slot] == i) return m
+        }
+        return null
+    }
+
+    // Whether slot k may ready with hero i: it is open, and nobody else is ready with it (unless
+    // every open hero is taken, when two may play the same one).
+    static canTake(i, k) {
+        var heroes = GameState.heroes
+        if (!heroes[i].unlocked) return false
+        if (takenBy(i, k) == null) return true
+        for (j in 0...heroes.count) {
+            if (heroes[j].unlocked && takenBy(j, k) == null) return false
+        }
+        return true
+    }
+
+    // The next hero from `from` in direction dir that slot k could take (locked ones show too).
+    static stepPick(k, from, dir) {
+        var count = GameState.heroes.count
+        var i = from
+        for (n in 0...count) {
+            i = (i + dir + count) % count
+            if (takenBy(i, k) == null || canTake(i, k)) return i
+        }
+        return from
+    }
+
     // The first open hero nobody has picked yet (or the first open one).
     static freePick {
         var heroes = GameState.heroes
@@ -1033,17 +1087,18 @@ class Director {
                 }
             } else {
                 var old = __picks[k]
-                if (m.justPressed("ui_left")) __picks[k] = (old + count - 1) % count
-                if (m.justPressed("ui_right")) __picks[k] = (old + 1) % count
+                // Left / right pass over heroes someone else is ready with.
+                if (m.justPressed("ui_left")) __picks[k] = stepPick(k, old, -1)
+                if (m.justPressed("ui_right")) __picks[k] = stepPick(k, old, 1)
                 var clicked = false
                 if (m.hasMouse) {
-                    if (moved && over != null) __picks[k] = over
+                    if (moved && over != null && takenBy(over, k) == null) __picks[k] = over
                     clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
                     if (clicked) __picks[k] = over
                 }
                 if (__picks[k] != old) Sfx.play("swing", 0.35)
                 if (__t > 0.3 && (clicked || m.justPressed("ui_accept"))) {
-                    if (heroes[__picks[k]].unlocked) {
+                    if (canTake(__picks[k], k)) {
                         __ready[k] = true
                         Sfx.play("confirm", 0.7)
                         m.rumble(0.3, 0.2, 0.15)
@@ -1062,6 +1117,13 @@ class Director {
                 __shownBy[k] = pick
                 GameState.spawnHero(m, heroes[pick])
                 Fx.dust(GameState.spawn[0] + GameState.spawnOffset(k))
+            }
+        }
+        // Someone readied on the hero another player has highlighted: that player moves on.
+        for (m in GameState.party) {
+            var k = m.slot
+            if (__ready[k] != true && !canTake(__picks[k], k) && heroes[__picks[k]].unlocked) {
+                __picks[k] = stepPick(k, __picks[k], 1)
             }
         }
         for (m in leaving) {

@@ -56,13 +56,13 @@ Dungeon reads its controls from its input map (`demo/assets/Input/dungeon.inputm
 
 ### Local co-op
 
-Up to four players (the **Max Players** setting) play on one screen, each with their own device: the keyboard and mouse is one, each pad another. On the hero picker, press **A** on another pad (or **Enter** on the keyboard) to join; each player picks a hero with left / right and readies with **A** / **Enter** (**B** / **Esc** un-readies, then leaves). The run starts when everyone is ready.
+Up to four players (the **Max Players** setting) play on one screen, each with their own device: the keyboard and mouse is one, each pad another. On the hero picker, press **A** on another pad (or **Enter** on the keyboard) to join; each player picks a hero with left / right and readies with **A** / **Enter** (**B** / **Esc** un-readies, then leaves). A hero someone is ready with is theirs: the others pass over it (unless every open hero is taken). The run starts when everyone is ready.
 
 - Health, potions, gold and everything from the merchant (upgrades, Fury Draughts, Smoke Bombs) are each player's own; a coin or potion goes to whoever it flies to, and the merchant serves (and charges) whoever talks to him.
 - The camera frames everyone and pulls out a little as the party spreads; a hero can't walk off the screen away from the others.
 - A hero who falls is **down**: stand next to them for 3 seconds (faster with two of you) to bring them back up with a third of their health. The run ends when everyone is down.
 - Monsters go for the nearest hero still standing. Each extra player adds skeletons to the story levels, and bosses get half again as much health per extra player.
 - Unplugging a pad pauses the game until it comes back, or another device takes that player over by pressing **A** / **Enter**.
-- During a run, press **Start** on a pad nobody plays with (or **Enter** on the keyboard) to join: the new player gets a hero nobody else is playing, starts with an empty purse and the run's dares, and appears beside the nearest standing hero. Playing alone, whichever device you last played with is yours, so only another one joins.
+- During a run, press **Start** on a pad nobody plays with (or **Enter** on the keyboard) to join: the new player gets a hero nobody else is playing, starts with an empty purse and the run's dares, and appears beside the nearest standing hero. Playing alone, whichever device you last played with is yours, so only another one joins. To leave, pause and choose **Leave the run** with your own device; your hero, gold and lantern go with you (the first player ends the run from the title screen instead).
 - In the Deep every hero carries their own lantern; a downed hero's lantern drops beside them and gutters until they are back up.
 - Button prompts follow each player's device: keys on the keyboard, A / B / X / Y on Xbox-style pads, the shapes on PlayStation pads.
