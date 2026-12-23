@@ -7,12 +7,15 @@ import "fx" for Fx, Sfx
 import "director" for Director
 import "bounty" for Bounty
 import "waves" for Waves
+import "online" for Online
 
 // Cheats, two ways in:
 // - Codes typed during play (no box, just type the word): see codes below.
 //   VAULTS opens the hidden campaign, the Forgotten Vaults.
 // - A console on the ` key (Escape or ` closes it): type "help" for its commands.
-//   The game pauses while it is open.
+//   The game pauses while it is open (not online: the others play on).
+// Online only the host cheats: it runs the game, and what it changes reaches everyone. A
+// client's console only shows help.
 class Cheats {
     static init() {
         __buffer = ""
@@ -69,6 +72,7 @@ class Cheats {
     // --- Codes ---
 
     static watchCodes() {
+        if (Online.puppet) return
         for (l in __letters) {
             if (Input.getKeyOnce(l[1])) {
                 __buffer = __buffer + l[0]
@@ -93,7 +97,7 @@ class Cheats {
         __buffer = ""
         __recall = -1
         var s = Director.state
-        if (s == "play" || s == "fadeIn") Time.scale = v ? 0 : 1
+        if ((s == "play" || s == "fadeIn") && !Online.active) Time.scale = v ? 0 : 1
         Sfx.play("swing", 0.3)
     }
 
@@ -196,6 +200,7 @@ class Cheats {
     static run(line) {
         var args = line.split(" ").where { |w| w != "" }.toList
         var cmd = args.removeAt(0)
+        if (Online.puppet && cmd != "help") return say("online, only the host can use commands", bad)
         // Shortcuts: "vaults 2" is "warp vaults 2"; a bare "2" warps within this campaign.
         if (GameState.campaignById(cmd) != null) {
             args.insert(0, cmd)
