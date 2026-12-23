@@ -1,8 +1,12 @@
-// The last pass of ForwardPipeline: bloom, tonemap, vignette, the gloom of the Deep, a colour
+// The last pass of ForwardPipeline: ambient occlusion, bloom, tonemap, vignette, the gloom of the Deep, a colour
 // tint (a blood moon's red), and an outline around the renderers in the outline mask.
 #pragma property Source texture black
 #pragma property Bloom texture black
 #pragma property OutlineMask texture black
+#pragma property Occlusion texture white
+#pragma property OcclusionStrength float 0 range(0, 1)
+#pragma property AoDepth texture black
+#pragma property DebugView float 0 range(0, 2)
 #pragma property Exposure float 1.3 range(0.2, 4)
 #pragma property BloomIntensity float 0.9 range(0, 3)
 #pragma property Vignette float 0.35 range(0, 1)
@@ -57,7 +61,12 @@ float Outline()
 
 void main()
 {
-    vec3 hdr = texture(Source, Frag_UV).rgb + texture(Bloom, Frag_UV).rgb * BloomIntensity;
+    // Ambient occlusion darkens corners and the feet of walls; what glows (torches, lava, spells)
+    // is its own light and keeps it.
+    vec3 scene = texture(Source, Frag_UV).rgb;
+    float glow = smoothstep(0.9, 2.5, dot(scene, vec3(0.299, 0.587, 0.114)));
+    float ao = mix(1.0, texture(Occlusion, Frag_UV).r, OcclusionStrength * (1.0 - glow));
+    vec3 hdr = scene * ao + texture(Bloom, Frag_UV).rgb * BloomIntensity;
     vec3 color = pow(Tonemap(hdr * Exposure), vec3(1.0 / 2.2));
 
     vec2 d = Frag_UV - 0.5;
@@ -78,6 +87,12 @@ void main()
 
     float pulse = 0.75 + 0.25 * sin(FrameParams.x * 5.0);
     color = mix(color, OutlineColor.rgb, Outline() * OutlineColor.a * pulse);
+
+    // Debug views (ForwardPipeline.debugView): 1 the ambient occlusion, 2 the prepass's normals.
+    if (DebugView > 1.5)
+        color = texture(AoDepth, Frag_UV).rgb * 0.5 + 0.5;
+    else if (DebugView > 0.5)
+        color = texture(Occlusion, Frag_UV).rrr;
 
     Out_Color = vec4(color, 1.0);
 }

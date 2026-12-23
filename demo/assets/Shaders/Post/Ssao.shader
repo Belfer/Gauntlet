@@ -1,0 +1,84 @@
+// ForwardPipeline's ambient occlusion: how much of the hemisphere above each pixel is shut in by
+// the geometry around it, from the prepass's normals and depth (Source). White is open, darker is
+// tucked into a corner, under a ledge or at the foot of a wall.
+#pragma property Source texture black
+#pragma property Radius float 0.9 range(0.1, 3)
+#pragma property Power float 1.6 range(0.5, 4)
+#pragma property Bias float 0.06 range(0, 0.5)
+
+#ifdef VERTEX
+out vec2 Frag_UV;
+
+void main()
+{
+    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    Frag_UV = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+#endif
+
+#ifdef PIXEL
+layout (std140) uniform ConstantBuffer
+{
+    mat4 ViewMtx;
+    mat4 ProjMtx;
+    mat4 ViewProjMtx;
+    vec4 FrameParams;
+};
+
+in vec2 Frag_UV;
+layout (location = 0) out vec4 Out_Color;
+
+#define SAMPLES 12
+
+// A point in view space from a screen position and its distance.
+vec3 ViewPosition(vec2 uv, float depth)
+{
+    vec2 ndc = uv * 2.0 - 1.0;
+    return vec3(ndc.x / ProjMtx[0][0], ndc.y / ProjMtx[1][1], -1.0) * depth;
+}
+
+void main()
+{
+    vec4 centre = texture(Source, Frag_UV);
+    if (centre.a <= 0.0)
+    {
+        Out_Color = vec4(1.0);
+        return;
+    }
+    vec3 pos = ViewPosition(Frag_UV, centre.a);
+    vec3 n = normalize(centre.rgb);
+
+    // A different turn of the kernel at each pixel (interleaved gradient noise); the blur after
+    // this smooths the pattern out.
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float angle = noise * 6.2831853;
+    vec3 seed = vec3(cos(angle), sin(angle), 0.0);
+    vec3 t = normalize(seed - n * dot(seed, n));
+    vec3 b = cross(n, t);
+
+    float occluded = 0.0;
+    for (int i = 0; i < SAMPLES; i++)
+    {
+        // Points in the hemisphere around the normal, more of them close in.
+        float f = (float(i) + 0.5) / float(SAMPLES);
+        float a = float(i) * 2.3999632;            // golden angle
+        float r = sqrt(f);
+        vec3 h = vec3(cos(a) * r, sin(a) * r, sqrt(max(0.0, 1.0 - f)));
+        float scale = mix(0.15, 1.0, f * f);
+        vec3 p = pos + (t * h.x + b * h.y + n * h.z) * Radius * scale;
+
+        vec2 uv = vec2(p.x * ProjMtx[0][0], p.y * ProjMtx[1][1]) / -p.z * 0.5 + 0.5;
+        float scene = texture(Source, uv).a;
+        if (scene <= 0.0)
+            continue;
+        // Geometry in front of the sample point shuts it in, unless it is far in front (a pillar
+        // between the camera and the floor does not darken the floor behind it).
+        float inFront = step(scene, -p.z - Bias);
+        float near = smoothstep(0.0, 1.0, Radius / abs(centre.a - scene));
+        occluded += inFront * near;
+    }
+    float ao = pow(clamp(1.0 - occluded / float(SAMPLES), 0.0, 1.0), Power);
+    Out_Color = vec4(ao, ao, ao, 1.0);
+}
+#endif
