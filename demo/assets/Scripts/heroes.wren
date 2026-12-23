@@ -438,10 +438,18 @@ class Archer is Shooter {
             _reload = _reload - Time.deltaTime
             if (_reload <= 0) {
                 _bolts = magazine
-                Sfx.at("button", transform.position, 0.6, 1.3)
+                // Online the host's click reaches clients with its other sounds.
+                if (!puppet) Sfx.at("button", transform.position, 0.6, 1.3)
             }
         }
         super.update()
+    }
+
+    // Online, on a client: the bolts left after the host's shot, and the reload under way.
+    #!rpc
+    netAmmo_(bolts, reload) {
+        _bolts = bolts
+        _reload = reload
     }
 
     fire(dir) {
@@ -450,6 +458,7 @@ class Archer is Shooter {
             _reload = reloadTime
             Sfx.at("lever", transform.position, 0.45, 1.4)
         }
+        if (Online.isHost) rpc("netAmmo_", [_bolts, _reload])
 
         var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
         var origin = muzzle
@@ -518,13 +527,15 @@ class Wizard is Shooter {
 
     updateShield(dt) {
         _shieldCd = Math.max(0, _shieldCd - dt)
-        if (altPressed && _shieldCd <= 0 && state != PlayerState.dead) {
+        // Online the host raises it (netShield_ tells clients).
+        if (!puppet && altPressed && _shieldCd <= 0 && state != PlayerState.dead) {
             _shieldT = shieldTime
             _shieldCd = shieldCooldown
             _pulse = 1
             Fx.arcaneBurst(chest, 1.2)
             Sfx.at("spell_cast", chest, 0.8, 0.6)
             repel(12)
+            if (Online.isHost) rpc("netShield_", [])
         }
         _shieldT = Math.max(0, _shieldT - dt)
         _pulse = Math.max(0, _pulse - dt * 3)
@@ -540,7 +551,25 @@ class Wizard is Shooter {
         _bubble.meshRenderer.setFloat("Fade", _fade)
         _bubble.meshRenderer.setFloat("Pulse", _pulse)
 
-        if (shielded) deflectSpells()
+        if (shielded && !puppet) deflectSpells()
+    }
+
+    // --- Online, on a client: the host raised the field, or something struck it ---
+
+    #!rpc
+    netShield_() {
+        _shieldT = shieldTime
+        _shieldCd = shieldCooldown
+        _pulse = 1
+    }
+
+    #!rpc(reliability = "unreliable")
+    netPulse_() { _pulse = 1 }
+
+    // A spell or a blow struck the field: it pulses (on clients too).
+    pulse() {
+        _pulse = 1
+        if (Online.isHost) rpc("netPulse_", [])
     }
 
     chest { transform.position + Vec3.up * 0.9 }
@@ -552,7 +581,7 @@ class Wizard is Shooter {
             if (!p.reflected && p.target != Enemy && (p.transform.position - c).magnitude < shieldRadius + 0.2) {
                 var back = p.owner != null && p.owner.isValid && p.owner.health > 0 ? p.owner.transform.position + Vec3.up - p.transform.position : p.direction * -1
                 p.deflect(back, Enemy)
-                _pulse = 1
+                pulse()
             }
         }
     }
@@ -560,7 +589,7 @@ class Wizard is Shooter {
     // Any hit is stopped while the field is up; whoever struck is thrown back.
     blocks(dir) {
         if (!shielded) return false
-        _pulse = 1
+        pulse()
         var c = chest
         Fx.sparks(c - Vec3.new(dir.x, 0, dir.z).normalized * shieldRadius, Vec3.new(dir.x, 0, dir.z) * -1)
         Sfx.at("block", c, 0.9, 1.4)

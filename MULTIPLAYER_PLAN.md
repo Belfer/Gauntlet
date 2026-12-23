@@ -396,6 +396,10 @@ About 4–5 weeks.
       and cheer play on every machine. Engine: a class RPC now carries its scene, and GameObjects
       in it from another scene arrive as null (a level change raced the character stream onto the
       wrong objects). Console: `goto <name> [player]` and `gold [amount] [player]`.
-- [ ] Phase 1, step 5, still to do: the archer's ammo and
-      the wizard's field on clients, the bounty line and the captive's rising on clients, joining
+- [x] Phase 1, step 5: the archer's ammo and the wizard's field on clients. The host sends the
+      Archer's bolts and reload when it fires (`netAmmo_`), so the client's ammo meter matches,
+      and the reload click plays only where the hero is simulated. The Wizard raises the field on
+      the host; clients get it with `netShield_` and its flare when it turns a blow or a spell
+      with `netPulse_`. Only the host deflects spells.
+- [ ] Phase 1, step 5, still to do: the bounty line and the captive's rising on clients, joining
       mid-run, and achievements and progress for clients (only the host's save counts now).
