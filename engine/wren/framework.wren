@@ -2,13 +2,15 @@ import "ecs" for Entity
 
 // Game object framework
 
+/// @internal
 foreign class GameObjectData {
     construct new() {}
     foreign type
     foreign static create(type)
-    foreign static load(filepath)
+    foreign static load(path)
 }
 
+/// @internal
 foreign class GameObjectBase {
     construct new(data, obj) {}
     foreign initialize(data)
@@ -20,33 +22,13 @@ foreign class GameObjectBase {
 }
 
 class GameObject {
+    //! Creating objects
+    /// Your class's constructor, `construct new(data)`. Call `super(data)` first, then add components.
     construct new(data) {
         _base = GameObjectBase.new(data, this)
     }
-    initialize(data) { _base.initialize(data) }
-    destroy() { _base.destroy() }
 
-    // Bindings
-    name { _base.name }
-    name=(v) { _base.name = v }
-
-    // The value of a property declared with #!property(...) on a getter: set on this
-    // object, else on the .gameobject asset it came from, else the declared default.
-    property(name) { _base.property(name) }
-
-    isValid { _base.entity.isValid }
-    hasComponent(cmp) { _base.entity.hasComponent(cmp) }
-    addComponent(cmp) { _base.entity.addComponent(cmp) }
-    getComponent(cmp) { _base.entity.getComponent(cmp) }
-    removeComponent(cmp) { _base.entity.removeComponent(cmp) }
-
-    // Entry points for game logic
-    start() {}
-    update() {}
-
-    // Public static functions
-    foreign static register(type)
-
+    /// Creates an object of class `type` with no asset behind it, and returns it.
     static create(type) {
         var data = GameObjectData.create(type)
         var gameObj = type.new(data)
@@ -54,56 +36,110 @@ class GameObject {
         return gameObj
     }
 
-    static load(filepath) {
-        var data = GameObjectData.load(filepath)
+    /// Creates an object from a `.gameobject` asset and returns it. Its components start as copies of the asset's, and its properties stay linked to the asset.
+    static load(path) {
+        var data = GameObjectData.load(path)
         var gameObj = data.type.new(data)
         gameObj.initialize(data)
         return gameObj
     }
+
+    /// Not needed: subclasses register themselves. Kept so old scripts still run.
+    foreign static register(type)
+
+    //! Lifecycle
+    /// Called once, before the object's first `update()`.
+    start() {}
+    /// Called every frame while the game plays.
+    update() {}
+
+    //! Members
+    /// Called by `create` and `load` after the constructor, to copy saved component values in. You don't call it yourself.
+    initialize(data) { _base.initialize(data) }
+    /// Removes the object at the end of this frame's GameObject updates.
+    destroy() { _base.destroy() }
+
+    /// The object's name.
+    name { _base.name }
+    /// Renames the object.
+    name=(v) { _base.name = v }
+
+    /// The value of a property declared with `#!property`: the object's own value, else its `.gameobject` asset's (and that asset's asset), else the script's default. `null` if no property has that name.
+    property(name) { _base.property(name) }
+
+    /// Whether the object's entity still exists.
+    isValid { _base.entity.isValid }
+    /// Whether the object has a component of that class.
+    hasComponent(type) { _base.entity.hasComponent(type) }
+    /// Adds a component and returns it. Add each component once, in the constructor.
+    addComponent(type) { _base.entity.addComponent(type) }
+    /// Returns the object's component of that class.
+    getComponent(type) { _base.entity.getComponent(type) }
+    /// Removes the component.
+    removeComponent(type) { _base.entity.removeComponent(type) }
 }
 
 foreign class Scene {
+    /// @internal
     construct new() {}
 
-    foreign static load(path) // swaps scenes at the end of the frame
+    /// Switches to the scene at `path`, such as `"[assets]/Scenes/crypt.scene"`, at the end of the frame. Static fields in your scripts survive the switch.
+    foreign static load(path)
+    /// The path of the scene that's loaded.
     foreign static path
 }
 
 // Components
 
 foreign class Animator {
+    /// @internal
     construct new() {}
 
+    /// Whether the clip has reached its end.
     foreign hasEnded
-    foreign duration(v)
+    /// The length of clip `index`, in seconds.
+    foreign duration(index)
 
+    /// The clip playing. Setting it crossfades to the new clip over `blendTime`.
     foreign current
     foreign current=(v)
 
+    /// Playback speed, 1 is normal.
     foreign speed
     foreign speed=(v)
 
+    /// Crossfade time in seconds.
     foreign blendTime
     foreign blendTime=(v)
 
+    /// Whether the clip loops.
     foreign looping
     foreign looping=(v)
 
-    foreign getBoneMatrix(v)
+    /// The matrix of the bone called `name`, a `Mat4`. The identity if there's no such bone. It's relative to the object, so Gilded Sin multiplies it onto `transform.matrix` to put weapons in hands: `transform.matrix * animator.getBoneMatrix("handslot.r")`.
+    foreign getBoneMatrix(name)
 
+    //! Layer
     // A layer plays a second clip on one bone and everything below it (layerMask, "spine" by
     // default: the upper body), over the base clip. layerWeight (0..1) is how much it overrides
     // the base; it eases there over blendTime, so 0 fades the layer out.
+    /// The name of the bone the layer starts at.
     foreign layerMask
     foreign layerMask=(v)
+    /// The layer's clip.
     foreign layerCurrent
     foreign layerCurrent=(v)
-    foreign layerPlay(v)                                // restarts the clip even if already playing
+    /// Plays a clip on the layer from the start, even if it's already playing.
+    foreign layerPlay(index)
+    /// Whether the layer's clip has finished.
     foreign layerHasEnded
+    /// The layer's playback speed.
     foreign layerSpeed
     foreign layerSpeed=(v)
+    /// Whether the layer's clip loops.
     foreign layerLooping
     foreign layerLooping=(v)
+    /// How much the layer overrides the base, 0 to 1. It eases there over `blendTime`, so 0 fades the layer out.
     foreign layerWeight
     foreign layerWeight=(v)
 
@@ -111,48 +147,59 @@ foreign class Animator {
 }
 
 foreign class Attributes {
+    /// @internal
     construct new() {}
     toString {}
 }
 
 foreign class AudioListener {
+    /// @internal
     construct new() {}
     toString {}
 }
 
 foreign class AudioSource {
+    /// @internal
     construct new() {}
 
-    // The Ogg clip, as an [assets] path
+    /// The Ogg clip, as a path such as `"[assets]/Audio/Music/dungeon_ambience.ogg"`.
     foreign clip
     foreign clip=(v)
 
+    /// The volume, 1 by default.
     foreign volume
     foreign volume=(v)
 
+    /// The playback speed, 1 by default; 2 is an octave higher.
     foreign pitch
     foreign pitch=(v)
 
-    // From the start (again, if it's playing)
+    /// Plays the clip from the start (again, if it's playing) or stops it. The change is heard on the next update.
     foreign play()
     foreign stop()
+    /// Whether the clip is playing, or about to start.
     foreign isPlaying
 
     toString { "[%(clip), %(volume)]" }
 }
 
 foreign class Camera {
+    /// @internal
     construct new() {}
 
+    /// Field of view. Gilded Sin's camera uses 45.
     foreign fov
     foreign fov=(v)
 
+    /// Aspect ratio.
     foreign aspect
     foreign aspect=(v)
 
+    /// Near clip distance.
     foreign near
     foreign near=(v)
 
+    /// Far clip distance.
     foreign far
     foreign far=(v)
 
@@ -160,26 +207,34 @@ foreign class Camera {
 }
 
 foreign class CharacterController {
+    /// @internal
     construct new() {}
 
+    /// The capsule's offset from the object, a `Vec3`.
     foreign offset
     foreign offset=(v)
 
+    /// The capsule's width.
     foreign width
     foreign width=(v)
 
+    /// The capsule's height.
     foreign height
     foreign height=(v)
 
+    /// Moves the character by `v` (a `Vec3`) this step. Multiply by `Time.deltaTime`.
     foreign moveVector=(v)
 
+    /// Sets the character's velocity, a `Vec3`.
     foreign linearVelocity=(v)
     //foreign setAngularVelocity(v)
 
+    /// Sets the character's rotation, a `Quat`.
     foreign rotation=(v)
+    /// Pushes the character, a `Vec3`. Gilded Sin uses it for knockback.
     foreign applyImpulse (v)
 
-    // False: other characters walk through it (a body on the floor); it still stands on the level.
+    /// Whether other characters bump into it, true by default. A fallen enemy sets it to false, so others walk through the body; it still stands on the level.
     foreign solid
     foreign solid=(v)
 
@@ -187,9 +242,11 @@ foreign class CharacterController {
 }
 
 foreign class Collider {
+    /// @internal
     construct new() {}
 
     // Size the collider from the object's meshes (box: their bounds, mesh: their triangles).
+    /// Whether the collider sizes itself from the object's meshes: a box takes their bounds, a mesh collider their triangles.
     foreign fitToMesh
     foreign fitToMesh=(v)
 
@@ -197,24 +254,30 @@ foreign class Collider {
 }
 
 foreign class Light {
+    /// @internal
     construct new() {}
 
+    /// Brightness.
     foreign intensity
     foreign intensity=(v)
     
+    /// The constant term of the falloff.
     foreign constant
     foreign constant=(v)
 
+    /// The linear term of the falloff.
     foreign linear
     foreign linear=(v)
 
+    /// The quadratic term of the falloff.
     foreign quadratic
     foreign quadratic=(v)
 
+    /// The colour, a `Vec3` (r, g, b).
     foreign color
     foreign color=(v)
 
-    // MeshRenderer layers whose renderers cast no shadow from this light.
+    /// A bit mask of `MeshRenderer` layers whose renderers cast no shadow from this light, 0 by default. Gilded Sin uses it so the hero casts no shadow from the lantern they carry.
     foreign shadowIgnoreLayers
     foreign shadowIgnoreLayers=(v)
 
@@ -222,6 +285,7 @@ foreign class Light {
 }
 
 foreign class MeshFilter {
+    /// @internal
     construct new() {}
 
     //foreign mesh
@@ -231,49 +295,64 @@ foreign class MeshFilter {
 }
 
 foreign class MeshRenderer {
+    /// @internal
     construct new() {}
     
     //foreign material
     //foreign material=(v)
 
+    /// A colour mixed over the object, a `Vec4`: rgb is the colour and a is how much (0 for none). Gilded Sin uses it for hit flashes and the glow on things you can use.
     foreign highlight
     foreign highlight=(v)
 
-    foreign layers                                      // bit mask a render pipeline can filter on (default 1)
+    /// A bit mask a render pipeline can filter on. 1 by default.
+    foreign layers
     foreign layers=(v)
 
     // Material property values for this renderer only, by the shader's "#pragma property" name.
+    /// Sets a float material property, by the shader's `#pragma property` name, for this renderer only.
     foreign setFloat(name, value)
+    /// Sets a colour property, a `Vec4` (r, g, b, a), for this renderer only.
     foreign setColor(name, value)                       // Vec4 rgba
+    /// Sets a vector property, a `Vec4`, for this renderer only.
     foreign setVector(name, value)                      // Vec4
+    /// Goes back to the material's value for one property.
     foreign clearProperty(name)
+    /// Goes back to the material's values for every property.
     foreign clearProperties()
 
     toString {}
 }
 
 foreign class RigidBody {
+    /// @internal
     construct new() {}
     toString {}
 }
 
 foreign class Spline {
+    /// @internal
     construct new() {}
     toString {}
 }
 
 foreign class Transform {
+    /// @internal
     construct new() {}
 
+    /// The position, a `Vec3`.
     foreign position
     foreign position=(v)
 
+    /// The rotation, a `Quat`.
     foreign rotation
     foreign rotation=(v)
 
+    /// The scale, a `Vec3`.
     foreign scale
     foreign scale=(v)
 
+    /// The whole transform as a `Mat4`.
     foreign matrix
     foreign matrix=(v)
 

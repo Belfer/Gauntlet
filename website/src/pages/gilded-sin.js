@@ -18,12 +18,24 @@ const HEROES = [
 ];
 
 const SHOTS = [
-  { file: 'dungeon-hall', caption: 'The Great Hall, where every run begins.' },
-  { file: 'dungeon-training', caption: 'A training room for each hero, if you want one.' },
-  { file: 'dungeon-breach', caption: 'The Deep, lit only by the lantern you carry.' },
-  { file: 'dungeon-warden', caption: 'The Warden, keeper of the Deep.' },
-  { file: 'dungeon-unchained', caption: 'The Unchained, demigod of the sanctum.' },
-  { file: 'dungeon-secret', caption: 'Some walls are only loose stones.' },
+  { file: 'hall', caption: 'The Great Hall, where every run begins.' },
+  { file: 'training', caption: 'A training room for each hero, if you want one.' },
+  { file: 'breach', caption: 'The Deep, lit only by the lantern you carry.' },
+  { file: 'warden', caption: 'The Warden, keeper of the Deep.' },
+  { file: 'unchained', caption: 'The Unchained, demigod of the sanctum.' },
+  { file: 'secret', caption: 'Some walls are only loose stones.' },
+];
+
+// Keyboard and mouse, pad, what it does (docs: reference/shortcuts, "The Gilded Sin sample").
+const CONTROLS = [
+  ['W A S D', 'Left stick', 'Move'],
+  ['Mouse', 'Right stick', 'Aim'],
+  ['Left mouse', 'RT', 'Attack'],
+  ['Right mouse', 'LT', "The hero's ability: block, dodge, force field or whirlwind"],
+  ['E', 'A', 'Use: levers, chests, the merchant, the stairs'],
+  ['Q', 'X', 'Drink a potion'],
+  ['F / R', 'Y / B', 'Fury Draught / Smoke Bomb, from the merchant'],
+  ['Esc', 'Start', 'Pause'],
 ];
 
 const STORY = [
@@ -72,9 +84,9 @@ function GameDownloads() {
 }
 
 export default function GildedSin() {
-  const trailer = useBaseUrl('/media/dungeon-trailer.mp4');
-  const poster = useBaseUrl('/media/dungeon-poster.jpg');
-  const mediaBase = useBaseUrl('/media/');
+  const trailer = useBaseUrl('/media/gilded-sin/trailer.mp4');
+  const poster = useBaseUrl('/media/gilded-sin/poster.jpg');
+  const mediaBase = useBaseUrl('/media/gilded-sin/');
   const media = (f) => `${mediaBase}${f}.jpg`;
   return (
     <Layout
@@ -156,15 +168,21 @@ export default function GildedSin() {
         <section>
           <h2>How it plays</h2>
           <table className={styles.controls}>
+            <thead>
+              <tr><th>Keyboard and mouse</th><th>Gamepad</th><th></th></tr>
+            </thead>
             <tbody>
-              <tr><td>W A S D</td><td>Move</td></tr>
-              <tr><td>Left mouse</td><td>Attack, aimed with the cursor</td></tr>
-              <tr><td>Right mouse</td><td>The hero's ability: block, dodge, force field or whirlwind</td></tr>
-              <tr><td>E</td><td>Use: levers, chests, the merchant, the stairs</td></tr>
-              <tr><td>Q</td><td>Drink a potion</td></tr>
-              <tr><td>Esc</td><td>Pause</td></tr>
+              {CONTROLS.map(([keys, pad, what]) => (
+                <tr key={what}><td>{keys}</td><td>{pad}</td><td>{what}</td></tr>
+              ))}
             </tbody>
           </table>
+          <h3>Co-op</h3>
+          <p>
+            Up to four players on one screen, each with their own pad (or the keyboard). Press <strong>A</strong> on a
+            free pad on the hero picker, or <strong>Start</strong> mid-run, to join. Gold, potions and upgrades are each
+            player's own; stand next to a fallen friend to bring them back up. The run ends when everyone is down.
+          </p>
         </section>
 
         <section id="download">
@@ -173,6 +191,7 @@ export default function GildedSin() {
           <p className={styles.note}>
             Unzip and run <code>GildedSin</code>. It needs a graphics driver with OpenGL ES 3.0, which current Windows
             and Linux drivers have; on Linux, also SDL2 (<code>libsdl2-2.0-0</code>). macOS is coming in a later release.
+            Builds of earlier versions are on the <Link to="/download#older">download page</Link>.
           </p>
         </section>
 

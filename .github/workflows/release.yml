@@ -1,6 +1,10 @@
 # Publishes a release when a version tag is pushed: builds every platform (build.yml), then
-# creates the GitHub release with the downloads and their checksums. The website's download
-# page lists it once the site redeploys (site.yml runs after this).
+# creates the GitHub release with the downloads and their checksums. A full release also
+# freezes the website's docs as that version (docs-version, below). The website lists it once
+# the site redeploys (site.yml runs after this).
+#
+# Before tagging, refresh the screenshots (website/scripts/screenshots.ps1) and commit them:
+# each version of the docs keeps the ones it was released with.
 #
 #   git tag -a v1.0.0 -m "What changed, for the release notes"
 #   git push origin v1.0.0
@@ -118,3 +122,51 @@ jobs:
             gh release create "$TAG" dist/* --repo "$REPO" --title "Gauntlet $VERSION" --notes-file notes.md "${flags[@]}"
           fi
           echo "https://github.com/$REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+
+  # A full release also freezes the website's docs at this tag as a version of the site
+  # (website/scripts/version-docs.mjs), with the screenshots they show, and commits that to
+  # main. The site workflow runs after this one and publishes it.
+  docs-version:
+    name: Docs version
+    needs: [version, publish]
+    if: needs.version.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Freeze the docs of ${{ github.ref_name }}
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -e
+          git fetch --force --tags origin
+          tagged="$RUNNER_TEMP/tagged"
+          mkdir -p "$tagged"
+          git archive "$TAG" website/docs website/static website/sidebars.js | tar -x -C "$tagged"
+          # Screenshots are taken by hand before tagging (website/scripts/screenshots.ps1).
+          previous=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -vE -- '-' | grep -vx "$TAG" | head -1)
+          if [ -n "$previous" ] && git diff --quiet "$previous" "$TAG" -- website/docs/img website/static/media; then
+            echo "::warning::The screenshots haven't changed since $previous. Run website/scripts/screenshots.ps1 before the next release."
+          fi
+          node website/scripts/version-docs.mjs "$VERSION" --from "$tagged/website"
+      - name: Commit to main
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -e
+          git add website/versioned_docs website/versioned_sidebars website/versions.json
+          if git diff --cached --quiet; then
+            echo "Docs version $VERSION is already published."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Docs for Gauntlet $VERSION"
+          git push origin HEAD:main

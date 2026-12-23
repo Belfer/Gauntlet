@@ -1,8 +1,22 @@
-// The Gauntlet website (https://belfer.github.io/Gauntlet/): home page, downloads, docs and
-// tutorials. Built and deployed to GitHub Pages by .github/workflows/site.yml. The download
-// page lists the GitHub releases (scripts/fetch-releases.mjs runs before every build).
+// The Gauntlet website (https://belfer.github.io/Gauntlet/): home page, downloads, docs,
+// tutorials and a page per demo. Built and deployed to GitHub Pages by
+// .github/workflows/site.yml. The download page lists the GitHub releases
+// (scripts/fetch-releases.mjs runs before every build).
+//
+// The docs are versioned: every full release freezes docs/ as versioned_docs/version-<v>/
+// (scripts/version-docs.mjs, run by the release workflow), and the site shows the released
+// versions only, newest first, with a dropdown for the older ones. docs/ is the next version:
+// preview it with GAUNTLET_DOCS_NEXT=1 (npm run start:next), where it's under /docs/next.
 
+const fs = require('fs');
+const path = require('path');
 const { themes } = require('prism-react-renderer');
+const { DEMOS } = require('./src/data/demos');
+
+const versionsFile = path.join(__dirname, 'versions.json');
+const versions = fs.existsSync(versionsFile) ? JSON.parse(fs.readFileSync(versionsFile, 'utf8')) : [];
+const released = versions.length > 0;
+const showNext = !released || process.env.GAUNTLET_DOCS_NEXT === '1' || process.env.npm_lifecycle_event === 'start:next';
 
 const repo = 'https://github.com/Belfer/Gauntlet';
 
@@ -38,6 +52,10 @@ module.exports = {
         docs: {
           routeBasePath: 'docs',
           sidebarPath: './sidebars.js',
+          includeCurrentVersion: showNext,
+          versions: showNext
+            ? { current: released ? { label: 'Next', path: 'next', banner: 'unreleased' } : { label: 'Unreleased' } }
+            : {},
         },
         blog: false,
         theme: { customCss: ['./src/css/palette.css', './src/css/custom.css'] },
@@ -77,7 +95,10 @@ module.exports = {
           { to: '/docs/tutorials/first-project', label: 'Tutorials', position: 'left' },
           { to: '/docs/scripting/overview', label: 'Scripting', position: 'left' },
           { to: '/download', label: 'Download', position: 'left' },
-          { to: '/gilded-sin', label: 'Gilded Sin', position: 'left' },
+          DEMOS.length === 1
+            ? { to: DEMOS[0].to, label: DEMOS[0].title, position: 'left' }
+            : { type: 'dropdown', label: 'Demos', position: 'left', items: DEMOS.map((d) => ({ to: d.to, label: d.title })) },
+          { type: 'docsVersionDropdown', position: 'right', dropdownActiveClassDisabled: true },
           { href: repo, label: 'GitHub', position: 'right' },
         ],
       },
@@ -87,7 +108,7 @@ module.exports = {
             title: 'Get started',
             items: [
               { label: 'Download', to: '/download' },
-              { label: 'Play Gilded Sin', to: '/gilded-sin' },
+              ...DEMOS.map((d) => ({ label: `Play ${d.title}`, to: d.to })),
               { label: 'Installing', to: '/docs/getting-started/install' },
               { label: 'Your first project', to: '/docs/tutorials/first-project' },
             ],

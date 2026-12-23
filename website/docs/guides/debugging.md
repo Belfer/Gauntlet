@@ -5,6 +5,8 @@ sidebar_label: Debugging scripts
 
 The editor has its own script editor and a debugger for Wren. You can write and fix a script, set breakpoints, step through it line by line, and look at its variables while the game waits. Both are built on ImWren, a Wren editor and debugger library for Dear ImGui.
 
+![The script debugger paused at a breakpoint, with the call stack and the local variables](../img/debugger.jpg)
+
 ## The Script Editor
 
 Open it with **Ctrl + 6** or View > Script Editor.

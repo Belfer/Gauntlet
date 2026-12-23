@@ -1,3 +1,4 @@
+/// @values
 foreign class TextureFormat {
     construct new(i) {}
     
@@ -5,6 +6,7 @@ foreign class TextureFormat {
     foreign static rgba8_unorm
 }
 
+/// @values
 foreign class GeomTopology {
     construct new(i) {}
     
@@ -14,6 +16,7 @@ foreign class GeomTopology {
     foreign static triangles
 }
 
+/// @values
 foreign class FaceCull {
     construct new(i) {}
     
@@ -22,6 +25,7 @@ foreign class FaceCull {
     foreign static ccw
 }
 
+/// @values
 foreign class ShaderType {
     construct new(i) {}
     
@@ -32,6 +36,7 @@ foreign class ShaderType {
     foreign static compute
 }
 
+/// @values
 foreign class ClearFlags {
     construct new(i) {}
     
@@ -40,6 +45,7 @@ foreign class ClearFlags {
     foreign static stencil
 }
 
+/// @values
 foreign class ValueType {
     construct new(i) {}
     
@@ -54,6 +60,7 @@ foreign class ValueType {
     foreign static float32
 }
 
+/// @values
 foreign class UsageFlags {
     construct new(i) {}
     
@@ -62,6 +69,7 @@ foreign class UsageFlags {
     foreign static dynamic
 }
 
+/// @values
 foreign class BindFlags {
     construct new(i) {}
     
@@ -70,6 +78,7 @@ foreign class BindFlags {
     foreign static uniform
 }
 
+/// @values
 foreign class CpuAccessFlags {
     construct new(i) {}
     
@@ -79,8 +88,11 @@ foreign class CpuAccessFlags {
 }
 
 class Graphics {
+    /// The GPU, as its driver names it, such as `"NVIDIA GeForce RTX 2070"` or `"virgl"`. The demo uses it to pick a quality preset on first launch.
     foreign static deviceName                  // the GPU, as its driver names it
+    /// The colour buffer's format, a `TextureFormat`.
     foreign static getColorBufferFormat()
+    /// The depth buffer's format, a `TextureFormat`.
     foreign static getDepthBufferFormat()
     
     /*foreign static createCubemap(cubemap)
@@ -108,35 +120,48 @@ class Graphics {
     foreign static drawScreen(shaderId, textureId)
     foreign static drawSkybox(shaderId, cubemapId, view, proj)*/
 
+    /// Draws a line from `a` to `b` (`Vec3`) for `lifespan` seconds. `color` is a packed 32-bit number, such as `0xFFFFFFFF` for white. Pipelines draw debug lines with `RenderContext.drawGizmos()`.
     foreign static debugLine(a, b, color, lifespan)
 }
 
 // Screen-space UI on a 720 px high canvas (width follows the aspect ratio). Drawn over the game, not ImGui.
 class UI {
+    /// The canvas width.
     foreign static width
+    /// The canvas height, 720.
     foreign static height
+    /// A filled rectangle.
     foreign static rect(x, y, w, h, color)
+    /// Text with a soft drop shadow. `align` is 0 for left of `x`, 1 for centred on `x`, 2 for right of `x`.
     foreign static text(text, x, y, size, color, align) // align: 0 left, 1 centre, 2 right
+    /// How wide `text` is at `size`.
     foreign static textWidth(text, size)
     // Icon fonts (button prompts and the like): bakes these codepoints of a .ttf into the UI
     // atlas and returns the font's number for icon(). Register icons at start-up.
+    /// Bakes the listed codepoints of a TrueType icon font (button prompts and the like) into the UI atlas and returns the font's number, or -1 if it can't be read. Calling it again with the same path adds glyphs. The atlas is rebuilt each time, so register icons at start-up.
     foreign static iconFont(path, codepoints)
     // One registered glyph, centred on (x, y), size units tall.
+    /// One registered glyph, centred on `(x, y)` and `size` tall.
     foreign static icon(font, codepoint, x, y, size, color)
+    /// Projects a world position with the game camera onto the canvas. Returns a `Vec3(x, y, w)`; `w` of 0 or less means the point is behind the camera.
     foreign static worldToScreen(position)              // Vec3(x, y, w), w <= 0 means behind the camera
 }
 
 class Particles {
+    /// Spawns `count` particles at `position` (`Vec3`). Each moves at `velocity` (`Vec3`) plus a random offset of up to `spread` in every direction. Colour and alpha fade from `color` to `colorEnd` (`Vec4`), and size shrinks to half over `life` seconds. `gravity` is in m/s², negative pulls down. `additive` is a Bool.
     foreign static emit(position, velocity, spread, count, color, colorEnd, size, life, gravity, additive)
+    /// Removes every particle.
     foreign static clear()
 }
 
+/// @internal
 foreign class Shader {
     construct new() { }
 
     foreign source
 }
 
+/// @internal
 foreign class Texture {
     construct new() { }
 }
@@ -144,76 +169,113 @@ foreign class Texture {
 // A material: a shader plus values for the properties it declares with "#pragma property".
 // Material.new(shaderPath) makes one in memory; Material.load(path) opens a .material asset.
 foreign class Material {
+    /// A new material in memory for the shader at `shaderPath`, with the shader's default values.
     construct new(shaderPath) {}
+    /// Opens a `.material` asset.
     foreign static load(path)
 
+    /// Sets a float property.
     foreign setFloat(name, value)
-    foreign setColor(name, value)                       // Vec4 rgba
-    foreign setVector(name, value)                      // Vec4
+    /// Sets a colour property, a `Vec4` (r, g, b, a).
+    foreign setColor(name, value)
+    /// Sets a vector property, a `Vec4`.
+    foreign setVector(name, value)
+    /// Reads a float property.
     foreign getFloat(name)
-    foreign isValid                                     // false if the shader didn't load
+    /// `false` if the shader didn't load.
+    foreign isValid
 }
 
 // Which renderers RenderContext.drawRenderers draws.
 class RenderQueue {
+    /// Every renderer.
     static all { 0 }
-    static geometry { 1 }                               // opaque materials
-    static translucent { 2 }                            // blended materials, drawn after the sky
+    /// Opaque materials.
+    static geometry { 1 }
+    /// Blended materials, drawn after the sky.
+    static translucent { 2 }
 }
 
 // The camera a pipeline is rendering.
 foreign class RenderCamera {
+    /// The camera's width in pixels.
     foreign width
+    /// The camera's height in pixels.
     foreign height
+    /// The camera's position, a `Vec3`.
     foreign position
-    foreign isSceneView                                 // the editor's scene view
+    /// Whether this is the editor's Scene view, not the game.
+    foreign isSceneView
 }
 
 // What a render pipeline can do for one camera. Render textures are numbers; null is the camera's target.
 // Scenes render into linear HDR, so a pipeline ends with a pass that tonemaps into the camera's target.
 class RenderContext {
-    foreign static temporary(scale, hdr)                // a render texture for this camera only
+    //! Targets
+    /// A render texture for this camera only, `scale` times the camera's size (1 is full size, 0.5 half). `hdr` is a Bool. Returns its number.
+    foreign static temporary(scale, hdr)
+    /// A render texture's width. `null` for the camera's target.
     foreign static width(texture)
+    /// A render texture's height.
     foreign static height(texture)
-    foreign static depth(texture)                       // the depth buffer drawing into texture uses (null: the camera's), for setGlobalTexture; null if it can't be read
-    foreign static setTarget(texture)                   // also sets the viewport
+    /// The depth buffer that drawing into `texture` uses, for `setGlobalTexture`. `null` for the camera's target. Full-size render textures share the camera's depth; smaller ones have their own of the same size, so a scene drawn at a lower render scale still has a depth buffer to read. Returns `null` when there is none to read: the game window's own depth can't be read, so draw the scene into a render texture first.
+    foreign static depth(texture)
+    /// Draws into `texture` from now on, and sets the viewport to it.
+    foreign static setTarget(texture)
+    /// Clears the target to `color` (`Vec4`), and its depth too if `depth` is `true`.
     foreign static clear(color, depth)
-    foreign static clearBackground()                    // the scene's background colour, and depth
+    /// Clears the target to the scene's background colour, and clears depth.
+    foreign static clearBackground()
 
-    foreign static drawShadows()                        // torch shadow maps; call before drawing lit geometry
-    foreign static drawShadows(lights, faceSize, soft)  // the same, for the nearest lights (0 to 4; 0: none), faces 128 to 1024 px, soft or hard edges
-    // The shadow pass step by step, for pipelines that pick their own casters:
-    //   context.beginShadows(512)
-    //   var casters = context.shadowCasters(context.viewPosition, 2) // [light, strength, light, strength...]
-    //   for (slot in 0...casters.count / 2) {
-    //       context.setShadowCaster(slot, casters[slot * 2], casters[slot * 2 + 1])
-    //       for (face in 0...6) context.drawShadowFace(slot, face)
-    //   }
-    //   context.endShadows(true)
-    // Finding the lights and culling what each face draws happen in the engine.
-    foreign static viewPosition                         // the camera's position
-    foreign static beginShadows(faceSize)               // binds and clears the shadow atlas
-    foreign static shadowCasters(position, count)       // the nearest lights (at most 4) and how strongly each casts
-    foreign static setShadowCaster(slot, light, strength) // the light that casts into atlas row slot (0 to 3)
-    foreign static drawShadowFace(slot, face)           // one cube face (0 to 5: +X -X +Y -Y +Z -Z)
-    foreign static endShadows(soft)                     // sends the casters to the lit shaders; rebinds the last target
+    //! Drawing
+    /// Renders the torch shadow maps. Call it before drawing lit geometry.
+    foreign static drawShadows()
+    /// The same, at a quality you choose: shadows for the `lights` nearest the camera (0 to 4; 0 turns them off), each cube face `faceSize` pixels square (128 to 1024), with soft or hard edges. The defaults are 4, 512 and `true`. Lower them for slower machines.
+    foreign static drawShadows(lights, faceSize, soft)
+    /// Sets up the camera's view and projection for drawing the scene.
     foreign static setupCamera()
-    foreign static drawRenderers(queue, layerMask, material) // material: null, or one to draw them all with
+    /// Draws the mesh renderers in `queue` (a `RenderQueue` value) whose `layers` share a bit with `layerMask`. `material` is `null` to draw each with its own material, or a `Material` to draw them all with.
+    foreign static drawRenderers(queue, layerMask, material)
+    /// Draws the sky.
     foreign static drawSky()
+    /// Draws the particles.
     foreign static drawParticles()
-    foreign static drawGizmos()                         // debug lines
+    /// Draws debug lines.
+    foreign static drawGizmos()
 
-    foreign static setGlobalTexture(name, texture)      // sampled by name in blit shaders: a render texture, or a depth buffer from depth()
-    foreign static blit(source, target, material)       // fullscreen pass; the shader samples "Source"
+    //! Shadow steps
+    // drawShadows() step by step, for pipelines that pick their own casters. Finding the lights
+    // and culling what each face draws happen in the engine.
+    /// The camera's position, a `Vec3`.
+    foreign static viewPosition
+    /// Sizes the shadow atlas to `faceSize` pixels per cube face (128 to 1024), binds it and clears it. Call it every frame, even with no casters, so last frame's shadows are gone.
+    foreign static beginShadows(faceSize)
+    /// The `count` lights (at most 4) nearest `position` that cast shadows, as a flat list `[light, strength, light, strength, ...]`. `strength` fades a light's shadow out as it leaves the set, so shadows don't pop.
+    foreign static shadowCasters(position, count)
+    /// Makes `light` the caster in atlas row `slot` (0 to 3), and finds the renderers in its range.
+    foreign static setShadowCaster(slot, light, strength)
+    /// Draws one cube face (0 to 5: +X, -X, +Y, -Y, +Z, -Z) of the light in `slot`, culling renderers outside that face.
+    foreign static drawShadowFace(slot, face)
+    /// Sends the casters to the lit shaders, with soft or hard edges, and rebinds the last target.
+    foreign static endShadows(soft)
+
+    //! Full-screen passes
+    /// Makes a render texture, or a depth buffer from `depth`, available to blit shaders under `name`. A shader samples it by declaring `#pragma property <name> texture black`.
+    foreign static setGlobalTexture(name, texture)
+    /// Draws a full-screen pass with `material` into `target`. The shader samples `source` as `Source`. Does nothing if `material` is `null`. A blit draws without depth, so it can read the depth buffer of the target it draws into.
+    foreign static blit(source, target, material)
 }
 
 // Extend this to write a render pipeline, and name the class in the game settings ("Render Pipeline").
 // The engine creates it with new() and calls render(context, camera) for every camera, each frame.
 class RenderPipeline {
+    /// Your pipeline needs a constructor with no arguments, `construct new()`. Make materials here.
     construct new() {}
+    /// Draws one camera. `context` is the `RenderContext` class; `camera` is a `RenderCamera`.
     render(context, camera) {}
 }
 
+/// @internal
 foreign class Mesh {
     construct new() { }
 }

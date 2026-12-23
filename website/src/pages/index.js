@@ -4,33 +4,16 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import DownloadButton from '@site/src/components/DownloadButton';
 import { latestRelease } from '@site/src/lib/releases';
+import { DEMOS } from '@site/src/data/demos';
 import styles from './index.module.css';
 
 const FEATURES = [
-  {
-    title: 'An editor for the whole game',
-    text: 'Scene view with gizmos and picking, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play.',
-  },
-  {
-    title: 'Scripted in Wren',
-    text: 'Gameplay, menus, the camera and even the render pipeline are Wren classes. Save a script and it reloads.',
-  },
-  {
-    title: 'A real script debugger',
-    text: 'Breakpoints, stepping, the call stack and every variable, while the game waits. Hover a name to see its value.',
-  },
-  {
-    title: 'GameObjects from scripts',
-    text: 'Mark a getter with #!property and it becomes a field in the inspector. A .gameobject asset sets its own defaults, the way a material does for a shader.',
-  },
-  {
-    title: 'Materials from shaders',
-    text: 'A shader declares its properties in comments; the inspector shows a slider, colour or texture slot for each, and scripts can change them per object.',
-  },
-  {
-    title: 'Ship it',
-    text: 'File > Package Game copies the player, your assets and settings into a folder and zips it. No compiler needed.',
-  },
+  { title: 'An editor for the whole game', text: 'Scene view, hierarchy, inspector, assets, console and profiler, with undo for every edit. F5 plays.' },
+  { title: 'Scripted in Wren', text: 'Gameplay, menus, the camera and the render pipeline are scripts. Save one and it reloads.' },
+  { title: 'A real script debugger', text: 'Breakpoints, stepping, the call stack and every variable, while the game waits.' },
+  { title: 'GameObjects from scripts', text: 'Mark a getter #!property and it becomes an inspector field.' },
+  { title: 'Materials from shaders', text: 'A shader declares its properties; the inspector shows a slider, colour or texture for each.' },
+  { title: 'Ship it', text: 'File > Package Game makes a folder and a zip for players. No compiler needed.' },
 ];
 
 const FLOW = ['Project', 'Scene', 'GameObject', 'Wren script', 'Play', 'Package'];
@@ -116,21 +99,20 @@ export default function Home() {
           ))}
         </section>
 
-        <section className={styles.shot}>
-          <img
-            src={useBaseUrl('/media/debugger.jpg')}
-            alt="The script debugger paused at a breakpoint, with the call stack and the local variables"
-            loading="lazy"
-          />
-        </section>
-
         <section className={styles.closing}>
-          <h2>Gilded Sin, the sample game</h2>
-          <p>
-            Every download comes with Gilded Sin: a top-down dungeon crawler with three heroes and three levels, inspired by
-            the arcade classic the engine is named after. Open it in the editor, play it, and take it apart: the heroes,
-            skeletons, items, camera and HUD are all Wren scripts.
-          </p>
+          <h2>Made with Gauntlet</h2>
+          <p>Every download comes with the demos below as projects to open, play and take apart.</p>
+          <div className={styles.demos}>
+            {DEMOS.map((d) => (
+              <Link key={d.slug} to={d.to} className={styles.demo}>
+                <img src={useBaseUrl(d.image)} alt="" width="1280" height="720" loading="lazy" />
+                <span className={styles.demoText}>
+                  <strong>{d.title}</strong>
+                  {d.tagline}
+                </span>
+              </Link>
+            ))}
+          </div>
           <div className={styles.buttons}>
             <DownloadButton className={styles.primary} />
             <Link className={styles.secondary} to="/docs">

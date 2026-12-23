@@ -27,7 +27,7 @@ On Linux, **Open project...** doesn't show a file dialog yet. Open a project fro
 
 ## The main window
 
-![The editor with the Gilded Sin sample open](/media/editor.jpg)
+![The editor with the Gilded Sin sample open](../img/editor.jpg)
 
 The default layout puts the hierarchy on the left, the inspector on the right, the assets and console along the bottom, and the Scene, Game and Script Editor panels sharing the middle. Every panel can be dragged by its tab and docked somewhere else. **View > Reset layout** puts them back and reopens the Scene, Game, Inspector, Assets and Console panels.
 
