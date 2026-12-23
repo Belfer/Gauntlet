@@ -599,6 +599,13 @@ void Network::Configure(int argc, char** argv)
 	}
 }
 
+void Network::StartWith(bool host, const String& joinAddress)
+{
+	s_argHost = host;
+	s_argJoin = host ? String() : joinAddress;
+	s_argPending = host || !joinAddress.empty();
+}
+
 void Network::Initialize()
 {
 	Data::Declare<String>("Network Transport", "lan", DataTarget::GAME, "How machines talk in a network game: \"lan\" (UDP on the local network).");

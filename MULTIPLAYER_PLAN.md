@@ -428,5 +428,13 @@ About 4–5 weeks.
       `Network.replay(peer)`, `Network.forget(netId)`, `Network.find(netId)`, and `Scene.serial`.
       Coins, potions and keys on the floor are thrown again from where they lie. Not caught up:
       the archer's ammo until the next shot, and a level the host is training in.
+- [x] Editor: Play with more than one window, for trying a network game. The button beside
+      Play sets how many copies run (1 to 4): the editor's Game view and the rest as the game
+      runs, each in its own window placed down the right of the screen (`GAUNTLET_WINDOW`).
+      Online (the default) the editor's game hosts and the windows join it; extra arguments go
+      to each window (`--net-overlay` by default). Stop, or closing the editor, closes them.
+      Editor settings "Play Windows", "Play Online", "Play Window Arguments". Engine:
+      `Network::StartWith`. Gilded Sin's title goes straight to a game hosted or joined outside
+      its menu (`--host`, `--join`, or the editor).
 - [ ] Phase 1, step 5, still to do: achievements and progress for clients (only the host's save
       counts now).

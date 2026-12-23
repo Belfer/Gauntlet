@@ -693,8 +693,10 @@ class Director {
             fullscreen(Vec4.new(0.6, 0.35, 1, k * k * 0.25))
 
         } else if (__state == "title") {
-            updateTitle()
-            drawTitle()
+            if (!adoptSession()) {
+                updateTitle()
+                drawTitle()
+            }
 
         } else if (__state == "select") {
             if (Online.puppet) {
@@ -1718,6 +1720,8 @@ class Director {
             __clientState = null
             // Until the host's first word: if its run is under way, this machine loads its level.
             __fresh = true
+            // Joined from the command line (--join), not the menu: this machine's player sits down.
+            if (!Players.list.any {|p| p.isLocal }) Players.join(Input.keyboardMouse)
         }
         Network.onJoinFailed {|peer, reason|
             System.print("Couldn't join: %(reason)")
@@ -1733,6 +1737,27 @@ class Director {
         Network.onPeerLeft {|peer, reason|
             if (Network.isServer) toast("A player left (%(reason))")
         }
+    }
+
+    // A game hosted or joined from the command line (--host, --join), or by the editor's Play
+    // with more than one window: the title goes straight to it, as Online > Host or Join would.
+    static adoptSession() {
+        if (Network.isActive && Network.isServer) {
+            System.print("Hosting an online game (started outside the menu)")
+            startParty(Input.keyboardMouse)
+            __askTrain = false
+            __trainOnly = false
+            __state = "select"
+            __t = 0
+            return true
+        }
+        if (Network.isJoining) {
+            __address = "the host"
+            __state = "joining"
+            __t = 0
+            return true
+        }
+        return false
     }
 
     // Back to playing alone, on the title screen.

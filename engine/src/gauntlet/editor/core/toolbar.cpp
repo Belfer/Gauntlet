@@ -16,6 +16,7 @@
 #include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/views/package_view.hpp"
 #include "gauntlet/editor/core/packager.hpp"
+#include "gauntlet/editor/core/play_windows.hpp"
 #include "gauntlet/editor/core/projects.hpp"
 #include "gauntlet/editor/core/asset_migration.hpp"
 #include <gauntlet/engine/core/resource.hpp>
@@ -149,6 +150,7 @@ static void TogglePlay()
 		InputMap::LoadProject(); // a fresh map and no players for each run
 		GAUNTLET_LOGI("Play: {}", SceneName(CurrentScene()));
 		GameView::OnPlay();
+		PlayWindows::Start();
 		show_game = true;
 	}
 	else
@@ -157,6 +159,7 @@ static void TogglePlay()
 		paused = false;
 		GameView::OnStop();
 		Audio::StopAll();
+		PlayWindows::Stop();
 		Network::Leave(); // a game hosted or joined from this run ends with it
 		InputMap::LoadProject();
 		ReloadAll(false);
@@ -269,6 +272,7 @@ void Toolbar::Initialize()
 		Data::Declare<bool>(String("Toolbar Show ") + name, shown, DataTarget::EDITOR, String("Whether the ") + what + " panel is open.");
 	};
 	Data::Declare<float>("Toolbar UI Scale", 1.0f, DataTarget::EDITOR, "The size of the editor's text and widgets (View > UI scale).");
+	PlayWindows::Initialize();
 	panel("Types", false, "Types");
 	panel("Game", true, "Game");
 	panel("Scene", true, "Scene");
@@ -365,6 +369,7 @@ ImFont* Toolbar::GetLargeIconFont()
 
 void Toolbar::Shutdown()
 {
+	PlayWindows::Stop(); // the windows Play launched close with the editor
 	Window::SetCloseGuard(nullptr);
 	ImPlot::DestroyContext();
 
@@ -696,7 +701,8 @@ static void PlayBar(float menusEnd)
 	// The open scene, as an asset field like the inspector's: click to pick another, or drop one.
 	const char* modified = IsSceneModified() ? " *" : nullptr;
 	const float sceneW = std::clamp(AssetPicker::FieldWidth(CurrentScene(), modified), h * 6.0f, h * 14.0f);
-	const float groupW = buttonW * 3 + 2 * 3 + 12 + sceneW;
+	const float windowsW = h * 1.9f;
+	const float groupW = buttonW * 3 + 2 * 3 + windowsW + 2 + 12 + sceneW;
 	const float x = Math::Max(menusEnd + 24.0f, std::round((ImGui::GetWindowWidth() - groupW) * 0.5f));
 	ImGui::SetCursorPosX(x);
 
@@ -707,6 +713,27 @@ static void PlayBar(float menusEnd)
 		paused = !paused;
 	if (BarButton(ICON_FA_STEP_FORWARD "##step", "Next frame (F7)", false, playing && paused))
 		next_frame = true;
+
+	// How many copies Play runs (PlayWindows): a click opens the settings.
+	{
+		const int count = PlayWindows::GetCount();
+		char label[32];
+		snprintf(label, sizeof(label), ICON_FA_DESKTOP " %d##windows", count);
+		ImGui::BeginDisabled(playing);
+		ImGui::PushStyleColor(ImGuiCol_Button, count > 1 ? ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive) : ImVec4(0, 0, 0, 0));
+		if (ImGui::Button(label, ImVec2(windowsW, h)))
+			ImGui::OpenPopup("##playwindows");
+		ImGui::PopStyleColor();
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip(count > 1 ? "Play runs %d copies of the game: the editor's and %d in their own windows. Click to change" : "Play runs one copy of the game. Click to run more, for a network game", count, count - 1);
+		if (ImGui::BeginPopup("##playwindows"))
+		{
+			PlayWindows::DrawSettings();
+			ImGui::EndPopup();
+		}
+		ImGui::SameLine(0, 2);
+	}
 
 	ImGui::SameLine(0, 12);
 	AssetPicker::FieldOptions options;

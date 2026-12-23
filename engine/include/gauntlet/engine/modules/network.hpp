@@ -31,6 +31,9 @@ public:
 	static void RegisterTransport(const String& name, TransportFactory factory);
 
 	static void Configure(int argc, char** argv);
+	// Hosts (host) or joins joinAddress at the next Poll, as --host and --join do: for the
+	// editor's Play, which has no command line of its own.
+	static void StartWith(bool host, const String& joinAddress);
 	// Declares the settings, then hosts or joins as the command line asked.
 	static void Initialize();
 	static void Shutdown();

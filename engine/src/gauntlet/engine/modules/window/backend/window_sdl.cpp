@@ -142,8 +142,21 @@ bool Window::Create()
 		height = 600;
 	}
 
+	// GAUNTLET_WINDOW=x,y,width,height places the window (the editor's extra Play windows).
+	int x = SDL_WINDOWPOS_CENTERED, y = SDL_WINDOWPOS_CENTERED;
+	const char* place = getenv("GAUNTLET_WINDOW");
+	int px, py, pw, ph;
+	const bool placed = place && sscanf(place, "%d,%d,%d,%d", &px, &py, &pw, &ph) == 4 && pw > 0 && ph > 0;
+	if (placed)
+	{
+		x = px;
+		y = py;
+		width = pw;
+		height = ph;
+	}
+
 	Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
-	if (!startScreen)
+	if (!startScreen && !placed)
 		flags |= SDL_WINDOW_MAXIMIZED;
 #if defined __arm__
 	// On the Pi the game owns the display.
@@ -171,7 +184,7 @@ bool Window::Create()
 
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, version[0]);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, version[1]);
-		g_window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
+		g_window = SDL_CreateWindow(title.c_str(), x, y, width, height, flags);
 		if (g_window)
 		{
 			g_context = SDL_GL_CreateContext(g_window);
