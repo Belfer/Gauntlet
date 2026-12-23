@@ -1,4 +1,5 @@
 #include "gauntlet/engine/core/file.hpp"
+#include <cstring>
 
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/guard.hpp"
@@ -233,6 +234,15 @@ String File::GetUserDataDir(const String& appName)
 	return Generic(path);
 }
 
+String File::FileNameFromTitle(const String& title)
+{
+	String name;
+	for (char c : title)
+		if (c != ' ' && c != '\t' && !strchr("<>:\"/\\|?*", c))
+			name += c;
+	return name.empty() ? String("Game") : name;
+}
+
 void File::SetSaveFolder(const String& gameName)
 {
 	String savePath;
@@ -242,7 +252,7 @@ void File::SetSaveFolder(const String& gameName)
 	// With no project open (the start screen), the editor's own per-user folder.
 	savePath = s_projectFile.empty() ? GetUserDataDir("Gauntlet Editor") : GetProjectDir() + "/user";
 #else
-	savePath = GetUserDataDir(gameName);
+	savePath = GetUserDataDir(FileNameFromTitle(gameName));
 #endif
 
 	std::error_code ec;

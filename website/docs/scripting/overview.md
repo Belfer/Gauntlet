@@ -3,13 +3,13 @@ title: Scripting overview
 sidebar_label: Overview
 ---
 
-Gameplay in Gauntlet is written in [Wren](https://wren.io), a small class-based scripting language. The engine runs your scripts in one Wren VM, calls them every frame, and gives them its API through eight engine modules. The Dungeon sample is written this way: its player, enemies, items, camera, HUD, level flow and render pipeline are all Wren.
+Gameplay in Gauntlet is written in [Wren](https://wren.io), a small class-based scripting language. The engine runs your scripts in one Wren VM, calls them every frame, and gives them its API through eight engine modules. The Gilded Sin sample is written this way: its player, enemies, items, camera, HUD, level flow and render pipeline are all Wren.
 
 This page covers how scripts are found and run. For GameObject classes and their editable properties, see [GameObjects](gameobjects.md). For every class and method, see the API reference, starting with [framework](api/framework.md).
 
 ## Where scripts live
 
-A script is any `.wren` file in the project's `assets/` folder, in any subfolder. Dungeon keeps `game.wren` at the top of `assets/` and the rest in `assets/Scripts/`.
+A script is any `.wren` file in the project's `assets/` folder, in any subfolder. Gilded Sin keeps `game.wren` at the top of `assets/` and the rest in `assets/Scripts/`.
 
 When the scripts load, the engine compiles every `.wren` file under `assets/`. Each file is a Wren module named after the file, without its folder or extension: `assets/Scripts/gamestate.wren` is the module `gamestate`. So:
 
@@ -72,7 +72,7 @@ class Game {
 }
 ```
 
-Dungeon's `game.wren` is a good example. Its `init()` sets up its own static classes (game state, sound effects, effects, the level director), and its `update()` hands over to the director:
+Gilded Sin's `game.wren` is a good example. Its `init()` sets up its own static classes (game state, sound effects, effects, the level director), and its `update()` hands over to the director:
 
 ```wren
 import "gamestate" for GameState
@@ -111,7 +111,7 @@ Each frame the engine:
 4. switches scene, if a script asked for one with `Scene.load(path)`;
 5. draws the frame (through the render pipeline), then calls `Game.render()`.
 
-Game UI drawn with `UI.rect` and `UI.text` goes on top of the scene. Dungeon draws its HUD from `Game.update()`.
+Game UI drawn with `UI.rect` and `UI.text` goes on top of the scene. Gilded Sin draws its HUD from `Game.update()`.
 
 ## GameObjects and their lifecycle
 
@@ -149,7 +149,7 @@ The lifecycle:
 - **`update()`** runs every frame while the game plays. Use `Time.deltaTime` for anything that moves.
 - **`destroy()`** removes the object. It goes at the end of the frame's GameObject updates.
 
-A base class that shouldn't be listed in the editor on its own can say so with `static isAbstract { true }`. Dungeon's `Character` and `Interactable` do this.
+A base class that shouldn't be listed in the editor on its own can say so with `static isAbstract { true }`. Gilded Sin's `Character` and `Interactable` do this.
 
 See [GameObjects](gameobjects.md) for properties, `.gameobject` assets, spawning and components.
 
@@ -167,7 +167,7 @@ None of these work while the game is playing. If you save a script while playing
 
 Reloading loads the scene from its file, so save the scene (Ctrl + S anywhere but the script editor, or File > Save scene) before you reload if you've changed it.
 
-Because the VM is rebuilt, static fields (`__name`) start again from nothing after a reload. They do survive `Scene.load`, which is how Dungeon carries the hero and gold from one level to the next.
+Because the VM is rebuilt, static fields (`__name`) start again from nothing after a reload. They do survive `Scene.load`, which is how Gilded Sin carries the hero and gold from one level to the next.
 
 When a script fails to compile, or fails at run time, the toolbar shows "Script error" and the script editor marks the line. An error while playing also pauses the game. Click "Script error" to open the console and carry on. With "Break on errors" turned on, the debugger stops at the error first; see [Debugging scripts](../guides/debugging.md).
 

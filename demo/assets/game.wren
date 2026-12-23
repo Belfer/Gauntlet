@@ -9,7 +9,7 @@ import "prompts" for Prompts
 
 class Game {
     // Runs before the window opens. The title and window size live in
-    // Dungeon.project (edit them in the editor's Settings panel).
+    // GildedSin.project (edit them in the editor's Settings panel).
     static config() {
         Data.declareInt("Runs Finished", 0, DataTarget.player, "Story runs won. From the third run the captive in the sanctum rises as the demigod.")
         Data.declareBool("Demigod Slain", false, DataTarget.player, "Whether the demigod (the true final boss) has been beaten.")

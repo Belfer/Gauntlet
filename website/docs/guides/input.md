@@ -9,7 +9,7 @@ Several people can play on one computer: each **player** has their own input dev
 
 ## The input map asset
 
-An input map is a JSON file with the `.inputmap` extension anywhere under `assets/`. The **Input Map** project setting names the one the game uses, for example `[assets]/Input/game.inputmap`. Dungeon's is `demo/assets/Input/dungeon.inputmap`.
+An input map is a JSON file with the `.inputmap` extension anywhere under `assets/`. The **Input Map** project setting names the one the game uses, for example `[assets]/Input/game.inputmap`. Gilded Sin's is `demo/assets/Input/dungeon.inputmap`.
 
 ```json
 {

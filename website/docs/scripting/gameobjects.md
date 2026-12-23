@@ -99,7 +99,7 @@ A subclass inherits its base class's properties and can declare one again with t
 
 It returns `null` for a name that no `#!property` declares.
 
-`property` reads the value each time you call it. If you use a value every frame, it's fine to call it every frame. If you need it once, read it in `start()`; Dungeon's torches do this:
+`property` reads the value each time you call it. If you use a value every frame, it's fine to call it every frame. If you need it once, read it in `start()`; Gilded Sin's torches do this:
 
 ```wren
 #!property(type = "float", default = 0.5, min = 0, max = 4, tip = "How far the brightness wanders either way")
@@ -128,7 +128,7 @@ In the editor:
 - **Place one:** drag it into the Scene view or the hierarchy. The object's property values stay linked to the asset until you change them on the object.
 - **Move an object's values into its asset:** select the object and click Apply to asset.
 
-Dungeon's skeletons, chests, torches, pickups and spells all come from the `.gameobject` assets in `assets/GameObjects`. For the scene side of this, see [Scenes and GameObjects](../guides/scenes-and-gameobjects.md).
+Gilded Sin's skeletons, chests, torches, pickups and spells all come from the `.gameobject` assets in `assets/GameObjects`. For the scene side of this, see [Scenes and GameObjects](../guides/scenes-and-gameobjects.md).
 
 ## Spawning objects
 
@@ -141,13 +141,13 @@ var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
 bolt.transform.position = muzzle
 ```
 
-`GameObject.create(Class)` creates an object of a class with no asset behind it. Its components start with their default values, and its properties are the script's defaults. Dungeon makes its camera this way:
+`GameObject.create(Class)` creates an object of a class with no asset behind it. Its components start with their default values, and its properties are the script's defaults. Gilded Sin makes its camera this way:
 
 ```wren
 _cam = GameObject.create(ThirdPersonCamera)
 ```
 
-Both return the new object, so you can call your own methods on it straight away. Dungeon's pickups use a static helper that loads the asset and then sets the object up:
+Both return the new object, so you can call your own methods on it straight away. Gilded Sin's pickups use a static helper that loads the asset and then sets the object up:
 
 ```wren
 static spawn(kind, position, velocity, ground) {
@@ -166,9 +166,9 @@ Objects spawned while playing in the editor are gone when you stop, because stop
 
 ## Finding objects
 
-There is no lookup by name or by class in the API. Two patterns cover what Dungeon needs.
+There is no lookup by name or by class in the API. Two patterns cover what Gilded Sin needs.
 
-**Keep your own lists.** Objects add themselves in `start()`, and a static class holds the lists. Dungeon's `GameState` does this; levers find the gates they open by name:
+**Keep your own lists.** Objects add themselves in `start()`, and a static class holds the lists. Gilded Sin's `GameState` does this; levers find the gates they open by name:
 
 ```wren
 class GameState {
@@ -221,7 +221,7 @@ The usual style is to keep what `addComponent` returns in a field and give it a 
 
 The component classes are `Transform`, `MeshFilter`, `MeshRenderer`, `Collider`, `RigidBody`, `CharacterController`, `Animator`, `Camera`, `Light`, `AudioSource`, `AudioListener`, `Attributes` and `Spline`. What each one lets a script do is in the [framework reference](api/framework.md); for what they do in the engine, see [Components](../guides/components.md).
 
-Some examples from Dungeon:
+Some examples from Gilded Sin:
 
 ```wren
 // Move with the character controller

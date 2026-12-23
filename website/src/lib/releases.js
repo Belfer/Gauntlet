@@ -14,10 +14,10 @@ export const PLATFORMS = [
   { id: 'linux', label: 'Linux', detail: 'x86-64, X11', match: /^Gauntlet-.*-linux-x64\.tar\.gz$/ },
 ];
 
-// The Dungeon game, packaged and ready to play (build.yml packages it next to the engine).
+// The Gilded Sin game, packaged and ready to play (build.yml packages it next to the engine).
 export const GAME_PLATFORMS = [
-  { id: 'windows', label: 'Windows', detail: 'Windows 10 or 11, 64-bit', match: /^Dungeon-.*-windows-x64\.zip$/ },
-  { id: 'linux', label: 'Linux', detail: 'x86-64, X11, needs SDL2', match: /^Dungeon-.*-linux-x64\.tar\.gz$/ },
+  { id: 'windows', label: 'Windows', detail: 'Windows 10 or 11, 64-bit', match: /^GildedSin-.*-windows-x64\.zip$/ },
+  { id: 'linux', label: 'Linux', detail: 'x86-64, X11, needs SDL2', match: /^GildedSin-.*-linux-x64\.tar\.gz$/ },
 ];
 
 export function gameFor(release, platformId) {

@@ -1503,7 +1503,7 @@ class Director {
         var ty = h * 0.2
         var glow = 0.85 + (__clock * 1.3).sin * 0.15
         UI.text("THE BONE SANCTUM AWAITS", w * 0.5, ty - 30, 20, Vec4.new(0.85, 0.6, 1, a * 0.9), 1)
-        UI.text(Data.getString("Title", "Dungeon", DataTarget.game), w * 0.5, ty, 96, Vec4.new(1, 0.85 * glow, 0.55 * glow, a), 1)
+        UI.text(Data.getString("Title", "Gilded Sin", DataTarget.game), w * 0.5, ty, 96, Vec4.new(1, 0.85 * glow, 0.55 * glow, a), 1)
         UI.rect(w * 0.5 - 220, ty + 118, 440, 1, Vec4.new(0.85, 0.65, 0.35, 0.35 * a))
 
         var items = menuItems

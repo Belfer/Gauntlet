@@ -86,7 +86,7 @@ A point light that shines in every direction from its object's position.
 | Quadratic | 0.01 | Falloff: how much it dims with the square of the distance |
 | Color | white | The light's colour |
 
-How the falloff is used is up to the shader. In the Dungeon sample's lit shaders, the brightness at a distance d is about intensity / (constant + linear × d + quadratic × d²), faded out near the edge of its range. Lowering Linear and Quadratic makes a light reach further.
+How the falloff is used is up to the shader. In the Gilded Sin sample's lit shaders, the brightness at a distance d is about intensity / (constant + linear × d + quadratic × d²), faded out near the edge of its range. Lowering Linear and Quadratic makes a light reach further.
 
 The renderer uses up to 32 lights; any after the first 32 in the scene are left out. The four lights nearest the camera cast soft shadows. The scene view shows a light bulb icon for each light.
 
@@ -123,7 +123,7 @@ Without a RigidBody, a Collider is static level geometry that only moves when yo
 
 ## CharacterController
 
-A capsule that walks: it slides along walls, steps up small ledges and falls with gravity. The Dungeon sample's heroes and skeletons use one. Scripts move it every frame with `moveVector`.
+A capsule that walks: it slides along walls, steps up small ledges and falls with gravity. The Gilded Sin sample's heroes and skeletons use one. Scripts move it every frame with `moveVector`.
 
 | Field | Default | What it is |
 |---|---|---|
@@ -148,7 +148,7 @@ Switching clips crossfades over 0.15 seconds. A second track, the layer, can pla
 
 While an object with an Animator is selected, the scene view draws its bones in green.
 
-Skinned meshes need a shader that reads the bones, such as the Dungeon sample's `SkinnedSimpleLit.shader`.
+Skinned meshes need a shader that reads the bones, such as the Gilded Sin sample's `SkinnedSimpleLit.shader`.
 
 ## AudioListener
 
@@ -164,7 +164,7 @@ A marker for paths. It has no fields yet. The scene view shows a curve icon for 
 
 ## Attributes
 
-A marker the Dungeon sample's characters carry. It has no fields and no section in the Inspector.
+A marker the Gilded Sin sample's characters carry. It has no fields and no section in the Inspector.
 
 ## Icons in the scene view
 

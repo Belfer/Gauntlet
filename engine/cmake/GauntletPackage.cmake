@@ -98,6 +98,9 @@ function (gauntlet_package_project PROJECT_FILE)
 		list (APPEND exclude_args PATTERN "${pattern}" EXCLUDE)
 	endforeach ()
 
+	# Files are named after the title without spaces (File::FileNameFromTitle).
+	string (REGEX REPLACE "[ \t<>:\"/\\|?*]" "" title "${title}")
+
 	install (PROGRAMS "$<TARGET_FILE:Gauntlet>" DESTINATION . RENAME "${title}${CMAKE_EXECUTABLE_SUFFIX}" COMPONENT game)
 	install (DIRECTORY "${project_dir}/assets" DESTINATION . COMPONENT game ${exclude_args})
 	install (FILES "${PROJECT_FILE}" DESTINATION . RENAME "${title}.project" COMPONENT game)

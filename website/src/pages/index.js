@@ -50,7 +50,7 @@ function Gameplay() {
           loop
           playsInline
           preload="metadata"
-          aria-label="Dungeon, the sample game made with Gauntlet: a hero fighting skeletons in a torch-lit crypt"
+          aria-label="Gilded Sin, the sample game made with Gauntlet: a hero fighting skeletons in a torch-lit crypt"
         >
           <source src={mp4} type="video/mp4" />
         </video>
@@ -125,9 +125,9 @@ export default function Home() {
         </section>
 
         <section className={styles.closing}>
-          <h2>Dungeon, the sample game</h2>
+          <h2>Gilded Sin, the sample game</h2>
           <p>
-            Every download comes with Dungeon: a top-down dungeon crawler with three heroes and three levels, inspired by
+            Every download comes with Gilded Sin: a top-down dungeon crawler with three heroes and three levels, inspired by
             the arcade classic the engine is named after. Open it in the editor, play it, and take it apart: the heroes,
             skeletons, items, camera and HUD are all Wren scripts.
           </p>

@@ -1,4 +1,4 @@
-"""Builds the Dungeon demo's levels and the prefabs the gameplay scripts spawn.
+"""Builds the Gilded Sin demo's levels and the prefabs the gameplay scripts spawn.
 
     python demo/tools/levelgen.py
 
@@ -1863,7 +1863,7 @@ def resave(scenes):
         path = os.path.join(ROOT, scene.replace("[assets]/", ""))
         with open(path, "rb") as f:
             before = f.read()
-        r = subprocess.run([exe, os.path.join(ROOT, "..", "Dungeon.project"), "--resave", scene], cwd=os.path.join(ROOT, ".."), capture_output=True, text=True)
+        r = subprocess.run([exe, os.path.join(ROOT, "..", "GildedSin.project"), "--resave", scene], cwd=os.path.join(ROOT, ".."), capture_output=True, text=True)
         with open(path, "rb") as f:
             after = f.read()
         # A script that fails to compile leaves the scene's objects unknown, and the editor then

@@ -3,7 +3,7 @@ title: A tour of the editor
 sidebar_label: Editor tour
 ---
 
-This page walks through what you see when you open the editor. Open the Dungeon sample to follow along: it has something in every panel.
+This page walks through what you see when you open the editor. Open the Gilded Sin sample to follow along: it has something in every panel.
 
 ## The start screen
 
@@ -13,7 +13,7 @@ Run `GauntletEditor` without a project and it opens on the start screen.
 - **Open project...** asks for a `.project` file.
 - **Recent projects** lists the last 12 projects you opened, newest first. Click one to open it. Hover a row to see its path, and click the cross on the right to take it off the list. A project that was moved or deleted shows as "Missing".
 
-The first time you run the editor, the list holds the Dungeon sample.
+The first time you run the editor, the list holds the Gilded Sin sample.
 
 Opening a project starts a new editor window on it and closes the start screen. You can also skip the start screen by passing a project on the [command line](../reference/command-line.md):
 
@@ -27,7 +27,7 @@ On Linux, **Open project...** doesn't show a file dialog yet. Open a project fro
 
 ## The main window
 
-![The editor with the Dungeon sample open](/media/editor.jpg)
+![The editor with the Gilded Sin sample open](/media/editor.jpg)
 
 The default layout puts the hierarchy on the left, the inspector on the right, the assets and console along the bottom, and the Scene, Game and Script Editor panels sharing the middle. Every panel can be dragged by its tab and docked somewhere else. **View > Reset layout** puts them back and reopens the Scene, Game, Inspector, Assets and Console panels.
 

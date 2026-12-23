@@ -35,9 +35,9 @@ The game only gets keyboard and mouse input while the Game panel is focused: cli
 
 Open a script by double-clicking a `.wren` file in the asset browser. See [debugging scripts](../guides/debugging.md).
 
-## The Dungeon sample
+## The Gilded Sin sample
 
-Dungeon reads its controls from its input map (`demo/assets/Input/dungeon.inputmap`, see [input and local players](../guides/input.md)), so they can be changed in the editor.
+Gilded Sin reads its controls from its input map (`demo/assets/Input/dungeon.inputmap`, see [input and local players](../guides/input.md)), so they can be changed in the editor.
 
 | Keyboard and mouse | Gamepad | |
 |---|---|---|

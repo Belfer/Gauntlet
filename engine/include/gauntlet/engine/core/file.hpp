@@ -57,6 +57,10 @@ public:
 	// Editor builds keep it inside the project (<project>/user) instead.
 	static void SetSaveFolder(const String& gameName);
 
+	// A game's title as a file name: no spaces, and none of the characters a file name can't
+	// have ("Gilded Sin" -> "GildedSin"). Names the save folder and a package's files.
+	static String FileNameFromTitle(const String& title);
+
 	static bool Exists(const String& path);
 	static u64 LastWrite(const String& filename);
 	static String GetPath(const String& filename);

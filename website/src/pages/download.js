@@ -92,7 +92,7 @@ export default function Download() {
             </p>
             <PlatformCards release={latestRelease} highlight={platform} />
             <p className={styles.note}>
-              Each download has the editor, the player it packages your games with and the Dungeon sample project.
+              Each download has the editor, the player it packages your games with and the Gilded Sin sample project.
               Gauntlet needs a graphics driver with OpenGL ES 3.0 or newer. See <Link to="/docs/getting-started/install">Installing</Link>.
               {sums && (
                 <>
@@ -139,7 +139,7 @@ export default function Download() {
         <section className={styles.section}>
           <h2>Source code</h2>
           <p>
-            The engine, the editor and the Dungeon sample are on <a href={repo}>GitHub</a>. To build them yourself, see{' '}
+            The engine, the editor and the Gilded Sin sample are on <a href={repo}>GitHub</a>. To build them yourself, see{' '}
             <Link to="/docs/getting-started/build-from-source">Building from source</Link>.
           </p>
         </section>

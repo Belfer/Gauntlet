@@ -1,5 +1,5 @@
 {
-    "Name": "Dungeon",
+    "Name": "Gilded Sin",
     "Engine": "1.0.1",
     "bool": {
         "Demo Unchained": false
@@ -15,6 +15,6 @@
         "Main Scene": "[assets]/main.scene",
         "Package Exclude": "*.fbx;*.png",
         "Render Pipeline": "ForwardPipeline",
-        "Title": "Dungeon"
+        "Title": "Gilded Sin"
     }
 }
