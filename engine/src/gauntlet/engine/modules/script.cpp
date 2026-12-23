@@ -2240,6 +2240,7 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&Scene::RequestLoad), &Scene::RequestLoad>(true, "load(_)");
 			Script::BindFunction<decltype(&Scene::GetCurrentPath), &Scene::GetCurrentPath>(true, "path");
+			Script::BindCFunction(true, "serial", [](WrenVM* vm) { wrenSetSlotDouble(vm, 0, Scene::GetCurrent().GetLoadSerial()); });
 		}
 		Script::EndClass();
 

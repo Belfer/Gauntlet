@@ -460,6 +460,8 @@ void Scene::ForgetNet(GameObjectBase* gameObj)
 void Scene::NumberNetObjects(const String& filename)
 {
 	m_byNetId.clear();
+	static u32 s_loads = 0;
+	m_loadSerial = ++s_loads;
 	u32 hash = 2166136261u;
 	for (char c : filename)
 		hash = (hash ^ static_cast<u8>(c)) * 16777619u;

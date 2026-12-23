@@ -224,7 +224,7 @@ class Captive is SkeletonMinion {
     // Online, on a client: the host's captive is rising. The client plays the rising here (the
     // light, the body he sheds, the drake climbing out); the host sends the rest, as for any
     // character: his clips, the toasts, shakes and sounds, and the warp.
-    #!rpc
+    #!rpc(replay = true)
     netRise_() {
         _rising = true
         _rise = 0

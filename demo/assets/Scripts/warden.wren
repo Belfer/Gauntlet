@@ -95,7 +95,7 @@ class Warden is Enemy {
 
     // --- Online, on a client: the host runs the fight; this shows its act for the boss bar ---
 
-    #!rpc
+    #!rpc(replay = true)
     netAct_(act, phase) {
         _act = act
         _phase = phase

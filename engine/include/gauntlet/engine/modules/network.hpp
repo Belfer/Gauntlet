@@ -68,6 +68,12 @@ public:
 	// To target, or everyone else with NO_PEER. delivery: GameObjectRpcDecl::Delivery (0 reliable,
 	// 1 reliable unordered, 2 unreliable); channel 0..5. False offline or too big.
 	static bool SendRpc(NetPeer target, u8 kind, u8 channel, u8 delivery, const List<u8>& payload);
+	// Host: keeps an RPC just sent to everyone (one marked replay), for this scene load; netId is
+	// its object's (0 for a class's). Replay sends them all again, in order, to a peer that has
+	// loaded the scene late; Forget drops an object's when it goes.
+	static void KeepForReplay(u8 kind, u8 channel, u8 delivery, u32 netId, const List<u8>& payload);
+	static void Replay(NetPeer peer);
+	static void Forget(u32 netId);
 	// The peer whose RPC is running (0 outside one).
 	static NetPeer GetRemoteSender();
 	static void NoteRejected(NetPeer sender, const String& why);

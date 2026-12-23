@@ -110,6 +110,8 @@ class GameObject {
     ///     #!rpc(mode = "any", reliability = "unreliable", callLocal = true, channel = 1)
     ///     hit(damage) { ... }
     ///     ... rpc("hit", [10])
+    ///
+    /// With `replay = true` the host keeps its reliable calls to every machine for the scene, and `Network.replay(peer)` sends them again to a client that loads it late: use it for changes that last, such as a door opening.
     rpc(name) { rpcId(0, name, []) }
     rpc(name, args) { rpcId(0, name, args) }
     /// Calls an `#!rpc` method on this object on one peer (0: every machine).
@@ -195,6 +197,8 @@ foreign class Scene {
     foreign static load(path)
     /// The path of the scene that's loaded.
     foreign static path
+    /// Counts scene loads: it changes with every load, even of the same scene again.
+    foreign static serial
 }
 
 // Components

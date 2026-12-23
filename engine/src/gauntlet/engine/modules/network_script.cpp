@@ -153,6 +153,8 @@ namespace
 		}
 		const Value callLocal = AttrValue(group, "callLocal");
 		decl.callLocal = IS_BOOL(callLocal) && AS_BOOL(callLocal);
+		const Value replay = AttrValue(group, "replay");
+		decl.replay = IS_BOOL(replay) && AS_BOOL(replay);
 		const Value channel = AttrValue(group, "channel");
 		if (IS_NUM(channel))
 			decl.channel = static_cast<u8>(std::clamp(AS_NUM(channel), 0.0, 5.0));
@@ -580,6 +582,8 @@ void NetworkScript::GameObjectRpc(WrenVM* vm)
 		if (!EncodeArgs(args, payload, error))
 			return Abort(vm, base.GetClassName() + "." + signature + ": " + error);
 	}
+	if (decl.replay && target == NO_PEER && Network::IsServer())
+		Network::KeepForReplay(Network::RPC_OBJECT_KIND, decl.channel, static_cast<u8>(decl.delivery), base.GetNetId(), payload);
 	wrenSetSlotDouble(vm, 0, SendOrRunLocally(decl, target, Network::RPC_OBJECT_KIND, payload));
 }
 
@@ -659,6 +663,16 @@ void NetworkScript::BindApi()
 			Script::BindCFunction(true, "ping(_)", [](WrenVM* vm) { wrenSetSlotDouble(vm, 0, Network::GetPing(static_cast<NetPeer>(wrenGetSlotDouble(vm, 1)))); });
 			Script::BindCFunction(true, "address(_)", [](WrenVM* vm) { wrenSetSlotString(vm, 0, Network::GetAddress(static_cast<NetPeer>(wrenGetSlotDouble(vm, 1))).c_str()); });
 			Script::BindCFunction(true, "lastError", [](WrenVM* vm) { wrenSetSlotString(vm, 0, Network::GetLastError().c_str()); });
+			Script::BindCFunction(true, "find(_)", [](WrenVM* vm)
+			{
+				GameObjectBase* obj = Scene::GetCurrent().FindByNetId(static_cast<u32>(wrenGetSlotDouble(vm, 1)));
+				if (obj == nullptr)
+					wrenSetSlotNull(vm, 0);
+				else
+					obj->Bind(); // into slot 0
+			});
+			Script::BindCFunction(true, "replay(_)", [](WrenVM* vm) { Network::Replay(static_cast<NetPeer>(wrenGetSlotDouble(vm, 1))); });
+			Script::BindCFunction(true, "forget(_)", [](WrenVM* vm) { Network::Forget(static_cast<u32>(wrenGetSlotDouble(vm, 1))); });
 			Script::BindCFunction(true, "reserveId()", [](WrenVM* vm) { wrenSetSlotDouble(vm, 0, Network::ReserveId()); });
 			Script::BindCFunction(true, "overlay", [](WrenVM* vm) { wrenSetSlotBool(vm, 0, Network::IsOverlayVisible()); });
 			Script::BindCFunction(true, "overlay=(_)", [](WrenVM* vm) { Network::SetOverlayVisible(wrenGetSlotBool(vm, 1)); });
@@ -701,6 +715,8 @@ void NetworkScript::BindApi()
 					if (!EncodeArgs(args, payload, error))
 						return Abort(vm, className + "." + signature + ": " + error);
 				}
+				if (decl.replay && target == NO_PEER && Network::IsServer())
+					Network::KeepForReplay(Network::RPC_STATIC_KIND, decl.channel, static_cast<u8>(decl.delivery), 0, payload);
 				wrenSetSlotDouble(vm, 0, SendOrRunLocally(decl, target, Network::RPC_STATIC_KIND, payload));
 			});
 		}

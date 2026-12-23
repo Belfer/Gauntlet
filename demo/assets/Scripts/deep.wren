@@ -389,7 +389,7 @@ class Grate is GameObject {
     }
 
     // Online, on a client: the host's grate dropped open or shut (its sound and dust come too).
-    #!rpc
+    #!rpc(replay = true)
     netOpen_(v) {
         _open = v
         place()

@@ -227,7 +227,7 @@ class Chest is Interactable {
         if (Online.isHost) rpc("netCurse_", [])
     }
 
-    #!rpc
+    #!rpc(replay = true)
     netCurse_() { _cursed = true }
 
     start() {
@@ -255,7 +255,7 @@ class Chest is Interactable {
     }
 
     // Online, on a client: the host opened it (its loot comes from the host).
-    #!rpc
+    #!rpc(replay = true)
     netOpen_() { _opened = true }
 
     placeLid() {
@@ -396,7 +396,7 @@ class Lever is Interactable {
         if (Online.isHost) rpc("netPull_", [])
     }
 
-    #!rpc
+    #!rpc(replay = true)
     netPull_() { _pulled = true }
 
     placeHandle() {
@@ -484,7 +484,7 @@ class Gate is GameObject {
     }
 
     // Online, on a client: the host opened (true) or closed it.
-    #!rpc
+    #!rpc(replay = true)
     netGate_(open) { _opening = open }
 
     update() {
@@ -545,7 +545,7 @@ class Seal is GameObject {
     }
 
     // Online, on a client: a hero lit it on the host.
-    #!rpc
+    #!rpc(replay = true)
     netLight_() {
         _lit = true
         Fx.glow(transform.position + Vec3.up * 0.2, Vec4.new(1, 0.75, 0.35, 1), 20)
@@ -600,7 +600,7 @@ class SecretWall is Interactable {
         _along = _along * (1 / _along.magnitude)
     }
 
-    #!rpc
+    #!rpc(replay = true)
     netOpen_() { _opening = true }
 
     interact(player) {
@@ -1150,7 +1150,7 @@ class BonePile is BreakableSolid {
     // Online, on a client: the host's pile took a blow. The host sends the sounds, dust, coins
     // and toast, and fells its minions; the client only cracks it and, at the last blow, takes it
     // away.
-    #!rpc
+    #!rpc(replay = true)
     netBlow_(left) {
         _left = left
         _flash = 1

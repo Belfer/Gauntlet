@@ -1,7 +1,7 @@
 import "core" for Time
 import "meta" for Meta
 import "math" for Vec2, Vec3, Quat
-import "framework" for GameObject, Rpc
+import "framework" for GameObject, Rpc, Scene
 import "network" for Network
 import "gamestate" for GameState
 
@@ -15,6 +15,9 @@ import "gamestate" for GameState
 //   GameObject.load; Online.despawned(obj) right before they go.
 // - Characters' animation and health, and the party's purses: Online.update, a few times a second.
 // - Effects and sounds: Online.echo, from Fx and Sfx.
+// - A client that loads the level late (joining mid-run): Online.catchUp(peer) sends it what
+//   changed since the level loaded: the objects made and removed, the breakables smashed, and
+//   every #!rpc(replay = true) call (Network.replay).
 class Online {
     static init() {
         __spawns = []
@@ -48,6 +51,8 @@ class Online {
         obj.netId = Network.reserveId()
         obj.syncTransform = true
         __spawns.add([obj, file, props])
+        changes_
+        __live[obj.netId] = [obj, file, props]
     }
 
     // Host: a shot (Projectile) was just fired; clients fire one the same way, which flies
@@ -66,6 +71,11 @@ class Online {
         if (!isHost || obj.netId == 0) return
         sendSpawns_()
         Network.rpc(Online, "despawn_", [obj])
+        var id = obj.netId
+        changes_
+        // One of the level's own objects (ids from 1; Network.reserveId's start far above).
+        if (__live.remove(id) == null && id < 268435456) __gone.add(id)
+        Network.forget(id)
     }
 
     // Host: sends the objects spawned so far now, so an RPC to one of them that follows finds it.
@@ -78,6 +88,83 @@ class Online {
     static smashed(pos, dir) {
         if (!isHost) return
         Network.rpc(Online, "smash_", [pos, dir])
+        changes_
+        __smashes.add(pos)
+    }
+
+    // --- A client loading the level late ---
+
+    // What the host has changed in the scene loaded now (each load starts afresh, Scene.serial).
+    static changes_ {
+        if (__serial != Scene.serial) {
+            __serial = Scene.serial
+            __live = {}
+            __gone = []
+            __smashes = []
+        }
+    }
+
+    // Host: peer has just loaded the level the run is in. Sends it the level as it is now: the
+    // objects made during play where they stand, the level's objects that are gone, the
+    // breakables smashed, then every call kept for it (Network.replay).
+    static catchUp(peer) {
+        if (!isHost) return
+        sendSpawns_()
+        changes_
+        for (s in __live.values.toList) {
+            var obj = s[0]
+            if (obj.isValid) {
+                var t = obj.transform
+                Network.rpcId(peer, Online, "spawn_", [s[1], obj.netId, t.position, t.rotation, t.scale, s[2]])
+            } else {
+                __live.remove(obj.netId)
+            }
+        }
+        var i = 0
+        while (i < __gone.count) {
+            var end = (i + 100).min(__gone.count)
+            Network.rpcId(peer, Online, "gone_", [__gone[i...end]])
+            i = end
+        }
+        i = 0
+        while (i < __smashes.count) {
+            var end = (i + 40).min(__smashes.count)
+            Network.rpcId(peer, Online, "cleared_", [__smashes[i...end]])
+            i = end
+        }
+        Network.replay(peer)
+        System.print("Caught peer %(peer) up: %(__live.count) objects made, %(__gone.count) gone, %(__smashes.count) smashed")
+    }
+
+    // The level's objects that the host removed before this machine loaded it.
+    #!rpc
+    static gone_(ids) {
+        for (id in ids) {
+            var obj = Network.find(id)
+            if (obj != null && obj.isValid) obj.netRemove()
+        }
+    }
+
+    // Breakables the host smashed before this machine loaded the level: they go quietly.
+    #!rpc
+    static cleared_(list) {
+        for (pos in list) {
+            var best = null
+            var near = 0.35
+            for (b in GameState.breakables.toList) {
+                if (b.isValid) {
+                    var d = (b.transform.position - pos).magnitude
+                    if (d < near) {
+                        near = d
+                        best = b
+                    }
+                }
+            }
+            if (best != null) {
+                GameState.removeBreakable(best)
+                best.destroy()
+            }
+        }
     }
 
     #!rpc

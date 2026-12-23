@@ -83,9 +83,9 @@ class Skeleton is Enemy {
     }
 
     // Online, on a client: the host made it an elite, or its ward took a blow (n left).
-    #!rpc
+    #!rpc(replay = true)
     netElite_(trait) { makeElite(trait) }
-    #!rpc
+    #!rpc(replay = true)
     netWard_(n) { _ward = n }
 
     // A vampiric elite drinks from a blow it landed.
@@ -279,7 +279,7 @@ class Skeleton is Enemy {
     }
 
     // Online, on a client: the host gave it the key (true) or it dropped it.
-    #!rpc
+    #!rpc(replay = true)
     netKey_(on) {
         if (on) return giveKey()
         if (_keyMark != null) _keyMark.destroy()

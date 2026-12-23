@@ -59,6 +59,9 @@ struct GameObjectRpcDecl
 	Delivery delivery = Delivery::RELIABLE;
 	bool callLocal = false;
 	u8 channel = 0;       // 0..5
+	// The host keeps its reliable calls to everyone for the scene, to send again to a client
+	// that loads it late (Network::Replay).
+	bool replay = false;
 };
 
 struct GameObjectMetaData
@@ -310,6 +313,9 @@ public:
 	GameObjectBase* FindByNetId(u32 id) const;
 	inline const List<GameObjectBase*>& GetSyncedObjects() const { return m_synced; }
 	inline u16 GetNetHash() const { return m_netHash; }
+	// Counts scene loads, so what was kept for one load (Network::Replay) isn't sent for the next,
+	// even of the same file.
+	inline u32 GetLoadSerial() const { return m_loadSerial; }
 
 	// Hierarchy folders that hold no objects (those with objects come from the objects' paths),
 	// kept so an empty folder survives saving.
@@ -358,4 +364,5 @@ private:
 	HashMap<u32, GameObjectBase*> m_byNetId;
 	List<GameObjectBase*> m_synced;
 	u16 m_netHash = 0;
+	u32 m_loadSerial = 0;
 };

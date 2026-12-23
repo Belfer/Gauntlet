@@ -19,6 +19,11 @@ class Network {
     foreign static address(peer)
     foreign static lastError
     foreign static reserveId()          // a netId for an object made during play (host only; 0 elsewhere)
+    // Host: sends a client that loaded the scene late every #!rpc(replay = true) call made to
+    // everyone since the scene loaded, in order; forget(netId) drops an object's once it is gone.
+    foreign static replay(peer)
+    foreign static find(netId)          // the GameObject with this netId here, or null
+    foreign static forget(netId)
     foreign static overlay
     foreign static overlay=(v)
     foreign static simulate(lossPercent, latencyMs, jitterMs)

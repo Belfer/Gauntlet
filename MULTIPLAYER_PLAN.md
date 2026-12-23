@@ -414,5 +414,19 @@ About 4–5 weeks.
       `netElite_`/`netWard_`. A bone pile knits on the host; clients follow its clock
       (`netKnit_`) and its blows (`netBlow_`). Grates open and shut on the host (`netOpen_`);
       clients only rattle them. Console: `elite [trait]` and `variants [count]`.
-- [ ] Phase 1, step 5, still to do: joining
-      mid-run, and achievements and progress for clients (only the host's save counts now).
+- [x] Phase 1, step 5: joining mid-run. A client that joins while the host's run is under way
+      loads the host's level straight away (the host sends the level being played with its
+      screens), and the host gives it a hero beside a standing one, as for a local player joining.
+      Once the client has the level, the host catches it up (`Online.catchUp`): the objects made
+      during play, where they stand now; the level's objects that are gone (`Online.gone_`); the
+      breakables smashed (they go quietly); the bounty; and every call marked
+      `#!rpc(replay = true)`: chests and their curse, levers, gates, seals, secret walls, grates,
+      bone piles' blows, elites' traits, wards and keys, the Warden's act and the captive's rising.
+      Other clients stand the newcomer's hero when the host's screens name it. A player who joins
+      while the host is paused or trading gets their hero when play goes on. Engine:
+      `#!rpc(replay = true)` (the host keeps those calls to everyone for the scene load, up to 8192),
+      `Network.replay(peer)`, `Network.forget(netId)`, `Network.find(netId)`, and `Scene.serial`.
+      Coins, potions and keys on the floor are thrown again from where they lie. Not caught up:
+      the archer's ammo until the next shot, and a level the host is training in.
+- [ ] Phase 1, step 5, still to do: achievements and progress for clients (only the host's save
+      counts now).

@@ -1123,6 +1123,9 @@ class Director {
         for (i in 0...Players.max) {
             if (Players.joined(i) || Players.left(i)) changed = true
         }
+        // Someone came or went while the run stood still (paused, trading): the roster and the
+        // party differ.
+        if (!changed && Players.list.count > 1) changed = !partyMatches
         if (!changed) return false
         var before = GameState.party.toList
         var list = Players.list
@@ -1139,6 +1142,17 @@ class Director {
         }
         for (m in before) {
             if (!GameState.party.contains(m)) toast("%(m) left")
+        }
+        return true
+    }
+
+    // Whether the party is the players in Players, seat for seat.
+    static partyMatches {
+        var list = Players.list
+        var party = GameState.party
+        if (list.count != party.count) return false
+        for (i in 0...list.count) {
+            if (party[i].pad == null || party[i].pad.index != list[i].index) return false
         }
         return true
     }
@@ -1702,6 +1716,8 @@ class Director {
             __state = "select"
             __t = 0
             __clientState = null
+            // Until the host's first word: if its run is under way, this machine loads its level.
+            __fresh = true
         }
         Network.onJoinFailed {|peer, reason|
             System.print("Couldn't join: %(reason)")
@@ -1744,6 +1760,9 @@ class Director {
         var picks = party.map {|m| __picks != null && __picks[m.slot] != null ? __picks[m.slot] : (m.slot == 0 ? __pick : -1) }.toList
         var ready = party.map {|m| __ready != null && __ready[m.slot] == true }.toList
         var path = __targetLevel != null ? __targetLevel.path : null
+        // Between loads, the level being played: a client joining mid-run loads it (a run can
+        // start in the scene the game opened in, which no load named).
+        if (__state != "fadeOut" && __state != "loading" && !GameState.inTraining && GameState.spawn != null) path = GameState.level.path
         var shop = __state == "shop" ? [shopperOrLead.slot, __shopPick, __line] : null
         var msg = [__state, path, picks, ready, heroes, __trueEnd == true, shop]
         var key = msg.toString
@@ -1786,6 +1805,19 @@ class Director {
         }
         if (to == "dares" || to == "achievements" || to == "title" || to == "online") to = "select"
         __clientState = to
+        // Just joined, and the host's run is under way: load its level, then show what it shows
+        // (the host sends what changed in it since, Online.catchUp).
+        if (__fresh == true) {
+            __fresh = false
+            if (to != "select" && to != "fadeOut" && to != "loading" && path != null && levelByPath(path) != null) {
+                System.print("Joining the run under way in %(path)")
+                __targetLevel = levelByPath(path)
+                __state = "fadeOut"
+                __t = 0
+                Time.scale = 0
+                return
+            }
+        }
         if (to == "fadeOut" || to == "loading") {
             if (__state != "fadeOut" && __state != "loading" && path != null) {
                 __targetLevel = levelByPath(path)
@@ -1798,6 +1830,15 @@ class Director {
         // Mid-load the host's next screen waits until this machine has the level.
         if (__state == "fadeOut" || __state == "loading") return
         followTo(to)
+        // Someone joined the run (or swapped hero): their hero stands here too.
+        if (__state == "play" || __state == "pause" || __state == "shop") standHeroes()
+    }
+
+    // Client: every player's hero, as the host has them, stands in the level.
+    static standHeroes() {
+        for (m in GameState.party) {
+            if (m.hero != null && (m.obj == null || !m.obj.isValid || !(m.obj.type.name == m.hero.name))) GameState.spawnHero(m, m.hero)
+        }
     }
 
     static followTo(to) {
@@ -1808,9 +1849,7 @@ class Director {
         Time.scale = 1
         if (to == "play" || to == "fadeIn") {
             // The run began: everyone's hero stands, as the host picked them.
-            for (m in GameState.party) {
-                if (m.hero != null && (m.obj == null || !(m.obj.type.name == m.hero.name))) GameState.spawnHero(m, m.hero)
-            }
+            standHeroes()
             __shownBy = {}
         }
         if (to == "dead" || to == "ascend") Audio.stopMusic(2)
@@ -1824,6 +1863,13 @@ class Director {
     static loaded_(path) {
         if (__loaded == null) __loaded = {}
         __loaded[Network.remoteSender] = path
+        // A client that joined mid-run has the level the run is in: it gets the level as it
+        // stands now, and the screens to follow straight away.
+        if (Online.isHost && __state != "fadeOut" && __state != "loading" && !GameState.inTraining && GameState.level.path == path) {
+            Online.catchUp(Network.remoteSender)
+            Bounty.share_(null)
+            __sentKey = null
+        }
     }
 
     // Host: whether every client has loaded the level being loaded (or waited long enough).

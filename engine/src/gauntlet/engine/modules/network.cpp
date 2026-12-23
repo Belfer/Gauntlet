@@ -40,6 +40,30 @@ namespace
 	NetPeer s_remoteSender = NO_PEER;
 	String s_lastRejected;
 	u32 s_nextReserved = 0;
+
+	// What the host keeps to send a late client (Network::KeepForReplay), for one scene load.
+	struct KeptRpc
+	{
+		u8 kind;
+		u8 channel;
+		u8 delivery;
+		u32 netId;
+		List<u8> payload;
+	};
+	List<KeptRpc> s_kept;
+	u32 s_keptLoad = 0;
+	constexpr size_t MAX_KEPT = 8192;
+
+	// Drops what was kept for an earlier scene load.
+	void TrimKept()
+	{
+		const u32 load = Scene::GetCurrent().GetLoadSerial();
+		if (s_keptLoad != load)
+		{
+			s_kept.clear();
+			s_keptLoad = load;
+		}
+	}
 	constexpr u32 RESERVED_IDS = 0x10000000; // ids the host hands out start here; scene files' are below
 	constexpr u8 RPC_CHANNEL_BASE = 2;       // an RPC's channel c goes on transport channel 2 + c
 
@@ -432,6 +456,7 @@ namespace
 		s_inputOut.Reset();
 		s_inputIn.Reset();
 		s_transformTargets.clear();
+		s_kept.clear();
 		s_remoteSender = NO_PEER;
 		Players::SetNetworkHooks(nullptr, nullptr);
 		for (int i = 0; i < Players::MAX_PLAYERS; ++i)
@@ -842,6 +867,37 @@ bool Network::SendRpc(NetPeer target, u8 kind, u8 channel, u8 delivery, const Li
 	if (target != NO_PEER)
 		return s_session->Send(target, kind, transportChannel, reliability, message.data(), static_cast<u32>(message.size()));
 	return s_session->Send(NO_PEER, kind, transportChannel, reliability, message.data(), static_cast<u32>(message.size()));
+}
+
+void Network::KeepForReplay(u8 kind, u8 channel, u8 delivery, u32 netId, const List<u8>& payload)
+{
+	if (!IsServer() || delivery == static_cast<u8>(GameObjectRpcDecl::Delivery::UNRELIABLE))
+		return;
+	TrimKept();
+	if (s_kept.size() >= MAX_KEPT)
+	{
+		if (s_kept.size() == MAX_KEPT)
+			GAUNTLET_LOGW("Network: {} RPCs kept for late joiners; no more are kept for this scene", MAX_KEPT);
+		return;
+	}
+	s_kept.push_back({ kind, channel, delivery, netId, payload });
+}
+
+void Network::Replay(NetPeer peer)
+{
+	if (!IsServer() || peer == NO_PEER || peer == GetLocalPeer())
+		return;
+	TrimKept();
+	for (const KeptRpc& k : s_kept)
+		SendRpc(peer, k.kind, k.channel, k.delivery, k.payload);
+	GAUNTLET_LOGI("Network: sent peer {} the {} RPCs it missed", peer, s_kept.size());
+}
+
+void Network::Forget(u32 netId)
+{
+	if (netId == 0)
+		return;
+	s_kept.erase(std::remove_if(s_kept.begin(), s_kept.end(), [netId](const KeptRpc& k) { return k.netId == netId; }), s_kept.end());
 }
 
 NetPeer Network::GetRemoteSender()
