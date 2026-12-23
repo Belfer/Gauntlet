@@ -1,11 +1,64 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "a598c35b-4f3f-497e-bd3f-12c447fecb41",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "LightSource",
         "className": "LightSource",
         "entity": {
             "id": 0
         },
-        "components": [],
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "Light",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "intensity": 1.0,
+                        "constant": 1.0,
+                        "linear": 0.10000000149011612,
+                        "quadratic": 0.009999999776482582,
+                        "cutoff": 0.0,
+                        "outerCutoff": 0.0,
+                        "color": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "shadowIgnoreLayers": 0
+                    }
+                }
+            }
+        ],
         "asset": "",
         "properties": [],
         "bounds": {

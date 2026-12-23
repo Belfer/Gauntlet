@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "0061e362-e3e6-8f11-8ad2-800126301d95",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Environment/coin.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

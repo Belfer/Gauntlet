@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "ac66c952-9042-4773-818b-16d22e11875c",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "BonePile",
         "className": "BonePile",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
+                                "uuid": "d9784f57-2dde-8e38-85a8-8178dc974cdc",
+                                "path": "[assets]/Models/Environment/rubble_large_rubble_large_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,7 +102,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": true
                     }

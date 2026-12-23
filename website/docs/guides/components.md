@@ -3,19 +3,33 @@ title: Components
 sidebar_label: Components
 ---
 
-Components hold an object's data: where it is, what it looks like, how it collides. An object's script class adds them in its constructor with `addComponent`, and the Inspector shows a section for each one it has. You can't add or remove components in the editor; see [scenes and GameObjects](scenes-and-gameobjects.md).
+Components hold an object's data: where it is, what it looks like, how it collides. An object's script class lists the ones it needs above the class, and the Inspector shows a section for each one the object has:
 
 ```wren
-construct new(data) {
-    super(data)
-    _trx = addComponent(Transform)
-    _light = addComponent(Light)
+#!components(Transform, Light)
+class Torch is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = component(Transform)
+        _light = component(Light)
+    }
 }
 ```
 
+A `.gameobject` asset, or an object not placed from one, can have more: **Add Component** in the Inspector, and right-click a component's header to remove it. The class's own components say "required". See [scenes and GameObjects](scenes-and-gameobjects.md).
+
 This page lists every component, what it does and its Inspector fields. Scripts reach the same values through the component classes in the [framework API](../scripting/api/framework.md).
 
-Resource slots (meshes, materials, skeletons, animations) are filled by dragging a file from the asset browser onto the slot's label: the word **Mesh**, **Material**, **Skeleton** or **Animation**.
+Resource slots (meshes, materials, skeletons, animations) work alike. Drop a file from the asset browser on the slot, or click an empty one to pick a file. Click a full one to edit the resource under it (a material's values, say). The ▾ next to it has the rest:
+
+| Item | What it does |
+|---|---|
+| **New Material** | A material built in to the scene or `.gameobject` being edited, with no file of its own |
+| **Quick Load...** | Pick a file |
+| **Make Unique** | A built-in copy for this slot only, so editing it changes nothing else |
+| **Save as File** | Moves a built-in resource to a file next to the scene, keeping its id |
+| **Clear**, **Copy**, **Paste** | |
+| **Show in Assets**, **Show in Resources** | Finds the file, or its entry in the [Resources view](assets-and-materials.md#asset-ids) |
 
 ## Transform
 
@@ -36,7 +50,7 @@ Physics ignores scale, except on fitted colliders. See [physics](physics.md).
 The meshes the object draws, as `.mesh` files made by importing a model (see [assets and materials](assets-and-materials.md)).
 
 - **+** adds an empty slot at the end; **-** below the list removes the last one.
-- Drop a `.mesh` file on a slot's **Mesh** label to fill it. The **-** on a row removes that slot.
+- Drop a `.mesh` file on a slot to fill it. The **-** on a row removes that slot.
 
 Each mesh is drawn where its model placed it, then by the object's Transform.
 
@@ -46,7 +60,7 @@ How the meshes are drawn. It needs a Mesh Filter on the same object.
 
 **Materials**
 
-- **+** adds a slot and **-** removes the last one. Drop a `.material` file on a slot's **Material** label.
+- **+** adds a slot and **-** removes the last one. Drop a `.material` file on a slot, or make a built-in one with ▾ > **New Material**.
 - The first mesh uses the first material, the second the second, and so on. When there are fewer materials than meshes, they're reused in order, so one material covers every mesh.
 - An object with no materials isn't drawn.
 
@@ -141,12 +155,14 @@ Plays skeletal animations on a skinned mesh.
 |---|---|
 | Enabled | Not used yet |
 | Current | The clip playing, by its place in the list; -1 for none |
-| Skeleton | The `.skeleton` file. Drop it on the **Skeleton** label |
-| Animations | The `.animation` clips. **+** adds a slot, **-** removes one; drop a file on a slot's **Animation** label |
+| Skeleton | The `.skeleton` file |
+| Animations | The `.animation` clips. **+** adds a slot, **-** removes one |
 
 Switching clips crossfades over 0.15 seconds. A second track, the layer, can play another clip on one bone and the bones below it (`spine` to start with) at a weight, such as an attack over a run. Speed, looping, the blend time and the layer are set from scripts; see the [framework API](../scripting/api/framework.md).
 
 While an object with an Animator is selected, the scene view draws its bones in green.
+
+The [Asset Editor](scenes-and-gameobjects.md#the-asset-editor) adds **sockets** to a skeleton (named points on a bone, for attaching weapons and effects) and **events** to a clip (named moments, such as a footstep). Scripts read them with `getSocketMatrix(name)` and `events`. Both are saved in the `.skeleton` and `.animation` files, and importing the model again keeps them.
 
 Skinned meshes need a shader that reads the bones, such as the Gilded Sin sample's `SkinnedSimpleLit.shader`.
 

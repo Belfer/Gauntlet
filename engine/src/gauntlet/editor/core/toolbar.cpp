@@ -1,6 +1,7 @@
 #include "gauntlet/editor/core/toolbar.hpp"
 
 #include "gauntlet/editor/views/profiler_view.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
@@ -12,9 +13,12 @@
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/views/console_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/views/package_view.hpp"
 #include "gauntlet/editor/core/packager.hpp"
 #include "gauntlet/editor/core/projects.hpp"
+#include "gauntlet/editor/core/asset_migration.hpp"
+#include <gauntlet/engine/core/resource.hpp>
 #include "gauntlet/editor/views/launcher_view.hpp"
 #include <gauntlet/engine/modules/script_debug.hpp>
 #include <gauntlet/engine/modules/network.hpp>
@@ -50,6 +54,8 @@
 #include <cstring>
 
 static bool playing = false;
+static bool g_migratePrompt = false;
+static SizeType g_legacyAssets = 0;
 static bool paused = false;
 static float ui_scale = 1.0f;
 
@@ -61,7 +67,9 @@ static bool show_assets = true;
 static bool show_console = true;
 static bool show_data = false;
 static bool show_profiler = false;
+static bool show_resources = false;
 static bool show_script = false;
+static bool show_asset_editor = false;
 static bool show_debug = false;
 static bool show_package = false;
 static bool show_new_project = false;
@@ -237,7 +245,7 @@ bool Toolbar::ConsumeNextFrame()
 // Closing the window (or File > Exit) with an unsaved scene or scripts asks first.
 static bool HasUnsavedWork()
 {
-	return (!playing && IsSceneModified()) || ScriptView::HasUnsavedChanges();
+	return (!playing && IsSceneModified()) || ScriptView::HasUnsavedChanges() || AssetEditorView::HasUnsavedChanges();
 }
 
 static bool RequestQuit()
@@ -251,6 +259,10 @@ static bool RequestQuit()
 void Toolbar::Initialize()
 {
 	Window::SetCloseGuard(RequestQuit);
+
+	// A project from before asset ids: offer to convert it.
+	g_legacyAssets = AssetMigration::CountLegacy();
+	g_migratePrompt = g_legacyAssets > 0;
 
 	const auto panel = [](const char* name, bool shown, const char* what)
 	{
@@ -269,6 +281,7 @@ void Toolbar::Initialize()
 	panel("Debugger", false, "Debugger");
 	Data::Declare<bool>("Toolbar Theme", Projects::GetLightTheme(), DataTarget::EDITOR, "Light theme (on) or dark (off).");
 	// File > Package game
+	Data::Declare<bool>("Binary Imported Animations", false, DataTarget::GAME, "Write the .animation and .skeleton files imported from models in binary (about a quarter of the size) instead of JSON text. Files made or converted by hand keep their own form. Reimport (or Migrate) to apply it to files already imported.");
 	Data::Declare<String>("Package Exclude", "*.fbx;*.png", DataTarget::GAME, "Asset files left out of packages, separated by ';' (source files the game doesn't load).");
 	Data::Declare<String>("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR, "Where File > Package game writes the package.");
 	Data::Declare<bool>("Package Zip", true, DataTarget::EDITOR, "Whether File > Package game also zips the package.");
@@ -283,7 +296,9 @@ void Toolbar::Initialize()
 	show_console = Data::GetBool("Toolbar Show Console", true, DataTarget::EDITOR);
 	show_data = Data::GetBool("Toolbar Show Settings", false, DataTarget::EDITOR);
 	show_profiler = Data::GetBool("Toolbar Show Profiler", false, DataTarget::EDITOR);
+	show_resources = Data::GetBool("Toolbar Show Resources", false, DataTarget::EDITOR);
 	show_script = Data::GetBool("Toolbar Show Script", false, DataTarget::EDITOR);
+	show_asset_editor = Data::GetBool("Toolbar Show Asset Editor", false, DataTarget::EDITOR);
 	show_debug = Data::GetBool("Toolbar Show Debugger", false, DataTarget::EDITOR);
 
 	InitializeStyle(Data::GetBool("Toolbar Theme", Projects::GetLightTheme(), DataTarget::EDITOR));
@@ -292,6 +307,7 @@ void Toolbar::Initialize()
 
 	InspectorView::Initialize();
 	ScriptView::Initialize();
+	AssetEditorView::Initialize();
 }
 // An editor font: engine/fonts/ in a release, else where the build found it.
 static String FontFile(const char* builtPath)
@@ -355,6 +371,7 @@ void Toolbar::Shutdown()
 	GameView::Shutdown();
 	InspectorView::Shutdown();
 	ScriptView::Shutdown();
+	AssetEditorView::Shutdown();
 	Packager::Shutdown();
 	CommandHistory::Clear();
 
@@ -368,7 +385,9 @@ void Toolbar::Shutdown()
 	Data::SetBool("Toolbar Show Console", show_console, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Settings", show_data, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Profiler", show_profiler, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Resources", show_resources, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Script", show_script, DataTarget::EDITOR);
+	Data::SetBool("Toolbar Show Asset Editor", show_asset_editor, DataTarget::EDITOR);
 	Data::SetBool("Toolbar Show Debugger", show_debug, DataTarget::EDITOR);
 
 	Data::SetBool("Toolbar Theme", theme, DataTarget::EDITOR);
@@ -394,6 +413,8 @@ static Panel g_panels[] = {
 	{ "Debugger", ICON_FA_BUG, "Ctrl+7", &show_debug },
 	{ "Settings", ICON_FA_SLIDERS_H, nullptr, &show_data },
 	{ "Profiler", ICON_FA_CHART_PIE, nullptr, &show_profiler },
+	{ "Resources", ICON_FA_CUBES, nullptr, &show_resources },
+	{ "Asset Editor", ICON_FA_PHOTO_VIDEO, nullptr, &show_asset_editor },
 	{ "Types", ICON_FA_SITEMAP, nullptr, &show_types },
 };
 
@@ -460,12 +481,15 @@ static void QuitPopup()
 
 	const bool scene = !playing && IsSceneModified();
 	const int scripts = ScriptView::UnsavedCount();
+	const int assets = AssetEditorView::UnsavedCount();
 	ImGui::Text("Save your changes before closing?");
 	ImGui::Spacing();
 	if (scene)
 		ImGui::BulletText("Scene %s", SceneName(CurrentScene()).c_str());
 	if (scripts > 0)
 		ImGui::BulletText(scripts == 1 ? "1 script" : "%d scripts", scripts);
+	if (assets > 0)
+		ImGui::BulletText(assets == 1 ? "1 asset in the Asset Editor" : "%d assets in the Asset Editor", assets);
 	ImGui::Spacing();
 
 	const float w = ImGui::GetFrameHeight() * 4.5f;
@@ -474,7 +498,8 @@ static void QuitPopup()
 		// The scene first: saving a script reloads the scene from disk.
 		if (scene)
 			SaveScene();
-		if (ScriptView::SaveAll())
+		const bool savedAssets = AssetEditorView::SaveAll();
+		if (ScriptView::SaveAll() && savedAssets)
 			Runtime::Close();
 		ImGui::CloseCurrentPopup();
 	}
@@ -486,6 +511,41 @@ static void QuitPopup()
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Cancel", ImVec2(w, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		ImGui::CloseCurrentPopup();
+	ImGui::EndPopup();
+}
+
+static void MigratePopup()
+{
+	if (g_migratePrompt)
+	{
+		ImGui::OpenPopup("Convert to asset ids");
+		g_migratePrompt = false;
+	}
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal("Convert to asset ids", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+
+	ImGui::Text("%d assets in this project have no id yet.", (int)g_legacyAssets);
+	ImGui::TextWrapped("Converting gives every asset an id in a header (and source files like .fbx a .meta file next to them), and makes references use ids, so moving or renaming an asset no longer breaks what uses it. It rewrites the project's asset files; keep them in version control.");
+	const bool modified = IsSceneModified();
+	if (modified)
+		ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "Save the scene first: it is reloaded afterwards.");
+	ImGui::Spacing();
+	const float w = ImGui::GetFrameHeight() * 5.0f;
+	ImGui::BeginDisabled(modified || playing);
+	if (ImGui::Button("Convert", ImVec2(w, 0)))
+	{
+		AssetMigrationReport report;
+		AssetMigration::Run(report);
+		ResourceCache::Rebind();
+		ReloadAll(false);
+		g_legacyAssets = AssetMigration::CountLegacy();
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("Not now", ImVec2(w, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
 		ImGui::CloseCurrentPopup();
 	ImGui::EndPopup();
 }
@@ -560,6 +620,8 @@ static void MenuFile()
 	if (ImGui::MenuItem(ICON_FA_BOX "  Package game..."))
 		show_package = true;
 	ImGui::Separator();
+	if (ImGui::MenuItem("      Convert to asset ids...", nullptr, false, g_legacyAssets > 0))
+		g_migratePrompt = true;
 	if (ImGui::MenuItem("      Exit") && RequestQuit())
 		Runtime::Close();
 }
@@ -721,6 +783,9 @@ static void Shortcuts()
 
 	if (!io.KeyCtrl || io.WantTextInput || ScriptEditorFocused())
 		return;
+	// Ctrl+S/Z/Y over the Asset Editor (or the Inspector showing one of its tabs) are its own.
+	if (!playing && AssetEditorView::HandleShortcuts())
+		return;
 
 	if (!playing)
 	{
@@ -823,6 +888,8 @@ void Toolbar::Present()
 
 	if (show_data) DataView::Present(show_data);
 	if (show_profiler) ProfilerView::Present(show_profiler);
+	if (ResourcesView::ConsumeShowRequest()) show_resources = true;
+	if (show_resources) ResourcesView::Present(show_resources);
 	if (show_inspector) InspectorView::Present(show_inspector);
 	if (AssetsView::ConsumeShowRequest()) show_assets = true;
 	if (show_assets) AssetsView::Present(show_assets);
@@ -831,10 +898,13 @@ void Toolbar::Present()
 	if (show_scene) SceneView::Present(show_scene);
 	if (show_game) GameView::Present(show_game, playing, IsPaused());
 	if (show_script) ScriptView::Present(show_script);
+	if (AssetEditorView::ConsumeShowRequest()) show_asset_editor = true;
+	if (show_asset_editor) AssetEditorView::Present(show_asset_editor);
 	if (show_package) PackageView::Present(show_package);
 	if (show_debug) ScriptView::PresentDebugger(show_debug);
 
 	NewProjectPopup();
+	MigratePopup();
 	QuitPopup();
 
 	ImGui::End();

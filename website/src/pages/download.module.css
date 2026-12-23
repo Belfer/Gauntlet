@@ -67,17 +67,35 @@
   color: var(--gt-muted);
 }
 
-.older {
-  border-bottom: 1px solid var(--gt-border);
-  padding: 0.6rem 0;
+.archive {
+  display: table;
+  width: 100%;
+  font-size: 0.92rem;
 }
-.older summary {
-  cursor: pointer;
+.archive th {
+  text-align: left;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gt-muted);
 }
-.files {
-  margin: 0.6rem 0;
+.archive td {
+  vertical-align: top;
 }
-.files span {
+.archive a {
+  word-break: break-all;
+}
+.size {
   color: var(--gt-muted);
   font-size: 0.85rem;
+  white-space: nowrap;
+}
+.badge {
+  display: inline-block;
+  margin-left: 0.5em;
+  padding: 0 0.45em;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  border: 1px solid var(--gt-border);
+  color: var(--gt-muted);
 }

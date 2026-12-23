@@ -22,6 +22,10 @@ static void CacheDirectory(Tree<Asset>& assetTree, TreeNodeId nodeIndex)
     File::ListFiles(assetTree.GetNode(nodeIndex).data.path, files);
     for (const auto& file : files)
     {
+        // Half-written files aren't assets.
+        if (!file.isDirectory && File::GetExt(file.filename) == "tmp")
+            continue;
+
         const auto& node = assetTree.GetNode(nodeIndex);
 
         Asset child;

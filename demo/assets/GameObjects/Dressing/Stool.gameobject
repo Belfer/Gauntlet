@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "a6ce5baa-446c-41f8-82f3-90acf5ce5f27",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Stool",
         "className": "Breakable",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/stool_stool_0.mesh"
+                                "uuid": "c7d47652-eb38-8380-ac89-32605ed4e150",
+                                "path": "[assets]/Models/Environment/stool_stool_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

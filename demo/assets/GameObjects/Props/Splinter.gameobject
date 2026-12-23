@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "4973c4fb-80bc-402e-8e49-2bd5b553fe5a",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Splinter",
         "className": "Debris",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_wood_small_floor_wood_small_0.mesh"
+                                "uuid": "e9c9f336-412c-8c6f-9e3c-58dd608848a3",
+                                "path": "[assets]/Models/Environment/floor_wood_small_floor_wood_small_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

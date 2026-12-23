@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b0141c67-2d7e-8f79-aa51-4b74a42d569a",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/shield_badge_color.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

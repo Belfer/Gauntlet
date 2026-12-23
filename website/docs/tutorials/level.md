@@ -10,7 +10,7 @@ It carries on from [your first project](first-project.md): you need the `Prop` a
 ## Lay the floor
 
 1. Drag `Prop.gameobject` into the Scene panel.
-2. In the Inspector, give its **Mesh Filter** the mesh `floor_tile_large_floor_tile_large_0.mesh` and its **Mesh Renderer** the material `floor_tile_large_0.material` (click **+**, then drag the file onto the word **Mesh** or **Material**).
+2. In the Inspector, give its **Mesh Filter** the mesh `floor_tile_large_floor_tile_large_0.mesh` and its **Mesh Renderer** the material `floor_tile_large_0.material` (click **+**, then drag the file onto the new slot).
 3. Name it `FloorTile`.
 4. Set its **Position** to whole numbers, such as 0, 0, 0.
 

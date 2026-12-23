@@ -29,7 +29,7 @@ static void GameObjectClass(const String& qualified)
 	const auto* meta = registered ? &GameObject::GetClassMetaData(className) : nullptr;
 
 	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth;
-	if (!meta || meta->properties.empty())
+	if (!meta || (meta->properties.empty() && meta->components.empty() && meta->optional.empty()))
 		flags |= ImGuiTreeNodeFlags_Leaf;
 
 	const bool open = ImGui::TreeNodeEx(qualified.c_str(), flags, "%s", className.c_str());
@@ -40,6 +40,25 @@ static void GameObjectClass(const String& qualified)
 
 	if (meta)
 	{
+		auto list = [](const List<String>& names)
+		{
+			String text;
+			for (const auto& n : names)
+				text += (text.empty() ? "" : ", ") + n;
+			return text;
+		};
+		if (!meta->components.empty())
+		{
+			ImGui::TextDisabled("Components");
+			ImGui::SameLine();
+			ImGui::TextWrapped("%s", list(meta->components).c_str());
+		}
+		if (!meta->optional.empty())
+		{
+			ImGui::TextDisabled("Optional");
+			ImGui::SameLine();
+			ImGui::TextWrapped("%s", list(meta->optional).c_str());
+		}
 		for (const auto& decl : meta->properties)
 		{
 			ImGui::BulletText("%s", decl.defaultValue.name.c_str());

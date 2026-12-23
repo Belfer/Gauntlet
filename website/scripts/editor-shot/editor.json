@@ -1,0 +1,57 @@
+{
+    "bool": {
+        "Console Show Debug": false,
+        "Console Show Errors": true,
+        "Console Show Info": true,
+        "Console Show Warnings": true,
+        "Package Zip": true,
+        "Scene View Gizmo Audio": true,
+        "Scene View Gizmo Audio Ranges": false,
+        "Scene View Gizmo Cameras": true,
+        "Scene View Gizmo Characters": true,
+        "Scene View Gizmo Colliders": true,
+        "Scene View Gizmo Empties": true,
+        "Scene View Gizmo Grid": true,
+        "Scene View Gizmo Icons": true,
+        "Scene View Gizmo Lights": true,
+        "Scene View Gizmo Listeners": true,
+        "Scene View Gizmo Selection": true,
+        "Scene View Gizmo Show": true,
+        "Scene View Gizmo Splines": true,
+        "Scene View Navmesh": false,
+        "Scene View Stats": false,
+        "Script Break On Error": true,
+        "Toolbar Show Assets": true,
+        "Toolbar Show Console": true,
+        "Toolbar Show Debugger": false,
+        "Toolbar Show Game": false,
+        "Toolbar Show Inspector": true,
+        "Toolbar Show Profiler": true,
+        "Toolbar Show Scene": true,
+        "Toolbar Show Script": false,
+        "Toolbar Show Settings": false,
+        "Toolbar Show Types": true,
+        "Toolbar Theme": false
+    },
+    "int": {
+        "Scene View Mode": 0
+    },
+    "float": {
+        "Scene View Cam Look Speed": 0.5,
+        "Scene View Cam Move Speed": 25.0,
+        "Scene View Cam Pos X": 11.076132,
+        "Scene View Cam Pos Y": 16.82082,
+        "Scene View Cam Pos Z": -19.580393,
+        "Scene View Cam Rot X": 43.5,
+        "Scene View Cam Rot Y": -25.5,
+        "Scene View Cam Rot Z": 0.0,
+        "Scene View Gizmo Icon Scale": 1.0,
+        "Script Font Size": 18.0,
+        "Toolbar UI Scale": 1.0133333
+    },
+    "string": {
+        "Current Scene": "[assets]/main.scene",
+        "Script Breakpoints": "",
+        "Script Open Files": ""
+    }
+}

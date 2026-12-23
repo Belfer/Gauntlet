@@ -6,14 +6,15 @@ import "fx" for Fx
 import "gamestate" for GameState
 import "graphics" for Particles
 
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class StaticModel is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     // Components
@@ -26,12 +27,13 @@ class StaticModel is GameObject {
     update() {}
 }
 
+#!components(Transform, Collider)
 class InvisibleCollider is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _coll = component(Collider)
     }
 
     // Components
@@ -42,12 +44,13 @@ class InvisibleCollider is GameObject {
     update() {}
 }
 
+#!components(Transform, AudioSource)
 class SoundSource is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _audio = addComponent(AudioSource)
+        _trx = component(Transform)
+        _audio = component(AudioSource)
     }
 
     // Components
@@ -58,12 +61,13 @@ class SoundSource is GameObject {
     update() {}
 }
 
+#!components(Transform, Light)
 class LightSource is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _light = addComponent(Light)
+        _trx = component(Transform)
+        _light = component(Light)
     }
 
     // Components
@@ -203,13 +207,14 @@ class LavaGlow is LightSource {
 }
 
 // Dark top of a solid block of wall, so solid map cells read as solid from the top-down camera.
+#!components(Transform, MeshFilter, MeshRenderer)
 class WallCap is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -222,15 +227,16 @@ class WallCap is GameObject {
     update() {}
 }
 
+#!components(Transform, MeshFilter, MeshRenderer, Collider, RigidBody)
 class DynamicObject is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
-        _rb = addComponent(RigidBody)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
+        _rb = component(RigidBody)
     }
 
     // Components

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "dc20cb29-9c3a-40a9-92f5-a978afec96a7",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "BlueBanner",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_banner_blue_0.mesh"
+                                "uuid": "15317a3a-af40-8fb3-b9bb-61abf35f31f4",
+                                "path": "[assets]/Models/Environment/banner_blue_banner_blue_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

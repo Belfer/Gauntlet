@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1a51d038-a821-4f3f-8093-0bfe71f03e9a",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "BarrelLarge",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                "uuid": "42d28cd7-a7b4-8adc-9d29-d03a55fecbf0",
+                                "path": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/barrel_large_0.material"
+                                "uuid": "cf8e3747-b1ee-824c-aee7-c21f9d1ab17e",
+                                "path": "[assets]/Models/Environment/barrel_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

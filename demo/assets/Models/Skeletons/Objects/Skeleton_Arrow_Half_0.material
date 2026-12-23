@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b47a7de9-8896-8b64-a1a2-fc3a5f539a7f",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Half.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

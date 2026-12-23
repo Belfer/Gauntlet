@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "a2af62cb-df06-4a92-99da-81d64d501b97",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "SwordShieldBroken",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/sword_shield_broken_sword_shield_broken_0.mesh"
+                                "uuid": "0302e3ee-2eeb-8518-a63b-c22113d26a99",
+                                "path": "[assets]/Models/Environment/sword_shield_broken_sword_shield_broken_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

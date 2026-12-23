@@ -82,14 +82,16 @@ A material is a shader plus values for its properties. Saved as a `.material` as
 {
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/Post/Grade.shader"
+            "uuid": "",
+            "path": "[assets]/Shaders/Post/Grade.shader"
         },
         "textures": [],
         "properties": []
     }
 }
 ```
+
+An empty `uuid` means the shader is found by its path. **File > Convert to asset ids...** gives the new file an id of its own, so you can move it later without breaking the pipeline.
 
 An empty `properties` list means every property has the shader's default.
 
@@ -235,12 +237,13 @@ import "device" for Input, Key
 import "math" for Math, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 
+#!components(Transform, MeshFilter, MeshRenderer)
 class Beacon is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     meshRenderer { _mr }

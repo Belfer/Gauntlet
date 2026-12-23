@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "775b6187-2aa1-43d3-9e5f-407fde98f915",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "CandleThin",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/candle_thin_lit_candle_thin_lit_0.mesh"
+                                "uuid": "ed9cfecd-63bb-8342-931b-bb1ffd5cd4c6",
+                                "path": "[assets]/Models/Environment/candle_thin_lit_candle_thin_lit_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

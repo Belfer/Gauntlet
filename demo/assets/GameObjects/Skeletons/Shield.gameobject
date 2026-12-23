@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "28b6cf99-631f-4af7-bfce-2f72b2c8076b",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Shield",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_A_Skeleton_Shield_Large_A_0.mesh"
+                                "uuid": "af73befe-ed2a-83ec-80d2-93fd1cd19c7a",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_A_Skeleton_Shield_Large_A_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_A_0.material"
+                                "uuid": "d84a9072-8875-8044-80e9-6e57a119a8ca",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_A_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "fb04771a-180f-4395-8ae5-4234086a2658",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "StairsModularRight",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
+                                "uuid": "b2fdbb37-544e-83d6-a007-22c219b2adfd",
+                                "path": "[assets]/Models/Environment/stairs_modular_right_stairs_modular_right_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -12,7 +12,7 @@
 #include <sstream>
 
 template<>
-bool Resource<Mesh>::Save(const String& filename, const Mesh& data)
+bool Resource<Mesh>::Save(const String& filename, const Mesh& data, const AssetHeader& header)
 {
     // TODO: Use some sort of compression (research needs to be done)
 
@@ -20,6 +20,8 @@ bool Resource<Mesh>::Save(const String& filename, const Mesh& data)
     std::ofstream stream(File::GetPath(filename), std::ios::binary);
     if (stream.fail())
         return false;
+
+    AssetFile::WriteBinaryHeader(stream, header);
 
     cereal::PortableBinaryOutputArchive archive(stream);
     archive(cereal::make_nvp("mesh", data));
@@ -34,6 +36,9 @@ bool Resource<Mesh>::Load(const String& filename, Mesh& data)
     std::ifstream stream(File::GetPath(filename), std::ios::binary);
     if (stream.fail())
         return false;
+
+    // Skips the header; files from before headers have none.
+    AssetFile::ReadBinaryHeader(stream, nullptr);
 
     cereal::PortableBinaryInputArchive archive(stream);
     archive(cereal::make_nvp("mesh", data));

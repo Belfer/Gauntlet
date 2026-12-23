@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "778a30cb-2ff0-81fb-bf0d-f6e648c44932",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior.fbx",
+            "key": "material/_1"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

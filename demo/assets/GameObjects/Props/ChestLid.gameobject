@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "5d890d80-f155-4421-a425-a09e127bda6f",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "ChestLid",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/chest_chest_lid_1.mesh"
+                                "uuid": "186bb655-c343-88fc-9c5b-c87013062e6e",
+                                "path": "[assets]/Models/Environment/chest_chest_lid_1.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "65b8b823-afd6-85de-8fee-58fad71eab4f",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/shield_round_barbarian.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SimpleLit.shader"
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
+            "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/barbarian_texture.texture"
+                    "uuid": "82784ccc-6621-8173-a481-2fec0c1152ec",
+                    "path": "[assets]/Models/Characters/Textures/barbarian_texture.texture"
                 }
             }
         ]

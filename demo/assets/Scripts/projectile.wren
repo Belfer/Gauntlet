@@ -9,13 +9,14 @@ import "utils" for InvisibleCollider
 import "bounty" for Bounty
 import "online" for Online
 
+#!components(Transform, MeshFilter, MeshRenderer)
 class Projectile is GameObject {
     construct new(init) {
         super(init)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
 
         _target = null
         _owner = null

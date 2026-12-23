@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"1d78a8a6-4bfe-4dcb-823e-1de3421ed979","type":"Shader","version":1}
 // ForwardPipeline's ambient occlusion: how much of the hemisphere above each pixel is shut in by
 // the geometry around it, from the scene's depth buffer (SceneDepth, RenderContext.depth). White
 // is open, darker is tucked into a corner, under a ledge or at the foot of a wall.

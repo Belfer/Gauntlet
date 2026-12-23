@@ -214,7 +214,7 @@ void Material::BuildPipeline()
 }
 
 template<>
-bool Resource<Material>::Save(const String& filename, const Material& data)
+bool Resource<Material>::Save(const String& filename, const Material& data, const AssetHeader& header)
 {
     // Serialize data
     std::ofstream stream(File::GetPath(filename));
@@ -222,6 +222,7 @@ bool Resource<Material>::Save(const String& filename, const Material& data)
         return false;
 
     cereal::JSONOutputArchive archive(stream);
+    archive(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
     archive(cereal::make_nvp("material", data));
 
     return true;
@@ -238,6 +239,21 @@ bool Resource<Material>::Load(const String& filename, Material& data)
     cereal::JSONInputArchive archive(stream);
     archive(cereal::make_nvp("material", data));
 
+    data.BuildPipeline();
+    return true;
+}
+
+void SaveMaterialInline(cereal::JSONOutputArchive& ar, const void* material)
+{
+    ar(cereal::make_nvp("data", *static_cast<const Material*>(material)));
+}
+
+bool LoadMaterialInline(const String& dataJson, void* material)
+{
+    Material& data = *static_cast<Material*>(material);
+    std::istringstream stream("{\"data\": " + dataJson + "}");
+    cereal::JSONInputArchive archive(stream);
+    archive(cereal::make_nvp("data", data));
     data.BuildPipeline();
     return true;
 }

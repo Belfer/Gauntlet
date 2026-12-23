@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "873e0865-8f80-4eb3-adbd-f41ece93e236",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "CandleLit",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/candle_lit_candle_lit_0.mesh"
+                                "uuid": "00b1f9d0-7582-8834-9ad9-c4e99eee60aa",
+                                "path": "[assets]/Models/Environment/candle_lit_candle_lit_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

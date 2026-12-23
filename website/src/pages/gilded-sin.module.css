@@ -164,7 +164,15 @@
   margin-top: 0.35rem;
 }
 
-.controls td:first-child {
+.controls th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gt-muted);
+  text-align: left;
+}
+.controls td:first-child,
+.controls td:nth-child(2) {
   font-weight: 600;
   white-space: nowrap;
   color: #ffd99a;

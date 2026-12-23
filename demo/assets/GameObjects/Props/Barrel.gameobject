@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1ccaed82-e10f-493d-997f-343cfce6ac40",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Barrel",
         "className": "Barrel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
+                                "uuid": "42d28cd7-a7b4-8adc-9d29-d03a55fecbf0",
+                                "path": "[assets]/Models/Environment/barrel_large_barrel_large_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,7 +102,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": true
                     }

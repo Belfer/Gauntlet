@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b70c1f7b-2987-82c9-83a9-6f6fed5007b3",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/smokebomb.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/GlowSimpleLit.shader"
+            "uuid": "9668b9ae-67a9-46fa-aa4d-ef53a1a6be8c",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/rogue_texture.texture"
+                    "uuid": "dfcdee56-dd5f-8616-83f0-0fc21c0cc559",
+                    "path": "[assets]/Models/Characters/Textures/rogue_texture.texture"
                 }
             }
         ]

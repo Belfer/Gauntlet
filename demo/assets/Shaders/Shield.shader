@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"9476e674-01b6-493f-aede-43b2d294065a","type":"Shader","version":1}
 #pragma blend alpha
 #pragma property ShieldColor color (0.35, 0.75, 1, 1)
 #pragma property Fade float 1 range(0, 1)

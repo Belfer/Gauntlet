@@ -185,3 +185,43 @@
 .closing p {
   margin-bottom: 1.5rem;
 }
+
+/* The demos: a picture and a line each, linking to the demo's page. */
+.demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 420px));
+  justify-content: center;
+  gap: 1.2rem;
+  margin: 1.6rem 0 2rem;
+  text-align: left;
+}
+.demo {
+  display: block;
+  border: 1px solid var(--gt-border);
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--gt-text);
+  background: var(--gt-surface);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.demo:hover {
+  border-color: var(--gt-accent);
+  transform: translateY(-2px);
+  text-decoration: none;
+  color: var(--gt-text);
+}
+.demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.demoText {
+  display: block;
+  padding: 0.8rem 1rem 1rem;
+  font-size: 0.95rem;
+}
+.demoText strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--gt-heading);
+}

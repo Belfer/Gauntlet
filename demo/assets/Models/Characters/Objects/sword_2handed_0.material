@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "4b257ebb-d8c2-81d2-85d3-9731d2f56f44",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/sword_2handed.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/GlowSimpleLit.shader"
+            "uuid": "9668b9ae-67a9-46fa-aa4d-ef53a1a6be8c",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/knight_texture.texture"
+                    "uuid": "f9c149aa-cabe-8054-adde-0b3269fc0cb1",
+                    "path": "[assets]/Models/Characters/Textures/knight_texture.texture"
                 }
             }
         ]

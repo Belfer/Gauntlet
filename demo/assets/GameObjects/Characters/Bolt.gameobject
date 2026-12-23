@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "004df4cb-0840-43b6-bb1e-86454e7fa3d2",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Bolt",
         "className": "Projectile",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/arrow_arrow_0.mesh"
+                                "uuid": "5aa0f25f-8cb0-8743-9a35-30cbd5cfa8cc",
+                                "path": "[assets]/Models/Characters/Objects/arrow_arrow_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/arrow_0.material"
+                                "uuid": "45f760f4-0c4c-8701-9a63-23bea20ef939",
+                                "path": "[assets]/Models/Characters/Objects/arrow_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

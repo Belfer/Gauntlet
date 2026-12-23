@@ -9,21 +9,22 @@ See the [scripting overview](overview.md) for how scripts load and when `start()
 
 ## A GameObject class
 
-Extend `GameObject`, take `data` in the constructor and pass it to `super`, then add the components the object needs:
+Extend `GameObject`, list the components the object needs with `#!components` above the class, take `data` in the constructor and pass it to `super`, then keep the components in fields:
 
 ```wren
 import "core" for Time
 import "math" for Vec3, Quat
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider
 
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Crate is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     // Components
@@ -40,7 +41,8 @@ class Crate is GameObject {
 Things to know:
 
 - Every class that extends `GameObject`, directly or through another class, is registered when the scripts load. You don't need to call `GameObject.register`; it's still there so old scripts run.
-- The constructor decides which components the object has. The values of those components (the mesh, the material, the position) come from the scene or the `.gameobject` asset, and the engine copies them in after the constructor returns.
+- `#!components` decides which components every object of the class has; subclasses get their base classes' too. They are there when the constructor runs, holding their values from the scene or the `.gameobject` asset (the mesh, the material, the position).
+- `#!optional(Light)` names a component the class uses if the object's asset adds one. `component(Light)` is then the light, or `null`.
 - The constructor also runs in the editor while the game isn't playing. Put gameplay in `start()` and `update()`.
 - A class meant only as a base for others can say `static isAbstract { true }`. It then isn't registered itself, so it isn't offered in the editor. Wren doesn't inherit static methods, so its subclasses still register.
 - The editor's Types panel (View > Types) lists the classes the engine registered and their properties.
@@ -212,12 +214,15 @@ These methods on `GameObject` take a component class from the `framework` module
 
 | Method | What it does |
 |---|---|
-| `addComponent(Class)` | Adds the component and returns it. Add each component once, in the constructor. |
-| `getComponent(Class)` | Returns the object's component of that class. |
+| `component(Class)` | The object's component of that class, or `null`. |
 | `hasComponent(Class)` | Whether the object has one. |
+| `getComponent(Class)` | The object's component of that class. |
+| `addComponent(Class)` | Adds one while the game runs and returns it, or returns the one the object has. |
 | `removeComponent(Class)` | Removes it. |
 
-The usual style is to keep what `addComponent` returns in a field and give it a getter, so other code can write `player.transform.position` or `chest.meshRenderer.highlight`.
+Scripts written before `#!components` added their components in the constructor with `addComponent`. They still run, but the editor doesn't know those components until the constructor runs, so it can't show them on an asset or in the Asset Editor's preview.
+
+The usual style is to keep what `component` returns in a field and give it a getter, so other code can write `player.transform.position` or `chest.meshRenderer.highlight`.
 
 The component classes are `Transform`, `MeshFilter`, `MeshRenderer`, `Collider`, `RigidBody`, `CharacterController`, `Animator`, `Camera`, `Light`, `AudioSource`, `AudioListener`, `Attributes` and `Spline`. What each one lets a script do is in the [framework reference](api/framework.md); for what they do in the engine, see [Components](../guides/components.md).
 
@@ -245,3 +250,19 @@ animator.current = 2
 | `isValid` | Whether the object's entity still exists. |
 | `property(name)` | The value of a declared property (see above). |
 | `destroy()` | Removes the object at the end of the frame's updates. |
+
+## Data assets
+
+For data with no object in the scene (a weapon's stats, a level's settings), extend `DataAsset` instead. Its fields are declared with `#!property`, as on a GameObject, and each `.data` file holds values for them. Make one in the asset browser with right-click > **New Data Asset**, and edit it in the Inspector.
+
+```wren
+class SwordData is DataAsset {
+    #!property(type = "float", default = 10)
+    damage { property("damage") }
+}
+
+var sword = DataAsset.load("[assets]/Data/sword.data")   // a SwordData, or null
+System.print(sword.damage)
+```
+
+See the [framework reference](api/framework.md#dataasset).

@@ -37,7 +37,7 @@ A new project has no shaders or models yet. Copy these folders from `samples/Gil
 - `Shaders`
 - `Models/Environment`
 
-The materials in `Models/Environment` point at `[assets]/Shaders/SimpleLit.shader` and at their textures by path, so they work as long as the folders keep the same layout. The asset browser picks the new files up on its own.
+The materials in `Models/Environment` point at `[assets]/Shaders/SimpleLit.shader` and at their textures by id, so they keep working wherever you put the folders, as long as you copy the shaders and textures too. The asset browser picks the new files up on its own.
 
 ## Write the GameObject classes
 
@@ -49,31 +49,34 @@ Make a file called `objects.wren` in `assets/` with your text editor (the editor
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, Light, Camera
 
 // A model that stays put: a floor tile, a wall, a barrel.
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Prop is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 }
 
 // A point light.
+#!components(Transform, Light)
 class Lamp is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _light = addComponent(Light)
+        _trx = component(Transform)
+        _light = component(Light)
     }
 }
 
 // What the game is seen through.
+#!components(Transform, Camera)
 class Viewpoint is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _cam = addComponent(Camera)
+        _trx = component(Transform)
+        _cam = component(Camera)
     }
 }
 ```
@@ -97,8 +100,8 @@ Drag `Prop.gameobject` from the asset browser into the Scene panel. A new object
 It has no mesh yet. In the Inspector:
 
 1. Under **Mesh Filter**, click **+** to add a mesh slot.
-2. In the asset browser, open `Models/Environment` and find `floor_tile_large_floor_tile_large_0.mesh`. Drag it onto the word **Mesh** in the new slot.
-3. Under **Mesh Renderer > Materials**, click **+**, then drag `floor_tile_large_0.material` onto the word **Material**.
+2. In the asset browser, open `Models/Environment` and find `floor_tile_large_floor_tile_large_0.mesh`. Drag it onto the new slot.
+3. Under **Mesh Renderer > Materials**, click **+**, then drag `floor_tile_large_0.material` onto the new slot.
 4. Under **Collider**, tick **Fit to mesh**, so the box collider takes the tile's size.
 5. Change the **Name** at the top to `Floor`.
 

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "dcc85249-1630-4585-9e6f-2f5952516984",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Potion",
         "className": "Pickup",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/bottle_A_green_bottle_A_green_0.mesh"
+                                "uuid": "34e9358c-f8e8-8f93-bbc9-bb8d570c0e03",
+                                "path": "[assets]/Models/Environment/bottle_A_green_bottle_A_green_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c15b3b5f-144a-4bba-8c6b-7ce35a28a44e",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Spell",
         "className": "Projectile",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
+                                "uuid": "707cd1f1-4b1c-820f-ac0a-330f1b9e626d",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Sphere_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Material_0.material"
+                                "uuid": "d125b4f2-b89c-8d44-997f-49fcb2b175a8",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Spell_Material_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

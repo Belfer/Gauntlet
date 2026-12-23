@@ -1243,10 +1243,11 @@ class SkeletonBomber is SkeletonRogue {
 
 // A bomber rogue's smoke: a grey cloud a few metres across that hides whatever is in it (no
 // health bar, no aim assist, a dim sight: GameState.hidden) and thins away after a few seconds.
+#!components(Transform)
 class SmokeCloud is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
+        _trx = component(Transform)
     }
 
     transform { _trx }

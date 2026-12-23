@@ -13,6 +13,12 @@ set (SKIP_PERFORMANCE_COMPARISON ON)
 
 add_subdirectory (cereal)
 
+# yyjson 0.12.0: asset headers, sidecars and the asset registry (the same revision devl's
+# serialization module vendors)
+add_library (yyjson STATIC "yyjson/src/yyjson.c")
+target_include_directories (yyjson PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/yyjson/src)
+set_target_properties (yyjson PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # FMT lib
 #set(FMT_MODULE ON)
 

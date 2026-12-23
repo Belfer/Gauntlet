@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "ac8dd98c-3610-8d39-8621-bc9d9cb65b00",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/crossbow_2handed.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SimpleLit.shader"
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
+            "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/rogue_texture.texture"
+                    "uuid": "dfcdee56-dd5f-8616-83f0-0fc21c0cc559",
+                    "path": "[assets]/Models/Characters/Textures/rogue_texture.texture"
                 }
             }
         ],

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "94ab6358-e320-4eab-ad99-9e668264aa04",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Blade",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Blade_Skeleton_Blade_0.mesh"
+                                "uuid": "ef86a33f-cec8-8f51-8fdf-d478fa054fb8",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Blade_Skeleton_Blade_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Blade_0.material"
+                                "uuid": "b4db93cd-b266-856d-8184-badf76914a70",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Blade_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

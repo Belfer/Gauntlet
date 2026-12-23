@@ -5,9 +5,13 @@
   "description": "The Gauntlet website: home page, downloads, docs and tutorials.",
   "scripts": {
     "fetch-releases": "node scripts/fetch-releases.mjs",
-    "prestart": "node scripts/fetch-releases.mjs",
+    "prestart": "node scripts/api-docs.mjs && node scripts/fetch-releases.mjs",
     "start": "docusaurus start",
-    "prebuild": "node scripts/fetch-releases.mjs",
+    "prestart:next": "node scripts/api-docs.mjs && node scripts/fetch-releases.mjs",
+    "start:next": "docusaurus start",
+    "version-docs": "node scripts/version-docs.mjs",
+    "api-docs": "node scripts/api-docs.mjs",
+    "prebuild": "node scripts/api-docs.mjs --check && node scripts/fetch-releases.mjs",
     "build": "docusaurus build",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear"

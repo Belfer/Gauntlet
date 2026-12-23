@@ -16,12 +16,13 @@ import "bounty" for Bounty
 // The heroes' light in the dark. One is placed in each Deep level and the first player carries
 // it; in co-op it lights a copy for every other player (and for one who joins later). A downed
 // hero's lantern lies where they fell and gutters low until they are back up.
+#!components(Transform, Light)
 class Lantern is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _light = addComponent(Light)
+        _trx = component(Transform)
+        _light = component(Light)
         _t = 0
         _down = 0
     }
@@ -99,13 +100,14 @@ class Lantern is GameObject {
 
 // Spikes in a trap tile: they wait under the floor, peek out as a warning, then shoot up and
 // hurt whatever stands on the tile, hero or skeleton.
+#!components(Transform, MeshFilter, MeshRenderer)
 class SpikeTrap is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -182,10 +184,11 @@ class SpikeTrap is GameObject {
 // of flame roars up through it. Whatever stands on it (heroes and skeletons alike) is hurt and
 // set burning for a moment. levelgen.py places one on each F of a map, its floor a grate tile.
 // No light of its own: the flame is particles, so it costs what the spikes do.
+#!components(Transform)
 class FireVent is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
+        _trx = component(Transform)
     }
 
     transform { _trx }
@@ -316,10 +319,11 @@ class FireVent is GameObject {
 // it ("Lever:PitA" opens the grates named PitA, as it would a gate); with a period it opens and
 // shuts on a cycle, rattling first as a warning. levelgen.py places one on each O (always open),
 // Q (a lever opens it) and T (on a timer) of a map, over an invisible floor.
+#!components(Transform)
 class Grate is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
+        _trx = component(Transform)
     }
 
     transform { _trx }
@@ -527,15 +531,16 @@ class Grate is GameObject {
 }
 
 // Vesper, the hooded trader who turns up wherever there's gold to be spent. E opens the shop.
+#!components(Transform, MeshFilter, MeshRenderer, Animator, Collider)
 class Merchant is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _anim = addComponent(Animator)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _anim = component(Animator)
+        _coll = component(Collider)
     }
 
     transform { _trx }

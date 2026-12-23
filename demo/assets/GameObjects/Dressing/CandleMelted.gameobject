@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "3b87bd5d-67b3-4d9e-9209-ece0ed0c2070",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "CandleMelted",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/candle_melted_candle_melted_0.mesh"
+                                "uuid": "ce23f0c0-ddf1-8c80-8c5a-0723a04560ae",
+                                "path": "[assets]/Models/Environment/candle_melted_candle_melted_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

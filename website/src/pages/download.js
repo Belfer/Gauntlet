@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import Heading from '@theme/Heading';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import clsx from 'clsx';
 import {
@@ -15,7 +16,14 @@ import {
   formatSize,
   formatDate,
 } from '@site/src/lib/releases';
+import versions from '@site/versions.json';
 import styles from './download.module.css';
+
+// The docs of a version, when it has a frozen copy (versions.json): the newest at /docs.
+function docsFor(version) {
+  if (!versions.includes(version)) return null;
+  return version === versions[0] ? '/docs' : `/docs/${version}`;
+}
 
 function PlatformCards({ release, highlight }) {
   return (
@@ -52,15 +60,47 @@ function PlatformCards({ release, highlight }) {
   );
 }
 
-function ReleaseFiles({ release }) {
+// The archive: one row per release, with its downloads, its docs and its notes.
+function OlderReleases({ releases }) {
   return (
-    <ul className={styles.files}>
-      {release.assets.map((a) => (
-        <li key={a.name}>
-          <a href={a.url}>{a.name}</a> <span>{formatSize(a.size)}</span>
-        </li>
-      ))}
-    </ul>
+    <table className={styles.archive}>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Released</th>
+          <th>Downloads</th>
+          <th>Docs</th>
+          <th />
+        </tr>
+      </thead>
+      <tbody>
+        {releases.map((r) => {
+          const docs = docsFor(r.version);
+          const files = r.assets.filter((a) => a.name !== 'SHA256SUMS.txt');
+          return (
+            <tr key={r.tag}>
+              <td>
+                <strong>{r.version}</strong>
+                {r.prerelease && <span className={styles.badge}>pre-release</span>}
+              </td>
+              <td>{formatDate(r.date)}</td>
+              <td>
+                {files.map((a, i) => (
+                  <React.Fragment key={a.name}>
+                    {i > 0 && <br />}
+                    <a href={a.url}>{a.name}</a> <span className={styles.size}>{formatSize(a.size)}</span>
+                  </React.Fragment>
+                ))}
+              </td>
+              <td>{docs ? <Link to={docs}>Docs {r.version}</Link> : <span className={styles.size}>None</span>}</td>
+              <td>
+                <a href={r.url}>Notes</a>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -89,6 +129,11 @@ export default function Download() {
             <p className={styles.lead}>
               Version <strong>{latestRelease.version}</strong>, released {formatDate(latestRelease.date)}.{' '}
               <a href={latestRelease.url}>Release notes</a>
+              {docsFor(latestRelease.version) && (
+                <>
+                  {' '}&middot; <Link to={docsFor(latestRelease.version)}>Its docs</Link>
+                </>
+              )}
             </p>
             <PlatformCards release={latestRelease} highlight={platform} />
             <p className={styles.note}>
@@ -120,21 +165,19 @@ export default function Download() {
           </section>
         )}
 
-        {older.length > 0 && (
-          <section className={styles.section}>
-            <h2>Older versions</h2>
-            {older.map((r) => (
-              <details key={r.tag} className={styles.older}>
-                <summary>
-                  <strong>{r.version}</strong>
-                  {r.prerelease && ' (pre-release)'} &middot; {formatDate(r.date)}
-                </summary>
-                <ReleaseFiles release={r} />
-                <a href={r.url}>Release notes</a>
-              </details>
-            ))}
-          </section>
-        )}
+        <section className={styles.section}>
+          <Heading as="h2" id="older">
+            Older versions
+          </Heading>
+          {older.length > 0 ? (
+            <>
+              <p>Every earlier release stays available, with the docs written for it.</p>
+              <OlderReleases releases={older} />
+            </>
+          ) : (
+            <p>None yet: earlier releases are listed here, with their docs, as new ones come out.</p>
+          )}
+        </section>
 
         <section className={styles.section}>
           <h2>Source code</h2>

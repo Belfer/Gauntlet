@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "147d89a2-39c7-4ee0-914a-a24ce847408d",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "BannerRed",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_red_banner_red_0.mesh"
+                                "uuid": "5411676a-3c60-8f48-abbc-aac931d162cf",
+                                "path": "[assets]/Models/Environment/banner_red_banner_red_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

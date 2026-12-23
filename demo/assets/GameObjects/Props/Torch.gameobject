@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "019821f8-dc88-48f3-a306-9d90dfd3b45d",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Torch",
         "className": "Torch",

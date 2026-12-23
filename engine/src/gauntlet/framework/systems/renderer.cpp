@@ -793,20 +793,29 @@ void Renderer::UpdateLights()
     EntityManager::ForEach<Transform, Light>(
         [&](Entity entity, const Transform& trx, const Light& l)
         {
-            LightData light;
-            light.position = trx.GetPosition();
-            light.intensity = l.GetIntensity();
-            light.constant = l.GetConstant();
-            light.linear_cutoff = l.GetLinear();
-            light.quadratic_outerCutoff = l.GetQuadratic();
-            light.color = l.GetColor();
-            if (m_impl->lights.size() < MAX_LIGHTS)
-            {
-                m_impl->lights.emplace_back(light);
-                m_impl->lightShadowIgnore.emplace_back(l.GetShadowIgnoreLayers());
-            }
+            AppendLight(trx.GetPosition(), l);
         });
 
+    UploadLights();
+}
+
+void Renderer::AppendLight(const Vec3& position, const Light& l)
+{
+    if (m_impl->lights.size() >= MAX_LIGHTS)
+        return;
+    LightData light;
+    light.position = position;
+    light.intensity = l.GetIntensity();
+    light.constant = l.GetConstant();
+    light.linear_cutoff = l.GetLinear();
+    light.quadratic_outerCutoff = l.GetQuadratic();
+    light.color = l.GetColor();
+    m_impl->lights.emplace_back(light);
+    m_impl->lightShadowIgnore.emplace_back(l.GetShadowIgnoreLayers());
+}
+
+void Renderer::UploadLights()
+{
     BufferData bufferData;
     bufferData.dataSize = sizeof(LightData) * m_impl->lights.size();
     bufferData.pData = m_impl->lights.data();
@@ -823,107 +832,143 @@ void Renderer::Update()
     Particles::Update(Time::GetDeltaTime());
 }
 
+// Draw lists made (frames, and asset previews): materials prepare once for each.
+static u64 s_drawFrame = 0;
+// A renderer's materials, looked up once (null: not loaded).
+static List<const Material*> s_materials;
+
 void Renderer::CollectDrawCommands()
 {
     PROFILE_SECTION("Collect Draws");
-    auto& cmds = m_impl->drawCmds;
-    cmds.clear();
+    m_impl->drawCmds.clear();
 
     // Materials bind their textures and pack their params once per frame, not once per renderer
     // that uses them (see Material::PrepareFrame).
-    static u64 s_frame = 0;
-    const u64 frame = ++s_frame;
-
-    // The renderer's materials, looked up once (null: not loaded).
-    static List<const Material*> s_materials;
+    ++s_drawFrame;
 
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
         [&](Entity entity, const Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
         {
-            if (mr.GetMaterialCount() == 0)
-                return;
-
             GraphicsHandle animResources = INVALID_GRAPHICS_HANDLE;
             if (entity.HasComponent<Animator>())
                 animResources = entity.GetComponent<Animator>().GetResources();
-
-            s_materials.clear();
-            for (const auto& material : mr.GetMaterials())
-            {
-                if (!material)
-                {
-                    s_materials.push_back(nullptr);
-                    continue;
-                }
-
-                const Material& materialData = material.GetData();
-                materialData.PrepareFrame(frame);
-                s_materials.push_back(&materialData);
-            }
-
-            const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
-            const HashMap<String, Vec4>* overrides = mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides();
-            const Mat4& worldMtx = trx.GetMatrix();
-
-            SizeType index = 0;
-            for (const auto& mesh : mf.GetMeshes())
-            {
-                // Meshes reuse the materials in order when there are fewer materials than meshes.
-                const Material* materialPtr = s_materials[index++ % s_materials.size()];
-                if (!materialPtr || !mesh)
-                    continue;
-
-                const auto& meshData = mesh.GetData();
-                const auto& materialData = *materialPtr;
-
-                cmds.emplace_back();
-                DrawCommandData& cmd = cmds.back();
-                cmd.model.meshMtx = meshData.GetMatrix();
-                cmd.model.worldMtx = worldMtx;
-                cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0.0f, 0, 0);
-                cmd.model.highlight = mr.GetHighlight();
-                if (overrides)
-                    materialData.Pack(cmd.material.params, overrides);
-                else
-                    memcpy(cmd.material.params, materialData.GetPackedParams(), sizeof(cmd.material.params));
-                cmd.overrides = overrides;
-                cmd.layers = mr.GetLayers();
-                cmd.materialRes = materialPtr;
-
-                cmd.vbuffers = meshData.GetVertexBuffers();
-                cmd.ibuffer = meshData.GetIndexBuffer();
-                cmd.numIndices = static_cast<u32>(meshData.GetTriangles().size());
-                cmd.pipeline = materialData.GetPipeline();
-                cmd.matResources = materialData.GetResources();
-                cmd.animResources = animResources;
-
-                cmd.blended = materialData.IsBlendedPrepared();
-                cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
-                cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
-
-                // World bounding sphere. Skinned meshes move away from their bind pose: pad them.
-                cmd.modelMtx = worldMtx * cmd.model.meshMtx;
-                const f32* d = cmd.modelMtx.data;
-                if (meshData.GetBoundsRadius() > 0.0f)
-                {
-                    const Vec3& c = meshData.GetBoundsCenter();
-                    cmd.center = Vec3(d[0] * c.x + d[4] * c.y + d[8] * c.z + d[12],
-                                      d[1] * c.x + d[5] * c.y + d[9] * c.z + d[13],
-                                      d[2] * c.x + d[6] * c.y + d[10] * c.z + d[14]);
-                    const f32 sx = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-                    const f32 sy = d[4] * d[4] + d[5] * d[5] + d[6] * d[6];
-                    const f32 sz = d[8] * d[8] + d[9] * d[9] + d[10] * d[10];
-                    cmd.radius = meshData.GetBoundsRadius() * std::sqrt(Math::Max(sx, Math::Max(sy, sz)));
-                    if (animResources != INVALID_GRAPHICS_HANDLE)
-                        cmd.radius = cmd.radius * 1.5f + 0.5f;
-                }
-                else
-                {
-                    cmd.center = Vec3(d[12], d[13], d[14]);
-                    cmd.radius = UNBOUNDED_RADIUS;
-                }
-            }
+            AppendRenderer(trx.GetMatrix(), mf, mr, animResources);
         });
+
+    FinishDrawCommands();
+}
+
+void Renderer::BeginPreview()
+{
+    m_impl->drawCmds.clear();
+    m_impl->lights.clear();
+    m_impl->lightShadowIgnore.clear();
+    ++s_drawFrame;
+}
+
+void Renderer::AddPreviewRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources)
+{
+    AppendRenderer(worldMtx, mf, mr, animResources);
+}
+
+void Renderer::AddPreviewLight(const Vec3& position, const Light& light)
+{
+    AppendLight(position, light);
+}
+
+void Renderer::EndPreview()
+{
+    UploadLights();
+    FinishDrawCommands();
+}
+
+void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources)
+{
+    auto& cmds = m_impl->drawCmds;
+    if (mr.GetMaterialCount() == 0)
+        return;
+    const u64 frame = s_drawFrame;
+
+    s_materials.clear();
+    for (const auto& material : mr.GetMaterials())
+    {
+        if (!material)
+        {
+            s_materials.push_back(nullptr);
+            continue;
+        }
+
+        const Material& materialData = material.GetData();
+        materialData.PrepareFrame(frame);
+        s_materials.push_back(&materialData);
+    }
+
+    const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
+    const HashMap<String, Vec4>* overrides = mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides();
+    
+    SizeType index = 0;
+    for (const auto& mesh : mf.GetMeshes())
+    {
+        // Meshes reuse the materials in order when there are fewer materials than meshes.
+        const Material* materialPtr = s_materials[index++ % s_materials.size()];
+        if (!materialPtr || !mesh)
+            continue;
+
+        const auto& meshData = mesh.GetData();
+        const auto& materialData = *materialPtr;
+
+        cmds.emplace_back();
+        DrawCommandData& cmd = cmds.back();
+        cmd.model.meshMtx = meshData.GetMatrix();
+        cmd.model.worldMtx = worldMtx;
+        cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0.0f, 0, 0);
+        cmd.model.highlight = mr.GetHighlight();
+        if (overrides)
+            materialData.Pack(cmd.material.params, overrides);
+        else
+            memcpy(cmd.material.params, materialData.GetPackedParams(), sizeof(cmd.material.params));
+        cmd.overrides = overrides;
+        cmd.layers = mr.GetLayers();
+        cmd.materialRes = materialPtr;
+
+        cmd.vbuffers = meshData.GetVertexBuffers();
+        cmd.ibuffer = meshData.GetIndexBuffer();
+        cmd.numIndices = static_cast<u32>(meshData.GetTriangles().size());
+        cmd.pipeline = materialData.GetPipeline();
+        cmd.matResources = materialData.GetResources();
+        cmd.animResources = animResources;
+
+        cmd.blended = materialData.IsBlendedPrepared();
+        cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
+        cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
+
+        // World bounding sphere. Skinned meshes move away from their bind pose: pad them.
+        cmd.modelMtx = worldMtx * cmd.model.meshMtx;
+        const f32* d = cmd.modelMtx.data;
+        if (meshData.GetBoundsRadius() > 0.0f)
+        {
+            const Vec3& c = meshData.GetBoundsCenter();
+            cmd.center = Vec3(d[0] * c.x + d[4] * c.y + d[8] * c.z + d[12],
+                              d[1] * c.x + d[5] * c.y + d[9] * c.z + d[13],
+                              d[2] * c.x + d[6] * c.y + d[10] * c.z + d[14]);
+            const f32 sx = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            const f32 sy = d[4] * d[4] + d[5] * d[5] + d[6] * d[6];
+            const f32 sz = d[8] * d[8] + d[9] * d[9] + d[10] * d[10];
+            cmd.radius = meshData.GetBoundsRadius() * std::sqrt(Math::Max(sx, Math::Max(sy, sz)));
+            if (animResources != INVALID_GRAPHICS_HANDLE)
+                cmd.radius = cmd.radius * 1.5f + 0.5f;
+        }
+        else
+        {
+            cmd.center = Vec3(d[12], d[13], d[14]);
+            cmd.radius = UNBOUNDED_RADIUS;
+        }
+    }
+}
+
+void Renderer::FinishDrawCommands()
+{
+    auto& cmds = m_impl->drawCmds;
 
     // Instancing ids: one per mesh and material (lit passes), one per mesh (shadows).
     auto& ids = m_impl->instanceIds;
@@ -1541,12 +1586,13 @@ void main()
 }
 #endif
 )";
+        ResourceOwnerScope owner("Renderer");
         Shader shader;
         shader.Build(TONEMAP_SRC);
-        Resource<Shader> shaderRes(Resource<Shader>::MakeHandle("[engine]/BuiltinTonemap.shader"), shader);
+        Resource<Shader> shaderRes = Resource<Shader>::Create(shader, "[engine]/BuiltinTonemap.shader");
         Material material;
         material.SetShader(shaderRes);
-        s_tonemap = Resource<Material>(Resource<Material>::MakeHandle("[engine]/BuiltinTonemap.material"), material);
+        s_tonemap = Resource<Material>::Create(material, "[engine]/BuiltinTonemap.material");
     }
 
     const GraphicsHandle hdr = RenderContext::GetTemporary(1.0f, true);
@@ -1628,15 +1674,16 @@ void main()
 }
 #endif
 )";
+        ResourceOwnerScope owner("Renderer");
         const char* names[4] = { "Normals", "Uvs", "Unshaded", "Colliders" };
         for (int i = 0; i < 4; ++i)
         {
             Shader shader;
             shader.Build(String("#define DEBUG_MODE ") + std::to_string(i) + "\n" + SRC);
-            Resource<Shader> shaderRes(Resource<Shader>::MakeHandle(String("[engine]/Debug") + names[i] + ".shader"), shader);
+            Resource<Shader> shaderRes = Resource<Shader>::Create(shader, String("[engine]/Debug") + names[i] + ".shader");
             Material material;
             material.SetShader(shaderRes);
-            s_debug[i] = Resource<Material>(Resource<Material>::MakeHandle(String("[engine]/Debug") + names[i] + ".material"), material);
+            s_debug[i] = Resource<Material>::Create(material, String("[engine]/Debug") + names[i] + ".material");
         }
     }
 
@@ -1992,12 +2039,16 @@ void RenderContext::DrawSky()
 void RenderContext::DrawParticles()
 {
     PROFILE_SCOPE("Draw Particles", ProfileCategory::PARTICLES);
+    if (s_view.preview)
+        return; // the scene's particles, not the asset's
     Particles::Render(s_view.viewMtx, s_view.viewProjMtx);
 }
 
 void RenderContext::DrawGizmos()
 {
     PROFILE_SECTION("Gizmos");
+    if (s_view.preview)
+        return; // the scene's lines; previews draw their own overlays
     Graphics::DrawDebugLines(s_view.viewProjMtx);
 }
 

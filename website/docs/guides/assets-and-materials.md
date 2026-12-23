@@ -22,18 +22,39 @@ Use `[assets]` for anything the game ships with, so the project still works when
 Audio.play("[assets]/Audio/Combat/hit_0.ogg", 1, 1)
 ```
 
+## Asset ids
+
+Every file of Gauntlet's own (scenes, `.gameobject`s, materials, shaders, meshes, skeletons, animations, textures, input maps, data assets) has an id in a header at its top: a `"meta"` entry in JSON, a `// meta:` line in a shader. A reference to it saves the id and the path, and the id decides. So moving or renaming a file in the asset browser keeps everything that uses it working, and a file moved outside the editor is still found.
+
+Other tools' files (`.fbx`, `.png`, `.ogg`, `.ttf`) and plain text (`.wren`, `.glsl`) have no header and are found by their path. A file the importer made names the file it came from.
+
+A project from before asset ids still loads. **File > Convert to asset ids...** gives its files ids and rewrites its references; `GauntletEditor <project> --migrate-assets` does the same from the command line.
+
+**View > Resources** shows what the engine knows about its assets:
+
+| Tab | What's in it |
+|---|---|
+| Loaded | Every resource in memory: type, who holds it, load time, size |
+| Registry | Every asset and its id, what it uses and what uses it |
+| Problems | Missing files and references, duplicate ids, imported files whose source is gone, failed loads |
+| History | The last 4096 loads, unloads, failures, reloads and saves |
+
+The Inspector shows a selected file's id, its source and how many assets use it, with **Show in Resources**.
+
 ## Asset types
 
 | Files | What they are | Made by |
 |---|---|---|
 | `.scene` | A scene | The editor |
 | `.gameobject` | A GameObject class with its own values | The editor |
+| `.data` | Values for a `DataAsset` class (see [GameObjects](../scripting/gameobjects.md#data-assets)) | The editor |
+| `.inputmap` | Input actions and their bindings (see [input](input.md)) | The editor |
 | `.wren` | A script | You |
 | `.shader` | A GLSL shader with property comments | You |
 | `.material` | A shader plus values for its properties | Importing a model, or by hand |
 | `.mesh` | A mesh: vertices, normals, UVs, bone weights | Importing a model |
-| `.skeleton` | A model's bones | Importing a model |
-| `.animation` | One animation clip | Importing a model |
+| `.skeleton` | A model's bones, and the sockets added to them | Importing a model |
+| `.animation` | One animation clip, and the events added to it | Importing a model |
 | `.texture` | An image, ready for the GPU | Importing a PNG, or a model with embedded images |
 | `.ogg` | A sound or music clip | You |
 | `.fbx`, `.glb`, `.obj` | Source models | You (import them) |
@@ -57,7 +78,9 @@ The importer writes these next to the model, named `<model>_<name>_<number>`:
 | `.animation` | Animation in the model |
 | `.texture` | Image embedded in the model |
 
-For example, importing `Barbarian.fbx` gives `Barbarian_1H_Axe_9.mesh`, `Barbarian_0.material`, `Barbarian_0.skeleton` and one `.animation` per clip. Importing again overwrites them.
+For example, importing `Barbarian.fbx` gives `Barbarian_1H_Axe_9.mesh`, `Barbarian_0.material`, `Barbarian_0.skeleton` and one `.animation` per clip. Importing again overwrites them, keeping their ids and the sockets and events added in the [Asset Editor](scenes-and-gameobjects.md#the-asset-editor).
+
+Skeletons and clips are JSON text unless you choose binary, which is about a quarter of the size: select the model and set **Animations as**, or select one file and use **Save as binary**. The project setting **Binary Imported Animations** picks the form for a model's first import.
 
 The materials it makes have no shader yet. Select each one and give it a shader and textures (see below).
 
@@ -130,29 +153,34 @@ A `.material` is a shader plus the values it sets for that shader's properties. 
 
 Select a material to edit it in the Inspector:
 
-- Drag a `.shader` onto the word **Shader** to set it.
+- Drop a `.shader` on the **Shader** slot, or click the slot to pick one.
 - Each property the shader declares gets a row. A greyed-out name is using the shader's default; change it to set the material's own value.
 - Drop a `.texture` on a texture slot. An empty slot shows `(white)` or `(black)`, the shader's default.
 - The reset button next to a value goes back to the shader's default.
 
 Changes are saved to the file straight away, and every object using the material shows them.
 
-To make a new material, copy an existing `.material` file and select the copy. The file is JSON:
+To make a new material, use ▾ > **New Material** on a Mesh Renderer's material slot. That material is built in to the scene (or the `.gameobject`) and edited right there in the slot; ▾ > **Save as File** turns it into a `.material` file other objects can use. **Make Unique** gives one object its own copy of a shared material. Don't copy a `.material` file to make a new one: the copy has the same id (the Resources view lists it under Problems).
+
+The file is JSON:
 
 ```json
 {
+    "meta": { "format": 2, "uuid": "33ee52ba-...", "type": "Material", "version": 1 },
     "material": {
-        "shader": { "storage": 1, "filename": "[assets]/Shaders/SimpleLit.shader" },
+        "shader": { "uuid": "7b2fafe3-...", "path": "[assets]/Shaders/SimpleLit.shader" },
         "textures": [
             {
                 "key": "Albedo",
-                "value": { "storage": 1, "filename": "[assets]/Models/Environment/Textures/dungeon_texture.texture" }
+                "value": { "uuid": "...", "path": "[assets]/Models/Environment/Textures/dungeon_texture.texture" }
             }
         ],
         "properties": []
     }
 }
 ```
+
+A reference written by hand can leave `uuid` empty: it's then found by its path.
 
 ### Changing values per object
 

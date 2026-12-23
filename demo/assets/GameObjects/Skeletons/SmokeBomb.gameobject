@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "33bfd63c-fb48-4695-bbda-08a8d58cd0ee",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "SmokeBomb",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/smokebomb_smokebomb_0.mesh"
+                                "uuid": "2d4adafc-2720-8ea5-8ba7-2b9da46fb9a2",
+                                "path": "[assets]/Models/Characters/Objects/smokebomb_smokebomb_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/smokebomb_0.material"
+                                "uuid": "b70c1f7b-2987-82c9-83a9-6f6fed5007b3",
+                                "path": "[assets]/Models/Characters/Objects/smokebomb_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

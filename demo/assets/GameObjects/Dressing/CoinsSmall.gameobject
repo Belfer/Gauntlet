@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "cebe0db9-e277-4005-a61d-2c9462748b8d",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "CoinsSmall",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/coin_stack_small_coin_stack_small_0.mesh"
+                                "uuid": "7f1b62f1-5bae-873d-ba2f-922b369504d0",
+                                "path": "[assets]/Models/Environment/coin_stack_small_coin_stack_small_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

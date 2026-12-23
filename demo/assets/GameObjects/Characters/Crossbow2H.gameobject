@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "d4460d34-e538-42bc-bb26-08690b54175e",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Crossbow2H",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/crossbow_2handed_crossbow_2handed_0.mesh"
+                                "uuid": "f29ff5b9-e52a-830c-8706-6f8a7f89e03b",
+                                "path": "[assets]/Models/Characters/Objects/crossbow_2handed_crossbow_2handed_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/crossbow_2handed_0.material"
+                                "uuid": "ac8dd98c-3610-8d39-8621-bc9d9cb65b00",
+                                "path": "[assets]/Models/Characters/Objects/crossbow_2handed_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

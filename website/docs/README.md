@@ -6,7 +6,7 @@ slug: /
 
 Gauntlet is a small 3D game engine with an integrated editor, scripted in [Wren](https://wren.io). It runs on Windows and Linux, and its source is available: free to read, and free to make and sell games with (see the licence).
 
-![The Gauntlet editor](/media/editor.jpg)
+![The Gauntlet editor](./img/editor.jpg)
 
 ## What's in it
 
@@ -18,9 +18,9 @@ Gauntlet is a small 3D game engine with an integrated editor, scripted in [Wren]
 
 ## The Gilded Sin sample
 
-Every download comes with **Gilded Sin**, a top-down dungeon crawler inspired by the arcade classic the engine is named after. It has three heroes, three levels joined by a loading screen, chests, levers, gates, torch-lit rooms with soft shadows, and lava. Its gameplay, camera, HUD and render pipeline are all Wren scripts, so it's also the best place to see how things are done.
+Every download comes with **Gilded Sin**, a top-down dungeon crawler inspired by the arcade classic the engine is named after. It has four heroes, two campaigns, local co-op for up to four players, chests, levers, gates, torch-lit rooms with soft shadows, and lava. Its own page, [Gilded Sin](/gilded-sin), says how to play. Its gameplay, camera, HUD and render pipeline are all Wren scripts, so it's also the best place to see how things are done.
 
-![The three levels of the Gilded Sin sample](/media/levels.jpg)
+![The Great Hall, the Crypt, the Bone Sanctum and the Breach, four levels of Gilded Sin](./img/levels.jpg)
 
 ## Where to start
 
