@@ -46,7 +46,9 @@ class Skeleton is Enemy {
                 _timer = 4.0
                 state = EnemyState.dead
                 // The Bone Charm from the merchant shakes one more coin loose.
-                Pickup.burst(transform.position + Vec3.up, transform.position.y, loot + (GameState.boneCharm ? 1 : 0), 0)
+                // Under a blood moon, twice the coins.
+                var coins = (loot + (GameState.boneCharm ? 1 : 0)) * (GameState.bloodMoon ? 2 : 1)
+                Pickup.burst(transform.position + Vec3.up, transform.position.y, coins, 0)
             }
 
             return true

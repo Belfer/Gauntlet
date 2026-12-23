@@ -19,6 +19,9 @@ class ForwardPipeline is RenderPipeline {
     static gloom=(v) { __gloom = v }
     static focus { __focus == null ? Vec4.new(0.5, 0.5, 1.78, 0) : __focus }
     static focus=(v) { __focus = v }
+    // A colour the whole picture is multiplied by, as much as w (0 none): a blood moon's red.
+    static tint { __tint == null ? Vec4.new(1, 1, 1, 0) : __tint }
+    static tint=(v) { __tint = v }
 
     // Quality (the game's Settings menu, settings.wren): the scene renders at this fraction of
     // the screen's resolution and is scaled up (0.5 to 1), and bloom can be turned off.
@@ -78,6 +81,7 @@ class ForwardPipeline is RenderPipeline {
 
         _composite.setFloat("Gloom", camera.isSceneView ? 0 : ForwardPipeline.gloom)
         _composite.setVector("GloomFocus", ForwardPipeline.focus)
+        _composite.setVector("Tint", camera.isSceneView ? Vec4.new(1, 1, 1, 0) : ForwardPipeline.tint)
         context.setGlobalTexture("Bloom", bloom)
         context.setGlobalTexture("OutlineMask", mask)
         context.blit(hdr, null, _composite)

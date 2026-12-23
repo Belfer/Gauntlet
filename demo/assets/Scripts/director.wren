@@ -129,6 +129,7 @@ class Director {
         }
 
         keepHealth()
+        if (GameState.bloodMoon) Achievements.unlock("ACH_BLOOD_MOON")
         System.print("Level %(GameState.levelIndex + 1) complete")
         Sfx.stinger("level_complete")
         loadLevel(GameState.levelIndex + 1)
@@ -654,6 +655,9 @@ class Director {
         var want = __state == "loading" || choosing ? 0 : dark
         __gloom = Math.damp(__gloom, want, 3, dt)
         ForwardPipeline.gloom = __gloom
+        // A blood moon reddens everything.
+        __moon = Math.damp(__moon == null ? 0 : __moon, GameState.bloodMoon && __state == "play" ? 1 : 0, 2, dt)
+        ForwardPipeline.tint = Vec4.new(1.25, 0.6, 0.55, 0.55 * __moon)
         // Lit around the heroes: the middle of the party.
         var heroes = GameState.heroObjects
         if (heroes.count > 0 && UI.width > 0) {
@@ -1125,13 +1129,15 @@ class Director {
         UI.text("%(Achievements.unlockedCount) of %(list.count)", w * 0.5, top - 24, 20, Vec4.new(0.85, 0.6, 1, 0.85), 1)
         // Two columns of cards.
         var cw = 420
-        var ch = 52
         var half = (list.count / 2).ceil
+        // Rows shrink a little as the list grows, to stay clear of the hint at the bottom.
+        var step = Math.min(60, ((UI.height - 80 - top - 8) / half).floor)
+        var ch = step - 8
         for (i in 0...list.count) {
             var col = i < half ? 0 : 1
             var row = i < half ? i : i - half
             var x = w * 0.5 + (col == 0 ? -cw - 12 : 12)
-            var y = top + 8 + row * (ch + 8)
+            var y = top + 8 + row * step
             var got = Achievements.unlocked(list[i][0])
             UI.rect(x - 2, y - 2, cw + 4, ch + 4, got ? Vec4.new(1, 0.75, 0.35, 0.8) : Vec4.new(0.85, 0.65, 0.35, 0.2))
             UI.rect(x, y, cw, ch, Vec4.new(0.03, 0.02, 0.04, got ? 0.95 : 0.8))
@@ -1238,6 +1244,9 @@ class Director {
         __reinforced = true
         var line = Waves.reinforce()
         if (line != null) toast(line)
+        var moon = Waves.bloodMoon()
+        if (moon != null) toast(moon)
+        Waves.curseChest()
         Waves.gilded()
     }
 
@@ -1535,6 +1544,7 @@ class Director {
         UI.text(level.title, w - 334, 34, 24, Vec4.new(1, 0.85, 0.6, 1), 0)
         UI.text(level.objective, w - 334, 64, 18, Vec4.new(0.85, 0.82, 0.78, 0.85), 0)
         if (enemies > 0) UI.text("%(enemies) left", w - 42, 34, 18, Vec4.new(0.85, 0.6, 1, 0.9), 2)
+        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, 108, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
 
         // Combo counter: pops on each hit, fades as the chain runs out.
         if (player != null && player.chain >= 2) {
@@ -1620,6 +1630,7 @@ class Director {
         UI.text(level.title, w - 334, 34, 24, Vec4.new(1, 0.85, 0.6, 1), 0)
         UI.text(level.objective, w - 334, 64, 18, Vec4.new(0.85, 0.82, 0.78, 0.85), 0)
         if (enemies > 0) UI.text("%(enemies) left", w - 42, 34, 18, Vec4.new(0.85, 0.6, 1, 0.9), 2)
+        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, 108, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
 
         var party = GameState.party
         var n = party.count

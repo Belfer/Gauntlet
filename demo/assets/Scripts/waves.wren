@@ -64,6 +64,64 @@ class Waves {
         return GameState.levelIndex == 0 ? omen(loop) : null
     }
 
+    // Where the after-the-story events (blood moons, cursed chests) happen: looped story runs, the
+    // Deep and the vaults; never training, the aerie or the Bone Pit.
+    static eventful {
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return false
+        var id = GameState.campaign.id
+        return (id == "main" && GameState.loop >= 1) || id == "deep" || id == "vaults"
+    }
+
+    // Chance a level of those starts under a blood moon.
+    static bloodMoonChance { 0.2 }
+
+    // Called by the Director once a level is in play: now and then a blood moon rises. Half again
+    // as many skeletons (four more at most, for the Chromebook), and every kill drops twice the
+    // coins (Skeleton.getHit). Returns the omen to tell the heroes, or null.
+    static bloodMoon() {
+        if (!eventful || Fx.rng.float() >= bloodMoonChance) return null
+        return raiseBloodMoon()
+    }
+
+    static raiseBloodMoon() {
+        GameState.bloodMoon = true
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var foes = []
+        var anchors = []
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isBoss && !e.isTreasure) {
+                foes.add(e)
+                if (start == null || (e.transform.position - start).magnitude > 9) anchors.add(e)
+            }
+        }
+        var n = Math.min(4, (foes.count * 0.5).round)
+        var kinds = ["minion", "rogue", "minion", "warrior"]
+        for (i in 0...(anchors.count > 0 ? n : 0)) {
+            var pos = spotNear(anchors[Fx.rng.int(0, anchors.count)].transform.position)
+            var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(files[kinds[i]]).gameobject")
+            obj.transform.position = pos
+            Fx.dust(pos)
+        }
+        Sfx.stinger("defeat")
+        return "A blood moon rises. The dead are restless, and their pockets heavy."
+    }
+
+    // Called by the Director once a level is in play: where the events happen, one chest in the
+    // level, away from where the heroes start, is cursed (Chest.curse in interactables.wren). The
+    // hoard behind the gilded door never is. Returns it, or null.
+    static curseChest() {
+        if (!eventful) return null
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var chests = GameState.interactables.where {|o|
+            return o.type.name == "Chest" && o.canInteract && o.maxCoins <= 30 &&
+                (start == null || (o.transform.position - start).magnitude > 10)
+        }.toList
+        if (chests.count == 0) return null
+        var chest = chests[Fx.rng.int(0, chests.count)]
+        chest.curse()
+        return chest
+    }
+
     // Chance a level is visited by a gilded skeleton (skeleton.wren SkeletonGilded).
     static gildedChance { 0.3 }
 

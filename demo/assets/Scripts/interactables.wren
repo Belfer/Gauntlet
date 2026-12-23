@@ -197,6 +197,11 @@ class Chest is Interactable {
     hasPotion { property("hasPotion") }
     interactRadius { 2.4 }
 
+    // Cursed (Waves.curseChest): a faint violet shimmer gives it away. It pays double, but the dead
+    // rise around it when it opens.
+    cursed { _cursed == true }
+    curse() { _cursed = true }
+
     start() {
         super.start()
         _opened = false
@@ -245,13 +250,56 @@ class Chest is Interactable {
                 var potion = hasPotion || GameState.targetOf(name) == "potion"
                 var potions = potion ? 1 : (Fx.rng.float() < 0.35 ? 1 : 0)
                 var coins = Fx.rng.int(minCoins, Math.max(minCoins, maxCoins) + 1) // end is exclusive
+                if (cursed) coins = coins * 2
                 Pickup.burst(top, transform.position.y, coins, potions)
                 Fx.gold(top)
                 Sfx.at("coins", top, 0.7)
+                if (cursed) spring()
+            }
+        }
+
+        if (cursed) {
+            if (!_opened) {
+                // The tell: a slow violet shimmer, and now and then a mote rising off the lid.
+                var a = (focused ? 0.26 : 0.15) + (Time.time * 2.2).sin * 0.06
+                meshRenderer.highlight = Vec4.new(0.7, 0.45, 1, a)
+                _mote = (_mote == null ? 0 : _mote) - Time.deltaTime
+                if (_mote <= 0) {
+                    _mote = Fx.rng.float(0.5, 1.1)
+                    Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.4, 0.4), 0.9, Fx.rng.float(-0.3, 0.3)), Vec4.new(0.7, 0.45, 1, 0.8), 1)
+                }
+            } else if (_risen != null && _riseT != null) {
+                // Once every one that rose has fallen, the curse is broken.
+                _riseT = _riseT + Time.deltaTime
+                if (_riseT > 1.5 && _risen.all {|m| !m.isValid || m.health <= 0 }) {
+                    _risen = null
+                    Director.toast("The curse is broken")
+                    Achievements.unlock("ACH_CURSED")
+                }
             }
         }
 
         placeLid()
+    }
+
+    // A cursed chest's ring of rising dead.
+    spring() {
+        var base = transform.position
+        var n = GameState.loop >= 2 || GameState.campaign.id != "main" ? 4 : 3
+        _risen = []
+        _riseT = 0
+        for (i in 0...n) {
+            var pos = Waves.spotNear(base)
+            var kind = i == 3 ? "SkeletonRogue" : "SkeletonMinion"
+            var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(kind).gameobject")
+            obj.transform.position = pos
+            obj.target = GameState.nearestHero(base)
+            Fx.death(pos)
+            _risen.add(obj)
+        }
+        Sfx.at("bones", base, 1, 0.7)
+        Fx.shake(0.12)
+        Director.toast("The chest was cursed!")
     }
 }
 

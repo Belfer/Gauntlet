@@ -1,5 +1,5 @@
-// The last pass of ForwardPipeline: bloom, tonemap, vignette, the gloom of the Deep, and an
-// outline around the renderers in the outline mask.
+// The last pass of ForwardPipeline: bloom, tonemap, vignette, the gloom of the Deep, a colour
+// tint (a blood moon's red), and an outline around the renderers in the outline mask.
 #pragma property Source texture black
 #pragma property Bloom texture black
 #pragma property OutlineMask texture black
@@ -11,6 +11,7 @@
 #pragma property Gloom float 0 range(0, 1)
 #pragma property GloomRadius float 0.3 range(0.05, 1)
 #pragma property GloomFocus color (0.5, 0.5, 1.78, 0)
+#pragma property Tint color (1, 1, 1, 0)
 
 #ifdef VERTEX
 out vec2 Frag_UV;
@@ -70,6 +71,10 @@ void main()
     float keep = max(near, bright * 0.85);
     color *= mix(1.0, 0.06 + 0.94 * keep, Gloom);
     color = mix(color, color * vec3(0.82, 0.88, 1.12), Gloom * (1.0 - near) * 0.6);
+
+    // Tint: the picture multiplied by Tint.rgb, as much as Tint.a, more towards the edges.
+    float edge = smoothstep(0.05, 0.5, dot(d, d) * 2.0);
+    color = mix(color, color * Tint.rgb, Tint.a * (0.6 + 0.4 * edge));
 
     float pulse = 0.75 + 0.25 * sin(FrameParams.x * 5.0);
     color = mix(color, OutlineColor.rgb, Outline() * OutlineColor.a * pulse);

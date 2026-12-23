@@ -466,6 +466,7 @@ class GameState {
     static gloom { (!onAerie && campaign.id == "deep") ? (coop ? 0.72 : 0.88) : 0 }
 
     static clearScene() {
+        __bloodMoon = false
         __enemies = []
         __projectiles = []
         __interactables = []
@@ -656,6 +657,10 @@ class GameState {
         var i = __enemies.indexOf(e)
         if (i >= 0) __enemies.removeAt(i)
     }
+
+    // A blood moon over this level (waves.wren): more dead, and each drops twice the coins.
+    static bloodMoon { __bloodMoon == true }
+    static bloodMoon=(v) { __bloodMoon = v }
 
     static aliveEnemies {
         var n = 0

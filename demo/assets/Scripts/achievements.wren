@@ -25,7 +25,9 @@ class Achievements {
             ["ACH_DARE_UNSEEN", "Unseen", "Win a run on the Unseen dare."],
             ["ACH_ALL_DARES", "Every Dare at Once", "Win a run with all six dares."],
             ["ACH_GILDED", "The Gilded Door", "Open the gilded door in the Bone Sanctum."],
-            ["ACH_GILDED_CATCH", "Fool's Gold", "Catch a gilded skeleton before it slips away."]
+            ["ACH_GILDED_CATCH", "Fool's Gold", "Catch a gilded skeleton before it slips away."],
+            ["ACH_BLOOD_MOON", "Red Harvest", "Finish a level under a blood moon."],
+            ["ACH_CURSED", "Should Have Known", "Clear the dead that rise from a cursed chest."]
         ]
     }
 
