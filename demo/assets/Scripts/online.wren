@@ -1,0 +1,227 @@
+import "core" for Time
+import "meta" for Meta
+import "math" for Vec2, Vec3, Quat
+import "framework" for GameObject, Rpc
+import "network" for Network
+import "gamestate" for GameState
+
+// Online play (MULTIPLAYER_PLAN.md, phase 1 step 5). The host runs the game: every hero, monster,
+// shot and prop, with the input its clients send for their players. A client shows what the host
+// sends: its characters are puppets that follow the host's positions, animations and health, and
+// the host's effects and sounds play again on it. The host's world changes reach clients as
+// RPCs; what a client's players do reaches the host as their input.
+//
+// - Objects made during play on the host: Online.spawned(obj, file, props) right after
+//   GameObject.load; Online.despawned(obj) right before they go.
+// - Characters' animation and health, and the party's purses: Online.update, a few times a second.
+// - Effects and sounds: Online.echo, from Fx and Sfx.
+class Online {
+    static init() {
+        __spawns = []
+        __echoes = []
+        __stateClock = 0
+        __memberClock = 0
+        __setters = {}
+    }
+
+    static active { Network.isActive }
+    static isHost { Network.isActive && Network.isServer }
+    static isClient { Network.isActive && !Network.isServer }
+    // Whether this machine only shows the game: its world objects follow the host and run no
+    // game logic of their own.
+    static puppet { Network.isActive && !Network.isServer }
+
+    // Heroes' network ids: the party slot's, the same on every machine (Network.reserveId hands
+    // out ids from 0x10000000; these sit above them).
+    static heroId(slot) { 536870912 + slot }
+
+    // Whether a party member plays on this machine.
+    static isLocal(member) { member.pad == null || member.pad.isLocal }
+
+    // --- Objects made during play ---
+
+    // Host: obj was just loaded from file; clients load it too, where it is at the end of the
+    // frame, then set props (a map of property name to value: "speed": 30 sets obj.speed = 30).
+    static spawned(obj, file) { spawned(obj, file, null) }
+    static spawned(obj, file, props) {
+        if (!isHost) return
+        obj.netId = Network.reserveId()
+        obj.syncTransform = true
+        __spawns.add([obj, file, props])
+    }
+
+    // Host: a shot (Projectile) was just fired; clients fire one the same way, which flies
+    // straight on its own (no transform stream) until the host removes it.
+    static shot(shot, file) {
+        if (!isHost) return
+        var props = {"kind": shot.kind, "direction": shot.direction, "speed": shot.speed, "lifetime": shot.lifetime + 1}
+        if (shot.coreColor != null) props["coreColor"] = shot.coreColor
+        if (shot.rimColor != null) props["rimColor"] = shot.rimColor
+        spawned(shot, file, props)
+        shot.syncTransform = false
+    }
+
+    // Host: obj is about to go; clients remove theirs (obj.netRemove()).
+    static despawned(obj) {
+        if (!isHost || obj.netId == 0) return
+        sendSpawns_()
+        Network.rpc(Online, "despawn_", [obj])
+    }
+
+    #!rpc
+    static spawn_(file, id, position, rotation, scale, props) {
+        var obj = GameObject.load(file)
+        obj.netId = id
+        obj.transform.position = position
+        obj.transform.rotation = rotation
+        obj.transform.scale = scale
+        if (props != null) {
+            for (p in props) setter_(p.key).call(obj, p.value)
+        }
+    }
+
+    #!rpc
+    static despawn_(obj) {
+        if (obj != null && obj.isValid) obj.netRemove()
+    }
+
+    static setter_(name) {
+        if (!__setters.containsKey(name)) __setters[name] = Meta.compileExpression("Fn.new {|o, v| o.%(name) = v }").call()
+        return __setters[name]
+    }
+
+    static sendSpawns_() {
+        for (s in __spawns) {
+            var obj = s[0]
+            if (obj.isValid) {
+                var t = obj.transform
+                Network.rpc(Online, "spawn_", [s[1], obj.netId, t.position, t.rotation, t.scale, s[2]])
+            }
+        }
+        __spawns.clear()
+    }
+
+    // --- Effects and sounds ---
+
+    // Host: Fx or Sfx called name with args; clients play it too (unreliable, gathered per frame).
+    static echo(target, name, args) {
+        if (!isHost) return
+        __echoes.add([target == "sfx" ? 1 : 0, name, args])
+    }
+
+    #!rpc(reliability = "unreliable")
+    static echoes_(list) {
+        for (e in list) Rpc.invoke_(e[0] == 1 ? __sfx : __fx, e[1], e[2], 1)
+    }
+
+    // The Fx and Sfx classes (fx.wren imports this module, so they register themselves).
+    static effects(fx, sfx) {
+        __fx = fx
+        __sfx = sfx
+    }
+
+    // --- Each frame ---
+
+    static update() {
+        if (!isHost) {
+            __spawns.clear()
+            __echoes.clear()
+            return
+        }
+        sendSpawns_()
+        var n = 0
+        var batch = []
+        for (e in __echoes) {
+            batch.add(e)
+            if (batch.count >= 10) {
+                Network.rpc(Online, "echoes_", [batch])
+                batch = []
+            }
+        }
+        if (batch.count > 0) Network.rpc(Online, "echoes_", [batch])
+        __echoes.clear()
+
+        var dt = Time.unscaledDeltaTime
+        __stateClock = __stateClock + dt
+        if (__stateClock >= 1 / 15) {
+            __stateClock = 0
+            sendCharacters_()
+        }
+        __memberClock = __memberClock + dt
+        if (__memberClock >= 0.2) {
+            __memberClock = 0
+            sendMembers_()
+        }
+    }
+
+    // Every character's state, animation and health: [obj, state, clip, speed x100, looping,
+    // health] each, in messages of up to 30.
+    static sendCharacters_() {
+        var list = []
+        var add = Fn.new {|c|
+            if (c != null && c.isValid && c.netId != 0) {
+                var a = c.animator
+                list.add(c)
+                list.add(c.state == null ? 0 : c.state)
+                list.add(a.current)
+                list.add((a.speed * 100).round)
+                list.add(a.looping)
+                list.add(c.health.round)
+            }
+        }
+        for (h in GameState.heroObjects) add.call(h)
+        for (e in GameState.enemies) add.call(e)
+        var i = 0
+        while (i < list.count) {
+            var end = (i + 180).min(list.count)
+            Network.rpc(Online, "characters_", [list[i...end]])
+            i = end
+        }
+    }
+
+    #!rpc(reliability = "unreliable")
+    static characters_(list) {
+        var i = 0
+        while (i + 5 < list.count) {
+            var c = list[i]
+            if (c != null && c.isValid) c.netApply(list[i + 1], list[i + 2], list[i + 3] / 100, list[i + 4], list[i + 5])
+            i = i + 6
+        }
+    }
+
+    // The party's purses and belts, and the run's kills, keys and time.
+    static sendMembers_() {
+        var list = [GameState.kills, GameState.keys, GameState.time]
+        for (m in GameState.party) {
+            list.add([m.health, m.maxHealth, m.gold, m.potions, m.fury, m.smoke, m.furyTime, m.secondWinds, m.vigor, m.whetstone, m.ironRind, m.boneCharm])
+        }
+        Network.rpc(Online, "members_", [list])
+    }
+
+    #!rpc(reliability = "unreliable")
+    static members_(list) {
+        GameState.kills = list[0]
+        GameState.keys = list[1]
+        GameState.time = list[2]
+        var party = GameState.party
+        for (i in 3...list.count) {
+            var k = i - 3
+            if (k < party.count) {
+                var m = party[k]
+                var s = list[i]
+                m.health = s[0]
+                m.maxHealth = s[1]
+                m.gold = s[2]
+                m.potions = s[3]
+                m.fury = s[4]
+                m.smoke = s[5]
+                m.furyTime = s[6]
+                m.secondWinds = s[7]
+                m.vigor = s[8]
+                m.whetstone = s[9]
+                m.ironRind = s[10]
+                m.boneCharm = s[11]
+            }
+        }
+    }
+}

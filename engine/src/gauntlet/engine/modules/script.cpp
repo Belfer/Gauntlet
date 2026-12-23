@@ -1336,6 +1336,7 @@ void Script::BindApi()
 			Script::BindEnumVal<Key, i32, Key::TAB>("tab");
 			Script::BindEnumVal<Key, i32, Key::BACKSPACE>("backspace");
 			Script::BindEnumVal<Key, i32, Key::GRAVE_ACCENT>("backquote");
+			Script::BindEnumVal<Key, i32, Key::PERIOD>("period");
 
 			Script::BindEnumVal<Key, i32, Key::DIGIT_0>("digit0");
 			Script::BindEnumVal<Key, i32, Key::DIGIT_1>("digit1");

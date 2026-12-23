@@ -6,6 +6,7 @@ import "player" for Player, PlayerState
 import "enemy" for Enemy
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "online" for Online
 import "interactables" for Barrel
 
 // Axe and shield: a four-hit combo, a shield block, and swings that knock spells back.
@@ -464,6 +465,7 @@ class Archer is Shooter {
         bolt.damage = 30
         bolt.knockback = 6
         bolt.onHit = Fn.new { |enemy, dmg| Shooter.landed(this, enemy, dmg, Vec3.new(1, 0.9, 0.6)) }
+        Online.shot(bolt, "[assets]/GameObjects/Characters/Bolt.gameobject")
         Sfx.at("crossbow", origin, 0.9)
         Fx.shake(0.04)
         controller.applyImpulse(-dir * 1.5)
@@ -599,8 +601,9 @@ class Wizard is Shooter {
         spell.lifetime = 1.4
         spell.damage = big ? 28 : 12
         spell.burst = big ? 2.6 : 0
-        spell.meshRenderer.setColor("CoreColor", Vec4.new(0, 0.03, 0.08, 1))
-        spell.meshRenderer.setColor("RimColor", Vec4.new(0.35, 0.75, 1, 1))
+        spell.coreColor = Vec4.new(0, 0.03, 0.08, 1)
+        spell.rimColor = Vec4.new(0.35, 0.75, 1, 1)
+        Online.shot(spell, "[assets]/GameObjects/Skeletons/Spell.gameobject")
         spell.onHit = Fn.new { |enemy, dmg| Shooter.landed(this, enemy, dmg, Vec3.new(0.6, 0.8, 1)) }
         Fx.arcaneCharge(origin)
         Sfx.at("spell_cast", origin, big ? 0.8 : 0.45, big ? 0.8 : 1.3)

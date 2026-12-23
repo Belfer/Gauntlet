@@ -7,6 +7,7 @@ import "fx" for Fx, Sfx
 import "interactables" for Barrel, Breakable
 import "utils" for InvisibleCollider
 import "bounty" for Bounty
+import "online" for Online
 
 class Projectile is GameObject {
     construct new(init) {
@@ -86,6 +87,35 @@ class Projectile is GameObject {
         Fx.shake(0.1)
         Sfx.at("block", transform.position)
         Sfx.at("spell_cast", transform.position, 0.5)
+        if (Online.isHost) rpc("netDeflect_", [transform.position, _direction, _speed])
+    }
+
+    // --- Online: a client's shots fly on their own and hit nothing; the host removes them ---
+
+    #!rpc
+    netDeflect_(position, dir, speed) {
+        transform.position = position
+        _direction = dir
+        _speed = speed
+        _reflected = true
+        _mr.highlight = Vec4.new(1, 0.7, 0.25, 0.55)
+    }
+
+    netRemove() {
+        GameState.removeProjectile(this)
+        destroy()
+    }
+
+    // The spell's colours (null: the .gameobject's).
+    coreColor { _coreColor }
+    coreColor=(c) {
+        _coreColor = c
+        _mr.setColor("CoreColor", c)
+    }
+    rimColor { _rimColor }
+    rimColor=(c) {
+        _rimColor = c
+        _mr.setColor("RimColor", c)
     }
 
     start() {
@@ -93,6 +123,7 @@ class Projectile is GameObject {
     }
 
     remove() {
+        Online.despawned(this)
         GameState.removeProjectile(this)
         destroy()
     }
@@ -165,6 +196,13 @@ class Projectile is GameObject {
     }
 
     update() {
+        if (Online.puppet) {
+            transform.position = transform.position + direction * speed * Time.deltaTime
+            trail()
+            lifetime = lifetime - Time.deltaTime
+            if (lifetime <= 0) netRemove()
+            return
+        }
         // Sweeps the whole way it moves this frame, so it neither skips past nor stops short.
         var origin = transform.position
         var step = speed * Time.deltaTime

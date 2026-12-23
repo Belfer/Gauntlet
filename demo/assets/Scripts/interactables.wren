@@ -2,6 +2,7 @@ import "core" for Time
 import "math" for Math, Vec3, Vec4, Quat, Mat4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, Light
 import "gamestate" for GameState
+import "online" for Online
 import "fx" for Fx, Sfx
 import "director" for Director
 import "render" for Layers
@@ -301,6 +302,7 @@ class Chest is Interactable {
             var pos = Waves.spotNear(base)
             var kind = i == 3 ? "SkeletonRogue" : "SkeletonMinion"
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(kind).gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(kind).gameobject")
             obj.transform.position = pos
             obj.target = GameState.nearestHero(base)
             Fx.death(pos)
@@ -935,6 +937,7 @@ class Barrel is BreakableSolid {
         var ambush = GameState.loop >= 1 && !GameState.inTraining && !GameState.onAerie
         if (ambush && roll < minionChance) {
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
             obj.transform.position = base + Vec3.up * 0.1
             obj.target = GameState.nearestHero(base)
             Fx.death(base)
@@ -1016,6 +1019,8 @@ class Ambush is GameObject {
     }
 
     update() {
+        // Online the host springs it, and its dead come to clients from there.
+        if (Online.puppet) return
         // The nearest hero standing springs it, and the dead come for them.
         var p = GameState.nearestHero(transform.position)
         if (p == null) return
@@ -1067,6 +1072,7 @@ class Ambush is GameObject {
     raise(kind, p) {
         var pos = Waves.spotNear(transform.position)
         var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(Ambush.files[kind]).gameobject")
+        Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(Ambush.files[kind]).gameobject")
         obj.transform.position = pos
         obj.target = p
         _foes.add(obj)

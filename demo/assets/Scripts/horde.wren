@@ -3,6 +3,7 @@ import "math" for Math, Vec3, Vec4
 import "graphics" for UI
 import "framework" for GameObject, Transform, Light
 import "gamestate" for GameState
+import "online" for Online
 import "fx" for Fx, Sfx
 import "director" for Director
 import "enemy" for EnemyState
@@ -51,6 +52,7 @@ class Horde {
     static cleared { __cleared }
 
     static update() {
+        if (Online.puppet) return
         var s = Director.state
         if (s == "loading" || s == "fadeOut") {
             if (__state != "idle") reset()
@@ -138,6 +140,7 @@ class Horde {
         }
         var pos = Waves.spotNear(gate.transform.position)
         var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(Waves.files[kind]).gameobject")
+        Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(Waves.files[kind]).gameobject")
         obj.transform.position = pos
         gate.flare()
         Fx.bigDust(pos, 8)

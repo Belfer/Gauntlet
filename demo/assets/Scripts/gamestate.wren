@@ -544,6 +544,9 @@ class GameState {
         __spawning = null
         obj.transform.position = __spawn[0] + spawnOffset(member.slot)
         obj.transform.rotation = __spawn[1]
+        // Online: the same id on every machine (Online.heroId), moved by the host.
+        obj.netId = 536870912 + member.slot
+        obj.syncTransform = true
         member.obj = obj
         return obj
     }

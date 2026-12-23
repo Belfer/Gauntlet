@@ -367,3 +367,19 @@ About 4–5 weeks.
       authority at about 30 Hz (the host relays clients'), and the others ease towards them.
       `Network.onJoined`, `onJoinFailed`, `onDisconnected`, `onPeerJoined`, `onPeerLeft`, `off`.
       Not done: Entity arguments (only GameObjects), RPCs bigger than one message (about 1 KB).
+- [x] Phase 1, step 5, first part: Dungeon online (`demo/assets/Scripts/online.wren`). Title > Online
+      hosts or joins by address (typed with the number keys and `.`; kept in the "Join Address"
+      setting). The host runs the game with its clients' input; clients follow its screens (hero
+      picker, loading, play, death, victory) and wait for nothing: the host starts a level once every
+      client has loaded it. Clients' characters are puppets: heroes (same netId on every machine,
+      from their party slot) and monsters follow the host's transforms, state, animation and health
+      (15 a second); the host's effects, sounds and toasts play on clients; purses and belts follow
+      5 times a second. Monsters, crossbow bolts and spells made during play are spawned on clients
+      by file (`Online.spawned`, `Online.shot`) and removed with the host's. A mouse player's aim goes
+      with their input (`Player.aim`). The host ending the game, or losing it, sends clients to the
+      title. Engine: `Key.period`, and a bare `#!rpc` (no parentheses) now counts.
+- [ ] Phase 1, step 5, still to do: props on clients (gates, levers, chests, seals, secret walls,
+      barrels, coins and other pickups, the locked chest and its key-bearer), the horde's wave banner,
+      the warden and the demigod as puppets, the merchant's shop for remote players, the archer's
+      ammo and the wizard's field on clients, joining mid-run, and achievements and progress for
+      clients (only the host's save counts now).

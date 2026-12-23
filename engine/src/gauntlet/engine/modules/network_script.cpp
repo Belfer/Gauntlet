@@ -114,6 +114,25 @@ namespace
 		return AS_LIST(list)->elements.data[0];
 	}
 
+	// A method's rpc attributes: #!rpc(...) is a group named rpc; a bare #!rpc is the key "rpc"
+	// in the unnamed group (then every setting is its default: an empty map stands for it).
+	Value RpcGroup(Value methodAttrs)
+	{
+		const Value group = AttrFind(methodAttrs, "rpc");
+		if (IS_MAP(group))
+			return group;
+		if (!IS_MAP(methodAttrs))
+			return UNDEFINED_VAL;
+		ObjMap* m = AS_MAP(methodAttrs);
+		for (uint32_t i = 0; i < m->capacity; i++)
+		{
+			const MapEntry& e = m->entries[i];
+			if (IS_NULL(e.key) && !IS_UNDEFINED(AttrFind(e.value, "rpc")))
+				return e.value; // has no mode, reliability... keys: the defaults
+		}
+		return UNDEFINED_VAL;
+	}
+
 	GameObjectRpcDecl ParseDecl(const String& signature, Value group)
 	{
 		GameObjectRpcDecl decl;
@@ -148,7 +167,7 @@ namespace
 	bool FindStaticDecl(ObjClass* classObj, const String& signature, GameObjectRpcDecl& out)
 	{
 		const String key = "static " + signature;
-		const Value group = AttrFind(AttrFind(MethodAttributes(classObj), key.c_str()), "rpc");
+		const Value group = RpcGroup(AttrFind(MethodAttributes(classObj), key.c_str()));
 		if (!IS_MAP(group))
 			return false;
 		out = ParseDecl(signature, group);
@@ -498,7 +517,7 @@ void NetworkScript::ReadRpcDecls(WrenVM* vm, sObjClass* classObj, List<GameObjec
 			const String signature = AS_CSTRING(e.key);
 			if (signature.rfind("static ", 0) == 0)
 				continue; // static RPCs are found by name when called
-			const Value group = AttrFind(e.value, "rpc");
+			const Value group = RpcGroup(e.value);
 			if (!IS_MAP(group))
 				continue;
 			GameObjectRpcDecl decl = ParseDecl(signature, group);

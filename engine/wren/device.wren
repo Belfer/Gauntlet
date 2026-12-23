@@ -49,6 +49,7 @@ foreign class Key {
     foreign static tab
     foreign static backspace
     foreign static backquote // ` (opens consoles)
+    foreign static period
     foreign static digit0
     foreign static digit1
     foreign static digit2

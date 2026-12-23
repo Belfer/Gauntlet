@@ -4,6 +4,7 @@ import "framework" for GameObject
 import "enemy" for Enemy, EnemyState
 import "player" for PlayerState
 import "gamestate" for GameState
+import "online" for Online
 import "fx" for Fx, Sfx
 import "interactables" for Pickup
 import "waves" for Waves
@@ -435,6 +436,7 @@ class Warden is Enemy {
         for (k in kinds) {
             var pos = Waves.spotNear(transform.position)
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(Warden.files[k]).gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(Warden.files[k]).gameobject")
             obj.transform.position = pos
             _minions.add([obj, 0])
             Fx.bigDust(pos, 14)

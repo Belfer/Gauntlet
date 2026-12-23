@@ -1,6 +1,6 @@
 import "core" for Time
 import "device" for Input, Key, MouseButton, Screen
-import "math" for Math, Vec3, Vec4, Quat, Mat4
+import "math" for Math, Vec2, Vec3, Vec4, Quat, Mat4
 import "physics" for Physics, CollisionFlags
 import "graphics" for Graphics
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
@@ -12,6 +12,7 @@ import "fx" for Fx, Sfx
 import "director" for Director
 import "bounty" for Bounty
 import "render" for Layers
+import "online" for Online
 
 class PlayerState {
     static idle { 0 }
@@ -77,6 +78,7 @@ class Player is Character {
     altPressed { _altPressed == true }
 
     getHit(dir, dmg) {
+        if (puppet) return false
         if (blocks(dir)) return false
         if (GameState.god && state != PlayerState.dead) {
             flash()
@@ -348,8 +350,14 @@ class Player is Character {
             _mouseAim = false
         }
         var lockAim = state == PlayerState.attack && locksAim
+        // Online: a player on another machine who aims with the mouse sends where it points.
+        var remoteMouse = m.pad != null && !m.pad.isLocal && m.pad.usesKeyboardMouse
+        if (remoteMouse) _mouseAim = true
         if (!lockAim) {
-            if (_mouseAim) {
+            if (remoteMouse) {
+                var a = m.pad.aim
+                _aim = Vec3.new(a.x, transform.position.y, a.y)
+            } else if (_mouseAim) {
                 _aim = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
             } else {
                 if (stickHeld) {
@@ -639,8 +647,31 @@ class Player is Character {
         animator.current = death_anim
     }
 
+    // Online, on a client: the host moves this hero. One of this machine's own players sends
+    // where their mouse points (Player.aim; the rest of their input goes on its own).
+    puppetUpdate() {
+        super.puppetUpdate()
+        if (Online.isLocal(_member)) {
+            var m = _member
+            if (m.pad != null && m.hasMouse && _cam != null && _cam.isValid) {
+                var a = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
+                if (a != null) {
+                    m.pad.aim = Vec2.new(a.x, a.z)
+                    _aim = a
+                }
+            }
+            update_focus()
+        }
+        attachGear()
+    }
+
+    netStateChanged(oldState, newState) {
+        if (newState == PlayerState.dead) _revive = 0
+    }
+
     update() {
         if (_marker) return
+        if (puppet) return super.update()
         GameState.acting = _member
         leash()
         super.update()

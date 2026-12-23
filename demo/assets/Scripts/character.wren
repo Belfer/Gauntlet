@@ -1,6 +1,7 @@
 import "core" for Time
 import "math" for Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
+import "online" for Online
 
 class Character is GameObject {
     // A base for other game objects: not listed in the editor's Add menu.
@@ -66,8 +67,44 @@ class Character is GameObject {
         return true
     }
     
+    // --- Online (online.wren): on a client the host moves and animates every character ---
+
+    // Whether this character only follows the host (on a client). Subclasses' update() returns
+    // early on these after super.update(), which runs puppetUpdate() instead of their logic.
+    puppet { Online.puppet }
+
+    // The host's state, animation and health for this character arrived.
+    netApply(state, clip, speed, looping, health) {
+        if (health < _health) flash()
+        _health = health
+        if (_state != state) {
+            var old = _state
+            _state = state
+            netStateChanged(old, state)
+        }
+        _anim.looping = looping
+        _anim.speed = speed
+        _anim.current = clip
+    }
+
+    // What a client shows when the host's state changes (no game logic: that ran on the host).
+    netStateChanged(oldState, newState) {}
+
+    // The host removed it: take it and whatever it carries away.
+    netRemove() { destroy() }
+
+    // A client's update: the network places it; this keeps it still and draws the hit flash.
+    puppetUpdate() {
+        controller.moveVector = Vec3.new(0, 0, 0)
+        if (_flash > 0) {
+            _flash = _flash - Time.unscaledDeltaTime * 6
+            meshRenderer.highlight = Vec4.new(1, 0.95, 0.9, _flash > 0 ? _flash * 0.7 : 0)
+        }
+    }
+
     start() {}
     update() {
+        if (puppet) return puppetUpdate()
         controller.moveVector = move * moveSpeed * Time.deltaTime
 
         if (_flash > 0) {

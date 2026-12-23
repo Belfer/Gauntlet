@@ -2,6 +2,7 @@ import "math" for Math, Vec3, Quat
 import "physics" for Physics, CollisionFlags
 import "framework" for GameObject
 import "gamestate" for GameState
+import "online" for Online
 import "fx" for Fx, Sfx
 import "dares" for Dares
 
@@ -58,6 +59,7 @@ class Waves {
             var anchor = anchors[(i * 7 + Fx.rng.int(0, anchors.count)) % anchors.count]
             var pos = spotNear(anchor.transform.position)
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(files[kinds[i]]).gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(files[kinds[i]]).gameobject")
             obj.transform.position = pos
             Fx.dust(pos)
         }
@@ -99,6 +101,7 @@ class Waves {
         for (i in 0...(anchors.count > 0 ? n : 0)) {
             var pos = spotNear(anchors[Fx.rng.int(0, anchors.count)].transform.position)
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(files[kinds[i]]).gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(files[kinds[i]]).gameobject")
             obj.transform.position = pos
             Fx.dust(pos)
         }
@@ -185,6 +188,7 @@ class Waves {
         if (anchors.count == 0) return null
         var pos = spotNear(anchors[Fx.rng.int(0, anchors.count)].transform.position)
         var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonGilded.gameobject")
+        Online.spawned(obj, "[assets]/GameObjects/Skeletons/SkeletonGilded.gameobject")
         obj.transform.position = pos
         return obj
     }

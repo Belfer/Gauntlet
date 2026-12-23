@@ -8,6 +8,7 @@ import "player" for Player, PlayerState
 import "gamestate" for GameState
 import "director" for Director
 import "fx" for Fx, Sfx
+import "online" for Online
 
 // The final boss, in three parts:
 // - Captive: the minion locked behind the sanctum gate, who keeps swinging at you through the
@@ -679,8 +680,9 @@ class Demigod is Enemy {
             spell.direction = (Quat.euler(0, a, 0) * aim).normalized
             spell.speed = 10
             spell.damage = boltDamage
-            spell.meshRenderer.setColor("CoreColor", Vec4.new(0.06, 0, 0.03, 1))
-            spell.meshRenderer.setColor("RimColor", Vec4.new(1, 0.35, 0.75, 1))
+            spell.coreColor = Vec4.new(0.06, 0, 0.03, 1)
+            spell.rimColor = Vec4.new(1, 0.35, 0.75, 1)
+            Online.shot(spell, "[assets]/GameObjects/Skeletons/Spell.gameobject")
         }
     }
 
@@ -739,6 +741,7 @@ class Demigod is Enemy {
             var r = Fx.rng.float(1.5, 3.2)
             var pos = Vec3.new(base.x + a.cos * r, transform.position.y, base.z + a.sin * r)
             var obj = GameObject.load("[assets]/GameObjects/Skeletons/%(file).gameobject")
+            Online.spawned(obj, "[assets]/GameObjects/Skeletons/%(file).gameobject")
             obj.transform.position = pos
             _minions.add([obj, 0])
             Fx.bigDust(pos, 14)

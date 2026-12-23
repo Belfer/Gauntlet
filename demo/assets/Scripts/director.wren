@@ -16,6 +16,8 @@ import "dares" for Dares
 import "achievements" for Achievements
 import "prompts" for Prompts
 import "bounty" for Bounty
+import "network" for Network
+import "online" for Online
 
 // Runs the game around the levels: HUD, loading screen between levels, death and victory.
 // Everything here is drawn with the engine's UI layer, not ImGui.
@@ -53,6 +55,10 @@ class Director {
         __ready = {}
         __shownBy = {}
         __line = ""
+        __address = Data.getString("Join Address", "127.0.0.1", DataTarget.player)
+        __onlinePick = 0
+        __loaded = {}
+        hookNetwork()
     }
 
     static state { __state }
@@ -62,6 +68,9 @@ class Director {
     static choosing { __state == "select" || __state == "title" || __state == "dares" || __state == "achievements" }
 
     static toast(text) {
+        if (Online.isHost) Network.rpc(Director, "toast_", [text])
+        // A client hears of some things twice (its own copy of a seal, and the host's word).
+        if (Online.puppet && __toasts.any {|t| t[0] == text }) return
         if (__toasts.count >= 3) __toasts.removeAt(0)
         __toasts.add([text, 0])
     }
@@ -76,6 +85,7 @@ class Director {
     // A hero fell. With someone still standing they wait to be revived; the run ends when
     // the last one goes down.
     static heroDown(hero) {
+        if (Online.puppet) return
         if (GameState.anyStanding) {
             toast("%(hero.member) is down! Stand by them to help them up")
             Sfx.play("hurt", 0.6)
@@ -107,6 +117,7 @@ class Director {
     }
 
     static completeLevel() {
+        if (Online.puppet) return
         if (__state != "play") return
         if (GameState.inTraining) return finishTraining()
         Bounty.levelDone()
@@ -143,6 +154,7 @@ class Director {
 
     // Loads a level of any campaign (a Level from GameState.campaigns), e.g. a cheat warp.
     static warpTo(level) {
+        if (Online.puppet) return
         if (__state == "fadeOut" || __state == "loading") return
         if (GameState.campaignById("vaults").levels.contains(level)) GameState.leaveForVaults()
         keepHealth()
@@ -155,6 +167,7 @@ class Director {
     // The captive is rising (boss.wren): the hero stands and watches until he warps the level
     // away to the aerie.
     static beginAscension() {
+        if (Online.puppet) return
         if (__state != "play") return
         __state = "ascend"
         __t = 0
@@ -163,6 +176,7 @@ class Director {
 
     // The demigod fell: the aerie gives way and the hero drops into the Deep.
     static descend() {
+        if (Online.puppet) return
         if (__state != "play") return
         var first = !GameState.demigodSlain
         GameState.demigodSlain = true
@@ -177,6 +191,7 @@ class Director {
 
     // Opens the shop of a merchant (deep.wren); false if it can't open now.
     static openShop(merchant) {
+        if (Online.puppet) return false
         if (__state != "play" || GameState.consoleOpen) return false
         __state = "shop"
         __t = 0
@@ -196,7 +211,12 @@ class Director {
 
     // --- Pause ---
 
-    static pauseItems { GameState.coop && !GameState.inTraining ? ["Resume", "Restart level", "Settings", "Leave the run", "Title screen", "Quit"] : ["Resume", "Restart level", "Settings", "Title screen", "Quit"] }
+    static pauseItems {
+        if (Online.isClient) return ["Resume", "Settings", "Leave the game", "Quit"]
+        if (Online.isHost) return ["Resume", "Restart level", "Settings", "End the game", "Quit"]
+        return pauseItemsAlone
+    }
+    static pauseItemsAlone { GameState.coop && !GameState.inTraining ? ["Resume", "Restart level", "Settings", "Leave the run", "Title screen", "Quit"] : ["Resume", "Restart level", "Settings", "Title screen", "Quit"] }
     static pauseWidth { 360 }
     static pauseY(i) { UI.height * 0.4 + i * 60 }
 
@@ -205,7 +225,7 @@ class Director {
         __t = 0
         __pausePick = 0
         __mouse = null
-        Time.scale = 0
+        if (!Online.active) Time.scale = 0
         Sfx.play("swing", 0.35)
     }
 
@@ -252,6 +272,7 @@ class Director {
         if (item == "Settings") return openSettings("pause")
         if (item == "Leave the run") return leaveRun(clicked ? Input.keyboardMouse : Input.deviceThatJustPressed("ui_accept"))
         if (item == "Title screen") return restartRun("title")
+        if (item == "Leave the game" || item == "End the game") return offline(item == "Leave the game" ? "You left the game" : "You ended the game")
         if (item == "Quit") Screen.quit()
     }
 
@@ -443,6 +464,7 @@ class Director {
     }
 
     static playerDied() {
+        if (Online.puppet) return
         if (__state != "play" && __state != "fadeIn") return
         __state = "dead"
         System.print(GameState.coop ? "The party fell on level %(GameState.levelIndex + 1)" : "The hero fell on level %(GameState.levelIndex + 1)")
@@ -455,6 +477,7 @@ class Director {
     static loadLevel(index) { load(GameState.levels[index]) }
 
     static load(level) {
+        if (Online.puppet) return
         __targetLevel = level
         __state = "fadeOut"
         __t = 0
@@ -463,6 +486,7 @@ class Director {
 
     // The level again, from its start; this works on the aerie too, which is in no campaign.
     static retry() {
+        if (Online.puppet) return
         System.print("Retrying level %(GameState.levelIndex + 1)")
         Sfx.play("confirm")
         GameState.restoreLevelStart()
@@ -473,6 +497,9 @@ class Director {
     // A new run from the hero picker (or the title, with menu "title"): the story's first level.
     static restartRun() { restartRun("select") }
     static restartRun(menu) {
+        if (Online.puppet) return
+        // The host back on the title ends the online game.
+        if (menu == "title" && Network.isActive) Network.leave()
         Sfx.play("confirm")
         Bounty.clear()
         __trueEnd = false
@@ -492,6 +519,7 @@ class Director {
 
     // The last vault is won: the hero climbs back out to the story, keeping what they found.
     static leaveVaults() {
+        if (Online.puppet) return
         var back = GameState.vaultReturn
         GameState.vaultReturn = null
         System.print("Vaults complete, back to %(back.title)")
@@ -506,6 +534,7 @@ class Director {
     // The hero leaves their training room (the stairs, or Tab): it's marked done, and the run
     // starts in the Great Hall. Training picked from the title goes back to the title.
     static finishTraining() {
+        if (Online.puppet) return
         if (GameState.hero != null) GameState.markTrained(GameState.hero)
         Sfx.stinger("level_complete")
         if (__trainOnly) return restartRun("title")
@@ -534,6 +563,7 @@ class Director {
             __started = true
             levelStarted()
         }
+        if (Online.puppet) updateClientParty()
 
         // Other players join on the hero picker with A / Enter, and during a run with Start / Enter
         // on a device nobody plays with (not for training, which is one hero's room).
@@ -577,7 +607,22 @@ class Director {
                 Audio.stopMusic(0.5)
                 Scene.load(__targetLevel.path)
             }
-            if (__loadFrames > 2 && __t >= 1.6) {
+            if (__loadFrames > 2 && __t >= 1.6 && Online.puppet) {
+                // A client tells the host it has the level, then shows what the host shows.
+                if (!__sentLoaded) {
+                    __sentLoaded = true
+                    Network.rpc(Director, "loaded_", [__targetLevel.path])
+                    levelStarted()
+                }
+                if (__clientState != null && __clientState != "fadeOut" && __clientState != "loading") {
+                    __sentLoaded = false
+                    __shown = null
+                    __shownBy = {}
+                    __state = "loading_done"
+                    followTo(__clientState)
+                }
+            } else if (__loadFrames > 2 && __t >= 1.6 && clientsLoaded) {
+                __loaded = {}
                 __state = GameState.hero == null ? __menu : "fadeIn"
                 __shown = null
                 __shownBy = {}
@@ -607,7 +652,7 @@ class Director {
             // Esc or Start pauses (not on the frame the console closed with it), and so does a
             // pad coming unplugged.
             // A device pressing Start to join this frame doesn't pause.
-            var joined = __state == "play" && !GameState.inTraining && updatePlayJoins()
+            var joined = __state == "play" && !GameState.inTraining && !Online.puppet && updatePlayJoins()
             if (__state == "play" && !joined && !GameState.consoleOpen && !__consoleWas && ui("pause")) openPause()
             if (__state == "play" && lostPlayers.count > 0) openPause()
 
@@ -647,8 +692,20 @@ class Director {
             drawTitle()
 
         } else if (__state == "select") {
-            updateSelect()
-            drawSelect()
+            if (Online.puppet) {
+                updateClientSelect()
+            } else {
+                updateSelect()
+            }
+            if (__state == "select") drawSelect()
+
+        } else if (__state == "online") {
+            updateOnline()
+            if (__state == "online") drawOnline()
+
+        } else if (__state == "joining") {
+            updateJoining()
+            if (__state == "joining") drawJoining()
 
         } else if (__state == "dares") {
             updateDares()
@@ -661,14 +718,15 @@ class Director {
         } else if (__state == "dead") {
             drawWorldHud(dt)
             drawDeath()
-            if (__t > 1.5 && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || ui("ui_accept") || Input.getMouseButtonOnce(MouseButton.left))) retry()
+            if (__t > 1.5 && !Online.puppet && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || ui("ui_accept") || Input.getMouseButtonOnce(MouseButton.left))) retry()
 
         } else if (__state == "victory") {
             drawVictory()
-            if (__t > 2 && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || ui("ui_accept"))) restartRun()
-            if (__t > 2 && !GameState.consoleOpen && ui("ui_cancel")) restartRun("title")
+            if (__t > 2 && !Online.puppet && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || ui("ui_accept"))) restartRun()
+            if (__t > 2 && !Online.puppet && !GameState.consoleOpen && ui("ui_cancel")) restartRun("title")
         }
         drawAchievementPopups(dt)
+        if (Online.isHost) syncFollowers(dt)
     }
 
     // The Deep is dark beyond the hero's light; tells the render pipeline where they are.
@@ -843,7 +901,7 @@ class Director {
         // From Training, any pick goes to their training room. A hero's first pick in a run
         // asks whether to train first or go straight in.
         if (confirm && __trainOnly) return startTraining()
-        if (confirm && !GameState.trained(heroes[__pick])) {
+        if (confirm && !Online.active && !GameState.trained(heroes[__pick])) {
             Sfx.play("confirm")
             __askTrain = true
             __askPick = 0
@@ -854,6 +912,7 @@ class Director {
     }
 
     static backToTitle() {
+        if (Network.isActive) Network.leave()
         __state = "title"
         __t = 0
         __trainOnly = false
@@ -1193,7 +1252,7 @@ class Director {
 
     // The hero is picked: the dares first, once there are any to offer, then the run.
     static beginRun() {
-        if (!Dares.unlocked) return startRun()
+        if (!Dares.unlocked || Online.active) return startRun()
         Sfx.play("confirm")
         __state = "dares"
         __t = 0
@@ -1414,6 +1473,7 @@ class Director {
 
     // A level is in play: on the first runs through the story the dead come back in force.
     static beginPlay() {
+        if (Online.puppet) return
         if (__reinforced) return
         __reinforced = true
         var line = Waves.reinforce()
@@ -1425,9 +1485,291 @@ class Director {
         Waves.gilded()
     }
 
+    // --- Online (online.wren, MULTIPLAYER_PLAN.md) ---
+    // Title > Online hosts a game or joins one by address. The host runs the game; its
+    // screens (hero picker, loading, play, death, victory) are followed by its clients, whose
+    // players pick their heroes and play with their input sent to the host. A level starts once
+    // every client has loaded it.
+
+    static onlineItems { ["Host a game", "Join", "Back"] }
+
+    static openOnline(device) {
+        __state = "online"
+        __t = 0
+        __onlinePick = 0
+        __onlineDevice = device
+        __mouse = null
+    }
+
+    static updateOnline() {
+        var items = onlineItems
+        var old = __onlinePick
+        if (ui("ui_up")) __onlinePick = (__onlinePick + items.count - 1) % items.count
+        if (ui("ui_down")) __onlinePick = (__onlinePick + 1) % items.count
+        if (__onlinePick != old) Sfx.play("swing", 0.35)
+
+        // The address: digits and dots from the keyboard while Join is highlighted.
+        if (__onlinePick == 1) {
+            for (i in 0...10) {
+                if (Input.getKeyOnce(Director.digitKeys[i])) __address = __address + "%(i)"
+            }
+            if (Input.getKeyOnce(Key.period)) __address = __address + "."
+            if (Input.getKeyOnce(Key.backspace) && __address.count > 0) __address = __address[0...-1]
+        }
+
+        var s = Screen.height > 0 ? UI.height / Screen.height : 1
+        var mx = Input.getMouseX() * s
+        var my = Input.getMouseY() * s
+        var over = null
+        for (i in 0...items.count) {
+            if ((mx - UI.width * 0.5).abs < 220 && my >= menuY(i) - 6 && my <= menuY(i) + 46) over = i
+        }
+        var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
+        __mouse = [mx, my]
+        if (moved && over != null) __onlinePick = over
+        var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) __onlinePick = over
+
+        if (__t > 0.2 && ui("ui_cancel")) {
+            __state = "title"
+            __t = 0
+            return
+        }
+        if (__t < 0.3 || !(clicked || ui("ui_accept"))) return
+        var item = items[__onlinePick]
+        Sfx.play("confirm")
+        if (item == "Back") {
+            __state = "title"
+            __t = 0
+        } else if (item == "Host a game") {
+            if (!Network.host()) {
+                toast("Couldn't host: %(Network.lastError)")
+                return
+            }
+            System.print("Hosting an online game")
+            startParty(__onlineDevice)
+            __askTrain = false
+            __trainOnly = false
+            __state = "select"
+            __t = 0
+        } else if (__address.count > 0) {
+            Data.setString("Join Address", __address, DataTarget.player)
+            startParty(__onlineDevice)
+            if (!Network.join(__address)) {
+                toast("Couldn't join: %(Network.lastError)")
+                leaveParty()
+                return
+            }
+            __state = "joining"
+            __t = 0
+        }
+    }
+
+    static digitKeys { [Key.digit0, Key.digit1, Key.digit2, Key.digit3, Key.digit4, Key.digit5, Key.digit6, Key.digit7, Key.digit8, Key.digit9] }
+
+    static drawOnline() {
+        var a = Math.min(__t / 0.4, 1)
+        var w = UI.width
+        fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.7 * a))
+        UI.text("Play online", w * 0.5, UI.height * 0.2, 64, Vec4.new(1, 0.85, 0.55, a), 1)
+        UI.text("One player hosts; the others join by the host's address (LAN or port forwarded).", w * 0.5, UI.height * 0.2 + 84, 20, Vec4.new(0.85, 0.6, 1, 0.8 * a), 1)
+        var items = onlineItems
+        for (i in 0...items.count) {
+            var on = i == __onlinePick
+            var y = menuY(i)
+            if (on) {
+                UI.rect(w * 0.5 - 220, y - 6, 440, 52, Vec4.new(0.85, 0.6, 1, 0.12 * a))
+                UI.rect(w * 0.5 - 220, y - 6, 4, 52, Vec4.new(0.85, 0.6, 1, a))
+            }
+            var label = items[i]
+            if (label == "Join") label = "Join " + (__address.count > 0 ? __address : "(type an address)") + (on && (__clock * 2).floor % 2 == 0 ? "_" : "")
+            var c = on ? Vec4.new(1, 0.9, 0.7, a) : Vec4.new(0.8, 0.74, 0.66, 0.65 * a)
+            UI.text(label, w * 0.5, y, on ? 34 : 30, c, 1)
+        }
+        var p = 0.6 + (__clock * 3).sin * 0.3
+        UI.text("Type the host's address with the number keys and . (the port is the Network Port setting)", w * 0.5, menuY(items.count) + 20, 18, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        drawReticle()
+    }
+
+    static updateJoining() {
+        if (__t > 0.3 && ui("ui_cancel")) {
+            Network.leave()
+            leaveParty()
+            __state = "online"
+            __t = 0
+        }
+    }
+
+    static drawJoining() {
+        fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.75))
+        var dots = "..."[0...((__clock * 3).floor % 3) + 1]
+        UI.text("Joining %(__address)%(dots)", UI.width * 0.5, UI.height * 0.42, 40, Vec4.new(1, 0.88, 0.65, 1), 1)
+        Prompts.hint("{ui_cancel} cancel", UI.width * 0.5, UI.height * 0.42 + 70, 20, Vec4.new(1, 0.9, 0.8, 0.7), 1)
+    }
+
+    // The network's events (Network.onJoined...), hooked once.
+    static hookNetwork() {
+        if (__netHooked) return
+        __netHooked = true
+        Network.onJoined {|peer, reason|
+            System.print("Joined the game as peer %(Network.localPeer)")
+            __state = "select"
+            __t = 0
+            __clientState = null
+        }
+        Network.onJoinFailed {|peer, reason|
+            System.print("Couldn't join: %(reason)")
+            leaveParty()
+            __state = "online"
+            __t = 0
+            toast("Couldn't join: %(reason)")
+        }
+        Network.onDisconnected {|peer, reason|
+            System.print("Left the game: %(reason)")
+            offline("The game ended: %(reason)")
+        }
+        Network.onPeerLeft {|peer, reason|
+            if (Network.isServer) toast("A player left (%(reason))")
+        }
+    }
+
+    // Back to playing alone, on the title screen.
+    static offline(why) {
+        if (Network.isActive) Network.leave()
+        toast(why)
+        restartRun("title")
+    }
+
+    // A level, from its path.
+    static levelByPath(path) {
+        if (GameState.aerie.path == path) return GameState.aerie
+        for (c in GameState.campaigns) {
+            for (l in c.levels) {
+                if (l.path == path) return l
+            }
+        }
+        return null
+    }
+
+    // Host: what its clients follow, sent when it changes and every second.
+    static syncFollowers(dt) {
+        var party = GameState.party
+        var heroes = party.map {|m| m.hero == null ? -1 : GameState.heroes.indexOf(m.hero) }.toList
+        var picks = party.map {|m| __picks != null && __picks[m.slot] != null ? __picks[m.slot] : (m.slot == 0 ? __pick : -1) }.toList
+        var ready = party.map {|m| __ready != null && __ready[m.slot] == true }.toList
+        var path = __targetLevel != null ? __targetLevel.path : null
+        var msg = [__state, path, picks, ready, heroes, __trueEnd == true]
+        var key = msg.toString
+        __syncClock = (__syncClock == null ? 0 : __syncClock) + dt
+        if (key == __sentKey && __syncClock < 1) return
+        __sentKey = key
+        __syncClock = 0
+        Network.rpc(Director, "follow_", msg)
+    }
+
+    #!rpc
+    static follow_(state, path, picks, ready, heroes, trueEnd) {
+        var party = GameState.party
+        for (i in 0...party.count) {
+            var m = party[i]
+            if (i < heroes.count) m.hero = heroes[i] >= 0 ? GameState.heroes[heroes[i]] : null
+            if (i < picks.count && picks[i] >= 0) __picks[m.slot] = picks[i]
+            if (i < ready.count) __ready[m.slot] = ready[i]
+        }
+        __trueEnd = trueEnd
+        var to = state
+        if (to == "pause" || to == "settings" || to == "shop") to = "play"
+        if (to == "dares" || to == "achievements" || to == "title" || to == "online") to = "select"
+        __clientState = to
+        if (to == "fadeOut" || to == "loading") {
+            if (__state != "fadeOut" && __state != "loading" && path != null) {
+                __targetLevel = levelByPath(path)
+                __state = "fadeOut"
+                __t = 0
+                Time.scale = 0
+            }
+            return
+        }
+        // Mid-load the host's next screen waits until this machine has the level.
+        if (__state == "fadeOut" || __state == "loading") return
+        followTo(to)
+    }
+
+    static followTo(to) {
+        if (to == __state || (__state == "pause" && to == "play") || (__state == "fadeIn" && to == "play")) return
+        var from = __state
+        __state = to
+        __t = 0
+        Time.scale = 1
+        if (to == "play" || to == "fadeIn") {
+            // The run began: everyone's hero stands, as the host picked them.
+            for (m in GameState.party) {
+                if (m.hero != null && (m.obj == null || !(m.obj.type.name == m.hero.name))) GameState.spawnHero(m, m.hero)
+            }
+            __shownBy = {}
+        }
+        if (to == "dead") Audio.stopMusic(2)
+        if (to == "victory") Audio.stopMusic(1)
+    }
+
+    // Client: this machine has the level loaded.
+    #!rpc(mode = "any")
+    static loaded_(path) {
+        if (__loaded == null) __loaded = {}
+        __loaded[Network.remoteSender] = path
+    }
+
+    // Host: whether every client has loaded the level being loaded (or waited long enough).
+    static clientsLoaded {
+        if (!Online.isHost || __targetLevel == null || __t > 20) return true
+        for (p in Network.peers) {
+            if (p != Network.localPeer && (__loaded == null || __loaded[p] != __targetLevel.path)) return false
+        }
+        return true
+    }
+
+    // Client: players coming and going (the host's roster).
+    static updateClientParty() {
+        // The roster can arrive whole (on joining), so compare rather than wait for joined().
+        var list = Players.list
+        var party = GameState.party
+        var same = list.count == party.count
+        for (i in 0...list.count) {
+            if (same && (party[i].pad == null || party[i].pad.index != list[i].index)) same = false
+        }
+        if (same) return
+        var before = GameState.party.toList
+        GameState.setParty(Players.list)
+        for (m in GameState.party) {
+            if (!before.contains(m)) toast("%(m) joined")
+        }
+        for (m in before) {
+            if (!GameState.party.contains(m)) toast("%(m) left")
+        }
+    }
+
+    // Client, on the host's hero picker: each player's highlighted hero stands at the start point.
+    static updateClientSelect() {
+        var heroes = GameState.heroes
+        if (__shownBy == null) __shownBy = {}
+        for (m in GameState.party) {
+            var pick = __picks[m.slot]
+            if (pick != null && pick >= 0 && GameState.spawn != null && __shownBy[m.slot] != pick && heroes[pick].unlocked) {
+                __shownBy[m.slot] = pick
+                GameState.spawnHero(m, heroes[pick])
+                Fx.dust(GameState.spawn[0] + GameState.spawnOffset(m.slot))
+            }
+        }
+        // Every player here left the party (Esc on the picker): leave the game.
+        if (__t > 1 && GameState.party.count > 1 && !GameState.party.any {|m| Online.isLocal(m) }) offline("You left the game")
+    }
+
+    #!rpc
+    static toast_(text) { toast(text) }
+
     // --- Title screen ---
 
-    static menuItems { ["New Run", "Training", "Achievements", "Settings", "Quit"] }
+    static menuItems { ["New Run", "Online", "Training", "Achievements", "Settings", "Quit"] }
     static menuY(i) { UI.height * 0.48 + i * 54 }
 
     static updateTitle() {
@@ -1471,6 +1813,7 @@ class Director {
         }
         if (item == "Settings") return openSettings("title")
         if (item == "Achievements") return openAchievements()
+        if (item == "Online") return openOnline(device)
         __trainOnly = item == "Training"
         if (__trainOnly) {
             leaveParty()
@@ -2008,7 +2351,7 @@ class Director {
         UI.text(GameState.coop ? "THE PARTY HAS FALLEN" : "YOU DIED", UI.width * 0.5, UI.height * 0.4, 64, Vec4.new(0.85, 0.1, 0.08, a), 1)
         if (__t > 1.5) {
             var p = 0.6 + (__clock * 3).sin * 0.3
-            Prompts.hint("Press %(again) to rise again", UI.width * 0.5, UI.height * 0.4 + 80, 24, Vec4.new(1, 0.9, 0.8, p), 1)
+            Prompts.hint(Online.puppet ? "Waiting for the host" : "Press %(again) to rise again", UI.width * 0.5, UI.height * 0.4 + 80, 24, Vec4.new(1, 0.9, 0.8, p), 1)
         }
     }
 
@@ -2042,7 +2385,9 @@ class Director {
         // Until the captive rises, the next run suggests a hero that hasn't won yet.
         var next = !__trueEnd && GameState.campaign.id == "main" && !GameState.demigodSlain ? GameState.untriedHero : null
         if (next != null && __t > 1.6) UI.text("Next run, try the %(next.name).", w * 0.5, y + 252, 18, Vec4.new(1, 0.85, 0.6, Math.min((__t - 1.6) / 1.5, 1) * 0.8), 1)
-        if (__t > 2) {
+        if (__t > 2 && Online.puppet) {
+            UI.text("Waiting for the host", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, 0.6 + (__clock * 3).sin * 0.3), 1)
+        } else if (__t > 2) {
             var p = 0.6 + (__clock * 3).sin * 0.3
             var dare = playAgainDare
             if (dare != null) {

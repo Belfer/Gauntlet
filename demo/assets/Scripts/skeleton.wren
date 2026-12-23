@@ -8,6 +8,7 @@ import "enemy" for Enemy, EnemyState
 import "player" for Player, PlayerState
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "online" for Online
 import "interactables" for Pickup
 import "director" for Director
 import "achievements" for Achievements
@@ -33,6 +34,22 @@ class Skeleton is Enemy {
 
     // Gold dropped on death.
     loot { 1 }
+
+    // Online, on a client: the body burns away as on the host, which then removes it.
+    netStateChanged(oldState, newState) {
+        super.netStateChanged(oldState, newState)
+        if (newState == EnemyState.dead) _timer = 4.0
+    }
+
+    puppetUpdate() {
+        super.puppetUpdate()
+        if (state == EnemyState.dead && _timer != null) {
+            _timer = _timer - Time.deltaTime
+            dissolve(((1.8 - _timer) / 1.6).clamp(0, 1))
+        }
+    }
+
+    netRemove() { onDeath() }
 
     getHit(dir, dmg) {
         if (super.getHit(dir, dmg)) {
@@ -371,6 +388,7 @@ class SkeletonMage is Skeleton {
             var aim = target != null ? target.transform.position + Vec3.up * 1.0 - origin : transform.rotation * Vec3.new(0, 0, 1)
             spell.direction = aim.normalized
             spell.speed = 11
+            Online.shot(spell, "[assets]/GameObjects/Skeletons/Spell.gameobject")
             state = EnemyState.seeking
         }
     }
@@ -801,7 +819,7 @@ class SkeletonGilded is SkeletonMelee {
 
     update() {
         super.update()
-        if (!isValid) return
+        if (!isValid || puppet) return
         var dt = Time.deltaTime
         var alive = health > 0 && state != EnemyState.dead
         if (alive && _clock != null) {

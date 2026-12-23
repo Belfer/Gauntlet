@@ -3,6 +3,7 @@ import "core" for Time
 import "math" for Math, Vec3, Vec4
 import "graphics" for UI, Particles
 import "audio" for Audio
+import "online" for Online
 
 // Sound effects with variants and a little pitch jitter so repeats don't sound robotic.
 class Sfx {
@@ -48,10 +49,16 @@ class Sfx {
 
     static at(name, position) { at(name, position, 1) }
     static at(name, position, volume) { at(name, position, volume, 1) }
-    static at(name, position, volume, pitch) { Audio.playAt(pick(name), position, volume, pitch * __rng.float(0.92, 1.08)) }
+    static at(name, position, volume, pitch) {
+        Online.echo("sfx", "at", [name, position, volume, pitch])
+        Audio.playAt(pick(name), position, volume, pitch * __rng.float(0.92, 1.08))
+    }
 
     static music(name, volume) { Audio.playMusic(path("Music/" + name), volume, 1.5) }
-    static stinger(name) { Audio.play(path("Music/" + name), 0.8, 1) }
+    static stinger(name) {
+        Online.echo("sfx", "stinger", [name])
+        Audio.play(path("Music/" + name), 0.8, 1)
+    }
 }
 
 // Particles, camera shake, hit-stop and floating numbers.
@@ -79,18 +86,21 @@ class Fx {
 
     // Weapon contact: hot sparks along the hit direction.
     static sparks(pos, dir) {
+        Online.echo("fx", "sparks", [pos, dir])
         emit(pos, dir * 3, 2.5, 16, color(1, 0.85, 0.45, 1), color(1, 0.25, 0, 0), 0.07, 0.35, -9, true)
         emit(pos, Vec3.zero, 0.2, 1, color(1, 0.8, 0.5, 0.9), color(1, 0.4, 0.1, 0), 0.6, 0.12, 0, true)
     }
 
     // Skeleton hit: bone chips and dust.
     static boneHit(pos, dir) {
+        Online.echo("fx", "boneHit", [pos, dir])
         emit(pos, dir * 2 + Vec3.up, 1.6, 10, color(0.9, 0.88, 0.8, 1), color(0.6, 0.58, 0.52, 0), 0.06, 0.7, -9, false)
         emit(pos, Vec3.up * 0.4, 0.6, 6, color(0.7, 0.66, 0.6, 0.45), color(0.5, 0.48, 0.45, 0), 0.35, 0.8, 0.2, false)
     }
 
     // Skeleton death: a puff of dust and violet soul wisps rising.
     static death(pos) {
+        Online.echo("fx", "death", [pos])
         emit(pos + Vec3.up * 0.5, Vec3.up * 0.6, 1.4, 26, color(0.65, 0.62, 0.58, 0.55), color(0.4, 0.38, 0.36, 0), 0.5, 1.2, 0.3, false)
         emit(pos + Vec3.up, Vec3.up * 2, 0.6, 20, color(0.7, 0.35, 1, 1), color(0.2, 0, 0.5, 0), 0.12, 1.4, 1.2, true)
     }
@@ -112,6 +122,7 @@ class Fx {
     }
 
     static spellBurst(pos) {
+        Online.echo("fx", "spellBurst", [pos])
         emit(pos, Vec3.zero, 3.5, 30, color(0.75, 0.4, 1, 1), color(0.15, 0, 0.4, 0), 0.1, 0.5, -2, true)
         emit(pos, Vec3.zero, 1.2, 10, color(0.05, 0, 0.08, 0.75), color(0, 0, 0, 0), 0.45, 0.6, 0.4, false)
     }
@@ -126,6 +137,7 @@ class Fx {
     }
 
     static arcaneBurst(pos, radius) {
+        Online.echo("fx", "arcaneBurst", [pos, radius])
         emit(pos, Vec3.zero, 2 + radius * 1.5, 20 + (radius * 10).floor, color(0.5, 0.85, 1, 1), color(0, 0.15, 0.5, 0), 0.1, 0.5, -2, true)
     }
 
@@ -145,29 +157,35 @@ class Fx {
 
     // A smashed barrel: wood chips flung along the blow and a puff of dust.
     static splinters(pos, dir) {
+        Online.echo("fx", "splinters", [pos, dir])
         emit(pos, dir * 2.5 + Vec3.up * 2, 2.2, 18, color(0.55, 0.36, 0.2, 1), color(0.35, 0.22, 0.12, 0), 0.08, 0.8, -12, false)
         emit(pos, Vec3.up * 0.3, 0.8, 6, color(0.5, 0.42, 0.34, 0.4), color(0.4, 0.34, 0.28, 0), 0.4, 0.7, 0.1, false)
     }
 
     // A smashed bottle or plate: pale clay and glass chips, no splinters.
     static shards(pos, dir) {
+        Online.echo("fx", "shards", [pos, dir])
         emit(pos, dir * 1.5 + Vec3.up * 2.2, 1.6, 16, color(0.75, 0.62, 0.45, 1), color(0.45, 0.35, 0.25, 0), 0.05, 0.6, -12, false)
         emit(pos, Vec3.up * 0.2, 0.5, 4, color(0.6, 0.55, 0.5, 0.35), color(0.5, 0.45, 0.4, 0), 0.25, 0.5, 0, false)
     }
 
     static dust(pos) {
+        Online.echo("fx", "dust", [pos])
         emit(pos, Vec3.up * 0.3, 0.6, 3, color(0.5, 0.45, 0.4, 0.3), color(0.4, 0.36, 0.32, 0), 0.25, 0.6, 0, false)
     }
 
     static bigDust(pos, count) {
+        Online.echo("fx", "bigDust", [pos, count])
         emit(pos, Vec3.up * 0.6, 2, count, color(0.5, 0.46, 0.42, 0.45), color(0.4, 0.36, 0.32, 0), 0.6, 1.4, 0, false)
     }
 
     static gold(pos) {
+        Online.echo("fx", "gold", [pos])
         emit(pos, Vec3.up * 1.5, 1.2, 14, color(1, 0.85, 0.3, 1), color(1, 0.6, 0.1, 0), 0.07, 0.6, -3, true)
     }
 
     static heal(pos) {
+        Online.echo("fx", "heal", [pos])
         emit(pos, Vec3.up * 1.5, 0.8, 30, color(0.35, 1, 0.45, 1), color(0.1, 0.6, 0.2, 0), 0.1, 1, 0.5, true)
     }
 
@@ -176,7 +194,10 @@ class Fx {
     }
 
     // Camera shake strength in metres; the camera reads shakeOffset each frame.
-    static shake(amount) { __shake = Math.max(__shake, amount) }
+    static shake(amount) {
+        Online.echo("fx", "shake", [amount])
+        __shake = Math.max(__shake, amount)
+    }
 
     static shakeOffset {
         if (__shake <= 0.001) return Vec3.zero
@@ -190,6 +211,7 @@ class Fx {
     }
 
     static number(pos, text, c) {
+        Online.echo("fx", "number", [pos, text, c])
         __numbers.add([pos + Vec3.new(__rng.float(-0.3, 0.3), 0, __rng.float(-0.3, 0.3)), text, c, 0])
     }
 
@@ -231,3 +253,6 @@ class Fx {
         }
     }
 }
+
+// The host's effects and sounds play on its clients too (online.wren).
+Online.effects(Fx, Sfx)

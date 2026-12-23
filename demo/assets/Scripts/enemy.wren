@@ -6,6 +6,7 @@ import "character" for Character
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "bounty" for Bounty
+import "online" for Online
 
 class EnemyState {
     static idle { 0 }
@@ -47,6 +48,14 @@ class Enemy is Character {
         }
     }
 
+    netStateChanged(oldState, newState) {
+        if (newState == EnemyState.dead) {
+            controller.solid = false
+        } else if (oldState == EnemyState.dead) {
+            controller.solid = true
+        }
+    }
+
     // Health bar placement and style, read by the HUD.
     barHeight { 2.4 }
     isBoss { false }
@@ -54,6 +63,7 @@ class Enemy is Character {
     isTreasure { false }
 
     getHit(dir, dmg) {
+        if (puppet) return false
         // Hits still land while staggered, so player combos can chain.
         if (state != EnemyState.dead) {
             // Whetstones from the merchant sharpen every hit the hero lands.
@@ -79,6 +89,7 @@ class Enemy is Character {
 
     // Called by subclasses right before the object is destroyed.
     onRemoved() {
+        Online.despawned(this)
         GameState.removeEnemy(this)
     }
 
@@ -157,6 +168,7 @@ class Enemy is Character {
 
     update() {
         super.update()
+        if (puppet) return
 
         if (_blind != null && _blind > 0) _blind = _blind - Time.deltaTime
         // The hero can be swapped on the start screen: drop a target that is gone.

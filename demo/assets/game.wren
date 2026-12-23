@@ -6,6 +6,7 @@ import "cheats" for Cheats
 import "settings" for Settings
 import "horde" for Horde
 import "prompts" for Prompts
+import "online" for Online
 
 class Game {
     // Runs before the window opens. The title and window size live in
@@ -28,6 +29,7 @@ class Game {
         Data.declareInt("Detail", 2, DataTarget.player, "Set dressing around the levels (dressing.wren): 0 low (big pieces), 1 medium, 2 high (every candle).")
         Data.declareInt("VSync", 1, DataTarget.player, "Wait for the screen's refresh: 0 off, 1 on.")
         Data.declareInt("Fullscreen", 0, DataTarget.player, "Fill the whole screen: 0 off (a window), 1 on. Ignored in the editor.")
+        Data.declareString("Join Address", "127.0.0.1", DataTarget.player, "The address Online > Join last used (the host's IP; the port is the Network Port setting).")
         Data.declareBool("Graphics Detected", false, DataTarget.player, "Whether the first launch has picked a quality preset for this computer's graphics (Settings.detect).")
     }
     
@@ -38,6 +40,7 @@ class Game {
         Settings.detect()
         Settings.apply()
         Prompts.init()
+        Online.init()
         Director.init()
         Horde.init()
         Cheats.init()
@@ -45,6 +48,7 @@ class Game {
 
     static update() {
         Director.update()
+        Online.update()
         Horde.update()
         Cheats.update(Time.unscaledDeltaTime)
     }
