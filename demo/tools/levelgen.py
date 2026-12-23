@@ -17,7 +17,9 @@ X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
 r rogue, ^ spike trap, M the merchant (gold for upgrades), A an ambush (springs when the hero comes
 close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close,
-F a fire vent (a grate by the lava that bursts into flame on a cycle).
+F a fire vent (a grate by the lava that bursts into flame on a cycle),
+O an open grate (a hole: skeletons fall to their end, heroes climb out hurt), Q a grate that a lever
+opens (named gates["Q"]: a lever with the same name drops it), T a grate that opens on a timer.
 
     python demo/tools/levelgen.py boss     # only the boss: its assets, the sanctum and the aerie
     python demo/tools/levelgen.py deep     # the Deep and everything with a merchant: leaves main.scene alone
@@ -121,7 +123,7 @@ def folder_for(class_name, name):
         return "Audio"
     if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
         return "Enemies"
-    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Lantern", "HordeGate") or name == "HordeGrate":
+    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Grate", "Lantern", "HordeGate") or name == "HordeGrate":
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
@@ -129,10 +131,10 @@ def folder_for(class_name, name):
         return "Dressing"
     if class_name in ("Torch", "LightSource") or name == "GenTorchMount":
         return "Lights"
-    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
-        return "Level/Lava"
     if name.startswith("FloorTile"):
         return "Level/Floors"
+    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
+        return "Level/Lava"
     if class_name == "WallCap" or name in ("Wall", "WallArched", "Pillar", "GenDoorway", "GenCap"):
         return "Level/Walls"
     return "Props"
@@ -643,6 +645,23 @@ def fire_vent(pos, phase):
     return GameObject("FireVent", "FireVent", [transform(pos)], properties=[prop("phase", phase)])
 
 
+GRATE_SHUT = "floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+GRATE_OPEN = "floor_tile_big_grate_open_floor_tile_big_grate_open_0.mesh"
+
+
+def grate(pos, name="Grate", start_open=False, period=0.0, phase=0.0):
+    """A grate over a shaft (deep.wren Grate), on an invisible floor: it draws both its looks."""
+    props = []
+    if start_open:
+        props.append(prop("startOpen", True))
+    if period:
+        props += [prop("period", period), prop("phase", phase)]
+    floor_box = invisible_box((pos[0], pos[1] - 0.05, pos[2]), (2, 0.05, 2))
+    floor_box.name = "FloorTileGrate"
+    return [floor_box,
+            GameObject(name, "Grate", [transform(pos)], properties=props)]
+
+
 def spike_trap(pos, phase):
     """The spikes of a trap tile (the tile itself is the floor): they rise and drop on a cycle."""
     return GameObject("SpikeTrap", "SpikeTrap", [transform(pos, scale=(S, S, S)),
@@ -874,10 +893,19 @@ def write_key_assets():
                                                mesh_filter(ENV + "key_key_0.mesh"), mesh_renderer(shadows=0)]))
 
 
+def write_grate_assets():
+    """The two looks of a grate over a shaft (Grate in deep.wren swaps them)."""
+    props = os.path.join(ROOT, "GameObjects", "Props")
+    for name, mesh in (("GrateShut", GRATE_SHUT), ("GrateOpen", GRATE_OPEN)):
+        save_prefab(os.path.join(props, name + ".gameobject"),
+                    GameObject(name, "Item", [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + mesh), mesh_renderer()]))
+
+
 def write_prefabs():
     write_materials()
     write_hero_assets()
     write_key_assets()
+    write_grate_assets()
     props = os.path.join(ROOT, "GameObjects", "Props")
     save_prefab(os.path.join(props, "ChestLid.gameobject"),
                 GameObject("ChestLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_chest_lid_1.mesh"), mesh_renderer()]))
@@ -1111,7 +1139,9 @@ class MapBuilder:
                     mesh = SPIKE_BASE
                 if ch == "F":
                     mesh = VENT_BASE
-                if ch == "~":
+                if ch in "OQT":
+                    pass  # the grate draws its own floor
+                elif ch == "~":
                     lava = lambda rr, cc: 0 <= rr < len(self.rows) and 0 <= cc < len(self.rows[0]) and self.rows[rr][cc] == "~"
                     sides = [(dc, dr) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)) if not lava(r + dr, c + dc)]
                     self.objs += lava_pit((x, y, z), sides)
@@ -1203,6 +1233,12 @@ class MapBuilder:
                     self.objs.append(spike_trap(p, (r + c) * 0.45))
                 elif ch == "F":
                     self.objs.append(fire_vent(p, (r * 3 + c) * 0.7 % 4.6))
+                elif ch == "O":
+                    self.objs += grate(p, start_open=True)
+                elif ch == "Q":
+                    self.objs += grate(p, gates["Q"])
+                elif ch == "T":
+                    self.objs += grate(p, period=6.5, phase=(r * 2 + c) * 1.3 % 6.5)
                 elif ch == "M":
                     facing, off = self.against_wall(r, c)
                     if off == (0, 0):
@@ -1264,7 +1300,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYF"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQT"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1359,10 +1395,10 @@ class MapBuilder:
 CRYPT = [
     "################",
     "#M..############",
-    "#.P.#.......####",
+    "#.P.#...T...####",
     "#.C...S.m.S.####",
     "#b..#.......####",
-    "##.##.n.....####",
+    "##.##.n...T.####",
     "##a##.S..m..####",
     "#...#####H######",
     "#An.#...n..#...#",
@@ -1454,7 +1490,8 @@ BREACH = [
     "###############",
 ]
 
-# Three seals among the spikes open the gallery gate; spikes guard the stair below.
+# Three seals among the spikes open the gallery gate; spikes guard the stair below, and a lever by
+# its door drops the grates between them (Q) under whatever is chasing you.
 GALLERIES = [
     "#################",
     "#...#..........b#",
@@ -1463,9 +1500,9 @@ GALLERIES = [
     "#...#.r.^^^..r..#",
     "##.##.....S.....#",
     "##.######H#######",
-    "##.###.......####",
+    "##.###.....K.####",
     "#.c.##.^^^^^.####",
-    "#b..##.r...r.####",
+    "#b..##.rQ.Qr.####",
     "######.^^^^^.####",
     "#######..X..#####",
     "#################",
@@ -1490,7 +1527,7 @@ HEART = [
 
 DEEP = [
     ("breach", BREACH, 41, {"L": "BreachGate", "G": "BreachGate"}),
-    ("galleries", GALLERIES, 43, {"S": "GalleryGate", "H": "GalleryGate"}),
+    ("galleries", GALLERIES, 43, {"S": "GalleryGate", "H": "GalleryGate", "K": "GalleryPit", "Q": "GalleryPit"}),
     ("heart", HEART, 47, {"X": "clear"}),
 ]
 
@@ -1627,7 +1664,7 @@ OSSUARY = [
     "#...#.m...#.n.#",
     "##.######.###.#",
     "#.S..n..#.....#",
-    "#.......o..m..#",
+    "#...O...o..m..#",
     "#..n..m.#..S..#",
     "#.......#..b..#",
     "#######H#######",
@@ -1648,7 +1685,7 @@ CINDERS = [
     "#.....#...~~~F..#",
     "#######.b.~~~.K.#",
     "#######..F~~~...#",
-    "#######.......n.#",
+    "#######..T.T..n.#",
     "###########H#####",
     "#########.....###",
     "#########..X..###",

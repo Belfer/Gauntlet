@@ -49,7 +49,8 @@ class Skeleton is Enemy {
                 if (keybearer) dropKey()
                 // Under a blood moon, twice the coins.
                 var coins = (loot + (GameState.boneCharm ? 1 : 0)) * (GameState.bloodMoon ? 2 : 1)
-                Pickup.burst(transform.position + Vec3.up, transform.position.y, coins, 0)
+                var at = fellAt != null ? fellAt : transform.position
+                Pickup.burst(at + Vec3.up, at.y, coins, 0)
             }
 
             return true
@@ -194,7 +195,7 @@ class Skeleton is Enemy {
     }
 
     dropKey() {
-        var pos = transform.position
+        var pos = fellAt != null ? fellAt : transform.position
         Pickup.spawn("key", pos + Vec3.up * 1.2, Vec3.new(0, 6, 0), pos.y)
         Fx.gold(pos + Vec3.up * 1.5)
         _keyMark.destroy()

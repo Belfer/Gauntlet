@@ -309,6 +309,213 @@ class FireVent is GameObject {
     }
 }
 
+// A grate over a deep shaft. Shut, it is floor like any other; open, it is a hole, and what
+// steps on it falls. A skeleton is gone for good (its coins and any key land at the edge); a
+// hero catches the rim and climbs out where they stepped in, 25 health the poorer. A lever opens
+// it ("Lever:PitA" opens the grates named PitA, as it would a gate); with a period it opens and
+// shuts on a cycle, rattling first as a warning. levelgen.py places one on each O (always open),
+// Q (a lever opens it) and T (on a timer) of a map, over an invisible floor.
+class Grate is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = addComponent(Transform)
+    }
+
+    transform { _trx }
+
+    #!property(type = "bool", default = false, tip = "Starts open: a hole")
+    startOpen { property("startOpen") }
+    #!property(type = "float", default = 0, min = 0, max = 30, tip = "Seconds for one shut-and-open cycle; 0 never cycles")
+    period { property("period") }
+    #!property(type = "float", default = 2.6, min = 0.5, max = 15, tip = "Seconds it stays open in each cycle")
+    openTime { property("openTime") }
+    #!property(type = "float", default = 0, min = 0, max = 30, tip = "Seconds into the cycle it starts at, so neighbouring grates take turns")
+    phase { property("phase") }
+    #!property(type = "float", default = 1.6, min = 0.3, max = 2, tip = "Half the size of the hole's square (m)")
+    hole { property("hole") }
+
+    // Seconds of rattling before a timed grate drops open.
+    static warnTime { 0.9 }
+    // Damage to a hero who falls in.
+    static fallDamage { 25 }
+
+    isOpen { _open }
+    base { _base }
+
+    start() {
+        GameState.register(name, this)
+        // One list for the level: grates from the last one are gone.
+        __all = (__all == null ? [] : __all).where {|g| g.isValid }.toList
+        __all.add(this)
+        if (__falling == null) __falling = []
+        if (__safe == null) __safe = []
+        _base = transform.position.copy
+        _shut = GameObject.load("[assets]/GameObjects/Props/GrateShut.gameobject")
+        _gape = GameObject.load("[assets]/GameObjects/Props/GrateOpen.gameobject")
+        _shut.transform.rotation = transform.rotation
+        _gape.transform.rotation = transform.rotation
+        _t = phase
+        _open = startOpen
+        _rattle = 0
+        place()
+    }
+
+    // A lever pulled: drops open (Gate.openAll calls this). False, so the gate toast stays quiet.
+    open() {
+        if (_open) return false
+        setOpen(true)
+        if (GameState.find(name)[0] == this) Director.toast("The floor gives way")
+        return false
+    }
+
+    close() {
+        if (!_open) return false
+        setOpen(false)
+        return true
+    }
+
+    setOpen(v) {
+        _open = v
+        Sfx.at(v ? "gate_open" : "gate_close", _base, 0.8, v ? 1.3 : 1.5)
+        Fx.bigDust(_base, v ? 12 : 6)
+        Fx.shake(v ? 0.08 : 0.04)
+        place()
+    }
+
+    // Shut, the grate lies in the floor. Open, it has dropped far down the shaft: the cell is a
+    // black hole with the grate's bars glinting at the bottom.
+    place() {
+        var jig = _rattle > 0 ? Vec3.new(Fx.rng.float(-0.03, 0.03), Fx.rng.float(0, 0.04), Fx.rng.float(-0.03, 0.03)) : Vec3.new(0, 0, 0)
+        _shut.transform.position = _open ? _base - Vec3.up * 30 : _base + jig
+        _gape.transform.position = _open ? _base - Vec3.up * 2.6 : _base - Vec3.up * 30
+    }
+
+    // Whether a point is over this grate's hole.
+    over(p) {
+        var d = p - _base
+        return d.x.abs < hole && d.z.abs < hole && d.y.abs < 1.5
+    }
+
+    update() {
+        var dt = Time.deltaTime
+        if (period > 0) {
+            var was = _t % period
+            _t = _t + dt
+            var t = _t % period
+            var opensAt = period - openTime
+            var shake = t >= opensAt - Grate.warnTime && t < opensAt
+            if (shake && Fx.rng.float() < dt * 10) {
+                Sfx.at("block", _base, 0.25, Fx.rng.float(0.6, 0.8))
+                Fx.dust(_base + Vec3.new(Fx.rng.float(-1, 1), 0.05, Fx.rng.float(-1, 1)))
+            }
+            _rattle = shake ? 1 : 0
+            if (!_open && t >= opensAt && was < opensAt) setOpen(true)
+            if (_open && t < was) setOpen(false)
+            if (shake) place()
+        }
+        if (__all.count > 0 && __all[0] == this) Grate.tick(dt)
+    }
+
+    // Once a frame for every grate: who has stepped over a hole, and the bodies still falling.
+    static tick(dt) {
+        for (p in GameState.heroObjects) {
+            if (p.health > 0 && !p.isDown) {
+                var pos = p.transform.position
+                var g = Grate.under(pos)
+                if (g != null) {
+                    g.catchHero(p)
+                } else {
+                    Grate.remember(p, pos)
+                }
+            }
+        }
+        for (e in GameState.enemies.toList) {
+            if (e.isValid && e.health > 0 && !e.isBoss) {
+                var g = Grate.under(e.transform.position)
+                if (g != null) g.swallow(e)
+            }
+        }
+        if (__falling.count > 0) {
+            for (f in __falling.toList) {
+                var obj = f[0]
+                f[1] = f[1] + dt
+                if (!obj.isValid || f[1] > 1.4) {
+                    __falling.removeAt(__falling.indexOf(f))
+                } else {
+                    obj.transform.position = f[2] - Vec3.up * (f[1] * f[1] * 7)
+                }
+            }
+        }
+    }
+
+    static under(pos) {
+        for (g in __all) {
+            if (g.isValid && g.isOpen && g.over(pos)) return g
+        }
+        return null
+    }
+
+    // The last place each hero stood on solid floor: where they climb back out.
+    static remember(p, pos) {
+        for (s in __safe) {
+            if (s[0] == p) {
+                s[1] = pos.copy
+                return
+            }
+        }
+        __safe = __safe.where {|s| s[0].isValid }.toList
+        __safe.add([p, pos.copy])
+    }
+
+    static safeFor(p) {
+        for (s in __safe) {
+            if (s[0] == p) return s[1]
+        }
+        return null
+    }
+
+    // The rim nearest a point, a step out from the hole.
+    edgeFrom(pos) {
+        var d = pos - _base
+        d.y = 0
+        if (d.sqrMagnitude < 0.0001) d = Vec3.new(0, 0, 1)
+        var out = d.x.abs > d.z.abs ? Vec3.new(d.x.sign, 0, 0) : Vec3.new(0, 0, d.z.sign)
+        var p = _base + out * (hole + 0.35)
+        if (out.x == 0) p.x = _base.x + d.x.clamp(-hole, hole)
+        if (out.z == 0) p.z = _base.z + d.z.clamp(-hole, hole)
+        p.y = pos.y
+        return p
+    }
+
+    catchHero(p) {
+        var pos = p.transform.position
+        var safe = Grate.safeFor(p)
+        if (safe == null || over(safe)) safe = edgeFrom(pos)
+        // A step further from the hole than where they slipped.
+        var away = safe - _base
+        away.y = 0
+        if (away.sqrMagnitude > 0.0001) safe = safe + away.normalized * 0.3
+        Fx.bigDust(pos, 14)
+        Sfx.at("whoosh", pos, 0.8, 0.7)
+        p.transform.position = safe
+        Fx.dust(safe)
+        Fx.number(safe, "fell!", Vec3.new(1, 0.6, 0.4))
+        p.fall(Grate.fallDamage)
+    }
+
+    swallow(e) {
+        var pos = e.transform.position.copy
+        // Whatever it carried spills at the rim, not down the shaft.
+        e.fellAt = edgeFrom(pos)
+        if (e.getHit(Vec3.new(0, 0, 0), 99999)) Bounty.trapHit(e)
+        e.fellAt = null
+        Sfx.at("bones", pos, 0.9, 0.8)
+        Fx.bigDust(pos, 10)
+        Fx.number(pos, "fell!", Vec3.new(0.85, 0.75, 0.6))
+        __falling.add([e, 0, pos])
+    }
+}
+
 // Vesper, the hooded trader who turns up wherever there's gold to be spent. E opens the shop.
 class Merchant is GameObject {
     construct new(data) {
