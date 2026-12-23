@@ -235,10 +235,10 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	AssetRegistry::Scan();
 
 	// 0. Clips and rigs (.animation, .skeleton) have a text and a binary form. Imported ones are
-	// put in the project's chosen form ("Binary Imported Animations"); ones made by hand keep theirs.
+	// put in the form their header's import setting names, else the project's default ("Binary
+	// Imported Animations"); ones made by hand keep theirs.
 	{
-		const bool binaryImports = Data::GetBool("Binary Imported Animations", false, DataTarget::GAME);
-		SizeType changed = 0;
+		SizeType changed = 0, toBinary = 0;
 		AssetRegistry::ForEach([&](const AssetRecord& rec)
 		{
 			if (rec.IsSubresource() || rec.sourcePath.empty() || (rec.type != "Animation" && rec.type != "Skeleton"))
@@ -246,16 +246,20 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 			const String text = ReadText(rec.path);
 			const SizeType first = text.find_first_not_of(" \t\r\n\xEF\xBB\xBF");
 			const bool isBinary = first != String::npos && text[first] != '{';
+			const bool binaryImports = AssetImporter::WantsBinary(rec.path);
 			if (isBinary == binaryImports)
 				return;
 			const bool ok = rec.type == "Animation" ? ConvertForm<Animation>(rec.path, binaryImports) : ConvertForm<Skeleton>(rec.path, binaryImports);
 			if (ok)
+			{
 				changed++;
+				toBinary += binaryImports ? 1 : 0;
+			}
 			else
 				report.failures.push_back(rec.path + (binaryImports ? " (couldn't write it in binary)" : " (couldn't write it as JSON)"));
 		});
 		report.converted = changed;
-		report.convertedToBinary = binaryImports;
+		report.convertedToBinary = toBinary;
 		if (changed > 0)
 			AssetRegistry::Scan();
 	}
@@ -402,7 +406,7 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	GAUNTLET_LOGI("Converted the project to asset ids in {:.1f} s: {} imported outputs linked to their source, {} other assets, {} references in {} files",
 		seconds, report.outputs, report.assets, report.references, report.files);
 	if (report.converted > 0)
-		GAUNTLET_LOGI("  {} imported clips and rigs rewritten {}", report.converted, report.convertedToBinary ? "in binary" : "as JSON");
+		GAUNTLET_LOGI("  {} imported clips and rigs put in their import form ({} binary, {} JSON)", report.converted, report.convertedToBinary, report.converted - report.convertedToBinary);
 	for (const String& path : report.unresolved)
 		GAUNTLET_LOGW("  A reference to {}, which doesn't exist, was kept as a path", path);
 	for (const String& path : report.failures)

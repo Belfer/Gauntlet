@@ -23,7 +23,7 @@ struct AssetMigrationReport
 	SizeType files = 0;			// JSON files whose references were rewritten
 	SizeType references = 0;	// references rewritten
 	SizeType converted = 0;		// imported clips and rigs rewritten in the project's chosen form
-	bool convertedToBinary = false;
+	SizeType convertedToBinary = 0;	// of those, how many to binary
 	List<String> unresolved;	// references to paths no asset has
 	List<String> failures;		// files that couldn't be written
 };

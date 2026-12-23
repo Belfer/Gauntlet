@@ -15,6 +15,7 @@
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/framework/components/animator.hpp>
 #include "gauntlet/editor/core/placed_objects.hpp"
+#include "gauntlet/editor/core/asset_importer.hpp"
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
 
@@ -420,6 +421,27 @@ namespace
 		AssetHeader binHeader;
 		Check(AssetFile::ReadHeader(ROOT + "/c.animation", AssetHeaderKind::JSON, binHeader) && binHeader.type == "Test", "the registry reads a binary file's header under the JSON extension");
 		Check(Read(ROOT + "/c.animation").size() * 2 < Read(ROOT + "/a.animation").size() + 400, "binary is smaller");
+
+		// Import settings live in the header, in either form.
+		AssetHeader withImport;
+		withImport.id = AssetId::Generate();
+		withImport.type = "Animation";
+		withImport.sourcePath = "[assets]/Model.fbx";
+		withImport.SetImport("format", "binary");
+		withImport.SetImport("scale", "0.01");
+		AssetHeader readText, readBinary;
+		animation.SetBinaryFile(false);
+		const bool savedText = Resource<Animation>::Save(ROOT + "/e.animation", animation, withImport);
+		animation.SetBinaryFile(true);
+		const bool savedBinary = Resource<Animation>::Save(ROOT + "/f.animation", animation, withImport);
+		Check(savedText && savedBinary && AssetFile::ReadHeader(ROOT + "/e.animation", AssetHeaderKind::JSON, readText)
+			&& AssetFile::ReadHeader(ROOT + "/f.animation", AssetHeaderKind::JSON, readBinary)
+			&& readText.GetImport("format") == "binary" && readText.GetImport("scale") == "0.01" && readBinary.import == withImport.import,
+			"import settings survive in a JSON header and a binary one");
+		Check(AssetImporter::SetClipFormat(ROOT + "/f.animation", false) && Read(ROOT + "/f.animation").find('{') == 0
+			&& AssetFile::ReadHeader(ROOT + "/f.animation", AssetHeaderKind::JSON, readBinary) && readBinary.GetImport("format") == "text"
+			&& readBinary.GetImport("scale") == "0.01" && !AssetImporter::WantsBinary(ROOT + "/f.animation"),
+			"switching a clip's form records it as its import setting, keeping the others");
 
 		// Every skeleton and animation in the project: what's loaded saves and loads back the same.
 		SizeType total = 0;

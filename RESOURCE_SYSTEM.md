@@ -398,10 +398,9 @@ Sockets and events are ours, not the model's: reimporting keeps them.
 `GRES` header, then cereal's portable binary, with sockets and events at the end. Loading tells the
 two apart by the first byte, the way MiniSynth's `.mss` files work. Each file remembers its form,
 and saving keeps it, so a clip written by hand or by AI stays text.
-- "Binary Imported Animations" in the game settings (off by default) picks the form for files
-  imported from models. A reimport applies it, and so does `--migrate-assets` (File > Convert to
-  asset ids...) to imported outputs already there. Files made by hand are left alone.
-- The Inspector shows a clip's or rig's form, with "Save as binary" / "Save as JSON" to switch one file.
+- **Import settings live in the header** of each imported output: `"meta": { ..., "import": { "format": "binary" } }`, in the JSON header and in the binary one alike (a model has no header of its own, so its outputs carry its settings). Reimports read them back; saves keep them.
+- A model's Inspector has "Animations as: JSON text / Binary" for all its clips and rigs; a clip's or rig's Inspector shows its form with "Save as binary" / "Save as JSON". Both rewrite the files and record the form in their headers.
+- "Binary Imported Animations" in the game settings (off by default) is the form for outputs with no setting yet (a model's first import). `--migrate-assets` puts imported outputs in their header's form, else that default. Files made by hand are left alone.
 - The registry reads a binary file's header under the JSON extension, and the migration rewrites
   only the header of a binary file.
 - Binary isn't byte-stable: bone and channel maps are hash maps and keep no order. The self-test

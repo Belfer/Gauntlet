@@ -26,6 +26,18 @@ void save(Archive& ar, const AssetHeaderSourceNvp& value)
 		ar(cereal::make_nvp("key", value.header.sourceKey));
 }
 
+struct AssetHeaderImportNvp
+{
+	const AssetHeader& header;
+};
+
+template <class Archive>
+void save(Archive& ar, const AssetHeaderImportNvp& value)
+{
+	for (const auto& [key, setting] : value.header.import)
+		ar(cereal::make_nvp(key.c_str(), setting));
+}
+
 template <class Archive>
 void save(Archive& ar, const AssetHeaderNvp& value)
 {
@@ -36,4 +48,6 @@ void save(Archive& ar, const AssetHeaderNvp& value)
 	ar(cereal::make_nvp("version", h.version));
 	if (h.HasSource())
 		ar(cereal::make_nvp("source", AssetHeaderSourceNvp{ h }));
+	if (!h.import.empty())
+		ar(cereal::make_nvp("import", AssetHeaderImportNvp{ h }));
 }

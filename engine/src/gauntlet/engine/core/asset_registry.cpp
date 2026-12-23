@@ -1041,9 +1041,23 @@ AssetHeader AssetRegistry::HeaderForSave(const String& path, const String& type)
 		header.sourcePath = rec->sourcePath;
 		header.sourceKey = rec->sourceKey;
 	}
-	else
+	// What only the file has: its import settings, and its id if the registry hasn't seen it yet.
+	AssetHeader existing;
+	const AssetHeaderKind kind = GetHeaderKind(path);
+	const bool hasExisting = kind != AssetHeaderKind::NONE && kind != AssetHeaderKind::EXTERNAL
+		&& File::Exists(path) && AssetFile::ReadHeader(path, kind, existing);
+	if (hasExisting)
+		header.import = existing.import;
+	if (!header.id.IsValid())
 	{
-		header.id = AssetId::Generate();
+		if (hasExisting)
+		{
+			header.id = existing.id;
+			header.sourcePath = existing.sourcePath;
+			header.sourceKey = existing.sourceKey;
+		}
+		else
+			header.id = AssetId::Generate();
 	}
 	return header;
 }

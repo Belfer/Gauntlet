@@ -22,6 +22,36 @@ void AssetHeader::Write(JsonMutValue& object) const
 		if (!sourceKey.empty())
 			source.Set("key", sourceKey);
 	}
+	if (!import.empty())
+	{
+		JsonMutValue settings = object.AddObject("import");
+		for (const auto& [key, value] : import)
+			settings.Set(key, value);
+	}
+}
+
+String AssetHeader::GetImport(const String& key, const String& fallback) const
+{
+	for (const auto& [k, v] : import)
+		if (k == key)
+			return v;
+	return fallback;
+}
+
+void AssetHeader::SetImport(const String& key, const String& value)
+{
+	for (auto it = import.begin(); it != import.end(); ++it)
+	{
+		if (it->first != key)
+			continue;
+		if (value.empty())
+			import.erase(it);
+		else
+			it->second = value;
+		return;
+	}
+	if (!value.empty())
+		import.emplace_back(key, value);
 }
 
 bool AssetHeader::Read(const JsonValue& object, AssetHeader& out)
@@ -39,6 +69,10 @@ bool AssetHeader::Read(const JsonValue& object, AssetHeader& out)
 		out.sourcePath = source["path"].GetString();
 		out.sourceKey = source["key"].GetString();
 	}
+	object["import"].ForEachMember([&](std::string_view key, JsonValue value)
+		{
+			out.import.emplace_back(String(key), value.IsString() ? value.GetString() : value.Write());
+		});
 	return out.id.IsValid();
 }
 

@@ -2,6 +2,9 @@
 
 #include "gauntlet/engine/core/asset_id.hpp"
 #include "gauntlet/engine/containers/string.hpp"
+#include "gauntlet/engine/containers/list.hpp"
+
+#include <utility>
 
 #include <iosfwd>
 #include <string_view>
@@ -37,6 +40,12 @@ struct AssetHeader
 	// and carry no header, so they are named by path.
 	String sourcePath;
 	String sourceKey;		// the importer's stable name for this output ("mesh/Body")
+
+	// How the importer made this output, kept for reimports: "import": { "format": "binary" }.
+	// Ordered as written. Values are strings.
+	List<std::pair<String, String>> import;
+	String GetImport(const String& key, const String& fallback = String()) const;
+	void SetImport(const String& key, const String& value);	// "" removes it
 
 	bool IsValid() const { return id.IsValid(); }
 	bool HasSource() const { return !sourcePath.empty(); }

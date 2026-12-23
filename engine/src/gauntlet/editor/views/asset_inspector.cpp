@@ -2,6 +2,7 @@
 #include "gauntlet/editor/views/resources_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/views/asset_editor_view.hpp"
+#include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 
 #include <gauntlet/engine/core/macros.hpp>
@@ -371,15 +372,12 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 		ImGui::SameLine();
 		if (ImGui::Button(binary ? ICON_FA_FILE_ALT "  Save as JSON" : ICON_FA_FILE_ARCHIVE "  Save as binary"))
 		{
-			bool ok;
-			if (ext == "animation") { g_info.animation.GetData().SetBinaryFile(!binary); ok = g_info.animation.Save(asset.path); }
-			else { g_info.skeleton.GetData().SetBinaryFile(!binary); ok = g_info.skeleton.Save(asset.path); }
-			if (!ok)
+			if (!AssetImporter::SetClipFormat(asset.path, !binary))
 				GAUNTLET_LOGW("Couldn't rewrite {}", asset.path);
 			Build(asset);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(binary ? "Rewrite it as JSON text: readable, and easy to write by hand or by AI." : "Rewrite it in binary: about a quarter of the size.\nImported files follow \"Binary Imported Animations\" in the game settings when reimported.");
+			ImGui::SetTooltip(binary ? "Rewrite it as JSON text: readable, and easy to write by hand or by AI." : "Rewrite it in binary: about a quarter of the size.\nThe form is kept in its header, so reimporting keeps it.");
 	}
 
 	ImGui::Separator();
@@ -388,6 +386,50 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 	{
 		AssetIdentity(asset.path);
 		ImGui::Separator();
+	}
+
+	// A model's import settings, kept in its outputs' headers (the model itself has none).
+	if (ext == "fbx" || ext == "gltf" || ext == "glb" || ext == "obj")
+	{
+		List<String> clips;
+		SizeType binary = 0;
+		const String source = AssetRegistry::NormalizePath(asset.path);
+		AssetRegistry::ForEach([&](const AssetRecord& rec)
+			{
+				if ((rec.type == "Animation" || rec.type == "Skeleton") && !rec.IsSubresource() && rec.sourcePath == source)
+				{
+					clips.push_back(rec.path);
+					binary += AssetImporter::WantsBinary(rec.path) ? 1 : 0;
+				}
+			});
+		if (!clips.empty())
+		{
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextDisabled("Animations as");
+			ImGui::SameLine();
+			const char* current = binary == 0 ? "JSON text" : binary == clips.size() ? "Binary" : "Mixed";
+			ImGui::SetNextItemWidth(140);
+			if (ImGui::BeginCombo("##clipform", current))
+			{
+				for (int want = 0; want < 2; ++want)
+				{
+					if (!ImGui::Selectable(want ? "Binary" : "JSON text", want == 1 ? binary == clips.size() : binary == 0))
+						continue;
+					SizeType failed = 0;
+					for (const String& clip : clips)
+						if (!AssetImporter::SetClipFormat(clip, want == 1))
+							failed++;
+					if (failed)
+						GAUNTLET_LOGW("Couldn't rewrite {} of {}'s clips and rigs", failed, asset.name);
+				}
+				ImGui::EndCombo();
+			}
+			ImGui::SameLine();
+			ImGui::TextDisabled("(%d files)", (int)clips.size());
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("The form of the skeletons and animations imported from this model.\nJSON is readable and easy to write by hand or by AI; binary is about a quarter of the size.\nKept in each file's header, so reimporting keeps it.");
+			ImGui::Separator();
+		}
 	}
 
 	if (hasOwnEditor)

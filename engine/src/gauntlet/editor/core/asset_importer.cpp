@@ -63,13 +63,23 @@ static void KeepAuthored(const String& path, Animation& data)
         data.SetEvents(old.GetEvents());
 }
 
-// Imported clips and rigs are written in the project's chosen form (text unless "Binary Imported
-// Animations" is on); other outputs have one form.
+// Clips and rigs have a text and a binary form. Each output's header keeps the one it's imported
+// in ("import": { "format": "binary" }); a new output takes the project's default ("Binary Imported
+// Animations"). Other outputs have one form.
 template <typename T>
-static void ApplyFormat(T&) {}
+static void ApplyFormat(T&, AssetHeader&) {}
 
-static void ApplyFormat(Skeleton& data) { data.SetBinaryFile(Data::GetBool("Binary Imported Animations", false, DataTarget::GAME)); }
-static void ApplyFormat(Animation& data) { data.SetBinaryFile(Data::GetBool("Binary Imported Animations", false, DataTarget::GAME)); }
+static bool ImportBinary(AssetHeader& header)
+{
+	String format = header.GetImport("format");
+	if (format != "binary" && format != "text")
+		format = Data::GetBool("Binary Imported Animations", false, DataTarget::GAME) ? "binary" : "text";
+	header.SetImport("format", format);
+	return format == "binary";
+}
+
+static void ApplyFormat(Skeleton& data, AssetHeader& header) { data.SetBinaryFile(ImportBinary(header)); }
+static void ApplyFormat(Animation& data, AssetHeader& header) { data.SetBinaryFile(ImportBinary(header)); }
 
 template <typename T>
 static bool ImportResource(ImportSession& session, const String& filename, const String& typeName, const T& data)
@@ -83,17 +93,57 @@ static bool ImportResource(ImportSession& session, const String& filename, const
     header.type = typeName;
     header.id = AssetId::Derive(session.sourceId, key);
     if (const AssetRecord* rec = AssetRegistry::FindByPath(path); rec && !rec->legacy && !rec->IsSubresource())
+    {
         header.id = rec->id;
+        // Its import settings stay as they were.
+        AssetHeader old;
+        if (AssetFile::ReadHeader(path, rec->kind, old))
+            header.import = old.import;
+    }
     header.sourcePath = session.sourcePath;
     header.sourceKey = key;
 
     T output = data;
     try { KeepAuthored(path, output); }
     catch (std::exception&) {}
-    ApplyFormat(output);
+    ApplyFormat(output, header);
     const bool ok = Resource<T>::Create(output, path).Save(path, &header);
     session.ok &= ok;
     return ok;
+}
+
+template <typename T>
+static bool RewriteForm(const String& path, bool binary)
+{
+    Resource<T> res(path);
+    if (!res)
+        return false;
+    res.GetData().SetBinaryFile(binary);
+    return res.Save(path);
+}
+
+bool AssetImporter::SetClipFormat(const String& path, bool binary)
+{
+    const bool animation = path.size() > 10 && path.compare(path.size() - 10, 10, ".animation") == 0;
+    if (!(animation ? RewriteForm<Animation>(path, binary) : RewriteForm<Skeleton>(path, binary)))
+        return false;
+    AssetHeader header;
+    if (!AssetFile::ReadHeader(path, AssetHeaderKind::JSON, header))
+        return true; // no header yet: the migration gives it one
+    header.SetImport("format", binary ? "binary" : "text");
+    const bool ok = AssetFile::RewriteHeader(path, AssetHeaderKind::JSON, header);
+    AssetRegistry::NotifySaved(path);
+    return ok;
+}
+
+bool AssetImporter::WantsBinary(const String& path)
+{
+    AssetHeader header;
+    AssetFile::ReadHeader(path, AssetHeaderKind::JSON, header);
+    const String format = header.GetImport("format");
+    if (format == "binary" || format == "text")
+        return format == "binary";
+    return Data::GetBool("Binary Imported Animations", false, DataTarget::GAME);
 }
 
 String AssetImporter::OutputKey(const String& typeName, const String& sourcePath, const String& outputPath)
