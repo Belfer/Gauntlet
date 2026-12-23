@@ -1,10 +1,11 @@
 // ForwardPipeline's ambient occlusion: how much of the hemisphere above each pixel is shut in by
-// the geometry around it, from the prepass's normals and depth (Source). White is open, darker is
-// tucked into a corner, under a ledge or at the foot of a wall.
-#pragma property Source texture black
+// the geometry around it, from the scene's depth buffer (SceneDepth, RenderContext.depth). White
+// is open, darker is tucked into a corner, under a ledge or at the foot of a wall.
+#pragma property SceneDepth texture white
 #pragma property Radius float 0.9 range(0.1, 3)
 #pragma property Power float 1.6 range(0.5, 4)
 #pragma property Bias float 0.06 range(0, 0.5)
+#pragma property ShowNormals float 0 range(0, 1)
 
 #ifdef VERTEX
 out vec2 Frag_UV;
@@ -31,6 +32,15 @@ layout (location = 0) out vec4 Out_Color;
 
 #define SAMPLES 12
 
+// The distance from the camera stored at uv; 0 for the sky (nothing drawn there).
+float Distance(vec2 uv)
+{
+    float d = texture(SceneDepth, uv).r;
+    if (d >= 0.99999)
+        return 0.0;
+    return ProjMtx[3][2] / (d * 2.0 - 1.0 + ProjMtx[2][2]);
+}
+
 // A point in view space from a screen position and its distance.
 vec3 ViewPosition(vec2 uv, float depth)
 {
@@ -38,16 +48,32 @@ vec3 ViewPosition(vec2 uv, float depth)
     return vec3(ndc.x / ProjMtx[0][0], ndc.y / ProjMtx[1][1], -1.0) * depth;
 }
 
+// The neighbour on whichever side is nearer in depth, so edges don't bend the normal.
+vec3 Neighbour(vec2 uv, vec2 offset, vec3 pos)
+{
+    float da = Distance(uv + offset);
+    float db = Distance(uv - offset);
+    vec3 a = da > 0.0 ? ViewPosition(uv + offset, da) - pos : vec3(1e5);
+    vec3 b = db > 0.0 ? pos - ViewPosition(uv - offset, db) : vec3(1e5);
+    return abs(a.z) < abs(b.z) ? a : b;
+}
+
 void main()
 {
-    vec4 centre = texture(Source, Frag_UV);
-    if (centre.a <= 0.0)
+    float depth = Distance(Frag_UV);
+    if (depth <= 0.0)
     {
         Out_Color = vec4(1.0);
         return;
     }
-    vec3 pos = ViewPosition(Frag_UV, centre.a);
-    vec3 n = normalize(centre.rgb);
+    vec3 pos = ViewPosition(Frag_UV, depth);
+    vec2 texel = 1.0 / vec2(textureSize(SceneDepth, 0));
+    vec3 n = normalize(cross(Neighbour(Frag_UV, vec2(texel.x, 0.0), pos), Neighbour(Frag_UV, vec2(0.0, texel.y), pos)));
+    if (ShowNormals > 0.5)
+    {
+        Out_Color = vec4(n * 0.5 + 0.5, 1.0);
+        return;
+    }
 
     // A different turn of the kernel at each pixel (interleaved gradient noise); the blur after
     // this smooths the pattern out.
@@ -69,13 +95,13 @@ void main()
         vec3 p = pos + (t * h.x + b * h.y + n * h.z) * Radius * scale;
 
         vec2 uv = vec2(p.x * ProjMtx[0][0], p.y * ProjMtx[1][1]) / -p.z * 0.5 + 0.5;
-        float scene = texture(Source, uv).a;
+        float scene = Distance(uv);
         if (scene <= 0.0)
             continue;
         // Geometry in front of the sample point shuts it in, unless it is far in front (a pillar
         // between the camera and the floor does not darken the floor behind it).
         float inFront = step(scene, -p.z - Bias);
-        float near = smoothstep(0.0, 1.0, Radius / abs(centre.a - scene));
+        float near = smoothstep(0.0, 1.0, Radius / abs(depth - scene));
         occluded += inFront * near;
     }
     float ao = pow(clamp(1.0 - occluded / float(SAMPLES), 0.0, 1.0), Power);

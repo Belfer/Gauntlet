@@ -71,7 +71,7 @@ static void Resize(u32 width, u32 height)
 	g_color = Graphics::CreateTexture(info);
 
 	info.format = TextureFormat::D24_UNORM_S8_UINT;
-	info.flags = TextureFlags::DEPTH_STENCIL;
+	info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE; // pipelines may read it (RenderContext::GetDepth)
 	g_depth = Graphics::CreateTexture(info);
 
 	Renderer::SetOutput(g_color, g_depth, width, height);

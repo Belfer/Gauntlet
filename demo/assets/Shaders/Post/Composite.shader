@@ -5,7 +5,6 @@
 #pragma property OutlineMask texture black
 #pragma property Occlusion texture white
 #pragma property OcclusionStrength float 0 range(0, 1)
-#pragma property AoDepth texture black
 #pragma property DebugView float 0 range(0, 2)
 #pragma property Exposure float 1.3 range(0.2, 4)
 #pragma property BloomIntensity float 0.9 range(0, 3)
@@ -88,11 +87,10 @@ void main()
     float pulse = 0.75 + 0.25 * sin(FrameParams.x * 5.0);
     color = mix(color, OutlineColor.rgb, Outline() * OutlineColor.a * pulse);
 
-    // Debug views (ForwardPipeline.debugView): 1 the ambient occlusion, 2 the prepass's normals.
-    if (DebugView > 1.5)
-        color = texture(AoDepth, Frag_UV).rgb * 0.5 + 0.5;
-    else if (DebugView > 0.5)
-        color = texture(Occlusion, Frag_UV).rrr;
+    // Debug views (ForwardPipeline.debugView): 1 the ambient occlusion, 2 the normals it rebuilt
+    // from depth (both in Occlusion).
+    if (DebugView > 0.5)
+        color = texture(Occlusion, Frag_UV).rgb;
 
     Out_Color = vec4(color, 1.0);
 }

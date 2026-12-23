@@ -652,7 +652,7 @@ static void Render(const ImVec2& size)
             g_renderTarget = Graphics::CreateTexture(info);
 
             info.format = TextureFormat::D24_UNORM_S8_UINT;
-            info.flags = TextureFlags::DEPTH_STENCIL;
+            info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE; // pipelines may read it (RenderContext::GetDepth)
             g_depthStencil = Graphics::CreateTexture(info);
         }
     }

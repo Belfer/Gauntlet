@@ -1800,6 +1800,14 @@ void Script::BindApi()
 				});
 			Script::BindCFunction(true, "width(_)", [](WrenVM* vm) { ScriptArg<u32>::Set(vm, 0, RenderContext::GetWidth(GetTarget(vm, 1))); });
 			Script::BindCFunction(true, "height(_)", [](WrenVM* vm) { ScriptArg<u32>::Set(vm, 0, RenderContext::GetHeight(GetTarget(vm, 1))); });
+			Script::BindCFunction(true, "depth(_)", [](WrenVM* vm)
+				{
+					const GraphicsHandle depth = RenderContext::GetDepth(GetTarget(vm, 1));
+					if (depth == INVALID_GRAPHICS_HANDLE)
+						wrenSetSlotNull(vm, 0);
+					else
+						wrenSetSlotDouble(vm, 0, (double)depth);
+				});
 			Script::BindCFunction(true, "setTarget(_)", [](WrenVM* vm) { RenderContext::SetTarget(GetTarget(vm, 1)); });
 			Script::BindCFunction(true, "clear(_,_)", [](WrenVM* vm) { RenderContext::Clear(ScriptArg<Vec4>::Get(vm, 1), ScriptArg<bool>::Get(vm, 2)); });
 			Script::BindCFunction(true, "clearBackground()", [](WrenVM* vm) { RenderContext::ClearBackground(); });

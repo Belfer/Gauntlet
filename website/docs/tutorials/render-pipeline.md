@@ -295,6 +295,7 @@ The editor loads a shader the first time something uses it. If you change a shad
 
 - Render textures can be smaller than the camera: Gilded Sin's bloom works at half and quarter size with `context.temporary(0.5, true)` and `context.temporary(0.25, true)`.
 - `context.setGlobalTexture(name, texture)` lets a later `blit` shader sample a render texture by name. Declare it in that shader as a texture property with the same name.
+- `context.depth(texture)` is the depth buffer the scene was drawn with, at whatever size `texture` is. Pass it to `setGlobalTexture` to read depth in a blit, for effects like ambient occlusion, fog or edge outlines. Gilded Sin's ambient occlusion does this. See [Reading depth](../scripting/api/graphics.md#reading-depth); the torch shadow atlas can be read too.
 - Use `MeshRenderer.layers` to pick out objects: Gilded Sin gives the object you can use an extra layer bit, draws just that layer into a mask with `drawRenderers(RenderQueue.all, Layers.outline, _outlineMask)`, and outlines it in its last pass.
 - `camera.isSceneView` tells you when you're drawing the editor's Scene view, if you want it to look different from the game.
 

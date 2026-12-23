@@ -32,8 +32,8 @@ class ForwardPipeline is RenderPipeline {
     // Screen-space ambient occlusion: shade in corners, under ledges and at the feet of walls.
     static occlusion { __occlusion != false }
     static occlusion=(v) { __occlusion = v }
-    // What the screen shows, for tuning: 0 the picture, 1 the ambient occlusion, 2 the
-    // occlusion prepass's normals.
+    // What the screen shows, for tuning: 0 the picture, 1 the ambient occlusion, 2 the normals
+    // it rebuilds from the depth buffer.
     static debugView { __debugView == null ? 0 : __debugView }
     static debugView=(v) { __debugView = v }
     // Torch shadows: how many of the nearest lights cast them (0 to 4; 0 turns them off), the
@@ -50,7 +50,6 @@ class ForwardPipeline is RenderPipeline {
         _blur = Material.new("[assets]/Shaders/Post/BloomBlur.shader")
         _composite = Material.new("[assets]/Shaders/Post/Composite.shader")
         _outlineMask = Material.new("[assets]/Shaders/Post/OutlineMask.shader")
-        _aoNormals = Material.new("[assets]/Shaders/Post/AoNormals.shader")
         _ssao = Material.new("[assets]/Shaders/Post/Ssao.shader")
         _aoBlur = Material.new("[assets]/Shaders/Post/AoBlur.shader")
     }
@@ -85,7 +84,7 @@ class ForwardPipeline is RenderPipeline {
         context.drawParticles()
         context.drawGizmos()
 
-        var occlusion = ForwardPipeline.occlusion ? drawOcclusion(context) : null
+        var occlusion = ForwardPipeline.occlusion ? drawOcclusion(context, hdr) : null
         _composite.setFloat("OcclusionStrength", occlusion == null ? 0 : 0.85)
 
         var mask = drawOutlineMask(context)
@@ -112,23 +111,22 @@ class ForwardPipeline is RenderPipeline {
         return mask
     }
 
-    // Ambient occlusion at half the scene's resolution. The pipeline can't read the scene's
-    // depth buffer, so a prepass draws the opaque renderers again with one material that writes
-    // view-space normals and depth; the SSAO pass reads that, and a blur that stops at depth
-    // edges smooths it. Returns the occlusion texture (white is open).
-    drawOcclusion(context) {
-        var scale = ForwardPipeline.renderScale * 0.5
-        var normals = context.temporary(scale, true)
-        context.setTarget(normals)
-        context.clear(Vec4.new(0, 0, 0, 0), true)
-        context.drawRenderers(RenderQueue.geometry, Layers.all, _aoNormals)
+    // Ambient occlusion at half the scene's resolution, from the depth buffer the scene was drawn
+    // with (whatever its render scale); a blur that stops at depth edges smooths it. Call before
+    // anything clears that depth. Returns the occlusion texture (white is open).
+    drawOcclusion(context, scene) {
+        var depth = context.depth(scene)
+        if (depth == null) return null
+        context.setGlobalTexture("SceneDepth", depth)
 
+        var scale = ForwardPipeline.renderScale * 0.5
         var raw = context.temporary(scale, false)
-        context.blit(normals, raw, _ssao)
+        _ssao.setFloat("ShowNormals", ForwardPipeline.debugView == 2 ? 1 : 0)
+        context.blit(null, raw, _ssao)
+        if (ForwardPipeline.debugView == 2) return raw
 
         var across = context.temporary(scale, false)
         var done = context.temporary(scale, false)
-        context.setGlobalTexture("AoDepth", normals)
         _aoBlur.setVector("Direction", Vec4.new(1, 0, 0, 0))
         context.blit(raw, across, _aoBlur)
         _aoBlur.setVector("Direction", Vec4.new(0, 1, 0, 0))
