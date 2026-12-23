@@ -80,7 +80,7 @@ class Pickup is GameObject {
     meshRenderer { _mr }
 
     static spawn(kind, position, velocity, ground) {
-        var file = kind == "potion" ? "Potion" : "Coin"
+        var file = kind == "potion" ? "Potion" : (kind == "key" ? "Key" : "Coin")
         var p = GameObject.load("[assets]/GameObjects/Props/%(file).gameobject")
         p.setup(kind, position, velocity, ground)
         return p
@@ -141,7 +141,7 @@ class Pickup is GameObject {
 
         _velocity.y = _velocity.y - 16 * dt
         pos = pos + _velocity * dt
-        var rest = _ground + (_kind == "coin" ? 0.2 : 0.02)
+        var rest = _ground + (_kind == "coin" ? 0.2 : (_kind == "key" ? 0.15 : 0.02))
         if (pos.y < rest) {
             pos.y = rest
             if (_velocity.y < -1.5) {
@@ -169,6 +169,11 @@ class Pickup is GameObject {
             Sfx.play("coins", 0.45)
             Fx.gold(transform.position)
             Fx.number(transform.position + Vec3.up * -1.2, "+5", Vec3.new(1, 0.85, 0.3))
+        } else if (_kind == "key") {
+            GameState.keys = GameState.keys + 1
+            Sfx.play("pickup", 0.9)
+            Fx.gold(transform.position)
+            Director.toast("A key! The gold chest can be opened")
         } else {
             GameState.potions = GameState.potions + 1
             Sfx.play("pickup", 0.8)
@@ -197,6 +202,8 @@ class Chest is Interactable {
     hasPotion { property("hasPotion") }
     interactRadius { 2.4 }
 
+    lidFile { "[assets]/GameObjects/Props/ChestLid.gameobject" }
+
     // Cursed (Waves.curseChest): a faint violet shimmer gives it away. It pays double, but the dead
     // rise around it when it opens.
     cursed { _cursed == true }
@@ -207,7 +214,7 @@ class Chest is Interactable {
         _opened = false
         _open = 0
         _lootTimer = -1
-        _lid = GameObject.load("[assets]/GameObjects/Props/ChestLid.gameobject")
+        _lid = GameObject.load(lidFile)
 
         // The lid mesh is a child of the chest node: it sits in the chest's Z-up, 100x space,
         // with its hinge at the lid mesh origin.
@@ -300,6 +307,38 @@ class Chest is Interactable {
         Sfx.at("bones", base, 1, 0.7)
         Fx.shake(0.12)
         Director.toast("The chest was cursed!")
+    }
+}
+
+// A gold chest that only opens with a key, and one skeleton in the level carries it, a key
+// floating over its head (Waves.placeLockedChest). Placed at runtime, not in the levels.
+class LockedChest is Chest {
+    construct new(data) {
+        super(data)
+    }
+
+    lidFile { "[assets]/GameObjects/Props/ChestGoldLid.gameobject" }
+    minCoins { 8 }
+    maxCoins { 12 }
+    hasPotion { true }
+
+    prompt { GameState.keys > 0 ? "Unlock the gold chest" : "Locked" }
+
+    interact(player) {
+        if (GameState.keys <= 0) {
+            Sfx.play("denied")
+            Director.toast("Locked. One of the dead carries the key")
+            return
+        }
+        GameState.keys = GameState.keys - 1
+        Sfx.at("lever", transform.position, 0.8, 1.3)
+        super.interact(player)
+    }
+
+    update() {
+        super.update()
+        // A warm glint while it waits.
+        if (canInteract && !focused) meshRenderer.highlight = Vec4.new(1, 0.85, 0.4, 0.06 + (Time.time * 1.7).sin * 0.04)
     }
 }
 

@@ -1,4 +1,4 @@
-import "math" for Math, Vec3
+import "math" for Math, Vec3, Quat
 import "physics" for Physics, CollisionFlags
 import "framework" for GameObject
 import "gamestate" for GameState
@@ -119,6 +119,48 @@ class Waves {
         if (chests.count == 0) return null
         var chest = chests[Fx.rng.int(0, chests.count)]
         chest.curse()
+        return chest
+    }
+
+    // Chance a level has a gold chest whose key one of the dead carries.
+    static lockedChance { 0.4 }
+
+    // Called by the Director once a level is in play: now and then a gold chest, locked, stands
+    // in the level and one skeleton carries its key. Not in training, the aerie or the Bone Pit.
+    static keys() {
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return null
+        if (Fx.rng.float() >= lockedChance) return null
+        return placeLockedChest()
+    }
+
+    // The chest near one skeleton far from the start, its key with another. The chest, or null.
+    static placeLockedChest() {
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var far = []
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isBoss && !e.isTreasure && e.type.name.startsWith("Skeleton") &&
+                (start == null || (e.transform.position - start).magnitude > 9)) far.add(e)
+        }
+        if (far.count < 2) return null
+        var bearer = far[Fx.rng.int(0, far.count)]
+        // The chest by the skeleton farthest from the bearer: the key has to be carried over.
+        var anchor = null
+        var best = -1
+        for (e in far) {
+            var d = (e.transform.position - bearer.transform.position).magnitude
+            if (e != bearer && d > best) {
+                best = d
+                anchor = e
+            }
+        }
+        var pos = spotNear(anchor.transform.position)
+        var chest = GameObject.load("[assets]/GameObjects/Props/LockedChest.gameobject")
+        chest.transform.position = Vec3.new(pos.x, anchor.transform.position.y, pos.z)
+        if (start != null) {
+            var to = start - pos
+            chest.transform.rotation = Quat.euler(0, Math.degrees(to.x.atan(to.z)), 0)
+        }
+        bearer.giveKey()
         return chest
     }
 

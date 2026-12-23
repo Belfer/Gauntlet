@@ -1244,6 +1244,7 @@ class Director {
         __reinforced = true
         var line = Waves.reinforce()
         if (line != null) toast(line)
+        if (Waves.keys() != null) toast("A gold chest stands somewhere here. One of the dead has its key")
         var moon = Waves.bloodMoon()
         if (moon != null) toast(moon)
         Waves.curseChest()
