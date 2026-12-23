@@ -88,6 +88,24 @@ public:
 	using EventHandler = std::function<void(const SessionEvent&)>;
 	static void SetEventHandler(EventHandler handler);
 
+	// --- Transports ---
+	// Every transport that can be used here ("lan", and "steam" in a Steam build).
+	static List<String> GetTransports();
+	// The one Host and Join use: the "Network Transport" setting unless the game picked one.
+	static String GetTransport();
+	// Takes effect at the next Host, Join or search (not in a game under way).
+	static void SetTransport(const String& name);
+
+	// --- Finding games ---
+	// While hosting, what a search shows besides the host's name and players ("Level 2").
+	static void SetAdvertDetail(const String& detail);
+	// Looks for games of this game (the "Title" setting) until stopped: on the local network,
+	// or Steam lobbies. A game under way keeps its transport; otherwise the current one.
+	static void StartSearch();
+	static void StopSearch();
+	static bool IsSearching();
+	static List<FoundGame> GetFoundGames();
+
 	// Testing aids for this machine's sends (the command line's --net-sim).
 	static void SetSimulation(f32 lossPercent, f32 latencyMs, f32 jitterMs);
 

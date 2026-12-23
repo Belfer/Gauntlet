@@ -43,6 +43,15 @@ public:
 	String GetAddress(PeerId peer) const override;
 	f32 GetPing(PeerId peer) const override;
 
+	// Finding games: a search broadcasts a question on the local network (and asks 127.0.0.1)
+	// once a second, to the port and the three after it; hosts with an advert answer.
+	void SetAdvert(const GameAdvert& advert) override;
+	void StartSearch(const SearchConfig& config) override;
+	void StopSearch() override;
+	void UpdateSearch() override;
+	List<FoundGame> GetFoundGames() const override;
+	String GetLocalName() const override;
+
 	// The UDP port it listens on (the one picked when started with port 0); 0 when stopped.
 	u16 GetLocalPort() const;
 	const Stats& GetStats() const;

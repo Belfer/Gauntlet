@@ -663,6 +663,46 @@ void NetworkScript::BindApi()
 			Script::BindCFunction(true, "ping(_)", [](WrenVM* vm) { wrenSetSlotDouble(vm, 0, Network::GetPing(static_cast<NetPeer>(wrenGetSlotDouble(vm, 1)))); });
 			Script::BindCFunction(true, "address(_)", [](WrenVM* vm) { wrenSetSlotString(vm, 0, Network::GetAddress(static_cast<NetPeer>(wrenGetSlotDouble(vm, 1))).c_str()); });
 			Script::BindCFunction(true, "lastError", [](WrenVM* vm) { wrenSetSlotString(vm, 0, Network::GetLastError().c_str()); });
+			Script::BindCFunction(true, "transports", [](WrenVM* vm)
+			{
+				wrenEnsureSlots(vm, 2);
+				wrenSetSlotNewList(vm, 0);
+				for (const String& name : Network::GetTransports())
+				{
+					wrenSetSlotString(vm, 1, name.c_str());
+					wrenInsertInList(vm, 0, -1, 1);
+				}
+			});
+			Script::BindCFunction(true, "transport", [](WrenVM* vm) { wrenSetSlotString(vm, 0, Network::GetTransport().c_str()); });
+			Script::BindCFunction(true, "transport=(_)", [](WrenVM* vm) { Network::SetTransport(wrenGetSlotString(vm, 1)); });
+			Script::BindCFunction(true, "advertise(_)", [](WrenVM* vm) { Network::SetAdvertDetail(wrenGetSlotString(vm, 1)); });
+			Script::BindCFunction(true, "searching", [](WrenVM* vm) { wrenSetSlotBool(vm, 0, Network::IsSearching()); });
+			Script::BindCFunction(true, "searching=(_)", [](WrenVM* vm)
+			{
+				if (wrenGetSlotBool(vm, 1))
+					Network::StartSearch();
+				else
+					Network::StopSearch();
+			});
+			Script::BindCFunction(true, "games_", [](WrenVM* vm)
+			{
+				// [[address, name, players, maxPlayers, version, detail], ...]: network.wren makes maps.
+				const List<FoundGame> games = Network::GetFoundGames();
+				wrenEnsureSlots(vm, 3);
+				wrenSetSlotNewList(vm, 0);
+				for (const FoundGame& g : games)
+				{
+					wrenSetSlotNewList(vm, 1);
+					auto add = [vm](auto set) { set(); wrenInsertInList(vm, 1, -1, 2); };
+					add([&] { wrenSetSlotString(vm, 2, g.address.c_str()); });
+					add([&] { wrenSetSlotString(vm, 2, g.advert.name.c_str()); });
+					add([&] { wrenSetSlotDouble(vm, 2, g.advert.players); });
+					add([&] { wrenSetSlotDouble(vm, 2, g.advert.maxPlayers); });
+					add([&] { wrenSetSlotString(vm, 2, g.advert.version.c_str()); });
+					add([&] { wrenSetSlotString(vm, 2, g.advert.detail.c_str()); });
+					wrenInsertInList(vm, 0, -1, 1);
+				}
+			});
 			Script::BindCFunction(true, "find(_)", [](WrenVM* vm)
 			{
 				GameObjectBase* obj = Scene::GetCurrent().FindByNetId(static_cast<u32>(wrenGetSlotDouble(vm, 1)));

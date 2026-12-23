@@ -120,19 +120,13 @@ class Online {
                 __live.remove(obj.netId)
             }
         }
-        var i = 0
-        while (i < __gone.count) {
-            var end = (i + 100).min(__gone.count)
-            Network.rpcId(peer, Online, "gone_", [__gone[i...end]])
-            i = end
-        }
-        i = 0
-        while (i < __smashes.count) {
-            var end = (i + 40).min(__smashes.count)
-            Network.rpcId(peer, Online, "cleared_", [__smashes[i...end]])
-            i = end
-        }
+        // One message each: the network sends big ones in pieces.
+        if (__gone.count > 0) Network.rpcId(peer, Online, "gone_", [__gone])
+        if (__smashes.count > 0) Network.rpcId(peer, Online, "cleared_", [__smashes])
         Network.replay(peer)
+        for (m in GameState.party) {
+            if (m.obj != null && m.obj.isValid) m.obj.catchUp(peer)
+        }
         System.print("Caught peer %(peer) up: %(__live.count) objects made, %(__gone.count) gone, %(__smashes.count) smashed")
     }
 

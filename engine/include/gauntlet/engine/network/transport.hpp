@@ -49,6 +49,30 @@ struct TransportConfig
 	f32 simJitterMs = 0.0f;    // each packet waits latency + 0..jitter, so jitter also reorders
 };
 
+// What a host tells players looking for a game (LAN: answers to a broadcast; Steam: a lobby).
+struct GameAdvert
+{
+	String game;       // which game it is (the "Title" setting): searches only find their own
+	String name;       // who hosts it (the computer's or the Steam player's name)
+	String version;    // the "Game Version" setting
+	String detail;     // what the game says it is doing ("Picking heroes", "Level 2")
+	u8 players = 0;
+	u8 maxPlayers = 0;
+	u32 id = 0;        // the same host found two ways (LAN: 127.0.0.1 and its LAN address) shows once
+};
+
+struct FoundGame
+{
+	String address;    // what Connect() takes
+	GameAdvert advert;
+};
+
+struct SearchConfig
+{
+	String game;       // only adverts with this game
+	u16 port = 0;      // LAN: the port hosts listen on (and the next three, for copies on one PC)
+};
+
 class Transport
 {
 public:
@@ -81,4 +105,17 @@ public:
 	virtual String GetAddress(PeerId peer) const = 0;
 	// Round trip in milliseconds, smoothed; 0 until known.
 	virtual f32 GetPing(PeerId peer) const = 0;
+
+	// --- Finding games: transports that can't find games leave these be ---
+
+	// Host, while started: what searches find (an empty game: nothing). Called when it changes.
+	virtual void SetAdvert(const GameAdvert& advert) { (void)advert; }
+	// Looks for games, started or not, until stopped. UpdateSearch() once a frame meanwhile.
+	virtual void StartSearch(const SearchConfig& config) { (void)config; }
+	virtual void StopSearch() {}
+	virtual void UpdateSearch() {}
+	// The games heard from lately, in the order first found.
+	virtual List<FoundGame> GetFoundGames() const { return {}; }
+	// This machine's name, as a host's advert gives it.
+	virtual String GetLocalName() const { return ""; }
 };

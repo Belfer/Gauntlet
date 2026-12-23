@@ -140,6 +140,62 @@ namespace
 		Check(host.Find(TransportEvent::Type::Disconnected) == nullptr && client.Find(TransportEvent::Type::Disconnected) == nullptr, "keepalives hold a quiet connection open");
 	}
 
+	// A search finds a host with an advert for its game, at the address to join, and only once;
+	// it forgets the host once the advert stops.
+	void TestSearch()
+	{
+		std::printf("finding games\n");
+		Side host, other;
+		LanTransport searcher;
+		Check(host.transport.Start(Config()) && other.transport.Start(Config()), "two hosts start");
+		const u16 port = host.transport.GetLocalPort();
+		GameAdvert advert;
+		advert.game = "Test Game";
+		advert.name = "Hosty";
+		advert.version = "0.9";
+		advert.detail = "Level 2";
+		advert.players = 2;
+		advert.maxPlayers = 4;
+		host.transport.SetAdvert(advert);
+		advert.game = "Another Game";
+		other.transport.SetAdvert(advert);
+
+		SearchConfig search;
+		search.game = "Test Game";
+		search.port = port;
+		searcher.StartSearch(search);
+		auto pump = [&] { host.Pump(); other.Pump(); searcher.UpdateSearch(); };
+		const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(2500);
+		while (std::chrono::steady_clock::now() < end && searcher.GetFoundGames().empty())
+		{
+			pump();
+			std::this_thread::sleep_for(std::chrono::milliseconds(2));
+		}
+		for (int i = 0; i < 300; ++i) // anything else that would answer
+		{
+			pump();
+			std::this_thread::sleep_for(std::chrono::milliseconds(2));
+		}
+		const List<FoundGame> found = searcher.GetFoundGames();
+		Check(found.size() == 1, "the host is found once");
+		if (!found.empty())
+		{
+			const FoundGame& g = found[0];
+			Check(g.advert.name == "Hosty" && g.advert.detail == "Level 2" && g.advert.version == "0.9" && g.advert.players == 2 && g.advert.maxPlayers == 4, "with its advert");
+			Check(g.address.size() > 6 && g.address.substr(g.address.rfind(':') + 1) == std::to_string(port), "at its game port");
+		}
+
+		host.transport.SetAdvert(GameAdvert{});
+		const auto gone = std::chrono::steady_clock::now() + std::chrono::milliseconds(6000);
+		while (std::chrono::steady_clock::now() < gone && !searcher.GetFoundGames().empty())
+		{
+			pump();
+			std::this_thread::sleep_for(std::chrono::milliseconds(5));
+		}
+		Check(searcher.GetFoundGames().empty(), "a host that stops advertising is forgotten");
+		searcher.StopSearch();
+	}
+
 	void TestRefused()
 	{
 		std::printf("refused\n");
@@ -360,6 +416,7 @@ int main()
 	TestLimits();
 	TestClose();
 	TestReconnect();
+	TestSearch();
 
 	if (g_failures > 0)
 		std::printf("%d check(s) failed\n", g_failures);

@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include <random>
 #include <unordered_map>
 #include <unordered_set>
@@ -21,10 +23,23 @@
 //   message: channel u8 | reliability u8 | id u16 | order u16 | size u16 | bytes
 // Every packet after the request carries the client's salt; packets from a known address with
 // another salt are ignored, so a stale connection's packets can't leak into a new one.
+//
+// Finding games, outside connections:
+//   search packet: magic u16 ("GD") | protocol u8 | type u8 | ...
+//   QUERY:  game str                         a searcher asking who hosts that game
+//   ADVERT: game str | name str | version str | detail str | players u8 | max u8 | id u32
+// A str here is a u8 length and its bytes. Hosts answer from their game socket, so the address an
+// advert comes from is the one to join.
 
 namespace
 {
 	constexpr u16 MAGIC = 0x4E47; // "GN"
+	constexpr u16 SEARCH_MAGIC = 0x4447; // "GD"
+	constexpr u8 QUERY = 1;
+	constexpr u8 ADVERT = 2;
+	constexpr u32 QUERY_EVERY_MS = 1000;
+	constexpr u32 FOUND_FOR_MS = 3500; // a game not heard from this long is gone
+	constexpr u16 SEARCH_PORTS = 4;
 	constexpr u8 PROTOCOL = 1;
 	constexpr u32 MTU = 1200;
 	constexpr u32 PACKET_HEADER = 8;   // magic, protocol, type, salt
@@ -169,6 +184,133 @@ struct LanTransport::Impl
 	std::vector<Delayed> delayed;
 	std::mt19937 rng { std::random_device {}() };
 	Stats stats;
+
+	// Finding games
+	GameAdvert advert;
+	u32 advertId = 0;
+	UDPsocket searchSocket = nullptr;
+	bool searchNetInit = false;
+	SearchConfig search;
+	u64 lastQuery = 0;
+	struct Heard
+	{
+		FoundGame game;
+		u64 lastHeard = 0;
+		bool loopback = false;
+	};
+	std::vector<Heard> found;
+
+	static void WriteStr(Writer& w, const String& s)
+	{
+		const u32 n = static_cast<u32>(std::min<SizeType>(s.size(), 255));
+		w.U8(static_cast<u8>(n));
+		w.Bytes(reinterpret_cast<const u8*>(s.data()), n);
+	}
+
+	static String ReadStr(Reader& r)
+	{
+		const u8 n = r.U8();
+		if (!r.Has(n))
+			return "";
+		String s(reinterpret_cast<const char*>(r.data + r.pos), n);
+		r.pos += n;
+		return s;
+	}
+
+	static void BeginSearchPacket(Writer& w, u8 type)
+	{
+		w.U16(SEARCH_MAGIC);
+		w.U8(PROTOCOL);
+		w.U8(type);
+	}
+
+	// A host answers a searcher that asks for its game.
+	void OnQuery(const IPaddress& from, Reader& r)
+	{
+		const String game = ReadStr(r);
+		if (!r.ok || advert.game.empty() || game != advert.game || socket == nullptr)
+			return;
+		u8 buffer[MTU];
+		Writer w { buffer };
+		BeginSearchPacket(w, ADVERT);
+		WriteStr(w, advert.game);
+		WriteStr(w, advert.name);
+		WriteStr(w, advert.version);
+		WriteStr(w, advert.detail);
+		w.U8(advert.players);
+		w.U8(advert.maxPlayers);
+		w.U32(advertId);
+		SendNow(from, buffer, w.size);
+	}
+
+	void OnAdvert(const IPaddress& from, Reader& r, u64 now)
+	{
+		FoundGame g;
+		g.advert.game = ReadStr(r);
+		g.advert.name = ReadStr(r);
+		g.advert.version = ReadStr(r);
+		g.advert.detail = ReadStr(r);
+		g.advert.players = r.U8();
+		g.advert.maxPlayers = r.U8();
+		g.advert.id = r.U32();
+		if (!r.ok || g.advert.game != search.game)
+			return;
+		g.address = AddressText(from);
+		const bool loopback = (SDLNet_Read32(&from.host) >> 24) == 127;
+		for (Heard& h : found)
+			if (h.game.advert.id == g.advert.id && h.game.address.substr(h.game.address.rfind(':')) == g.address.substr(g.address.rfind(':')))
+			{
+				// The same host: keep its LAN address over 127.0.0.1, which only works on this PC.
+				if (h.loopback && !loopback)
+				{
+					h.game.address = g.address;
+					h.loopback = false;
+				}
+				h.game.advert = g.advert;
+				h.lastHeard = now;
+				return;
+			}
+		found.push_back({ std::move(g), now, loopback });
+	}
+
+	static String AddressText(const IPaddress& a)
+	{
+		const u32 host = SDLNet_Read32(&a.host);
+		const u16 port = SDLNet_Read16(&a.port);
+		return std::to_string((host >> 24) & 0xFF) + "." + std::to_string((host >> 16) & 0xFF) + "." +
+			std::to_string((host >> 8) & 0xFF) + "." + std::to_string(host & 0xFF) + ":" + std::to_string(port);
+	}
+
+	void SendQueries()
+	{
+		u8 buffer[MTU];
+		Writer w { buffer };
+		BeginSearchPacket(w, QUERY);
+		WriteStr(w, search.game);
+		for (u16 i = 0; i < SEARCH_PORTS; ++i)
+		{
+			const u16 port = static_cast<u16>(search.port + i);
+			IPaddress to = {};
+			to.host = INADDR_BROADCAST_VALUE;
+			SDLNet_Write16(port, &to.port);
+			SendSearch(to, buffer, w.size);
+			SDLNet_ResolveHost(&to, "127.0.0.1", port);
+			SendSearch(to, buffer, w.size);
+		}
+	}
+
+	static constexpr u32 INADDR_BROADCAST_VALUE = 0xFFFFFFFFu;
+
+	void SendSearch(const IPaddress& to, const u8* bytes, u32 size)
+	{
+		UDPpacket packet = {};
+		packet.channel = -1;
+		packet.data = const_cast<u8*>(bytes);
+		packet.len = static_cast<int>(size);
+		packet.maxlen = static_cast<int>(size);
+		packet.address = to;
+		SDLNet_UDP_Send(searchSocket, -1, &packet);
+	}
 
 	// --- Sending ---
 
@@ -522,6 +664,8 @@ struct LanTransport::Impl
 		const u16 magic = r.U16();
 		const u8 protocol = r.U8();
 		const u8 typeByte = r.U8();
+		if (r.ok && magic == SEARCH_MAGIC && protocol == PROTOCOL && typeByte == QUERY)
+			return OnQuery(from, r);
 		const u32 salt = r.U32();
 		if (!r.ok || magic != MAGIC)
 			return;
@@ -619,6 +763,7 @@ LanTransport::LanTransport() : m(std::make_unique<Impl>()) {}
 LanTransport::~LanTransport()
 {
 	Stop();
+	StopSearch();
 }
 
 bool LanTransport::Start(const TransportConfig& config)
@@ -666,6 +811,7 @@ void LanTransport::Stop()
 	m->byAddress.clear();
 	m->delayed.clear();
 	m->events.clear();
+	m->advert = GameAdvert{};
 }
 
 PeerId LanTransport::Connect(const String& address)
@@ -799,6 +945,91 @@ u16 LanTransport::GetLocalPort() const
 		return 0;
 	IPaddress* local = SDLNet_UDP_GetPeerAddress(m->socket, -1);
 	return local != nullptr ? SDLNet_Read16(&local->port) : 0;
+}
+
+void LanTransport::SetAdvert(const GameAdvert& advert)
+{
+	m->advert = advert;
+	while (m->advertId == 0)
+		m->advertId = m->rng();
+}
+
+void LanTransport::StartSearch(const SearchConfig& config)
+{
+	if (m->searchSocket != nullptr && config.game == m->search.game && config.port == m->search.port)
+		return;
+	StopSearch();
+	if (SDLNet_Init() != 0)
+		return;
+	m->searchNetInit = true;
+	m->searchSocket = SDLNet_UDP_Open(0);
+	if (m->searchSocket == nullptr)
+	{
+		StopSearch();
+		return;
+	}
+	m->search = config;
+	m->lastQuery = 0;
+}
+
+void LanTransport::StopSearch()
+{
+	if (m->searchSocket != nullptr)
+	{
+		SDLNet_UDP_Close(m->searchSocket);
+		m->searchSocket = nullptr;
+	}
+	if (m->searchNetInit)
+	{
+		SDLNet_Quit();
+		m->searchNetInit = false;
+	}
+	m->found.clear();
+}
+
+void LanTransport::UpdateSearch()
+{
+	if (m->searchSocket == nullptr)
+		return;
+	const u64 now = NowMs();
+	if (m->lastQuery == 0 || Since(now, m->lastQuery) >= QUERY_EVERY_MS)
+	{
+		m->lastQuery = now;
+		m->SendQueries();
+	}
+	UDPpacket* packet = SDLNet_AllocPacket(MTU + 64);
+	if (packet == nullptr)
+		return;
+	for (int i = 0; i < 256; ++i)
+	{
+		if (SDLNet_UDP_Recv(m->searchSocket, packet) <= 0)
+			break;
+		Reader r { packet->data, static_cast<u32>(packet->len) };
+		const u16 magic = r.U16();
+		const u8 protocol = r.U8();
+		const u8 type = r.U8();
+		if (r.ok && magic == SEARCH_MAGIC && protocol == PROTOCOL && type == ADVERT)
+			m->OnAdvert(packet->address, r, now);
+	}
+	SDLNet_FreePacket(packet);
+	m->found.erase(std::remove_if(m->found.begin(), m->found.end(),
+		[now](const Impl::Heard& h) { return Since(now, h.lastHeard) > FOUND_FOR_MS; }), m->found.end());
+}
+
+List<FoundGame> LanTransport::GetFoundGames() const
+{
+	List<FoundGame> out;
+	for (const auto& h : m->found)
+		out.push_back(h.game);
+	return out;
+}
+
+String LanTransport::GetLocalName() const
+{
+	for (const char* name : { "COMPUTERNAME", "HOSTNAME", "USERNAME", "USER" })
+		if (const char* value = std::getenv(name); value != nullptr && value[0] != '\0')
+			return value;
+	return "a computer";
 }
 
 const LanTransport::Stats& LanTransport::GetStats() const

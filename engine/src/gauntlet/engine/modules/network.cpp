@@ -1,6 +1,9 @@
 #include "gauntlet/engine/modules/network.hpp"
 
 #include "gauntlet/engine/network/lan_transport.hpp"
+#ifdef GAUNTLET_STEAM
+#include "gauntlet/engine/network/steam_transport.hpp"
+#endif
 #include "gauntlet/engine/network/input_stream.hpp"
 #include "gauntlet/engine/core/data.hpp"
 #include "gauntlet/engine/core/input_map.hpp"
@@ -24,6 +27,13 @@ namespace
 	std::unordered_map<String, Network::TransportFactory> s_factories;
 	std::unique_ptr<Session> s_session;
 	String s_sessionTransport;
+	String s_chosenTransport; // the game's pick (Network::SetTransport); empty: the setting
+
+	// Finding games
+	bool s_searching = false;
+	String s_advertDetail;
+	GameAdvert s_advert;
+	u32 s_advertId = 0;
 	List<SessionEvent> s_events;
 	String s_lastError;
 	u32 s_appliedRoster = ~0u;
@@ -155,10 +165,10 @@ namespace
 		return static_cast<u16>(port > 0 && port <= 65535 ? port : DEFAULT_PORT);
 	}
 
-	// A session on the transport the settings name (made again if the setting changed).
+	// A session on the chosen transport (made again if the choice changed).
 	bool EnsureSession()
 	{
-		const String name = Data::GetString("Network Transport", "lan", DataTarget::GAME);
+		const String name = Network::GetTransport();
 		if (s_session && s_sessionTransport == name)
 			return true;
 		auto it = s_factories.find(name);
@@ -168,9 +178,66 @@ namespace
 			GAUNTLET_LOGE("Network: {}", s_lastError);
 			return false;
 		}
+#ifdef GAUNTLET_STEAM
+		if (name == "steam")
+		{
+			String why;
+			const int appId = Data::GetInt("Steam App ID", 480, DataTarget::GAME);
+			if (!SteamTransport::InitSteam(static_cast<u32>(std::max(appId, 0)), why))
+			{
+				s_lastError = "Steam: " + why;
+				GAUNTLET_LOGE("Network: {}", s_lastError);
+				return false;
+			}
+			GAUNTLET_LOGI("Network: Steam is ready (app {})", appId);
+		}
+#endif
 		s_session = std::make_unique<Session>(it->second());
 		s_sessionTransport = name;
 		return true;
+	}
+
+	String GameName()
+	{
+		return Data::GetString("Title", "Gauntlet", DataTarget::GAME);
+	}
+
+	// Host: what searches find, sent on when it changes.
+	void UpdateAdvert()
+	{
+		GameAdvert advert;
+		advert.game = GameName();
+		advert.name = s_session->GetTransport().GetLocalName();
+		advert.version = Data::GetString("Game Version", "", DataTarget::GAME);
+		advert.detail = s_advertDetail;
+		int players = 0;
+		for (int i = 0; i < Session::MaxSlots; ++i)
+			players += s_session->GetSlot(i).active;
+		advert.players = static_cast<u8>(players);
+		advert.maxPlayers = static_cast<u8>(s_session->GetMaxPlayers());
+		while (s_advertId == 0)
+			s_advertId = static_cast<u32>(std::rand()) * 65599u + static_cast<u32>(NowMs());
+		advert.id = s_advertId;
+		if (advert.game == s_advert.game && advert.name == s_advert.name && advert.version == s_advert.version &&
+			advert.detail == s_advert.detail && advert.players == s_advert.players && advert.maxPlayers == s_advert.maxPlayers)
+			return;
+		s_advert = advert;
+		s_session->GetTransport().SetAdvert(advert);
+	}
+
+	void UpdateSearch()
+	{
+		if (!s_searching)
+			return;
+		// Offline, the search follows the chosen transport; in a game, the game's.
+		if (!(s_session && s_session->IsActive()) && !EnsureSession())
+			return;
+		SearchConfig config;
+		config.game = GameName();
+		config.port = SettingPort();
+		Transport& transport = s_session->GetTransport();
+		transport.StartSearch(config); // nothing new when already searching for it
+		transport.UpdateSearch();
 	}
 
 	bool IsClient()
@@ -458,6 +525,7 @@ namespace
 		s_transformTargets.clear();
 		s_kept.clear();
 		s_remoteSender = NO_PEER;
+		s_advert = GameAdvert{};
 		Players::SetNetworkHooks(nullptr, nullptr);
 		for (int i = 0; i < Players::MAX_PLAYERS; ++i)
 			if (Players::IsActive(i) && !Players::IsLocal(i))
@@ -608,7 +676,12 @@ void Network::StartWith(bool host, const String& joinAddress)
 
 void Network::Initialize()
 {
-	Data::Declare<String>("Network Transport", "lan", DataTarget::GAME, "How machines talk in a network game: \"lan\" (UDP on the local network).");
+	Data::Declare<String>("Network Transport", "lan", DataTarget::GAME, "How machines talk in a network game: \"lan\" (UDP on the local network), or \"steam\" (Steam's relays, in a build with GAUNTLET_STEAM). A game can pick another while running.");
+#ifdef GAUNTLET_STEAM
+	Data::Declare<int>("Steam App ID", 480, DataTarget::GAME, "The game's Steam app id, for the steam transport when the game isn't started by Steam (480 is Valve's Spacewar, for testing).");
+	if (s_factories.count("steam") == 0)
+		RegisterTransport("steam", [] { return std::make_unique<SteamTransport>(); });
+#endif
 	Data::Declare<int>("Network Port", DEFAULT_PORT, DataTarget::GAME, "The UDP port a host listens on, and joiners connect to when the address has none.");
 	Data::Declare<String>("Game Version", "", DataTarget::GAME, "Players can only play online together with the same game version (and the same engine version, scripts and input actions).");
 
@@ -621,8 +694,62 @@ void Network::Initialize()
 void Network::Shutdown()
 {
 	Leave();
+	s_searching = false;
 	s_session.reset();
 	s_sessionTransport.clear();
+#ifdef GAUNTLET_STEAM
+	SteamTransport::ShutdownSteam();
+#endif
+}
+
+List<String> Network::GetTransports()
+{
+	List<String> names;
+	for (const auto& [name, factory] : s_factories)
+		names.push_back(name);
+	std::sort(names.begin(), names.end());
+	return names;
+}
+
+String Network::GetTransport()
+{
+	if (!s_chosenTransport.empty())
+		return s_chosenTransport;
+	return Data::GetString("Network Transport", "lan", DataTarget::GAME);
+}
+
+void Network::SetTransport(const String& name)
+{
+	s_chosenTransport = name;
+}
+
+void Network::SetAdvertDetail(const String& detail)
+{
+	s_advertDetail = detail;
+}
+
+void Network::StartSearch()
+{
+	s_searching = true;
+}
+
+void Network::StopSearch()
+{
+	s_searching = false;
+	if (s_session)
+		s_session->GetTransport().StopSearch();
+}
+
+bool Network::IsSearching()
+{
+	return s_searching;
+}
+
+List<FoundGame> Network::GetFoundGames()
+{
+	if (!s_searching || !s_session)
+		return {};
+	return s_session->GetTransport().GetFoundGames();
 }
 
 bool Network::Host(u16 port)
@@ -641,7 +768,10 @@ bool Network::Host(u16 port)
 	s_lastError.clear();
 	Players::SetLocalPeer(HOST_PEER);
 	InstallHooks();
-	GAUNTLET_LOGI("Network: hosting on port {}", port);
+	if (s_sessionTransport == "lan")
+		GAUNTLET_LOGI("Network: hosting on port {}", port);
+	else
+		GAUNTLET_LOGI("Network: hosting over {}", s_sessionTransport);
 	return true;
 }
 
@@ -651,7 +781,7 @@ bool Network::Join(const String& address)
 	if (!EnsureSession())
 		return false;
 	String full = address;
-	if (full.find(':') == String::npos)
+	if (s_sessionTransport == "lan" && full.find(':') == String::npos)
 		full += ":" + std::to_string(SettingPort());
 
 	List<i32> devices;
@@ -744,6 +874,7 @@ void Network::Poll()
 		else
 			Join(s_argJoin);
 	}
+	UpdateSearch();
 	if (!s_session || !s_session->IsActive())
 		return;
 
@@ -831,6 +962,8 @@ void Network::Flush()
 		SendLocalInput();
 	if (s_session->GetState() != Session::State::Joining)
 		SendTransforms();
+	if (s_session->IsHost())
+		UpdateAdvert();
 	s_session->Flush();
 }
 
@@ -862,9 +995,10 @@ bool Network::SendRpc(NetPeer target, u8 kind, u8 channel, u8 delivery, const Li
 		message[4] = delivery;
 	}
 	message.insert(message.end(), payload.begin(), payload.end());
-	if (message.size() + 1 > Transport::MaxMessageSize)
+	// Bigger than one transport message: the session sends it in pieces, reliably.
+	if (message.size() + 1 > Session::MaxMessageSize)
 	{
-		GAUNTLET_LOGE("Network: an RPC of {} bytes is too big (at most {})", message.size(), Transport::MaxMessageSize - 1);
+		GAUNTLET_LOGE("Network: an RPC of {} bytes is too big (at most {})", message.size(), Session::MaxMessageSize - 1);
 		return false;
 	}
 	const u8 transportChannel = RPC_CHANNEL_BASE + channel;

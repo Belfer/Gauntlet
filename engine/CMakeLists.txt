@@ -138,6 +138,11 @@ add_library (gauntlet_net STATIC
 )
 target_include_directories (gauntlet_net PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries (gauntlet_net PUBLIC sdl2_net)
+if (GAUNTLET_STEAM)
+	target_sources (gauntlet_net PRIVATE "src/gauntlet/engine/network/steam_transport.cpp")
+	target_link_libraries (gauntlet_net PUBLIC steam_api)
+	target_compile_definitions (gauntlet_net PUBLIC GAUNTLET_STEAM)
+endif ()
 
 set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net gauntlet_net imgui_sdl2 glad imgui_opengl3 bullet3 recast_detour stb)
 

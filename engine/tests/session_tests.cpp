@@ -5,6 +5,7 @@
 #include <gauntlet/engine/network/lan_transport.hpp>
 #include <gauntlet/engine/network/session.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <functional>
@@ -324,6 +325,59 @@ namespace
 		Check(inOrder(kinds(b, 22, 1)) && kinds(a, 22, 1).empty(), "host to one client reaches only it");
 	}
 
+	// Messages bigger than one transport message go in pieces and arrive whole, with small ones
+	// between them on other channels and the same one.
+	void TestBigMessages(f32 loss)
+	{
+		std::printf("big messages (loss %.0f%%)\n", loss);
+		Node host, a, b;
+		host.session.Host(Config(), Info(), 4);
+		Check(Joined(host, a, {}, { 0 }) && Joined(host, b, { &a }, { 0 }), "two clients join");
+		for (Node* n : { &host, &a, &b })
+			n->lan->SetSimulation(loss, 10.0f, 10.0f);
+
+		auto big = [](size_t size, u8 seed)
+		{
+			std::vector<u8> v(size);
+			for (size_t i = 0; i < size; ++i)
+				v[i] = static_cast<u8>(seed + i * 7);
+			return v;
+		};
+		const std::vector<u8> up = big(5000, 1), down = big(20000, 2), exact = big(Transport::MaxMessageSize - 1, 3);
+		const u8 small[] = { 9 };
+		Check(a.session.Send(HOST_PEER, 20, 2, Reliability::ReliableOrdered, up.data(), static_cast<u32>(up.size())), "a client sends 5000 bytes");
+		a.session.Send(HOST_PEER, 21, 2, Reliability::ReliableOrdered, small, 1);
+		Check(host.session.Send(NO_PEER, 22, 3, Reliability::UnreliableUnordered, down.data(), static_cast<u32>(down.size())), "the host sends 20000 bytes to everyone, asked unreliable");
+		host.session.Send(NO_PEER, 23, 4, Reliability::ReliableOrdered, exact.data(), static_cast<u32>(exact.size()));
+		std::vector<u8> tooBig(Session::MaxMessageSize, 0);
+		Check(!host.session.Send(NO_PEER, 24, 3, Reliability::ReliableOrdered, tooBig.data(), static_cast<u32>(tooBig.size())), "one over the limit is refused");
+
+		auto got = [](const Node& n, u8 kind) -> const SessionEvent*
+		{
+			for (const auto& e : n.events)
+				if (e.type == SessionEvent::Type::Message && e.kind == kind)
+					return &e;
+			return nullptr;
+		};
+		auto same = [](const SessionEvent* e, const std::vector<u8>& v)
+		{
+			return e != nullptr && e->data.size() == v.size() && std::equal(v.begin(), v.end(), e->data.begin());
+		};
+		Check(PumpUntil({ &host, &a, &b }, 15000, [&] {
+			return got(host, 20) && got(host, 21) && got(a, 22) && got(b, 22) && got(a, 23) && got(b, 23);
+		}), "everything arrives");
+		Check(same(got(host, 20), up), "the client's arrives whole");
+		Check(same(got(a, 22), down) && same(got(b, 22), down), "the host's arrives whole on both");
+		Check(same(got(a, 23), exact), "one exactly at the transport's limit arrives as it is");
+		int order20 = -1, order21 = -1;
+		for (size_t i = 0; i < host.events.size(); ++i)
+		{
+			if (host.events[i].kind == 20) order20 = static_cast<int>(i);
+			if (host.events[i].kind == 21) order21 = static_cast<int>(i);
+		}
+		Check(order20 >= 0 && order20 < order21, "the small one after it on the same channel comes after it");
+	}
+
 	void TestPlayersWhileJoining()
 	{
 		std::printf("players added while joining\n");
@@ -354,6 +408,8 @@ int main()
 	TestMessages(0.0f, 0.0f, 0.0f);
 	TestMessages(20.0f, 30.0f, 30.0f);
 	TestPlayersWhileJoining();
+	TestBigMessages(0.0f);
+	TestBigMessages(15.0f);
 
 	if (g_failures > 0)
 		std::printf("%d check(s) failed\n", g_failures);

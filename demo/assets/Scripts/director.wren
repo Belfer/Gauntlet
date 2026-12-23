@@ -56,7 +56,11 @@ class Director {
         __shownBy = {}
         __line = ""
         __address = Data.getString("Join Address", "127.0.0.1", DataTarget.player)
-        __onlinePick = 0
+        // A saved address that can't have been typed (an older build saved "the host" in it).
+        for (c in __address) {
+            if (!"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.:-".contains(c)) __address = ""
+        }
+        __onlineKey = "host"
         __loaded = {}
         hookNetwork()
     }
@@ -550,6 +554,8 @@ class Director {
         __t = __t + dt
         __clock = __clock + dt
         GameState.time = GameState.time + (__state == "play" ? dt : 0)
+        // What players looking for a game see of ours.
+        if (Network.isServer) Network.advertise(choosing ? "Picking heroes" : GameState.level.title)
         // Vesper's board: its news, once the level is in play.
         if (__state == "play" && Bounty.notices.count > 0) {
             for (line in Bounty.notices) toast(line)
@@ -1593,28 +1599,65 @@ class Director {
     // players pick their heroes and play with their input sent to the host. A level starts once
     // every client has loaded it.
 
-    // The address row is a text field: typed into while it is highlighted.
-    static onlineItems { ["Host a game", "Address", "Join", "Back"] }
-    static addressRow { 1 }
+    // The menu's rows, as [key, label]: the network (when the build has more than one), hosting,
+    // the games a search found (joined straight from the list), then for the local network an
+    // address to type and join. The highlight follows a row's key, so rows coming and going as
+    // games are found don't move it. The address row is a text field, typed into while it is
+    // highlighted.
+    static onlineRows {
+        var rows = []
+        if (Network.transports.count > 1) rows.add(["network", "Network: " + transportName(Network.transport)])
+        rows.add(["host", "Host a game"])
+        var games = Network.games
+        for (i in 0...Math.min(games.count, 4)) rows.add(["game:" + games[i]["address"], games[i]])
+        if (Network.transport == "lan") {
+            rows.add(["address", "Address"])
+            rows.add(["join", "Join"])
+        }
+        rows.add(["back", "Back"])
+        return rows
+    }
+
+    static transportName(name) { name == "steam" ? "Steam" : (name == "lan" ? "Local network" : name) }
+
+    static onlineY(i) { UI.height * 0.4 + i * 54 }
 
     static openOnline(device) {
         __state = "online"
         __t = 0
-        __onlinePick = 0
+        __onlineKey = "host"
         __onlineDevice = device
         __mouse = null
+        var chosen = Data.getString("Online Network", "", DataTarget.player)
+        if (Network.transports.contains(chosen)) Network.transport = chosen
+        Network.searching = true
+    }
+
+    // Back to the title, or on to a game: the search stops.
+    static closeOnline(to) {
+        Network.searching = false
+        __state = to
+        __t = 0
     }
 
     static updateOnline() {
-        var items = onlineItems
-        var old = __onlinePick
-        if (ui("ui_up")) __onlinePick = (__onlinePick + items.count - 1) % items.count
-        if (ui("ui_down")) __onlinePick = (__onlinePick + 1) % items.count
-        if (__onlinePick != old) Sfx.play("swing", 0.35)
+        var rows = onlineRows
+        var pick = 0
+        for (i in 0...rows.count) {
+            if (rows[i][0] == __onlineKey) pick = i
+        }
+        var old = pick
+        if (ui("ui_up")) pick = (pick + rows.count - 1) % rows.count
+        if (ui("ui_down")) pick = (pick + 1) % rows.count
+        if (pick != old) Sfx.play("swing", 0.35)
+        __onlineKey = rows[pick][0]
+
+        // The network row turns with left and right too.
+        if (__onlineKey == "network" && (ui("ui_left") || ui("ui_right"))) return nextTransport()
 
         // The address field, while it is highlighted: what is typed (an IP or a host name, and
         // :port), and Backspace rubs out, so there it doesn't go back.
-        var editing = __onlinePick == addressRow
+        var editing = __onlineKey == "address"
         var erased = false
         if (editing) {
             for (c in Input.text) {
@@ -1630,58 +1673,84 @@ class Director {
         var mx = Input.getMouseX() * s
         var my = Input.getMouseY() * s
         var over = null
-        for (i in 0...items.count) {
-            if ((mx - UI.width * 0.5).abs < 220 && my >= menuY(i) - 6 && my <= menuY(i) + 46) over = i
+        for (i in 0...rows.count) {
+            if ((mx - UI.width * 0.5).abs < 300 && my >= onlineY(i) - 6 && my <= onlineY(i) + 46) over = i
         }
         var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
         __mouse = [mx, my]
-        if (moved && over != null) __onlinePick = over
+        if (moved && over != null) __onlineKey = rows[over][0]
         var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
-        if (clicked) __onlinePick = over
+        if (clicked) __onlineKey = rows[over][0]
 
-        if (__t > 0.2 && ui("ui_cancel") && !erased) {
-            __state = "title"
-            __t = 0
-            return
-        }
+        if (__t > 0.2 && ui("ui_cancel") && !erased) return closeOnline("title")
         if (__t < 0.3 || !(clicked || ui("ui_accept"))) return
         // Whoever confirms plays: the keyboard and mouse, or the pad that pressed A.
         var device = Input.deviceThatJustPressed("ui_accept")
         if (device != Input.noDevice) __onlineDevice = device
-        var item = items[__onlinePick]
+        var key = __onlineKey
         Sfx.play("confirm")
-        if (item == "Address") {
+        if (key == "network") {
+            nextTransport()
+        } else if (key == "address") {
             // Enter in the field moves on to Join.
-            __onlinePick = __onlinePick + 1
-        } else if (item == "Back") {
-            __state = "title"
-            __t = 0
-        } else if (item == "Host a game") {
+            __onlineKey = "join"
+        } else if (key == "back") {
+            closeOnline("title")
+        } else if (key == "host") {
             if (!Network.host()) {
                 toast("Couldn't host: %(Network.lastError)")
                 return
             }
-            System.print("Hosting an online game")
+            System.print("Hosting an online game over %(transportName(Network.transport))")
+            Network.searching = false
             startParty(__onlineDevice)
             __askTrain = false
             __trainOnly = false
-            __state = "select"
-            __t = 0
+            closeOnline("select")
+        } else if (key.startsWith("game:")) {
+            var game = null
+            for (r in rows) {
+                if (r[0] == key) game = r[1]
+            }
+            if (game["version"] != Data.getString("Game Version", "", DataTarget.game)) {
+                toast("%(game["name"]) has another version of the game (%(game["version"]))")
+                return
+            }
+            if (game["players"] >= game["maxPlayers"]) {
+                toast("%(game["name"])'s game is full")
+                return
+            }
+            joinOnline(game["address"], game["name"])
         } else if (__address.count == 0) {
-            __onlinePick = addressRow
+            __onlineKey = "address"
             toast("Type the host's address first")
         } else {
             Data.setString("Join Address", __address, DataTarget.player)
-            startParty(__onlineDevice)
-            if (!Network.join(__address)) {
-                toast("Couldn't join: %(Network.lastError)")
-                leaveParty()
-                return
-            }
-            __joiningTo = null
-            __state = "joining"
-            __t = 0
+            joinOnline(__address, null)
         }
+    }
+
+    // Local network <-> Steam, kept for next time; the search starts over on the new one.
+    static nextTransport() {
+        var all = Network.transports
+        if (all.count < 2) return
+        var i = all.indexOf(Network.transport)
+        Network.searching = false
+        Network.transport = all[(i + 1) % all.count]
+        Network.searching = true
+        Data.setString("Online Network", Network.transport, DataTarget.player)
+        if (__onlineKey == "address" || __onlineKey == "join") __onlineKey = "network"
+    }
+
+    static joinOnline(address, name) {
+        startParty(__onlineDevice)
+        if (!Network.join(address)) {
+            toast("Couldn't join: %(Network.lastError)")
+            leaveParty()
+            return
+        }
+        __joiningTo = name
+        closeOnline("joining")
     }
 
     static digitKeys { [Key.digit0, Key.digit1, Key.digit2, Key.digit3, Key.digit4, Key.digit5, Key.digit6, Key.digit7, Key.digit8, Key.digit9] }
@@ -1689,20 +1758,23 @@ class Director {
     static drawOnline() {
         var a = Math.min(__t / 0.4, 1)
         var w = UI.width
+        var steam = Network.transport == "steam"
         fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.7 * a))
-        UI.text("Play online", w * 0.5, UI.height * 0.2, 64, Vec4.new(1, 0.85, 0.55, a), 1)
-        UI.text("One player hosts; the others join by the host's address (LAN or port forwarded).", w * 0.5, UI.height * 0.2 + 84, 20, Vec4.new(0.85, 0.6, 1, 0.8 * a), 1)
-        var items = onlineItems
-        for (i in 0...items.count) {
-            var on = i == __onlinePick
-            var y = menuY(i)
+        UI.text("Play online", w * 0.5, UI.height * 0.16, 64, Vec4.new(1, 0.85, 0.55, a), 1)
+        var sub = steam ? "One player hosts; friends find the game below, through Steam." : "One player hosts; the others find the game below, or join by its address."
+        UI.text(sub, w * 0.5, UI.height * 0.16 + 84, 20, Vec4.new(0.85, 0.6, 1, 0.8 * a), 1)
+        var rows = onlineRows
+        var games = 0
+        for (i in 0...rows.count) {
+            var key = rows[i][0]
+            var on = key == __onlineKey
+            var y = onlineY(i)
             if (on) {
-                UI.rect(w * 0.5 - 220, y - 6, 440, 52, Vec4.new(0.85, 0.6, 1, 0.12 * a))
-                UI.rect(w * 0.5 - 220, y - 6, 4, 52, Vec4.new(0.85, 0.6, 1, a))
+                UI.rect(w * 0.5 - 300, y - 6, 600, 52, Vec4.new(0.85, 0.6, 1, 0.12 * a))
+                UI.rect(w * 0.5 - 300, y - 6, 4, 52, Vec4.new(0.85, 0.6, 1, a))
             }
-            var label = items[i]
             var c = on ? Vec4.new(1, 0.9, 0.7, a) : Vec4.new(0.8, 0.74, 0.66, 0.65 * a)
-            if (label == "Address") {
+            if (key == "address") {
                 // A field: a box with the address in it, and a caret while it is being typed in.
                 UI.rect(w * 0.5 - 190, y - 2, 380, 44, Vec4.new(0, 0, 0, 0.45 * a))
                 UI.rect(w * 0.5 - 190, y + 40, 380, 2, on ? Vec4.new(1, 0.85, 0.55, a) : Vec4.new(0.8, 0.74, 0.66, 0.4 * a))
@@ -1710,13 +1782,30 @@ class Director {
                 var caret = on && (__clock * 2).floor % 2 == 0 ? "_" : ""
                 var tc = __address.count > 0 ? c : Vec4.new(0.6, 0.55, 0.5, 0.6 * a)
                 UI.text(text + caret, w * 0.5, y + 2, 28, tc, 1)
+            } else if (key.startsWith("game:")) {
+                // A game found: who hosts it and how full it is, left; what it is doing, right.
+                games = games + 1
+                var g = rows[i][1]
+                var other = g["version"] != Data.getString("Game Version", "", DataTarget.game)
+                var gc = other ? Vec4.new(0.6, 0.55, 0.5, 0.6 * a) : c
+                UI.text("%(g["name"])'s game", w * 0.5 - 280, y + 2, on ? 30 : 28, gc, 0)
+                var right = other ? "another version" : "%(g["detail"])   %(g["players"])/%(g["maxPlayers"])"
+                UI.text(right, w * 0.5 + 280, y + 8, 20, gc, 2)
             } else {
-                UI.text(label, w * 0.5, y, on ? 34 : 30, c, 1)
+                UI.text(rows[i][1], w * 0.5, y, on ? 34 : 30, c, 1)
             }
         }
+        // While nothing is found: a line where the games would be.
+        if (games == 0) {
+            var dots = "..."[0...((__clock * 2).floor % 3) + 1]
+            UI.text("Looking for games" + dots, w * 0.5, UI.height * 0.16 + 124, 18, Vec4.new(0.85, 0.6, 1, 0.5 * a), 1)
+        }
         var p = 0.6 + (__clock * 3).sin * 0.3
-        var hint = __onlinePick == addressRow ? "Type the host's IP or name, and :port if it isn't the Network Port setting" : "Hosting? The others join with your IP address (LAN, or with the port forwarded)"
-        UI.text(hint, w * 0.5, menuY(items.count) + 20, 18, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        var hint = "Hosting? The others will see your game here (on the local network, or by your IP with the port forwarded)"
+        if (__onlineKey == "address") hint = "Type the host's IP or name, and :port if it isn't the Network Port setting"
+        if (__onlineKey == "network") hint = "{ui_accept}: play over the local network or Steam"
+        if (steam && __onlineKey != "network") hint = "Hosting? Your game shows here for other Steam players of this build"
+        Prompts.hint(hint, w * 0.5, onlineY(rows.count) + 20, 18, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -1725,6 +1814,7 @@ class Director {
             Network.leave()
             leaveParty()
             __state = "online"
+            Network.searching = true
             __t = 0
         }
     }
@@ -1753,6 +1843,7 @@ class Director {
             System.print("Couldn't join: %(reason)")
             leaveParty()
             __state = "online"
+            Network.searching = true
             __t = 0
             toast("Couldn't join: %(reason)")
         }

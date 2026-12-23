@@ -28,6 +28,29 @@ class Network {
     foreign static overlay=(v)
     foreign static simulate(lossPercent, latencyMs, jitterMs)
 
+    // How machines talk: "lan" (the local network, or an address and an open port), and
+    // "steam" in a Steam build (Steam's relays: no ports to open). transport is the "Network
+    // Transport" setting until set; a new one is used by the next host, join or search.
+    foreign static transports           // the ones this build has
+    foreign static transport
+    foreign static transport=(name)
+
+    // Finding games. While searching is on, games lists the hosts of this game that answered
+    // (on the local network, or Steam lobbies), as maps: address (what join takes), name (who
+    // hosts), players, maxPlayers, version and detail (what the host advertises). A host's
+    // advert follows its players; advertise(text) sets its detail, such as "Level 2".
+    foreign static searching
+    foreign static searching=(on)
+    foreign static advertise(detail)
+    static games {
+        var out = []
+        for (g in games_) {
+            out.add({"address": g[0], "name": g[1], "players": g[2], "maxPlayers": g[3], "version": g[4], "detail": g[5]})
+        }
+        return out
+    }
+    foreign static games_
+
     // The peer whose RPC is running (0 outside one).
     static remoteSender { Rpc.sender }
 

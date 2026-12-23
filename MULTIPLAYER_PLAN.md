@@ -366,7 +366,9 @@ About 4–5 weeks.
       `Network.remoteSender` inside one. syncTransform objects send position and rotation from their
       authority at about 30 Hz (the host relays clients'), and the others ease towards them.
       `Network.onJoined`, `onJoinFailed`, `onDisconnected`, `onPeerJoined`, `onPeerLeft`, `off`.
-      Not done: Entity arguments (only GameObjects), RPCs bigger than one message (about 1 KB).
+      Entity arguments are left out on purpose: entity ids are this machine's own, which is why
+      entities live inside GameObjects, and GameObjects are what has the same id everywhere.
+      (RPCs bigger than one message came later, below.)
 - [x] Phase 1, step 5, first part: Dungeon online (`demo/assets/Scripts/online.wren`). Title > Online
       hosts or joins by address (typed with the number keys and `.`; kept in the "Join Address"
       setting). The host runs the game with its clients' input; clients follow its screens (hero
@@ -444,5 +446,25 @@ About 4–5 weeks.
       erases instead of going back. Engine: `Input.text`. The editor's Game view is drawn without
       blending, so its colours match the game's own window (translucent overlays left alpha
       below 1 in the frame, and the panel showed through).
+- [x] Big messages: a game message too big for one transport message (an RPC, a catch-up list)
+      goes in pieces, reliable and ordered on its channel, and is put together on the other side
+      (`Session`, up to 256 KB). The Archer's bolts reach a player who joins mid-run
+      (`Player.catchUp(peer)`). Training can't be reached online, so there is no training level
+      to catch anyone up on.
+- [x] Finding games: transports can advertise a host and search for hosts (`GameAdvert`,
+      `SearchConfig`, `FoundGame` in transport.hpp). On the LAN a search broadcasts a question
+      once a second to the Network Port and the three after it (and asks 127.0.0.1), and hosts
+      answer from their game socket with their name, players, version and what they are doing.
+      Script: `Network.searching`, `Network.games`, `Network.advertise(detail)`. Gilded Sin's
+      Online menu lists the games found and joins them with one press; typing an address stays
+      for the LAN.
+- [x] Steam transport (`GAUNTLET_STEAM`, the SDK from `STEAMWORKS_SDK_DIR`, not in the
+      repository): ISteamNetworkingMessages through Valve's relays, with the LAN transport's
+      handshake on a channel of its own (hello, welcome or refuse, keepalives, timeout,
+      goodbye); addresses are `steam:<SteamID64>`. A host's advert is a public lobby with the
+      advert in its data; a search lists that game's lobbies worldwide. "Steam App ID" (480,
+      Spacewar, for testing) goes to Steam through SteamAppId when the game wasn't started by
+      Steam. Script: `Network.transports`, `Network.transport`; Gilded Sin's Online menu has a
+      Local network / Steam row in a Steam build.
 - [ ] Phase 1, step 5, still to do: achievements and progress for clients (only the host's save
       counts now).

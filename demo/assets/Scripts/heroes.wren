@@ -531,6 +531,8 @@ class Archer is Shooter {
         _reload = reload
     }
 
+    catchUp(peer) { rpcId(peer, "netAmmo_", [_bolts, _reload]) }
+
     fire(dir) {
         _bolts = _bolts - 1
         if (_bolts <= 0) {

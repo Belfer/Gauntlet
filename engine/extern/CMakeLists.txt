@@ -72,6 +72,28 @@ else ()
 endif ()
 target_link_libraries (sdl2_net INTERFACE sdl2)
 
+# Steamworks: the "steam" network transport, when GAUNTLET_STEAM is on. The SDK isn't in the
+# repository (Valve's terms): point STEAMWORKS_SDK_DIR at an unpacked copy (the folder with
+# public/ and redistributable_bin/). Its steam_api library ships next to the executables, like
+# SDL2's.
+option (GAUNTLET_STEAM "Build the Steam network transport (needs the Steamworks SDK)" OFF)
+set (STEAMWORKS_SDK_DIR "$ENV{STEAMWORKS_SDK}" CACHE PATH "The unpacked Steamworks SDK (with public/ and redistributable_bin/)")
+if (GAUNTLET_STEAM)
+	if (NOT EXISTS "${STEAMWORKS_SDK_DIR}/public/steam/steam_api.h")
+		message (FATAL_ERROR "GAUNTLET_STEAM is on, but STEAMWORKS_SDK_DIR (\"${STEAMWORKS_SDK_DIR}\") isn't the Steamworks SDK")
+	endif ()
+	add_library (steam_api INTERFACE)
+	target_include_directories (steam_api INTERFACE "${STEAMWORKS_SDK_DIR}/public")
+	if (WIN32)
+		target_link_libraries (steam_api INTERFACE "${STEAMWORKS_SDK_DIR}/redistributable_bin/win64/steam_api64.lib")
+		set (GAUNTLET_SDL2_DLL "${GAUNTLET_SDL2_DLL};${STEAMWORKS_SDK_DIR}/redistributable_bin/win64/steam_api64.dll" CACHE INTERNAL "")
+	elseif (APPLE)
+		target_link_libraries (steam_api INTERFACE "${STEAMWORKS_SDK_DIR}/redistributable_bin/osx/libsteam_api.dylib")
+	else ()
+		target_link_libraries (steam_api INTERFACE "${STEAMWORKS_SDK_DIR}/redistributable_bin/linux64/libsteam_api.so")
+	endif ()
+endif ()
+
 
 # ImGui lib
 set (imgui_src STATIC

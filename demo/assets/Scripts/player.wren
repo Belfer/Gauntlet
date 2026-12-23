@@ -81,6 +81,10 @@ class Player is Character {
     // but a raised shield, a guard or a field stops it like any blow, and a dodge slips it.
     getHitThrough(dir, dmg) { getHit(dir, dmg) }
 
+    // Online, on the host: a client has just loaded the level; heroes send it what it can't know
+    // otherwise (the Archer's bolts).
+    catchUp(peer) {}
+
     // A fall into an open grate (Grate in deep.wren): no shield, guard or dodge stops it.
     fall(dmg) {
         _falling = true

@@ -65,6 +65,9 @@ public:
 	static constexpr u8 FirstGameKind = 16;
 	// The channel the session's own messages use (reliable, ordered).
 	static constexpr u8 ControlChannel = 0;
+	// The biggest game message Send() takes, kind included. One bigger than a transport message
+	// goes in pieces, reliable and ordered whatever was asked.
+	static constexpr u32 MaxMessageSize = 256 * 1024;
 
 	enum class State : u8 { Offline, Joining, Client, Host };
 
@@ -114,7 +117,7 @@ public:
 	// --- Game messages ---
 
 	// kind >= FirstGameKind. A client sends to the host; the host sends to one peer, or to every
-	// client with NO_PEER. channel 1..MaxChannels-1.
+	// client with NO_PEER. channel 1..MaxChannels-1. Up to MaxMessageSize - 1 bytes.
 	bool Send(NetPeer to, u8 kind, u8 channel, Reliability reliability, const u8* data, u32 size);
 
 	// --- Diagnostics ---
@@ -142,6 +145,7 @@ private:
 	int FreeSlot() const;
 	void Changed();
 	bool SendControl(PeerId to, const List<u8>& bytes);
+	bool SendTo(PeerId to, u8 channel, Reliability reliability, const List<u8>& bytes);
 	PeerId TransportOf(NetPeer peer) const;
 
 	std::unique_ptr<Transport> m_transport;
@@ -155,6 +159,8 @@ private:
 	bool m_rosterDirty = false;
 	List<SessionEvent> m_events;
 	String m_lastError;
+	// Big messages being put together, by transport peer and channel ((peer << 8) | channel).
+	std::unordered_map<u64, List<u8>> m_pieces;
 
 	// Host
 	NetPeer m_nextPeer = 2;

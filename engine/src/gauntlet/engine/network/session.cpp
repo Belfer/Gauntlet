@@ -14,6 +14,10 @@
 //   REMOVE   client -> host   slot u8: one of the client's players leaves
 //
 // A str is a u16 length and its bytes. Game messages are [kind >= FirstGameKind][bytes].
+//
+// A game message too big for one transport message goes as pieces, reliable and ordered on its
+// channel: [PIECE][more u8: 1, or 0 for the last][part of [kind][bytes]]. Nothing else can come
+// between them on that channel, so the receiver joins them up and handles the whole.
 
 namespace
 {
@@ -25,7 +29,10 @@ namespace
 		ROSTER = 4,
 		ADD = 5,
 		REMOVE = 6,
+		PIECE = 7,
 	};
+
+	constexpr u32 PIECE_HEADER = 2;
 
 	// A joiner that connected but never said who it is is dropped after this long.
 	constexpr u64 JOIN_WAIT_MS = 5000;
@@ -169,6 +176,7 @@ void Session::Reset()
 	m_host = INVALID_PEER;
 	m_joinDevices.clear();
 	m_refusal.clear();
+	m_pieces.clear();
 	++m_rosterVersion;
 }
 
@@ -204,6 +212,28 @@ void Session::Update()
 	const u64 now = NowMs();
 	for (auto& e : events)
 	{
+		if (e.type == TransportEvent::Type::Disconnected)
+			for (u8 c = 0; c < Transport::MaxChannels; ++c)
+				m_pieces.erase((static_cast<u64>(e.peer) << 8) | c);
+		if (e.type == TransportEvent::Type::Message && !e.data.empty() && e.data[0] == PIECE)
+		{
+			// A piece of a big message: kept until the last one, which brings the whole.
+			if (e.data.size() < PIECE_HEADER + 1 || e.channel == ControlChannel)
+				continue;
+			List<u8>& whole = m_pieces[(static_cast<u64>(e.peer) << 8) | e.channel];
+			whole.insert(whole.end(), e.data.begin() + PIECE_HEADER, e.data.end());
+			if (whole.size() > MaxMessageSize)
+			{
+				whole.clear(); // not one of ours
+				continue;
+			}
+			if (e.data[1] != 0)
+				continue;
+			e.data = std::move(whole);
+			m_pieces.erase((static_cast<u64>(e.peer) << 8) | e.channel);
+			if (e.data[0] < FirstGameKind)
+				continue;
+		}
 		if (m_state == State::Host)
 			HostEvent(e, now);
 		else
@@ -600,7 +630,7 @@ PeerId Session::TransportOf(NetPeer peer) const
 
 bool Session::Send(NetPeer to, u8 kind, u8 channel, Reliability reliability, const u8* data, u32 size)
 {
-	if (kind < FirstGameKind || channel == ControlChannel || channel >= Transport::MaxChannels || size + 1 > Transport::MaxMessageSize)
+	if (kind < FirstGameKind || channel == ControlChannel || channel >= Transport::MaxChannels || size + 1 > MaxMessageSize)
 		return false;
 	List<u8> bytes;
 	bytes.reserve(size + 1);
@@ -612,7 +642,7 @@ bool Session::Send(NetPeer to, u8 kind, u8 channel, Reliability reliability, con
 	{
 		if (to != NO_PEER && to != HOST_PEER)
 			return false;
-		return m_transport->Send(m_host, channel, reliability, bytes.data(), static_cast<u32>(bytes.size()));
+		return SendTo(m_host, channel, reliability, bytes);
 	}
 	if (m_state != State::Host)
 		return false;
@@ -620,11 +650,29 @@ bool Session::Send(NetPeer to, u8 kind, u8 channel, Reliability reliability, con
 	{
 		bool ok = true;
 		for (const auto& [transport, client] : m_clients)
-			ok &= m_transport->Send(transport, channel, reliability, bytes.data(), static_cast<u32>(bytes.size()));
+			ok &= SendTo(transport, channel, reliability, bytes);
 		return ok;
 	}
 	const PeerId transport = TransportOf(to);
-	return transport != INVALID_PEER && m_transport->Send(transport, channel, reliability, bytes.data(), static_cast<u32>(bytes.size()));
+	return transport != INVALID_PEER && SendTo(transport, channel, reliability, bytes);
+}
+
+bool Session::SendTo(PeerId to, u8 channel, Reliability reliability, const List<u8>& bytes)
+{
+	if (bytes.size() <= Transport::MaxMessageSize)
+		return m_transport->Send(to, channel, reliability, bytes.data(), static_cast<u32>(bytes.size()));
+	// Too big for one: in pieces, which must all arrive, in order.
+	const u32 step = Transport::MaxMessageSize - PIECE_HEADER;
+	List<u8> piece;
+	for (size_t at = 0; at < bytes.size(); at += step)
+	{
+		const size_t n = std::min<size_t>(step, bytes.size() - at);
+		piece.assign({ PIECE, static_cast<u8>(at + n < bytes.size() ? 1 : 0) });
+		piece.insert(piece.end(), bytes.begin() + at, bytes.begin() + at + n);
+		if (!m_transport->Send(to, channel, Reliability::ReliableOrdered, piece.data(), static_cast<u32>(piece.size())))
+			return false;
+	}
+	return true;
 }
 
 f32 Session::GetPing(NetPeer peer) const
