@@ -11,6 +11,8 @@
 #include <gauntlet/framework/resources/material.serial.hpp>
 #include <gauntlet/framework/resources/texture.hpp>
 #include <gauntlet/framework/resources/data_asset.hpp>
+#include <gauntlet/framework/resources/animation.hpp>
+#include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
 
@@ -273,6 +275,84 @@ namespace
 		again = Resource<Material>();
 	}
 
+	// Saves [data] to [a], loads it back, saves that to [b]: the two files must match.
+	template <typename T>
+	bool RoundTrips(const T& data, const String& a, const String& b)
+	{
+		AssetHeader header;
+		header.id = AssetId::Generate();
+		header.type = "Test";
+		T back;
+		return Resource<T>::Save(a, data, header) && Resource<T>::Load(a, back) && Resource<T>::Save(b, back, header) && Read(a) == Read(b);
+	}
+
+	void TestFormats()
+	{
+		GAUNTLET_LOGI("Skeleton and animation formats");
+		List<Skeleton::Bone> bones(3);
+		bones[1].local.data[12] = 0.25f;
+		bones[2].offset.data[13] = -1.5e-7f;
+		HashMap<String, SizeType> boneMap{ { "Root", 0 }, { "Spine", 1 }, { "Hand \"R\"", 2 } };
+		Tree<String> tree;
+		const TreeNodeId root = tree.CreateNode("Root");
+		const TreeNodeId spine = tree.CreateNode("Spine");
+		const TreeNodeId hand = tree.CreateNode("Hand \"R\"");
+		tree.AddChild(root, spine);
+		tree.AddChild(spine, hand);
+		Skeleton skeleton(bones, boneMap, tree);
+		Skeleton::Socket socket;
+		socket.name = "weapon";
+		socket.bone = "Hand \"R\"";
+		socket.position = Vec3(0.1f, 0.2f, 0.3f);
+		skeleton.SetSockets({ socket });
+		Check(RoundTrips(skeleton, ROOT + "/a.skeleton", ROOT + "/b.skeleton"), "a skeleton survives saving and loading");
+		Skeleton back;
+		Resource<Skeleton>::Load(ROOT + "/a.skeleton", back);
+		Check(back.GetBones().size() == 3 && back.GetBones()[back.GetBoneMap().at("Spine")].local.data[12] == 0.25f
+			&& back.GetParentName("Hand \"R\"") == "Spine" && back.GetParentName("Root").empty()
+			&& back.GetBoneTree().GetNode(back.GetBoneTree().GetRoot()).data == "Root", "its bones, matrices and hierarchy");
+		Check(back.FindSocket("weapon") && back.FindSocket("weapon")->position.y == 0.2f && back.FindSocket("weapon")->bone == "Hand \"R\"", "and its sockets");
+		Check(JsonDocument::Parse(Read(ROOT + "/a.skeleton")).Root()["skeleton"]["bones"].Size() == 3, "the file is JSON");
+
+		Animation::Keyframes keys;
+		keys.positionKeys.push_back({ Vec3(1, 2, 3), 0.0f });
+		keys.positionKeys.push_back({ Vec3(1.5f, 2, 3), 12.0f });
+		keys.rotationKeys.push_back({ Quat(0, 0.7071068f, 0, 0.7071068f), 0.0f });
+		Animation animation("Walk", 24.0f, 30.0f, { { "Spine", keys }, { "Root", Animation::Keyframes() } });
+		animation.SetEvents({ { 0.4f, "Footstep" } });
+		Check(RoundTrips(animation, ROOT + "/a.animation", ROOT + "/b.animation"), "an animation survives saving and loading");
+		Animation clip;
+		Resource<Animation>::Load(ROOT + "/a.animation", clip);
+		const auto& spineKeys = clip.GetChannels().at("Spine");
+		Check(clip.GetName() == "Walk" && clip.GetDuration() == 24.0f && spineKeys.positionKeys.size() == 2 && spineKeys.positionKeys[1].position.x == 1.5f
+			&& spineKeys.positionKeys[1].timeStamp == 12.0f && spineKeys.rotationKeys[0].rotation.w == 0.7071068f, "its keys");
+		Check(clip.GetEvents().size() == 1 && clip.GetEvents()[0].name == "Footstep" && clip.GetEvents()[0].time == 0.4f && clip.GetLength() == 0.8f, "and its events");
+
+		// Every skeleton and animation in the project: what's loaded saves and loads back the same.
+		SizeType total = 0;
+		SizeType same = 0;
+		String first;
+		File::FindEach("[assets]", ".skeleton", [&](const String& path, const String&)
+			{
+				Skeleton data;
+				total++;
+				if (Resource<Skeleton>::Load(path, data) && RoundTrips(data, ROOT + "/p.skeleton", ROOT + "/q.skeleton"))
+					same++;
+				else if (first.empty())
+					first = path;
+			});
+		File::FindEach("[assets]", ".animation", [&](const String& path, const String&)
+			{
+				Animation data;
+				total++;
+				if (Resource<Animation>::Load(path, data) && RoundTrips(data, ROOT + "/p.animation", ROOT + "/q.animation"))
+					same++;
+				else if (first.empty())
+					first = path;
+			});
+		Check(total == same, fmt::format("all {} skeletons and animations in the project round-trip exactly{}", total, first.empty() ? "" : " (not " + first + ")"));
+	}
+
 	void TestDataAssets()
 	{
 		GAUNTLET_LOGI("Data assets");
@@ -380,6 +460,7 @@ bool RunAssetSelfTest()
 	TestExternalFiles();
 	TestInlineResources();
 	TestDataAssets();
+	TestFormats();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

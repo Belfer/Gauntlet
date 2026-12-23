@@ -2,6 +2,7 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/json.hpp>
 #include <gauntlet/engine/core/log.hpp>
@@ -206,6 +207,39 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	const auto start = std::chrono::steady_clock::now();
 	AssetRegistry::Scan();
 
+	// 0. Files of types whose format is JSON now but was binary: load them the old way and save
+	// them the new way, under the header they had (none yet for files from before headers: step 3
+	// gives them one).
+	{
+		List<AssetRecord> binary;
+		AssetRegistry::ForEach([&](const AssetRecord& rec)
+		{
+			if (rec.kind != AssetHeaderKind::JSON || rec.IsSubresource() || !ResourceCache::FindTypeByName(rec.type))
+				return;
+			const String text = ReadText(rec.path);
+			const SizeType first = text.find_first_not_of(" \t\r\n\xEF\xBB\xBF");
+			if (first != String::npos && text[first] != '{')
+				binary.push_back(rec);
+		});
+		for (const AssetRecord& rec : binary)
+		{
+			const ResourceTypeInfo* info = ResourceCache::FindTypeByName(rec.type);
+			AssetHeader header;
+			AssetFile::ReadHeader(rec.path, AssetHeaderKind::JSON, header);	// reads a binary header too
+			void* data = info->create();
+			bool ok = false;
+			try { ok = info->load(rec.path, data) && info->save(rec.path, data, header); }
+			catch (std::exception&) { ok = false; }
+			info->destroy(data);
+			if (ok)
+				report.converted++;
+			else
+				report.failures.push_back(rec.path + " (couldn't convert to JSON)");
+		}
+		if (!binary.empty())
+			AssetRegistry::Scan();
+	}
+
 	List<AssetRecord> records;
 	AssetRegistry::ForEach([&](const AssetRecord& rec)
 	{
@@ -337,6 +371,8 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	const f64 seconds = std::chrono::duration<f64>(std::chrono::steady_clock::now() - start).count();
 	GAUNTLET_LOGI("Converted the project to asset ids in {:.1f} s: {} imported outputs linked to their source, {} other assets, {} references in {} files",
 		seconds, report.outputs, report.assets, report.references, report.files);
+	if (report.converted > 0)
+		GAUNTLET_LOGI("  {} files rewritten from their old binary format to JSON", report.converted);
 	for (const String& path : report.unresolved)
 		GAUNTLET_LOGW("  A reference to {}, which doesn't exist, was kept as a path", path);
 	for (const String& path : report.failures)

@@ -279,7 +279,18 @@ bool AssetFile::ReadHeader(const String& path, AssetHeaderKind kind, AssetHeader
 	switch (kind)
 	{
 	case AssetHeaderKind::JSON:
-		return ReadJsonHeader(ReadAll(path), out);
+	{
+		const String text = ReadAll(path);
+		if (ReadJsonHeader(text, out))
+			return true;
+		// A file of a type that was binary before it was JSON, not converted yet: it keeps its id.
+		if (text.size() >= 4 && std::memcmp(text.data(), BINARY_MAGIC, 4) == 0)
+		{
+			std::istringstream stream(text);
+			return ReadBinaryHeader(stream, &out) && out.IsValid();
+		}
+		return false;
+	}
 
 	case AssetHeaderKind::BINARY:
 	{

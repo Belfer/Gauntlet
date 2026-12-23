@@ -44,6 +44,24 @@ static ImportSession BeginImport(const String& sourcePath)
     return session;
 }
 
+// What we add to an imported output, which the model doesn't have: a reimport keeps it.
+template <typename T>
+static void KeepAuthored(const String&, T&) {}
+
+static void KeepAuthored(const String& path, Skeleton& data)
+{
+    Skeleton old;
+    if (File::Exists(path) && Resource<Skeleton>::Load(path, old))
+        data.SetSockets(old.GetSockets());
+}
+
+static void KeepAuthored(const String& path, Animation& data)
+{
+    Animation old;
+    if (File::Exists(path) && Resource<Animation>::Load(path, old))
+        data.SetEvents(old.GetEvents());
+}
+
 template <typename T>
 static bool ImportResource(ImportSession& session, const String& filename, const String& typeName, const T& data)
 {
@@ -60,7 +78,10 @@ static bool ImportResource(ImportSession& session, const String& filename, const
     header.sourcePath = session.sourcePath;
     header.sourceKey = key;
 
-    const bool ok = Resource<T>::Create(data, path).Save(path, &header);
+    T output = data;
+    try { KeepAuthored(path, output); }
+    catch (std::exception&) {}
+    const bool ok = Resource<T>::Create(output, path).Save(path, &header);
     session.ok &= ok;
     return ok;
 }

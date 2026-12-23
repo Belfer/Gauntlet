@@ -353,6 +353,26 @@ Not done yet:
   "data"`) stores a path, so it can name a .data file but not a built-in data asset.
 - Save as File picks the file name itself; there is no save dialog to choose one.
 
+## Asset formats
+
+Every asset of ours has a JSON format, so people and AI tools can read, diff and write them;
+packaging may store them as compressed binary later. Done so far:
+
+| Type | Format |
+|---|---|
+| .scene, .gameobject, .material, .data, .inputmap | JSON (cereal), header in `"meta"` |
+| .skeleton | JSON, written by hand: `"bones"` in index order (meshes' bone weights refer to them by index), each `{ name, parent, local, offset }` with column-major matrices as 16 numbers; `"sockets"`, each `{ name, bone, position, rotation, scale }` |
+| .animation | JSON, written by hand: `name`, `duration` and `ticksPerSecond`; `"events"`, each `{ time (seconds), name }`; `"channels"` by bone name, each with `position` `[tick, x, y, z]`, `rotation` `[tick, x, y, z, w]` and `scale` `[tick, x, y, z]` keys, one per line |
+| .shader | text, header in a `// meta:` line |
+| .mesh, .texture | still binary (`GRES` header, then cereal's portable binary) |
+
+Numbers are written in the shortest form that reads back to the same float, so a load and save
+change nothing (the self-test checks this for every skeleton and animation in the project).
+Sockets and events are ours, not the model's: reimporting keeps them. Old binary skeletons and
+animations still load, and the converter (`--migrate-assets`, File > Convert to asset ids...)
+rewrites them as JSON under the same ids. Dungeon's 769 were converted; as text they take 31 MB
+instead of 8.3 MB.
+
 ## Build order
 
 1. **Core:** AssetId, yyjson and json.hpp, headers, registry and scan cache, ResourceCache with slot

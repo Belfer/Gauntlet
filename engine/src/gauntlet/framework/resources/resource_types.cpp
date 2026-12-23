@@ -38,8 +38,8 @@ void RegisterResourceTypes()
 
 	ResourceCache::RegisterType(Resource<Mesh>::MakeTypeInfo("Mesh", { ".mesh" }, AssetHeaderKind::BINARY, false, &MeshMemory));
 	ResourceCache::RegisterType(Resource<Texture>::MakeTypeInfo("Texture", { ".texture" }, AssetHeaderKind::BINARY, false, &TextureMemory));
-	ResourceCache::RegisterType(Resource<Animation>::MakeTypeInfo("Animation", { ".animation" }, AssetHeaderKind::BINARY));
-	ResourceCache::RegisterType(Resource<Skeleton>::MakeTypeInfo("Skeleton", { ".skeleton" }, AssetHeaderKind::BINARY));
+	ResourceCache::RegisterType(Resource<Animation>::MakeTypeInfo("Animation", { ".animation" }, AssetHeaderKind::JSON));
+	ResourceCache::RegisterType(Resource<Skeleton>::MakeTypeInfo("Skeleton", { ".skeleton" }, AssetHeaderKind::JSON));
 	ResourceTypeInfo material = Resource<Material>::MakeTypeInfo("Material", { ".material" }, AssetHeaderKind::JSON, true);
 	material.saveInline = &SaveMaterialInline;
 	material.loadInline = &LoadMaterialInline;

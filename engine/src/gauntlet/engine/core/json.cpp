@@ -2,6 +2,8 @@
 #include "gauntlet/engine/core/file.hpp"
 
 #include <yyjson.h>
+#include <fmt/format.h>
+#include <cmath>
 
 #include <filesystem>
 #include <fstream>
@@ -343,4 +345,37 @@ bool WriteFileAtomic(const String& path, std::string_view text)
 		return false;
 	}
 	return true;
+}
+
+void Json::AppendNumber(String& out, f32 value)
+{
+	if (!std::isfinite(value))
+		value = 0.0f;
+	if (value == 0.0f)
+		value = 0.0f; // no "-0"
+	char buffer[32];
+	const auto result = fmt::format_to_n(buffer, sizeof(buffer), "{}", value);
+	out.append(buffer, result.size < sizeof(buffer) ? result.size : sizeof(buffer));
+}
+
+void Json::AppendString(String& out, std::string_view value)
+{
+	out += '"';
+	for (char c : value)
+	{
+		switch (c)
+		{
+		case '"': out += "\\\""; break;
+		case '\\': out += "\\\\"; break;
+		case '\n': out += "\\n"; break;
+		case '\r': out += "\\r"; break;
+		case '\t': out += "\\t"; break;
+		default:
+			if ((unsigned char)c < 0x20)
+				out += fmt::format("\\u{:04x}", (int)(unsigned char)c);
+			else
+				out += c;
+		}
+	}
+	out += '"';
 }

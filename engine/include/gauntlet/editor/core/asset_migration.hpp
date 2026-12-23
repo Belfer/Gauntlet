@@ -13,12 +13,16 @@
 //
 // Runs from the editor (Assets > Convert to asset ids, offered when a project needs it) or as
 // GauntletEditor <project> --migrate-assets.
+//
+// It also rewrites files of types that are JSON now but were binary before (.skeleton,
+// .animation) in the JSON format, keeping their ids.
 struct AssetMigrationReport
 {
 	SizeType outputs = 0;		// imported outputs linked to their source
 	SizeType assets = 0;		// other assets given an id
 	SizeType files = 0;			// JSON files whose references were rewritten
 	SizeType references = 0;	// references rewritten
+	SizeType converted = 0;		// files rewritten from an old binary format to JSON
 	List<String> unresolved;	// references to paths no asset has
 	List<String> failures;		// files that couldn't be written
 };

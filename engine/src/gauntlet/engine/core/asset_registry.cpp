@@ -575,6 +575,15 @@ namespace
 		doc.Root()["files"].ForEachElement([&](JsonValue file)
 		{
 			const String filePath = file["path"].GetString();
+			// A file whose type changed format since (binary to JSON) is read again.
+			const ExtInfo* ext = FindExt(filePath);
+			bool stale = false;
+			file["records"].ForEachElement([&](JsonValue r)
+			{
+				stale |= ext && !r["parent"].GetStringView().size() && static_cast<AssetHeaderKind>(r["kind"].GetInt()) != ext->kind;
+			});
+			if (stale)
+				return;
 			Stamp stamp;
 			stamp.mtime = file["mtime"].GetUint();
 			stamp.size = file["size"].GetUint();

@@ -80,6 +80,14 @@ private:
 
 class JsonWriter;
 
+// For formats written by hand (compact keyframe arrays and the like): a number in its shortest
+// form that reads back the same, and a quoted, escaped string.
+namespace Json
+{
+	void AppendNumber(String& out, f32 value);
+	void AppendString(String& out, std::string_view value);
+}
+
 // A value being built in a JsonWriter. Setters return the object so calls chain.
 class JsonMutValue
 {
