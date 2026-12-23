@@ -80,6 +80,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/engine/modules/physics.cpp"
 	"src/gauntlet/engine/modules/script.cpp"
 	"src/gauntlet/engine/modules/network.cpp"
+	"src/gauntlet/engine/modules/network_script.cpp"
 	"src/gauntlet/engine/modules/script_debug.cpp"
 	"src/gauntlet/engine/modules/window.cpp"
 	"src/gauntlet/engine/modules/imgui.cpp"
@@ -126,6 +127,7 @@ add_library (gauntlet_net STATIC
 	"src/gauntlet/engine/network/lan_transport.cpp"
 	"src/gauntlet/engine/network/session.cpp"
 	"src/gauntlet/engine/network/input_stream.cpp"
+	"src/gauntlet/engine/network/net_value.cpp"
 )
 target_include_directories (gauntlet_net PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries (gauntlet_net PUBLIC sdl2_net)

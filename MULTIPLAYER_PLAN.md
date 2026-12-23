@@ -352,3 +352,18 @@ About 4–5 weeks.
       is `InputDevice::Remote(slot)` (-16 - slot): the per-player queries read what their machine sent.
       `Player.aim` (a Vec2 the game sets on the player's machine), `Player.ownerDevice` (their device
       at home: `usesKeyboardMouse` / `usesGamepad` use it), `Input.isRemote(device)`
+- [x] Phase 1, step 4: RPCs, network ids, authority, the transform stream and the Wren `network`
+      module. A scene file's objects get netIds 1..N when it loads, with a hash of the scene so RPCs
+      for another scene are refused; objects made during play take one from `Network.reserveId()`
+      on the host (from 0x10000000), which the game passes on. `GameObject.netId`, `authority` (peer,
+      host by default), `isAuthority`, `syncTransform`. `#!rpc(mode, reliability, callLocal, channel)`
+      on GameObject methods (`rpc(name, args)`, `rpcId(peer, name, args)`) and on static methods of
+      any class (`Network.rpc(cls, name, args)`); "authority" mode (the default) is for the object's
+      authority, or the host for statics. Arguments: null, bools, numbers, strings, lists, maps,
+      vectors, quaternions and GameObjects by netId (`network/net_value.hpp`, tested by
+      `gauntlet_net_value_tests`). A client's RPC goes to the host, which checks it, runs it if it is
+      for the host or everyone, and passes it on; the rpc hash is one of the join checks.
+      `Network.remoteSender` inside one. syncTransform objects send position and rotation from their
+      authority at about 30 Hz (the host relays clients'), and the others ease towards them.
+      `Network.onJoined`, `onJoinFailed`, `onDisconnected`, `onPeerJoined`, `onPeerLeft`, `off`.
+      Not done: Entity arguments (only GameObjects), RPCs bigger than one message (about 1 KB).

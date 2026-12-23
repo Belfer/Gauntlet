@@ -18,3 +18,6 @@ add_test (NAME session COMMAND gauntlet_session_tests)
 
 gauntlet_add_test (gauntlet_input_stream_tests "input_stream_tests.cpp")
 add_test (NAME input_stream COMMAND gauntlet_input_stream_tests)
+
+gauntlet_add_test (gauntlet_net_value_tests "net_value_tests.cpp")
+add_test (NAME net_value COMMAND gauntlet_net_value_tests)

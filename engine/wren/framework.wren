@@ -1,4 +1,5 @@
 import "ecs" for Entity
+import "meta" for Meta
 
 // Game object framework
 
@@ -17,6 +18,14 @@ foreign class GameObjectBase {
     foreign name
     foreign name=(v)
     foreign property(name)
+    foreign netId
+    foreign netId=(v)
+    foreign authority
+    foreign authority=(v)
+    foreign isAuthority
+    foreign syncTransform
+    foreign syncTransform=(v)
+    foreign rpc_(obj, peer, name, args)
 }
 
 class GameObject {
@@ -33,6 +42,32 @@ class GameObject {
     // The value of a property declared with #!property(...) on a getter: set on this
     // object, else on the .gameobject asset it came from, else the declared default.
     property(name) { _base.property(name) }
+
+    // Networking (see the network module). netId: the same object on every machine (the scene
+    // file's objects are numbered when it loads; for one made during play the host gets one from
+    // Network.reserveId and tells the others). authority: the peer that owns it (1, the host, by
+    // default); its #!rpc methods in the default mode may only be called from there, and a
+    // syncTransform object sends its position and rotation from there to everyone else.
+    netId { _base.netId }
+    netId=(v) { _base.netId = v }
+    authority { _base.authority }
+    authority=(v) { _base.authority = v }
+    isAuthority { _base.isAuthority }
+    syncTransform { _base.syncTransform }
+    syncTransform=(v) { _base.syncTransform = v }
+
+    // Calls an #!rpc method on this object on every machine (here too with callLocal = true),
+    // or on one peer with rpcId. args: a list of nulls, bools, numbers, strings, lists, maps,
+    // vectors, quaternions and GameObjects with a netId.
+    //   #!rpc(mode = "any", reliability = "unreliable", callLocal = true, channel = 1)
+    //   hit(damage) { ... }
+    //   ... rpc("hit", [10])
+    rpc(name) { rpcId(0, name, []) }
+    rpc(name, args) { rpcId(0, name, args) }
+    rpcId(peer, name, args) {
+        var here = _base.rpc_(this, peer, name, args)
+        if (here != 0) Rpc.invoke_(this, name, args, here)
+    }
 
     isValid { _base.entity.isValid }
     hasComponent(cmp) { _base.entity.hasComponent(cmp) }
@@ -59,6 +94,30 @@ class GameObject {
         var gameObj = data.type.new(data)
         gameObj.initialize(data)
         return gameObj
+    }
+}
+
+// Runs RPC methods by name; Rpc.sender is the peer whose call is running (0 outside one).
+class Rpc {
+    static sender { __sender == null ? 0 : __sender }
+
+    static invoke_(target, name, args, sender) {
+        var previous = __sender
+        __sender = sender
+        caller_(name, args.count).call(target, args)
+        __sender = previous
+    }
+
+    static caller_(name, count) {
+        if (__callers == null) __callers = {}
+        var key = "%(name)/%(count)"
+        var fn = __callers[key]
+        if (fn == null) {
+            var list = (0...count).map {|i| "a[%(i)]" }.join(", ")
+            fn = Meta.compileExpression("Fn.new {|o, a| o.%(name)(%(list)) }").call()
+            __callers[key] = fn
+        }
+        return fn
     }
 }
 

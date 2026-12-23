@@ -1,5 +1,6 @@
 #include "gauntlet/engine/modules/script.hpp"
 #include "gauntlet/engine/modules/script_debug.hpp"
+#include "gauntlet/engine/modules/network_script.hpp"
 
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/time.hpp"
@@ -371,10 +372,25 @@ void Script::CreateVm()
 	ScriptDebug::OnVmCreated(s_vm);
 }
 
+static List<std::function<void(WrenVM*)>> s_vmShutdownHooks;
+
+WrenVM* Script::GetVM()
+{
+	return s_vm;
+}
+
+void Script::AddVmShutdownHook(std::function<void(WrenVM*)> hook)
+{
+	s_vmShutdownHooks.push_back(std::move(hook));
+}
+
 void Script::DestroyVm()
 {
 	if (s_vm)
 	{
+		for (auto& hook : s_vmShutdownHooks)
+			hook(s_vm);
+
 		if (s_gameClass)
 		{
 			wrenReleaseHandle(s_vm, s_gameClass);
@@ -487,6 +503,7 @@ extern "C" {
 #include "audio_wren.h"
 #include "ecs_wren.h"
 #include "framework_wren.h"
+#include "network_wren.h"
 }
 
 #define LOAD_ENGINE_MODULE(ModuleName) { WrenCompile(s_vm, #ModuleName, ModuleName##_wren_data); }
@@ -604,6 +621,7 @@ void Script::Configure()
 	LOAD_ENGINE_MODULE(audio);
 	LOAD_ENGINE_MODULE(ecs);
 	LOAD_ENGINE_MODULE(framework);
+	LOAD_ENGINE_MODULE(network);
 
 	File::FindEach("[assets]", ".wren",
 		[](const String& path, const String& name)
@@ -1049,6 +1067,7 @@ static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const S
 		}
 	};
 	ReadPropertyDecls(vm, IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr, metaData.properties);
+	NetworkScript::ReadRpcDecls(vm, IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr, metaData.rpcs);
 
 	GameObject::Register(className, metaData);
 }
@@ -1989,6 +2008,8 @@ void Script::BindApi()
 	}
 	Script::EndModule();
 
+	NetworkScript::BindApi();
+
 	Script::BeginModule("framework");
 	{
 		Script::BeginClass<GameObjectData>("GameObjectData");
@@ -2007,6 +2028,14 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&GameObjectBase::GetName), &GameObjectBase::GetName>(false, "name");
 			Script::BindFunction<decltype(&GameObjectBase::SetName), &GameObjectBase::SetName>(false, "name=(_)");
 			Script::BindCFunction(false, "property(_)", GameObjectBaseProperty);
+			Script::BindCFunction(false, "netId", NetworkScript::GameObjectNetId);
+			Script::BindCFunction(false, "netId=(_)", NetworkScript::GameObjectSetNetId);
+			Script::BindCFunction(false, "authority", NetworkScript::GameObjectAuthority);
+			Script::BindCFunction(false, "authority=(_)", NetworkScript::GameObjectSetAuthority);
+			Script::BindCFunction(false, "isAuthority", NetworkScript::GameObjectIsAuthority);
+			Script::BindCFunction(false, "syncTransform", NetworkScript::GameObjectSyncTransform);
+			Script::BindCFunction(false, "syncTransform=(_)", NetworkScript::GameObjectSetSyncTransform);
+			Script::BindCFunction(false, "rpc_(_,_,_,_)", NetworkScript::GameObjectRpc);
 		}
 		Script::EndClass();
 

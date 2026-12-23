@@ -72,6 +72,11 @@ public:
 	static bool HasError();
 	static void ClearError();
 
+	// The VM, for engine code that calls into scripts itself (networking's RPCs), and hooks run
+	// just before it is destroyed (script reload, shutdown), to release handles into it.
+	static WrenVM* GetVM();
+	static void AddVmShutdownHook(std::function<void(WrenVM*)> hook);
+
 	static void BeginModule(const char* moduleName);
 	static void EndModule();
 

@@ -94,6 +94,7 @@ GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObj
 
 GameObjectBase::~GameObjectBase()
 {
+	m_scene.ForgetNet(this);
 	if (m_entity.IsValid())
 		m_entity.Destroy();
 }
@@ -306,6 +307,64 @@ bool GameObjectBase::HasVisibleMesh(Entity entity)
 void GameObjectBase::Destroy()
 {
 	m_scene.Remove(this);
+}
+
+void GameObjectBase::SetNetId(u32 id)
+{
+	if (id == m_netId)
+		return;
+	auto it = m_scene.m_byNetId.find(m_netId);
+	if (m_netId != 0 && it != m_scene.m_byNetId.end() && it->second == this)
+		m_scene.m_byNetId.erase(it);
+	m_netId = id;
+	if (id != 0)
+		m_scene.m_byNetId[id] = this;
+}
+
+void GameObjectBase::SetSyncTransform(bool sync)
+{
+	if (sync == m_syncTransform)
+		return;
+	m_syncTransform = sync;
+	auto& synced = m_scene.m_synced;
+	if (sync)
+		synced.push_back(this);
+	else
+		synced.erase(std::remove(synced.begin(), synced.end(), this), synced.end());
+}
+
+GameObjectBase* Scene::FindByNetId(u32 id) const
+{
+	auto it = m_byNetId.find(id);
+	return it == m_byNetId.end() ? nullptr : it->second;
+}
+
+void Scene::ForgetNet(GameObjectBase* gameObj)
+{
+	if (gameObj->m_netId != 0)
+	{
+		auto it = m_byNetId.find(gameObj->m_netId);
+		if (it != m_byNetId.end() && it->second == gameObj)
+			m_byNetId.erase(it);
+	}
+	if (gameObj->m_syncTransform)
+		m_synced.erase(std::remove(m_synced.begin(), m_synced.end(), gameObj), m_synced.end());
+}
+
+void Scene::NumberNetObjects(const String& filename)
+{
+	m_byNetId.clear();
+	u32 hash = 2166136261u;
+	for (char c : filename)
+		hash = (hash ^ static_cast<u8>(c)) * 16777619u;
+	u32 id = 0;
+	for (GameObjectBase* obj : m_gameObjects)
+	{
+		obj->m_netId = ++id;
+		m_byNetId[id] = obj;
+	}
+	hash = (hash ^ id) * 16777619u;
+	m_netHash = static_cast<u16>(hash ^ (hash >> 16));
 }
 
 void GameObject::Initialize()
@@ -652,6 +711,8 @@ void Scene::Load(Scene& scene, const String& filename)
 	scene.m_pendingAdded.clear();
 	scene.m_pendingRemoved.clear();
 	scene.m_payloads.clear();
+	scene.m_byNetId.clear();
+	scene.m_synced.clear();
 
 	const auto start = std::chrono::steady_clock::now();
 	try
@@ -667,6 +728,7 @@ void Scene::Load(Scene& scene, const String& filename)
 		return;
 	}
 	LoadPayloads(scene.m_payloads);
+	scene.NumberNetObjects(filename);
 	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 	GAUNTLET_LOGI("Loaded {}: {} objects in {:.0f} ms", filename, scene.m_gameObjects.size(), ms);
 }

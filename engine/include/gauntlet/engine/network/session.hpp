@@ -52,6 +52,7 @@ struct SessionEvent
 	Type type = Type::Message;
 	NetPeer peer = NO_PEER;
 	u8 kind = 0;
+	u8 channel = 0; // Message: the transport channel it came on
 	List<u8> data;
 	String reason;
 };

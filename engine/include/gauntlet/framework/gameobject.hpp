@@ -44,11 +44,30 @@ struct GameObjectPropertyDecl
 	String tip;
 };
 
+// A method other machines can call (networking), declared with an attribute:
+//   #!rpc(mode = "authority", reliability = "reliable", callLocal = true, channel = 0)
+//   pickUp(item) { ... }
+// mode: "authority" (only the object's authority may call it, the default) or "any".
+// reliability: "reliable" (ordered, the default), "reliable_unordered" or "unreliable".
+struct GameObjectRpcDecl
+{
+	enum class Mode : u8 { AUTHORITY, ANY };
+	enum class Delivery : u8 { RELIABLE, RELIABLE_UNORDERED, UNRELIABLE };
+
+	String signature;     // "pickUp(_)"; static ones start "static "
+	Mode mode = Mode::AUTHORITY;
+	Delivery delivery = Delivery::RELIABLE;
+	bool callLocal = false;
+	u8 channel = 0;       // 0..5
+};
+
 struct GameObjectMetaData
 {
 	GameObjectBindClassFn bindClassFn;
 	GameObjectConstructFn constructFn;
 	List<GameObjectPropertyDecl> properties;
+	// Sorted by signature: an RPC's index is its place here, the same on every machine.
+	List<GameObjectRpcDecl> rpcs;
 };
 
 struct GameObjectData
@@ -109,6 +128,18 @@ public:
 	const GameObjectProperty* GetProperty(const String& name) const;
 	const GameObjectPropertyDecl* GetPropertyDecl(const String& name) const;
 
+	// Networking (see modules/network.hpp). The network id names the object on every machine:
+	// a scene file's objects get 1, 2, 3... in file order when it loads; objects made during
+	// play have 0 until the game gives them one the host reserved (Network.reserveId).
+	inline u32 GetNetId() const { return m_netId; }
+	void SetNetId(u32 id);
+	// The machine whose word counts for the object (1: the host, the default).
+	inline u32 GetAuthority() const { return m_authority; }
+	inline void SetAuthority(u32 peer) { m_authority = peer; }
+	// Its authority sends where it is to everyone else, who follow it.
+	inline bool GetSyncTransform() const { return m_syncTransform; }
+	void SetSyncTransform(bool sync);
+
 	// Fills the world-space bounds written into saved files (see GameObjectData::bounds).
 	void ComputeBounds(Box3& meshBounds, Box3& colliderBounds) const;
 
@@ -154,8 +185,12 @@ private:
 	friend class Inspector;
 
 	friend class GameObject;
+	friend class Scene;
 
 	bool m_started = false;
+	u32 m_netId = 0;
+	u32 m_authority = 1;
+	bool m_syncTransform = false;
 
 	Scene& m_scene;
 	Entity m_entity;
@@ -246,6 +281,13 @@ private:
 public:
 	inline const List<GameObjectBase*>& GetGameObjects() const { return m_gameObjects; }
 
+	// Networking: the object with a network id, or null; the objects whose transform is synced;
+	// and a hash of the loaded scene file (its path and object count), so machines can tell
+	// whether they have the same one.
+	GameObjectBase* FindByNetId(u32 id) const;
+	inline const List<GameObjectBase*>& GetSyncedObjects() const { return m_synced; }
+	inline u16 GetNetHash() const { return m_netHash; }
+
 	// Hierarchy folders that hold no objects (those with objects come from the objects' paths),
 	// kept so an empty folder survives saving.
 	inline List<String>& GetEmptyFolders() { return m_emptyFolders; }
@@ -271,7 +313,11 @@ private:
 
 		m_gameObjects.erase(it);
 		m_pendingRemoved.emplace_back(gameObj);
+		ForgetNet(gameObj);
 	}
+
+	void ForgetNet(GameObjectBase* gameObj);
+	void NumberNetObjects(const String& filename);
 
 private:
 	friend class GameObject;
@@ -286,4 +332,7 @@ private:
 	List<GameObjectBase*> m_gameObjects;
 	List<String> m_emptyFolders;
 	HashMap<String, List<u8>> m_payloads;
+	HashMap<u32, GameObjectBase*> m_byNetId;
+	List<GameObjectBase*> m_synced;
+	u16 m_netHash = 0;
 };

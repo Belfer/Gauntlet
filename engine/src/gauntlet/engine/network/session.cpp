@@ -300,6 +300,7 @@ void Session::HostEvent(TransportEvent& e, u64 now)
 			out.type = SessionEvent::Type::Message;
 			out.peer = peer;
 			out.kind = kind;
+			out.channel = e.channel;
 			out.data.assign(e.data.begin() + 1, e.data.end());
 			m_events.push_back(std::move(out));
 		}
@@ -435,6 +436,7 @@ void Session::ClientEvent(TransportEvent& e)
 			out.type = SessionEvent::Type::Message;
 			out.peer = HOST_PEER;
 			out.kind = kind;
+			out.channel = e.channel;
 			out.data.assign(e.data.begin() + 1, e.data.end());
 			m_events.push_back(std::move(out));
 		}

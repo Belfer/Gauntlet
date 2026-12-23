@@ -6,11 +6,16 @@
 #include "gauntlet/engine/core/input_map.hpp"
 #include "gauntlet/engine/core/log.hpp"
 #include "gauntlet/engine/core/version.hpp"
+#include "gauntlet/engine/core/time.hpp"
+#include "gauntlet/framework/gameobject.hpp"
+#include "gauntlet/framework/components/transform.hpp"
 
 #include <imgui.h>
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
+#include <cstring>
 #include <cstdlib>
 #include <unordered_map>
 
@@ -28,6 +33,33 @@ namespace
 	constexpr u8 INPUT_CHANNEL = 1;
 	InputStreamWriter s_inputOut;
 	InputStreamReader s_inputIn;
+
+	// RPCs (the script layer reads and runs them) and the transform stream.
+	Network::RpcHandler s_rpcHandler;
+	Network::EventHandler s_eventHandler;
+	NetPeer s_remoteSender = NO_PEER;
+	String s_lastRejected;
+	u32 s_nextReserved = 0;
+	constexpr u32 RESERVED_IDS = 0x10000000; // ids the host hands out start here; scene files' are below
+	constexpr u8 RPC_CHANNEL_BASE = 2;       // an RPC's channel c goes on transport channel 2 + c
+
+	constexpr u8 TRANSFORM_KIND = Session::FirstGameKind + 3;
+	constexpr u8 TRANSFORM_CHANNEL = 1;
+	constexpr u64 TRANSFORM_INTERVAL_MS = 33; // about 30 a second
+	u64 s_lastTransformSend = 0;
+	u32 s_transformTick = 0;
+	struct TransformTarget
+	{
+		Vec3 position;
+		Quat rotation;
+		u32 tick = 0;
+	};
+	std::unordered_map<u32, TransformTarget> s_transformTargets;
+	u16 s_transformScene = 0;
+
+	// What the command line asked for, done on the first Poll, once the scripts are compiled
+	// (the join check includes their RPCs).
+	bool s_argPending = false;
 
 	f32 s_simLoss = 0.0f, s_simLatency = 0.0f, s_simJitter = 0.0f;
 	bool s_overlay = false;
@@ -78,7 +110,7 @@ namespace
 		SessionInfo info;
 		info.engineVersion = GAUNTLET_VERSION_STR;
 		info.gameVersion = Data::GetString("Game Version", "", DataTarget::GAME);
-		info.rpcHash = 0; // no #!rpc yet
+		info.rpcHash = Network::GetRpcHash();
 		info.inputHash = InputHash();
 		return info;
 	}
@@ -194,10 +226,213 @@ namespace
 		s_session->Send(HOST_PEER, INPUT_KIND, INPUT_CHANNEL, Reliability::UnreliableUnordered, bytes.data(), static_cast<u32>(bytes.size()));
 	}
 
+	Reliability ToReliability(u8 delivery)
+	{
+		switch (delivery)
+		{
+		case 1: return Reliability::ReliableUnordered;
+		case 2: return Reliability::UnreliableUnordered;
+		default: return Reliability::ReliableOrdered;
+		}
+	}
+
+	void Reject(NetPeer sender, const String& why)
+	{
+		s_lastRejected = "from peer " + std::to_string(sender) + ": " + why;
+	}
+
+	bool RunRpc(NetPeer sender, u8 kind, const u8* data, u32 size, bool run)
+	{
+		if (!s_rpcHandler)
+			return false;
+		const NetPeer previous = s_remoteSender;
+		s_remoteSender = sender;
+		const bool ok = s_rpcHandler(sender, kind, data, size, run);
+		s_remoteSender = previous;
+		return ok;
+	}
+
+	// An RPC message. From a client to the host: [target u32][delivery u8][payload]; the host
+	// checks it, runs it if it is for the host or everyone, and passes it on as [sender u32][payload].
+	// From the host: [sender u32][payload].
+	void OnRpcMessage(const SessionEvent& e)
+	{
+		const u8* data = e.data.data();
+		const u32 size = static_cast<u32>(e.data.size());
+		if (!s_session->IsHost())
+		{
+			if (size < 4)
+				return;
+			u32 sender;
+			std::memcpy(&sender, data, 4);
+			RunRpc(sender, e.kind, data + 4, size - 4, true);
+			return;
+		}
+		if (size < 5)
+			return;
+		u32 target;
+		std::memcpy(&target, data, 4);
+		const u8 delivery = data[4];
+		const u8* payload = data + 5;
+		const u32 payloadSize = size - 5;
+		if (!RunRpc(e.peer, e.kind, payload, payloadSize, false))
+			return; // the handler noted why
+		if (target == NO_PEER || target == HOST_PEER)
+			RunRpc(e.peer, e.kind, payload, payloadSize, true);
+		if (target == HOST_PEER)
+			return;
+
+		List<u8> relay(4 + payloadSize);
+		std::memcpy(relay.data(), &e.peer, 4);
+		std::memcpy(relay.data() + 4, payload, payloadSize);
+		for (NetPeer peer : s_session->GetPeers())
+			if (peer != HOST_PEER && peer != e.peer && (target == NO_PEER || target == peer))
+				s_session->Send(peer, e.kind, e.channel, ToReliability(delivery), relay.data(), static_cast<u32>(relay.size()));
+	}
+
+	// The transform stream: [sender u32][scene hash u16][tick u32][count u16], then per object
+	// [network id u32][position 3 x f32][rotation 4 x f32].
+	constexpr u32 TRANSFORM_HEADER = 12;
+	constexpr u32 TRANSFORM_ENTRY = 4 + 12 + 16;
+
+	void ReadTransforms(const SessionEvent& e)
+	{
+		const u8* data = e.data.data();
+		const u32 size = static_cast<u32>(e.data.size());
+		if (size < TRANSFORM_HEADER)
+			return;
+		u32 sender, tick;
+		u16 hash, count;
+		std::memcpy(&sender, data, 4);
+		std::memcpy(&hash, data + 4, 2);
+		std::memcpy(&tick, data + 6, 4);
+		std::memcpy(&count, data + 10, 2);
+		if (s_session->IsHost())
+			sender = e.peer; // a client speaks for itself
+		Scene& scene = Scene::GetCurrent();
+		if (hash != scene.GetNetHash() || size < TRANSFORM_HEADER + count * TRANSFORM_ENTRY)
+			return;
+
+		bool any = false;
+		for (u32 i = 0; i < count; ++i)
+		{
+			const u8* p = data + TRANSFORM_HEADER + i * TRANSFORM_ENTRY;
+			u32 id;
+			f32 v[7];
+			std::memcpy(&id, p, 4);
+			std::memcpy(v, p + 4, 28);
+			GameObjectBase* obj = scene.FindByNetId(id);
+			if (obj == nullptr || obj->GetAuthority() != sender || sender == s_session->GetLocalPeer())
+				continue;
+			any = true;
+			TransformTarget& t = s_transformTargets[id];
+			if (t.tick != 0 && static_cast<i32>(tick - t.tick) <= 0)
+				continue; // an older one, late
+			t.tick = tick;
+			t.position = Vec3(v[0], v[1], v[2]);
+			t.rotation = Quat(v[3], v[4], v[5], v[6]);
+		}
+
+		// The host passes clients' objects on to the other clients.
+		if (any && s_session->IsHost() && e.peer != HOST_PEER)
+		{
+			List<u8> relay(e.data);
+			std::memcpy(relay.data(), &e.peer, 4);
+			for (NetPeer peer : s_session->GetPeers())
+				if (peer != HOST_PEER && peer != e.peer)
+					s_session->Send(peer, TRANSFORM_KIND, TRANSFORM_CHANNEL, Reliability::UnreliableUnordered, relay.data(), static_cast<u32>(relay.size()));
+		}
+	}
+
+	// Objects others own move towards where their owner last said: quickly, so they follow
+	// closely, but without jumps between the stream's ticks. Far off (a teleport): straight there.
+	void FollowTransforms()
+	{
+		Scene& scene = Scene::GetCurrent();
+		if (scene.GetNetHash() != s_transformScene)
+		{
+			s_transformTargets.clear();
+			s_transformScene = scene.GetNetHash();
+		}
+		const f32 dt = Time::GetUnscaledDeltaTime();
+		const f32 follow = 1.0f - std::exp(-dt * 20.0f);
+		for (auto it = s_transformTargets.begin(); it != s_transformTargets.end();)
+		{
+			GameObjectBase* obj = scene.FindByNetId(it->first);
+			if (obj == nullptr || !obj->GetEntity().IsValid() || !obj->GetEntity().HasComponent<Transform>())
+			{
+				it = s_transformTargets.erase(it);
+				continue;
+			}
+			Transform& t = obj->GetEntity().GetComponent<Transform>();
+			const Vec3 position = t.GetPosition();
+			const Vec3 d = it->second.position - position;
+			if (d.x * d.x + d.y * d.y + d.z * d.z > 25.0f)
+				t.SetPosition(it->second.position);
+			else
+				t.SetPosition(Vec3::Lerp(position, it->second.position, follow));
+			t.SetRotation(Quat::Slerp(t.GetRotation(), it->second.rotation, follow));
+			++it;
+		}
+	}
+
+	void SendTransforms()
+	{
+		const u64 now = NowMs();
+		if (now - s_lastTransformSend < TRANSFORM_INTERVAL_MS)
+			return;
+		s_lastTransformSend = now;
+		++s_transformTick;
+
+		Scene& scene = Scene::GetCurrent();
+		const NetPeer local = s_session->GetLocalPeer();
+		const u32 perMessage = (Transport::MaxMessageSize - 1 - TRANSFORM_HEADER) / TRANSFORM_ENTRY;
+		List<u8> message;
+		u16 count = 0;
+		auto send = [&]()
+		{
+			if (count == 0)
+				return;
+			std::memcpy(message.data() + 10, &count, 2);
+			if (s_session->IsHost())
+				s_session->Send(NO_PEER, TRANSFORM_KIND, TRANSFORM_CHANNEL, Reliability::UnreliableUnordered, message.data(), static_cast<u32>(message.size()));
+			else
+				s_session->Send(HOST_PEER, TRANSFORM_KIND, TRANSFORM_CHANNEL, Reliability::UnreliableUnordered, message.data(), static_cast<u32>(message.size()));
+			count = 0;
+		};
+		for (GameObjectBase* obj : scene.GetSyncedObjects())
+		{
+			if (obj->GetNetId() == 0 || obj->GetAuthority() != local || !obj->GetEntity().IsValid() || !obj->GetEntity().HasComponent<Transform>())
+				continue;
+			if (count == 0)
+			{
+				message.assign(TRANSFORM_HEADER, 0);
+				const u16 hash = scene.GetNetHash();
+				std::memcpy(message.data(), &local, 4);
+				std::memcpy(message.data() + 4, &hash, 2);
+				std::memcpy(message.data() + 6, &s_transformTick, 4);
+			}
+			const Transform& t = obj->GetEntity().GetComponent<Transform>();
+			const u32 id = obj->GetNetId();
+			const Vec3& p = t.GetPosition();
+			const Quat& q = t.GetRotation();
+			const f32 v[7] = { p.x, p.y, p.z, q.x, q.y, q.z, q.w };
+			const size_t at = message.size();
+			message.resize(at + TRANSFORM_ENTRY);
+			std::memcpy(message.data() + at, &id, 4);
+			std::memcpy(message.data() + at + 4, v, 28);
+			if (++count == perMessage)
+				send();
+		}
+		send();
+	}
+
 	void GoOffline()
 	{
 		s_inputOut.Reset();
 		s_inputIn.Reset();
+		s_transformTargets.clear();
+		s_remoteSender = NO_PEER;
 		Players::SetNetworkHooks(nullptr, nullptr);
 		for (int i = 0; i < Players::MAX_PLAYERS; ++i)
 			if (Players::IsActive(i) && !Players::IsLocal(i))
@@ -348,10 +583,7 @@ void Network::Initialize()
 	if (s_factories.count("lan") == 0)
 		RegisterTransport("lan", [] { return std::make_unique<LanTransport>(); });
 
-	if (s_argHost)
-		Host(s_argPort);
-	else if (!s_argJoin.empty())
-		Join(s_argJoin);
+	s_argPending = s_argHost || !s_argJoin.empty();
 }
 
 void Network::Shutdown()
@@ -472,6 +704,14 @@ Session* Network::GetSession()
 void Network::Poll()
 {
 	s_events.clear();
+	if (s_argPending)
+	{
+		s_argPending = false;
+		if (s_argHost)
+			Host(s_argPort);
+		else
+			Join(s_argJoin);
+	}
 	if (!s_session || !s_session->IsActive())
 		return;
 
@@ -491,6 +731,8 @@ void Network::Poll()
 
 	s_session->Update();
 	s_session->TakeEvents(s_events);
+	// The handlers run scripts, which may leave the game or host again: work on this frame's copy.
+	const List<SessionEvent> events = s_events;
 
 	for (const auto& e : s_events)
 	{
@@ -512,14 +754,41 @@ void Network::Poll()
 	if (!s_session->IsActive())
 	{
 		GoOffline();
-		return;
 	}
-	// A client waits for its first roster before touching its players.
-	const bool hasRoster = s_session->IsHost() || (s_session->GetState() == Session::State::Client && !s_session->GetPeers().empty());
-	if (hasRoster && s_session->GetRosterVersion() != s_appliedRoster)
-		ApplyRoster();
-	if (s_session->IsHost())
-		FeedRemoteInput();
+	else
+	{
+		// A client waits for its first roster before touching its players.
+		const bool hasRoster = s_session->IsHost() || (s_session->GetState() == Session::State::Client && !s_session->GetPeers().empty());
+		if (hasRoster && s_session->GetRosterVersion() != s_appliedRoster)
+			ApplyRoster();
+		if (s_session->IsHost())
+			FeedRemoteInput();
+	}
+
+	for (const auto& e : events)
+	{
+		if (!s_session->IsActive())
+			break; // a handler left the game
+		if (e.type == SessionEvent::Type::Message)
+		{
+			if (e.kind == RPC_OBJECT_KIND || e.kind == RPC_STATIC_KIND)
+				OnRpcMessage(e);
+			else if (e.kind == TRANSFORM_KIND)
+				ReadTransforms(e);
+		}
+		else if (s_eventHandler)
+		{
+			s_eventHandler(e);
+		}
+	}
+	// Join failures and disconnects arrive once the session is over.
+	if (!s_session->IsActive() && s_eventHandler)
+		for (const auto& e : events)
+			if (e.type == SessionEvent::Type::JoinFailed || e.type == SessionEvent::Type::Disconnected)
+				s_eventHandler(e);
+
+	if (s_session->IsActive())
+		FollowTransforms();
 }
 
 void Network::Flush()
@@ -528,7 +797,86 @@ void Network::Flush()
 		return;
 	if (s_session->GetState() == Session::State::Client)
 		SendLocalInput();
+	if (s_session->GetState() != Session::State::Joining)
+		SendTransforms();
 	s_session->Flush();
+}
+
+void Network::SetRpcHandler(RpcHandler handler)
+{
+	s_rpcHandler = std::move(handler);
+}
+
+void Network::SetEventHandler(EventHandler handler)
+{
+	s_eventHandler = std::move(handler);
+}
+
+bool Network::SendRpc(NetPeer target, u8 kind, u8 channel, u8 delivery, const List<u8>& payload)
+{
+	if (!IsActive() || channel > Transport::MaxChannels - 1 - RPC_CHANNEL_BASE)
+		return false;
+	const NetPeer local = s_session->GetLocalPeer();
+	List<u8> message;
+	if (s_session->IsHost())
+	{
+		message.resize(4);
+		std::memcpy(message.data(), &local, 4);
+	}
+	else
+	{
+		message.resize(5);
+		std::memcpy(message.data(), &target, 4);
+		message[4] = delivery;
+	}
+	message.insert(message.end(), payload.begin(), payload.end());
+	if (message.size() + 1 > Transport::MaxMessageSize)
+	{
+		GAUNTLET_LOGE("Network: an RPC of {} bytes is too big (at most {})", message.size(), Transport::MaxMessageSize - 1);
+		return false;
+	}
+	const u8 transportChannel = RPC_CHANNEL_BASE + channel;
+	const Reliability reliability = ToReliability(delivery);
+	if (!s_session->IsHost())
+		return s_session->Send(HOST_PEER, kind, transportChannel, reliability, message.data(), static_cast<u32>(message.size()));
+	if (target != NO_PEER)
+		return s_session->Send(target, kind, transportChannel, reliability, message.data(), static_cast<u32>(message.size()));
+	return s_session->Send(NO_PEER, kind, transportChannel, reliability, message.data(), static_cast<u32>(message.size()));
+}
+
+NetPeer Network::GetRemoteSender()
+{
+	return s_remoteSender;
+}
+
+void Network::NoteRejected(NetPeer sender, const String& why)
+{
+	Reject(sender, why);
+	GAUNTLET_LOGW("Network: RPC {}", s_lastRejected);
+}
+
+u32 Network::ReserveId()
+{
+	if (!IsServer())
+		return 0;
+	return RESERVED_IDS + (++s_nextReserved);
+}
+
+u32 Network::GetRpcHash()
+{
+	List<String> classes = GameObject::GetClasses();
+	std::sort(classes.begin(), classes.end());
+	u32 hash = 2166136261u;
+	for (const auto& name : classes)
+	{
+		const auto& rpcs = GameObject::GetClassMetaData(name).rpcs;
+		if (rpcs.empty())
+			continue;
+		hash = Fnv1a(hash, name + ":");
+		for (const auto& rpc : rpcs)
+			hash = Fnv1a(hash, rpc.signature + "/" + std::to_string(static_cast<int>(rpc.mode)) + std::to_string(static_cast<int>(rpc.delivery)) + ";");
+	}
+	return hash;
 }
 
 void Network::SetSimulation(f32 lossPercent, f32 latencyMs, f32 jitterMs)
@@ -574,6 +922,8 @@ void Network::DrawOverlay()
 		ImGui::Text("Offline");
 	if (!s_lastError.empty())
 		ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.4f, 1.0f), "%s", s_lastError.c_str());
+	if (!s_lastRejected.empty())
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.4f, 1.0f), "Last refused RPC %s", s_lastRejected.c_str());
 	if (s_simLoss > 0.0f || s_simLatency > 0.0f || s_simJitter > 0.0f)
 		ImGui::Text("Simulating: %.0f%% loss, %.0f ms + 0..%.0f ms", s_simLoss, s_simLatency, s_simJitter);
 

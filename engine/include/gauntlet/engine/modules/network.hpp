@@ -57,6 +57,28 @@ public:
 	static void Poll();
 	static void Flush();
 
+	// --- RPCs: the script layer (network_script.cpp) writes and runs them; this routes them ---
+	// A client's RPC goes to the host, which checks it, runs it if it is for the host or for
+	// everyone, and passes it on to the other clients it is for.
+	static constexpr u8 RPC_OBJECT_KIND = Session::FirstGameKind + 1;
+	static constexpr u8 RPC_STATIC_KIND = Session::FirstGameKind + 2;
+	// Checks (run false) or runs (run true) an RPC from sender; false when refused.
+	using RpcHandler = std::function<bool(NetPeer sender, u8 kind, const u8* data, u32 size, bool run)>;
+	static void SetRpcHandler(RpcHandler handler);
+	// To target, or everyone else with NO_PEER. delivery: GameObjectRpcDecl::Delivery (0 reliable,
+	// 1 reliable unordered, 2 unreliable); channel 0..5. False offline or too big.
+	static bool SendRpc(NetPeer target, u8 kind, u8 channel, u8 delivery, const List<u8>& payload);
+	// The peer whose RPC is running (0 outside one).
+	static NetPeer GetRemoteSender();
+	static void NoteRejected(NetPeer sender, const String& why);
+	// A network id for an object made during play: the host hands them out (0 elsewhere).
+	static u32 ReserveId();
+	// Every GameObject class's #!rpc methods, hashed: joiners must have the same.
+	static u32 GetRpcHash();
+	// Session events (joined, peers in and out...) as they happen, for the scripts.
+	using EventHandler = std::function<void(const SessionEvent&)>;
+	static void SetEventHandler(EventHandler handler);
+
 	// Testing aids for this machine's sends (the command line's --net-sim).
 	static void SetSimulation(f32 lossPercent, f32 latencyMs, f32 jitterMs);
 
