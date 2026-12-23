@@ -10,6 +10,9 @@
 #include <gauntlet/framework/resources/material.hpp>
 #include <gauntlet/framework/resources/material.serial.hpp>
 #include <gauntlet/framework/resources/texture.hpp>
+#include <gauntlet/framework/resources/data_asset.hpp>
+#include <gauntlet/engine/modules/script.hpp>
+#include <gauntlet/runtime/runtime.hpp>
 
 #include <cereal/archives/json.hpp>
 #include <filesystem>
@@ -270,6 +273,59 @@ namespace
 		again = Resource<Material>();
 	}
 
+	void TestDataAssets()
+	{
+		GAUNTLET_LOGI("Data assets");
+		Write(ROOT + "/selftest_sword.wren",
+			"import \"framework\" for DataAsset\n"
+			"class SelftestSword is DataAsset {\n"
+			"    #!property(type = \"float\", default = 10)\n"
+			"    damage { property(\"damage\") }\n"
+			"    #!property(type = \"string\", default = \"Sword\")\n"
+			"    title { property(\"title\") }\n"
+			"}\n");
+		Runtime::Reload();
+		const List<GameObjectPropertyDecl>* decls = DataAsset::GetClassProperties("SelftestSword");
+		Check(decls && decls->size() == 2, "a script class that is DataAsset is registered with its fields");
+
+		DataAsset sword;
+		sword.className = "SelftestSword";
+		Check(sword.Get("damage") && sword.Get("damage")->value.x == 10.0f, "an unset field is the class default");
+		GameObjectProperty damage;
+		damage.name = "damage";
+		damage.value.x = 42.0f;
+		sword.Set(damage);
+		const String path = ROOT + "/sword.data";
+		Check(Resource<DataAsset>::Create(sword, "sword").Save(path), "save a data asset");
+		AssetHeader header;
+		Check(AssetFile::ReadHeader(path, AssetHeaderKind::JSON, header) && header.type == "DataAsset", "the file has a DataAsset header");
+		ResourceCache::Collect();
+		Resource<DataAsset> loaded(path);
+		Check(loaded && loaded->className == "SelftestSword" && loaded->Get("damage")->value.x == 42.0f && loaded->Get("title")->text == "Sword",
+			"it loads back with its values and the defaults");
+
+		Check(Script::Run("selftest_data",
+			"import \"framework\" for DataAsset\n"
+			"var s = DataAsset.load(\"" + path + "\")\n"
+			"if (s == null) Fiber.abort(\"load gave null\")\n"
+			"if (s.type.name != \"SelftestSword\" || !(s is DataAsset)) Fiber.abort(\"wrong class %(s.type)\")\n"
+			"if (s.damage != 42 || s.title != \"Sword\") Fiber.abort(\"wrong values %(s.damage) %(s.title)\")\n"
+			"if (DataAsset.load(\"[assets]/nowhere.data\") != null) Fiber.abort(\"a missing file should give null\")\n"),
+			"DataAsset.load in Wren gives an object of its class with its values");
+
+		// Built in to a .gameobject, like a material.
+		const String container = ROOT + "/holder2.gameobject";
+		Resource<DataAsset> builtIn = Resource<DataAsset>::CreateInline(new DataAsset(sword), container, "Stats");
+		const String section = ResourceCache::WriteInline(container);
+		const JsonDocument doc = JsonDocument::Parse(section);
+		Check(builtIn && doc.Root().At(0)["type"].GetString() == "DataAsset" && doc.Root().At(0)["data"]["class"].GetString() == "SelftestSword",
+			"a data asset can be built in to a file");
+		builtIn = Resource<DataAsset>();
+		loaded = Resource<DataAsset>();
+		fs::remove(Full(ROOT + "/selftest_sword.wren"));
+		Runtime::Reload();
+	}
+
 	void TestExternalFiles()
 	{
 		GAUNTLET_LOGI("Someone else's files and plain text");
@@ -323,6 +379,7 @@ bool RunAssetSelfTest()
 	TestRegistryAndReferences();
 	TestExternalFiles();
 	TestInlineResources();
+	TestDataAssets();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

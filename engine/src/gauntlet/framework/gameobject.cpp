@@ -122,6 +122,16 @@ void GameObjectData::Save(const String& filepath, const GameObjectData& data)
 	AssetRegistry::NotifySaved(filepath);
 }
 
+String GameObjectData::ToText(const GameObjectData& data)
+{
+	std::ostringstream stream;
+	{
+		cereal::JSONOutputArchive ar(stream);
+		ar(cereal::make_nvp("gameobject", data));
+	}
+	return stream.str();
+}
+
 GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObjectBindObjectFn bindObjFn, GameObjectStartFn startFn, GameObjectUpdateFn updateFn)
 	: m_scene(scene)
 	, m_name(data.name)

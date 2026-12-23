@@ -7,12 +7,15 @@
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
 #include "gauntlet/editor/views/asset_inspector.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
 
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/inspector.hpp>
 
 #include <gauntlet/framework/gameobject.hpp>
+#include <gauntlet/framework/resources/data_asset.hpp>
+#include <gauntlet/engine/containers/hash_map.hpp>
 #include <gauntlet/framework/components/animator.hpp>
 #include <gauntlet/framework/components/audio_listener.hpp>
 #include <gauntlet/framework/components/audio_source.hpp>
@@ -41,6 +44,8 @@ static String g_selectedMaterialPath;
 static GameObjectData g_selectedAsset;
 static String g_selectedAssetPath;
 
+static Resource<DataAsset> g_selectedData;
+
 // The inspector's asset reference: see AssetPicker::Field.
 static const char* AssetField(const char* id, const String& path, const char* type, int trailingButtons = 0, const char* empty = "None", bool allowNone = false)
 {
@@ -51,89 +56,229 @@ static const char* AssetField(const char* id, const String& path, const char* ty
 	return AssetPicker::Field(id, path, type, options);
 }
 
-// Inline materials (RESOURCE_SYSTEM.md, section 5) -------------------------------------------
-// A material can live inside the scene instead of its own file. The slot's menu makes a new one,
-// makes a unique inline copy of a file material, or saves an inline one as a file under the same
-// id, so every reference to it holds. Saving an object as a .gameobject takes its inline
-// materials into that file.
+// Resource slots (RESOURCE_SYSTEM.md, section 5) ---------------------------------------------
+// Every resource field works as Godot's resource picker does. The box shows the resource (a
+// file's name, or a built-in one's name and type); clicking it opens the resource's own values
+// in place under it, when the type has an editor here. The arrow next to it has the rest: a new
+// built-in resource, Quick Load, Make Unique (a built-in copy with its own id), Save as File
+// (under the same id, so references hold), Clear, Copy and Paste, and Show in Assets/Resources.
+// Built-in resources live inside the file being edited (a .scene or a .gameobject) and are
+// saved with it; only types whose data is JSON (Material, DataAsset) can be built in.
 
-static bool InspectMaterialData(Material& data);	// the Material inspector, further down
-
-// Where a material made inline here is saved: the scene being edited.
-static String InlineContainer()
+// Where built-in resources made here go, and who hears that one was edited: the open scene for
+// scene objects, the .gameobject file while one is inspected.
+struct ResourceEditContext
 {
-	return Scene::GetCurrentPath();
+	String container;
+	std::function<void(const char* what)> edited;
+};
+static ResourceEditContext g_editContext;
+
+static void MarkEdited(const char* what)
+{
+	if (g_editContext.edited)
+		g_editContext.edited(what);
 }
 
-// "[assets]/Scenes/crypt.scene" + "Glow" -> "[assets]/Scenes/crypt_Glow.material", not taken.
-static String InlineFilePath(const String& container, const String& name)
+class EditContextScope
+{
+public:
+	explicit EditContextScope(ResourceEditContext context) : m_previous(std::move(g_editContext)) { g_editContext = std::move(context); }
+	~EditContextScope() { g_editContext = std::move(m_previous); }
+private:
+	ResourceEditContext m_previous;
+};
+
+// Editors for a resource's own values, by type: they return true when something changed.
+static HashMap<TypeId, std::function<bool(void*)>>& DataEditors()
+{
+	static HashMap<TypeId, std::function<bool(void*)>> s_editors;
+	return s_editors;
+}
+
+static bool IsBuiltIn(ResourceHandle handle)
+{
+	return !ResourceCache::GetContainer(handle).empty();
+}
+
+// "[assets]/Scenes/crypt.scene#Glow" -> "Glow".
+static String BuiltInName(const String& path)
+{
+	const SizeType hash = path.find('#');
+	return hash == String::npos ? String() : path.substr(hash + 1);
+}
+
+// "[assets]/Scenes/crypt.scene" + "Glow" + ".material" -> "[assets]/Scenes/crypt_Glow.material", not taken.
+static String BuiltInFilePath(const String& container, const String& name, const String& ext)
 {
 	String clean;
 	for (char c : name)
 		clean += (std::isalnum((unsigned char)c) || c == '_' || c == '-') ? c : '_';
 	const String base = File::RemoveExt(container) + "_" + clean;
-	String path = base + ".material";
+	String path = base + ext;
 	for (int i = 2; File::Exists(path); i++)
-		path = base + "_" + std::to_string(i) + ".material";
+		path = base + "_" + std::to_string(i) + ext;
 	return path;
 }
 
-// The "..." menu next to a material slot. Returns the material to put in the slot, if it changed.
-static bool MaterialSlotMenu(const char* id, const Resource<Material>& material, Resource<Material>& replacement)
+// What a slot's New <Type> starts from: a material keeps the shader the slot had.
+template <typename T>
+static T* NewResourceData(const Resource<T>&)
 {
+	return new T();
+}
+
+template <>
+Material* NewResourceData<Material>(const Resource<Material>& previous)
+{
+	Material* data = new Material();
+	if (previous)
+		data->SetShader(previous.GetData().GetShader());
+	return data;
+}
+
+template <typename T>
+static Resource<T>& ResourceClipboard()
+{
+	static Resource<T> s_copied;
+	return s_copied;
+}
+
+// A resource field. Returns true when [res] was replaced (picked, dropped, new, cleared...);
+// edits to the resource's own values are saved to its file, or reported through MarkEdited for
+// a built-in one. trailingButtons: square buttons the caller draws after it on the same line.
+template <typename T>
+static bool ResourceSlot(const char* id, Resource<T>& res, int trailingButtons = 0, const char* empty = "Empty")
+{
+	const ResourceTypeInfo* info = ResourceCache::FindType(Type<T>::Id());
+	const String typeName = info ? info->name : String("Resource");
+	const String ext = info && !info->extensions.empty() ? info->extensions[0].substr(1) : String();
+	const bool builtIn = res.HasReference() && IsBuiltIn(res.GetHandle());
+	const String path = res.HasReference() ? res.GetPath() : String();
+	auto editor = DataEditors().find(Type<T>::Id());
+	const bool editable = res && editor != DataEditors().end();
+	const bool canBuildIn = info && info->inlineable && info->saveInline && !g_editContext.container.empty();
+
+	ImGui::PushID(id);
+	ImGuiStorage* storage = ImGui::GetStateStorage();
+	const ImGuiID openKey = ImGui::GetID("##open");
+	bool open = storage->GetBool(openKey, false);
+
 	bool changed = false;
-	const bool isInline = material.GetOrigin() == ResourceOrigin::SUBRESOURCE && material.HasReference();
-	const String popup = String("##MaterialMenu") + id;
-	if (ImGui::Button((String(ICON_FA_ELLIPSIS_V) + popup + "Button").c_str()))
-		ImGui::OpenPopup(popup.c_str());
-	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
-		ImGui::SetTooltip("Inline material: new, make inline, save as file");
-	if (ImGui::BeginPopup(popup.c_str()))
+	bool clicked = false;
+	const String label = builtIn ? BuiltInName(path) + "  (built-in " + typeName + ")" : String();
+	const String tip = builtIn ? "Built in to " + ResourceCache::GetContainer(res.GetHandle()) + (editable ? "\nClick to edit it here" : "")
+		: String(editable ? "Click to edit it here, or drop a ." + ext + " on it" : "Click to pick a ." + ext + ", or drop one on it");
+	AssetPicker::FieldOptions options;
+	options.trailingButtons = trailingButtons + 1;
+	options.empty = empty;
+	options.label = builtIn ? label.c_str() : nullptr;
+	options.tooltip = tip.c_str();
+	options.clicked = res.HasReference() ? &clicked : nullptr;	// an empty slot opens the picker
+	if (const char* picked = AssetPicker::Field("##field", builtIn ? String() : path, ext.c_str(), options))
 	{
-		const String container = InlineContainer();
-		if (ImGui::MenuItem(ICON_FA_PLUS "  New inline material", nullptr, false, !container.empty()))
+		res = picked[0] ? Resource<T>(picked) : Resource<T>();
+		changed = true;
+	}
+	if (clicked && editable)
+		open = !open;
+	else if (clicked)
+		AssetPicker::OpenField("##field", ext.c_str());
+
+	ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
+	if (ImGui::ArrowButton("##menu", ImGuiDir_Down))
+		ImGui::OpenPopup("##slotMenu");
+	bool quickLoad = false;
+	if (ImGui::BeginPopup("##slotMenu"))
+	{
+		if (info && info->inlineable && ImGui::MenuItem((String(ICON_FA_PLUS "  New ") + typeName).c_str(), nullptr, false, canBuildIn))
 		{
-			Material* data = new Material();
-			if (material)
-				data->SetShader(material.GetData().GetShader());	// keep the shader it had
-			replacement = Resource<Material>::CreateInline(data, container, ResourceCache::UniqueInlineName(container, "Material"));
+			const String container = g_editContext.container;
+			res = Resource<T>::CreateInline(NewResourceData<T>(res), container, ResourceCache::UniqueInlineName(container, typeName));
+			open = DataEditors().find(Type<T>::Id()) != DataEditors().end();
 			changed = true;
 		}
-		if (ImGui::MenuItem(ICON_FA_CLONE "  Make inline (a unique copy)", nullptr, false, material && !isInline && !container.empty()))
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip(canBuildIn ? "A new %s built in to %s" : "Save the file first", typeName.c_str(), g_editContext.container.c_str());
+		if (ImGui::MenuItem(ICON_FA_FOLDER_OPEN "  Quick Load..."))
+			quickLoad = true;
+		if (editable && ImGui::MenuItem(open ? ICON_FA_EDIT "  Close editor" : ICON_FA_EDIT "  Edit"))
+			open = !open;
+		ImGui::Separator();
+		if (info && info->inlineable && ImGui::MenuItem(ICON_FA_CLONE "  Make Unique", nullptr, false, res && canBuildIn))
 		{
-			String name = material.GetPath();
-			name = File::RemoveExt(name.substr(name.find_last_of("/#") + 1));
-			replacement = material.CopyInline(container, ResourceCache::UniqueInlineName(container, name.empty() ? String("Material") : name));
+			String name = builtIn ? BuiltInName(path) : File::RemoveExt(path.substr(path.find_last_of('/') + 1));
+			const String container = g_editContext.container;
+			res = res.CopyInline(container, ResourceCache::UniqueInlineName(container, name.empty() ? typeName : name));
 			changed = true;
 		}
-		if (ImGui::MenuItem(ICON_FA_SAVE "  Save as file", nullptr, false, isInline && material))
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+			ImGui::SetTooltip("A built-in copy for this slot only, with its own id");
+		if (ImGui::MenuItem(ICON_FA_SAVE "  Save as File", nullptr, false, builtIn && res))
 		{
-			const String path = InlineFilePath(ResourceCache::GetContainer(material.GetHandle()), material.GetPath().substr(material.GetPath().find('#') + 1));
-			if (material.Save(path))
+			const String file = BuiltInFilePath(ResourceCache::GetContainer(res.GetHandle()), BuiltInName(path), "." + ext);
+			if (res.Save(file))
 			{
-				GAUNTLET_LOGI("Saved the inline material as {}; references to it now find it there", path);
-				replacement = material;
+				GAUNTLET_LOGI("Saved the built-in {} as {}; references to it now find it there", typeName, file);
 				changed = true;
 			}
 		}
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+			ImGui::SetTooltip("Move it into its own .%s next to the file it's built in to, under the same id", ext.c_str());
+		if (ImGui::MenuItem(ICON_FA_TIMES "  Clear", nullptr, false, res.HasReference()))
+		{
+			res = Resource<T>();
+			changed = true;
+		}
+		ImGui::Separator();
+		if (ImGui::MenuItem(ICON_FA_COPY "  Copy", nullptr, false, res.HasReference()))
+			ResourceClipboard<T>() = res;
+		if (ImGui::MenuItem(ICON_FA_PASTE "  Paste", nullptr, false, ResourceClipboard<T>().HasReference()))
+		{
+			res = ResourceClipboard<T>();
+			changed = true;
+		}
+		ImGui::Separator();
+		if (ImGui::MenuItem(ICON_FA_FOLDER "  Show in Assets", nullptr, false, res.HasReference()))
+			AssetsView::Reveal(builtIn ? ResourceCache::GetContainer(res.GetHandle()) : path);
+		if (ImGui::MenuItem(ICON_FA_CUBES "  Show in Resources", nullptr, false, res.HasReference()))
+			ResourcesView::Select(res.GetId());
 		ImGui::EndPopup();
 	}
-	return changed;
-}
+	if (quickLoad)
+		AssetPicker::OpenField("##field", ext.c_str());
 
-// An inline material's own values, edited in place under its slot.
-static void InlineMaterialEditor(const char* id, const Resource<Material>& material)
-{
-	if (material.GetOrigin() != ResourceOrigin::SUBRESOURCE || !material)
-		return;
-	ImGui::PushID(id);
-	if (ImGui::TreeNode("##inline", "%s  Inline: %s", ICON_FA_CUBE, material.GetPath().substr(material.GetPath().find('#') + 1).c_str()))
+	// The resource's own values, in a tinted panel under the slot.
+	if (open && res && editor != DataEditors().end())
 	{
-		if (InspectMaterialData(material.GetData()))
-			SceneUndo::MarkChanged("Edit inline material");
-		ImGui::TreePop();
+		ImDrawList* draw = ImGui::GetWindowDrawList();
+		draw->ChannelsSplit(2);
+		draw->ChannelsSetCurrent(1);
+		const ImVec2 start = ImGui::GetCursorScreenPos();
+		ImGui::Indent(8);
+		ImGui::Dummy(ImVec2(0, 2));
+		ImGui::TextDisabled("%s  %s", builtIn ? "Built-in" : "File", builtIn ? BuiltInName(path).c_str() : path.c_str());
+		if (editor->second(&res.GetData()))
+		{
+			if (IsBuiltIn(res.GetHandle()))
+				MarkEdited(("Edit " + typeName).c_str());
+			else
+				res.Save(res.GetPath());
+		}
+		ImGui::Dummy(ImVec2(0, 2));
+		ImGui::Unindent(8);
+		const ImVec2 end(start.x + ImGui::GetContentRegionAvail().x, ImGui::GetCursorScreenPos().y);
+		draw->ChannelsSetCurrent(0);
+		draw->AddRectFilled(start, end, ImGui::GetColorU32(ImGuiCol_FrameBg, 0.55f), ImGui::GetStyle().FrameRounding);
+		draw->AddRectFilled(start, ImVec2(start.x + 2.0f, end.y), ImGui::GetColorU32(ImGuiCol_CheckMark, 0.8f));
+		draw->ChannelsMerge();
 	}
+	storage->SetBool(openKey, open);
 	ImGui::PopID();
+
+	if (changed)
+		MarkEdited(("Set " + typeName).c_str());
+	return changed;
 }
 
 // One row per property a script declares with #!property(...). A value set here shows in
@@ -147,15 +292,8 @@ struct PropertyAccess
 	const char* resetTip;
 };
 
-static bool InspectProperties(const String& className, const PropertyAccess& access)
+static bool InspectPropertyRows(const List<GameObjectPropertyDecl>& decls, const PropertyAccess& access)
 {
-	if (!GameObject::IsRegistered(className))
-	{
-		ImGui::TextDisabled("Script class '%s' isn't loaded.", className.c_str());
-		return false;
-	}
-
-	const auto& decls = GameObject::GetClassMetaData(className).properties;
 	if (decls.empty())
 		return false;
 
@@ -255,6 +393,62 @@ static bool InspectProperties(const String& className, const PropertyAccess& acc
 	return changed;
 }
 
+static bool InspectProperties(const String& className, const PropertyAccess& access)
+{
+	if (!GameObject::IsRegistered(className))
+	{
+		ImGui::TextDisabled("Script class '%s' isn't loaded.", className.c_str());
+		return false;
+	}
+	return InspectPropertyRows(GameObject::GetClassMetaData(className).properties, access);
+}
+
+// A data asset's values: its class, then one row per field the class declares.
+static bool InspectDataAsset(DataAsset& data)
+{
+	bool changed = false;
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextDisabled("Class");
+	ImGui::SameLine(100);
+	ImGui::SetNextItemWidth(-1);
+	if (ImGui::BeginCombo("##DataClass", data.className.empty() ? "None" : data.className.c_str()))
+	{
+		for (const String& className : DataAsset::GetClasses())
+		{
+			if (ImGui::Selectable(className.c_str(), className == data.className))
+			{
+				data.className = className;
+				changed = true;
+			}
+		}
+		if (DataAsset::GetClasses().empty())
+			ImGui::TextDisabled("No script declares a class that 'is DataAsset'.");
+		ImGui::EndCombo();
+	}
+
+	const List<GameObjectPropertyDecl>* decls = DataAsset::GetClassProperties(data.className);
+	if (!decls)
+	{
+		if (!data.className.empty())
+			ImGui::TextDisabled("Script class '%s' isn't loaded.", data.className.c_str());
+		return changed;
+	}
+	if (decls->empty())
+	{
+		ImGui::TextDisabled("%s declares no #!property fields.", data.className.c_str());
+		return changed;
+	}
+
+	PropertyAccess access{
+		[&data](const String& name) { return data.Get(name); },
+		[&data](const String& name) { return data.FindOwn(name) != nullptr; },
+		[&data](const GameObjectProperty& value) { data.Set(value); },
+		[&data](const String& name) { data.Clear(name); },
+		"Reset to the class's default" };
+	changed |= InspectPropertyRows(*decls, access);
+	return changed;
+}
+
 template <>
 class Inspector<GameObjectBase>
 {
@@ -321,75 +515,6 @@ public:
 	}
 };
 
-// A .gameobject asset: a script class plus its property values and starting components.
-static void InspectGameObjectAsset(const String& path)
-{
-	if (g_selectedAssetPath != path)
-	{
-		try
-		{
-			g_selectedAsset = GameObjectData::Load(path);
-			g_selectedAssetPath = path;
-		}
-		catch (std::exception& e)
-		{
-			ImGui::TextDisabled("Can't read %s: %s", path.c_str(), e.what());
-			return;
-		}
-	}
-
-	auto& data = g_selectedAsset;
-	if (ImGui::CollapsingHeader("GameObject", ImGuiTreeNodeFlags_DefaultOpen))
-	{
-		ImGui::Indent(10);
-		ImGui::TextDisabled("Name");
-		ImGui::SameLine(110);
-		ImGui::Text("%s", data.name.c_str());
-		ImGui::TextDisabled("Class");
-		ImGui::SameLine(110);
-		ImGui::Text("%s", data.className.c_str());
-		if (!data.asset.empty())
-		{
-			ImGui::TextDisabled("Based on");
-			ImGui::SameLine(110);
-			ImGui::Text("%s", data.asset.substr(data.asset.find_last_of('/') + 1).c_str());
-		}
-		ImGui::TextDisabled("Components");
-		ImGui::SameLine(110);
-		ImGui::Text("%d", (int)data.components.size());
-		ImGui::Spacing();
-
-		PropertyAccess access{
-			[&data](const String& name) { return GameObject::ResolveProperty(data.className, data.asset, data.properties, name); },
-			[&data](const String& name)
-			{
-				return std::any_of(data.properties.begin(), data.properties.end(), [&name](const GameObjectProperty& p) { return p.name == name; });
-			},
-			[&data](const GameObjectProperty& prop)
-			{
-				for (auto& p : data.properties)
-					if (p.name == prop.name) { p = prop; return; }
-				data.properties.emplace_back(prop);
-			},
-			[&data](const String& name)
-			{
-				data.properties.erase(std::remove_if(data.properties.begin(), data.properties.end(),
-					[&name](const GameObjectProperty& p) { return p.name == name; }), data.properties.end());
-			},
-			"Reset to the script's default" };
-
-		if (InspectProperties(data.className, access))
-		{
-			GameObjectData::Save(path, data);
-			GameObject::InvalidateAsset(path);
-		}
-
-		ImGui::Spacing();
-		ImGui::TextDisabled("Drag it into the Scene view to add one to the scene.");
-		ImGui::Unindent(10);
-	}
-}
-
 template <>
 class Inspector<Animator>
 {
@@ -440,25 +565,13 @@ public:
 			{
 				ImGui::TableNextColumn();
 
+				ImGui::AlignTextToFramePadding();
 				ImGui::Text("Skeleton");
 
-				if (ImGui::BeginDragDropTarget())
-				{
-					if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("skeleton"))
-					{
-						auto path = (const char*)payload->Data;
-						cmp.SetSkeleton(Resource<Skeleton>(path));
-					}
-
-					ImGui::EndDragDropTarget();
-				}
-
 				ImGui::TableNextColumn();
-				const auto& skeleton = cmp.GetSkeleton();
-				if (const char* path = AssetField("##AssetSkeleton", skeleton ? skeleton.GetPath() : String(), "skeleton", 0))
-				{
-					cmp.SetSkeleton(Resource<Skeleton>(path));
-				}
+				Resource<Skeleton> skeleton = cmp.GetSkeleton();
+				if (ResourceSlot("##Skeleton", skeleton))
+					cmp.SetSkeleton(skeleton);
 
 				ImGui::EndTable();
 			}
@@ -469,37 +582,21 @@ public:
 				{
 					SizeType removedAnim = -1;
 					SizeType index = 0;
-					for (const auto& anim : cmp.GetAnimations())
+					for (; index < cmp.GetAnimations().size(); ++index)
 					{
 						ImGui::TableNextColumn();
-
+						ImGui::AlignTextToFramePadding();
 						ImGui::Text("Animation");
 
-						if (ImGui::BeginDragDropTarget())
-						{
-							if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("animation"))
-							{
-								auto path = (const char*)payload->Data;
-								cmp.SetAnimation(index, Resource<Animation>(path));
-							}
-
-							ImGui::EndDragDropTarget();
-						}
-
 						ImGui::TableNextColumn();
-						if (const char* path = AssetField((String("##AssetAnimation") + std::to_string(index)).c_str(), anim ? anim.GetPath() : String(), "animation", 1))
-						{
-							cmp.SetAnimation(index, Resource<Animation>(path));
-						}
+						const String slotId = std::to_string(index);
+						Resource<Animation> anim = cmp.GetAnimations()[index];
+						if (ResourceSlot(("##Animation" + slotId).c_str(), anim, 1))
+							cmp.SetAnimation(index, anim);
 
 						ImGui::SameLine();
-
-						if (ImGui::Button(ICON_FA_MINUS"##RemoveMaterial"))
-						{
+						if (ImGui::Button((String(ICON_FA_MINUS) + "##RemoveAnimation" + slotId).c_str()))
 							removedAnim = index;
-						}
-
-						index++;
 					}
 
 					if (removedAnim != -1)
@@ -712,17 +809,8 @@ public:
 					}
 
 					ImGui::TableNextColumn();
-					if (const char* path = AssetField("##AssetColliderMesh", cmp.m_mesh ? cmp.m_mesh.GetPath() : String(), "mesh", 1))
-					{
-						cmp.m_mesh = Resource<Mesh>(path);
+					if (ResourceSlot("##ColliderMesh", cmp.m_mesh))
 						cmp.m_isDirty = true;
-					}
-
-					ImGui::SameLine();
-
-					if (ImGui::Button(ICON_FA_MINUS"##RemoveMesh"))
-					{
-					}
 
 					ImGui::EndTable();
 				}
@@ -785,37 +873,21 @@ public:
 			{
 				SizeType removedMesh = -1;
 				SizeType index = 0;
-				for (const auto& mesh : cmp.GetMeshes())
+				for (; index < cmp.GetMeshCount(); ++index)
 				{
 					ImGui::TableNextColumn();
-
+					ImGui::AlignTextToFramePadding();
 					ImGui::Text("Mesh");
 
-					if (ImGui::BeginDragDropTarget())
-					{
-						if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("mesh"))
-						{
-							auto path = (const char*)payload->Data;
-							cmp.SetMesh(index, Resource<Mesh>(path));
-						}
-
-						ImGui::EndDragDropTarget();
-					}
-
 					ImGui::TableNextColumn();
-					if (const char* path = AssetField((String("##AssetMesh") + std::to_string(index)).c_str(), mesh ? mesh.GetPath() : String(), "mesh", 1))
-					{
-						cmp.SetMesh(index, Resource<Mesh>(path));
-					}
-					
-					ImGui::SameLine();
-					
-					if (ImGui::Button(ICON_FA_MINUS"##RemoveMesh"))
-					{
-						removedMesh = index;
-					}
+					const String slotId = std::to_string(index);
+					Resource<Mesh> mesh = cmp.GetMeshes()[index];
+					if (ResourceSlot(("##Mesh" + slotId).c_str(), mesh, 1))
+						cmp.SetMesh(index, mesh);
 
-					index++;
+					ImGui::SameLine();
+					if (ImGui::Button((String(ICON_FA_MINUS) + "##RemoveMesh" + slotId).c_str()))
+						removedMesh = index;
 				}
 
 				if (removedMesh != -1)
@@ -862,48 +934,21 @@ public:
 				{
 					SizeType removedMaterial = -1;
 					SizeType index = 0;
-					for (const auto& material : cmp.GetMaterials())
+					for (; index < cmp.GetMaterialCount(); ++index)
 					{
 						ImGui::TableNextColumn();
-
+						ImGui::AlignTextToFramePadding();
 						ImGui::Text("Material");
-
-						if (ImGui::BeginDragDropTarget())
-						{
-							if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("material"))
-							{
-								auto path = (const char*)payload->Data;
-								cmp.SetMaterial(index, Resource<Material>(path));
-							}
-
-							ImGui::EndDragDropTarget();
-						}
 
 						ImGui::TableNextColumn();
 						const String slotId = std::to_string(index);
-						if (const char* path = AssetField((String("##AssetMaterial") + slotId).c_str(), material.HasReference() ? material.GetPath() : String(), "material", 2))
-						{
-							cmp.SetMaterial(index, Resource<Material>(path));
-						}
+						Resource<Material> material = cmp.GetMaterial(index);
+						if (ResourceSlot(("##Material" + slotId).c_str(), material, 1))
+							cmp.SetMaterial(index, material);
 
 						ImGui::SameLine();
-						Resource<Material> replacement;
-						if (MaterialSlotMenu(slotId.c_str(), material, replacement))
-						{
-							cmp.SetMaterial(index, replacement);
-							SceneUndo::MarkChanged("Inline material");
-						}
-
-						ImGui::SameLine();
-
 						if (ImGui::Button((String(ICON_FA_MINUS) + "##RemoveMaterial" + slotId).c_str()))
-						{
 							removedMaterial = index;
-						}
-
-						InlineMaterialEditor(slotId.c_str(), cmp.GetMaterials()[index]);
-
-						index++;
 					}
 
 					if (removedMaterial != -1)
@@ -1102,13 +1147,14 @@ template <>
 class Inspector<Material>
 {
 public:
-	static bool Inspect(Material& data)
+	// header: false when drawn under a resource slot, which already names it.
+	static bool Inspect(Material& data, bool header = true)
 	{
 		bool changed = false;
 
-		if (ImGui::CollapsingHeader("Material", ImGuiTreeNodeFlags_DefaultOpen))
+		if (!header || ImGui::CollapsingHeader("Material", ImGuiTreeNodeFlags_DefaultOpen))
 		{
-			ImGui::Indent(10);
+			ImGui::Indent(header ? 10.0f : 0.0f);
 
 			if (ImGui::BeginTable("##ShaderTable", 2, ImGuiTableFlags_SizingStretchProp))
 			{
@@ -1128,10 +1174,10 @@ public:
 				}
 
 				ImGui::TableNextColumn();
-				const auto& shader = data.GetShader();
-				if (const char* path = AssetField("##AssetShader", shader ? shader.GetPath() : String(), "shader", 0))
+				Resource<Shader> shader = data.GetShader();
+				if (ResourceSlot("##Shader", shader))
 				{
-					data.SetShader(Resource<Shader>(path));
+					data.SetShader(shader);
 					changed = true;
 				}
 
@@ -1219,31 +1265,147 @@ public:
 				ImGui::EndTable();
 			}
 
-			ImGui::Unindent(10);
+			ImGui::Unindent(header ? 10.0f : 0.0f);
 		}
-		ImGui::Spacing();
-		ImGui::Separator();
-		ImGui::Spacing();
+		if (header)
+		{
+			ImGui::Spacing();
+			ImGui::Separator();
+			ImGui::Spacing();
+		}
 
 		return changed;
 	}
 };
 
-static bool InspectMaterialData(Material& data)
+// A .gameobject asset: the defaults an object placed from it starts with. Script values stay
+// linked, so objects already placed get a changed value unless they set their own; components
+// are copied when an object is placed, so a change to them applies to objects placed from now on.
+static String g_selectedAssetSaved;		// the asset as last saved, to see when it changed
+static bool g_selectedAssetEdited = false;	// a built-in resource in it was edited
+
+template <typename T>
+static bool InspectStoredComponent(ComponentBase& cmp)
 {
-	return Inspector<Material>::Inspect(data);
+	if (cmp.GetTypeId() != Type<T>::Id())
+		return false;
+	Inspector<T>::Inspect(static_cast<T&>(cmp));
+	return true;
+}
+
+static void InspectGameObjectAsset(const String& path)
+{
+	if (g_selectedAssetPath != path)
+	{
+		try
+		{
+			g_selectedAsset = GameObjectData::Load(path);
+			g_selectedAssetPath = path;
+			g_selectedAssetSaved = GameObjectData::ToText(g_selectedAsset);
+			g_selectedAssetEdited = false;
+		}
+		catch (std::exception& e)
+		{
+			ImGui::TextDisabled("Can't read %s: %s", path.c_str(), e.what());
+			return;
+		}
+	}
+
+	auto& data = g_selectedAsset;
+	EditContextScope context({ path, [](const char*) { g_selectedAssetEdited = true; } });
+
+	if (ImGui::CollapsingHeader("GameObject", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent(10);
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextDisabled("Name");
+		ImGui::SameLine(110);
+		ImGui::SetNextItemWidth(-1);
+		ImGui::InputText("##AssetName", &data.name);
+		ImGui::TextDisabled("Class");
+		ImGui::SameLine(110);
+		ImGui::Text("%s", data.className.c_str());
+		if (!data.asset.empty())
+		{
+			ImGui::TextDisabled("Based on");
+			ImGui::SameLine(110);
+			ImGui::Text("%s", data.asset.substr(data.asset.find_last_of('/') + 1).c_str());
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("%s", data.asset.c_str());
+		}
+		ImGui::Spacing();
+
+		PropertyAccess access{
+			[&data](const String& name) { return GameObject::ResolveProperty(data.className, data.asset, data.properties, name); },
+			[&data](const String& name)
+			{
+				return std::any_of(data.properties.begin(), data.properties.end(), [&name](const GameObjectProperty& p) { return p.name == name; });
+			},
+			[&data](const GameObjectProperty& prop)
+			{
+				for (auto& p : data.properties)
+					if (p.name == prop.name) { p = prop; return; }
+				data.properties.emplace_back(prop);
+			},
+			[&data](const String& name)
+			{
+				data.properties.erase(std::remove_if(data.properties.begin(), data.properties.end(),
+					[&name](const GameObjectProperty& p) { return p.name == name; }), data.properties.end());
+			},
+			data.asset.empty() ? "Reset to the script's default" : "Reset to the value it's based on" };
+		InspectProperties(data.className, access);
+		ImGui::Unindent(10);
+	}
+	ImGui::Spacing();
+
+	for (SizeType i = 0; i < data.components.size(); ++i)
+	{
+		ComponentBase& cmp = *data.components[i];
+		ImGui::PushID((int)i);
+		InspectStoredComponent<Transform>(cmp) || InspectStoredComponent<Camera>(cmp) || InspectStoredComponent<Light>(cmp)
+			|| InspectStoredComponent<AudioSource>(cmp) || InspectStoredComponent<AudioListener>(cmp)
+			|| InspectStoredComponent<MeshFilter>(cmp) || InspectStoredComponent<MeshRenderer>(cmp)
+			|| InspectStoredComponent<Animator>(cmp) || InspectStoredComponent<CharacterController>(cmp)
+			|| InspectStoredComponent<Collider>(cmp) || InspectStoredComponent<RigidBody>(cmp) || InspectStoredComponent<Spline>(cmp);
+		ImGui::PopID();
+	}
+	if (data.components.empty())
+		ImGui::TextDisabled("No components saved yet: place one, set it up and save it over this asset.");
+
+	// Save once an edit settles (not every frame of a drag).
+	if (!ImGui::IsAnyItemActive())
+	{
+		const String text = GameObjectData::ToText(data);
+		if (text != g_selectedAssetSaved || g_selectedAssetEdited)
+		{
+			GameObjectData::Save(path, data);
+			GameObject::InvalidateAsset(path);
+			g_selectedAssetSaved = text;
+			g_selectedAssetEdited = false;
+		}
+	}
+
+	ImGui::Spacing();
+	ImGui::TextWrapped("Objects placed from now on start like this. Ones already placed keep their components and get script values they didn't set themselves.");
+	ImGui::TextDisabled("Drag it into the Scene view to place one.");
 }
 
 #define INSPECT_COMPONENT(entity, Component) if (entity.HasComponent<Component>()) Inspector<Component>::Inspect(entity.GetComponent<Component>());
 
 void InspectorView::Initialize()
 {
+	DataEditors()[Type<Material>::Id()] = [](void* data) { return Inspector<Material>::Inspect(*static_cast<Material*>(data), false); };
+	DataEditors()[Type<DataAsset>::Id()] = [](void* data) { return InspectDataAsset(*static_cast<DataAsset*>(data)); };
 }
 
 void InspectorView::Shutdown()
 {
 	g_selectedMaterial = Resource<Material>();
 	g_selectedMaterialPath = "";
+	g_selectedData = Resource<DataAsset>();
+	g_selectedAsset = GameObjectData();
+	g_selectedAssetPath.clear();
+	DataEditors().clear();
 }
 
 void InspectorView::Present(bool& show)
@@ -1267,6 +1429,7 @@ void InspectorView::Present(bool& show)
 		if (entity.IsValid())
 		{
 			GameObjectBase& gameObj = GameObject::Find(Scene::GetCurrent(), entity.GetId());
+			EditContextScope context({ Scene::GetCurrentPath(), [](const char* what) { SceneUndo::MarkChanged(what); } });
 
 			Inspector<GameObjectBase>::Inspect(gameObj);
 			if (entity.IsValid())
@@ -1303,11 +1466,25 @@ void InspectorView::Present(bool& show)
 		if (AssetManager::GetAssetTree().IsValid(nodeId))
 		{
 			const auto& node = AssetManager::GetAssetTree().GetNode(nodeId);
-			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material";
+			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material" || node.data.extension == "data";
 			AssetInspector::Inspect(node.data, ownEditor);
 			if (node.data.extension == "gameobject")
 			{
 				InspectGameObjectAsset(node.data.path);
+			}
+			else if (node.data.extension == "data")
+			{
+				if (!g_selectedData.HasReference() || g_selectedData.GetPath() != node.data.path)
+					g_selectedData = Resource<DataAsset>(node.data.path);
+				if (!g_selectedData)
+					ImGui::TextDisabled("Can't read %s", node.data.path.c_str());
+				else if (ImGui::CollapsingHeader("Data Asset", ImGuiTreeNodeFlags_DefaultOpen))
+				{
+					ImGui::Indent(10);
+					if (InspectDataAsset(g_selectedData.GetData()))
+						g_selectedData.Save(node.data.path);
+					ImGui::Unindent(10);
+				}
 			}
 			else if (node.data.extension == "material")
 			{

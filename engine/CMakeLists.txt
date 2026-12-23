@@ -100,6 +100,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/components/spline.cpp"
 	"src/gauntlet/framework/components/transform.cpp"
 	"src/gauntlet/framework/resources/animation.cpp"
+	"src/gauntlet/framework/resources/data_asset.cpp"
 	"src/gauntlet/framework/resources/material.cpp"
 	"src/gauntlet/framework/resources/mesh.cpp"
 	"src/gauntlet/framework/resources/shader.cpp"

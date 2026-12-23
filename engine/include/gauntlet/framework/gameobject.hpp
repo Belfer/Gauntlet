@@ -75,6 +75,8 @@ struct GameObjectData
 
 	static GameObjectData Load(const String& filepath);
 	static void Save(const String& filepath, const GameObjectData& data);
+	// The object as the JSON it is saved as (without its header or built-in resources), to compare.
+	static String ToText(const GameObjectData& data);
 };
 
 class GameObjectBase

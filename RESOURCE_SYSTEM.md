@@ -299,28 +299,59 @@ without someone at the screen. `--scene <scene>` opens another scene for that ru
 `--object <name>` selects an object in it.
 - Comment headers keep the file's line endings.
 
-**Step 4, inline resources, is done** (branch `claude/resource-view`). A MeshRenderer's material
-slot has a menu (the ⋮ button):
+**Step 4, built-in resources, is done** (branch `claude/resource-view`). Godot calls a resource
+saved inside a scene "built-in", and so does the editor; the code and file format say "inline".
+Every resource field in the inspector works like Godot's resource picker:
 
-- **New inline material** makes an empty material inside the open scene, keeping the slot's shader.
-- **Make inline (a unique copy)** copies the slot's material into the scene under a new id.
-- **Save as file** writes an inline material to `<scene>_<name>.material` next to the scene under the
-  same id, so every reference to it still resolves.
+- The box shows the resource: a file's name, or a built-in one as `Floor (built-in Material)`.
+  Clicking it opens the resource's own values in a panel under it, when its type has an editor
+  (Material and DataAsset do). An empty box opens the picker; assets can be dropped on it.
+- The ▾ menu next to it: **New Material** (built in to the file being edited, keeping the slot's
+  shader), **Quick Load...**, **Edit**, **Make Unique** (a built-in copy for this slot only, with
+  its own id), **Save as File** (moves a built-in one to `<file>_<name>.<ext>` under the same id,
+  so references hold), **Clear**, **Copy** / **Paste**, **Show in Assets** and **Show in Resources**.
+- It is one widget for every type (`ResourceSlot<T>` in `inspector_view.cpp`): materials, meshes,
+  animations, the skeleton, the collider mesh and a material's shader all use it. The New and
+  Make Unique items appear for types whose data is JSON (`ResourceTypeInfo::inlineable` with
+  `saveInline`/`loadInline`); an editor for a type's values is one entry in `DataEditors()`.
+  A new data type gets all of it by registering those, without touching the widget.
 
-An inline material shows as `scene#name` in the slot and opens in place under it; editing it is a
-scene change, with undo and the unsaved-changes mark. .scene and .gameobject files write their inline
-resources in a `"resources"` section after `"meta"`, and load it before their objects. A reference
-to an inline resource whose file isn't open reads just that entry. Saving an object as a
-.gameobject moves the scene's inline resources it uses into the new file, and moving a scene or
-.gameobject in the editor moves its inline resources with it. The self-test checks making,
-saving, reloading by id, restoring for undo, copying, Save as file and renaming the file.
+Built-in resources are made in the file being edited: the open scene for scene objects, the
+.gameobject while one is inspected. Editing one is a change to that file (undo and the
+unsaved-changes mark for a scene). .scene and .gameobject files write them in a `"resources"`
+section after `"meta"`, and load it before their objects. A reference to a built-in resource
+whose file isn't open reads just that entry. Saving an object as a .gameobject moves the scene's
+built-in resources it uses into the new file, and moving a file moves its built-in resources.
+
+**.gameobject assets are edited in the inspector.** Selecting one in Assets shows its name, script
+values and every saved component with the same editors as a scene object, and saves the file once
+an edit settles. Objects placed from it afterwards start like that. Objects already placed keep
+their own components (they were copied when placed) and get script values they didn't set.
+
+**Data assets.** A Wren class that `is DataAsset` declares fields with `#!property`, as a
+GameObject does, and a `.data` file holds values for them (the rest are the declared defaults).
+No entity, components, update or constructor:
+
+```wren
+class SwordData is DataAsset {
+    #!property(type = "float", default = 10)
+    damage { property("damage") }
+}
+var sword = DataAsset.load("[assets]/Data/sword.data")   // a SwordData, or null
+```
+
+Assets > right-click > New Data Asset makes one of a class, and the inspector edits it (class and
+values). DataAsset is a resource type (`framework/resources/data_asset.hpp`) whose data is JSON,
+so it can also be built in to a file. `GauntletEditor --asset-selftest` checks making, saving and
+loading a data asset, `DataAsset.load` from Wren, and building one in; 66 checks in all.
 
 Not done yet:
 
-- Duplicating an object, or pasting it into another scene, shares the scene's inline resources
+- Duplicating an object, or pasting it into another scene, shares the scene's built-in resources
   instead of copying them with new ids.
-- Only material slots have the menu; the inspector makes inline resources in the open scene, not
-  in a .gameobject opened on its own.
+- No component holds a data asset yet, and a GameObject's asset property (`type = "asset", ext =
+  "data"`) stores a path, so it can name a .data file but not a built-in data asset.
+- Save as File picks the file name itself; there is no save dialog to choose one.
 
 ## Build order
 

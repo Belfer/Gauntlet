@@ -62,6 +62,32 @@ class GameObject {
     }
 }
 
+// Data-only assets (.data): a class declares its fields with #!property, as a GameObject does,
+// and each .data file holds values for them; the rest are the declared defaults. No entity, no
+// components, no update, no constructor to write.
+//
+//   class SwordData is DataAsset {
+//       #!property(type = "float", default = 10)
+//       damage { property("damage") }
+//   }
+//   var sword = DataAsset.load("[assets]/Data/sword.data")   // a SwordData, or null
+foreign class DataAssetBase {
+    foreign property(name)
+    foreign path
+    foreign className
+    foreign static load_(path)
+}
+
+class DataAsset {
+    // The value of a field declared with #!property(...): set in the asset, else the default.
+    property(name) { _base.property(name) }
+    path { _base.path }
+
+    static load(path) { DataAssetBase.load_(path) }
+
+    toString { "%(_base.className)(%(path))" }
+}
+
 foreign class Scene {
     construct new() {}
 

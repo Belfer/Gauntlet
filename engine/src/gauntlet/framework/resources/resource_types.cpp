@@ -1,6 +1,7 @@
 #include "gauntlet/framework/resources/resource_types.hpp"
 
 #include "gauntlet/framework/resources/animation.hpp"
+#include "gauntlet/framework/resources/data_asset.hpp"
 #include "gauntlet/framework/resources/material.hpp"
 #include "gauntlet/framework/resources/mesh.hpp"
 #include "gauntlet/framework/resources/shader.hpp"
@@ -44,6 +45,10 @@ void RegisterResourceTypes()
 	material.loadInline = &LoadMaterialInline;
 	ResourceCache::RegisterType(material);
 	ResourceCache::RegisterType(Resource<Shader>::MakeTypeInfo("Shader", { ".shader" }, AssetHeaderKind::COMMENT));
+	ResourceTypeInfo dataAsset = Resource<DataAsset>::MakeTypeInfo("DataAsset", { ".data" }, AssetHeaderKind::JSON, true);
+	dataAsset.saveInline = &SaveDataAssetInline;
+	dataAsset.loadInline = &LoadDataAssetInline;
+	ResourceCache::RegisterType(dataAsset);
 
 	// Our other formats, which carry the header in a "meta" member.
 	AssetRegistry::RegisterExtension(".gameobject", "GameObject", AssetHeaderKind::JSON);

@@ -70,6 +70,10 @@ public:
 	static bool RenderPipeline(const String& className);
 
 	static bool HasError();
+
+	// Compiles and runs [source] as a module of its own; false if it doesn't compile or aborts.
+	// For tools and tests (the editor's self-test), not for game code.
+	static bool Run(const String& moduleName, const String& source);
 	static void ClearError();
 
 	static void BeginModule(const char* moduleName);

@@ -16,6 +16,7 @@
 #include <gauntlet/engine/modules/graphics.hpp>
 
 #include <gauntlet/framework/gameobject.hpp>
+#include <gauntlet/framework/resources/data_asset.hpp>
 
 #include <algorithm>
 #include <cstring>
@@ -348,6 +349,7 @@ static const char* GetAssetIcon(bool isDirectory, const String& extension)
 			{ hashFn("animation"),	ICON_FA_RUNNING },
 			{ hashFn("scene"),		ICON_FA_MAP },
 			{ hashFn("gameobject"),	ICON_FA_CUBES },
+			{ hashFn("data"),		ICON_FA_DATABASE },
 			{ hashFn("wren"),		ICON_FA_CODE },
 			{ hashFn("texture"),	ICON_FA_IMAGE },
 			{ hashFn("shader"),		ICON_FA_YIN_YANG },
@@ -373,6 +375,7 @@ static ImVec4 GetAssetIconColor(bool isDirectory, const String& extension)
 	if (isDirectory)						return ImVec4(0.95f, 0.70f, 0.32f, 1.0f); // amber
 	if (extension == "scene")				return ImVec4(0.98f, 0.55f, 0.25f, 1.0f);
 	if (extension == "gameobject")			return ImVec4(0.45f, 0.75f, 0.98f, 1.0f);
+	if (extension == "data")				return ImVec4(0.70f, 0.85f, 0.95f, 1.0f);
 	if (extension == "wren")				return ImVec4(0.55f, 0.85f, 0.50f, 1.0f);
 	if (extension == "shader")				return ImVec4(0.75f, 0.60f, 0.98f, 1.0f);
 	if (extension == "mesh")				return ImVec4(0.50f, 0.80f, 0.85f, 1.0f);
@@ -689,6 +692,22 @@ static void NewGameObjectAsset(const String& className)
 	GameObjectData::Save(path, data); // the asset watcher picks the new file up
 }
 
+// A new .data asset of a script class that extends DataAsset, with the class's defaults.
+static void NewDataAsset(const String& className)
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/" + className + ".data";
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/" + className + std::to_string(i) + ".data";
+
+	DataAsset data;
+	data.className = className;
+	Resource<DataAsset>::Create(data, className).Save(path); // the asset watcher picks the new file up
+}
+
 void AssetsView::Present(bool& show)
 {
 	static float leftPanelWidth = 200.0f;
@@ -785,6 +804,16 @@ void AssetsView::Present(bool& show)
 			for (const auto& className : GameObject::GetClasses())
 				if (ImGui::MenuItem(className.c_str()))
 					NewGameObjectAsset(className);
+			ImGui::EndMenu();
+		}
+
+		if (ImGui::BeginMenu("New Data Asset"))
+		{
+			for (const auto& className : DataAsset::GetClasses())
+				if (ImGui::MenuItem(className.c_str()))
+					NewDataAsset(className);
+			if (DataAsset::GetClasses().empty())
+				ImGui::TextDisabled("Declare one in a script: class Sword is DataAsset { ... }");
 			ImGui::EndMenu();
 		}
 
