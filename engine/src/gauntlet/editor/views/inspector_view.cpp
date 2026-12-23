@@ -13,6 +13,7 @@
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/inspector.hpp>
+#include <gauntlet/engine/core/json.hpp>
 
 #include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/gameobject.hpp>
@@ -47,6 +48,115 @@ static GameObjectData g_selectedAsset;
 static String g_selectedAssetPath;
 
 static Resource<DataAsset> g_selectedData;
+
+// Overrides of the selected object when it's an instance of a .gameobject (framework/
+// placed_objects.hpp): fields it changes from the asset get a bar in the margin, and right-click
+// puts the asset's value back. Inactive for everything else (assets, objects not from one).
+struct OverrideState
+{
+	bool active = false;
+	EntityId entity = INVALID_ENTITY_ID;
+	JsonDocument doc;
+	String component;	// the component being drawn, by type name
+};
+static OverrideState g_overrides;
+static List<std::pair<String, String>> g_pendingReverts;	// (component, fields), applied after drawing
+static const ImU32 OVERRIDE_COLOR = IM_COL32(66, 150, 250, 255);
+
+static bool IsOverridden(const String& component, std::string_view fields)
+{
+	if (!g_overrides.active)
+		return false;
+	const JsonValue cmp = g_overrides.doc.Root()["components"][component];
+	if (fields.empty())
+		return cmp.Exists();
+	while (true)
+	{
+		const SizeType bar = fields.find('|');
+		if (cmp[fields.substr(0, bar)].Exists())
+			return true;
+		if (bar == std::string_view::npos)
+			return false;
+		fields.remove_prefix(bar + 1);
+	}
+}
+
+static bool IsAddedComponent(const String& component)
+{
+	bool added = false;
+	g_overrides.doc.Root()["added"].ForEachElement([&](JsonValue entry) { added |= entry["type"].GetString() == component; });
+	return g_overrides.active && added;
+}
+
+static void DrawOverrideBar(float top, float bottom)
+{
+	ImGuiWindow* window = ImGui::GetCurrentWindow();
+	window->DrawList->PushClipRect(window->Pos, ImVec2(window->Pos.x + window->Size.x, window->Pos.y + window->Size.y), false);
+	window->DrawList->AddRectFilled(ImVec2(window->Pos.x + 2.0f, top), ImVec2(window->Pos.x + 5.0f, bottom), OVERRIDE_COLOR);
+	window->DrawList->PopClipRect();
+}
+
+// After a field's widgets: marks the row if the instance overrides any of [fields] ("a|b"). [top]
+// is where the row started, for rows of several lines; by default the last item's own line.
+static void MarkOverride(const char* fields, float top = -1.0f)
+{
+	if (!g_overrides.active || !IsOverridden(g_overrides.component, fields))
+		return;
+	const bool rows = top >= 0.0f;
+	const float y0 = rows ? top : ImGui::GetItemRectMin().y;
+	const float y1 = rows ? ImGui::GetCursorScreenPos().y - ImGui::GetStyle().ItemSpacing.y : ImGui::GetItemRectMax().y;
+	DrawOverrideBar(y0, y1);
+
+	ImGuiWindow* window = ImGui::GetCurrentWindow();
+	ImGui::PushID(g_overrides.component.c_str());
+	ImGui::PushID(fields);
+	const bool hovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup)
+		&& ImGui::IsMouseHoveringRect(ImVec2(window->Pos.x, y0), ImVec2(window->Pos.x + window->Size.x, y1), false);
+	if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+		ImGui::OpenPopup("##override");
+	if (hovered && ImGui::GetMousePos().x < window->Pos.x + 10.0f)
+		ImGui::SetTooltip("Overridden in this scene. Right-click to revert to the asset's value.");
+	if (ImGui::BeginPopup("##override"))
+	{
+		ImGui::TextDisabled("Overridden in this scene");
+		if (ImGui::MenuItem(ICON_FA_UNDO "  Revert to asset"))
+			g_pendingReverts.emplace_back(g_overrides.component, fields);
+		ImGui::EndPopup();
+	}
+	ImGui::PopID();
+	ImGui::PopID();
+}
+
+static float RowTop()
+{
+	return ImGui::GetCursorScreenPos().y;
+}
+
+// A component's header: marked when the instance overrides something in it or added it, with
+// right-click to revert the whole component.
+static bool ComponentHeader(const char* label, const char* type)
+{
+	g_overrides.component = type;
+	const bool open = ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen);
+	if (!g_overrides.active)
+		return open;
+	const bool changed = IsOverridden(type, {});
+	const bool added = !changed && IsAddedComponent(type);
+	if (!changed && !added)
+		return open;
+	const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+	DrawOverrideBar(min.y, max.y);
+	const char* note = added ? "added in this scene" : "overridden";
+	const ImVec2 size = ImGui::CalcTextSize(note);
+	ImGui::GetWindowDrawList()->AddText(ImVec2(max.x - size.x - 8.0f, min.y + (max.y - min.y - size.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_TextDisabled), note);
+	if (changed && ImGui::BeginPopupContextItem("##componentOverride"))
+	{
+		if (ImGui::MenuItem(ICON_FA_UNDO "  Revert component to asset"))
+			g_pendingReverts.emplace_back(type, String());
+		ImGui::EndPopup();
+	}
+	return open;
+}
 
 // The inspector's asset reference: see AssetPicker::Field.
 static const char* AssetField(const char* id, const String& path, const char* type, int trailingButtons = 0, const char* empty = "None", bool allowNone = false)
@@ -476,6 +586,51 @@ public:
 				ImGui::Text("%s", asset.substr(asset.find_last_of('/') + 1).c_str());
 				if (ImGui::IsItemHovered())
 					ImGui::SetTooltip("%s", asset.c_str());
+
+				// What this instance changes from its asset, and a way back.
+				if (g_overrides.active)
+				{
+					const JsonValue overrides = g_overrides.doc.Root();
+					String changed, added, removed;
+					List<String> revertable;
+					overrides["components"].ForEachMember([&](std::string_view key, JsonValue) {
+						changed += (changed.empty() ? "" : ", ") + String(key);
+						if (key != "Transform")
+							revertable.emplace_back(key);
+					});
+					overrides["added"].ForEachElement([&](JsonValue entry) { added += (added.empty() ? "" : ", ") + entry["type"].GetString(); });
+					overrides["removed"].ForEachElement([&](JsonValue entry) { removed += (removed.empty() ? "" : ", ") + entry.GetString(); });
+					ImGui::TextDisabled("Overrides");
+					ImGui::SameLine(110);
+					if (changed.empty() && added.empty() && removed.empty())
+						ImGui::TextDisabled("None: it's the asset as it is");
+					else
+					{
+						ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(OVERRIDE_COLOR));
+						ImGui::TextWrapped("%s", changed.empty() ? "No component values" : changed.c_str());
+						ImGui::PopStyleColor();
+					}
+					if (!added.empty())
+					{
+						ImGui::TextDisabled("Added here");
+						ImGui::SameLine(110);
+						ImGui::TextWrapped("%s", added.c_str());
+					}
+					if (!removed.empty())
+					{
+						ImGui::TextDisabled("Removed here");
+						ImGui::SameLine(110);
+						ImGui::TextWrapped("%s", removed.c_str());
+					}
+					if (!revertable.empty())
+					{
+						if (ImGui::Button(ICON_FA_UNDO "  Revert to asset"))
+							for (const String& key : revertable)
+								g_pendingReverts.emplace_back(key, String());
+						if (ImGui::IsItemHovered())
+							ImGui::SetTooltip("Put back the asset's values in every component this object overrides,\nexcept its Transform (where it is in the scene). Right-click a field\nor a component's header to revert just that.");
+					}
+				}
 			}
 
 			PropertyAccess access{
@@ -551,7 +706,7 @@ public:
 
 	static void Inspect(Animator& cmp)
 	{
-		if (ImGui::CollapsingHeader("Animator", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Animator", "Animator"))
 		{
 			ImGui::Indent(10);
 
@@ -563,6 +718,7 @@ public:
 				cmp.SetCurrent((SizeType)curr);
 			}
 			
+			const float skeletonTop = RowTop();
 			if (ImGui::BeginTable("##SkeletonTable", 2, ImGuiTableFlags_SizingStretchProp))
 			{
 				ImGui::TableNextColumn();
@@ -577,9 +733,11 @@ public:
 
 				ImGui::EndTable();
 			}
+			MarkOverride("skeleton", skeletonTop);
 
 			if (ImGui::CollapsingHeader("Animations", ImGuiTreeNodeFlags_DefaultOpen))
 			{
+				const float animationsTop = RowTop();
 				if (ImGui::BeginTable("##AnimationTable", 2, ImGuiTableFlags_SizingStretchProp))
 				{
 					SizeType removedAnim = -1;
@@ -620,6 +778,7 @@ public:
 				{
 					cmp.RemoveAnimation(cmp.GetAnimationCount() - 1);
 				}
+				MarkOverride("animations", animationsTop);
 			}
 
 			ImGui::Unindent(10);
@@ -636,7 +795,7 @@ class Inspector<AudioListener>
 public:
 	static void Inspect(AudioListener& cmp)
 	{
-		if (ImGui::CollapsingHeader("Audio Listener", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Audio Listener", "AudioListener"))
 		{
 			ImGui::Indent(10);
 			// TODO
@@ -654,21 +813,27 @@ class Inspector<AudioSource>
 public:
 	static void Inspect(AudioSource& cmp)
 	{
-		if (ImGui::CollapsingHeader("Audio Source", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Audio Source", "AudioSource"))
 		{
 			ImGui::Indent(10);
 			if (const char* path = AssetField("##AudioClip", cmp.m_clip, "ogg", 0, "No clip", true))
 				cmp.m_clip = path;
+			MarkOverride("clip");
 			ImGui::SliderFloat("Volume", &cmp.m_volume, 0.0f, 1.0f);
+			MarkOverride("volume");
 			ImGui::DragFloat("Pitch", &cmp.m_pitch, 0.01f, 0.05f, 4.0f);
+			MarkOverride("pitch");
 			ImGui::Checkbox("Loop", &cmp.m_loop);
 			ImGui::SameLine();
 			ImGui::Checkbox("Play on start", &cmp.m_playOnStart);
+			MarkOverride("loop|playOnStart");
 			ImGui::Checkbox("Spatial", &cmp.m_spatial);
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 				ImGui::SetTooltip("Fades with distance from the listener and is panned.\nOff: heard the same everywhere (ambience).");
+			MarkOverride("spatial");
 			ImGui::BeginDisabled(!cmp.m_spatial);
 			ImGui::DragFloatRange2("Distance", &cmp.m_minDistance, &cmp.m_maxDistance, 0.1f, 0.0f, 500.0f, "Min %.1f m", "Max %.1f m");
+			MarkOverride("minDistance|maxDistance");
 			ImGui::EndDisabled();
 			ImGui::Unindent(10);
 		}
@@ -684,14 +849,17 @@ class Inspector<Camera>
 public:
 	static void Inspect(Camera& cmp)
 	{
-		if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Camera", "Camera"))
 		{
 			ImGui::Indent(10);
 
 			cmp.m_dirty |= ImGui::DragFloat("Fov", &cmp.m_fov);
+			MarkOverride("fov");
 			//cmp.m_dirty |= ImGui::DragFloat("Aspect", &cmp.m_aspect);
 			cmp.m_dirty |= ImGui::DragFloat("Near", &cmp.m_zNear);
+			MarkOverride("zNear");
 			cmp.m_dirty |= ImGui::DragFloat("Far", &cmp.m_zFar);
+			MarkOverride("zFar");
 
 			ImGui::Unindent(10);
 		}
@@ -707,13 +875,16 @@ class Inspector<CharacterController>
 public:
 	static void Inspect(CharacterController& cmp)
 	{
-		if (ImGui::CollapsingHeader("Character Controller", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Character Controller", "CharacterController"))
 		{
 			ImGui::Indent(10);
 			
 			cmp.m_isDirty |= ImGui::DragFloat3("Offset", &cmp.m_offset[0]);
+			MarkOverride("offset");
 			cmp.m_isDirty |= ImGui::DragFloat("Width", &cmp.m_width);
+			MarkOverride("width");
 			cmp.m_isDirty |= ImGui::DragFloat("Height", &cmp.m_height);
+			MarkOverride("height");
 
 			ImGui::Unindent(10);
 		}
@@ -729,7 +900,7 @@ class Inspector<Collider>
 public:
 	static void Inspect(Collider& cmp)
 	{
-		if (ImGui::CollapsingHeader("Collider", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Collider", "Collider"))
 		{
 			ImGui::Indent(10);
 			
@@ -739,6 +910,7 @@ public:
 				cmp.m_shape = ColliderShape::GetValues()[shapeIdx];
 				cmp.m_isDirty = true;
 			}
+			MarkOverride("shape");
 
 			// Box and mesh colliders can follow the entity's meshes instead of being edited by hand.
 			const bool canFit = cmp.m_shape == ColliderShape::BOX || cmp.m_shape == ColliderShape::MESH;
@@ -747,11 +919,13 @@ public:
 				cmp.m_isDirty |= ImGui::Checkbox("Fit to mesh", &cmp.m_fitToMesh);
 				if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 					ImGui::SetTooltip("Size the collider from this object's meshes, as they're drawn and at its scale.\nA box takes their bounds; a mesh collider their triangles.");
+				MarkOverride("fitToMesh");
 			}
 			const bool fitted = canFit && cmp.m_fitToMesh;
 
 			ImGui::BeginDisabled(fitted);
 			cmp.m_isDirty |= ImGui::DragFloat3("Center", &cmp.m_center[0]);
+			MarkOverride("center");
 			ImGui::EndDisabled();
 
 			switch (cmp.m_shape)
@@ -760,6 +934,7 @@ public:
 			{
 				ImGui::BeginDisabled(fitted);
 				cmp.m_isDirty |= ImGui::DragFloat3("Size", &cmp.m_size[0]);
+				MarkOverride("size");
 				ImGui::EndDisabled();
 				break;
 			}
@@ -767,13 +942,16 @@ public:
 			case ColliderShape::SPHERE:
 			{
 				cmp.m_isDirty |= ImGui::DragFloat("Radius", &cmp.m_radius);
+				MarkOverride("radius");
 				break;
 			}
 
 			case ColliderShape::CAPSULE:
 			{
 				cmp.m_isDirty |= ImGui::DragFloat("Radius", &cmp.m_radius);
+				MarkOverride("radius");
 				cmp.m_isDirty |= ImGui::DragFloat("Height", &cmp.m_height);
+				MarkOverride("height");
 
 				int axisIdx = cmp.m_axis.GetIndex();
 				if (ImGui::Combo("Axis", &axisIdx, ColliderAxis::GetNames().data(), (int)ColliderAxis::GetNames().size()))
@@ -781,6 +959,7 @@ public:
 					cmp.m_axis = ColliderShape::GetValues()[axisIdx];
 					cmp.m_isDirty = true;
 				}
+				MarkOverride("axis");
 				break;
 			}
 
@@ -789,9 +968,12 @@ public:
 				cmp.m_isDirty |= ImGui::Checkbox("Concave", &cmp.m_isConcave);
 				if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 					ImGui::SetTooltip("The exact triangles (static objects only), instead of their convex hull.");
+				MarkOverride("isConcave");
 				if (fitted)
 					break;
 				cmp.m_isDirty |= ImGui::DragFloat3("Scale", &cmp.m_scale[0]);
+				MarkOverride("scale");
+				const float meshTop = RowTop();
 				if (ImGui::BeginTable("##MeshTable", 2, ImGuiTableFlags_SizingStretchProp))
 				{
 					ImGui::TableNextColumn();
@@ -816,6 +998,7 @@ public:
 
 					ImGui::EndTable();
 				}
+				MarkOverride("mesh", meshTop);
 
 				break;
 			}
@@ -835,23 +1018,29 @@ class Inspector<Light>
 public:
 	static void Inspect(Light& cmp)
 	{
-		if (ImGui::CollapsingHeader("Light", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Light", "Light"))
 		{
 			ImGui::Indent(10);
 			
 			ImGui::DragFloat("Intensity", &cmp.m_intensity);
+			MarkOverride("intensity");
 
 			ImGui::DragFloat("Constant", &cmp.m_constant);
+			MarkOverride("constant");
 			ImGui::DragFloat("Linear", &cmp.m_linear);
+			MarkOverride("linear");
 			ImGui::DragFloat("Quadratic", &cmp.m_quadratic);
+			MarkOverride("quadratic");
 
 			ImGui::ColorEdit3("Color", cmp.m_color.data);
+			MarkOverride("color");
 
 			i32 ignore = static_cast<i32>(cmp.m_shadowIgnoreLayers);
 			if (ImGui::InputInt("Shadow Ignore Layers", &ignore, 1, 1, ImGuiInputTextFlags_CharsHexadecimal))
 				cmp.m_shadowIgnoreLayers = static_cast<u32>(ignore);
 			if (ImGui::IsItemHovered())
 				ImGui::SetTooltip("Renderers on any of these layers (a bit mask) cast no shadow from this light");
+			MarkOverride("shadowIgnoreLayers");
 
 			ImGui::Unindent(10);
 		}
@@ -867,10 +1056,11 @@ class Inspector<MeshFilter>
 public:
 	static void Inspect(MeshFilter& cmp)
 	{
-		if (ImGui::CollapsingHeader("Mesh Filter", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Mesh Filter", "MeshFilter"))
 		{
 			ImGui::Indent(10);
 
+			const float meshesTop = RowTop();
 			if (ImGui::BeginTable("##MeshTable", 2, ImGuiTableFlags_SizingStretchProp))
 			{
 				SizeType removedMesh = -1;
@@ -911,6 +1101,7 @@ public:
 			{
 				cmp.RemoveMesh(cmp.GetMeshCount() - 1);
 			}
+			MarkOverride("meshes", meshesTop);
 
 			ImGui::Unindent(10);
 		}
@@ -926,12 +1117,13 @@ class Inspector<MeshRenderer>
 public:
 	static void Inspect(MeshRenderer& cmp)
 	{
-		if (ImGui::CollapsingHeader("Mesh Renderer", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Mesh Renderer", "MeshRenderer"))
 		{
 			ImGui::Indent(10);
 
 			if (ImGui::CollapsingHeader("Materials", ImGuiTreeNodeFlags_DefaultOpen))
 			{
+				const float materialsTop = RowTop();
 				if (ImGui::BeginTable("##MaterialTable", 2, ImGuiTableFlags_SizingStretchProp))
 				{
 					SizeType removedMaterial = -1;
@@ -972,6 +1164,7 @@ public:
 				{
 					cmp.RemoveMaterial(cmp.GetMaterialCount() - 1);
 				}
+				MarkOverride("materials", materialsTop);
 			}
 
 			if (ImGui::CollapsingHeader("Lighting", ImGuiTreeNodeFlags_DefaultOpen))
@@ -981,10 +1174,14 @@ public:
 				{
 					cmp.m_shadowCastingMode = ShadowCastingMode::GetValues()[index];
 				}
+				MarkOverride("shadowCastingMode");
 
 				ImGui::Checkbox("Receive Shadows", &cmp.m_receiveShadows);
+				MarkOverride("receiveShadows");
 				ImGui::Checkbox("Contribute GI", &cmp.m_contributeGI);
+				MarkOverride("contributeGI");
 				ImGui::Checkbox("Receive GI", &cmp.m_receiveGI);
+				MarkOverride("receiveGI");
 			}
 
 			ImGui::Unindent(10);
@@ -1001,7 +1198,7 @@ class Inspector<RigidBody>
 public:
 	static void Inspect(RigidBody& cmp)
 	{
-		if (ImGui::CollapsingHeader("RigidBody", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("RigidBody", "RigidBody"))
 		{
 			ImGui::Indent(10);
 			// TODO
@@ -1019,7 +1216,7 @@ class Inspector<Spline>
 public:
 	static void Inspect(Spline& cmp)
 	{
-		if (ImGui::CollapsingHeader("Spline", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Spline", "Spline"))
 		{
 			ImGui::Indent(10);
 			// TODO
@@ -1107,7 +1304,7 @@ class Inspector<Transform>
 public:
 	static void Inspect(Transform& cmp)
 	{
-		if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
+		if (ComponentHeader("Transform", "Transform"))
 		{
 			ImGui::Indent(10);
 
@@ -1119,8 +1316,11 @@ public:
 			Vec3 scl = cmp.GetScale();
 
 			isChanging |= DrawVec3Control("Position", pos, hasChanged);
+			MarkOverride("position");
 			isChanging |= DrawVec3Control("Rotation", rot, hasChanged);
+			MarkOverride("rotation");
 			isChanging |= DrawVec3Control("Scale", scl, hasChanged, 1.0f);
+			MarkOverride("scale");
 
 			if (!s_transformChanged && isChanging)
 			{
@@ -1135,7 +1335,10 @@ public:
 				//CommandHistory::Add(new TransformChanged(m_currentEntity, g_oldTransform, value));
 			}
 
-			cmp.Set(pos, Quat::Euler(rot.x, rot.y, rot.z), scl);
+			// Only when edited: going through Euler angles every frame would nudge the rotation
+			// (and make it an override of an instance that was only looked at).
+			if (isChanging)
+				cmp.Set(pos, Quat::Euler(rot.x, rot.y, rot.z), scl);
 
 			ImGui::Unindent(10);
 		}
@@ -1440,6 +1643,15 @@ void InspectorView::Present(bool& show)
 			GameObjectBase& gameObj = GameObject::Find(Scene::GetCurrent(), entity.GetId());
 			EditContextScope context({ Scene::GetCurrentPath(), [](const char* what) { SceneUndo::MarkChanged(what); } });
 
+			g_overrides = OverrideState();
+			const String overrides = PlacedObjects::ObjectOverrides(gameObj);
+			if (!overrides.empty())
+			{
+				g_overrides.doc = JsonDocument::Parse(overrides);
+				g_overrides.active = g_overrides.doc.IsValid();
+				g_overrides.entity = entity.GetId();
+			}
+
 			Inspector<GameObjectBase>::Inspect(gameObj);
 			if (entity.IsValid())
 			{
@@ -1463,6 +1675,30 @@ void InspectorView::Present(bool& show)
 					Inspector<Animator>::DebugDraw(trx.GetMatrix(), anim);
 				}
 			}
+
+			// Reverts picked while drawing, applied once nothing is drawing the components.
+			if (!g_pendingReverts.empty())
+			{
+				GameObjectBase* target = GameObject::TryFind(Scene::GetCurrent(), g_overrides.entity);
+				bool reverted = false;
+				for (const auto& [component, fields] : g_pendingReverts)
+				{
+					if (!target)
+						break;
+					if (fields.empty())
+						reverted |= PlacedObjects::Revert(*target, component);
+					for (SizeType start = 0; !fields.empty() && start <= fields.size();)
+					{
+						const SizeType bar = std::min(fields.find('|', start), fields.size());
+						reverted |= PlacedObjects::Revert(*target, component, fields.substr(start, bar - start));
+						start = bar + 1;
+					}
+				}
+				g_pendingReverts.clear();
+				if (reverted)
+					MarkEdited("Revert to asset");
+			}
+			g_overrides = OverrideState();
 		}
 		else
 		{

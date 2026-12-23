@@ -402,14 +402,18 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 	}
 
 	// 4. Scenes keep the objects placed from a .gameobject as the asset plus what they change.
+	// Rewritten only when that changes something, so a converted project is left as it is.
 	for (const AssetRecord& rec : records)
 	{
 		if (rec.path.size() < 6 || rec.path.compare(rec.path.size() - 6, 6, ".scene") != 0)
 			continue;
 		const String text = ReadText(rec.path);
 		PlacedObjects::Stats stats;
-		const String compact = PlacedObjects::Compact(text, &stats);
-		if (stats.instances == 0 || compact == text)
+		// Expanded first, so scenes already kept this way lose overrides that match the asset.
+		const String compact = PlacedObjects::Compact(PlacedObjects::Expand(text), &stats);
+		String plain = text;	// as written, without the line endings a checkout may have added
+		plain.erase(std::remove(plain.begin(), plain.end(), '\r'), plain.end());
+		if (stats.instances == 0 || compact == plain)
 			continue;
 		if (!WriteFileAtomic(rec.path, compact))
 		{

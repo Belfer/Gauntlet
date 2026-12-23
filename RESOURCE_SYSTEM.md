@@ -397,12 +397,28 @@ component type, Wren ones too: `PlacedObjects::Compact` after `Scene::Save` and 
 ids to what cereal would have written. An asset's components are read once and re-read when the
 file changes. `--migrate-assets` converts scenes written before this; Dungeon's 15 scenes hold 306
 instances (most of their objects are placed by hand, not from assets). The self-test checks the overrides kept,
-an asset change reaching instances, added and removed components, the renumbering, and that every
-scene in the project expands and compacts back to itself.
+an asset change reaching instances, added and removed components, the renumbering, that every
+scene in the project expands and compacts back to itself, and reverting a real instance's field
+and component in a loaded scene (106 checks).
 
-Not done yet: the Inspector doesn't mark overridden fields or offer "Revert to asset" per field, and
-a `.gameobject` made from another one still keeps its full components (assets aren't instances of
-each other).
+**In the Inspector**, an instance shows what it overrides:
+
+- A blue bar in the margin marks each overridden field, and a component's header says
+  "overridden" (or "added in this scene").
+- Right-click a marked field for **Revert to asset**, or a header for **Revert component to
+  asset**. Under Script, "Overrides" lists the components it changes and **Revert to asset**
+  reverts all of them except the Transform (where it stands in the scene).
+- Reverting is one undo step. `PlacedObjects::ObjectOverrides(obj)` and
+  `PlacedObjects::Revert(obj, "Light", "intensity")` do the work, on the object's components as
+  cereal writes them.
+- Values are compared as the floats components keep, so `0.2` written by hand in an asset and
+  `0.20000000298023224` written by a component are the same value, not an override.
+  `--migrate-assets` drops such overrides from scenes converted before; it rewrites a scene only
+  when that changes it.
+
+Not done yet: an added component can't be removed, or a removed one restored, from the
+Inspector; script values (`properties`) keep their own reset button. A `.gameobject` made from
+another one still keeps its full components (assets aren't instances of each other).
 
 ## Asset Editor
 

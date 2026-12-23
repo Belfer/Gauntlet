@@ -22,6 +22,8 @@
 //
 // Both work on the JSON text cereal reads and writes, so they cover every component type
 // (Wren ones too) and renumber cereal's polymorphic type and pointer ids to match.
+class GameObjectBase;
+
 class PlacedObjects
 {
 public:
@@ -44,4 +46,12 @@ public:
 	// scene's overrides are taken against the asset as it was, then applied to it as it is.
 	// Returns how many instances the open scene has.
 	static SizeType SaveAsset(const String& path, const std::function<void()>& write);
+
+	// One placed object's overrides as its scene would save them ("{}" when it overrides
+	// nothing), or "" when it isn't an instance of an asset that can be read.
+	static String ObjectOverrides(const GameObjectBase& obj);
+	// Puts the asset's values back: one field of a component (component "Light", field
+	// "intensity"), a whole component (field ""), or every component (component ""). Returns
+	// whether anything changed.
+	static bool Revert(GameObjectBase& obj, const String& component, const String& field = String());
 };

@@ -194,6 +194,45 @@ namespace
 		return nullptr;
 	}
 
+	// Components keep floats, and a hand-written 0.2 is the float a component writes as
+	// 0.20000000298023224: reals are the same when they are the same float. Integers (ids)
+	// compare exactly.
+	bool Same(yyjson_mut_val* a, yyjson_mut_val* b)
+	{
+		if (yyjson_mut_is_num(a) && yyjson_mut_is_num(b))
+		{
+			if (yyjson_mut_is_real(a) || yyjson_mut_is_real(b))
+				return static_cast<f32>(yyjson_mut_get_num(a)) == static_cast<f32>(yyjson_mut_get_num(b));
+			return yyjson_mut_equals(a, b);
+		}
+		if (yyjson_mut_is_obj(a) && yyjson_mut_is_obj(b))
+		{
+			if (yyjson_mut_obj_size(a) != yyjson_mut_obj_size(b))
+				return false;
+			yyjson_mut_obj_iter it = yyjson_mut_obj_iter_with(a);
+			yyjson_mut_val* key;
+			while ((key = yyjson_mut_obj_iter_next(&it)))
+			{
+				yyjson_mut_val* other = yyjson_mut_obj_getn(b, yyjson_mut_get_str(key), yyjson_mut_get_len(key));
+				if (!other || !Same(yyjson_mut_obj_iter_get_val(key), other))
+					return false;
+			}
+			return true;
+		}
+		if (yyjson_mut_is_arr(a) && yyjson_mut_is_arr(b))
+		{
+			if (yyjson_mut_arr_size(a) != yyjson_mut_arr_size(b))
+				return false;
+			yyjson_mut_arr_iter ia = yyjson_mut_arr_iter_with(a), ib = yyjson_mut_arr_iter_with(b);
+			yyjson_mut_val *x, *y;
+			while ((x = yyjson_mut_arr_iter_next(&ia)) && (y = yyjson_mut_arr_iter_next(&ib)))
+				if (!Same(x, y))
+					return false;
+			return true;
+		}
+		return yyjson_mut_equals(a, b);
+	}
+
 	// An object made only of numbers (a vector, quaternion or colour) is one value, like a list.
 	bool IsAtomic(yyjson_mut_val* val)
 	{
@@ -229,7 +268,7 @@ namespace
 				changed = yyjson_mut_val_mut_copy(doc, i);
 			else if (Recurses(b, i))
 				changed = Diff(doc, i, b);
-			else if (!yyjson_mut_equals(i, b))
+			else if (!Same(i, b))
 				changed = yyjson_mut_val_mut_copy(doc, i);
 			if (!changed)
 				continue;
@@ -317,6 +356,59 @@ namespace
 		return (g_assets[path] = std::move(asset)).get();
 	}
 
+	// What [comps] (an object's components) change from [asset]: { components, added, removed }.
+	yyjson_mut_val* BuildOverrides(yyjson_mut_doc* doc, yyjson_mut_val* comps, const Asset& asset)
+	{
+		const List<PlacedComponent> own = Components(comps);
+		yyjson_mut_val* changed = nullptr;
+		yyjson_mut_val* added = nullptr;
+		yyjson_mut_val* removed = nullptr;
+		for (const PlacedComponent& c : own)
+		{
+			const PlacedComponent* base = Find(asset.components, c.key);
+			if (!base || base->type != c.type)
+			{
+				if (!added)
+					added = yyjson_mut_arr(doc);
+				yyjson_mut_val* entry = yyjson_mut_obj(doc);
+				yyjson_mut_obj_add_strncpy(doc, entry, "type", c.type.data(), c.type.size());
+				yyjson_mut_val* data = c.Data();
+				yyjson_mut_obj_add_val(doc, entry, "data", data ? yyjson_mut_val_mut_copy(doc, data) : yyjson_mut_obj(doc));
+				yyjson_mut_arr_append(added, entry);
+				continue;
+			}
+			yyjson_mut_val* mine = c.Data();
+			yyjson_mut_val* theirs = base->Data();
+			yyjson_mut_val* diff = nullptr;
+			if (yyjson_mut_is_obj(mine) && yyjson_mut_is_obj(theirs))
+				diff = Diff(doc, mine, theirs);
+			else if (mine && (!theirs || !Same(mine, theirs)))
+				diff = yyjson_mut_val_mut_copy(doc, mine);
+			if (!diff)
+				continue;
+			if (!changed)
+				changed = yyjson_mut_obj(doc);
+			yyjson_mut_obj_add(changed, yyjson_mut_strncpy(doc, c.key.data(), c.key.size()), diff);
+		}
+		for (const PlacedComponent& base : asset.components)
+		{
+			if (Find(own, base.key))
+				continue;
+			if (!removed)
+				removed = yyjson_mut_arr(doc);
+			yyjson_mut_arr_add_strncpy(doc, removed, base.key.data(), base.key.size());
+		}
+
+		yyjson_mut_val* overrides = yyjson_mut_obj(doc);
+		if (changed)
+			yyjson_mut_obj_add_val(doc, overrides, "components", changed);
+		if (added)
+			yyjson_mut_obj_add_val(doc, overrides, "added", added);
+		if (removed)
+			yyjson_mut_obj_add_val(doc, overrides, "removed", removed);
+		return overrides;
+	}
+
 	// The asset an object was placed from, following its id if the file moved.
 	String AssetPath(yyjson_mut_val* obj)
 	{
@@ -402,53 +494,7 @@ String PlacedObjects::Compact(const String& sceneText, Stats* stats)
 			continue;
 		}
 
-		const List<PlacedComponent> own = Components(comps);
-		yyjson_mut_val* changed = nullptr;
-		yyjson_mut_val* added = nullptr;
-		yyjson_mut_val* removed = nullptr;
-		for (const PlacedComponent& c : own)
-		{
-			const PlacedComponent* base = Find(asset->components, c.key);
-			if (!base || base->type != c.type)
-			{
-				if (!added)
-					added = yyjson_mut_arr(doc);
-				yyjson_mut_val* entry = yyjson_mut_obj(doc);
-				yyjson_mut_obj_add_strncpy(doc, entry, "type", c.type.data(), c.type.size());
-				yyjson_mut_val* data = c.Data();
-				yyjson_mut_obj_add_val(doc, entry, "data", data ? yyjson_mut_val_mut_copy(doc, data) : yyjson_mut_obj(doc));
-				yyjson_mut_arr_append(added, entry);
-				continue;
-			}
-			yyjson_mut_val* mine = c.Data();
-			yyjson_mut_val* theirs = base->Data();
-			yyjson_mut_val* diff = nullptr;
-			if (yyjson_mut_is_obj(mine) && yyjson_mut_is_obj(theirs))
-				diff = Diff(doc, mine, theirs);
-			else if (mine && (!theirs || !yyjson_mut_equals(mine, theirs)))
-				diff = yyjson_mut_val_mut_copy(doc, mine);
-			if (!diff)
-				continue;
-			if (!changed)
-				changed = yyjson_mut_obj(doc);
-			yyjson_mut_obj_add(changed, yyjson_mut_strncpy(doc, c.key.data(), c.key.size()), diff);
-		}
-		for (const PlacedComponent& base : asset->components)
-		{
-			if (Find(own, base.key))
-				continue;
-			if (!removed)
-				removed = yyjson_mut_arr(doc);
-			yyjson_mut_arr_add_strncpy(doc, removed, base.key.data(), base.key.size());
-		}
-
-		yyjson_mut_val* overrides = yyjson_mut_obj(doc);
-		if (changed)
-			yyjson_mut_obj_add_val(doc, overrides, "components", changed);
-		if (added)
-			yyjson_mut_obj_add_val(doc, overrides, "added", added);
-		if (removed)
-			yyjson_mut_obj_add_val(doc, overrides, "removed", removed);
+		yyjson_mut_val* overrides = BuildOverrides(doc, comps, *asset);
 		ReplaceKey(doc, obj, "components", "overrides", overrides);
 		instances++;
 	}
@@ -582,4 +628,110 @@ SizeType PlacedObjects::SaveAsset(const String& path, const std::function<void()
 	GameObject::InvalidateAsset(path);
 	Scene::LoadFromString(snapshot);
 	return count;
+}
+
+namespace
+{
+	// An object's components as cereal writes them, under "gameobject".
+	String ObjectText(const GameObjectBase& obj)
+	{
+		GameObjectData data;
+		data.name = obj.GetName();
+		data.className = obj.GetClassName();
+		for (ComponentBase* cmp : obj.GetEntity().GetComponents())
+			data.components.emplace_back(cmp, [](ComponentBase*) {});
+		return GameObjectData::ToText(data);
+	}
+
+	const Asset* AssetOf(const GameObjectBase& obj)
+	{
+		if (obj.GetAsset().empty())
+			return nullptr;
+		const Asset* asset = LoadAsset(obj.GetAsset());
+		return asset && asset->className == obj.GetClassName() ? asset : nullptr;
+	}
+}
+
+String PlacedObjects::ObjectOverrides(const GameObjectBase& obj)
+{
+	const Asset* asset = AssetOf(obj);
+	if (!asset || !obj.GetEntity().IsValid())
+		return String();
+	MutDoc target;
+	if (!ParseMut(ObjectText(obj), target))
+		return String();
+	std::unordered_map<u64, String> names;
+	NameTypes(target.doc, yyjson_mut_doc_get_root(target.doc), names);
+	yyjson_mut_val* object = yyjson_mut_obj_get(yyjson_mut_doc_get_root(target.doc), "gameobject");
+	yyjson_mut_val* comps = yyjson_mut_is_obj(object) ? yyjson_mut_obj_get(object, "components") : nullptr;
+	if (!yyjson_mut_is_arr(comps))
+		return String();
+	yyjson_mut_doc_set_root(target.doc, BuildOverrides(target.doc, comps, *asset));
+	return Write(target.doc);
+}
+
+bool PlacedObjects::Revert(GameObjectBase& obj, const String& component, const String& field)
+{
+	const Asset* asset = AssetOf(obj);
+	if (!asset || !obj.GetEntity().IsValid())
+		return false;
+	MutDoc target;
+	if (!ParseMut(ObjectText(obj), target))
+		return false;
+	yyjson_mut_doc* doc = target.doc;
+	std::unordered_map<u64, String> names;
+	NameTypes(doc, yyjson_mut_doc_get_root(doc), names);
+	yyjson_mut_val* object = yyjson_mut_obj_get(yyjson_mut_doc_get_root(doc), "gameobject");
+	yyjson_mut_val* comps = yyjson_mut_is_obj(object) ? yyjson_mut_obj_get(object, "components") : nullptr;
+	if (!yyjson_mut_is_arr(comps))
+		return false;
+
+	List<SizeType> changed;
+	const List<PlacedComponent> own = Components(comps);
+	for (SizeType i = 0; i < own.size(); ++i)
+	{
+		const PlacedComponent& c = own[i];
+		if (!component.empty() && c.key != component)
+			continue;
+		const PlacedComponent* base = Find(asset->components, c.key);
+		yyjson_mut_val* mine = c.Data();
+		yyjson_mut_val* theirs = base ? base->Data() : nullptr;
+		if (!theirs || !mine)
+			continue;
+		if (field.empty())
+		{
+			if (Same(mine, theirs))
+				continue;
+			yyjson_mut_obj_put(yyjson_mut_obj_get(c.value, "ptr_wrapper"), yyjson_mut_str(doc, "data"), yyjson_mut_val_mut_copy(doc, theirs));
+		}
+		else
+		{
+			yyjson_mut_val* value = yyjson_mut_obj_getn(theirs, field.data(), field.size());
+			yyjson_mut_val* current = yyjson_mut_obj_getn(mine, field.data(), field.size());
+			if (!value || (current && Same(current, value)))
+				continue;
+			if (current)
+				yyjson_mut_obj_replace(mine, yyjson_mut_strncpy(doc, field.data(), field.size()), yyjson_mut_val_mut_copy(doc, value));
+			else
+				yyjson_mut_obj_add(mine, yyjson_mut_strncpy(doc, field.data(), field.size()), yyjson_mut_val_mut_copy(doc, value));
+		}
+		changed.push_back(i);
+	}
+	if (changed.empty())
+		return false;
+
+	try
+	{
+		const GameObjectData loaded = GameObjectData::FromText(Write(doc));
+		const auto& cmps = obj.GetEntity().GetComponents();
+		for (SizeType i : changed)
+			if (i < cmps.size() && i < loaded.components.size() && loaded.components[i])
+				cmps[i]->Copy(*loaded.components[i]);
+	}
+	catch (std::exception& e)
+	{
+		GAUNTLET_LOGW("Couldn't revert {} to its asset: {}", obj.GetName(), e.what());
+		return false;
+	}
+	return true;
 }

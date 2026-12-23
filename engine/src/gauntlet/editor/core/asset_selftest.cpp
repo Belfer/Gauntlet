@@ -15,6 +15,7 @@
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/framework/components/animator.hpp>
 #include <gauntlet/framework/placed_objects.hpp>
+#include <gauntlet/framework/gameobject.hpp>
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
@@ -429,6 +430,52 @@ namespace
 			stable += stats.missing == 0 && PlacedObjects::Compact(expanded) == PlacedObjects::Compact(text) ? 1 : 0;
 		});
 		Check(stable == scenes, "each of the project's " + std::to_string(scenes) + " scenes (" + std::to_string(instances) + " instances) expands and compacts back to itself");
+
+		// A real instance in a loaded scene: its overrides, and reverting them field by field.
+		const String crypt = "[assets]/Scenes/crypt.scene";
+		if (File::Exists(crypt))
+		{
+			Scene::Load(crypt);
+			// An instance that overrides its Transform and a field of another component.
+			GameObjectBase* instance = nullptr;
+			String component, field;
+			for (GameObjectBase* obj : Scene::GetCurrent().GetGameObjects())
+			{
+				const JsonDocument doc = JsonDocument::Parse(PlacedObjects::ObjectOverrides(*obj));
+				if (!doc.Root()["components"]["Transform"].Exists())
+					continue;
+				doc.Root()["components"].ForEachMember([&](std::string_view key, JsonValue value) {
+					if (key == "Transform" || !component.empty())
+						return;
+					value.ForEachMember([&](std::string_view name, JsonValue) {
+						if (field.empty())
+							field = String(name);
+					});
+					if (!field.empty())
+						component = String(key);
+				});
+				if (!component.empty())
+				{
+					instance = obj;
+					break;
+				}
+			}
+			Check(instance != nullptr, "an instance in a loaded scene reports what it overrides");
+			if (instance)
+			{
+				auto overridden = [&](const String& f) {
+					const JsonDocument doc = JsonDocument::Parse(PlacedObjects::ObjectOverrides(*instance));
+					return f.empty() ? doc.Root()["components"][component].Exists() : doc.Root()["components"][component][f].Exists();
+				};
+				auto transform = [&] { return JsonDocument::Parse(PlacedObjects::ObjectOverrides(*instance)).Root()["components"]["Transform"].Exists(); };
+				const bool one = PlacedObjects::Revert(*instance, component, field);
+				Check(one && !overridden(field) && transform(), "reverting a field (" + component + "." + field + ") puts the asset's value back in it alone");
+				Check(!PlacedObjects::Revert(*instance, component, field), "reverting a field that isn't overridden changes nothing");
+				PlacedObjects::Revert(*instance, component);
+				Check(!overridden("") && transform(), "reverting a component puts all of it back and leaves the others");
+			}
+			Scene::LoadFromString("{\"scene\":{\"gameObjects\":[]}}");	// no objects left for shutdown
+		}
 	}
 
 	void TestFormats()
