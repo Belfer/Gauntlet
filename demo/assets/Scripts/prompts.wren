@@ -12,7 +12,8 @@ class Prompts {
         if (__pads == null) __pads = {
             "interact": "south", "potion": "west", "fury": "north", "smoke": "east",
             "attack": "rt", "dodge": "lt", "pause": "start", "join": "start",
-            "ui_accept": "south", "ui_cancel": "east"
+            "ui_accept": "south", "ui_cancel": "east",
+            "updown": "dpad_v", "leftright": "dpad_h", "retry": "south"
         }
         return __pads
     }
@@ -20,14 +21,18 @@ class Prompts {
         if (__keys == null) __keys = {
             "interact": "E", "potion": "Q", "fury": "F", "smoke": "R",
             "attack": "Left mouse", "dodge": "Right mouse", "pause": "Esc", "join": "Enter",
-            "ui_accept": "Enter", "ui_cancel": "Esc"
+            "ui_accept": "Enter", "ui_cancel": "Esc",
+            "updown": "Up / down", "leftright": "Left / right", "click": "click", "retry": "R"
         }
         return __keys
     }
     static labels(type) {
-        if (type == "playstation") return { "south": "Cross", "east": "Circle", "west": "Square", "north": "Triangle", "rt": "R2", "lt": "L2", "start": "Options" }
-        if (type == "nintendo") return { "south": "A", "east": "B", "west": "X", "north": "Y", "rt": "ZR", "lt": "ZL", "start": "+" }
-        return { "south": "A", "east": "B", "west": "X", "north": "Y", "rt": "RT", "lt": "LT", "start": "Start" }
+        var dpad = { "dpad_v": "Up / down", "dpad_h": "Left / right" }
+        var l = type == "playstation" ? { "south": "Cross", "east": "Circle", "west": "Square", "north": "Triangle", "rt": "R2", "lt": "L2", "start": "Options" } :
+                type == "nintendo" ? { "south": "A", "east": "B", "west": "X", "north": "Y", "rt": "ZR", "lt": "ZL", "start": "+" } :
+                { "south": "A", "east": "B", "west": "X", "north": "Y", "rt": "RT", "lt": "LT", "start": "Start" }
+        for (k in dpad.keys) l[k] = dpad[k]
+        return l
     }
 
     // The device last used for anything: the one prompts follow while one player plays with
@@ -58,8 +63,9 @@ class Prompts {
 
     // The action's prompt on a device, as text: "E", "A", "Cross", "ZR".
     static label(action, device) {
-        if (device < 0) return keys[action]
-        return labels(padType(device))[pads[action]]
+        if (device < 0) return keys[action] != null ? keys[action] : action
+        var l = labels(padType(device))[pads[action]]
+        return l != null ? l : action
     }
     // On the last used device (menus, which any device drives).
     static label(action) { label(action, lastDevice) }
@@ -76,17 +82,19 @@ class Prompts {
         }
     }
     // The glyphs used, by family: pad buttons by position, keys by action (from each font's
-    // character map).
+    // character map). The fonts are one colour, so a d-pad with one arm lit reads as the plain
+    // d-pad: pads show the d-pad for both up / down and left / right, keys two arrow keys.
     static glyphs {
         if (__glyphs == null) __glyphs = {
             "keyboard": {
                 "interact": 0xE05A, "potion": 0xE0B3, "fury": 0xE066, "smoke": 0xE0B9,
                 "attack": 0xE0EB, "dodge": 0xE0EF, "pause": 0xE062, "join": 0xE05E,
-                "ui_accept": 0xE05E, "ui_cancel": 0xE062
+                "ui_accept": 0xE05E, "ui_cancel": 0xE062,
+                "updown": [0xE023, 0xE01D], "leftright": [0xE01F, 0xE021], "click": 0xE0EB, "retry": 0xE0B9
             },
-            "xbox": { "south": 0xE004, "east": 0xE006, "west": 0xE01E, "north": 0xE020, "rt": 0xE04D, "lt": 0xE047, "start": 0xE014 },
-            "playstation": { "south": 0xE04B, "east": 0xE041, "west": 0xE051, "north": 0xE053, "rt": 0xE084, "lt": 0xE07C, "start": 0xE024 },
-            "nintendo": { "south": 0xE004, "east": 0xE006, "west": 0xE018, "north": 0xE01A, "rt": 0xE01E, "lt": 0xE01C, "start": 0xE00E }
+            "xbox": { "south": 0xE004, "east": 0xE006, "west": 0xE01E, "north": 0xE020, "rt": 0xE04D, "lt": 0xE047, "start": 0xE014, "dpad_v": 0xE022, "dpad_h": 0xE022 },
+            "playstation": { "south": 0xE04B, "east": 0xE041, "west": 0xE051, "north": 0xE053, "rt": 0xE084, "lt": 0xE07C, "start": 0xE024, "dpad_v": 0xE055, "dpad_h": 0xE055 },
+            "nintendo": { "south": 0xE004, "east": 0xE006, "west": 0xE018, "north": 0xE01A, "rt": 0xE01E, "lt": 0xE01C, "start": 0xE00E, "dpad_v": 0xE031, "dpad_h": 0xE031 }
         }
         return __glyphs
     }
@@ -95,7 +103,15 @@ class Prompts {
     static init() {
         __fonts = {}
         for (family in glyphs.keys) {
-            var id = UI.iconFont(fontFiles[family], glyphs[family].values.toList)
+            var cps = []
+            for (g in glyphs[family].values) {
+                if (g is List) {
+                    cps.addAll(g)
+                } else {
+                    cps.add(g)
+                }
+            }
+            var id = UI.iconFont(fontFiles[family], cps)
             if (id >= 0) __fonts[family] = id
         }
     }
@@ -106,14 +122,78 @@ class Prompts {
         var family = padType(device)
         var font = __fonts[family]
         if (font == null) return null
-        var cp = glyphs[family][device < 0 ? action : pads[action]]
+        var cp = glyphs[family][device < 0 ? action : (pads[action] != null ? pads[action] : action)]
         return cp == null ? null : [font, cp]
     }
+
+    // A pad to show "on a pad" prompts for: the last used one, else any connected, else an
+    // Xbox-style one (pad 0's family when nothing is plugged in).
+    static anyPad {
+        if (lastDevice >= 0) return lastDevice
+        for (i in 0...Input.maxGamepads) {
+            if (Input.isGamepadConnected(i)) return i
+        }
+        return 0
+    }
+
+    // A line of text with buttons in it, drawn like UI.text (y is the top, align 0 / 1 / 2):
+    // "{ui_accept} to buy" puts the icon of that action on the device (the last used one when
+    // device is null); "{pad:join}" and "{key:join}" name a pad's and the keyboard's. Also
+    // "{updown}", "{leftright}" (d-pad or arrow keys), "{click}" and "{retry}" (R).
+    static hint(text, x, y, size, color, align) { hint(text, x, y, size, color, align, null) }
+    static hint(text, x, y, size, color, align, device) {
+        var dev = device != null ? device : lastDevice
+        var parts = []
+        var rest = text
+        while (rest.count > 0) {
+            var open = rest.indexOf("{")
+            var close = open >= 0 ? rest.indexOf("}", open) : -1
+            if (open < 0 || close < 0) {
+                parts.add(rest)
+                break
+            }
+            if (open > 0) parts.add(rest[0...open])
+            var name = rest[(open + 1)...close]
+            var d = dev
+            if (name.startsWith("pad:")) {
+                name = name[4..-1]
+                d = anyPad
+            } else if (name.startsWith("key:")) {
+                name = name[4..-1]
+                d = Input.keyboardMouse
+            }
+            var i = icon(name, d)
+            parts.add(i != null ? i : label(name, d))
+            rest = close + 1 < rest.count ? rest[(close + 1)..-1] : ""
+        }
+
+        var iconSize = size * 1.4
+        var pad = size * 0.12
+        var width = 0
+        for (part in parts) width = width + (part is String ? UI.textWidth(part, size) : glyphCount(part) * iconSize + pad * 2)
+        var px = align == 1 ? x - width * 0.5 : (align == 2 ? x - width : x)
+        for (part in parts) {
+            if (part is String) {
+                UI.text(part, px, y, size, color, 0)
+                px = px + UI.textWidth(part, size)
+            } else {
+                var cps = part[1] is List ? part[1] : [part[1]]
+                var cx = px + pad + iconSize * 0.5
+                for (cp in cps) {
+                    UI.icon(part[0], cp, cx, y + size * 0.55, iconSize, color)
+                    cx = cx + iconSize
+                }
+                px = px + cps.count * iconSize + pad * 2
+            }
+        }
+    }
+
+    static glyphCount(part) { part[1] is List ? part[1].count : 1 }
 
     // A prompt on its own: the button's icon centred on (x, y), size tall, in color.
     static drawIcon(action, device, x, y, size, color) {
         var i = icon(action, device)
-        if (i != null) return UI.icon(i[0], i[1], x, y, size * 1.25, color)
+        if (i != null && !(i[1] is List)) return UI.icon(i[0], i[1], x, y, size * 1.25, color)
         draw(action, device, x, y, size, color)
     }
 
@@ -121,7 +201,7 @@ class Prompts {
     // colour with the label on it.
     static drawCap(action, device, x, y, size, capColor, inkColor) {
         var i = icon(action, device)
-        if (i != null) return UI.icon(i[0], i[1], x, y, size * 1.45, capColor)
+        if (i != null && !(i[1] is List)) return UI.icon(i[0], i[1], x, y, size * 1.45, capColor)
         UI.rect(x - size * 0.5, y - size * 0.5, size, size, capColor)
         draw(action, device, x, y, size * 0.85, inkColor)
     }

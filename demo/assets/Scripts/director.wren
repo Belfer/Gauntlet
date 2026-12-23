@@ -69,10 +69,8 @@ class Director {
 
     // Menu input: the ui_* actions of the input map, from any device (keys, pads).
     static ui(action) { Input.isActionJustPressed(action) }
-    // Menu prompts for the device last used: "A" / "Cross" / "Enter", "B" / "Circle" / "Esc".
-    static ok { Prompts.label("ui_accept") }
-    static back { Prompts.label("ui_cancel") }
-    static click { Prompts.onPad ? "" : ", or click" }
+    // The buttons that start again after death or victory (a Prompts.hint token line).
+    static again { Prompts.onPad ? "{ui_accept}" : "{ui_accept} or {retry}" }
 
     // A hero fell. With someone still standing they wait to be revived; the run ends when
     // the last one goes down.
@@ -396,7 +394,7 @@ class Director {
         if (dt > 0) __fps = __fps == 0 ? 1 / dt : __fps + (1 / dt - __fps) * Math.min(dt * 2, 1)
         UI.text("%((__fps).round) fps", w * 0.5, tipY + 34, 18, Vec4.new(0.7, 0.9, 0.7, 0.7 * a), 1)
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Up / down to pick, left / right%(click) to change.   %(back): back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        Prompts.hint(Prompts.onPad ? "{updown} pick   {leftright} change   {ui_cancel} back" : "{updown} pick   {leftright} or {click} change   {ui_cancel} back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -420,11 +418,11 @@ class Director {
         if (lost.count > 0) {
             var names = lost.map {|m| m.name }.join(", ")
             UI.text("%(names): the pad was unplugged", w * 0.5, pauseY(pauseItems.count) + 14, 26, Vec4.new(1, 0.55, 0.45, a), 1)
-            UI.text("Plug it back in, or press A / Enter on another device to take over", w * 0.5, pauseY(pauseItems.count) + 50, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            Prompts.hint("Plug it back in, or press {pad:ui_accept} / {key:ui_accept} on another device to take over", w * 0.5, pauseY(pauseItems.count) + 50, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         } else {
-            UI.text("Up / down and %(ok)%(click).   %(back): resume", w * 0.5, pauseY(pauseItems.count) + 20, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            Prompts.hint(Prompts.onPad ? "{updown} and {ui_accept}   {ui_cancel} resume" : "{updown} and {ui_accept}, or {click}   {ui_cancel} resume", w * 0.5, pauseY(pauseItems.count) + 20, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
             if (Players.max > 1 && GameState.party.count < Players.max && !GameState.inTraining) {
-                UI.text("Another player? While playing, press Start on a pad (or Enter on the keyboard) to join", w * 0.5, pauseY(pauseItems.count) + 52, 18, Vec4.new(0.8, 0.6, 1, 0.8 * a), 1)
+                Prompts.hint("Another player? While playing, press {pad:join} on a pad (or {key:join}) to join", w * 0.5, pauseY(pauseItems.count) + 56, 18, Vec4.new(0.8, 0.6, 1, 0.8 * a), 1)
             }
         }
         drawReticle()
@@ -760,8 +758,8 @@ class Director {
             }
         }
         var sd = Prompts.deviceOf(GameState.acting)
-        var hint = sd < 0 ? "W / S choose     Enter or click to buy     E to leave" : "Up / down choose     %(Prompts.label("ui_accept", sd)) to buy     %(Prompts.label("ui_cancel", sd)) to leave"
-        UI.text(hint, UI.width * 0.5, y + h - 36, 18, Vec4.new(0.95, 0.85, 0.7, 0.75 * a), 1)
+        var hint = sd < 0 ? "{updown} choose     {ui_accept} or {click} buy     {interact} leave" : "{updown} choose     {ui_accept} buy     {ui_cancel} leave"
+        Prompts.hint(hint, UI.width * 0.5, y + h - 38, 18, Vec4.new(0.95, 0.85, 0.7, 0.75 * a), 1, sd)
         drawReticle()
     }
 
@@ -1299,7 +1297,7 @@ class Director {
             UI.text(list[i][2], x + 20, y + 31, 15, Vec4.new(0.85, 0.82, 0.78, got ? 0.85 : 0.55), 0)
         }
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Esc, Enter or click: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p), 1)
+        Prompts.hint(Prompts.onPad ? "{ui_cancel} back" : "{ui_cancel}, {ui_accept} or {click} back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p), 1)
         drawReticle()
     }
 
@@ -1387,7 +1385,7 @@ class Director {
             UI.text(subs[i], x + askWidth * 0.5, askY + 52, 17, Vec4.new(c.x, c.y, c.z, a * (on ? 0.9 : 0.5)), 1)
         }
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Left / right and %(ok)%(click).   %(back): back", w * 0.5, askY + 130, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        Prompts.hint(Prompts.onPad ? "{leftright} and {ui_accept}   {ui_cancel} back" : "{leftright} and {ui_accept}, or {click}   {ui_cancel} back", w * 0.5, askY + 130, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -1498,7 +1496,7 @@ class Director {
         if (notes.count > 0) UI.text(notes.join("   |   "), w * 0.5, menuY(items.count) + 24, 18, Vec4.new(0.8, 0.6, 1, 0.7 * a), 1)
 
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Up / down and %(ok)%(click)", w * 0.5, h - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        Prompts.hint(Prompts.onPad ? "{updown} and {ui_accept}" : "{updown} and {ui_accept}, or {click}", w * 0.5, h - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -1582,12 +1580,12 @@ class Director {
         var p = 0.6 + (__clock * 3).sin * 0.3
         if (__askTrain) return drawAskTrain()
         if (coop) {
-            UI.text("Each player: left / right to choose, A or Enter when ready.   B or Esc: back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            Prompts.hint("Each player: {pad:leftright} / {key:leftright} choose,  {pad:ui_accept} / {key:ui_accept} ready   {pad:ui_cancel} / {key:ui_cancel} back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         } else {
-            UI.text((Prompts.onPad ? "Left / right and %(ok).   %(back): back" : "Click a hero, or left / right and Enter.   Esc: back"), w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
+            Prompts.hint(Prompts.onPad ? "{leftright} and {ui_accept}   {ui_cancel} back" : "{click} a hero, or {leftright} and {ui_accept}   {ui_cancel} back", w * 0.5, UI.height - 46, 20, Vec4.new(1, 0.9, 0.8, p * a), 1)
         }
         if (Players.joining && GameState.party.count < Players.max) {
-            UI.text("Another player? Press A on a pad (or Enter on the keyboard) to join", w * 0.5, cardY - 56, 20, Vec4.new(0.8, 0.6, 1, p * a), 1)
+            Prompts.hint("Another player? Press {pad:ui_accept} on a pad (or {key:ui_accept}) to join", w * 0.5, cardY - 58, 20, Vec4.new(0.8, 0.6, 1, p * a), 1)
         }
         drawReticle()
     }
@@ -1970,7 +1968,7 @@ class Director {
         UI.text(GameState.coop ? "THE PARTY HAS FALLEN" : "YOU DIED", UI.width * 0.5, UI.height * 0.4, 64, Vec4.new(0.85, 0.1, 0.08, a), 1)
         if (__t > 1.5) {
             var p = 0.6 + (__clock * 3).sin * 0.3
-            UI.text("Press A, Enter or R to rise again", UI.width * 0.5, UI.height * 0.4 + 80, 24, Vec4.new(1, 0.9, 0.8, p), 1)
+            Prompts.hint("Press %(again) to rise again", UI.width * 0.5, UI.height * 0.4 + 80, 24, Vec4.new(1, 0.9, 0.8, p), 1)
         }
     }
 
@@ -2011,11 +2009,11 @@ class Director {
                 // Before the boss, the story is meant to be played again: dare them to.
                 var pop = Math.min((__t - 2) / 0.4, 1)
                 UI.text(dare[0], w * 0.5, y + 290, 34 + (1 - pop) * 10, Vec4.new(1, 0.8, 0.4, pop), 1)
-                UI.text(dare[1], w * 0.5, y + 334, 24, Vec4.new(1, 0.9, 0.8, p), 1)
-                UI.text("%(back): title screen", w * 0.5, y + 370, 18, Vec4.new(1, 0.9, 0.8, p * 0.6), 1)
+                Prompts.hint(dare[1], w * 0.5, y + 334, 24, Vec4.new(1, 0.9, 0.8, p), 1)
+                Prompts.hint("{ui_cancel} title screen", w * 0.5, y + 374, 18, Vec4.new(1, 0.9, 0.8, p * 0.6), 1)
             } else {
-                UI.text("Press A, Enter or R to play again", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, p), 1)
-                UI.text("%(back): title screen", w * 0.5, y + 326, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
+                Prompts.hint("Press %(again) to play again", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, p), 1)
+                Prompts.hint("{ui_cancel} title screen", w * 0.5, y + 330, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
             }
         }
     }
@@ -2025,7 +2023,7 @@ class Director {
     // the one before the boss run promises what's waiting.
     static playAgainDare {
         if (__trueEnd || GameState.campaign.id != "main" || GameState.demigodSlain) return null
-        if (GameState.ascends) return ["One more run. It won't stay dead this time.", "Press A, Enter or R to face what's waking"]
-        return ["Think that was hard? We dare you to go again.", "Press A, Enter or R for a harder run"]
+        if (GameState.ascends) return ["One more run. It won't stay dead this time.", "Press %(again) to face what's waking"]
+        return ["Think that was hard? We dare you to go again.", "Press %(again) for a harder run"]
     }
 }
