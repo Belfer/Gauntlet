@@ -125,6 +125,7 @@ set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 add_library (gauntlet_net STATIC
 	"src/gauntlet/engine/network/lan_transport.cpp"
 	"src/gauntlet/engine/network/session.cpp"
+	"src/gauntlet/engine/network/input_stream.cpp"
 )
 target_include_directories (gauntlet_net PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries (gauntlet_net PUBLIC sdl2_net)

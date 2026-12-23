@@ -128,8 +128,9 @@ class Input {
     static keyboardMouse { -1 }
     static anyDevice { -2 }
     static noDevice { -3 }
-    // A player on another machine in a network game.
-    static remoteDevice { -4 }
+    // A player on another machine in a network game reads as a device of their own (one per
+    // player slot), fed with what their machine sends; only the host gets it.
+    static isRemote(device) { device <= -16 && device > -24 }
 
     foreign static isActionPressed(action)
     foreign static isActionPressed(action, device)
@@ -228,6 +229,13 @@ class Players {
     foreign static peer(player)
     foreign static isLocal(player)
     foreign static localPeer
+    // The device the player uses on their own machine (for a remote player, what their machine
+    // reported): keyboard and mouse or a pad, for prompts and aiming.
+    foreign static ownerDevice(player)
+    // Where the player aims (a Vec2), set by the game on the player's own machine each frame
+    // and sent to the host with their input.
+    foreign static aim(player)
+    foreign static setAim(player, aim)
 
     // The active players, as Player objects.
     static list {
@@ -246,9 +254,12 @@ class Player {
     isDeviceLost { Players.isDeviceLost(_index) }
     peer { Players.peer(_index) }
     isLocal { Players.isLocal(_index) }
+    ownerDevice { Players.ownerDevice(_index) }
+    aim { Players.aim(_index) }
+    aim=(v) { Players.setAim(_index, v) }
     // Whether this player plays with the keyboard and mouse (aim with the mouse) or a pad (aim with a stick).
-    usesKeyboardMouse { device == Input.keyboardMouse }
-    usesGamepad { device >= 0 }
+    usesKeyboardMouse { ownerDevice == Input.keyboardMouse }
+    usesGamepad { ownerDevice >= 0 }
 
     isActionPressed(action) { Input.isActionPressed(action, device) }
     isActionJustPressed(action) { Input.isActionJustPressed(action, device) }
@@ -258,10 +269,10 @@ class Player {
     getVector(left, right, down, up) { Input.getVector(left, right, down, up, device) }
 
     rumble(low, high, seconds) {
-        if (usesGamepad) Input.rumble(device, low, high, seconds)
+        if (device >= 0) Input.rumble(device, low, high, seconds)
     }
     setPadLight(r, g, b) {
-        if (usesGamepad) Input.setPadLight(device, r, g, b)
+        if (device >= 0) Input.setPadLight(device, r, g, b)
     }
 
     ==(other) { other is Player && other.index == _index }

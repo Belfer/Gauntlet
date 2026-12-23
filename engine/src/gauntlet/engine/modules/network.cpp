@@ -1,6 +1,7 @@
 #include "gauntlet/engine/modules/network.hpp"
 
 #include "gauntlet/engine/network/lan_transport.hpp"
+#include "gauntlet/engine/network/input_stream.hpp"
 #include "gauntlet/engine/core/data.hpp"
 #include "gauntlet/engine/core/input_map.hpp"
 #include "gauntlet/engine/core/log.hpp"
@@ -21,6 +22,12 @@ namespace
 	List<SessionEvent> s_events;
 	String s_lastError;
 	u32 s_appliedRoster = ~0u;
+
+	// Players' input, client to host: game message kind 16 on channel 1, unreliable.
+	constexpr u8 INPUT_KIND = Session::FirstGameKind;
+	constexpr u8 INPUT_CHANNEL = 1;
+	InputStreamWriter s_inputOut;
+	InputStreamReader s_inputIn;
 
 	f32 s_simLoss = 0.0f, s_simLatency = 0.0f, s_simJitter = 0.0f;
 	bool s_overlay = false;
@@ -115,8 +122,82 @@ namespace
 		return s_session && (s_session->GetState() == Session::State::Client || s_session->GetState() == Session::State::Joining);
 	}
 
+	// The input map's actions sorted by name: the order input is sent in (the session checked
+	// both sides have the same names).
+	List<int> ActionOrder()
+	{
+		const auto& actions = InputMap::GetActions();
+		List<int> order(actions.size());
+		for (size_t i = 0; i < order.size(); ++i)
+			order[i] = static_cast<int>(i);
+		std::sort(order.begin(), order.end(), [&](int a, int b) { return actions[a].name < actions[b].name; });
+		return order;
+	}
+
+	// Host: what each client sent, into its players' remote devices.
+	void FeedRemoteInput()
+	{
+		const List<int> order = ActionOrder();
+		const size_t count = order.size();
+		for (int i = 0; i < Players::MAX_PLAYERS; ++i)
+		{
+			if (!Players::IsActive(i) || Players::IsLocal(i))
+			{
+				if (i < InputStreamReader::MaxSlots)
+					s_inputIn.ForgetSlot(i);
+				continue;
+			}
+			RemoteInputState& in = s_inputIn.Get(i);
+			if (!in.known)
+				continue;
+			List<f32> strengths(count, 0.0f);
+			List<u8> pressed(count, 0);
+			for (size_t k = 0; k < count && k < in.strengths.size(); ++k)
+			{
+				strengths[order[k]] = in.strengths[k];
+				pressed[order[k]] = in.pressedSince[k];
+				in.pressedSince[k] = 0;
+			}
+			InputMap::SetRemoteInput(i, strengths, pressed);
+			Players::SetAim(i, Vec2(in.aimX, in.aimY));
+		}
+		InputMap::UpdateRemote();
+	}
+
+	// Client: this frame's input of our players, to the host.
+	void SendLocalInput()
+	{
+		const auto& actions = InputMap::GetActions();
+		const List<int> order = ActionOrder();
+		const NetPeer local = s_session->GetLocalPeer();
+		List<PlayerInputFrame> frames;
+		for (int i = 0; i < Players::MAX_PLAYERS; ++i)
+		{
+			const SessionSlot& slot = s_session->GetSlot(i);
+			if (!Players::IsLocal(i) || !slot.active || slot.peer != local)
+				continue;
+			PlayerInputFrame f;
+			f.slot = static_cast<u8>(i);
+			const int device = Players::GetDevice(i);
+			f.strengths.resize(order.size(), 0.0f);
+			if (device != InputDevice::NONE)
+				for (size_t k = 0; k < order.size(); ++k)
+					f.strengths[k] = InputMap::GetActionStrength(actions[order[k]].name, device);
+			const Vec2 aim = Players::GetAim(i);
+			f.aimX = aim.x;
+			f.aimY = aim.y;
+			frames.push_back(std::move(f));
+		}
+		if (frames.empty())
+			return;
+		const List<u8> bytes = s_inputOut.Write(frames, Transport::MaxMessageSize - 1);
+		s_session->Send(HOST_PEER, INPUT_KIND, INPUT_CHANNEL, Reliability::UnreliableUnordered, bytes.data(), static_cast<u32>(bytes.size()));
+	}
+
 	void GoOffline()
 	{
+		s_inputOut.Reset();
+		s_inputIn.Reset();
 		Players::SetNetworkHooks(nullptr, nullptr);
 		for (int i = 0; i < Players::MAX_PLAYERS; ++i)
 			if (Players::IsActive(i) && !Players::IsLocal(i))
@@ -177,11 +258,12 @@ namespace
 			{
 				// A device another of our players holds (they moved slots) is free once removed above.
 				const int device = Players::FindByDevice(slot.device) >= 0 ? InputDevice::NONE : slot.device;
-				Players::Assign(i, Players::IsLocal(i) ? Players::GetDevice(i) : device, local);
+				const int own = Players::IsLocal(i) ? Players::GetDevice(i) : device;
+				Players::Assign(i, own, local, own);
 			}
 			else
 			{
-				Players::Assign(i, InputDevice::REMOTE, slot.peer);
+				Players::Assign(i, InputDevice::Remote(i), slot.peer, slot.device);
 			}
 		}
 		s_appliedRoster = s_session->GetRosterVersion();
@@ -203,7 +285,7 @@ namespace
 	String DeviceName(int device)
 	{
 		if (device == InputDevice::KEYBOARD_MOUSE) return "keyboard";
-		if (device == InputDevice::REMOTE) return "remote";
+		if (InputDevice::IsRemote(device)) return "remote";
 		if (device == InputDevice::NONE) return "none";
 		if (device >= 0) return "pad " + std::to_string(device);
 		return "?";
@@ -413,7 +495,15 @@ void Network::Poll()
 	for (const auto& e : s_events)
 	{
 		LogEvent(e);
-		if (e.type == SessionEvent::Type::Joined)
+		if (e.type == SessionEvent::Type::Message && e.kind == INPUT_KIND && s_session->IsHost())
+		{
+			const NetPeer from = e.peer;
+			s_inputIn.Read(from, e.data.data(), static_cast<u32>(e.data.size()),
+				[from](int slot) { const SessionSlot& s = s_session->GetSlot(slot); return s.active && s.peer == from; });
+		}
+		else if (e.type == SessionEvent::Type::PeerLeft)
+			s_inputIn.ForgetSender(e.peer);
+		else if (e.type == SessionEvent::Type::Joined)
 			Players::SetLocalPeer(e.peer);
 		else if (e.type == SessionEvent::Type::JoinFailed || e.type == SessionEvent::Type::Disconnected)
 			s_lastError = e.reason;
@@ -428,12 +518,17 @@ void Network::Poll()
 	const bool hasRoster = s_session->IsHost() || (s_session->GetState() == Session::State::Client && !s_session->GetPeers().empty());
 	if (hasRoster && s_session->GetRosterVersion() != s_appliedRoster)
 		ApplyRoster();
+	if (s_session->IsHost())
+		FeedRemoteInput();
 }
 
 void Network::Flush()
 {
-	if (s_session && s_session->IsActive())
-		s_session->Flush();
+	if (!s_session || !s_session->IsActive())
+		return;
+	if (s_session->GetState() == Session::State::Client)
+		SendLocalInput();
+	s_session->Flush();
 }
 
 void Network::SetSimulation(f32 lossPercent, f32 latencyMs, f32 jitterMs)

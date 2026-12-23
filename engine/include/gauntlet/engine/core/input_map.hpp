@@ -14,7 +14,12 @@ namespace InputDevice
 	constexpr int KEYBOARD_MOUSE = -1;
 	constexpr int ANY = -2;   // queries: any device
 	constexpr int NONE = -3;  // e.g. a player whose pad was unplugged
-	constexpr int REMOTE = -4; // a player on another machine (networking): reads nothing here yet
+	// A player on another machine (networking) in player slot s reads as device REMOTE - s
+	// (-16 .. -23): what their machine sent, through the same queries as any device.
+	constexpr int REMOTE = -16;
+	constexpr int Remote(int slot) { return REMOTE - slot; }
+	constexpr bool IsRemote(int device) { return device <= REMOTE && device > REMOTE - 8; }
+	constexpr int RemoteSlot(int device) { return REMOTE - device; }
 	constexpr int COUNT = 1 + 8; // keyboard+mouse and the pads (Input::MAX_GAMEPADS)
 }
 
@@ -123,6 +128,14 @@ public:
 
 	// Called by Input::Poll once the devices are read.
 	static void Update();
+
+	// --- Remote players (networking) ---
+	// What a remote player's machine sent, by action index (GetActions' order): each action's
+	// strength, and which went down since the last UpdateRemote (so a tap shorter than a frame
+	// still shows). UpdateRemote turns it into the player's pressed / just pressed states.
+	static void SetRemoteInput(int slot, const List<f32>& strengths, const List<u8>& pressedSince);
+	static void UpdateRemote();
+	static void ClearRemote(int slot);
 };
 
 // Local players, one per input device: keyboard and mouse is one player, each pad another. A
@@ -163,15 +176,23 @@ public:
 	// --- Networking (see modules/network.hpp) ---
 	// Offline every player is local and belongs to peer 1. In a network game the host decides
 	// which slot is whose, and every machine has the same slots: a player of another machine has
-	// the REMOTE device here.
+	// a remote device here (InputDevice::Remote(slot)), which reads what their machine sends.
 
 	static u32 GetPeer(int player);      // the machine the player plays on (1: the host), 0 if inactive
 	static bool IsLocal(int player);     // active, and plays on this machine
 	static u32 GetLocalPeer();
 	static void SetLocalPeer(u32 peer);  // also moves this machine's players to it
 
+	// The device the player uses on their own machine: for a remote player, the one their
+	// machine reported (keyboard and mouse or a pad: for prompts and aiming); for a local one, GetDevice.
+	static int GetOwnerDevice(int player);
+	// Where the player aims, set by the game on the player's machine each frame (Dungeon: a world
+	// direction on the ground) and sent to the host with their input.
+	static Vec2 GetAim(int player);
+	static void SetAim(int player, Vec2 aim);
+
 	// Puts a player in a slot as the roster says (the joined/left flags follow), or takes them out.
-	static void Assign(int player, int device, u32 peer);
+	static void Assign(int player, int device, u32 peer, int ownerDevice);
 	static void Remove(int player);
 
 	// While a network game runs, joins and leaves go through these first. A hook that returns

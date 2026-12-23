@@ -291,8 +291,9 @@ Player: peer  isLocal
 
 1. `Transport` interface, LAN transport with handshake and reliability, simulated loss, tests — 5–6 days
 2. Network module, frame-loop hooks, command line, join checks, peer and player lists — 3–4 days
-3. Input forwarding for remote players, transform stream — 3–4 days
-4. `#!rpc` attributes, netId and authority, the Wren `network` module — 3–4 days
+3. Input forwarding for remote players — 3–4 days
+4. `#!rpc` attributes, netId and authority, the transform stream, the Wren `network` module — 3–4 days
+   (the transform stream moved here from step 3: it needs objects with the same id everywhere)
 5. Dungeon online: host/join menu, remote heroes, events as RPCs, overlay — 1–2 weeks
 
 About 4–5 weeks.
@@ -344,3 +345,10 @@ About 4–5 weeks.
       `isLocal`, `localPeer`; a client's joins and leaves go to the host), the "Network Transport",
       "Network Port" and "Game Version" settings, `--host`, `--port`, `--join`, `--net-sim`, and an
       ImGui overlay with `--net-overlay` (peers, ping, players, traffic)
+- [x] Phase 1, step 3: input forwarding. Clients send their players' action strengths (a byte each,
+      in action-name order) and aim every frame, unreliable, repeating the last 4 frames
+      (`network/input_stream.hpp`, tested by `gauntlet_input_stream_tests`); the host keeps the
+      newest and remembers presses between its frames, so taps aren't lost. A remote player's device
+      is `InputDevice::Remote(slot)` (-16 - slot): the per-player queries read what their machine sent.
+      `Player.aim` (a Vec2 the game sets on the player's machine), `Player.ownerDevice` (their device
+      at home: `usesKeyboardMouse` / `usesGamepad` use it), `Input.isRemote(device)`

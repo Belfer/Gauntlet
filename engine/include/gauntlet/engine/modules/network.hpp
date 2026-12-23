@@ -7,7 +7,10 @@
 
 // The game's network session (see MULTIPLAYER_PLAN.md): host a game or join one, and keep
 // Players in step with the host's roster, so every machine has the same player slots. A player
-// of another machine has the InputDevice::REMOTE device; Players::IsLocal tells them apart.
+// of another machine has a remote device (InputDevice::Remote(slot)); Players::IsLocal tells
+// them apart. Clients send their players' input and aim every frame; on the host a remote
+// player's device reads it, so the same per-player queries work for everyone. (Any-device
+// queries read only this machine's devices.)
 //
 // Frame loop: Poll() after Input::Poll(), Flush() after the scripts' update. The game leaves on
 // shutdown and script reload, the editor also when play stops.

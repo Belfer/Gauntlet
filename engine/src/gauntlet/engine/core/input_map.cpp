@@ -201,9 +201,19 @@ String InputEvent::Describe() const
 
 // --- The map -------------------------------------------------------------------------
 
-// Per action and device: slot 0 is the keyboard and mouse, 1.. the pads, the last one any device.
+// Per action and device: slot 0 is the keyboard and mouse, 1.. the pads, then any device (this
+// machine's), then the remote players' (networking), one per player slot.
 static constexpr int SLOT_ANY = InputDevice::COUNT;
-static constexpr int SLOTS = InputDevice::COUNT + 1;
+static constexpr int SLOT_REMOTE = InputDevice::COUNT + 1;
+static constexpr int REMOTE_SLOTS = 8;
+static constexpr int SLOTS = SLOT_REMOTE + REMOTE_SLOTS;
+
+struct RemoteTarget
+{
+	List<f32> strengths;
+	List<u8> pressedSince;
+};
+static RemoteTarget s_remote[REMOTE_SLOTS];
 
 struct ActionState
 {
@@ -246,6 +256,7 @@ static int Slot(int device)
 	if (device == InputDevice::ANY) return SLOT_ANY;
 	if (device == InputDevice::KEYBOARD_MOUSE) return 0;
 	if (device >= 0 && device < Input::MAX_GAMEPADS) return 1 + device;
+	if (InputDevice::IsRemote(device)) return SLOT_REMOTE + InputDevice::RemoteSlot(device);
 	return -1;
 }
 
@@ -572,6 +583,62 @@ void InputMap::Update()
 	}
 }
 
+void InputMap::SetRemoteInput(int slot, const List<f32>& strengths, const List<u8>& pressedSince)
+{
+	if (slot < 0 || slot >= REMOTE_SLOTS)
+		return;
+	RemoteTarget& t = s_remote[slot];
+	t.strengths = strengths;
+	t.pressedSince.resize(strengths.size(), 0);
+	for (size_t i = 0; i < pressedSince.size() && i < t.pressedSince.size(); ++i)
+		t.pressedSince[i] |= pressedSince[i];
+}
+
+void InputMap::UpdateRemote()
+{
+	for (int r = 0; r < REMOTE_SLOTS; ++r)
+	{
+		RemoteTarget& t = s_remote[r];
+		const int idx = SLOT_REMOTE + r;
+		for (size_t i = 0; i < s_states.size(); ++i)
+		{
+			ActionState& state = s_states[i];
+			state.prev[idx] = state.pressed[idx];
+			const f32 target = i < t.strengths.size() ? t.strengths[i] : 0.0f;
+			u8* since = i < t.pressedSince.size() ? &t.pressedSince[i] : nullptr;
+			if (since && *since && !state.prev[idx])
+			{
+				// A press that may already be over: shown for this frame at least.
+				state.pressed[idx] = true;
+				state.strength[idx] = target > 0.0f ? target : 1.0f;
+				*since = 0;
+			}
+			else if (since && *since)
+			{
+				// Released and pressed again between two frames: up for one frame, then down.
+				state.pressed[idx] = false;
+				state.strength[idx] = 0.0f;
+			}
+			else
+			{
+				state.pressed[idx] = target > 0.0f;
+				state.strength[idx] = target;
+			}
+			state.raw[idx] = state.strength[idx];
+		}
+	}
+}
+
+void InputMap::ClearRemote(int slot)
+{
+	if (slot < 0 || slot >= REMOTE_SLOTS)
+		return;
+	s_remote[slot] = RemoteTarget{};
+	const int idx = SLOT_REMOTE + slot;
+	for (auto& state : s_states)
+		state.raw[idx] = state.strength[idx] = 0.0f, state.pressed[idx] = state.prev[idx] = false;
+}
+
 bool InputMap::IsActionPressed(const String& action, int device)
 {
 	const ActionState* s = FindState(action);
@@ -644,6 +711,8 @@ struct PlayerSlot
 	int device = InputDevice::NONE;
 	int lostPad = -1;          // the pad a player lost, to give it back when it returns
 	u32 peer = 1;              // the machine the player plays on
+	int ownerDevice = InputDevice::NONE; // a remote player's device on their machine
+	Vec2 aim = Vec2(0.0f, 0.0f);
 	bool joined = false, left = false, lost = false, restored = false;              // this frame
 	bool joinedNext = false, leftNext = false, lostNext = false, restoredNext = false; // next frame
 };
@@ -701,6 +770,7 @@ int Players::Join(int device)
 		p.device = device;
 		p.lostPad = -1;
 		p.peer = s_localPeer;
+		p.aim = Vec2(0.0f, 0.0f);
 		p.joinedNext = true;
 		return i;
 	}
@@ -721,6 +791,8 @@ void Players::Remove(int player)
 	if (!IsActive(player))
 		return;
 	PlayerSlot& p = s_players[player];
+	if (InputDevice::IsRemote(p.device))
+		InputMap::ClearRemote(InputDevice::RemoteSlot(p.device));
 	p.active = false;
 	p.device = InputDevice::NONE;
 	p.lostPad = -1;
@@ -734,23 +806,40 @@ void Players::LeaveAll()
 }
 
 u32 Players::GetPeer(int player) { return IsActive(player) ? s_players[player].peer : 0; }
-bool Players::IsLocal(int player) { return IsActive(player) && s_players[player].device != InputDevice::REMOTE; }
+bool Players::IsLocal(int player) { return IsActive(player) && !InputDevice::IsRemote(s_players[player].device); }
+
+int Players::GetOwnerDevice(int player)
+{
+	if (!IsActive(player))
+		return InputDevice::NONE;
+	const PlayerSlot& p = s_players[player];
+	return InputDevice::IsRemote(p.device) ? p.ownerDevice : p.device;
+}
+
+Vec2 Players::GetAim(int player) { return IsActive(player) ? s_players[player].aim : Vec2(0.0f, 0.0f); }
+
+void Players::SetAim(int player, Vec2 aim)
+{
+	if (IsActive(player))
+		s_players[player].aim = aim;
+}
 u32 Players::GetLocalPeer() { return s_localPeer; }
 
 void Players::SetLocalPeer(u32 peer)
 {
 	for (auto& p : s_players)
-		if (p.active && p.device != InputDevice::REMOTE)
+		if (p.active && !InputDevice::IsRemote(p.device))
 			p.peer = peer;
 	s_localPeer = peer;
 }
 
-void Players::Assign(int player, int device, u32 peer)
+void Players::Assign(int player, int device, u32 peer, int ownerDevice)
 {
 	if (!ValidPlayer(player))
 		return;
 	PlayerSlot& p = s_players[player];
-	const bool same = p.active && p.peer == peer && (device == InputDevice::REMOTE) == (p.device == InputDevice::REMOTE);
+	const bool same = p.active && p.peer == peer && InputDevice::IsRemote(device) == InputDevice::IsRemote(p.device);
+	p.ownerDevice = ownerDevice;
 	if (same)
 		return; // already theirs: keep the device (a pad that was swapped here stays swapped)
 	if (p.active)
@@ -759,6 +848,7 @@ void Players::Assign(int player, int device, u32 peer)
 	p.device = device;
 	p.lostPad = -1;
 	p.peer = peer;
+	p.aim = Vec2(0.0f, 0.0f);
 	p.joinedNext = true;
 }
 
@@ -854,6 +944,8 @@ void InputMap::LoadProject()
 	for (auto& p : s_players)
 		p = PlayerSlot{};
 	s_localPeer = 1;
+	for (int i = 0; i < REMOTE_SLOTS; ++i)
+		ClearRemote(i);
 	s_joining = false;
 	s_joinAction = "ui_accept";
 }

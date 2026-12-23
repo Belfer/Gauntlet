@@ -1485,6 +1485,9 @@ void Script::BindApi()
 			Script::BindCFunction(true, "peer(_)", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, static_cast<i32>(Players::GetPeer(ScriptArg<i32>::Get(vm, 1)))); });
 			Script::BindCFunction(true, "isLocal(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::IsLocal(ScriptArg<i32>::Get(vm, 1))); });
 			Script::BindCFunction(true, "localPeer", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, static_cast<i32>(Players::GetLocalPeer())); });
+			Script::BindCFunction(true, "ownerDevice(_)", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::GetOwnerDevice(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "aim(_)", [](WrenVM* vm) { ScriptArg<Vec2>::Set(vm, 0, Players::GetAim(ScriptArg<i32>::Get(vm, 1))); });
+			Script::BindCFunction(true, "setAim(_,_)", [](WrenVM* vm) { Players::SetAim(ScriptArg<i32>::Get(vm, 1), ScriptArg<Vec2>::Get(vm, 2)); });
 		}
 		Script::EndClass();
 

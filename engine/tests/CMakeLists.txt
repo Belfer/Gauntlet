@@ -15,3 +15,6 @@ add_test (NAME transport COMMAND gauntlet_net_tests)
 
 gauntlet_add_test (gauntlet_session_tests "session_tests.cpp")
 add_test (NAME session COMMAND gauntlet_session_tests)
+
+gauntlet_add_test (gauntlet_input_stream_tests "input_stream_tests.cpp")
+add_test (NAME input_stream COMMAND gauntlet_input_stream_tests)
