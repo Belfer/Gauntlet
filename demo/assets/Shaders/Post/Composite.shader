@@ -1,9 +1,12 @@
 // meta: {"format":2,"uuid":"111ea3e8-54c8-4a24-b57b-2a0f929392c8","type":"Shader","version":1}
-// The last pass of ForwardPipeline: bloom, tonemap, vignette, the gloom of the Deep, and an
-// outline around the renderers in the outline mask.
+// The last pass of ForwardPipeline: ambient occlusion, bloom, tonemap, vignette, the gloom of the Deep, a colour
+// tint (a blood moon's red), and an outline around the renderers in the outline mask.
 #pragma property Source texture black
 #pragma property Bloom texture black
 #pragma property OutlineMask texture black
+#pragma property Occlusion texture white
+#pragma property OcclusionStrength float 0 range(0, 1)
+#pragma property DebugView float 0 range(0, 2)
 #pragma property Exposure float 1.3 range(0.2, 4)
 #pragma property BloomIntensity float 0.9 range(0, 3)
 #pragma property Vignette float 0.35 range(0, 1)
@@ -12,6 +15,7 @@
 #pragma property Gloom float 0 range(0, 1)
 #pragma property GloomRadius float 0.3 range(0.05, 1)
 #pragma property GloomFocus color (0.5, 0.5, 1.78, 0)
+#pragma property Tint color (1, 1, 1, 0)
 
 #ifdef VERTEX
 out vec2 Frag_UV;
@@ -57,7 +61,12 @@ float Outline()
 
 void main()
 {
-    vec3 hdr = texture(Source, Frag_UV).rgb + texture(Bloom, Frag_UV).rgb * BloomIntensity;
+    // Ambient occlusion darkens corners and the feet of walls; what glows (torches, lava, spells)
+    // is its own light and keeps it.
+    vec3 scene = texture(Source, Frag_UV).rgb;
+    float glow = smoothstep(0.9, 2.5, dot(scene, vec3(0.299, 0.587, 0.114)));
+    float ao = mix(1.0, texture(Occlusion, Frag_UV).r, OcclusionStrength * (1.0 - glow));
+    vec3 hdr = scene * ao + texture(Bloom, Frag_UV).rgb * BloomIntensity;
     vec3 color = pow(Tonemap(hdr * Exposure), vec3(1.0 / 2.2));
 
     vec2 d = Frag_UV - 0.5;
@@ -72,8 +81,17 @@ void main()
     color *= mix(1.0, 0.06 + 0.94 * keep, Gloom);
     color = mix(color, color * vec3(0.82, 0.88, 1.12), Gloom * (1.0 - near) * 0.6);
 
+    // Tint: the picture multiplied by Tint.rgb, as much as Tint.a, more towards the edges.
+    float edge = smoothstep(0.05, 0.5, dot(d, d) * 2.0);
+    color = mix(color, color * Tint.rgb, Tint.a * (0.6 + 0.4 * edge));
+
     float pulse = 0.75 + 0.25 * sin(FrameParams.x * 5.0);
     color = mix(color, OutlineColor.rgb, Outline() * OutlineColor.a * pulse);
+
+    // Debug views (ForwardPipeline.debugView): 1 the ambient occlusion, 2 the normals it rebuilt
+    // from depth (both in Occlusion).
+    if (DebugView > 0.5)
+        color = texture(Occlusion, Frag_UV).rgb;
 
     Out_Color = vec4(color, 1.0);
 }

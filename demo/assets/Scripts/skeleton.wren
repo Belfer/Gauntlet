@@ -1,14 +1,18 @@
 import "random" for Random
 import "core" for Time
 import "device" for Input, Key
-import "math" for Math, Vec3, Quat, Mat4
-import "physics" for Physics, CollisionFlags
+import "math" for Math, Vec3, Vec4, Quat, Mat4
+import "physics" for Physics, CollisionFlags, Navigation
 import "framework" for GameObject, Transform, Camera, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
+import "graphics" for Particles
 import "enemy" for Enemy, EnemyState
 import "player" for Player, PlayerState
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "interactables" for Pickup
+import "director" for Director
+import "achievements" for Achievements
+import "waves" for Waves
 
 class Skeleton is Enemy {
     // A base for other game objects: not listed in the editor's Add menu.
@@ -32,7 +36,56 @@ class Skeleton is Enemy {
     // Gold dropped on death.
     loot { 1 }
 
+    // Raised by a bone pile or a necromancer: nothing in its pockets.
+    barren { _barren == true }
+    barren=(v) { _barren = v }
+
+    // An elite (Waves.raiseElite): a glow in its trait's colour and one trait. hasted: 40%
+    // faster; vampiric: every blow it lands heals it; splitting: two minions burst out of it
+    // when it falls; warded: blows glance off until three of them have broken the ward. It
+    // carries three more coins.
+    elite { _elite }
+    static eliteTraits { ["hasted", "vampiric", "splitting", "warded"] }
+    static eliteColor(trait) {
+        if (trait == "hasted") return Vec4.new(1, 0.85, 0.2, 1)
+        if (trait == "vampiric") return Vec4.new(1, 0.15, 0.2, 1)
+        if (trait == "splitting") return Vec4.new(0.45, 1, 0.35, 1)
+        return Vec4.new(0.4, 0.7, 1, 1)
+    }
+    // Who can be made one: vampiric needs blows of its own to land.
+    canBeElite(trait) { trait != "vampiric" || this is SkeletonMelee }
+
+    makeElite(trait) {
+        _elite = trait
+        if (trait == "hasted") speedScale = 1.4
+        if (trait == "warded") _ward = 3
+    }
+
+    // A vampiric elite drinks from a blow it landed.
+    drink(dmg) {
+        if (_elite != "vampiric" || health <= 0) return
+        health = Math.min(maxHealth, health + dmg * 1.5)
+        Fx.heal(transform.position + Vec3.up * 0.8)
+        Fx.number(transform.position + Vec3.up * 0.4, "+%((dmg * 1.5).round)", Vec3.new(1, 0.35, 0.35))
+    }
+
     getHit(dir, dmg) {
+        // The ward takes the blow instead, until it breaks.
+        if (_ward != null && _ward > 0 && health > 0 && state != EnemyState.dead) {
+            _ward = _ward - 1
+            flash()
+            var c = transform.position + Vec3.up * 1.1
+            Sfx.at("block", c, 0.8, 1.3)
+            Fx.sparks(c, Vec3.new(-dir.x, 0.3, -dir.z))
+            Fx.number(transform.position, _ward > 0 ? "warded" : "ward broken", Vec3.new(0.5, 0.75, 1))
+            if (_ward == 0) {
+                Fx.spellBurst(c)
+                Sfx.at("spell_hit", c, 0.8, 1.4)
+                Fx.shake(0.06)
+            }
+            if (target == null) target = GameState.nearestHero(transform.position)
+            return true
+        }
         if (super.getHit(dir, dmg)) {
             controller.applyImpulse(Vec3.new(dir.x, 0, dir.z) * 10)
 
@@ -43,7 +96,13 @@ class Skeleton is Enemy {
             } else {
                 _timer = 4.0
                 state = EnemyState.dead
-                Pickup.burst(transform.position + Vec3.up, transform.position.y, loot, 0)
+                // The Bone Charm from the merchant shakes one more coin loose.
+                if (keybearer) dropKey()
+                // Under a blood moon, twice the coins.
+                var coins = barren ? 0 : (loot + (GameState.boneCharm ? 1 : 0) + (_elite != null ? 3 : 0)) * (GameState.bloodMoon ? 2 : 1)
+                if (_elite == "splitting") split()
+                var at = fellAt != null ? fellAt : transform.position
+                Pickup.burst(at + Vec3.up, at.y, coins, 0)
             }
 
             return true
@@ -69,6 +128,37 @@ class Skeleton is Enemy {
         }
     }
 
+    // The way towards goal along the navigation mesh, as a flat unit direction: the path is asked
+    // for a couple of times a second (or when the goal moves), and followed corner by corner.
+    // Without a mesh (or a way), it heads straight at the goal.
+    steerTo(goal) {
+        var pos = transform.position
+        _pathTimer = (_pathTimer == null ? 0 : _pathTimer) - Time.deltaTime
+        if (_path == null || _pathTimer <= 0 || (_pathGoal - goal).magnitude > 1.5) {
+            _pathTimer = 0.4 + __rng.float() * 0.2 // spread the skeletons' requests over frames
+            _pathGoal = goal
+            _path = Navigation.findPath(pos, goal)
+            _pathIndex = 1 // the first point is where it stands
+        }
+        while (_pathIndex < _path.count) {
+            var d = _path[_pathIndex] - pos
+            d.y = 0
+            if (d.magnitude > 0.5) break
+            _pathIndex = _pathIndex + 1
+        }
+        var next = _pathIndex < _path.count ? _path[_pathIndex] : goal
+        var dir = next - pos
+        dir.y = 0
+        return dir.magnitude > 0.05 ? dir.normalized : Vec3.new(0, 0, 0)
+    }
+
+    // A reachable spot a few metres away to wander to, or a random heading without a mesh.
+    pickRoam() {
+        _roamGoal = Navigation.randomPoint(transform.position, 5)
+        _path = null
+        move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
+    }
+
     faceTarget() {
         if (target != null) {
             var d = target.transform.position - transform.position
@@ -84,9 +174,7 @@ class Skeleton is Enemy {
             _timer = __rng.float()
 
             state = __rng.int(EnemyState.idle, EnemyState.roaming + 1)
-            if (state == EnemyState.roaming) {
-                move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
-            }
+            if (state == EnemyState.roaming) pickRoam()
          }
          // A player who walks up gets noticed even while idling.
          super.update_roaming()
@@ -104,8 +192,14 @@ class Skeleton is Enemy {
                 move = Vec3.new(0, 0, 0)
 
             } else if (state == EnemyState.roaming) {
-                move = Vec3.new(1 - __rng.float() * 2, 0, 1 - __rng.float() * 2).normalized
+                pickRoam()
             }
+        }
+
+        if (state == EnemyState.roaming && _roamGoal != null) {
+            var left = _roamGoal - transform.position
+            left.y = 0
+            move = left.magnitude > 0.5 ? steerTo(_roamGoal) : Vec3.new(0, 0, 0)
         }
 
         alignToMove()
@@ -114,10 +208,7 @@ class Skeleton is Enemy {
     update_seeking() {
         super.update_seeking()
 
-        if (target != null) {
-            move = (target.transform.position - transform.position).normalized
-            move.y = 0
-        }
+        if (target != null) move = steerTo(target.transform.position)
 
         alignToMove()
     }
@@ -148,8 +239,37 @@ class Skeleton is Enemy {
         }
     }
 
+    // Carries the key to the level's gold chest (Waves.placeLockedChest): it glows, with the key
+    // turning over its head, and drops it when it falls.
+    keybearer { _keyMark != null }
+    giveKey() {
+        if (_keyMark == null) _keyMark = GameObject.load("[assets]/GameObjects/Props/KeyMark.gameobject")
+    }
+
+    dropKey() {
+        var pos = fellAt != null ? fellAt : transform.position
+        Pickup.spawn("key", pos + Vec3.up * 1.2, Vec3.new(0, 6, 0), pos.y)
+        Fx.gold(pos + Vec3.up * 1.5)
+        _keyMark.destroy()
+        _keyMark = null
+    }
+
+    // A splitting elite comes apart into two minions as it falls.
+    split() {
+        var at = transform.position
+        for (i in 0...2) {
+            var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+            obj.transform.position = Waves.spotNear(at)
+            obj.target = GameState.nearestHero(at)
+            obj.barren = true
+            Fx.death(obj.transform.position)
+        }
+        Sfx.at("bones", at, 1, 0.7)
+    }
+
     onDeath() {
         System.print(isBoss ? "Boss %(name) defeated" : "%(name) defeated")
+        if (_keyMark != null) _keyMark.destroy()
         onRemoved()
         destroy()
     }
@@ -179,6 +299,23 @@ class Skeleton is Enemy {
 
     update() {
         super.update()
+        if (_keyMark != null && isValid) {
+            var t = Time.time
+            _keyMark.transform.position = transform.position + Vec3.up * (2.75 + (t * 3).sin * 0.08)
+            _keyMark.transform.rotation = Quat.euler(0, t * 120, 0) * Quat.euler(0, 0, 90)
+            _keyMark.meshRenderer.highlight = Vec4.new(1, 0.82, 0.35, 0.55 + (t * 4).sin * 0.15)
+            meshRenderer.highlight = Vec4.new(0.6, 0.85, 1, 0.18 + (t * 4).sin * 0.06)
+        } else if (_elite != null && isValid && health > 0 && !flashing) {
+            var t = Time.time
+            var c = Skeleton.eliteColor(_elite)
+            var warded = _ward != null && _ward > 0
+            var a = (_elite == "warded" && !warded ? 0.1 : 0.26) + (t * 5).sin * 0.08
+            meshRenderer.highlight = Vec4.new(c.x, c.y, c.z, a)
+            if (Fx.rng.float() < Time.deltaTime * (warded ? 10 : 5) * Fx.particleScale) {
+                var p = transform.position + Vec3.new(Fx.rng.float(-0.5, 0.5), Fx.rng.float(0.3, 1.9), Fx.rng.float(-0.5, 0.5))
+                Fx.glow(p, c, 1)
+            }
+        }
     }
 }
 
@@ -205,9 +342,14 @@ class SkeletonMage is Skeleton {
 
         if (newState == EnemyState.attack) {
             _cast = false
-            Sfx.at("spell_cast", transform.position, 0.6)
+            castSound()
         }
     }
+
+    // What it wears and carries (the variants swap them): a hat on its head (or none) and a
+    // staff in its right hand.
+    hatFile { "[assets]/GameObjects/Skeletons/Hat.gameobject" }
+    staffFile { "[assets]/GameObjects/Skeletons/Staff.gameobject" }
 
     start() {
         super.start()
@@ -215,8 +357,22 @@ class SkeletonMage is Skeleton {
         seekDistance = 12
         attackDistance = 6
 
-        _hat = GameObject.load("[assets]/GameObjects/Skeletons/Hat.gameobject")
-        _staff = GameObject.load("[assets]/GameObjects/Skeletons/Staff.gameobject")
+        _hat = hatFile != null ? GameObject.load(hatFile) : null
+        _staff = GameObject.load(staffFile)
+    }
+
+    // The wind-up, the effect while it builds, and the shot when the cast ends: a ball of dark
+    // energy that a hero's blade can knock back.
+    castSound() { Sfx.at("spell_cast", transform.position, 0.6) }
+    charge() { Fx.spellCharge(staffTip) }
+    cast(origin, aim) {
+        var spell = GameObject.load("[assets]/GameObjects/Skeletons/Spell.gameobject")
+        spell.transform.position = origin
+        spell.transform.scale = spell.transform.scale * 0.7
+        spell.target = Player
+        spell.owner = this
+        spell.direction = aim.normalized
+        spell.speed = 11
     }
 
     update_idle() {
@@ -235,6 +391,11 @@ class SkeletonMage is Skeleton {
 
     update_seeking() {
         super.update_seeking()
+        // Too close to cast in peace: back off if there's room, otherwise stand and fight.
+        if (state == EnemyState.fleeing) {
+            _fleeCheck = 0
+            if (fleeDirection() == null) state = EnemyState.attack
+        }
 
         animator.looping = true
         animator.current = walking_anim
@@ -242,9 +403,46 @@ class SkeletonMage is Skeleton {
 
     update_fleeing() {
         super.update_fleeing()
+        if (state != EnemyState.fleeing) return
+
+        // Looks for a way out a few times a second; cornered, it turns and casts.
+        _fleeCheck = (_fleeCheck == null ? 0 : _fleeCheck) - Time.deltaTime
+        if (_fleeCheck <= 0) {
+            _fleeCheck = 0.25
+            _fleeDir = fleeDirection()
+        }
+        if (_fleeDir == null) {
+            state = EnemyState.attack
+            return
+        }
+        move = _fleeDir
+        alignToMove()
 
         animator.looping = true
         animator.current = walking_anim
+    }
+
+    // Angles (degrees off straight away from the hero) tried when backing off.
+    static fleeAngles {
+        if (__fleeAngles == null) __fleeAngles = [0, 45, -45, 90, -90]
+        return __fleeAngles
+    }
+
+    // A clear way to back off from the hero (straight away, or up to 90 degrees to a side, with
+    // room to take a few steps), or null when walls, props or lava are in the way.
+    fleeDirection() {
+        if (target == null) return null
+        var away = transform.position - target.transform.position
+        away.y = 0
+        if (away.sqrMagnitude < 0.0001) return null
+        away = away.normalized
+        var walls = CollisionFlags.default | CollisionFlags.Static
+        var eye = transform.position + Vec3.up
+        for (angle in SkeletonMage.fleeAngles) {
+            var dir = Quat.euler(0, angle, 0) * away
+            if (!Physics.sphereCast(eye, dir, 2.5, 0.4, walls, walls).hasHit) return dir
+        }
+        return null
     }
 
     staffTip { _staff.transform.position + Vec3.up * 0.6 }
@@ -256,18 +454,12 @@ class SkeletonMage is Skeleton {
         animator.looping = false
         animator.current = shoot_anim
 
-        Fx.spellCharge(staffTip)
+        charge()
 
         if (animator.hasEnded) {
-            var spell = GameObject.load("[assets]/GameObjects/Skeletons/Spell.gameobject")
             var origin = transform.position + Vec3.up * 1.2 + transform.rotation * Vec3.new(0, 0, 0.6)
-            spell.transform.position = origin
-            spell.transform.scale = spell.transform.scale * 0.7
-            spell.target = Player
-            spell.owner = this
             var aim = target != null ? target.transform.position + Vec3.up * 1.0 - origin : transform.rotation * Vec3.new(0, 0, 1)
-            spell.direction = aim.normalized
-            spell.speed = 11
+            cast(origin, aim)
             state = EnemyState.seeking
         }
     }
@@ -282,13 +474,13 @@ class SkeletonMage is Skeleton {
     onDeath() {
         super.onDeath()
 
-        _hat.destroy()
+        if (_hat != null) _hat.destroy()
         _staff.destroy()
     }
 
     dissolve(amount) {
         super.dissolve(amount)
-        _hat.meshRenderer.setFloat("Dissolve", amount)
+        if (_hat != null) _hat.meshRenderer.setFloat("Dissolve", amount)
         _staff.meshRenderer.setFloat("Dissolve", amount)
     }
 
@@ -310,7 +502,7 @@ class SkeletonMage is Skeleton {
         super.update()
 
         var matrix = transform.matrix
-        _hat.transform.matrix = matrix * animator.getBoneMatrix("head")
+        if (_hat != null) _hat.transform.matrix = matrix * animator.getBoneMatrix("head")
         _staff.transform.matrix = matrix * animator.getBoneMatrix("handslot.r") * Skeleton.propOffset
     }
 }
@@ -404,10 +596,13 @@ class SkeletonMelee is Skeleton {
         }
 
         if (target != null) {
-            move = target.transform.position - transform.position
-            move.y = 0
-            move = targetDistance < attackDistance * 0.8 ? Vec3.new(0, 0, 0) : move.normalized
-            faceTarget()
+            // Around walls and lava along the navigation mesh; close in, it squares up to the hero.
+            move = targetDistance < attackDistance * 0.8 ? Vec3.new(0, 0, 0) : steerTo(target.transform.position)
+            if (targetDistance < 3) {
+                faceTarget()
+            } else {
+                alignToMove()
+            }
         }
 
         animator.looping = true
@@ -437,6 +632,7 @@ class SkeletonMelee is Skeleton {
                     if (target.getHit(fwd, damage)) {
                         Sfx.at("hit", target.transform.position)
                         Fx.sparks(target.transform.position + Vec3.up * 1.1, fwd)
+                        drink(damage)
                     }
                 }
             }
@@ -517,7 +713,7 @@ class SkeletonWarrior is SkeletonMelee {
 
     // Tunables: set them on the .gameobject asset or per object in the inspector.
     #!property(type = "float", default = 175, min = 1, max = 500, tip = "Hit points")
-    maxHealth { property("maxHealth") }
+    maxHealth { (property("maxHealth") * GameState.bossScale).round }
     #!property(type = "float", default = 18, min = 0, max = 60, tip = "Damage per hit")
     damage { property("damage") }
     #!property(type = "float", default = 3, min = 0.5, max = 10, tip = "Chase speed (m/s)")
@@ -584,5 +780,470 @@ class SkeletonRogue is SkeletonMelee {
             return
         }
         super.update_seeking()
+    }
+}
+
+// A rare treasure skeleton, clutching a coin stack in each hand. It never fights: once a hero is
+// seen it runs, along the navigation mesh, always to the spot farthest from the heroes, and after
+// a few seconds it slips away for good. Caught in time, it bursts into a pile of coins.
+class SkeletonGilded is SkeletonMelee {
+    construct new(data) {
+        super(data)
+    }
+
+    // Tunables: set them on the .gameobject asset or per object in the inspector.
+    #!property(type = "float", default = 45, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 0, min = 0, max = 60, tip = "Damage per hit (it never swings)")
+    damage { property("damage") }
+    #!property(type = "float", default = 4.8, min = 0.5, max = 10, tip = "Running speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.3, min = 0.1, max = 2, tip = "Unused: it never swings")
+    windup { property("windup") }
+    #!property(type = "int", default = 10, min = 0, max = 60, tip = "Coins it bursts into when caught (5 gold each)")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Dressing/CoinsSmall.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Dressing/CoinsSmall.gameobject")
+    shieldFile { property("shieldFile") }
+    #!property(type = "float", default = 12, min = 3, max = 60, tip = "Seconds from being seen until it slips away")
+    escape { property("escape") }
+
+    // Treasure, not a foe: the level's "left" count, cleared exits and ambushes don't wait on it.
+    isTreasure { true }
+
+    // Seconds left before it slips away (null until a hero sees it).
+    clock { _clock }
+
+    start() {
+        super.start()
+        seekDistance = 9
+        _clock = null
+        _goalT = 0
+        _sparkle = 0
+        _hitT = 0
+    }
+
+    getHit(dir, dmg) {
+        if (!super.getHit(dir, dmg)) return false
+        _hitT = 0.15
+        return true
+    }
+
+    onKilled() {
+        super.onKilled()
+        Fx.gold(transform.position + Vec3.up)
+        Sfx.at("coins", transform.position, 1, 0.9)
+        Director.toast("Caught! The gilded one bursts into coins")
+        Achievements.unlock("ACH_GILDED_CATCH")
+    }
+
+    // The farthest reachable spot from the heroes of a few tried around it.
+    pickRefuge() {
+        var pos = transform.position
+        var best = null
+        var bestScore = -1
+        for (i in 0...4) {
+            var p = Navigation.randomPoint(pos, 7)
+            var h = GameState.nearestHero(p)
+            var score = h == null ? 0 : (h.transform.position - p).magnitude
+            if (score > bestScore) {
+                best = p
+                bestScore = score
+            }
+        }
+        _refuge = best
+    }
+
+    update_seeking() {
+        // Seen: the clock starts, and it runs.
+        if (_clock == null) {
+            _clock = escape
+            Sfx.at("coins", transform.position, 0.8, 1.2)
+            Director.toast("A gilded skeleton! Catch it before it slips away")
+        }
+        if (target == null || !target.isValid) target = GameState.nearestHero(transform.position)
+        _goalT = _goalT - Time.deltaTime
+        if (_refuge == null || _goalT <= 0 || (_refuge - transform.position).magnitude < 1) {
+            _goalT = 0.8
+            pickRefuge()
+        }
+        moveSpeed = runSpeed
+        move = _refuge != null ? steerTo(_refuge) : Vec3.new(0, 0, 0)
+        alignToMove()
+        animator.looping = true
+        animator.current = move.sqrMagnitude > 0 ? running_anim : idle_anim
+    }
+
+    // It never swings, it runs.
+    update_attack() { state = EnemyState.seeking }
+    update_cheer() { state = EnemyState.seeking }
+
+    // Out of time: a puff of gold and it's gone, coins and all.
+    vanish() {
+        var pos = transform.position
+        Fx.gold(pos + Vec3.up)
+        Fx.bigDust(pos, 12)
+        Sfx.at("coins", pos, 0.7, 0.7)
+        Director.toast("The gilded skeleton slipped away")
+        onDeath()
+    }
+
+    update() {
+        super.update()
+        if (!isValid) return
+        var dt = Time.deltaTime
+        var alive = health > 0 && state != EnemyState.dead
+        if (alive && _clock != null) {
+            _clock = _clock - dt
+            if (_clock <= 0) return vanish()
+        }
+        if (!alive) return
+        // Gilt glow (white for a moment when struck), and a trail of glints, faster as time runs out.
+        _hitT = _hitT - dt
+        var pulse = 0.3 + (Time.time * 6).sin * 0.08
+        meshRenderer.highlight = _hitT > 0 ? Vec4.new(1, 0.95, 0.9, 0.7) : Vec4.new(1, 0.75, 0.2, pulse)
+        _sparkle = _sparkle - dt
+        if (_sparkle <= 0) {
+            _sparkle = _clock != null && _clock < 4 ? 0.08 : 0.2
+            Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.3, 0.3), Fx.rng.float(0.4, 1.6), Fx.rng.float(-0.3, 0.3)), Vec4.new(1, 0.8, 0.3, 1), 1)
+        }
+    }
+}
+
+// A warrior behind a great spiked shield: blows from in front glance off it, so it has to be
+// flanked (it turns slowly), struck from behind, or caught while it swings. Falls, fire and
+// spikes still hurt it. Waves.variants swaps a warrior for one now and then.
+class SkeletonShieldbearer is SkeletonWarrior {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "float", default = 150, min = 1, max = 500, tip = "Hit points")
+    maxHealth { (property("maxHealth") * GameState.bossScale).round }
+    #!property(type = "float", default = 16, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 2.6, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.6, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 5, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/ShieldSpiked.gameobject")
+    shieldFile { property("shieldFile") }
+    #!property(type = "float", default = 140, min = 30, max = 720, tip = "How fast it turns (degrees a second)")
+    turnRate { property("turnRate") }
+
+    start() {
+        super.start()
+        var f = transform.rotation * Vec3.new(0, 0, 1)
+        _yaw = Math.degrees(f.x.atan(f.z))
+    }
+
+    // Turns towards a heading at its own slow pace.
+    turnTo(dir) {
+        if (dir.x.abs + dir.z.abs < 0.0001) return
+        var want = Math.degrees(dir.x.atan(dir.z))
+        var d = (want - _yaw + 540) % 360 - 180
+        var step = turnRate * Time.deltaTime
+        _yaw = ((_yaw + d.clamp(-step, step)) % 360 + 360) % 360
+        transform.rotation = Quat.euler(0, _yaw, 0)
+    }
+
+    faceTarget() {
+        if (target != null) turnTo(target.transform.position - transform.position)
+    }
+
+    alignToMove() { turnTo(move) }
+
+    getHit(dir, dmg) {
+        var flat = Vec3.new(dir.x, 0, dir.z)
+        if (health > 0 && state != EnemyState.attack && state != EnemyState.dead && flat.sqrMagnitude > 0.0001) {
+            var fwd = transform.rotation * Vec3.new(0, 0, 1)
+            // The blow travels against the way it faces: it came from in front.
+            if (Vec3.dot(flat.normalized, fwd) < -0.3) {
+                var c = transform.position + Vec3.up * 1.1 + fwd * 0.5
+                Sfx.at("block", c, 0.9, 0.8)
+                Fx.sparks(c, fwd)
+                Fx.number(transform.position, "blocked", Vec3.new(0.75, 0.8, 0.9))
+                if (target == null) target = GameState.nearestHero(transform.position)
+                return false
+            }
+        }
+        return super.getHit(dir, dmg)
+    }
+
+    update() {
+        super.update()
+        if (isValid && health > 0 && elite == null && !keybearer && !flashing) {
+            meshRenderer.highlight = Vec4.new(0.55, 0.65, 0.85, 0.12)
+        }
+    }
+}
+
+// A mage with nothing to throw: it hangs back and raises the dead instead, a minion every few
+// seconds (two of its own at most), out of the floor in front of it. Kill it first. Its minions
+// carry no coins. Waves.variants swaps a mage for one now and then.
+class SkeletonNecromancer is SkeletonMage {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "float", default = 85, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "int", default = 3, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "float", default = 9, min = 2, max = 60, tip = "Seconds between raisings")
+    period { property("period") }
+    #!property(type = "int", default = 2, min = 1, max = 6, tip = "Most of its minions up at once")
+    most { property("most") }
+
+    hatFile { null }
+    staffFile { "[assets]/GameObjects/Skeletons/Staff.gameobject" }
+
+    start() {
+        super.start()
+        _cool = 2
+        _raised = []
+    }
+
+    ready { _cool <= 0 && _raised.count < most }
+
+    castSound() {
+        if (ready) Sfx.at("spell_cast", transform.position, 0.6, 0.7)
+    }
+
+    charge() {
+        if (Fx.rng.float() < Time.deltaTime * 30 * Fx.particleScale) {
+            Fx.glow(staffTip + Vec3.new(Fx.rng.float(-0.2, 0.2), Fx.rng.float(-0.2, 0.2), Fx.rng.float(-0.2, 0.2)), Vec4.new(0.5, 1, 0.45, 1), 1)
+        }
+    }
+
+    // Out of the floor between it and the hero.
+    cast(origin, aim) {
+        _cool = period
+        var flat = Vec3.new(aim.x, 0, aim.z)
+        var at = transform.position + (flat.sqrMagnitude > 0.0001 ? flat.normalized * 2 : Vec3.new(0, 0, 0))
+        var pos = Waves.spotNear(at)
+        var obj = GameObject.load("[assets]/GameObjects/Skeletons/SkeletonMinion.gameobject")
+        obj.transform.position = pos
+        obj.target = target
+        obj.barren = true
+        _raised.add(obj)
+        Fx.death(pos)
+        Fx.glow(pos + Vec3.up * 0.3, Vec4.new(0.5, 1, 0.45, 1), 16)
+        Sfx.at("bones", pos, 1, 0.75)
+    }
+
+    update_seeking() {
+        // Nothing to raise yet: keeps its distance, watching.
+        if (!ready && target != null && target.state != PlayerState.dead && targetDistance < seekDistance) {
+            if (targetDistance < attackDistance - 0.5) {
+                state = EnemyState.fleeing
+                return
+            }
+            if (targetDistance < attackDistance + 2.5) {
+                move = Vec3.new(0, 0, 0)
+                faceTarget()
+                animator.looping = true
+                animator.current = idle_anim
+                return
+            }
+        }
+        super.update_seeking()
+    }
+
+    update_attack() {
+        if (!ready) {
+            state = EnemyState.seeking
+            return
+        }
+        super.update_attack()
+    }
+
+    update() {
+        super.update()
+        _cool = _cool - Time.deltaTime
+        _raised = _raised.where {|m| m.isValid && m.health > 0 }.toList
+        if (isValid && health > 0 && elite == null && !keybearer && !flashing) {
+            meshRenderer.highlight = Vec4.new(0.4, 0.9, 0.35, 0.05 + (Time.time * 2).sin * 0.02)
+        }
+    }
+}
+
+// A crossbow in place of a staff: it keeps farther off than a mage and looses a slow, heavy bolt
+// that no blade can turn back and no shield stops (Projectile.reflectable): only a dodge or a
+// wall does. Waves.variants swaps a mage for one now and then.
+class SkeletonArcher is SkeletonMage {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "float", default = 80, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "int", default = 3, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "float", default = 16, min = 0, max = 60, tip = "Damage per bolt")
+    damage { property("damage") }
+
+    hatFile { null }
+    staffFile { "[assets]/GameObjects/Skeletons/Crossbow.gameobject" }
+    staffTip { transform.position + Vec3.up * 1.2 + transform.rotation * Vec3.new(0, 0, 0.6) }
+
+    start() {
+        super.start()
+        seekDistance = 15
+        attackDistance = 8
+    }
+
+    castSound() { Sfx.at("lever", transform.position, 0.4, 1.5) }
+
+    // A glint as it takes aim, so a hero can see the shot coming.
+    charge() {
+        if (Fx.rng.float() < Time.deltaTime * 12) Fx.glow(staffTip, Vec4.new(1, 0.9, 0.6, 1), 1)
+    }
+
+    cast(origin, aim) {
+        var bolt = GameObject.load("[assets]/GameObjects/Characters/Bolt.gameobject")
+        var dir = aim.normalized
+        bolt.transform.position = origin
+        // The bolt model points up its own Y axis: tip it forward, then turn it to the shot.
+        bolt.transform.rotation = Quat.euler(0, Math.degrees(dir.x.atan(dir.z)), 0) * Quat.euler(-90, 0, 0)
+        bolt.kind = "bolt"
+        bolt.target = Player
+        bolt.owner = this
+        bolt.direction = dir
+        bolt.speed = 15
+        bolt.lifetime = 1.6
+        bolt.damage = damage
+        bolt.knockback = 8
+        bolt.reflectable = false
+        Sfx.at("crossbow", origin, 0.8, 0.8)
+    }
+
+    update() {
+        super.update()
+        if (isValid && health > 0 && elite == null && !keybearer && !flashing) {
+            meshRenderer.highlight = Vec4.new(0.9, 0.7, 0.4, 0.1)
+        }
+    }
+}
+
+// A rogue with a smoke bomb in its off hand. Closing on a hero, it throws one at its feet and
+// comes out of the cloud blades first; it carries two. In the smoke a skeleton is hidden: no
+// health bar, no aim assist on it, and a hero's sight dims when aimed in (SmokeCloud).
+// Waves.variants swaps a rogue for one now and then, one a level at most.
+class SkeletonBomber is SkeletonRogue {
+    construct new(data) {
+        super(data)
+    }
+
+    #!property(type = "float", default = 60, min = 1, max = 500, tip = "Hit points")
+    maxHealth { property("maxHealth") }
+    #!property(type = "float", default = 9, min = 0, max = 60, tip = "Damage per hit")
+    damage { property("damage") }
+    #!property(type = "float", default = 5.2, min = 0.5, max = 10, tip = "Chase speed (m/s)")
+    runSpeed { property("runSpeed") }
+    #!property(type = "float", default = 0.28, min = 0.1, max = 2, tip = "Seconds from the start of a swing to the hit")
+    windup { property("windup") }
+    #!property(type = "int", default = 3, min = 0, max = 20, tip = "Coins dropped on death")
+    loot { property("loot") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/Blade.gameobject")
+    weaponFile { property("weaponFile") }
+    #!property(type = "asset", ext = "gameobject", default = "[assets]/GameObjects/Skeletons/SmokeBomb.gameobject")
+    shieldFile { property("shieldFile") }
+    #!property(type = "float", default = 0.9, min = 0, max = 3, tip = "Seconds it backs off after each strike")
+    retreat { property("retreat") }
+    #!property(type = "int", default = 2, min = 0, max = 6, tip = "Smoke bombs it carries")
+    bombs { property("bombs") }
+    #!property(type = "float", default = 9, min = 2, max = 60, tip = "Seconds between bombs")
+    bombCooldown { property("bombCooldown") }
+
+    start() {
+        super.start()
+        _bombs = bombs
+        _bombCool = 0
+    }
+
+    bombsLeft { _bombs }
+
+    update_seeking() {
+        _bombCool = _bombCool - Time.deltaTime
+        if (_bombs > 0 && _bombCool <= 0 && target != null && !target.isDown && targetDistance > 3 && targetDistance < 9) {
+            throwBomb()
+        }
+        super.update_seeking()
+    }
+
+    // Lobbed to burst just short of the hero, so it comes at them out of the smoke.
+    throwBomb() {
+        _bombs = _bombs - 1
+        _bombCool = bombCooldown
+        var pos = transform.position
+        var to = target.transform.position - pos
+        to.y = 0
+        var at = pos + (to.sqrMagnitude > 0.0001 ? to.normalized * (to.magnitude - 1.2) : Vec3.new(0, 0, 0))
+        Fx.emit(pos + Vec3.up * 1.2, to.normalized * 3 + Vec3.up * 2, 0.3, 8, Vec4.new(0.4, 0.4, 0.44, 0.8), Vec4.new(0.3, 0.3, 0.34, 0), 0.5, 0.6, 3, false)
+        var cloud = GameObject.load("[assets]/GameObjects/Skeletons/SmokeCloud.gameobject")
+        cloud.transform.position = at
+        Sfx.at("whoosh", at, 1, 0.55)
+        Sfx.at("spell_hit", at, 0.5, 0.5)
+    }
+}
+
+// A bomber rogue's smoke: a grey cloud a few metres across that hides whatever is in it (no
+// health bar, no aim assist, a dim sight: GameState.hidden) and thins away after a few seconds.
+#!components(Transform)
+class SmokeCloud is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = component(Transform)
+    }
+
+    transform { _trx }
+
+    #!property(type = "float", default = 6, min = 1, max = 30, tip = "Seconds before it has thinned away")
+    life { property("life") }
+    #!property(type = "float", default = 3, min = 0.5, max = 8, tip = "How far it spreads from its middle (m)")
+    radius { property("radius") }
+
+    start() {
+        GameState.addCloud(this)
+        _age = 0
+        _puff = 0
+        var p = transform.position
+        Fx.bigDust(p, 30)
+        Fx.emit(p + Vec3.up * 0.8, Vec3.up * 0.6, 3.2, 48, Vec4.new(0.34, 0.34, 0.38, 0.95), Vec4.new(0.26, 0.26, 0.3, 0), 2.4, 2.2, -0.05, false)
+    }
+
+    // Whether a point is inside, while it still hides anything.
+    covers(p) {
+        if (_age == null || _age > life - 0.8) return false
+        var d = p - transform.position
+        d.y = 0
+        return d.magnitude < radius
+    }
+
+    update() {
+        var dt = Time.deltaTime
+        _age = _age + dt
+        if (_age >= life) {
+            GameState.removeCloud(this)
+            destroy()
+            return
+        }
+        _puff = _puff - dt
+        if (_puff <= 0 && _age < life - 1.2) {
+            _puff = 0.07 / Fx.particleScale
+            var rng = Fx.rng
+            for (i in 0...3) {
+                var a = rng.float(0, Num.pi * 2)
+                var r = radius * rng.float(0, 1).sqrt * 0.85
+                var p = transform.position + Vec3.new(a.cos * r, rng.float(0.4, 1.6), a.sin * r)
+                Particles.emit(p, Vec3.up * 0.2, 0.3, 1, Vec4.new(0.36, 0.36, 0.4, 0.9), Vec4.new(0.28, 0.28, 0.32, 0), rng.float(2.4, 3.4), 2.0, -0.04, false)
+            }
+        }
     }
 }

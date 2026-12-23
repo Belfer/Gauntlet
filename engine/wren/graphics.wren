@@ -118,6 +118,11 @@ class UI {
     foreign static rect(x, y, w, h, color)
     foreign static text(text, x, y, size, color, align) // align: 0 left, 1 centre, 2 right
     foreign static textWidth(text, size)
+    // Icon fonts (button prompts and the like): bakes these codepoints of a .ttf into the UI
+    // atlas and returns the font's number for icon(). Register icons at start-up.
+    foreign static iconFont(path, codepoints)
+    // One registered glyph, centred on (x, y), size units tall.
+    foreign static icon(font, codepoint, x, y, size, color)
     foreign static worldToScreen(position)              // Vec3(x, y, w), w <= 0 means behind the camera
 }
 
@@ -171,6 +176,7 @@ class RenderContext {
     foreign static temporary(scale, hdr)                // a render texture for this camera only
     foreign static width(texture)
     foreign static height(texture)
+    foreign static depth(texture)                       // the depth buffer drawing into texture uses (null: the camera's), for setGlobalTexture; null if it can't be read
     foreign static setTarget(texture)                   // also sets the viewport
     foreign static clear(color, depth)
     foreign static clearBackground()                    // the scene's background colour, and depth
@@ -198,7 +204,7 @@ class RenderContext {
     foreign static drawParticles()
     foreign static drawGizmos()                         // debug lines
 
-    foreign static setGlobalTexture(name, texture)      // sampled by name in blit shaders
+    foreign static setGlobalTexture(name, texture)      // sampled by name in blit shaders: a render texture, or a depth buffer from depth()
     foreign static blit(source, target, material)       // fullscreen pass; the shader samples "Source"
 }
 

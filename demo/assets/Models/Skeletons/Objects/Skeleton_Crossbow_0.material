@@ -11,9 +11,17 @@
     },
     "material": {
         "shader": {
-            "uuid": "",
-            "path": ""
+            "uuid": "9668b9ae-67a9-46fa-aa4d-ef53a1a6be8c",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
-        "textures": []
+        "textures": [
+            {
+                "key": "Albedo",
+                "value": {
+                    "uuid": "2f3dd1dd-0a84-8965-99d7-a1a1a1740e5e",
+                    "path": "[assets]/Models/Skeletons/Textures/skeleton_texture.texture"
+                }
+            }
+        ]
     }
 }

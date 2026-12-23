@@ -17,6 +17,7 @@
 #include "gauntlet/engine/modules/audio.hpp"
 #include "gauntlet/engine/modules/graphics.hpp"
 #include "gauntlet/engine/modules/physics.hpp"
+#include "gauntlet/engine/modules/navigation.hpp"
 #include "gauntlet/engine/modules/window.hpp"
 
 // TODO: Framework bindings should be handled outside of Engine
@@ -1658,6 +1659,8 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Screen::GetHeight), &Screen::GetHeight>(true, "height");
 			Script::BindFunction<decltype(&Screen::RequestQuit), &Screen::RequestQuit>(true, "quit()");
 			Script::BindCFunction(true, "vsync=(_)", [](WrenVM* vm) { Window::SetVSync(ScriptArg<bool>::Get(vm, 1)); });
+			Script::BindCFunction(true, "fullscreen=(_)", [](WrenVM* vm) { Window::SetFullscreen(ScriptArg<bool>::Get(vm, 1)); });
+			Script::BindFunction<decltype(&Window::IsFullscreen), &Window::IsFullscreen>(true, "fullscreen");
 		}
 		Script::EndClass();
 	}
@@ -1875,6 +1878,8 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&UI::Rect), &UI::Rect>(true, "rect(_,_,_,_,_)");
 			Script::BindFunction<decltype(&UI::Text), &UI::Text>(true, "text(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&UI::TextWidth), &UI::TextWidth>(true, "textWidth(_,_)");
+			Script::BindFunction<decltype(&UI::IconFont), &UI::IconFont>(true, "iconFont(_,_)");
+			Script::BindFunction<decltype(&UI::Icon), &UI::Icon>(true, "icon(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&UI::WorldToScreen), &UI::WorldToScreen>(true, "worldToScreen(_)");
 		}
 		Script::EndClass();
@@ -1964,6 +1969,14 @@ void Script::BindApi()
 				});
 			Script::BindCFunction(true, "width(_)", [](WrenVM* vm) { ScriptArg<u32>::Set(vm, 0, RenderContext::GetWidth(GetTarget(vm, 1))); });
 			Script::BindCFunction(true, "height(_)", [](WrenVM* vm) { ScriptArg<u32>::Set(vm, 0, RenderContext::GetHeight(GetTarget(vm, 1))); });
+			Script::BindCFunction(true, "depth(_)", [](WrenVM* vm)
+				{
+					const GraphicsHandle depth = RenderContext::GetDepth(GetTarget(vm, 1));
+					if (depth == INVALID_GRAPHICS_HANDLE)
+						wrenSetSlotNull(vm, 0);
+					else
+						wrenSetSlotDouble(vm, 0, (double)depth);
+				});
 			Script::BindCFunction(true, "setTarget(_)", [](WrenVM* vm) { RenderContext::SetTarget(GetTarget(vm, 1)); });
 			Script::BindCFunction(true, "clear(_,_)", [](WrenVM* vm) { RenderContext::Clear(ScriptArg<Vec4>::Get(vm, 1), ScriptArg<bool>::Get(vm, 2)); });
 			Script::BindCFunction(true, "clearBackground()", [](WrenVM* vm) { RenderContext::ClearBackground(); });
@@ -2103,6 +2116,29 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Physics::RayCastAll), &Physics::RayCastAll>(true, "rayCastAll(_,_,_,_,_)");
 			Script::BindFunction<decltype(&Physics::SphereCast), &Physics::SphereCast>(true, "sphereCast(_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&Physics::SphereCastAll), &Physics::SphereCastAll>(true, "sphereCastAll(_,_,_,_,_,_)");
+		}
+		Script::EndClass();
+
+		Script::BeginClass("Navigation");
+		{
+			Script::BindFunction<decltype(&Navigation::FindPath), &Navigation::FindPath>(true, "findPath(_,_)");
+			Script::BindFunction<decltype(&Navigation::Raycast), &Navigation::Raycast>(true, "canWalk(_,_)");
+			Script::BindCFunction(true, "nearestPoint(_)", [](WrenVM* vm)
+				{
+					Vec3 out;
+					if (Navigation::NearestPoint(ScriptArg<Vec3>::Get(vm, 1), out))
+						ScriptArg<Vec3>::Set(vm, 0, out);
+					else
+						wrenSetSlotNull(vm, 0);
+				});
+			Script::BindCFunction(true, "randomPoint(_,_)", [](WrenVM* vm)
+				{
+					Vec3 out;
+					if (Navigation::RandomPoint(ScriptArg<Vec3>::Get(vm, 1), ScriptArg<f32>::Get(vm, 2), out))
+						ScriptArg<Vec3>::Set(vm, 0, out);
+					else
+						wrenSetSlotNull(vm, 0);
+				});
 		}
 		Script::EndClass();
 	}
@@ -2258,6 +2294,8 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&CharacterController::SetLinearVelocity), &CharacterController::SetLinearVelocity>(false, "linearVelocity=(_)");
 			Script::BindFunction<decltype(&CharacterController::SetRotation), &CharacterController::SetRotation>(false, "rotation=(_)");
 			Script::BindFunction<decltype(&CharacterController::ApplyImpulse), &CharacterController::ApplyImpulse>(false, "applyImpulse(_)");
+			Script::BindFunction<decltype(&CharacterController::IsSolid), &CharacterController::IsSolid>(false, "solid");
+			Script::BindFunction<decltype(&CharacterController::SetSolid), &CharacterController::SetSolid>(false, "solid=(_)");
 		}
 		Script::EndClass();
 

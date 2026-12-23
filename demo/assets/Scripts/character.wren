@@ -22,6 +22,7 @@ class Character is GameObject {
         _flash = 0
         _move = Vec3.new(0, 0, 0)
         _moveSpeed = 1
+        _speedScale = 1
     }
 
     // Components
@@ -53,6 +54,13 @@ class Character is GameObject {
     moveSpeed { _moveSpeed }
     moveSpeed=(v) { _moveSpeed = v }
 
+    // Scales every move it makes (a hasted elite skeleton).
+    speedScale { _speedScale }
+    speedScale=(v) { _speedScale = v }
+
+    // Whether the hit flash is still showing (anything else tinting the mesh waits for it).
+    flashing { _flash > 0 }
+
     onStateChange(oldState, newState) {}
 
     takeDamage(dmg) {
@@ -69,7 +77,7 @@ class Character is GameObject {
     
     start() {}
     update() {
-        controller.moveVector = move * moveSpeed * Time.deltaTime
+        controller.moveVector = move * moveSpeed * _speedScale * Time.deltaTime
 
         if (_flash > 0) {
             _flash = _flash - Time.unscaledDeltaTime * 6

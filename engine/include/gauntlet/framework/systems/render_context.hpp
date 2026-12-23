@@ -9,7 +9,7 @@ class Material;
 class Renderer;
 
 // The scene view's debug views: they replace the render pipeline for that view.
-ENUM(ViewDebugMode, NONE, NORMALS, UVS, WIREFRAME);
+ENUM(ViewDebugMode, NONE, NORMALS, UVS, WIREFRAME, UNSHADED, COLLIDERS);
 
 // One camera being rendered.
 struct RenderView
@@ -56,6 +56,11 @@ public:
 	static GraphicsHandle GetTemporary(f32 scale, bool hdr);
 	static u32 GetWidth(GraphicsHandle texture);  // INVALID_GRAPHICS_HANDLE: the camera target
 	static u32 GetHeight(GraphicsHandle texture);
+	// The depth buffer drawing into texture uses (INVALID_GRAPHICS_HANDLE: the camera target's),
+	// for SetGlobalTexture: shaders read its stored depth (0..1) in .r. Full-size textures share
+	// the camera's depth; smaller ones have their own, the same size. INVALID_GRAPHICS_HANDLE when
+	// there is none to read (the window's own).
+	static GraphicsHandle GetDepth(GraphicsHandle texture);
 
 	// INVALID_GRAPHICS_HANDLE: the camera's own target. Also sets the viewport.
 	static void SetTarget(GraphicsHandle target);
@@ -80,7 +85,8 @@ public:
 	static void DrawParticles();
 	static void DrawGizmos();
 
-	// Textures every blit can sample by name, e.g. a bloom chain for the final composite.
+	// Textures every blit can sample by name, e.g. a bloom chain for the final composite, or a
+	// depth buffer from GetDepth. Blits draw without depth, so they can read the one they target.
 	static void SetGlobalTexture(const String& name, GraphicsHandle texture);
 	// Draws a fullscreen triangle with the material into target. The shader samples source as "Source".
 	static void Blit(GraphicsHandle source, GraphicsHandle target, const Material& material);

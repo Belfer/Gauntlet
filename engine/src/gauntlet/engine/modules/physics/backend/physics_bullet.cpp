@@ -10,6 +10,8 @@
 #include <btBulletCollisionCommon.h>
 #include <BulletDynamics/Character/btKinematicCharacterController.h>
 #include <BulletCollision/CollisionDispatch/btGhostObject.h>
+#include <BulletCollision/CollisionShapes/btShapeHull.h>
+#include <BulletCollision/CollisionShapes/btTriangleCallback.h>
 
 class btDebugDraw;
 class btOffsetCapsuleShape;
@@ -87,6 +89,119 @@ static btTransform ConvertMat4(const Mat4& trx)
     Vec3 p; Quat r; Vec3 s;
     Mat4::Decompose(trx, p, r, s);
     return btTransform(ConvertQuat(r), ConvertVec3(p));
+}
+
+// --- Static level geometry (navigation) ---
+
+// Where static colliders appeared, went or moved since the navigation last asked.
+static List<PhysicsBox> g_staticChanges;
+static bool g_staticOverflow = false;
+static constexpr SizeType MAX_STATIC_CHANGES = 512;
+static constexpr btScalar MAX_STATIC_EXTENT = 100000; // larger bounds: a plane, not level geometry
+
+static bool IsStaticCollider(const btCollisionObject* object)
+{
+    const btBroadphaseProxy* proxy = object->getBroadphaseHandle();
+    return proxy && (proxy->m_collisionFilterGroup & (int)CollisionFlags::STATIC) != 0;
+}
+
+static bool GetStaticAabb(const btCollisionObject* object, btVector3& mn, btVector3& mx)
+{
+    object->getCollisionShape()->getAabb(object->getWorldTransform(), mn, mx);
+    return (mx - mn).length() < MAX_STATIC_EXTENT;
+}
+
+static void NoteStaticChange(const btCollisionObject* object)
+{
+    btVector3 mn, mx;
+    if (!IsStaticCollider(object) || !GetStaticAabb(object, mn, mx))
+        return;
+    if (g_staticChanges.size() >= MAX_STATIC_CHANGES)
+    {
+        g_staticOverflow = true;
+        return;
+    }
+    PhysicsBox box;
+    box.min = Vec3(mn.getX(), mn.getY(), mn.getZ());
+    box.max = Vec3(mx.getX(), mx.getY(), mx.getZ());
+    g_staticChanges.push_back(box);
+}
+
+// Adds a triangle facing up (or sideways): navigation reads the top of solids as floor, and
+// the meshes' own winding can't be relied on.
+static void AddTriangle(const btVector3& a, const btVector3& b, const btVector3& c, List<Vec3>& vertices, List<u32>& indices)
+{
+    const u32 base = (u32)vertices.size();
+    const bool down = (b - a).cross(c - a).getY() < 0;
+    vertices.emplace_back(a.getX(), a.getY(), a.getZ());
+    vertices.emplace_back(b.getX(), b.getY(), b.getZ());
+    vertices.emplace_back(c.getX(), c.getY(), c.getZ());
+    indices.push_back(base);
+    indices.push_back(down ? base + 2 : base + 1);
+    indices.push_back(down ? base + 1 : base + 2);
+}
+
+struct StaticTriangleCollector : public btTriangleCallback
+{
+    btTransform transform;
+    List<Vec3>* vertices = nullptr;
+    List<u32>* indices = nullptr;
+
+    void processTriangle(btVector3* triangle, int, int) override
+    {
+        AddTriangle(transform(triangle[0]), transform(triangle[1]), transform(triangle[2]), *vertices, *indices);
+    }
+};
+
+static void AddShapeTriangles(const btCollisionShape* shape, const btTransform& transform, List<Vec3>& vertices, List<u32>& indices)
+{
+    if (shape->isCompound())
+    {
+        const auto* compound = static_cast<const btCompoundShape*>(shape);
+        for (int i = 0; i < compound->getNumChildShapes(); i++)
+            AddShapeTriangles(compound->getChildShape(i), transform * compound->getChildTransform(i), vertices, indices);
+        return;
+    }
+
+    const int type = shape->getShapeType();
+    if (type == STATIC_PLANE_PROXYTYPE)
+        return; // endless: not something to walk around
+
+    if (type == BOX_SHAPE_PROXYTYPE)
+    {
+        const btVector3 h = static_cast<const btBoxShape*>(shape)->getHalfExtentsWithMargin();
+        btVector3 c[8];
+        for (int i = 0; i < 8; i++)
+            c[i] = transform(btVector3(i & 1 ? h.getX() : -h.getX(), i & 2 ? h.getY() : -h.getY(), i & 4 ? h.getZ() : -h.getZ()));
+        static const int faces[6][4] = { { 0, 1, 3, 2 }, { 4, 6, 7, 5 }, { 0, 4, 5, 1 }, { 2, 3, 7, 6 }, { 0, 2, 6, 4 }, { 1, 5, 7, 3 } };
+        for (const auto& f : faces)
+        {
+            AddTriangle(c[f[0]], c[f[1]], c[f[2]], vertices, indices);
+            AddTriangle(c[f[0]], c[f[2]], c[f[3]], vertices, indices);
+        }
+        return;
+    }
+
+    if (shape->isConcave())
+    {
+        StaticTriangleCollector collector;
+        collector.transform = transform;
+        collector.vertices = &vertices;
+        collector.indices = &indices;
+        const btVector3 big(MAX_STATIC_EXTENT, MAX_STATIC_EXTENT, MAX_STATIC_EXTENT);
+        static_cast<const btConcaveShape*>(shape)->processAllTriangles(&collector, -big, big);
+        return;
+    }
+
+    if (shape->isConvex())
+    {
+        btShapeHull hull(static_cast<const btConvexShape*>(shape));
+        hull.buildHull(shape->getMargin());
+        const btVector3* points = hull.getVertexPointer();
+        const unsigned int* index = hull.getIndexPointer();
+        for (int i = 0; i + 2 < hull.numIndices(); i += 3)
+            AddTriangle(transform(points[index[i]]), transform(points[index[i + 1]]), transform(points[index[i + 2]]), vertices, indices);
+    }
 }
 
 static u32 ConvertColor(const btVector3& color, f32 alpha = 1.0f)
@@ -504,6 +619,7 @@ PhysicsHandle Physics::CreateCollider(const ColliderInfo& info)
         collider_impl.collisionObject->setCollisionFlags(info.colliderFlags);
         PackID(collider_impl.collisionObject, info.id);
         g_dynamicsWorld->addCollisionObject(collider_impl.collisionObject, info.collisionGroup, info.collisionMask);
+        NoteStaticChange(collider_impl.collisionObject);
         // A collider without a rigid body is level geometry, or something a script moves. Like
         // Bullet's own static bodies it sleeps, so pairs of them (a wall touching the floor) aren't
         // tested every step; characters and rigid bodies are awake and still collide with it.
@@ -526,7 +642,10 @@ void Physics::DestroyCollider(const PhysicsHandle collider)
     auto& collider_impl = it->second;
 
     if (collider_impl.collisionObject != nullptr)
+    {
+        NoteStaticChange(collider_impl.collisionObject);
         g_dynamicsWorld->removeCollisionObject(collider_impl.collisionObject);
+    }
     delete collider_impl.collisionShape;
     delete collider_impl.collisionObject;
 
@@ -550,7 +669,75 @@ void Physics::SetColliderMatrix(const PhysicsHandle collider, const Mat4& matrix
     if (collider_impl.collisionObject == nullptr)
         return;
 
-    collider_impl.collisionObject->setWorldTransform(ConvertMat4(matrix));
+    // The editor sends every collider each frame: only a real move counts as a change.
+    const btTransform transform = ConvertMat4(matrix);
+    const btTransform& current = collider_impl.collisionObject->getWorldTransform();
+    if (transform.getOrigin() == current.getOrigin() && transform.getBasis()[0] == current.getBasis()[0]
+        && transform.getBasis()[1] == current.getBasis()[1] && transform.getBasis()[2] == current.getBasis()[2])
+        return;
+
+    NoteStaticChange(collider_impl.collisionObject); // where it was
+    collider_impl.collisionObject->setWorldTransform(transform);
+    g_dynamicsWorld->updateSingleAabb(collider_impl.collisionObject);
+    NoteStaticChange(collider_impl.collisionObject); // and where it is now
+}
+
+void Physics::GetStaticTriangles(List<Vec3>& vertices, List<u32>& indices, const PhysicsBox* within)
+{
+    vertices.clear();
+    indices.clear();
+    for (const auto& pair : g_colliders)
+    {
+        const btCollisionObject* object = pair.second.collisionObject;
+        if (object == nullptr || !IsStaticCollider(object))
+            continue;
+        if (within)
+        {
+            btVector3 mn, mx;
+            if (!GetStaticAabb(object, mn, mx))
+                continue;
+            if (mx.getX() < within->min.x || mn.getX() > within->max.x || mx.getY() < within->min.y || mn.getY() > within->max.y
+                || mx.getZ() < within->min.z || mn.getZ() > within->max.z)
+                continue;
+        }
+        AddShapeTriangles(object->getCollisionShape(), object->getWorldTransform(), vertices, indices);
+    }
+}
+
+bool Physics::GetStaticBounds(PhysicsBox& bounds)
+{
+    bool any = false;
+    for (const auto& pair : g_colliders)
+    {
+        const btCollisionObject* object = pair.second.collisionObject;
+        btVector3 mn, mx;
+        if (object == nullptr || !IsStaticCollider(object) || !GetStaticAabb(object, mn, mx))
+            continue;
+        const Vec3 a(mn.getX(), mn.getY(), mn.getZ()), b(mx.getX(), mx.getY(), mx.getZ());
+        bounds.min = any ? Vec3(Math::Min(bounds.min.x, a.x), Math::Min(bounds.min.y, a.y), Math::Min(bounds.min.z, a.z)) : a;
+        bounds.max = any ? Vec3(Math::Max(bounds.max.x, b.x), Math::Max(bounds.max.y, b.y), Math::Max(bounds.max.z, b.z)) : b;
+        any = true;
+    }
+    return any;
+}
+
+bool Physics::ConsumeStaticChanges(List<PhysicsBox>& changes)
+{
+    changes.swap(g_staticChanges);
+    g_staticChanges.clear();
+    const bool overflow = g_staticOverflow;
+    g_staticOverflow = false;
+    return overflow;
+}
+
+void Physics::SetColliderPose(const PhysicsHandle collider, const Vec3& position, const Quat& rotation)
+{
+    auto& collider_impl = GetImpl(collider, g_colliders);
+
+    if (collider_impl.collisionObject == nullptr)
+        return;
+
+    collider_impl.collisionObject->setWorldTransform(btTransform(ConvertQuat(rotation), ConvertVec3(position)));
     g_dynamicsWorld->updateSingleAabb(collider_impl.collisionObject);
 }
 
@@ -595,6 +782,14 @@ Mat4 Physics::GetRigidBodyMatrix(const PhysicsHandle rigidBody)
     const auto& rigidBody_impl = GetImpl(rigidBody, g_rigidBodies);
     const auto& trx = rigidBody_impl.rigidBody->getWorldTransform();
     return ConvertMat4(trx);
+}
+
+void Physics::GetRigidBodyPose(const PhysicsHandle rigidBody, Vec3& position, Quat& rotation)
+{
+    const auto& rigidBody_impl = GetImpl(rigidBody, g_rigidBodies);
+    const auto& trx = rigidBody_impl.rigidBody->getWorldTransform();
+    position = ConvertVec3(trx.getOrigin());
+    rotation = ConvertQuat(trx.getRotation());
 }
 
 void Physics::SetRigidBodyMatrix(const PhysicsHandle rigidBody, const Mat4& matrix, bool forceAwake)
@@ -709,6 +904,34 @@ void Physics::SetCharacterControllerMatrix(const PhysicsHandle characterControll
 {
     const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
     characterController_impl.ghostObject->setWorldTransform(ConvertMat4(matrix));
+}
+
+void Physics::SetCharacterControllerSolid(const PhysicsHandle characterController, bool solid)
+{
+    const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
+    const CharacterControllerInfo defaults;
+    // Debris: the level collides with it, characters don't.
+    const int group = solid ? (int)defaults.collisionGroup : (int)CollisionFlags::DEBRIS;
+    const int mask = solid ? (int)defaults.collisionMask : (int)(CollisionFlags::DEFAULT | CollisionFlags::STATIC);
+    btBroadphaseProxy* proxy = characterController_impl.ghostObject->getBroadphaseHandle();
+    if (proxy && proxy->m_collisionFilterGroup == group && proxy->m_collisionFilterMask == mask)
+        return;
+    g_dynamicsWorld->removeCollisionObject(characterController_impl.ghostObject);
+    g_dynamicsWorld->addCollisionObject(characterController_impl.ghostObject, group, mask);
+}
+
+void Physics::GetCharacterControllerPose(const PhysicsHandle characterController, Vec3& position, Quat& rotation)
+{
+    const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
+    const auto& trx = characterController_impl.ghostObject->getWorldTransform();
+    position = ConvertVec3(trx.getOrigin());
+    rotation = ConvertQuat(trx.getRotation());
+}
+
+void Physics::SetCharacterControllerPose(const PhysicsHandle characterController, const Vec3& position, const Quat& rotation)
+{
+    const auto& characterController_impl = GetImpl(characterController, g_characterControllers);
+    characterController_impl.ghostObject->setWorldTransform(btTransform(ConvertQuat(rotation), ConvertVec3(position)));
 }
 
 void Physics::SetCharacterControllerMove(const PhysicsHandle characterController, const Vec3& move)

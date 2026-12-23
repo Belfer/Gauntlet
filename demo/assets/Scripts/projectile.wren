@@ -4,7 +4,9 @@ import "physics" for Physics, CollisionFlags
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
-import "interactables" for Barrel
+import "interactables" for Barrel, Breakable
+import "utils" for InvisibleCollider
+import "bounty" for Bounty
 
 #!components(Transform, MeshFilter, MeshRenderer)
 class Projectile is GameObject {
@@ -22,6 +24,7 @@ class Projectile is GameObject {
         _lifetime = 3
         _damage = 12
         _reflected = false
+        _reflectable = true
         _kind = "spell"
         _knockback = 0
         _burst = 0
@@ -69,6 +72,12 @@ class Projectile is GameObject {
     damage=(v) { _damage = v }
     reflected { _reflected }
 
+    // False for a shot no blade or shield can turn back: it goes through a block (a skeleton
+    // archer's bolt), and only a dodge escapes it.
+    reflectable { _reflectable }
+    reflectable=(v) { _reflectable = v }
+    canDeflect { !_reflected && _reflectable }
+
     // Knocked back by the player's weapon: now it hurts enemies, harder and faster.
     deflect(dir, newTarget) {
         _direction = dir.normalized
@@ -77,6 +86,7 @@ class Projectile is GameObject {
         _damage = 35
         _lifetime = 3
         _reflected = true
+        Bounty.bump("reflect")
         _mr.highlight = Vec4.new(1, 0.7, 0.25, 0.55)
         Fx.sparks(transform.position, _direction)
         Fx.spellBurst(transform.position)
@@ -124,7 +134,12 @@ class Projectile is GameObject {
 
     // Hurts one target; true if it took the hit.
     hurt(obj, dir) {
-        if (!(obj is target) || !obj.getHit(dir, _damage)) return false
+        // A hero's shot hits with that hero's might (their whetstones).
+        var by = _owner != null && _owner.isValid ? GameState.memberOf(_owner) : null
+        if (by != null) GameState.acting = by
+        var took = obj is target && (_reflectable ? obj.getHit(dir, _damage) : obj.getHitThrough(dir, _damage))
+        if (by != null) GameState.acting = null
+        if (!took) return false
         if (_knockback > 0 && obj.controller != null) obj.controller.applyImpulse(Vec3.new(dir.x, 0, dir.z).normalized * _knockback)
         if (_onHit != null) {
             _onHit.call(obj, _damage)
@@ -135,17 +150,41 @@ class Projectile is GameObject {
         return true
     }
 
+    // How fat the shot is when it sweeps for hits (m).
+    static radius { 0.2 }
+
+    // What a shot can hit: the level, props and characters; not bodies on the floor (debris).
+    static mask { CollisionFlags.all ^ CollisionFlags.debris ^ CollisionFlags.trigger }
+
+    // The nearest thing on the way from origin over step metres, or null. Invisible colliders
+    // (the blockers that keep characters out of lava) don't stop shots.
+    sweep(origin, step) {
+        var best = null
+        var bestDist = 0
+        for (hit in Physics.sphereCastAll(origin, direction, step, Projectile.radius, CollisionFlags.default, Projectile.mask)) {
+            if (hit.gameObject is InvisibleCollider) continue
+            var d = (hit.point - origin).magnitude
+            if (best == null || d < bestDist) {
+                best = hit
+                bestDist = d
+            }
+        }
+        return best
+    }
+
     update() {
-        transform.position = transform.position + direction * speed * Time.deltaTime
+        // Sweeps the whole way it moves this frame, so it neither skips past nor stops short.
+        var origin = transform.position
+        var step = speed * Time.deltaTime
+        var hit = sweep(origin, step)
+        transform.position = origin + direction * step
         trail()
 
-        var origin = transform.position
-        var hit = Physics.sphereCast(origin, direction, 0.1, 0.5, CollisionFlags.default, CollisionFlags.all)
-        if (hit.hasHit) {
+        if (hit != null) {
             var struck = hit.gameObject
             if (struck != null) {
-                // Any shot breaks a barrel it runs into, a skeleton's spell as much as a bolt.
-                if (struck is Barrel) {
+                // Any shot breaks a barrel or crate it runs into, a skeleton's spell as much as a bolt.
+                if (struck is Breakable) {
                     struck.smash(direction)
                 } else {
                     hurt(struck, direction)

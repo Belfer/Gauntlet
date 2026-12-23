@@ -1,3 +1,4 @@
+#include "gauntlet/editor/views/inputmap_inspector.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
 #include "gauntlet/editor/views/asset_editor_view.hpp"
 
@@ -1823,7 +1824,7 @@ void InspectorView::Present(bool& show)
 		{
 			const auto& node = AssetManager::GetAssetTree().GetNode(nodeId);
 			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material" || node.data.extension == "data"
-				|| AssetEditorView::IsOpen(node.data.path);
+				|| node.data.extension == "inputmap" || AssetEditorView::IsOpen(node.data.path);
 			AssetInspector::Inspect(node.data, ownEditor);
 			if (node.data.extension == "gameobject")
 			{
@@ -1846,6 +1847,10 @@ void InspectorView::Present(bool& show)
 						g_selectedData.Save(node.data.path);
 					ImGui::Unindent(10);
 				}
+			}
+			else if (node.data.extension == "inputmap")
+			{
+				InputMapInspector::Inspect(node.data.path);
 			}
 			else if (node.data.extension == "material")
 			{

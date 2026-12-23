@@ -80,6 +80,7 @@ set (GAUNTLET_SRCS
 
 	"src/gauntlet/engine/modules/audio.cpp"
 	"src/gauntlet/engine/modules/graphics.cpp"
+	"src/gauntlet/engine/modules/navigation.cpp"
 	"src/gauntlet/engine/modules/physics.cpp"
 	"src/gauntlet/engine/modules/script.cpp"
 	"src/gauntlet/engine/modules/script_debug.cpp"
@@ -125,7 +126,7 @@ set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/audio/backend/audio_sdl.cpp"
 )
 
-set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net imgui_sdl2 glad imgui_opengl3 bullet3 stb)
+set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net imgui_sdl2 glad imgui_opengl3 bullet3 recast_detour stb)
 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS
@@ -147,6 +148,7 @@ set (GAUNTLET_EDITOR_SRCS
 
 	"src/gauntlet/editor/views/asset_editor_view.cpp"
 	"src/gauntlet/editor/views/asset_inspector.cpp"
+	"src/gauntlet/editor/views/inputmap_inspector.cpp"
 	"src/gauntlet/editor/views/assets_view.cpp"
 	"src/gauntlet/editor/views/console_view.cpp"
 	"src/gauntlet/editor/views/data_view.cpp"

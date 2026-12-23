@@ -1,4 +1,4 @@
-"""Builds the Dungeon demo's levels and the prefabs the gameplay scripts spawn.
+"""Builds the Gilded Sin demo's levels and the prefabs the gameplay scripts spawn.
 
     python demo/tools/levelgen.py
 
@@ -15,7 +15,12 @@ Map key: # rock, . floor, P start, n/m/w minion/mage/warrior, c chest with a pot
 L/K levers (opening gates[ch]), G/H gates in a doorway, S seal (all break -> gates["S"]),
 X exit (gates["X"] == "clear": every skeleton must fall first), o pillar, ~ lava, b barrels (2-3 that break),
 N the captive (the sanctum minion who becomes the final boss), D the demigod (the boss itself),
-r rogue, ^ spike trap, M the merchant (gold for upgrades).
+r rogue, ^ spike trap, M the merchant (gold for upgrades), A an ambush (springs when the hero comes
+close: gates[A] slam shut until the room is clear), a a gate that starts open for an ambush to close,
+F a fire vent (a grate by the lava that bursts into flame on a cycle),
+O an open grate (a hole: skeletons fall to their end, heroes climb out hurt), Q a grate that a lever
+opens (named gates["Q"]: a lever with the same name drops it), T a grate that opens on a timer,
+B a bone pile (raises minions until it is smashed).
 
     python demo/tools/levelgen.py boss     # only the boss: its assets, the sanctum and the aerie
     python demo/tools/levelgen.py deep     # the Deep and everything with a merchant: leaves main.scene alone
@@ -119,16 +124,18 @@ def folder_for(class_name, name):
         return "Audio"
     if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
         return "Enemies"
-    if class_name in ("Merchant", "SpikeTrap", "Lantern"):
+    if class_name in ("Merchant", "SpikeTrap", "FireVent", "Grate", "BonePile", "Lantern", "HordeGate") or name == "HordeGrate":
         return "Gameplay"
-    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall"):
+    if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
+    if class_name == "DressSocket":
+        return "Dressing"
     if class_name in ("Torch", "LightSource") or name == "GenTorchMount":
         return "Lights"
-    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
-        return "Level/Lava"
     if name.startswith("FloorTile"):
         return "Level/Floors"
+    if class_name in ("LavaGlow", "InvisibleCollider") or name.startswith("Lava"):
+        return "Level/Lava"
     if class_name == "WallCap" or name in ("Wall", "WallArched", "Pillar", "GenDoorway", "GenCap"):
         return "Level/Walls"
     return "Props"
@@ -324,11 +331,15 @@ def torch(pos, facing, color=None):
     return out
 
 
-def chest(pos, facing, potion=False):
+def chest(pos, facing, potion=False, coins=None):
+    """A chest; coins: (fewest, most) inside instead of the usual 3 to 5."""
+    props = [prop("hasPotion", 1)] if potion else []
+    if coins:
+        props += [prop("minCoins", coins[0]), prop("maxCoins", coins[1])]
     return GameObject("Chest", "Chest", [transform(pos, yaw(facing), (S, S, S)),
                                          mesh_filter(ENV + "chest_chest_0.mesh"), mesh_renderer(),
                                          collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))],
-                      GAMEOBJECTS + "Props/Chest.gameobject", [prop("hasPotion", 1)] if potion else [])
+                      GAMEOBJECTS + "Props/Chest.gameobject", props)
 
 
 BARREL_MESHES = ("barrel_large_barrel_large_0.mesh", "barrel_small_barrel_small_0.mesh", "keg_keg_0.mesh")
@@ -358,17 +369,90 @@ def barrel_cluster(pos, wall_dir, seed):
     return out
 
 
+# --- Set dressing (dressing.wren) ---------------------------------------------------------------
+
+# The pieces the Dresser spawns into sockets: [asset name, model, collider, casts shadows]. Big
+# pieces block and cast shadows; the small ones do neither, so they stay cheap. Pieces named in
+# BREAKS smash into splinters when struck (interactables.wren Breakable), as the given kind.
+DRESSING = [
+    ("CandleTriple", "candle_triple", False, False),
+    ("CandleLit", "candle_lit", False, False),
+    ("CandleMelted", "candle_melted", False, False),
+    ("CandleThin", "candle_thin_lit", False, False),
+    ("Bottle", "bottle_A_brown", False, False),
+    ("Plate", "plate", False, False),
+    ("CoinsSmall", "coin_stack_small", False, False),
+    ("Stool", "stool", False, False),
+    ("ShelfCandles", "shelf_small_candles", False, False),
+    ("Shelves", "shelves", False, False),
+    ("BannerRed", "banner_red", False, False),
+    ("BannerThin", "banner_thin_red", False, False),
+    ("SwordShieldBroken", "sword_shield_broken", False, False),
+    ("KeyringHanging", "keyring_hanging", False, False),
+    ("FloorBroken", "floor_tile_small_broken_A", False, False),
+    ("FloorWeeds", "floor_tile_small_weeds_A", False, False),
+    ("CratesStacked", "crates_stacked", True, True),
+    ("BoxSmall", "box_small", True, True),
+    ("BoxLarge", "box_large", True, True),
+    ("TableSmall", "table_small", True, True),
+    ("TableBroken", "table_medium_broken", True, True),
+    ("Chair", "chair", True, False),
+    ("TrunkMedium", "trunk_medium_B", True, True),
+    ("BarrelStack", "barrel_small_stack", True, True),
+    ("Column", "column", True, True),
+]
+
+BREAKS = {
+    "BarrelStack": "barrel", "CratesStacked": "crate", "BoxSmall": "crate", "BoxLarge": "crate",
+    "TrunkMedium": "trunk", "TableSmall": "furniture", "TableBroken": "furniture", "Chair": "furniture",
+    "Stool": "furniture", "Bottle": "pottery", "Plate": "pottery",
+}
+
+# The splinters a smashed prop throws: a sliver of the wooden floor's planks (Debris).
+SPLINTER_SCALE = (S * 0.13, S * 0.9, S * 0.3)
+
+
+def write_dressing_assets():
+    folder = os.path.join(ROOT, "GameObjects", "Dressing")
+    for name, model, solid, shadows in DRESSING:
+        comps = [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + "%s_%s_0.mesh" % (model, model)),
+                 mesh_renderer(shadows=1 if shadows else 0)]
+        kind = BREAKS.get(name)
+        props = [prop("kind", 0, kind)] if kind else []
+        if solid:
+            obj = fit_colliders([GameObject(name, "BreakableSolid" if kind else "StaticModel",
+                                            comps + [collider("box")], "", props)])[0]
+        else:
+            obj = GameObject(name, "Breakable" if kind else "Item", comps, "", props)
+        save_prefab(os.path.join(folder, name + ".gameobject"), obj)
+    splinter = GameObject("Splinter", "Debris", [
+        transform((0, 0, 0), scale=SPLINTER_SCALE),
+        mesh_filter(ENV + "floor_wood_small_floor_wood_small_0.mesh"), mesh_renderer(shadows=0)])
+    save_prefab(os.path.join(ROOT, "GameObjects", "Props", "Splinter.gameobject"), splinter)
+
+
+def dress_socket(pos, facing, tag, narrow=False):
+    props = [prop("tag", 0, tag)] + ([prop("narrow", 1)] if narrow else [])
+    return GameObject("DressSocket", "DressSocket", [transform(pos, yaw(facing))], "", props)
+
+
 def lever(pos, facing, target):
     return GameObject("Lever:" + target, "Lever", [transform(pos, yaw(facing), (0.008, 0.006, 0.008)),
                                                    mesh_filter(ENV + "column_column_0.mesh"), mesh_renderer(),
                                                    collider("box", (0, 0.45, 0), (0.3, 0.45, 0.3))])
 
 
-def gate(pos, facing, name, leaf="wall_doorway_wall_doorway_door_1.mesh"):
+def gate(pos, facing, name, leaf="wall_doorway_wall_doorway_door_1.mesh", start_open=False):
     # The leaf is a child node of the doorway mesh: Z-up, metres, hinge offset baked in its matrix.
     q = qmul(yaw(facing), pitch(-90))
     return GameObject(name, "Gate", [transform(pos, q, (1, 1, 1)), mesh_filter(ENV + leaf), mesh_renderer(),
-                                     collider("box", (0, 0, 2.0), (1.0, 0.3, 2.0))])
+                                     collider("box", (0, 0, 2.0), (1.0, 0.3, 2.0))],
+                      "", [prop("startOpen", 1)] if start_open else [])
+
+
+def ambush(pos, target):
+    """Springs when the hero comes close: the gates named target slam shut until the room is clear."""
+    return GameObject("Ambush:" + target, "Ambush", [transform(pos)])
 
 
 def doorway(pos, along_z):
@@ -394,12 +478,14 @@ def exit_marker(pos, needs_clear=False):
     return out
 
 
-def secret_wall(pos, along_z):
+def secret_wall(pos, along_z, gilded=False):
     """Loose stones that look like any cracked wall: used, they sink away (SecretWall in
-    interactables.wren). Placed on a cell boundary, like a wall."""
+    interactables.wren). Placed on a cell boundary, like a wall. A gilded one only gives itself
+    away on a run with a dare (dares.wren)."""
     return GameObject("SecretWall", "SecretWall", [transform(pos, WALL_Q if along_z else (0, 0, 0, 1), WALL_SCALE),
                                                    mesh_filter(ENV + "wall_cracked_wall_cracked_0.mesh"), mesh_renderer(),
-                                                   collider("box", (0, 4, 0), (2, 4, 0.5))])
+                                                   collider("box", (0, 4, 0), (2, 4, 0.5))],
+                      "", [prop("gilded", 1)] if gilded else [])
 
 
 def vault_stair(pos):
@@ -410,6 +496,14 @@ def vault_stair(pos):
                                                 collider("box", (0, -4, 0), (0.5, 0.5, 0.5))]),
             GameObject("ExitLight", "LightSource", [transform((pos[0], pos[1] + 2.0, pos[2])),
                                                     light(4.0, (0.35, 0.75, 0.6), 0.25, 0.08, HERO_LAYER)])]
+
+
+def horde_gate(pos):
+    """An alcove the horde climbs out of (HordeGate in horde.wren): a grate glowing a sick red."""
+    x, y, z = pos
+    grate = static("HordeGrate", "floor_tile_big_grate_floor_tile_big_grate_0.mesh", (x, y + 0.03, z))
+    grate.components[2] = mesh_renderer(shadows=0)
+    return [grate, GameObject("HordeGate", "HordeGate", [transform((x, y + 1.6, z)), light(4.0, (1.0, 0.25, 0.15), 0.25, 0.09)])]
 
 
 # --- Characters (cloned from the mage in main.scene) ------------------------------------------
@@ -544,6 +638,42 @@ def warden(template, pos, facing):
 SPIKE_BASE = "floor_tile_big_spikes_floor_tile_big_spikes_0.mesh"
 
 
+VENT_BASE = "floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+
+
+def fire_vent(pos, phase):
+    """A grate by the lava that bursts into a column of flame on a cycle (deep.wren FireVent)."""
+    return GameObject("FireVent", "FireVent", [transform(pos)], properties=[prop("phase", phase)])
+
+
+def bone_pile(pos, facing=0.0):
+    """A heap of bones that raises minions until it is smashed (BonePile in interactables.wren):
+    a stone rubble heap squashed low, which the script tints the colour of old bone."""
+    return GameObject("BonePile", "BonePile", [transform(pos, yaw(facing), BONE_PILE_SCALE), mesh_filter(ENV + "rubble_large_rubble_large_0.mesh"),
+                                               mesh_renderer(), collider("box", (0, 0.35, 0), (0.7, 0.35, 0.6))],
+                      GAMEOBJECTS + "Props/BonePile.gameobject")
+
+
+BONE_PILE_SCALE = (S * 0.24, S * 0.27, S * 0.55)
+
+
+GRATE_SHUT = "floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+GRATE_OPEN = "floor_tile_big_grate_open_floor_tile_big_grate_open_0.mesh"
+
+
+def grate(pos, name="Grate", start_open=False, period=0.0, phase=0.0):
+    """A grate over a shaft (deep.wren Grate), on an invisible floor: it draws both its looks."""
+    props = []
+    if start_open:
+        props.append(prop("startOpen", True))
+    if period:
+        props += [prop("period", period), prop("phase", phase)]
+    floor_box = invisible_box((pos[0], pos[1] - 0.05, pos[2]), (2, 0.05, 2))
+    floor_box.name = "FloorTileGrate"
+    return [floor_box,
+            GameObject(name, "Grate", [transform(pos)], properties=props)]
+
+
 def spike_trap(pos, phase):
     """The spikes of a trap tile (the tile itself is the floor): they rise and drop on a cycle."""
     return GameObject("SpikeTrap", "SpikeTrap", [transform(pos, scale=(S, S, S)),
@@ -610,8 +740,10 @@ def write_materials():
         write_material("Models/Skeletons/Skeleton_%s/Skeleton_%s_0.material" % (kind, kind), "SkinnedSimpleLit.shader", skel_tex)
     write_material("Models/Characters/RogueHooded/RogueHooded_0.material", "SkinnedSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/rogue_texture.texture")
-    for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0"):
+    for name in ("Skeleton_Axe_0", "Skeleton_Blade_0", "Skeleton_Shield_Large_A_0", "Skeleton_Shield_Large_B_0", "Skeleton_Crossbow_0"):
         write_material("Models/Skeletons/Objects/%s.material" % name, "GlowSimpleLit.shader", skel_tex)
+    write_material("Models/Characters/Objects/smokebomb_0.material", "GlowSimpleLit.shader",
+                   "[assets]/Models/Characters/Textures/rogue_texture.texture")
     write_material("Models/Characters/Objects/sword_1handed_0.material", "GlowSimpleLit.shader",
                    "[assets]/Models/Characters/Textures/knight_texture.texture")
 
@@ -619,6 +751,7 @@ def write_materials():
 def write_gameobject_assets(templates):
     """The .gameobject assets the levels' skeletons, chests and torches are made from.
     Values tuned on these in the editor apply to every object that doesn't set its own."""
+    write_dressing_assets()
     for kind in ("Mage", "Minion", "Warrior", "Rogue"):
         obj = skeleton_character(templates["mage"], kind, (0, 0, 0), 0)
         obj.name = "Skeleton" + kind
@@ -756,9 +889,66 @@ def write_hero_assets():
     print("wrote GameObjects/Characters/Claymore.gameobject")
 
 
+def write_key_assets():
+    """The gold chest a key opens, its lid, the key that drops, and the key a keybearer carries
+    over its head (LockedChest, Pickup and Skeleton in the game's scripts)."""
+    props = os.path.join(ROOT, "GameObjects", "Props")
+    save_prefab(os.path.join(props, "LockedChest.gameobject"),
+                GameObject("LockedChest", "LockedChest", [transform((0, 0, 0), scale=(S, S, S)),
+                                                          mesh_filter(ENV + "chest_gold_chest_gold_0.mesh"), mesh_renderer(),
+                                                          collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))]))
+    save_prefab(os.path.join(props, "ChestGoldLid.gameobject"),
+                GameObject("ChestGoldLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_gold_chest_gold_lid_1.mesh"), mesh_renderer()]))
+    save_prefab(os.path.join(props, "Key.gameobject"),
+                GameObject("Key", "Pickup", [transform((0, 0, 0), scale=(0.007, 0.007, 0.007)),
+                                             mesh_filter(ENV + "key_key_0.mesh"), mesh_renderer()]))
+    save_prefab(os.path.join(props, "KeyMark.gameobject"),
+                GameObject("KeyMark", "Item", [transform((0, 0, 0), scale=(0.01, 0.01, 0.01)),
+                                               mesh_filter(ENV + "key_key_0.mesh"), mesh_renderer(shadows=0)]))
+
+
+def write_grate_assets():
+    """The two looks of a grate over a shaft (Grate in deep.wren swaps them)."""
+    props = os.path.join(ROOT, "GameObjects", "Props")
+    for name, mesh in (("GrateShut", GRATE_SHUT), ("GrateOpen", GRATE_OPEN)):
+        save_prefab(os.path.join(props, name + ".gameobject"),
+                    GameObject(name, "Item", [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + mesh), mesh_renderer()]))
+
+
+def write_variant_assets():
+    """The skeleton variants (skeleton.wren): each the asset of its kind under a new class, and
+    their props, a spiked shield and a crossbow."""
+    skel = os.path.join(ROOT, "GameObjects", "Skeletons")
+    for name, base in (("SkeletonShieldbearer", "SkeletonWarrior"), ("SkeletonNecromancer", "SkeletonMage"),
+                       ("SkeletonArcher", "SkeletonMage"), ("SkeletonBomber", "SkeletonRogue")):
+        with open(os.path.join(skel, base + ".gameobject")) as f:
+            doc = json.load(f)
+        doc["gameobject"]["name"] = name
+        doc["gameobject"]["className"] = name
+        with open(os.path.join(skel, name + ".gameobject"), "w", newline="\n") as f:
+            json.dump(doc, f, indent=4)
+        print("wrote", os.path.relpath(os.path.join(skel, name + ".gameobject"), ROOT))
+    obj = "[assets]/Models/Skeletons/Objects/"
+    for name, mesh in (("ShieldSpiked", "Skeleton_Shield_Large_B"), ("Crossbow", "Skeleton_Crossbow")):
+        save_prefab(os.path.join(skel, name + ".gameobject"),
+                    GameObject(name, "Item", [transform((0, 0, 0)), mesh_filter(obj + mesh + "_" + mesh + "_0.mesh"),
+                                              mesh_renderer(obj + mesh + "_0.material")]))
+    chars = "[assets]/Models/Characters/Objects/"
+    save_prefab(os.path.join(skel, "SmokeCloud.gameobject"), GameObject("SmokeCloud", "SmokeCloud", [transform((0, 0, 0))]))
+    save_prefab(os.path.join(skel, "SmokeBomb.gameobject"),
+                GameObject("SmokeBomb", "Item", [transform((0, 0, 0)), mesh_filter(chars + "smokebomb_smokebomb_0.mesh"),
+                                                 mesh_renderer(chars + "smokebomb_0.material")]))
+
+
 def write_prefabs():
     write_materials()
     write_hero_assets()
+    write_key_assets()
+    write_grate_assets()
+    write_variant_assets()
+    pile = fit_colliders([bone_pile((0, 0, 0))])[0]
+    pile.asset = ""
+    save_prefab(os.path.join(ROOT, "GameObjects", "Props", "BonePile.gameobject"), pile)
     props = os.path.join(ROOT, "GameObjects", "Props")
     save_prefab(os.path.join(props, "ChestLid.gameobject"),
                 GameObject("ChestLid", "Item", [transform((0, 0, 0)), mesh_filter(ENV + "chest_chest_lid_1.mesh"), mesh_renderer()]))
@@ -917,6 +1107,8 @@ class MapBuilder:
 
     def __init__(self, rows, seed, templates, floors=None, torch_color=None, torches=14):
         self.rows = [r.ljust(max(len(x) for x in rows), "#") for r in rows]
+        self.seed = seed
+        self.dress = False              # bake set-dressing sockets (dressing.wren)
         self.rng = random.Random(seed)
         self.t = templates
         self.objs = []
@@ -928,6 +1120,42 @@ class MapBuilder:
         if r < 0 or c < 0 or r >= len(self.rows) or c >= len(self.rows[0]):
             return True
         return self.rows[r][c] == "#"
+
+    # Solid, or a gilded alcove (Y): from the room in front it is a wall like any other, so
+    # the rest of the level comes out the same with or without it.
+    def blocks(self, r, c):
+        return self.solid(r, c) or self.alcove(r, c)
+
+    def alcove(self, r, c):
+        return 0 <= r < len(self.rows) and 0 <= c < len(self.rows[0]) and self.rows[r][c] == "Y"
+
+    def gilded_alcove(self, r, c, y, vertices):
+        """Y: a treasure alcove behind a gilded secret wall in the room in front of it (the
+        wall itself comes with that room's walls). Its own floor and walls draw no randomness."""
+        x, _, z = self.center(r, c, y)
+        self.objs.append(floor((x, y, z), "floor_tile_large_floor_tile_large_0.mesh"))
+        # No pillars either side of the way in: they would frame the gilded wall and give it away.
+        mouth = set()
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if not self.solid(r + dr, c + dc):
+                for s in (-1, 1):
+                    mouth.add((round(x + dc * self.CELL * 0.5 + (s * self.CELL * 0.5 if dr else 0), 1),
+                               round(z + dr * self.CELL * 0.5 + (s * self.CELL * 0.5 if dc else 0), 1)))
+        for dr, dc, along_z in ((-1, 0, False), (1, 0, False), (0, -1, True), (0, 1, True)):
+            if not self.solid(r + dr, c + dc):
+                continue
+            wx = x + dc * self.CELL * 0.5
+            wz = z + dr * self.CELL * 0.5
+            reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
+            low = dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
+            self.objs.append(wall((wx, y, wz), along_z, "wall_wall_0.mesh", low=low))
+            for s in (-1, 1):
+                key = (round(wx, 1), round(wz + s * self.CELL * 0.5, 1)) if along_z else (round(wx + s * self.CELL * 0.5, 1), round(wz, 1))
+                if key in mouth:
+                    continue
+                v = vertices.setdefault(key, {"dirs": set(), "tall": False})
+                v["dirs"].add("z" if along_z else "x")
+                v["tall"] |= not low
 
     def center(self, r, c, y=0.0):
         return (c * self.CELL, y, r * self.CELL)
@@ -945,11 +1173,18 @@ class MapBuilder:
             for c, ch in enumerate(row):
                 if ch == "#":
                     continue
+                if ch == "Y":
+                    self.gilded_alcove(r, c, y, vertices)
+                    continue
                 x, _, z = self.center(r, c, y)
                 mesh = rng.choice(floor_meshes)
                 if ch == "^":
                     mesh = SPIKE_BASE
-                if ch == "~":
+                if ch == "F":
+                    mesh = VENT_BASE
+                if ch in "OQT":
+                    pass  # the grate draws its own floor
+                elif ch == "~":
                     lava = lambda rr, cc: 0 <= rr < len(self.rows) and 0 <= cc < len(self.rows[0]) and self.rows[rr][cc] == "~"
                     sides = [(dc, dr) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)) if not lava(r + dr, c + dc)]
                     self.objs += lava_pit((x, y, z), sides)
@@ -959,7 +1194,7 @@ class MapBuilder:
                 # Walls on every edge that faces a solid cell. Wall meshes are 1 m thick and centred
                 # on the cell boundary.
                 for dr, dc, along_z, facing in ((-1, 0, False, 0), (1, 0, False, 180), (0, -1, True, 90), (0, 1, True, -90)):
-                    if not self.solid(r + dr, c + dc):
+                    if not self.blocks(r + dr, c + dc):
                         continue
                     wx = x + dc * self.CELL * 0.5
                     wz = z + dr * self.CELL * 0.5
@@ -968,8 +1203,11 @@ class MapBuilder:
                     # floor right behind it, and far walls with floor up to two cells behind.
                     mesh = "wall_wall_0.mesh" if dr == -1 else rng.choice(wall_meshes)
                     reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
-                    low = dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
-                    self.objs.append(wall((wx, y, wz), along_z, mesh, low=low))
+                    low = dr == -1 or any(not self.blocks(r + dr + k, c + dc) for k in reach)
+                    if self.alcove(r + dr, c + dc):
+                        self.objs.append(secret_wall((wx, y, wz), along_z, gilded=True))
+                    else:
+                        self.objs.append(wall((wx, y, wz), along_z, mesh, low=low))
                     # Remember both ends of the segment for pillars.
                     for s in (-1, 1):
                         if along_z:
@@ -1011,13 +1249,14 @@ class MapBuilder:
         rng.shuffle(torch_slots)
         used = []
         for pos, facing, cell in torch_slots:
-            if self.rows[cell[0]][cell[1]] in "GHXZV":
+            if self.rows[cell[0]][cell[1]] in "GHXZVah":
                 continue
             if all((pos[0] - u[0]) ** 2 + (pos[2] - u[2]) ** 2 > 7.5 ** 2 for u in used):
                 used.append(pos)
                 self.objs += torch(pos, facing, self.torch_color)
             if len(used) >= self.torches:
                 break
+        self.torch_spots = used
 
         # Objects in the map.
         for r, row in enumerate(self.rows):
@@ -1035,6 +1274,16 @@ class MapBuilder:
                     self.objs.append(skeleton_character(self.t["mage"], "Rogue", jitter, rng.uniform(0, 360)))
                 elif ch == "^":
                     self.objs.append(spike_trap(p, (r + c) * 0.45))
+                elif ch == "F":
+                    self.objs.append(fire_vent(p, (r * 3 + c) * 0.7 % 4.6))
+                elif ch == "B":
+                    self.objs.append(bone_pile(p, (r * 37 + c * 53) % 360))
+                elif ch == "O":
+                    self.objs += grate(p, start_open=True)
+                elif ch == "Q":
+                    self.objs += grate(p, gates["Q"])
+                elif ch == "T":
+                    self.objs += grate(p, period=6.5, phase=(r * 2 + c) * 1.3 % 6.5)
                 elif ch == "M":
                     facing, off = self.against_wall(r, c)
                     if off == (0, 0):
@@ -1056,10 +1305,12 @@ class MapBuilder:
                     self.objs.append(lever((x + off[0], y, z + off[1]), facing, gates[ch]))
                 elif ch == "S":
                     self.objs.append(seal(p, gates["S"]))
-                elif ch in "GH":
+                elif ch in "GHa":
                     along_z = not self.solid(r, c - 1)  # passage runs along x -> doorway spans z
                     self.objs += doorway(p, along_z)
-                    self.objs.append(gate(p, 90 if along_z else 0, gates[ch]))
+                    self.objs.append(gate(p, 90 if along_z else 0, gates[ch], start_open=(ch == "a")))
+                elif ch == "A":
+                    self.objs.append(ambush(p, gates["A"]))
                 elif ch == "X":
                     self.objs += exit_marker(p, needs_clear=gates.get("X") == "clear")
                 elif ch == "Z":
@@ -1067,6 +1318,10 @@ class MapBuilder:
                     self.objs.append(secret_wall((x - self.CELL * 0.5, y, z), True))
                 elif ch == "V":
                     self.objs += vault_stair(p)
+                elif ch == "Y":
+                    # The hoard behind the gilded wall.
+                    facing, off = self.against_wall(r, c)
+                    self.objs.append(chest((x + off[0], y, z + off[1]), facing, potion=True, coins=(35, 50)))
                 elif ch == "o":
                     self.objs.append(pillar(p))
                 elif ch == "~":
@@ -1080,10 +1335,85 @@ class MapBuilder:
                         while r + run < len(self.rows) and self.rows[r + run][c] == "~":
                             run += 1
                         self.objs.append(lava_glow((x, y + 0.9, z + (run - 1) * self.CELL * 0.5), 1.8, run * 2.0 - 0.2))
+                elif ch == "h":
+                    self.objs += horde_gate(p)
                 elif ch == "b":
                     _, off = self.against_wall(r, c)
                     self.objs += barrel_cluster(p, off, r * 1000 + c)
+        if self.dress:
+            self.objs += self.sockets(y)
         return self.objs
+
+    # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQTB"
+
+    def low_wall(self, r, c, dr, dc):
+        # The same rule build() uses: camera-side walls and walls with floor behind are low.
+        reach = {-1: (), 0: (1,), 1: (1, 2)}[dr]
+        return dr == -1 or any(not self.solid(r + dr + k, c + dc) for k in reach)
+
+    def path_cells(self):
+        """Cells on the shortest walks from the start to everything the hero has to reach."""
+        start = find(self.rows, "P")
+        if start is None:
+            return set()
+        prev, todo = {start: None}, [start]
+        for cell in todo:
+            r, c = cell
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (r + dr, c + dc)
+                if n not in prev and not self.solid(*n) and self.rows[n[0]][n[1]] != "~":
+                    prev[n] = cell
+                    todo.append(n)
+        out = set()
+        for r, row in enumerate(self.rows):
+            for c, ch in enumerate(row):
+                if ch in "XGHZVLKSCcM" and (r, c) in prev:
+                    cell = (r, c)
+                    while cell is not None:
+                        out.add(cell)
+                        cell = prev[cell]
+        return out
+
+    def sockets(self, y=0.0):
+        """Anchors for the Dresser: against tall walls, in corners, and on open floor off the way through.
+        Its own random stream, so the rest of the level is the same with or without them."""
+        rng = random.Random(self.seed * 7919 + 1)
+        path = self.path_cells()
+        torches = getattr(self, "torch_spots", [])
+        out = []
+        h = self.CELL * 0.5 - 0.5  # cell centre to wall face
+        for r, row in enumerate(self.rows):
+            for c, ch in enumerate(row):
+                if self.solid(r, c) or ch in self.KEEP_CLEAR:
+                    continue
+                if any(self.rows[r + dr][c + dc] in "XGHZVa" for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                       if not self.solid(r + dr, c + dc)):
+                    continue
+                x, _, z = self.center(r, c, y)
+                narrow = (self.solid(r - 1, c) and self.solid(r + 1, c)) or (self.solid(r, c - 1) and self.solid(r, c + 1))
+                tall = [(dr, dc) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                        if self.solid(r + dr, c + dc) and not self.low_wall(r, c, dr, dc)]
+                cornered = set()
+                for dr, _ in [e for e in tall if e[1] == 0]:
+                    for _, dc in [e for e in tall if e[0] == 0]:
+                        if rng.random() < 0.6:
+                            cornered |= {(dr, 0), (0, dc)}
+                            facing = math.degrees(math.atan2(-dc, -dr))
+                            out.append(dress_socket((x + dc * (h - 0.05), y, z + dr * (h - 0.05)), facing, "corner", narrow))
+                for dr, dc in tall:
+                    if (dr, dc) in cornered or rng.random() > 0.75:
+                        continue
+                    fx, fz = x + dc * h, z + dr * h
+                    if any(abs(t[0] - fx) < 0.6 and abs(t[2] - fz) < 0.6 for t in torches):
+                        shift = rng.choice((-1.0, 1.0))  # beside the torch, not under it
+                        fx, fz = fx + abs(dr) * shift, fz + abs(dc) * shift
+                    facing = math.degrees(math.atan2(-dc, -dr))
+                    out.append(dress_socket((fx, y, fz), facing, "wall", narrow))
+                if not narrow and (r, c) not in path and rng.random() < 0.2:
+                    out.append(dress_socket((x + rng.uniform(-0.8, 0.8), y, z + rng.uniform(-0.8, 0.8)),
+                                            rng.choice((0, 90, 180, 270)), "floor"))
+        return out
 
     def face_open(self, r, c):
         # Face the longest open run from the start cell.
@@ -1105,21 +1435,25 @@ class MapBuilder:
 
 
 # Z: loose stones in the east wall of the exit room hide a stair into the Forgotten Vaults (V).
+# A: the side room below the start, with the potion chest, is an ambush: the corridor gate (a)
+# slams shut behind the hero until the dead that rise there have fallen.
 CRYPT = [
     "################",
     "#M..############",
-    "#.P.#.......####",
+    "#.P.#...T...####",
     "#.C...S.m.S.####",
     "#b..#.......####",
-    "##.##.n.....####",
-    "##.##.S..m..####",
+    "##.##.n...T.####",
+    "##a##.S..m..####",
     "#...#####H######",
-    "#.n.#...n..#...#",
+    "#An.#...n..#...#",
     "#.c.#..X...Z.V.#",
-    "#...#b.....#.c.#",
+    "#...#b...B.#.c.#",
     "################",
 ]
 
+# Y: behind the start room's far wall, a hoard that a gilded secret wall only gives away on a
+# run with a dare (dares.wren).
 SANCTUM = [
     "#############",
     "#####...#####",
@@ -1128,11 +1462,11 @@ SANCTUM = [
     "##.w.o.o.w.##",
     "##.m.....m.##",
     "##.o~.n.~o.##",
-    "##..~.N.~..##",
+    "##.F~.N.~F.##",
     "######G######",
     "#b.L#...#.M.#",
     "#.n.....P.c.#",
-    "#############",
+    "#####Y#######",
 ]
 
 
@@ -1190,29 +1524,30 @@ BREACH = [
     "###############",
     "#...#####....b#",
     "#.P.M####.r.r.#",
-    "#.c.......~...#",
+    "#.c......F~...#",
     "#...####..~.L.#",
-    "##.#####..~...#",
+    "##.#####..~F..#",
     "##.##.....###G#",
     "#..r..^^..###.#",
-    "#.....^^..#...#",
+    "#.B...^^..#...#",
     "#.n...r...#.X.#",
     "#b........#...#",
     "###############",
 ]
 
-# Three seals among the spikes open the gallery gate; spikes guard the stair below.
+# Three seals among the spikes open the gallery gate; spikes guard the stair below, and a lever by
+# its door drops the grates between them (Q) under whatever is chasing you.
 GALLERIES = [
     "#################",
     "#...#..........b#",
     "#.P.#.S.^^^.m.S.#",
-    "#.M.....^^^.....#",
+    "#.M.....^^^...B.#",
     "#...#.r.^^^..r..#",
     "##.##.....S.....#",
     "##.######H#######",
-    "##.###.......####",
+    "##.###.....K.####",
     "#.c.##.^^^^^.####",
-    "#b..##.r...r.####",
+    "#b..##.rQ.Qr.####",
     "######.^^^^^.####",
     "#######..X..#####",
     "#################",
@@ -1227,7 +1562,7 @@ HEART = [
     "##...o.r.o...##",
     "##..r..W..r..##",
     "##.o.m.^.m.o.##",
-    "##~....^....~##",
+    "##~F...^...F~##",
     "##~.n.....n.~##",
     "#####.....#####",
     "#####.M.P.#####",
@@ -1237,7 +1572,7 @@ HEART = [
 
 DEEP = [
     ("breach", BREACH, 41, {"L": "BreachGate", "G": "BreachGate"}),
-    ("galleries", GALLERIES, 43, {"S": "GalleryGate", "H": "GalleryGate"}),
+    ("galleries", GALLERIES, 43, {"S": "GalleryGate", "H": "GalleryGate", "K": "GalleryPit", "Q": "GalleryPit"}),
     ("heart", HEART, 47, {"X": "clear"}),
 ]
 
@@ -1371,12 +1706,12 @@ OSSUARY = [
     "#..b#.....#...#",
     "#.P.#.n.S.#.c.#",
     "#.C...........#",
-    "#...#.m...#.n.#",
+    "#...#.mB..#.n.#",
     "##.######.###.#",
     "#.S..n..#.....#",
-    "#.......o..m..#",
+    "#...O...o..m..#",
     "#..n..m.#..S..#",
-    "#.......#..b..#",
+    "#.B.....#..b..#",
     "#######H#######",
     "#####.....#####",
     "#####..X..#####",
@@ -1390,12 +1725,12 @@ CINDERS = [
     "#################",
     "#.....#.........#",
     "#.P...#.m.~~~.m.#",
-    "#.....G...~~~...#",
+    "#.....G..F~~~...#",
     "#.c.L.#.n.~~~.n.#",
-    "#.....#...~~~...#",
+    "#.....#...~~~F..#",
     "#######.b.~~~.K.#",
-    "#######...~~~...#",
-    "#######.......n.#",
+    "#######..F~~~...#",
+    "#######..T.T..n.#",
     "###########H#####",
     "#########.....###",
     "#########..X..###",
@@ -1403,28 +1738,29 @@ CINDERS = [
     "#################",
 ]
 
-# The throne guard: every skeleton must fall before the throne can be taken.
-THRONE = [
-    "###############",
-    "######...######",
-    "######.X.######",
-    "##b.........b##",
-    "##.w.o...o.w.##",
-    "##...........##",
-    "##.o.m.w.m.o.##",
-    "##~.........~##",
-    "##~.n.....n.~##",
-    "##~.........~##",
-    "#####.....#####",
-    "#####..P..#####",
-    "#####.c.C.#####",
-    "###############",
+# The Bone Pit, a challenge to end the vaults: no skeletons at the start; the horde (horde.wren)
+# climbs out of the alcoves (h) in five waves, and PitGate opens onto the exit when the last falls.
+PIT = [
+    "#################",
+    "#######...#######",
+    "#######.X.#######",
+    "#######...#######",
+    "########G########",
+    "##h...........h##",
+    "##.............##",
+    "##..o...c...o..##",
+    "#h.............h#",
+    "##......P......##",
+    "##..o.......o..##",
+    "##.............##",
+    "##h.....C.....h##",
+    "#################",
 ]
 
 VAULTS = [
     ("ossuary", OSSUARY, 23, {"S": "VaultGate", "H": "VaultGate"}),
     ("cinders", CINDERS, 29, {"L": "GalleryGate", "G": "GalleryGate", "K": "StairGate", "H": "StairGate"}),
-    ("throne", THRONE, 31, {"X": "clear"}),
+    ("pit", PIT, 37, {"G": "PitGate"}),
 ]
 
 
@@ -1435,9 +1771,24 @@ def build_vaults(templates):
     for name, rows, seed, gates in VAULTS:
         assert len({len(r) for r in rows}) == 1, name + ": rows differ in length"
         objs = MapBuilder(rows, seed, templates).build(gates)
+        if name == "pit":
+            # The arena is wider than its wall torches reach: lights hang over the pillars and,
+            # wider, over the middle (the renderer takes 32 lights; this level uses 27).
+            for r, row in enumerate(rows):
+                for c, ch in enumerate(row):
+                    if ch in "oPc":
+                        wide = ch != "o"
+                        objs.append(GameObject("PitLight", "LightSource", [transform((c * MapBuilder.CELL, 3.5 if wide else 3.0, r * MapBuilder.CELL)),
+                                                                           light(6.0, (1.0, 0.5, 0.25), 0.09 if wide else 0.16, 0.018 if wide else 0.04)]))
         save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
         scenes.append("[assets]/Scenes/Vaults/%s.scene" % name)
     return scenes
+
+
+def build_crypt(templates):
+    builder = MapBuilder(CRYPT, 7, templates)
+    builder.dress = True  # the first level dressed by the Dresser; the others follow
+    return builder.build({"S": "GateB", "H": "GateB", "A": "CellGate", "a": "CellGate"})
 
 
 def read_templates():
@@ -1489,7 +1840,7 @@ def main():
     save_scene(hall_path, add_sounds(fit_colliders(patch_hall(hall))))
 
     os.makedirs(os.path.join(ROOT, "Scenes"), exist_ok=True)
-    crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
+    crypt = build_crypt(templates)
     save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
     sanctum = build_sanctum(templates)
     aerie = build_aerie(templates)
@@ -1512,7 +1863,7 @@ def resave(scenes):
         path = os.path.join(ROOT, scene.replace("[assets]/", ""))
         with open(path, "rb") as f:
             before = f.read()
-        r = subprocess.run([exe, os.path.join(ROOT, "..", "Dungeon.project"), "--resave", scene], cwd=os.path.join(ROOT, ".."), capture_output=True, text=True)
+        r = subprocess.run([exe, os.path.join(ROOT, "..", "GildedSin.project"), "--resave", scene], cwd=os.path.join(ROOT, ".."), capture_output=True, text=True)
         with open(path, "rb") as f:
             after = f.read()
         # A script that fails to compile leaves the scene's objects unknown, and the editor then
@@ -1536,7 +1887,7 @@ if __name__ == "__main__":
         templates = read_templates()
         write_prefabs()
         write_gameobject_assets(templates)
-        crypt = MapBuilder(CRYPT, 7, templates).build({"S": "GateB", "H": "GateB"})
+        crypt = build_crypt(templates)
         save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
         resave(["[assets]/Scenes/crypt.scene", build_sanctum(templates), build_aerie(templates)] + build_deep(templates))
     elif sys.argv[1:] == ["boss"]:

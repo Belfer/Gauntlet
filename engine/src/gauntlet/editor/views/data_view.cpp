@@ -1,3 +1,4 @@
+#include "gauntlet/editor/core/asset_picker.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
 #include "gauntlet/editor/core/command.hpp"
 
@@ -96,6 +97,13 @@ namespace Widget
 		ImGui::PopItemWidth();
 		return changed;
 	}
+}
+
+// The asset type of settings that name an asset, or nullptr.
+static const char* AssetSettingType(const String& key)
+{
+	if (key == "Input Map") return "inputmap";
+	return nullptr;
 }
 
 static void Tooltip(const char* tooltip)
@@ -239,7 +247,26 @@ static bool EditRow(DataTarget target, HashMap<String, T>& storage, const String
 
 	T& value = storage[key];
 	const T old = value;
-	const bool changed = Widget::Edit(id.c_str(), value);
+	bool changed = false;
+	// Settings that name an asset get the asset picker.
+	const char* assetType = nullptr;
+	if constexpr (std::is_same_v<T, String>)
+		assetType = AssetSettingType(key);
+	if constexpr (std::is_same_v<T, String>)
+	{
+		if (assetType)
+		{
+			AssetPicker::FieldOptions options;
+			options.allowNone = true;
+			if (const char* path = AssetPicker::Field(id.c_str(), value, assetType, options))
+			{
+				value = path;
+				changed = true;
+			}
+		}
+	}
+	if (!assetType)
+		changed = Widget::Edit(id.c_str(), value);
 
 	auto& pending = Pending<T>();
 	const bool mine = pending.open && pending.target == target && pending.key == key;

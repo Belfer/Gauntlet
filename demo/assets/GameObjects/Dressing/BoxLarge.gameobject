@@ -1,0 +1,127 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "b0e7cb5e-7173-45fd-acad-589d93a80393",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "BoxLarge",
+        "className": "BreakableSolid",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 0.01,
+                            "y": 0.01,
+                            "z": 0.01
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "db24121a-1ef5-8a5c-bbc6-d67f845a09e2",
+                                "path": "[assets]/Models/Environment/box_large_box_large_0.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Collider",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "shape": {
+                            "value0": 1
+                        },
+                        "center": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "size": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "radius": 1.0,
+                        "height": 1.0,
+                        "axis": {
+                            "value0": 1
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "isConcave": false,
+                        "mesh": {
+                            "uuid": "",
+                            "path": ""
+                        },
+                        "fitToMesh": true
+                    }
+                }
+            }
+        ],
+        "asset": "",
+        "properties": [
+            {
+                "name": "kind",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "crate"
+            }
+        ]
+    }
+}

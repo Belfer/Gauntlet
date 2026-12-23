@@ -20,6 +20,26 @@ static bool g_focusRequest = false;
 static bool g_hasFrame = false; // the target holds a frame of the current play session
 static bool g_maximized = false;
 
+// Like Unreal's play-in-editor: while playing, the game owns the mouse. The cursor is hidden and
+// kept inside the game's area until Shift+F1 frees it; a click on the game takes it back.
+static bool g_captured = false;
+static bool g_confined = false;     // the window's mouse rect is set
+static double g_capturedAt = -10.0; // ImGui time of the last capture, for the hint
+
+static void Capture()
+{
+	g_captured = true;
+	g_capturedAt = ImGui::GetTime();
+}
+
+static void Release()
+{
+	g_captured = false;
+	if (g_confined)
+		Window::ClearMouseRect();
+	g_confined = false;
+}
+
 static void DestroyTargets()
 {
 	if (g_color != INVALID_GRAPHICS_HANDLE)
@@ -51,7 +71,7 @@ static void Resize(u32 width, u32 height)
 	g_color = Graphics::CreateTexture(info);
 
 	info.format = TextureFormat::D24_UNORM_S8_UINT;
-	info.flags = TextureFlags::DEPTH_STENCIL;
+	info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE; // pipelines may read it (RenderContext::GetDepth)
 	g_depth = Graphics::CreateTexture(info);
 
 	Renderer::SetOutput(g_color, g_depth, width, height);
@@ -73,23 +93,43 @@ static void DrawGame(const ImVec2& size, bool playing, bool paused, bool focused
 
 	const bool hovered = ImGui::IsItemHovered();
 	const ImVec2 origin = ImGui::GetMainViewport()->Pos;
-	const bool active = playing && !paused && focused;
+
+	if (playing)
+	{
+		const ImGuiIO& io = ImGui::GetIO();
+		if (g_captured && (!focused || (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_F1, false))))
+			Release();
+		else if (!g_captured && !paused && hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+			Capture();
+	}
+
+	const bool active = playing && !paused && focused && g_captured;
+	if (active)
+	{
+		// The game draws its own aim reticle
+		ImGui::SetMouseCursor(ImGuiMouseCursor_None);
+		Window::SetMouseRect((int)(pos.x - origin.x), (int)(pos.y - origin.y), (int)size.x, (int)size.y);
+		g_confined = true;
+	}
+	else if (g_confined)
+	{
+		Window::ClearMouseRect();
+		g_confined = false;
+	}
 
 	if (playing)
 	{
 		Input::SetViewport(pos.x - origin.x, pos.y - origin.y, active);
 		g_hasFrame = true; // the game renders into the target from the next frame on
-
-		// The game draws its own aim reticle
-		if (active && hovered)
-			ImGui::SetMouseCursor(ImGuiMouseCursor_None);
 	}
 
 	const char* hint = nullptr;
 	if (!playing)
 		hint = "Press Play (F5) to run the game here";
-	else if (!focused && !paused)
+	else if (!paused && !active)
 		hint = "Click to give the game input";
+	else if (active && ImGui::GetTime() - g_capturedAt < 3.0)
+		hint = "Shift+F1 to free the mouse";
 
 	if (!playing)
 		draw->AddRectFilled(pos, ImVec2(pos.x + size.x, pos.y + size.y), IM_COL32(12, 12, 14, 255));
@@ -106,6 +146,7 @@ static void DrawGame(const ImVec2& size, bool playing, bool paused, bool focused
 
 void GameView::Shutdown()
 {
+	Release();
 	Renderer::ClearOutput();
 	Screen::ClearOverride();
 	Input::ClearViewport();
@@ -116,6 +157,7 @@ void GameView::OnPlay()
 {
 	g_focusRequest = true;
 	g_hasFrame = false;
+	Capture();
 }
 
 bool GameView::IsMaximized()
@@ -131,6 +173,7 @@ void GameView::SetMaximized(bool maximized)
 void GameView::OnStop()
 {
 	g_maximized = false;
+	Release();
 	Input::ClearViewport();
 	g_hasFrame = false;
 }
@@ -174,6 +217,7 @@ void GameView::Present(bool& show, bool playing, bool paused)
 	else if (playing)
 	{
 		// Hidden behind another tab: the game keeps running but gets no input
+		Release();
 		Input::SetViewport(0.0f, 0.0f, false);
 	}
 

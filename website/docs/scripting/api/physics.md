@@ -25,7 +25,7 @@ All members are static. Every cast takes:
 | `Physics.sphereCast(origin, direction, distance, radius, group, mask)` | The nearest hit of a sphere of `radius` swept along the ray. |
 | `Physics.sphereCastAll(origin, direction, distance, radius, group, mask)` | Every hit of the swept sphere, as a list. |
 
-Dungeon's skeletons look for the player with a wide sphere:
+Gilded Sin's skeletons look for the player with a wide sphere:
 
 ```wren
 var hits = Physics.sphereCastAll(origin, Vec3.new(0, 1, 0), 1, seekDistance, CollisionFlags.default, CollisionFlags.character)

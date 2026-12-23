@@ -8,7 +8,7 @@ My C++ game engine, with an integrated editor, Wren scripting and a script debug
 
 **[Website, docs and tutorials](https://belfer.github.io/Gauntlet/)** · **[Download](https://belfer.github.io/Gauntlet/download)** (Windows installer or portable zip, Linux)
 
-The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), which gave the engine its name.
+The demo, **Gilded Sin** (in [`demo/`](demo)), is a top-down dungeon crawler inspired by the arcade classic [Gauntlet](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), which gave the engine its name.
 
 ![Gameplay](docs/media/gameplay.gif)
 
@@ -21,7 +21,7 @@ The demo, **Dungeon** (in [`demo/`](demo)), is a top-down dungeon crawler inspir
 - **Editor:** scene view with picking and transform gizmos, hierarchy, inspector, asset browser, console and profiler. Undo and redo cover every scene edit. Press F5 to play in the dockable Game panel, or F11 to give the game the whole window.
 - **Script editor and debugger:** edit Wren scripts in the editor and save to hot-reload them. Set breakpoints, step through code, and inspect the call stack and variables (vectors show their values) while the game is paused. Built on [ImWren](https://github.com/Belfer/ImWren), my Wren editor and debugger library for Dear ImGui.
 
-Dungeon shows these off:
+Gilded Sin shows these off:
 
 - **Gameplay in script:** the player, enemies, items, camera, HUD and level flow are all Wren scripts.
 - **Title screen:** New Run, Training, Settings and Quit over the darkened hall, with how far the save has come. Esc on the hero picker or the victory screen goes back to it. In play, Esc pauses: Resume, Restart level, Settings, Title screen or Quit.
@@ -58,7 +58,7 @@ Dungeon shows these off:
 | R / Enter | Retry after death |
 | `` ` `` (backquote) | Cheat console, game paused: `help`, `campaigns`, `warp vaults 2`, `god`, `killall`, `aerie` (the final boss), `runs 2` (the next Sanctum is the boss run), `warp deep 1`, `win` (finish the level), `hero highlander` (swap hero on the spot), `goto secret` (move next to a named object), `gold 300`... Esc closes |
 
-Typing a cheat code as a word during play also works. `vaults` opens the Forgotten Vaults, a hidden three-level campaign outside the main one (`homeward` leads back). In play they are found through loose stones in the east wall of the Crypt's last room: dust trickles from the cracks, and behind it a stair leads down. The other codes are in `demo/assets/Scripts/cheats.wren`.
+Typing a cheat code as a word during play also works. `vaults` opens the Forgotten Vaults, a hidden three-level side quest: two vaults, then the Bone Pit, where five waves of the horde pour out of the walls. Surviving it leads back to the story level after the one the vaults were entered from (`homeward` gives up and goes to the Great Hall). In play they are found through loose stones in the east wall of the Crypt's last room: dust trickles from the cracks, and behind it a stair leads down. The other codes are in `demo/assets/Scripts/cheats.wren`.
 
 | Editor | |
 |---|---|
@@ -101,7 +101,7 @@ A shader declares the properties its materials can set. The engine adds the unif
 
 Scripts can change them per renderer, e.g. `meshRenderer.setFloat("Dissolve", t)`.
 
-The frame is built by a Wren class that extends `RenderPipeline`. The engine finds it by name (`Render Pipeline` in the game settings) and calls it for every camera, including the editor's scene view. Dungeon's pipeline is [render.wren](demo/assets/Scripts/render.wren); in short:
+The frame is built by a Wren class that extends `RenderPipeline`. The engine finds it by name (`Render Pipeline` in the game settings) and calls it for every camera, including the editor's scene view. Gilded Sin's pipeline is [render.wren](demo/assets/Scripts/render.wren); in short:
 
 ```wren
 class ForwardPipeline is RenderPipeline {
@@ -124,7 +124,7 @@ class ForwardPipeline is RenderPipeline {
 }
 ```
 
-If there is no pipeline, or it fails, the engine falls back to a built-in one. `drawShadows` is also available as steps (`beginShadows`, `shadowCasters`, `setShadowCaster`, `drawShadowFace`, `endShadows`), so a pipeline can run the shadow pass itself while the engine does the spatial work in C++; Dungeon's pipeline does.
+If there is no pipeline, or it fails, the engine falls back to a built-in one. `drawShadows` is also available as steps (`beginShadows`, `shadowCasters`, `setShadowCaster`, `drawShadowFace`, `endShadows`), so a pipeline can run the shadow pass itself while the engine does the spatial work in C++; Gilded Sin's pipeline does.
 
 ## Performance and benchmarks
 
@@ -133,10 +133,10 @@ The renderer culls against the camera and each shadow face, sorts opaque draws f
 To measure a machine, run the game with `--bench` and a number of seconds per area:
 
 ```
-Dungeon --bench 8
+GildedSin --bench 8
 ```
 
-It plays through four areas with VSync off and writes `bench.txt` to the save folder (`%APPDATA%\Dungeon` on Windows, `~/.local/share/Dungeon` on Linux): frame times, draw calls and where the time went. On first launch the game picks a graphics preset from the GPU's name (Low for Chromebook and mobile GPUs, Medium for Intel, High otherwise); the Settings menu changes it.
+It plays through four areas with VSync off and writes `bench.txt` to the save folder (`%APPDATA%\GildedSin` on Windows, `~/.local/share/GildedSin` on Linux): frame times, draw calls and where the time went. On first launch the game picks a graphics preset from the GPU's name (Low for Chromebook and mobile GPUs, Medium for Intel, High otherwise); the Settings menu changes it.
 
 ## GameObjects and their scripts
 
@@ -193,8 +193,8 @@ Saved scenes also record each object's world-space `bounds` (its meshes) and `co
 A project is a folder like this:
 
 ```
-Dungeon/
-  Dungeon.project      open this: name, engine version and the project settings (title,
+GildedSin/
+  GildedSin.project      open this: name, engine version and the project settings (title,
                        window size, main scene, render pipeline, package options)
   assets/              scenes, scripts, shaders, models, textures, audio
   user/                the editor's state for this project (git-ignored)
@@ -212,7 +212,7 @@ New projects start with an empty main scene and the engine's built-in render pip
 | Folder | What |
 |---|---|
 | `engine/` | The engine, the editor and their libraries (`engine/extern`, submodules) |
-| `demo/` | Dungeon, the demo project, and the tools that generate its levels and music |
+| `demo/` | Gilded Sin, the demo project, and the tools that generate its levels and music |
 | `tools/` | `make_icon.py`, which draws the app icon |
 | `docs/` | Screenshots for this page |
 | `website/` | The website: docs, tutorials and the download page ([Docusaurus](https://docusaurus.io)) |
@@ -227,7 +227,7 @@ cmake --preset windows
 cmake --build --preset release
 ```
 
-Run `out/build/windows/Release/GauntletEditor.exe` and pick Dungeon on the start screen. In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
+Run `out/build/windows/Release/GauntletEditor.exe` and pick Gilded Sin on the start screen. In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
 
 On Linux, install the dependencies first, then use the `linux-debug` or `linux-release` preset:
 
@@ -240,15 +240,15 @@ cmake --preset linux-release && cmake --build --preset linux-release
 
 Pushing a version tag (`git tag -a v1.0.0 -m "..."`, then `git push origin v1.0.0`) builds Windows and Linux on GitHub Actions ([release.yml](.github/workflows/release.yml)) and publishes a release with the Windows installer and portable zip, the Linux archive and their checksums. The tag must match `project(Gauntlet VERSION ...)` in `CMakeLists.txt`. The website redeploys after it, so the download page lists the new version.
 
-A release folder holds `GauntletEditor`, `Gauntlet`, `engine/` (the editor's resources, the engine's Wren modules and fonts) and `samples/Dungeon/`; `cmake --install <build> --config Release --component editor --prefix <folder>` makes one.
+A release folder holds `GauntletEditor`, `Gauntlet`, `engine/` (the editor's resources, the engine's Wren modules and fonts) and `samples/GildedSin/`; `cmake --install <build> --config Release --component editor --prefix <folder>` makes one.
 
 ## Packaging
 
 - **From the editor:** File > Package Game. It copies the player, the project's assets and its settings to `<project>/package/<Title>/` and zips them. No compiler needed.
-- **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/Dungeon-<version>-win64.zip`.
+- **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/GildedSin-<version>-win64.zip`.
 - **Scripted, no CMake:** `GauntletEditor.exe <project> --package <folder> [--no-zip]` does what the editor's button does, then exits.
 
-Either way, the package holds the player named after the game (`Dungeon.exe`), its project file (`Dungeon.project`), `assets/` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in the project settings.
+Either way, the package holds the player named after the game (`GildedSin.exe`), its project file (`GildedSin.project`), `assets/` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in the project settings.
 
 ## Settings
 

@@ -61,6 +61,14 @@ public:
 			Physics::CharacterControllerApplyImpulse(m_characterController, impulse);
 	}
 
+	inline bool IsSolid() const { return m_solid; }
+	inline void SetSolid(bool solid)
+	{
+		m_solid = solid;
+		if (m_characterController != PHYSICS_INVALID_HANDLE)
+			Physics::SetCharacterControllerSolid(m_characterController, solid);
+	}
+
 	inline void Build(const Mat4& matrix)
 	{
 		if (!m_isDirty)
@@ -80,6 +88,8 @@ public:
 		info.stepHeight = m_stepHeight;
 		info.id = GetEntity().GetId();
 		m_characterController = Physics::CreateCharacterController(info);
+		if (!m_solid)
+			Physics::SetCharacterControllerSolid(m_characterController, false);
 	}
 
 private:
@@ -96,6 +106,7 @@ private:
 	f32 m_height = 1.8f;
 
 	f32 m_stepHeight = 0.35f;
+	bool m_solid = true; // set by scripts, not saved
 
 	PhysicsHandle m_characterController = PHYSICS_INVALID_HANDLE;
 };

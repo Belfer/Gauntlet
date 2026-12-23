@@ -21,8 +21,10 @@
 #include <gauntlet/framework/resources/material.hpp>
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <cmath>
+#include <unordered_map>
 
 struct ViewData
 {
@@ -128,6 +130,9 @@ static bool SphereInFrustum(const Vec4 planes[6], const Vec3& c, f32 r)
     return true;
 }
 
+// Most static casters of one mesh drawn by one instanced shadow draw (a mat4 each: 8 KB).
+static constexpr u32 SHADOW_INSTANCES = 128;
+
 static const char* SHADOW_VERTEX_SRC = R"(
 layout (location = 0) in vec3 Position;
 layout (location = 5) in ivec4 Bones;
@@ -139,12 +144,20 @@ layout (std140) uniform ShadowPassBuffer
     vec4 ShadowLight;
 };
 
+#ifdef INSTANCED
+// Each caster's world * mesh matrix, read at gl_InstanceID.
+layout (std140) uniform ShadowInstances
+{
+    mat4 InstanceMtx[SHADOW_INSTANCES];
+};
+#else
 layout (std140) uniform ModelBuffer
 {
     mat4 WorldMtx;
     mat4 MeshMtx;
     ivec4 LightIndices;
 };
+#endif
 
 #ifdef SKINNED
 layout (std140) uniform Animation
@@ -157,7 +170,11 @@ out vec3 Frag_Position;
 
 void main()
 {
+#ifdef INSTANCED
+    mat4 modelMtx = InstanceMtx[gl_InstanceID];
+#else
     mat4 modelMtx = WorldMtx * MeshMtx;
+#endif
 #ifdef SKINNED
     mat4 boneMtx = mat4(0);
     for (int i = 0; i < 4; i++)
@@ -300,6 +317,8 @@ struct ModelData
     Vec4 params = Vec4(1, 0, 0, 0); // x: receives shadows, y: active light count
     Vec4 highlight = Vec4(0, 0, 0, 0); // rgb: colour, a: amount
 };
+// Instanced draws read an array of these (std140 stride: its size).
+static_assert(sizeof(ModelData) == 176, "ModelData must match the shaders' ModelBuffer");
 
 struct MaterialData
 {
@@ -333,6 +352,61 @@ struct DrawCommandData
     f32 radius = UNBOUNDED_RADIUS;
     u32 modelOffset = 0;    // where its ModelData and MaterialData are in this frame's arenas
     u32 materialOffset = 0;
+
+    // Instancing. Draws with the same drawId (same mesh and material, no per-renderer overrides,
+    // not skinned, not blended) can share one instanced draw; shadowId the same for the shadow
+    // pass, where the material doesn't matter. NO_INSTANCING: drawn on its own.
+    const Material* materialRes = nullptr;
+    Mat4 modelMtx = Mat4::Identity(); // worldMtx * meshMtx
+    u32 drawId = ~0u;
+    u32 shadowId = ~0u;
+};
+
+static constexpr u32 NO_INSTANCING = ~0u;
+
+// GAUNTLET_INSTANCING=0 draws every object on its own, as before instancing (to compare).
+static bool s_instancing = true;
+
+// What makes draws share an instanced draw: the same mesh and (in the lit passes) material.
+struct InstanceKey
+{
+    const Material* material;
+    GraphicsHandle vbuffers;
+    GraphicsHandle ibuffer;
+    u32 numIndices;
+    bool operator==(const InstanceKey& o) const
+    {
+        return material == o.material && vbuffers == o.vbuffers && ibuffer == o.ibuffer && numIndices == o.numIndices;
+    }
+};
+
+struct InstanceKeyHash
+{
+    SizeType operator()(const InstanceKey& k) const
+    {
+        u64 h = (u64)(uintptr_t)k.material * 0x9E3779B97F4A7C15ull;
+        h ^= ((u64)k.vbuffers + 0x632BE59BD9B4E019ull + (h << 6) + (h >> 2));
+        h ^= ((u64)k.ibuffer + 0x85EBCA77C2B2AE63ull + (h << 6) + (h >> 2));
+        h ^= ((u64)k.numIndices + 0x27D4EB2F165667C5ull + (h << 6) + (h >> 2));
+        return (SizeType)h;
+    }
+};
+
+// One draw of DrawRenderers: a run of members sharing a drawId, or a single draw.
+struct DrawBatch
+{
+    u32 first = 0;     // into Impl::members
+    u32 count = 0;
+    GraphicsHandle pipeline = INVALID_GRAPHICS_HANDLE; // instanced pipeline, or invalid: draw one by one
+    u32 instanceOffset = 0; // the members' ModelData in the instance arena
+};
+
+// One draw of a shadow face: count casters of one mesh (instanced), or a skinned one (count 0).
+struct ShadowBatch
+{
+    u32 cmd = 0;
+    u32 count = 0;
+    u32 offset = 0; // their matrices in the shadow instance arena
 };
 
 struct DrawOrder
@@ -395,6 +469,22 @@ public:
     u32 passStride = 256;
     i32 slotLight[SHADOW_CASTERS] = { -1, -1, -1, -1 };
     List<u32> slotCasters[SHADOW_CASTERS]; // draws near each caster that cast shadows from it
+
+    // Instancing: ids handed out per frame (CollectDrawCommands), the batches of the
+    // DrawRenderers call in progress, and each shadow face's batches.
+    std::unordered_map<InstanceKey, u32, InstanceKeyHash> instanceIds;
+    u32 numInstanceIds = 0;
+    GraphicsHandle instanceArena = INVALID_GRAPHICS_HANDLE;
+    List<u8> instanceStaging;
+    List<i32> batchOf;
+    List<DrawBatch> batches;
+    List<u32> memberBatch;
+    List<u32> members;
+    GraphicsHandle shadowInstanceShader = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle shadowInstancedPipeline = INVALID_GRAPHICS_HANDLE;
+    GraphicsHandle shadowInstanceArena = INVALID_GRAPHICS_HANDLE;
+    List<u8> shadowInstanceStaging;
+    List<ShadowBatch> faceBatches[SHADOW_CASTERS][6];
 };
 
 static GraphicsHandle CreateUniformBuffer()
@@ -439,6 +529,9 @@ void Renderer::Initialize()
 
     m_impl = new Renderer::Impl();
 
+    if (const char* env = getenv("GAUNTLET_INSTANCING"))
+        s_instancing = strcmp(env, "0") != 0;
+
     m_impl->constantBuffer = CreateUniformBuffer();
     m_impl->modelBuffer = CreateUniformBuffer();
     m_impl->lightBuffer = CreateUniformBuffer();
@@ -449,6 +542,8 @@ void Renderer::Initialize()
     m_impl->materialArena = CreateUniformBuffer();
     m_impl->overrideArena = CreateUniformBuffer();
     m_impl->passArena = CreateUniformBuffer();
+    m_impl->instanceArena = CreateUniformBuffer();
+    m_impl->shadowInstanceArena = CreateUniformBuffer();
     const u32 alignment = Graphics::GetUniformBufferAlignment();
     m_impl->modelStride = AlignUp(sizeof(ModelData), alignment);
     m_impl->materialStride = AlignUp(sizeof(MaterialData), alignment);
@@ -483,6 +578,13 @@ void Renderer::Initialize()
 
         m_impl->shadowPipeline = CreateShadowPipeline(m_impl->shadowShaders[0], m_impl->shadowShaders[2]);
         m_impl->shadowSkinnedPipeline = CreateShadowPipeline(m_impl->shadowShaders[1], m_impl->shadowShaders[2]);
+
+        const String instancedSrc = "#define INSTANCED\n#define SHADOW_INSTANCES " + std::to_string(SHADOW_INSTANCES) + "\n" + SHADOW_VERTEX_SRC;
+        info.shaderType = ShaderType::VERTEX;
+        info.source = instancedSrc.c_str();
+        m_impl->shadowInstanceShader = Graphics::CreateShader(info);
+        if (m_impl->shadowInstanceShader != INVALID_GRAPHICS_HANDLE)
+            m_impl->shadowInstancedPipeline = CreateShadowPipeline(m_impl->shadowInstanceShader, m_impl->shadowShaders[2]);
     }
 
     // Resources shared by every lit draw
@@ -515,16 +617,18 @@ void Renderer::Initialize()
         ResourceBindingElement resourceElems[] =
         {
             ResourceBindingElement { ShaderType::VERTEX, "ShadowPassBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC },
-            ResourceBindingElement { ShaderType::VERTEX, "ModelBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC }
+            ResourceBindingElement { ShaderType::VERTEX, "ModelBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC },
+            ResourceBindingElement { ShaderType::VERTEX, "ShadowInstances", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC }
         };
 
         ResourceBindingInfo resourceBindingInfo;
         resourceBindingInfo.resources = resourceElems;
-        resourceBindingInfo.numResources = 2;
+        resourceBindingInfo.numResources = 3;
         m_impl->shadowResources = Graphics::CreateResourceBinding(resourceBindingInfo);
 
         Graphics::BindResource(m_impl->shadowResources, "ShadowPassBuffer", m_impl->shadowPassBuffer);
         Graphics::BindResource(m_impl->shadowResources, "ModelBuffer", m_impl->modelBuffer);
+        Graphics::BindResource(m_impl->shadowResources, "ShadowInstances", m_impl->shadowInstanceArena);
     }
 
     // Sky
@@ -579,11 +683,17 @@ void Renderer::Shutdown()
     Graphics::DestroyBuffer(m_impl->materialArena);
     Graphics::DestroyBuffer(m_impl->overrideArena);
     Graphics::DestroyBuffer(m_impl->passArena);
+    Graphics::DestroyBuffer(m_impl->instanceArena);
+    Graphics::DestroyBuffer(m_impl->shadowInstanceArena);
 
     Graphics::DestroyPipeline(m_impl->shadowPipeline);
     Graphics::DestroyPipeline(m_impl->shadowSkinnedPipeline);
     for (GraphicsHandle shader : m_impl->shadowShaders)
         Graphics::DestroyShader(shader);
+    if (m_impl->shadowInstancedPipeline != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyPipeline(m_impl->shadowInstancedPipeline);
+    if (m_impl->shadowInstanceShader != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyShader(m_impl->shadowInstanceShader);
     Graphics::DestroyTexture(m_impl->shadowMap);
 
     Graphics::DestroyResourceBinding(m_impl->resources);
@@ -722,10 +832,19 @@ void Renderer::Update()
     Particles::Update(Time::GetDeltaTime());
 }
 
+// Draw lists made (frames, and asset previews): materials prepare once for each.
+static u64 s_drawFrame = 0;
+// A renderer's materials, looked up once (null: not loaded).
+static List<const Material*> s_materials;
+
 void Renderer::CollectDrawCommands()
 {
     PROFILE_SECTION("Collect Draws");
     m_impl->drawCmds.clear();
+
+    // Materials bind their textures and pack their params once per frame, not once per renderer
+    // that uses them (see Material::PrepareFrame).
+    ++s_drawFrame;
 
     EntityManager::ForEach<Transform, MeshFilter, MeshRenderer>(
         [&](Entity entity, const Transform& trx, const MeshFilter& mf, const MeshRenderer& mr)
@@ -744,6 +863,7 @@ void Renderer::BeginPreview()
     m_impl->drawCmds.clear();
     m_impl->lights.clear();
     m_impl->lightShadowIgnore.clear();
+    ++s_drawFrame;
 }
 
 void Renderer::AddPreviewRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources)
@@ -767,28 +887,35 @@ void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const 
     auto& cmds = m_impl->drawCmds;
     if (mr.GetMaterialCount() == 0)
         return;
+    const u64 frame = s_drawFrame;
 
+    s_materials.clear();
     for (const auto& material : mr.GetMaterials())
     {
         if (!material)
+        {
+            s_materials.push_back(nullptr);
             continue;
+        }
 
-        material.GetData().BindTextures();
+        const Material& materialData = material.GetData();
+        materialData.PrepareFrame(frame);
+        s_materials.push_back(&materialData);
     }
 
     const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
     const HashMap<String, Vec4>* overrides = mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides();
-
+    
     SizeType index = 0;
     for (const auto& mesh : mf.GetMeshes())
     {
         // Meshes reuse the materials in order when there are fewer materials than meshes.
-        const auto& material = mr.GetMaterial(index++ % mr.GetMaterialCount());
-        if (!mesh || !material)
+        const Material* materialPtr = s_materials[index++ % s_materials.size()];
+        if (!materialPtr || !mesh)
             continue;
 
         const auto& meshData = mesh.GetData();
-        const auto& materialData = material.GetData();
+        const auto& materialData = *materialPtr;
 
         cmds.emplace_back();
         DrawCommandData& cmd = cmds.back();
@@ -796,9 +923,13 @@ void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const 
         cmd.model.worldMtx = worldMtx;
         cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0.0f, 0, 0);
         cmd.model.highlight = mr.GetHighlight();
-        materialData.Pack(cmd.material.params, overrides);
+        if (overrides)
+            materialData.Pack(cmd.material.params, overrides);
+        else
+            memcpy(cmd.material.params, materialData.GetPackedParams(), sizeof(cmd.material.params));
         cmd.overrides = overrides;
         cmd.layers = mr.GetLayers();
+        cmd.materialRes = materialPtr;
 
         cmd.vbuffers = meshData.GetVertexBuffers();
         cmd.ibuffer = meshData.GetIndexBuffer();
@@ -807,13 +938,13 @@ void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const 
         cmd.matResources = materialData.GetResources();
         cmd.animResources = animResources;
 
-        cmd.blended = materialData.IsBlended();
+        cmd.blended = materialData.IsBlendedPrepared();
         cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
         cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
 
         // World bounding sphere. Skinned meshes move away from their bind pose: pad them.
-        const Mat4 m = worldMtx * cmd.model.meshMtx;
-        const f32* d = m.data;
+        cmd.modelMtx = worldMtx * cmd.model.meshMtx;
+        const f32* d = cmd.modelMtx.data;
         if (meshData.GetBoundsRadius() > 0.0f)
         {
             const Vec3& c = meshData.GetBoundsCenter();
@@ -838,6 +969,23 @@ void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const 
 void Renderer::FinishDrawCommands()
 {
     auto& cmds = m_impl->drawCmds;
+
+    // Instancing ids: one per mesh and material (lit passes), one per mesh (shadows).
+    auto& ids = m_impl->instanceIds;
+    ids.clear();
+    auto idOf = [&ids](const InstanceKey& key)
+    {
+        return ids.emplace(key, (u32)ids.size()).first->second;
+    };
+    for (auto& cmd : cmds)
+    {
+        if (!s_instancing || cmd.animResources != INVALID_GRAPHICS_HANDLE)
+            continue;
+        cmd.shadowId = idOf(InstanceKey{ nullptr, cmd.vbuffers, cmd.ibuffer, cmd.numIndices });
+        if (!cmd.overrides && !cmd.blended)
+            cmd.drawId = idOf(InstanceKey{ cmd.materialRes, cmd.vbuffers, cmd.ibuffer, cmd.numIndices });
+    }
+    m_impl->numInstanceIds = (u32)ids.size();
 
     // Each draw's lights: those whose range reaches its bounds, nearest first if too many.
     const auto& lights = m_impl->lights;
@@ -899,7 +1047,7 @@ void Renderer::SetViewFrustum(const Mat4& viewProjMtx, const Vec3& viewPos)
     m_impl->hasFrustum = true;
 }
 
-void Renderer::DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count)
+void Renderer::DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count, u32 instances)
 {
     Graphics::SetPipeline(pipeline);
 
@@ -916,6 +1064,7 @@ void Renderer::DrawCommand(const GraphicsHandle pipeline, u32 numResourceBinding
     DrawIndexedAttribs attribs;
     attribs.indexType = GraphicsValueType::UINT32;
     attribs.numIndices = count;
+    attribs.numInstances = instances;
     Graphics::DrawIndexed(attribs);
 }
 
@@ -929,7 +1078,7 @@ void Renderer::DrawCommandList(bool blended)
     DrawRenderers(blended ? RenderQueue::TRANSLUCENT : RenderQueue::GEOMETRY, ~0u, nullptr);
 }
 
-void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial)
+void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial, bool ownTextures)
 {
     GraphicsHandle overridePipeline = INVALID_GRAPHICS_HANDLE;
     if (overrideMaterial)
@@ -982,24 +1131,118 @@ void Renderer::DrawRenderers(RenderQueue queue, u32 layerMask, const Material* o
     }
 
     const GraphicsHandle resources = m_impl->resources;
-    for (SizeType k = 0; k < order.size(); ++k)
+    auto drawOne = [&](const DrawCommandData& cmd, SizeType k)
     {
-        const auto& cmd = cmds[order[k].index];
         Graphics::BindResourceRange(resources, "ModelBuffer", m_impl->modelArena, cmd.modelOffset, sizeof(ModelData));
         Graphics::BindResourceRange(resources, "MaterialBuffer", materialArena,
             overrideMaterial ? (u32)k * m_impl->materialStride : cmd.materialOffset, sizeof(MaterialData));
 
+        // The override's own textures go first, as defaults the renderer's material replaces.
+        const bool own = overrideMaterial && ownTextures;
         GraphicsHandle resourceBindings[]
         {
             resources,
             overrideMaterial ? overrideMaterial->GetResources() : cmd.matResources,
+            own ? cmd.matResources : cmd.animResources,
             cmd.animResources
         };
 
         const u64 offset = 0;
         GraphicsHandle pBuffs[] = { cmd.vbuffers };
 
-        DrawCommand(overrideMaterial ? overridePipeline : cmd.pipeline, 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
+        DrawCommand(overrideMaterial ? overridePipeline : cmd.pipeline, own ? 4 : 3, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices);
+    };
+
+    // Blended draws keep their back to front order, and an override material packs its
+    // parameters per draw: those draw one by one.
+    if (overrideMaterial || queue == RenderQueue::TRANSLUCENT)
+    {
+        for (SizeType k = 0; k < order.size(); ++k)
+            drawOne(cmds[order[k].index], k);
+    }
+    else
+    {
+        // Draws of the same mesh and material become one instanced draw (up to MAX_DRAW_INSTANCES),
+        // drawn where the nearest of them is in the front to back order. Each instance keeps its
+        // own ModelData: transform, lights, shadow receiving and highlight.
+        auto& batchOf = m_impl->batchOf;
+        auto& batches = m_impl->batches;
+        auto& memberBatch = m_impl->memberBatch;
+        auto& members = m_impl->members;
+        batchOf.assign(m_impl->numInstanceIds, -1);
+        batches.clear();
+        memberBatch.resize(order.size());
+        for (SizeType k = 0; k < order.size(); ++k)
+        {
+            const u32 id = cmds[order[k].index].drawId;
+            i32 b = id != NO_INSTANCING ? batchOf[id] : -1;
+            if (b < 0 || batches[b].count >= MAX_DRAW_INSTANCES)
+            {
+                b = (i32)batches.size();
+                batches.emplace_back();
+                if (id != NO_INSTANCING)
+                    batchOf[id] = b;
+            }
+            batches[b].count++;
+            memberBatch[k] = (u32)b;
+        }
+        u32 first = 0;
+        for (auto& batch : batches)
+        {
+            batch.first = first;
+            first += batch.count;
+            batch.count = 0;
+        }
+        members.resize(order.size());
+        for (SizeType k = 0; k < order.size(); ++k)
+        {
+            DrawBatch& batch = batches[memberBatch[k]];
+            members[batch.first + batch.count++] = order[k].index;
+        }
+
+        // The instances' ModelData, one upload for the call. Each batch's array starts aligned and
+        // is bound whole (MAX_DRAW_INSTANCES entries), so the buffer runs on past the last one.
+        const u32 alignment = Graphics::GetUniformBufferAlignment();
+        const u32 arraySize = (u32)sizeof(ModelData) * MAX_DRAW_INSTANCES;
+        auto& staging = m_impl->instanceStaging;
+        staging.clear();
+        u32 end = 0;
+        for (auto& batch : batches)
+        {
+            if (batch.count < 2)
+                continue;
+            batch.pipeline = cmds[members[batch.first]].materialRes->GetInstancedPipeline();
+            if (batch.pipeline == INVALID_GRAPHICS_HANDLE)
+                continue;
+            batch.instanceOffset = AlignUp((u32)staging.size(), alignment);
+            staging.resize(batch.instanceOffset + batch.count * sizeof(ModelData));
+            for (u32 m = 0; m < batch.count; ++m)
+                memcpy(staging.data() + batch.instanceOffset + m * sizeof(ModelData), &cmds[members[batch.first + m]].model, sizeof(ModelData));
+            end = batch.instanceOffset + arraySize;
+        }
+        if (end > 0)
+        {
+            staging.resize(Math::Max<SizeType>(staging.size(), end));
+            Graphics::UpdateBuffer(m_impl->instanceArena, BufferData(staging.data(), (u32)staging.size()));
+        }
+
+        for (const auto& batch : batches)
+        {
+            if (batch.pipeline == INVALID_GRAPHICS_HANDLE)
+            {
+                for (u32 m = 0; m < batch.count; ++m)
+                    drawOne(cmds[members[batch.first + m]], 0);
+                continue;
+            }
+
+            const auto& cmd = cmds[members[batch.first]];
+            Graphics::BindResourceRange(resources, "ModelBuffer", m_impl->instanceArena, batch.instanceOffset, arraySize);
+            Graphics::BindResourceRange(resources, "MaterialBuffer", materialArena, cmd.materialOffset, sizeof(MaterialData));
+            GraphicsHandle resourceBindings[] = { resources, cmd.matResources };
+            const u64 offset = 0;
+            GraphicsHandle pBuffs[] = { cmd.vbuffers };
+            DrawCommand(batch.pipeline, 2, resourceBindings, 1, pBuffs, &offset, cmd.ibuffer, cmd.numIndices, batch.count);
+        }
     }
 
     // Blits and others fill these buffers whole.
@@ -1090,7 +1333,10 @@ void Renderer::BeginShadows(u32 faceSize)
     {
         m_impl->slotLight[slot] = -1;
         m_impl->slotCasters[slot].clear();
+        for (auto& batches : m_impl->faceBatches[slot])
+            batches.clear();
     }
+    m_impl->shadowInstanceStaging.clear();
 
     Graphics::SetRenderTarget(m_impl->shadowMap, INVALID_GRAPHICS_HANDLE);
     Graphics::ClearDepthStencil(m_impl->shadowMap, GraphicsClearFlags::DEPTH, 1.0f, 0);
@@ -1182,13 +1428,62 @@ void Renderer::SetShadowCaster(u32 slot, i32 lightIndex, f32 strength)
             continue;
         casters.push_back((u32)i);
     }
+
+    // Each face's draws: the casters it sees, those of one mesh as one instanced draw (skinned ones
+    // on their own, last). Casters sorted by mesh make each mesh's instances one run per face.
+    std::sort(casters.begin(), casters.end(), [&cmds](u32 a, u32 b)
+    {
+        return cmds[a].shadowId != cmds[b].shadowId ? cmds[a].shadowId < cmds[b].shadowId : a < b;
+    });
+    const bool instancing = s_instancing && m_impl->shadowInstancedPipeline != INVALID_GRAPHICS_HANDLE;
+    const u32 alignment = Graphics::GetUniformBufferAlignment();
+    const u32 arraySize = (u32)sizeof(Mat4) * SHADOW_INSTANCES;
+    auto& staging = m_impl->shadowInstanceStaging;
+    u32 end = 0;
+    for (u32 face = 0; face < 6; ++face)
+    {
+        auto& batches = m_impl->faceBatches[slot][face];
+        batches.clear();
+        for (u32 i : casters)
+        {
+            const auto& cmd = cmds[i];
+            const Vec3 toObject = Vec3(cmd.center.x - light.position.x, cmd.center.y - light.position.y, cmd.center.z - light.position.z);
+            if (cmd.radius < SHADOW_FAR && !InShadowFace(toObject, SHADOW_FACES[face], cmd.radius))
+                continue;
+
+            if (!instancing || cmd.shadowId == NO_INSTANCING)
+            {
+                batches.push_back(ShadowBatch{ i, 0, 0 });
+                continue;
+            }
+            if (batches.empty() || batches.back().count == 0 || batches.back().count >= SHADOW_INSTANCES
+                || cmds[batches.back().cmd].shadowId != cmd.shadowId)
+            {
+                const u32 offset = AlignUp((u32)staging.size(), alignment);
+                batches.push_back(ShadowBatch{ i, 0, offset });
+                staging.resize(offset);
+                end = offset + arraySize;
+            }
+            ShadowBatch& batch = batches.back();
+            staging.resize(staging.size() + sizeof(Mat4));
+            memcpy(staging.data() + batch.offset + batch.count * sizeof(Mat4), cmd.modelMtx.data, sizeof(Mat4));
+            batch.count++;
+        }
+    }
+    // Earlier slots' matrices stay in the buffer, so the faces can be drawn in any order.
+    if (end > 0)
+    {
+        const SizeType used = staging.size();
+        staging.resize(Math::Max<SizeType>(used, end));
+        Graphics::UpdateBuffer(m_impl->shadowInstanceArena, BufferData(staging.data(), (u32)staging.size()));
+        staging.resize(used);
+    }
 }
 
 void Renderer::DrawShadowFace(u32 slot, u32 face)
 {
     if (slot >= SHADOW_CASTERS || face >= 6 || m_impl->slotLight[slot] < 0)
         return;
-    const LightData& light = m_impl->lights[m_impl->slotLight[slot]];
 
     const f32 viewport[] = { (f32)(face * s_shadowFaceSize), (f32)(slot * s_shadowFaceSize), (f32)s_shadowFaceSize, (f32)s_shadowFaceSize };
     Graphics::SetViewport(viewport);
@@ -1197,17 +1492,21 @@ void Renderer::DrawShadowFace(u32 slot, u32 face)
     Graphics::BindResourceRange(resources, "ShadowPassBuffer", m_impl->passArena, (slot * 6 + face) * m_impl->passStride, sizeof(ShadowPassData));
 
     const auto& cmds = m_impl->drawCmds;
-    for (u32 i : m_impl->slotCasters[slot])
+    const u32 arraySize = (u32)sizeof(Mat4) * SHADOW_INSTANCES;
+    for (const auto& batch : m_impl->faceBatches[slot][face])
     {
-        const auto& cmd = cmds[i];
-        const Vec3 toObject = Vec3(cmd.center.x - light.position.x, cmd.center.y - light.position.y, cmd.center.z - light.position.z);
-        if (cmd.radius < SHADOW_FAR && !InShadowFace(toObject, SHADOW_FACES[face], cmd.radius))
+        const auto& cmd = cmds[batch.cmd];
+        const u64 offset = 0;
+        if (batch.count > 0)
+        {
+            Graphics::BindResourceRange(resources, "ShadowInstances", m_impl->shadowInstanceArena, batch.offset, arraySize);
+            DrawCommand(m_impl->shadowInstancedPipeline, 1, &resources, 1, &cmd.vbuffers, &offset, cmd.ibuffer, cmd.numIndices, batch.count);
             continue;
+        }
 
         Graphics::BindResourceRange(resources, "ModelBuffer", m_impl->modelArena, cmd.modelOffset, sizeof(ModelData));
         const bool skinned = cmd.animResources != INVALID_GRAPHICS_HANDLE;
         const GraphicsHandle resourceBindings[] = { resources, cmd.animResources };
-        const u64 offset = 0;
         DrawCommand(skinned ? m_impl->shadowSkinnedPipeline : m_impl->shadowPipeline,
             skinned ? 2 : 1, resourceBindings, 1, &cmd.vbuffers, &offset, cmd.ibuffer, cmd.numIndices);
     }
@@ -1310,15 +1609,17 @@ void main()
 }
 
 // The scene view's debug views, straight into the view's (display) target: every renderer
-// drawn with one material that shows its normals or a UV checker, or nothing but the
-// gizmo lines (the scene view adds the meshes' edges for the wireframe).
+// drawn with one material that shows its normals, a UV checker, its surface colour without
+// lighting (its material's Albedo texture), or flat grey under the physics shapes; or nothing
+// but the gizmo lines (the scene view adds the meshes' edges for the wireframe).
 void Renderer::RenderDebugView(ViewDebugMode mode)
 {
-    static Resource<Material> s_debug[2];
+    static Resource<Material> s_debug[4];
     if (!s_debug[0].IsValid())
     {
         static const char* SRC = R"(
 #pragma cull none
+#pragma property Albedo texture white
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
 layout (location = 2) in vec3 Normal;
@@ -1357,21 +1658,25 @@ layout (location = 0) out vec4 Out_Color;
 void main()
 {
     vec3 n = normalize(Frag_Normal);
+    float facing = 0.55 + 0.45 * abs(dot(n, normalize(Frag_View)));
 #if DEBUG_MODE == 0
     Out_Color = vec4(n * 0.5 + 0.5, 1.0);
+#elif DEBUG_MODE == 2
+    Out_Color = vec4(texture(Albedo, Frag_UV).rgb, 1.0);
+#elif DEBUG_MODE == 3
+    Out_Color = vec4(vec3(0.3) * facing, 1.0);
 #else
     vec2 cell = floor(Frag_UV * 8.0);
     float check = mod(cell.x + cell.y, 2.0);
     vec3 tint = vec3(fract(Frag_UV), 0.35);
-    float facing = 0.55 + 0.45 * abs(dot(n, normalize(Frag_View)));
     Out_Color = vec4(mix(tint * 0.55, tint, check) * facing, 1.0);
 #endif
 }
 #endif
 )";
         ResourceOwnerScope owner("Renderer");
-        const char* names[2] = { "Normals", "Uvs" };
-        for (int i = 0; i < 2; ++i)
+        const char* names[4] = { "Normals", "Uvs", "Unshaded", "Colliders" };
+        for (int i = 0; i < 4; ++i)
         {
             Shader shader;
             shader.Build(String("#define DEBUG_MODE ") + std::to_string(i) + "\n" + SRC);
@@ -1385,10 +1690,19 @@ void main()
     RenderContext::SetTarget(INVALID_GRAPHICS_HANDLE);
     RenderContext::Clear(Vec4(0.13f, 0.13f, 0.15f, 1.0f), true);
     RenderContext::SetupCamera();
-    if (mode == ViewDebugMode::NORMALS || mode == ViewDebugMode::UVS)
+    int index = -1;
+    switch (mode)
     {
-        const Material& material = s_debug[mode == ViewDebugMode::NORMALS ? 0 : 1].GetData();
-        RenderContext::DrawRenderers(RenderQueue::ALL, ~0u, &material);
+    case ViewDebugMode::NORMALS: index = 0; break;
+    case ViewDebugMode::UVS: index = 1; break;
+    case ViewDebugMode::UNSHADED: index = 2; break;
+    case ViewDebugMode::COLLIDERS: index = 3; break;
+    default: break;
+    }
+    if (index >= 0)
+    {
+        const Material& material = s_debug[index].GetData();
+        DrawRenderers(RenderQueue::ALL, ~0u, &material, mode == ViewDebugMode::UNSHADED);
     }
     RenderContext::DrawGizmos();
 }
@@ -1473,12 +1787,60 @@ namespace
             info.width = s_view.width;
             info.height = s_view.height;
             info.format = TextureFormat::D24_UNORM_S8_UINT;
-            info.flags = TextureFlags::DEPTH_STENCIL;
+            info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE;
             s_depth = Graphics::CreateTexture(info);
             s_depthWidth = s_view.width;
             s_depthHeight = s_view.height;
         }
         return s_depth;
+    }
+
+    // The depth a render texture draws with: the view's at full size, its own when smaller.
+    GraphicsHandle TempDepth(TempTexture& temp)
+    {
+        if (temp.width == s_view.width && temp.height == s_view.height)
+            return ViewDepth();
+        if (temp.depth == INVALID_GRAPHICS_HANDLE)
+        {
+            TextureInfo info;
+            info.width = temp.width;
+            info.height = temp.height;
+            info.format = TextureFormat::D24_UNORM_S8_UINT;
+            info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE;
+            temp.depth = Graphics::CreateTexture(info);
+        }
+        return temp.depth;
+    }
+
+    TempTexture* FindTempMutable(GraphicsHandle handle)
+    {
+        for (auto& temp : s_temps)
+            if (temp.handle == handle)
+                return &temp;
+        return nullptr;
+    }
+
+    // What a blit may sample: render textures and the depth buffers GetDepth hands out.
+    bool IsReadable(GraphicsHandle handle)
+    {
+        if (handle == INVALID_GRAPHICS_HANDLE)
+            return false;
+        if (handle == s_depth || handle == s_view.depth)
+            return true;
+        for (const auto& temp : s_temps)
+            if (temp.handle == handle || temp.depth == handle)
+                return true;
+        return false;
+    }
+
+    // Binds target (a render texture, or the camera's) with its depth, or without any.
+    void BindTarget(GraphicsHandle target, bool depth)
+    {
+        TempTexture* temp = FindTempMutable(target);
+        if (!temp)
+            Graphics::SetRenderTarget(s_view.target, depth ? s_view.depth : INVALID_GRAPHICS_HANDLE);
+        else
+            Graphics::SetRenderTarget(target, depth ? TempDepth(*temp) : INVALID_GRAPHICS_HANDLE);
     }
 }
 
@@ -1579,32 +1941,19 @@ u32 RenderContext::GetHeight(GraphicsHandle texture)
     return temp ? temp->height : s_view.height;
 }
 
+GraphicsHandle RenderContext::GetDepth(GraphicsHandle texture)
+{
+    if (TempTexture* temp = FindTempMutable(texture))
+        return TempDepth(*temp);
+    return s_view.depth;
+}
+
 void RenderContext::SetTarget(GraphicsHandle target)
 {
-    TempTexture* temp = nullptr;
-    for (auto& t : s_temps)
-        if (t.handle == target)
-            temp = &t;
-    if (!temp)
-    {
+    // Full size shares the view's depth; a smaller one (a reduced render scale) gets its own.
+    if (!FindTemp(target))
         target = INVALID_GRAPHICS_HANDLE;
-        Graphics::SetRenderTarget(s_view.target, s_view.depth);
-    }
-    else
-    {
-        // Full size shares the view's depth; a smaller one (a reduced render scale) gets its own.
-        const bool fullSize = temp->width == s_view.width && temp->height == s_view.height;
-        if (!fullSize && temp->depth == INVALID_GRAPHICS_HANDLE)
-        {
-            TextureInfo info;
-            info.width = temp->width;
-            info.height = temp->height;
-            info.format = TextureFormat::D24_UNORM_S8_UINT;
-            info.flags = TextureFlags::DEPTH_STENCIL;
-            temp->depth = Graphics::CreateTexture(info);
-        }
-        Graphics::SetRenderTarget(target, fullSize ? ViewDepth() : temp->depth);
-    }
+    BindTarget(target, true);
 
     s_currentTarget = target;
     const f32 viewport[] = { 0.0f, 0.0f, (f32)GetWidth(target), (f32)GetHeight(target) };
@@ -1718,7 +2067,9 @@ void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Mat
     if (pipeline == INVALID_GRAPHICS_HANDLE)
         return;
 
+    // Without depth: a blit tests none, and may be reading the target's.
     SetTarget(target);
+    BindTarget(s_currentTarget, false);
     material.BindTextures();
 
     MaterialData params;
@@ -1728,14 +2079,14 @@ void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Mat
     // "Source" and the global textures, bound after the material's own so they win.
     List<ResourceBindingElement> elems;
     List<GraphicsHandle> textures;
-    if (FindTemp(source))
+    if (IsReadable(source))
     {
         elems.push_back(ResourceBindingElement { ShaderType::PIXEL, "Source", 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::DYNAMIC });
         textures.push_back(source);
     }
     for (const auto& global : s_globals)
     {
-        if (!FindTemp(global.second))
+        if (!IsReadable(global.second))
             continue;
         elems.push_back(ResourceBindingElement { ShaderType::PIXEL, global.first.c_str(), 1, ResourceBindingType::TEXTURE, ResourceBindingAccess::DYNAMIC });
         textures.push_back(global.second);
@@ -1763,6 +2114,9 @@ void RenderContext::Blit(GraphicsHandle source, GraphicsHandle target, const Mat
     }
 
     Graphics::Draw(DrawAttribs(3));
+
+    // Drawing into the target after this tests depth again, as after SetTarget.
+    BindTarget(s_currentTarget, true);
 }
 
 Vec3 RenderContext::DisplayToHdr(const Vec3& color)

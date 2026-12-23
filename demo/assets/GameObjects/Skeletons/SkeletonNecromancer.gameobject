@@ -1,0 +1,166 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "1a41772e-5213-4c79-aa59-1b742da2584c",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "SkeletonNecromancer",
+        "className": "SkeletonNecromancer",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "4f59fcb4-b816-8098-a663-87da255a5f27",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Skull_8.mesh"
+                            },
+                            {
+                                "uuid": "123d9070-37b5-81bd-affd-6f1be58953ac",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Jaw_5.mesh"
+                            },
+                            {
+                                "uuid": "bf4ff704-5626-8683-8fcb-ca26a9264091",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_Body_3.mesh"
+                            },
+                            {
+                                "uuid": "5387d256-63ff-8466-af97-f45d3ff8b7c9",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmLeft_1.mesh"
+                            },
+                            {
+                                "uuid": "b4f1a23a-b421-8e29-8569-7c7e613c291d",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_ArmRight_2.mesh"
+                            },
+                            {
+                                "uuid": "ec2ab73a-3322-80cb-bffa-b0f456b4169e",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegLeft_6.mesh"
+                            },
+                            {
+                                "uuid": "41edb962-a63f-8810-b1dc-2fa820d2b82d",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Skeleton_Mage_LegRight_7.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "8c583351-fa74-8650-bc4b-a4613839509a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "afcb26ff-2333-8841-9f2f-c088f2e4cfc0",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "0ace6878-7fe7-894b-b392-ce6c3947b5bf",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Idle_41.animation"
+                            },
+                            {
+                                "uuid": "bc6d24fa-38c7-8252-8da8-a4144dd31225",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Walking_B_90.animation"
+                            },
+                            {
+                                "uuid": "280947a8-59b5-8d04-a40c-59aed6e4cb22",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Hit_A_39.animation"
+                            },
+                            {
+                                "uuid": "03460bd8-fb1f-8054-b966-55b72322ecb2",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Death_A_25.animation"
+                            },
+                            {
+                                "uuid": "13d2b409-c652-80e1-9c99-8d62210f92b0",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_1H_Ranged_Shoot_8.animation"
+                            },
+                            {
+                                "uuid": "a1af2eaf-d7ff-898d-9719-dcba6aab13c3",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Mage/Skeleton_Mage_Cheer_24.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

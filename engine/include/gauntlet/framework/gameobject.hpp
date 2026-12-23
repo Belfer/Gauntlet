@@ -222,9 +222,23 @@ public:
 	static GameObjectBase& Duplicate(const GameObjectBase& gameObj);
 };
 
+// Data a system keeps in the scene file beside the objects, such as a baked navigation mesh
+// or light probes. Each kind is a named payload that the system registering it writes when the
+// scene is saved and reads when it's loaded; a payload no running system knows is kept as it
+// is, so saving doesn't lose it.
+struct ScenePayloadHandler
+{
+	// Fills the payload's bytes when the current scene is saved to its file; false for none.
+	std::function<bool(List<u8>& bytes)> save;
+	// Called after a scene file's objects are loaded, with its payload, or null without one.
+	std::function<void(const List<u8>* bytes)> load;
+};
+
 class Scene
 {
 public:
+	static void RegisterPayload(const String& name, const ScenePayloadHandler& handler);
+
 	// TODO: Split these static function into a SceneManager?
 	static void Create(const String& filename);
 	static void Load(const String& filename);
@@ -294,4 +308,5 @@ private:
 	List<GameObjectBase*> m_pendingRemoved;
 	List<GameObjectBase*> m_gameObjects;
 	List<String> m_emptyFolders;
+	HashMap<String, List<u8>> m_payloads;
 };

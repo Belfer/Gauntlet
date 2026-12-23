@@ -1,0 +1,78 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "4973c4fb-80bc-402e-8e49-2bd5b553fe5a",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "Splinter",
+        "className": "Debris",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 0.0013000000000000002,
+                            "y": 0.009000000000000001,
+                            "z": 0.003
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "e9c9f336-412c-8c6f-9e3c-58dd608848a3",
+                                "path": "[assets]/Models/Environment/floor_wood_small_floor_wood_small_0.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 0,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

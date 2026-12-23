@@ -104,6 +104,13 @@ struct CharacterControllerInfo
 	f32 stepHeight = 0.35f;
 };
 
+// An axis-aligned box in world space.
+struct PhysicsBox
+{
+	Vec3 min = Vec3(0, 0, 0);
+	Vec3 max = Vec3(0, 0, 0);
+};
+
 class Physics
 {
 public:
@@ -121,20 +128,40 @@ public:
 	static void DestroyCollider(const PhysicsHandle collider);
 	static Mat4 GetColliderMatrix(const PhysicsHandle collider);
 	static void SetColliderMatrix(const PhysicsHandle collider, const Mat4& matrix);
+	// The Pose versions take position and rotation directly: no matrix to build or decompose.
+	static void SetColliderPose(const PhysicsHandle collider, const Vec3& position, const Quat& rotation);
 
 	static PhysicsHandle CreateRigidBody(const RigidBodyInfo& info);
 	static void DestroyRigidBody(const PhysicsHandle rigidBody);
 	static Mat4 GetRigidBodyMatrix(const PhysicsHandle rigidBody);
+	static void GetRigidBodyPose(const PhysicsHandle rigidBody, Vec3& position, Quat& rotation);
 	static void SetRigidBodyMatrix(const PhysicsHandle rigidBody, const Mat4& matrix, bool forceAwake = true);
 
 	static PhysicsHandle CreateCharacterController(const CharacterControllerInfo& info);
 	static void DestroyCharacterController(const PhysicsHandle characterController);
 	static Mat4 GetCharacterControllerMatrix(const PhysicsHandle characterController);
 	static void SetCharacterControllerMatrix(const PhysicsHandle characterController, const Mat4& matrix);
+	static void GetCharacterControllerPose(const PhysicsHandle characterController, Vec3& position, Quat& rotation);
+	static void SetCharacterControllerPose(const PhysicsHandle characterController, const Vec3& position, const Quat& rotation);
 	static void SetCharacterControllerMove(const PhysicsHandle characterController, const Vec3& move);
 	static void SetCharacterControllerVelocity(const PhysicsHandle characterController, const Vec3& velocity);
 	static void SetCharacterControllerRotation(const PhysicsHandle characterController, const Quat& rotation);
 	static void CharacterControllerApplyImpulse(const PhysicsHandle characterController, const Vec3& impulse);
+	// Not solid: the capsule still stands on the level but other characters pass through it
+	// (and casts for characters miss it), like a body lying on the floor.
+	static void SetCharacterControllerSolid(const PhysicsHandle characterController, bool solid);
+
+	// --- Level geometry, for navigation ---
+	// The world-space triangles of every collider in the static group (the level and props a
+	// script may move, not rigid bodies or characters), three indices each. With a box, only the
+	// colliders whose bounds overlap it. Boxes are exact; other convex shapes are their hull.
+	static void GetStaticTriangles(List<Vec3>& vertices, List<u32>& indices, const PhysicsBox* within = nullptr);
+	// The bounds of every static collider together; false when there are none.
+	static bool GetStaticBounds(PhysicsBox& bounds);
+	// Where static colliders were added, removed or moved since the last call (both the old and
+	// the new place of a moved one), then forgets them. True when there were too many to list:
+	// treat everything as changed.
+	static bool ConsumeStaticChanges(List<PhysicsBox>& changes);
 
 private:
 	friend class Runtime;

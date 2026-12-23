@@ -7,6 +7,23 @@
 #include <gauntlet/engine/core/ecs.serial.hpp>
 #include <gauntlet/engine/core/math.serial.hpp>
 
+#include <cereal/external/base64.hpp>
+#include <algorithm>
+
+// One scene payload as it's written in the file: its bytes in base64.
+struct ScenePayloadData
+{
+	String name;
+	std::string data;
+};
+
+template<class Archive>
+void serialize(Archive& ar, ScenePayloadData& data)
+{
+	ar(cereal::make_nvp("name", data.name));
+	ar(cereal::make_nvp("data", data.data));
+}
+
 // An asset property keeps its path in "text" and the asset's id in "uuid", so it follows the
 // asset when it moves.
 template<class Archive>
@@ -85,6 +102,7 @@ class Serial<Scene>
 public:
 	// Off for the editor's undo snapshots, which don't need the bounds tools read.
 	static inline bool writeBounds = true;
+	static inline bool writePayloads = true;
 
 	template <class Archive>
 	static void Save(Archive& ar, const Scene& data)
@@ -114,6 +132,17 @@ public:
 
 		ar(cereal::make_nvp("gameObjects", gameObjs));
 		ar(cereal::make_nvp("emptyFolders", data.m_emptyFolders));
+
+		if (writePayloads && !data.m_payloads.empty())
+		{
+			// By name, so saving the same scene twice writes the same file.
+			List<ScenePayloadData> payloads;
+			for (const auto& [name, bytes] : data.m_payloads)
+				payloads.push_back({ name, cereal::base64::encode(bytes.data(), bytes.size()) });
+			std::sort(payloads.begin(), payloads.end(),
+				[](const ScenePayloadData& a, const ScenePayloadData& b) { return a.name < b.name; });
+			ar(cereal::make_nvp("payloads", payloads));
+		}
 	}
 
 	template <class Archive>
@@ -123,6 +152,20 @@ public:
 		ar(cereal::make_nvp("gameObjects", gameObjs));
 		data.m_emptyFolders.clear();
 		try { ar(cereal::make_nvp("emptyFolders", data.m_emptyFolders)); } catch (...) { data.m_emptyFolders.clear(); }
+
+		// Text without payloads (the editor's undo history) leaves the scene's own alone.
+		List<ScenePayloadData> payloads;
+		bool hasPayloads = true;
+		try { ar(cereal::make_nvp("payloads", payloads)); } catch (...) { hasPayloads = false; }
+		if (hasPayloads)
+		{
+			data.m_payloads.clear();
+			for (const auto& payload : payloads)
+			{
+				const std::string decoded = cereal::base64::decode(payload.data);
+				data.m_payloads[payload.name].assign(decoded.begin(), decoded.end());
+			}
+		}
 
 		for (const auto& gameObj : gameObjs)
 		{

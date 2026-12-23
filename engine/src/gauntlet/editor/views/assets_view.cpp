@@ -1,3 +1,4 @@
+#include "gauntlet/editor/views/inputmap_inspector.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
 
 #include "gauntlet/editor/core/assets.hpp"
@@ -357,6 +358,7 @@ static const char* GetAssetIcon(bool isDirectory, const String& extension)
 			{ hashFn("glsl"),		ICON_FA_CODE },
 			{ hashFn("audio"),		ICON_FA_MUSIC },
 			{ hashFn("terrain"),	ICON_FA_MOUNTAIN },
+			{ hashFn("inputmap"),	ICON_FA_GAMEPAD },
 		};
 		static SizeType g_iconsCount = GAUNTLET_ARRAYSIZE(g_icons);
 
@@ -381,6 +383,7 @@ static ImVec4 GetAssetIconColor(bool isDirectory, const String& extension)
 	if (extension == "shader")				return ImVec4(0.75f, 0.60f, 0.98f, 1.0f);
 	if (extension == "mesh")				return ImVec4(0.50f, 0.80f, 0.85f, 1.0f);
 	if (extension == "material")			return ImVec4(0.95f, 0.55f, 0.70f, 1.0f);
+	if (extension == "inputmap")			return ImVec4(0.70f, 0.85f, 0.40f, 1.0f);
 	if (extension == "texture" || extension == "png") return ImVec4(0.85f, 0.80f, 0.45f, 1.0f);
 	if (extension == "skeleton" || extension == "animation") return ImVec4(0.85f, 0.85f, 0.80f, 1.0f);
 	if (extension == "wav" || extension == "ogg" || extension == "audio") return ImVec4(0.40f, 0.85f, 0.75f, 1.0f);
@@ -803,6 +806,12 @@ void AssetsView::Present(bool& show)
 
 		if (ImGui::MenuItem("New Asset"))
 			newAssetPopup = true;
+
+		if (ImGui::MenuItem("New Input Map"))
+		{
+			const auto& node = AssetManager::GetAssetTree().GetNode(g_selectedFolder);
+			InputMapInspector::CreateAsset(node.data.path);
+		}
 
 		if (ImGui::BeginMenu("New GameObject"))
 		{

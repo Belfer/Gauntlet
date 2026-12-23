@@ -1,0 +1,182 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "d83df03e-2ab2-4d8d-bf2f-1bbddcf8f6d5",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "SkeletonBomber",
+        "className": "SkeletonBomber",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "ced589b6-9fb8-851d-b8bd-0f4f924c7765",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Hood_1.mesh"
+                            },
+                            {
+                                "uuid": "7b0c58b2-1743-8a04-a3b1-00ce9cb46b28",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Head_6.mesh"
+                            },
+                            {
+                                "uuid": "c3e881d5-416b-84bd-bba3-64925dec99c0",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Jaw_7.mesh"
+                            },
+                            {
+                                "uuid": "2542f545-a76e-878b-890f-eb92db471353",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Body_4.mesh"
+                            },
+                            {
+                                "uuid": "ce65d965-e893-81e8-8179-7671f58492f6",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmLeft_2.mesh"
+                            },
+                            {
+                                "uuid": "d0ba3e87-dcaf-8884-8d9b-9e397849f64f",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_ArmRight_3.mesh"
+                            },
+                            {
+                                "uuid": "6ef28a39-e958-88b9-bb3b-576470962f84",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegLeft_8.mesh"
+                            },
+                            {
+                                "uuid": "b4f043aa-dc6e-83bc-93b5-af55f121f93d",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_LegRight_9.mesh"
+                            },
+                            {
+                                "uuid": "437f3315-4df4-884d-97cc-a1f31d1ec368",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Skeleton_Rogue_Cape_0.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "3c4dd710-910f-85ee-9e1e-72b9fe772575",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "82476e77-9e6c-8f56-8862-c4794461bd2d",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "2354bf95-30e4-81a0-8139-c277c58de4e2",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Idle_41.animation"
+                            },
+                            {
+                                "uuid": "96a3aa40-b4a4-8127-97d1-bc05a69efa42",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Walking_D_Skeletons_93.animation"
+                            },
+                            {
+                                "uuid": "a4315c64-0e86-8e17-ad0f-c2dcc7534e4c",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Hit_A_39.animation"
+                            },
+                            {
+                                "uuid": "8c60f2c5-1305-8ba8-a1a2-3d544a764381",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Death_A_25.animation"
+                            },
+                            {
+                                "uuid": "c4c41d20-8677-81dc-85c9-65efcfbbfe47",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Stab_38.animation"
+                            },
+                            {
+                                "uuid": "7e556582-5140-8669-a1c0-06602429e94c",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Cheer_24.animation"
+                            },
+                            {
+                                "uuid": "f105cccf-0cac-8b10-8740-6671def453a7",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Running_B_55.animation"
+                            },
+                            {
+                                "uuid": "4e4623c7-660e-81b7-8988-252548b91741",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Rogue/Skeleton_Rogue_Dualwield_Melee_Attack_Slice_37.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

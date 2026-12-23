@@ -45,7 +45,7 @@ A `MESH` collider is one of two kinds:
 - **Convex** (Concave off): the convex hull of the vertices, as if the mesh were shrink-wrapped. It's quick, but it fills in every hollow: a doorway becomes a solid block, and stairs become a ramp.
 - **Concave** (Concave on): the exact triangles. Players walk through doorways and up each step. Use it for objects that don't move; Bullet doesn't simulate moving concave shapes.
 
-For a level, fit boxes to walls, pillars and props, and fitted concave meshes to corners, doorways and stairs. That's how the Dungeon sample's levels are built.
+For a level, fit boxes to walls, pillars and props, and fitted concave meshes to corners, doorways and stairs. That's how the Gilded Sin sample's levels are built.
 
 Without Fit to mesh, a mesh collider is made from the `.mesh` file you drop on its **Mesh** slot, times its **Scale**.
 
@@ -70,7 +70,7 @@ _cc.moveVector = direction * speed * Time.deltaTime   // this frame's step
 _cc.applyImpulse(away * 14)                           // a knock-back
 ```
 
-The physics step moves the capsule and the object's Transform follows. The controller only exists after the first physics step, so these calls do nothing on the frame the object is created. See the Dungeon sample's `Scripts/character.wren` and the [physics API](../scripting/api/physics.md) for the exact calls.
+The physics step moves the capsule and the object's Transform follows. The controller only exists after the first physics step, so these calls do nothing on the frame the object is created. See the Gilded Sin sample's `Scripts/character.wren` and the [physics API](../scripting/api/physics.md) for the exact calls.
 
 Characters collide with static colliders and with each other.
 
@@ -86,9 +86,9 @@ if (hit.hasHit) {
 }
 ```
 
-`rayCastAll`, `sphereCast` and `sphereCastAll` work the same way; the `All` versions return every hit. The last two arguments filter by collision group and mask (`CollisionFlags.default`, `Static`, `kinematic`, `debris`, `trigger`, `character`, `all`). The Dungeon sample uses sphere casts for melee hits, for projectiles and for enemies looking for the player. See the [physics API](../scripting/api/physics.md).
+`rayCastAll`, `sphereCast` and `sphereCastAll` work the same way; the `All` versions return every hit. The last two arguments filter by collision group and mask (`CollisionFlags.default`, `Static`, `kinematic`, `debris`, `trigger`, `character`, `all`). The Gilded Sin sample uses sphere casts for melee hits, for projectiles and for enemies looking for the player. See the [physics API](../scripting/api/physics.md).
 
-There are no trigger volumes or collision events in 1.0. Check for overlaps with casts, or with distances in script, as the Dungeon sample's floor seals and pickups do.
+There are no trigger volumes or collision events in 1.0. Check for overlaps with casts, or with distances in script, as the Gilded Sin sample's floor seals and pickups do.
 
 ## Seeing colliders
 

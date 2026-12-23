@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 #include <cstring>
 
 static_assert(InputDevice::COUNT == 1 + Input::MAX_GAMEPADS, "InputDevice::COUNT counts the keyboard and every pad");
@@ -140,6 +141,65 @@ String InputEvent::ToString() const
 	return "";
 }
 
+static String Words(const char* name)
+{
+	// "LEFT_SHIFT" -> "Left shift"
+	String out;
+	bool first = true;
+	for (const char* c = name; *c; ++c)
+	{
+		if (*c == '_') { out += ' '; continue; }
+		out += first ? *c : (char)std::tolower((unsigned char)*c);
+		first = false;
+	}
+	return out;
+}
+
+String InputEvent::Describe() const
+{
+	switch (type)
+	{
+	case Type::KEY:
+	{
+		const String name = FindName(s_keyNames, code);
+		return name.size() == 1 ? name : Words(name.c_str());
+	}
+	case Type::MOUSE_BUTTON:
+		return Words(FindName(s_mouseNames, code)) + " mouse";
+	case Type::GAMEPAD_BUTTON:
+		switch (code)
+		{
+		case GamepadButton::BUTTON_SOUTH: return "South button (A / Cross)";
+		case GamepadButton::BUTTON_EAST: return "East button (B / Circle)";
+		case GamepadButton::BUTTON_WEST: return "West button (X / Square)";
+		case GamepadButton::BUTTON_NORTH: return "North button (Y / Triangle)";
+		case GamepadButton::SHOULDER_LEFT: return "Left shoulder";
+		case GamepadButton::SHOULDER_RIGHT: return "Right shoulder";
+		case GamepadButton::BUTTON_SELECT: return "Select (Back / Share)";
+		case GamepadButton::BUTTON_START: return "Start (Menu / Options)";
+		case GamepadButton::STICK_LEFT: return "Left stick press";
+		case GamepadButton::STICK_RIGHT: return "Right stick press";
+		case GamepadButton::DPAD_UP: return "D-pad up";
+		case GamepadButton::DPAD_RIGHT: return "D-pad right";
+		case GamepadButton::DPAD_DOWN: return "D-pad down";
+		case GamepadButton::DPAD_LEFT: return "D-pad left";
+		}
+		return "Pad button";
+	case Type::GAMEPAD_AXIS:
+		switch (code)
+		{
+		case GamepadAxis::STICK_LEFT_X: return direction > 0 ? "Left stick right" : "Left stick left";
+		case GamepadAxis::STICK_LEFT_Y: return direction > 0 ? "Left stick up" : "Left stick down";
+		case GamepadAxis::STICK_RIGHT_X: return direction > 0 ? "Right stick right" : "Right stick left";
+		case GamepadAxis::STICK_RIGHT_Y: return direction > 0 ? "Right stick up" : "Right stick down";
+		case GamepadAxis::TRIGGER_LEFT: return "Left trigger";
+		case GamepadAxis::TRIGGER_RIGHT: return "Right trigger";
+		}
+		return "Pad axis";
+	}
+	return "";
+}
+
 // --- The map -------------------------------------------------------------------------
 
 // Per action and device: slot 0 is the keyboard and mouse, 1.. the pads, the last one any device.
@@ -236,22 +296,18 @@ static void ApplyOverrides()
 	}
 }
 
-bool InputMap::LoadFromString(const String& json)
+bool InputMap::ParseJson(const String& json, List<InputAction>& actions)
 {
 	rapidjson::Document doc;
 	if (doc.Parse(json.c_str()).HasParseError() || !doc.IsObject())
 		return false;
-	List<InputAction> actions;
+	actions.clear();
 	if (doc.HasMember("actions") && doc["actions"].IsObject())
 		ParseActions(doc["actions"], actions);
-	s_actions = actions;
-	s_assetActions = actions;
-	s_states.clear();
-	Reindex();
 	return true;
 }
 
-String InputMap::SaveToString()
+String InputMap::ToJson(const List<InputAction>& actions)
 {
 	rapidjson::StringBuffer buffer;
 	rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
@@ -260,7 +316,7 @@ String InputMap::SaveToString()
 	writer.StartObject();
 	writer.Key("actions");
 	writer.StartObject();
-	for (const auto& action : s_actions)
+	for (const auto& action : actions)
 	{
 		writer.Key(action.name.c_str());
 		writer.StartObject();
@@ -276,6 +332,23 @@ String InputMap::SaveToString()
 	writer.EndObject();
 	writer.EndObject();
 	return String(buffer.GetString()) + "\n";
+}
+
+bool InputMap::LoadFromString(const String& json)
+{
+	List<InputAction> actions;
+	if (!ParseJson(json, actions))
+		return false;
+	s_actions = actions;
+	s_assetActions = actions;
+	s_states.clear();
+	Reindex();
+	return true;
+}
+
+String InputMap::SaveToString()
+{
+	return ToJson(s_actions);
 }
 
 bool InputMap::Load(const String& path)

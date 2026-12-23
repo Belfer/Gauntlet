@@ -11,9 +11,17 @@
     },
     "material": {
         "shader": {
-            "uuid": "",
-            "path": ""
+            "uuid": "9668b9ae-67a9-46fa-aa4d-ef53a1a6be8c",
+            "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
-        "textures": []
+        "textures": [
+            {
+                "key": "Albedo",
+                "value": {
+                    "uuid": "dfcdee56-dd5f-8616-83f0-0fc21c0cc559",
+                    "path": "[assets]/Models/Characters/Textures/rogue_texture.texture"
+                }
+            }
+        ]
     }
 }

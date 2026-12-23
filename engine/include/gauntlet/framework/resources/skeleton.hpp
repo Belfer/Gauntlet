@@ -8,6 +8,17 @@
 
 #define SKELETON_MAX_BONES 4
 
+// A cache worked out from the data that holds it: copying or moving the holder leaves the copy's
+// cache empty, so it is built again from the copy's own data (no pointers into the original).
+template <typename T>
+struct CopyResetCache
+{
+	T value{};
+	CopyResetCache() {}
+	CopyResetCache(const CopyResetCache&) {}
+	CopyResetCache& operator=(const CopyResetCache&) { value = T{}; return *this; }
+};
+
 class Skeleton
 {
 public:
@@ -58,6 +69,44 @@ public:
 	// settings). Loading sets it and saving keeps it, so a file stays in the form it was made in.
 	inline bool IsBinaryFile() const { return m_binaryFile; }
 	inline void SetBinaryFile(bool binary) { m_binaryFile = binary; }
+	// The bone tree flattened, parents before their children, built on first use: animating a
+	// skeleton walks this list instead of the tree (no lookups by name or node id per bone).
+	struct FlatBone
+	{
+		u32 bone;   // index in GetBones()
+		i32 parent; // index in the flat list, -1 for the root
+		String name;
+	};
+
+	struct Flat
+	{
+		u64 id = 0; // unique per built list, for caches keyed by skeleton (see Animation)
+		List<FlatBone> bones;
+	};
+
+	inline const Flat& GetFlat() const
+	{
+		Flat& flat = m_flat.value;
+		if (flat.id != 0)
+			return flat;
+
+		static u64 s_nextId = 1;
+		flat.id = s_nextId++;
+		flat.bones.clear();
+		if (m_boneTree.GetRoot() == INVALID_TREENODE_ID)
+			return flat;
+
+		m_boneTree.RecurseParam<i32>(-1, m_boneTree.GetRoot(),
+			[&](const i32& parent, TreeNodeId, const TreeNode<String>& node)
+			{
+				const auto it = m_boneMap.find(node.data);
+				if (it == m_boneMap.end())
+					return parent;
+				flat.bones.push_back(FlatBone{ (u32)it->second, parent, node.data });
+				return (i32)flat.bones.size() - 1;
+			});
+		return flat;
+	}
 
 private:
 	template <typename T>
@@ -71,4 +120,5 @@ private:
 	Tree<String> m_boneTree;
 	List<Socket> m_sockets;
 	bool m_binaryFile = false;
+	mutable CopyResetCache<Flat> m_flat;
 };

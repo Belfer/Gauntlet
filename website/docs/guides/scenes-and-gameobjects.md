@@ -9,7 +9,7 @@ A scene is a `.scene` file under `assets/`: a list of GameObjects with their com
 
 - **The main scene** is where the game starts: the project setting **Main Scene**, `[assets]/main.scene` in a new project. See [projects and settings](projects-and-settings.md).
 - **In the editor**, open a scene from the scene picker in the play bar, **File > Open scene**, by double-clicking it in the asset browser, or with **Open scene** in the Inspector when it's selected. Opening another scene saves the current one first if it has changes, and clears the undo history.
-- **From a script**, `Scene.load(path)` swaps scenes at the end of the frame, so it's safe to call from an object's `update()`. The Dungeon sample's doors and loading screen work this way. See the [framework API](../scripting/api/framework.md).
+- **From a script**, `Scene.load(path)` swaps scenes at the end of the frame, so it's safe to call from an object's `update()`. The Gilded Sin sample's doors and loading screen work this way. See the [framework API](../scripting/api/framework.md).
 
 Save the open scene with **Ctrl + S** or **File > Save scene**. The play bar shows an asterisk after the scene's name while it has unsaved changes.
 
@@ -117,7 +117,7 @@ When the editor saves a scene or a `.gameobject`, it writes two boxes for each o
 - `bounds`: the box around its meshes;
 - `colliderBounds`: the box around its collider.
 
-Both are all zeros when the object has no mesh or no collider. The engine never reads them back: they're there so tools, and people reading the file, can see where things are and how much room they take without opening the editor. The Dungeon sample's level generator uses them to check its layouts.
+Both are all zeros when the object has no mesh or no collider. The engine never reads them back: they're there so tools, and people reading the file, can see where things are and how much room they take without opening the editor. The Gilded Sin sample's level generator uses them to check its layouts.
 
 ```json
 "colliderBounds": {

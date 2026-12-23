@@ -186,6 +186,8 @@ public:
 	inline void SetBindPoseWhenIdle(bool bindPose) { m_bindPoseWhenIdle = bindPose; }
 
 	inline GraphicsHandle GetResources() const { return m_resources; }
+	// Each bone's skinning matrix (its pose times its offset), as the GPU gets them.
+	inline const List<Mat4>& GetSkinMatrices() const { return m_boneMatrices; }
 
 	void Update();
 	void Update(f32 deltaSeconds);

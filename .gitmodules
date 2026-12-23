@@ -54,3 +54,6 @@
 [submodule "engine/extern/yyjson"]
 	path = engine/extern/yyjson
 	url = https://github.com/ibireme/yyjson.git
+[submodule "engine/extern/recastnavigation"]
+	path = engine/extern/recastnavigation
+	url = https://github.com/recastnavigation/recastnavigation.git

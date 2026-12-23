@@ -32,19 +32,19 @@ A Debug build of the editor packages a Debug player, and the panel warns you. Us
 
 ## What's in a package
 
-The package is named after the project's **Title** setting:
+The package is named after the project's **Title** setting, without its spaces:
 
 ```
 package/
-  My Game/
-    My Game.exe        the player, renamed after the title
-    My Game.project    the project file, with its settings
+  MyGame/
+    MyGame.exe         the player, renamed after the title
+    MyGame.project     the project file, with its settings
     assets/            everything in assets/ except the Leave out patterns
     *.dll              the Microsoft C++ runtime (Windows)
-  My Game.zip
+  MyGame.zip
 ```
 
-On Linux the player has no extension, there are no DLLs, and the archive is `My Game.tar.gz`.
+On Linux the player has no extension, there are no DLLs, and the archive is `MyGame.tar.gz`.
 
 Characters that can't be in a file name (`< > : " / \ | ? *`) are replaced with `_` in the executable's name.
 
@@ -68,7 +68,7 @@ The packaged game keeps its own files per user, never in its folder:
 
 | | Windows | Linux |
 |---|---|---|
-| Window size, save game, log | `%APPDATA%\My Game\` | `~/.local/share/My Game/` |
+| Window size, save game, log | `%APPDATA%\MyGame\` | `~/.local/share/MyGame/` |
 
 The folder is named after the Title. The game never writes its `.project` file. See [files](../reference/files.md).
 
@@ -94,7 +94,7 @@ cmake --workflow --preset package          # Windows
 cmake --workflow --preset package-linux    # Linux
 ```
 
-This configures and builds Release, then zips the game into `out/package/<Title>-<version>-<platform>.zip` (`win64` or `linux`). It packages the project named in the top-level `CMakeLists.txt`, which is the Dungeon sample. It reads the Title and Package Exclude from that project's `.project` file, so the result matches the editor's.
+This configures and builds Release, then zips the game into `out/package/<Title>-<version>-<platform>.zip` (`win64` or `linux`). It packages the project named in the top-level `CMakeLists.txt`, which is the Gilded Sin sample. It reads the Title and Package Exclude from that project's `.project` file, so the result matches the editor's.
 
 To install the game into a folder instead of zipping it:
 

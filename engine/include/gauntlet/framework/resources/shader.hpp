@@ -28,6 +28,10 @@ struct ShaderProperty
 // Most properties a shader can have, besides textures. Matches MaterialParams[] below.
 static constexpr u32 MAX_MATERIAL_PARAMS = 16;
 
+// Most objects one instanced draw covers: its ModelBuffer holds this many entries (176 bytes each,
+// inside the 16 KB a uniform block is guaranteed on OpenGL ES 3.0).
+static constexpr u32 MAX_DRAW_INSTANCES = 64;
+
 class Shader
 {
 public:
@@ -36,6 +40,12 @@ public:
 
 	GraphicsHandle GetVertex() const { return m_vertex; }
 	GraphicsHandle GetPixel() const { return m_pixel; }
+
+	// The vertex stage drawing up to MAX_DRAW_INSTANCES objects at once: the shader's ModelBuffer
+	// block becomes an array of them, read at gl_InstanceID. Made on first use; invalid when the
+	// shader's ModelBuffer isn't the engine's (WorldMtx, MeshMtx, LightIndices, ModelParams,
+	// ModelHighlight, or the start of it) declared once, in the vertex stage only.
+	GraphicsHandle GetInstancedVertex() const;
 
 	// Set by a "#pragma blend alpha" or "#pragma blend additive" line in the shader source.
 	// Blended materials draw after opaque geometry and don't cast shadows.
@@ -70,6 +80,9 @@ private:
 	String m_source;
 	GraphicsHandle m_vertex = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_pixel = INVALID_GRAPHICS_HANDLE;
+	String m_compiled; // the full source the stages were built from
+	mutable GraphicsHandle m_instancedVertex = INVALID_GRAPHICS_HANDLE;
+	mutable bool m_instancedTried = false;
 	bool m_blended = false;
 	PipelineBlend m_blend = PipelineBlend::ALPHA;
 	PipelineFaceCull m_cull = PipelineFaceCull::CCW;

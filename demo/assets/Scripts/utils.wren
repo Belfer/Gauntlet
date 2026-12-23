@@ -3,6 +3,7 @@ import "core" for Time
 import "math" for Math, Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light, AudioSource
 import "fx" for Fx
+import "gamestate" for GameState
 import "graphics" for Particles
 
 #!components(Transform, MeshFilter, MeshRenderer, Collider)
@@ -87,7 +88,14 @@ class LightSource is GameObject {
         _max = _intensity + flicker
         _flickerSpeed = flickerSpeed
         _timer = 0
+        _scale = 1
+        // An exit's light, so the exit can dim it while it's locked (Exit in interactables.wren).
+        if (name == "ExitLight") GameState.register(name, this)
     }
+
+    // How bright it is against its usual brightness: 0 is dark, above 1 a flare.
+    scale { _scale }
+    scale=(v) { _scale = v }
 
     update() {
         _timer = _timer - Time.deltaTime
@@ -104,7 +112,7 @@ class LightSource is GameObject {
                 _color = Vec3.new(1.0, 0.2, 0.0)
             }
         }
-        light.intensity = Math.lerp(light.intensity, _intensity, _flickerSpeed * Time.deltaTime)
+        light.intensity = Math.lerp(light.intensity, _intensity * _scale, Math.min(1, _flickerSpeed * Time.deltaTime))
         light.color = Vec3.lerp(light.color, _color, _flickerSpeed * Time.deltaTime)
     }
 }

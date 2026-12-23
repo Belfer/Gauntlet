@@ -19,6 +19,7 @@
 
 #include "gauntlet/framework/gameobject.serial.hpp"
 #include "gauntlet/framework/systems/particles.hpp"
+#include "gauntlet/framework/systems/dynamics.hpp"
 #include "gauntlet/framework/components/transform.hpp"
 #include "gauntlet/framework/components/mesh_filter.hpp"
 #include "gauntlet/framework/components/collider.hpp"
@@ -673,6 +674,29 @@ GameObjectBase& GameObject::Duplicate(const GameObjectBase& gameObj)
 	return copy;
 }
 
+static HashMap<String, ScenePayloadHandler>& PayloadHandlers()
+{
+	static HashMap<String, ScenePayloadHandler> handlers;
+	return handlers;
+}
+
+void Scene::RegisterPayload(const String& name, const ScenePayloadHandler& handler)
+{
+	PayloadHandlers()[name] = handler;
+}
+
+// Hands each registered system its payload from the scene just loaded.
+static void LoadPayloads(const HashMap<String, List<u8>>& payloads)
+{
+	for (const auto& [name, handler] : PayloadHandlers())
+	{
+		if (!handler.load)
+			continue;
+		const auto it = payloads.find(name);
+		handler.load(it != payloads.end() ? &it->second : nullptr);
+	}
+}
+
 void Scene::Create(const String& filename)
 {
 	Scene scene;
@@ -708,6 +732,7 @@ String Scene::SaveToString()
 {
 	std::ostringstream stream;
 	Serial<Scene>::writeBounds = false;
+	Serial<Scene>::writePayloads = false;
 	try
 	{
 		cereal::JSONOutputArchive ar(stream);
@@ -718,6 +743,7 @@ String Scene::SaveToString()
 		GAUNTLET_LOGW("Failed to save the scene to text: {}", e.what());
 	}
 	Serial<Scene>::writeBounds = true;
+	Serial<Scene>::writePayloads = true;
 	// Objects placed from assets as asset + overrides, and with the scene's inline resources,
 	// so editing one is a scene change (undo, unsaved changes).
 	String text = PlacedObjects::Compact(stream.str());
@@ -766,6 +792,20 @@ const String& Scene::GetCurrentPath()
 
 void Scene::Save(const String& filename)
 {
+	// Systems save what they built from the scene (the navigation mesh from its colliders), so
+	// physics has to match it first, even when nothing has drawn or played it yet.
+	if (!PayloadHandlers().empty())
+		Dynamics::SyncWithScene();
+	for (const auto& [name, handler] : PayloadHandlers())
+	{
+		if (!handler.save)
+			continue;
+		List<u8> bytes;
+		if (handler.save(bytes))
+			g_currentScene.m_payloads[name] = std::move(bytes);
+		else
+			g_currentScene.m_payloads.erase(name);
+	}
 	Save(g_currentScene, filename);
 }
 
@@ -774,12 +814,15 @@ void Scene::Load(Scene& scene, const String& filename)
 	if (!File::Exists(filename))
 	{
 		GAUNTLET_LOGW("Failed to load non-existent scene: {}", filename);
+		scene.m_payloads.clear();
+		LoadPayloads(scene.m_payloads);
 		return;
 	}
 
 	scene.m_gameObjects.clear();
 	scene.m_pendingAdded.clear();
 	scene.m_pendingRemoved.clear();
+	scene.m_payloads.clear();
 
 	const auto start = std::chrono::steady_clock::now();
 	try
@@ -795,8 +838,10 @@ void Scene::Load(Scene& scene, const String& filename)
 	catch (cereal::Exception& e)
 	{
 		GAUNTLET_LOGW("Failed to load scene ({}): {}", filename, e.what());
+		LoadPayloads(scene.m_payloads);
 		return;
 	}
+	LoadPayloads(scene.m_payloads);
 	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 	GAUNTLET_LOGI("Loaded {}: {} objects in {:.0f} ms", filename, scene.m_gameObjects.size(), ms);
 }

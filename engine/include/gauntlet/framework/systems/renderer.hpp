@@ -28,7 +28,7 @@ public:
 	void AddPreviewLight(const Vec3& position, const Light& light);
 	void EndPreview();
 
-	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count);
+	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count, u32 instances = 1);
 	// Opaque geometry, then the sky, then blended materials and particles.
 	void DrawCommands();
 	void DrawSky(const Vec3& cameraPos, const Mat4& viewProjMtx);
@@ -67,7 +67,9 @@ public:
 
 	// Used by RenderContext.
 	void SetViewFrustum(const Mat4& viewProjMtx, const Vec3& viewPos); // culling and sorting for DrawRenderers
-	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);
+	// With ownTextures, an override material's shader also gets each renderer's own material
+	// textures by name (the editor's unshaded view reads their Albedo).
+	void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial, bool ownTextures = false);
 	GraphicsHandle GetGlobalResources() const;
 	GraphicsHandle GetMaterialBuffer() const;
 

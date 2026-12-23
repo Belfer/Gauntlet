@@ -173,6 +173,7 @@ const char* AssetPicker::Icon(const char* type)
 	if (t == "gameobject") return ICON_FA_CUBES;
 	if (t == "data") return ICON_FA_DATABASE;
 	if (t == "scene") return ICON_FA_MAP;
+	if (t == "inputmap") return ICON_FA_GAMEPAD;
 	if (t == "ogg" || t == "audio") return ICON_FA_MUSIC;
 	return ICON_FA_FILE;
 }

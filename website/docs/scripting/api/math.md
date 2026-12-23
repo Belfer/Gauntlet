@@ -176,7 +176,7 @@ A 4x4 transformation matrix.
 | `Mat4.ortho(left, right, bottom, top, zNear, zFar)` | An orthographic projection. |
 | `a * b` | Multiplies two matrices (also `a.mulMat4(b)`). |
 
-`Transform.matrix` reads and writes an object's transform as a `Mat4`. Dungeon's chest swings its lid this way:
+`Transform.matrix` reads and writes an object's transform as a `Mat4`. Gilded Sin's chest swings its lid this way:
 
 ```wren
 var hinge = Mat4.trs(_hinge, Quat.euler(angle, 0, 0), Vec3.one)

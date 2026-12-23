@@ -424,11 +424,18 @@ void Graphics::SetRenderTarget(const GraphicsHandle renderTarget, const Graphics
     glBindFramebuffer(GL_FRAMEBUFFER, renderTarget_impl.fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderTarget_impl.texture, 0);
 
+    // A depth-stencil is a renderbuffer, or a texture when shaders read it; none detaches the
+    // last one, so a pass can sample the depth it would otherwise be drawing into.
     if (depthStencil != INVALID_GRAPHICS_HANDLE)
     {
         const auto& depthStencil_impl = GetImpl(depthStencil, s_textures);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthStencil_impl.rbo);
+        if (depthStencil_impl.rbo != 0)
+            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthStencil_impl.rbo);
+        else
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, depthStencil_impl.texture, 0);
     }
+    else
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, 0);
 }
 
 void Graphics::ReadPixels(u32 x, u32 y, u32 w, u32 h, void* pixelData, const GraphicsHandle renderTarget)
@@ -623,6 +630,20 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info)
     TextureImpl texture_impl;
 
     GLenum format = GetTextureFormat(info.format);
+
+    // A depth-stencil that shaders read: a texture, sampled unfiltered (ES can't filter depth)
+    // and without comparison, so a shader gets the stored depth (0..1) in .r.
+    if ((info.flags & TextureFlags::DEPTH_STENCIL) && (info.flags & TextureFlags::SHADER_RESOURCE))
+    {
+        glGenTextures(1, &texture_impl.texture);
+        glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
+        glTexStorage2D(GL_TEXTURE_2D, 1, format, info.width, info.height);
+        glGenSamplers(1, &texture_impl.sampler);
+        SetSampling(texture_impl.texture, texture_impl.sampler, false, true);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        ForgetActiveTexture();
+        return StoreTexture(texture_impl);
+    }
 
     if (info.flags & TextureFlags::SHADER_RESOURCE)
     {
@@ -1271,9 +1292,15 @@ void Graphics::Draw(const DrawAttribs& attribs)
 
 void Graphics::DrawIndexed(const DrawIndexedAttribs& attribs)
 {
-    glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
+    if (attribs.numInstances > 1)
+    {
+        glDrawElementsInstanced(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0, attribs.numInstances);
+        s_stats.instances += attribs.numInstances;
+    }
+    else
+        glDrawElements(GL_TRIANGLES, attribs.numIndices, GL_UNSIGNED_INT, 0);
     s_stats.drawCalls++;
-    s_stats.triangles += attribs.numIndices / 3;
+    s_stats.triangles += (u64)(attribs.numIndices / 3) * attribs.numInstances;
 }
 
 const GraphicsStats& Graphics::GetStats()

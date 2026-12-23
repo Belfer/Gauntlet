@@ -111,8 +111,64 @@ GraphicsHandle Material::GetBlitPipeline() const
     return m_blitPipeline;
 }
 
+// The vertex layout of every mesh (Mesh's vertex buffer).
+static const LayoutElement MESH_LAYOUT[] =
+{
+    LayoutElement { 0, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
+    LayoutElement { 1, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 },
+    LayoutElement { 2, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
+    LayoutElement { 3, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
+    LayoutElement { 4, 0, 2, GraphicsValueType::FLOAT32, false, 0, 0 },
+    LayoutElement { 5, 0, 4, GraphicsValueType::INT32, false, 0, 0 },
+    LayoutElement { 6, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 }
+};
+
+static PipelineInfo MeshPipelineInfo(const Shader& shaderData)
+{
+    PipelineInfo pipelineInfo;
+    pipelineInfo.numRenderTargets = 1;
+    pipelineInfo.renderTargetFormats[0] = Graphics::GetColorBufferFormat();
+    pipelineInfo.depthStencilFormat = Graphics::GetDepthBufferFormat();
+    pipelineInfo.topology = PipelineTopology::TRIANGLES;
+    pipelineInfo.faceCull = shaderData.GetCull();
+    pipelineInfo.depthEnable = true;
+    pipelineInfo.depthWrite = shaderData.GetDepthWrite();
+    if (shaderData.IsBlended())
+    {
+        pipelineInfo.blendEnable = true;
+        pipelineInfo.blend = shaderData.GetBlend();
+    }
+    pipelineInfo.layoutElements = MESH_LAYOUT;
+    pipelineInfo.numElements = 7;
+    pipelineInfo.vertShader = shaderData.GetVertex();
+    pipelineInfo.pixelShader = shaderData.GetPixel();
+    return pipelineInfo;
+}
+
+GraphicsHandle Material::GetInstancedPipeline() const
+{
+    if (m_instancedTried || !m_shader)
+        return m_instancedPipeline;
+    m_instancedTried = true;
+
+    const auto& shaderData = m_shader.GetData();
+    const GraphicsHandle vertex = shaderData.GetInstancedVertex();
+    if (vertex == INVALID_GRAPHICS_HANDLE || shaderData.GetPixel() == INVALID_GRAPHICS_HANDLE)
+        return INVALID_GRAPHICS_HANDLE;
+
+    PipelineInfo pipelineInfo = MeshPipelineInfo(shaderData);
+    pipelineInfo.vertShader = vertex;
+    m_instancedPipeline = Graphics::CreatePipeline(pipelineInfo);
+    return m_instancedPipeline;
+}
+
 void Material::BuildPipeline()
 {
+    if (m_instancedPipeline != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyPipeline(m_instancedPipeline);
+    m_instancedPipeline = INVALID_GRAPHICS_HANDLE;
+    m_instancedTried = false;
+
     if (m_blitPipeline != INVALID_GRAPHICS_HANDLE)
     {
         Graphics::DestroyPipeline(m_blitPipeline);
@@ -137,41 +193,7 @@ void Material::BuildPipeline()
     const auto& shaderData = m_shader.GetData();
 
     // Build graphic components
-    PipelineInfo pipelineInfo;
-
-    pipelineInfo.numRenderTargets = 1;
-    pipelineInfo.renderTargetFormats[0] = Graphics::GetColorBufferFormat();
-    pipelineInfo.depthStencilFormat = Graphics::GetDepthBufferFormat();
-
-    pipelineInfo.topology = PipelineTopology::TRIANGLES;
-    pipelineInfo.faceCull = shaderData.GetCull();
-    pipelineInfo.depthEnable = true;
-    pipelineInfo.depthWrite = shaderData.GetDepthWrite();
-
-    if (shaderData.IsBlended())
-    {
-        pipelineInfo.blendEnable = true;
-        pipelineInfo.blend = shaderData.GetBlend();
-    }
-
-    LayoutElement layoutElems[] =
-    {
-        LayoutElement { 0, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 1, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 2, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 3, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 4, 0, 2, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 5, 0, 4, GraphicsValueType::INT32, false, 0, 0 },
-        LayoutElement { 6, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 }
-    };
-
-    pipelineInfo.layoutElements = layoutElems;
-    pipelineInfo.numElements = 7;
-
-    pipelineInfo.vertShader = shaderData.GetVertex();
-    pipelineInfo.pixelShader = shaderData.GetPixel();
-
-    m_pipeline = Graphics::CreatePipeline(pipelineInfo);
+    m_pipeline = Graphics::CreatePipeline(MeshPipelineInfo(shaderData));
 
     // One binding per texture property.
     List<ResourceBindingElement> resourceElems;
@@ -241,5 +263,7 @@ void Resource<Material>::Unload(const Material& data)
 {
     Graphics::DestroyPipeline(data.m_pipeline);
     Graphics::DestroyPipeline(data.m_blitPipeline);
+    if (data.m_instancedPipeline != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyPipeline(data.m_instancedPipeline);
     Graphics::DestroyResourceBinding(data.m_resources);
 }

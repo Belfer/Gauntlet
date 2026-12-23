@@ -19,7 +19,7 @@ The frame clock. All members are static.
 | `Time.unscaledDeltaTime` | Seconds since the last frame, ignoring `Time.scale` (still clamped to 0.1 s). |
 | `Time.time` | Seconds of game time so far: the sum of every `deltaTime`, so it slows and stops with `Time.scale`. |
 | `Time.scale` | The time scale, 1 by default. |
-| `Time.scale=(v)` | Sets the time scale. 0 freezes `deltaTime`; Dungeon uses a tiny value for hit-stop. The editor sets it back to 1 each time you play or stop. |
+| `Time.scale=(v)` | Sets the time scale. 0 freezes `deltaTime`; Gilded Sin uses a tiny value for hit-stop. The editor sets it back to 1 each time you play or stop. |
 
 ```wren
 _spin = _spin + Time.deltaTime * 180
@@ -104,7 +104,7 @@ Whole text files. Paths can start with a prefix such as `[assets]`, `[project]` 
 
 ## Benchmark
 
-Timed runs for comparing machines and settings. Start the game with `--bench [seconds]` (for example `Dungeon --bench 8`); a script then walks through the parts it wants measured. `finish()` writes the report to the log and to `[save]/bench.txt` and quits. The report has the GPU, your notes and, for each part, the frame times (average, p50, p95, p99, max), draw calls, triangles, buffer uploads and binds per frame, time per profiler category and the slowest profiler scopes. All members are static.
+Timed runs for comparing machines and settings. Start the game with `--bench [seconds]` (for example `GildedSin --bench 8`); a script then walks through the parts it wants measured. `finish()` writes the report to the log and to `[save]/bench.txt` and quits. The report has the GPU, your notes and, for each part, the frame times (average, p50, p95, p99, max), draw calls, triangles, buffer uploads and binds per frame, time per profiler category and the slowest profiler scopes. All members are static.
 
 | Member | Description |
 |---|---|
@@ -125,7 +125,7 @@ if (Benchmark.requested) {
 }
 ```
 
-Dungeon's benchmark (in [director.wren](https://github.com/Belfer/Gauntlet/blob/main/demo/assets/Scripts/director.wren)) starts a run with god mode on and VSync off, and measures the Great Hall, the Crypt, the Bone Sanctum and The Breach.
+Gilded Sin's benchmark (in [director.wren](https://github.com/Belfer/Gauntlet/blob/main/demo/assets/Scripts/director.wren)) starts a run with god mode on and VSync off, and measures the Great Hall, the Crypt, the Bone Sanctum and The Breach.
 
 ## Timer
 

@@ -25,7 +25,7 @@ cmake --preset windows
 cmake --build --preset release
 ```
 
-Then run `out/build/windows/Release/GauntletEditor.exe` and pick Dungeon on the start screen.
+Then run `out/build/windows/Release/GauntletEditor.exe` and pick Gilded Sin on the start screen.
 
 In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
 
@@ -41,11 +41,11 @@ cmake --build --preset linux-release
 
 ## Running from the build
 
-A build run from its build folder reads the engine's files (`engine/resources`, `engine/wren`, the fonts) straight from the source tree, so you can edit the engine's Wren modules and see the change on the next start. The start screen lists the `demo/` folder's Dungeon project.
+A build run from its build folder reads the engine's files (`engine/resources`, `engine/wren`, the fonts) straight from the source tree, so you can edit the engine's Wren modules and see the change on the next start. The start screen lists the `demo/` folder's Gilded Sin project.
 
 ## Making a release folder
 
-The install rules lay out a folder like the downloads: the editor and the player, `engine/` and `samples/Dungeon/`. Such a folder runs from anywhere:
+The install rules lay out a folder like the downloads: the editor and the player, `engine/` and `samples/GildedSin/`. Such a folder runs from anywhere:
 
 ```sh
 cmake --install out/build/windows --config Release --component editor --prefix path/to/Gauntlet

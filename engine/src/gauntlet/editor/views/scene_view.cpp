@@ -13,6 +13,7 @@
 #include <gauntlet/engine/core/inspector.hpp>
 #include <gauntlet/engine/modules/window.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
+#include <gauntlet/engine/modules/navigation.hpp>
 #include <gauntlet/engine/modules/physics.hpp>
 
 #include <gauntlet/engine/modules/graphics/backend/graphics_opengl.hpp>
@@ -62,21 +63,25 @@ static f32 g_camSpeedScale = 1.0f; // adjusted with the mouse wheel while flying
 
 static ImVec2 g_sceneSize;
 
-static bool g_physicsDebugDraw = false;
+static bool g_navmeshDebugDraw = false;
 
 // ---- View settings -------------------------------------------------------------------------
 // How the scene view draws (view modes), which gizmos it shows and the stats overlay; kept
 // between sessions.
 
-enum SceneViewMode { VIEW_SHADED, VIEW_SHADED_WIREFRAME, VIEW_WIREFRAME, VIEW_NORMALS, VIEW_UVS, VIEW_COUNT };
-static const char* VIEW_MODE_NAMES[VIEW_COUNT] = { "Shaded", "Shaded wireframe", "Wireframe", "Normals", "UV checker" };
-static const char* VIEW_MODE_ICONS[VIEW_COUNT] = { ICON_FA_CUBE, ICON_FA_DRAW_POLYGON, ICON_FA_PROJECT_DIAGRAM, ICON_FA_ARROW_UP, ICON_FA_CHESS_BOARD };
+// New modes go at the end (the saved setting is the number); VIEW_MODE_ORDER is the menu's order.
+enum SceneViewMode { VIEW_SHADED, VIEW_SHADED_WIREFRAME, VIEW_WIREFRAME, VIEW_NORMALS, VIEW_UVS, VIEW_UNSHADED, VIEW_COLLIDERS, VIEW_COUNT };
+static const char* VIEW_MODE_NAMES[VIEW_COUNT] = { "Shaded", "Shaded wireframe", "Wireframe", "Normals", "UV checker", "Unshaded", "Colliders" };
+static const char* VIEW_MODE_ICONS[VIEW_COUNT] = { ICON_FA_CUBE, ICON_FA_DRAW_POLYGON, ICON_FA_PROJECT_DIAGRAM, ICON_FA_ARROW_UP, ICON_FA_CHESS_BOARD, ICON_FA_PALETTE, ICON_FA_VECTOR_SQUARE };
 static const char* VIEW_MODE_TIPS[VIEW_COUNT] = {
     "The project's render pipeline, as the game draws it",
     "Shaded, with every mesh's edges on top",
     "Only the meshes' edges, seen through each other",
     "World-space normals as colour (x red, y green, z blue)",
-    "A checker over each mesh's UVs, to spot stretching and seams" };
+    "A checker over each mesh's UVs, to spot stretching and seams",
+    "Each surface's own colour (its material's Albedo texture), with no lighting or effects",
+    "Every collider and character as the physics engine sees them, over the meshes in grey" };
+static const int VIEW_MODE_ORDER[VIEW_COUNT] = { VIEW_SHADED, VIEW_UNSHADED, VIEW_SHADED_WIREFRAME, VIEW_WIREFRAME, VIEW_COLLIDERS, VIEW_NORMALS, VIEW_UVS };
 static int g_viewMode = VIEW_SHADED;
 
 enum MarkerKind { MARKER_CAMERA, MARKER_LIGHT, MARKER_AUDIO, MARKER_LISTENER, MARKER_SPLINE, MARKER_CHARACTER, MARKER_COLLIDER, MARKER_EMPTY, MARKER_COUNT };
@@ -105,7 +110,6 @@ static void LoadViewSettings()
     const DataTarget E = DataTarget::EDITOR;
     Data::Declare<int>("Scene View Mode", VIEW_SHADED, E, "How the scene view draws: shaded, wireframe, normals...");
     Data::Declare<bool>("Scene View Stats", false, E, "Whether the scene view shows its stats overlay.");
-    Data::Declare<bool>("Scene View Physics", false, E, "Whether the scene view draws the physics world.");
     Data::Declare<float>(GizmoKey("Icon Scale"), 1.0f, E, "The size of the scene view's icons.");
     for (const char* key : { "Show", "Icons", "Colliders", "Selection", "Audio Ranges", "Grid" })
         Data::Declare<bool>(GizmoKey(key), String(key) != "Audio Ranges", E, "A scene view gizmo toggle.");
@@ -114,8 +118,7 @@ static void LoadViewSettings()
 
     g_viewMode = Math::Clamp(Data::GetInt("Scene View Mode", VIEW_SHADED, E), 0, VIEW_COUNT - 1);
     g_showStats = Data::GetBool("Scene View Stats", false, E);
-    g_physicsDebugDraw = Data::GetBool("Scene View Physics", false, E);
-    Physics::SetDebugDraw(g_physicsDebugDraw);
+    g_navmeshDebugDraw = Data::GetBool("Scene View Navmesh", false, E);
     g_gizmos.iconScale = Data::GetFloat(GizmoKey("Icon Scale"), 1.0f, E);
     g_gizmos.show = Data::GetBool(GizmoKey("Show"), true, E);
     g_gizmos.icons = Data::GetBool(GizmoKey("Icons"), true, E);
@@ -132,7 +135,7 @@ static void SaveViewSettings()
     const DataTarget E = DataTarget::EDITOR;
     Data::SetInt("Scene View Mode", g_viewMode, E);
     Data::SetBool("Scene View Stats", g_showStats, E);
-    Data::SetBool("Scene View Physics", g_physicsDebugDraw, E);
+    Data::SetBool("Scene View Navmesh", g_navmeshDebugDraw, E);
     Data::SetFloat(GizmoKey("Icon Scale"), g_gizmos.iconScale, E);
     Data::SetBool(GizmoKey("Show"), g_gizmos.show, E);
     Data::SetBool(GizmoKey("Icons"), g_gizmos.icons, E);
@@ -448,12 +451,15 @@ static void QueueWireframe(bool overShaded)
     const f32 range = 150.0f;
     u32 count = 0;
 
+    static List<Vec3> skinned; // an animated mesh's vertices in its current pose (world space)
+
     EntityManager::ForEach<Transform, MeshFilter>(
         [&](Entity entity, const Transform& trx, const MeshFilter& mf)
         {
             const Vec3 d = trx.GetPosition() - eye;
             if (Vec3::Dot(d, d) > range * range)
                 return;
+            const List<Mat4>* pose = entity.HasComponent<Animator>() ? &entity.GetComponent<Animator>().GetSkinMatrices() : nullptr;
             for (const auto& mesh : mf.GetMeshes())
             {
                 if (!mesh.IsValid())
@@ -462,11 +468,47 @@ static void QueueWireframe(bool overShaded)
                 const auto& verts = data.GetVertices();
                 const List<u32>& edges = MeshEdges(data);
                 const Mat4 m = trx.GetMatrix() * data.GetMatrix();
+
+                // Skinned on the CPU like the shaders do it (world * bones * mesh), so the edges
+                // follow the animation rather than showing the bind pose.
+                const auto& bones = data.GetBones();
+                const auto& weights = data.GetWeights();
+                const bool skin = pose && !pose->empty() && bones.size() == verts.size() && weights.size() == verts.size();
+                if (skin)
+                {
+                    const Mat4 world = trx.GetMatrix();
+                    const Mat4 meshMtx = data.GetMatrix();
+                    skinned.resize(verts.size());
+                    for (SizeType v = 0; v < verts.size(); ++v)
+                    {
+                        const Vec4& w = weights[v];
+                        if (w.x + w.y + w.z + w.w <= 0.01f)
+                        {
+                            skinned[v] = TransformPoint(m, verts[v]);
+                            continue;
+                        }
+                        const Vec3 local = TransformPoint(meshMtx, verts[v]);
+                        Vec3 sum(0, 0, 0);
+                        for (int k = 0; k < 4; ++k)
+                        {
+                            const i32 b = bones[v][k];
+                            if (b < 0 || (SizeType)b >= pose->size() || w[k] == 0.0f)
+                                continue;
+                            const Vec3 p = TransformPoint((*pose)[(SizeType)b], local);
+                            sum = Vec3(sum.x + p.x * w[k], sum.y + p.y * w[k], sum.z + p.z * w[k]);
+                        }
+                        skinned[v] = TransformPoint(world, sum);
+                    }
+                }
+
                 for (SizeType i = 0; i + 1 < edges.size(); i += 2)
                 {
                     if (edges[i] >= verts.size() || edges[i + 1] >= verts.size())
                         continue;
-                    Graphics::DebugLine(TransformPoint(m, verts[edges[i]]), TransformPoint(m, verts[edges[i + 1]]), color);
+                    if (skin)
+                        Graphics::DebugLine(skinned[edges[i]], skinned[edges[i + 1]], color);
+                    else
+                        Graphics::DebugLine(TransformPoint(m, verts[edges[i]]), TransformPoint(m, verts[edges[i + 1]]), color);
                 }
                 count += (u32)(edges.size() / 2);
             }
@@ -478,6 +520,19 @@ static void QueueWireframe(bool overShaded)
 // rises, the finest lines fade out and the next coarser step fades in, so the spacing on
 // screen stays about the same. Each step reaches further than the one below it and fades out
 // towards the horizon, and the X and Z axes are tinted red and blue.
+// The navigation mesh's polygons, lifted a little off the floor so they don't z-fight with it.
+static void QueueNavmesh()
+{
+    static List<Vec3> inner, outline;
+    if (!Navigation::GetDebugLines(inner, outline))
+        return;
+    const Vec3 lift(0.0f, 0.04f, 0.0f);
+    for (size_t i = 0; i + 1 < inner.size(); i += 2)
+        Graphics::DebugLine(inner[i] + lift, inner[i + 1] + lift, 0x6020C0E0);
+    for (size_t i = 0; i + 1 < outline.size(); i += 2)
+        Graphics::DebugLine(outline[i] + lift, outline[i + 1] + lift, 0xFF30E0FF);
+}
+
 static void QueueGrid()
 {
     const Vec3 eye = g_sceneTrx.GetPosition();
@@ -597,46 +652,14 @@ static void Render(const ImVec2& size)
             g_renderTarget = Graphics::CreateTexture(info);
 
             info.format = TextureFormat::D24_UNORM_S8_UINT;
-            info.flags = TextureFlags::DEPTH_STENCIL;
+            info.flags = TextureFlags::DEPTH_STENCIL | TextureFlags::SHADER_RESOURCE; // pipelines may read it (RenderContext::GetDepth)
             g_depthStencil = Graphics::CreateTexture(info);
         }
     }
 
     g_sceneCam.Update();
 
-    EntityManager::ForEach<Transform>(
-        [&](Entity entity, Transform& trx)
-        {
-            trx.Update();
-        });
-
-    EntityManager::ForEach<Transform, Collider>(
-        [&](Entity entity, Transform& trx, Collider& coll)
-        {
-            bool hasRigidBody = entity.HasComponent<RigidBody>();
-            coll.Build(!hasRigidBody, trx.GetMatrix());
-
-            if (hasRigidBody)
-            {
-                auto& rb = entity.GetComponent<RigidBody>();
-                if (rb.GetCollider() != coll.GetCollider())
-                {
-                    rb.SetCollider(coll.GetCollider());
-                }
-
-                rb.Build(trx.GetMatrix());
-                Physics::SetRigidBodyMatrix(rb.GetRigidBody(), trx.GetMatrix());
-            }
-
-            Physics::SetColliderMatrix(coll.GetCollider(), trx.GetMatrix());
-        });
-
-    EntityManager::ForEach<Transform, CharacterController>(
-        [&](Entity entity, Transform& trx, CharacterController& cc)
-        {
-            cc.Build(trx.GetMatrix());
-            Physics::SetCharacterControllerMatrix(cc.GetCharacterController(), trx.GetMatrix());
-        });
+    Dynamics::SyncWithScene();
 
     auto& renderer = SystemManager::GetSystem<Renderer>();
     renderer.UpdateAnimators();
@@ -666,7 +689,10 @@ static void Render(const ImVec2& size)
         });
 
     // Queue the debug lines first: the render pipeline draws them with the scene.
+    Physics::SetDebugDraw(g_viewMode == VIEW_COLLIDERS);
     Physics::DebugDraw();
+    if (g_navmeshDebugDraw)
+        QueueNavmesh();
     g_stats.wireEdges = 0;
     if (g_viewMode == VIEW_WIREFRAME || g_viewMode == VIEW_SHADED_WIREFRAME)
         QueueWireframe(g_viewMode == VIEW_SHADED_WIREFRAME);
@@ -691,6 +717,8 @@ static void Render(const ImVec2& size)
     case VIEW_WIREFRAME: view.debugMode = ViewDebugMode::WIREFRAME; break;
     case VIEW_NORMALS: view.debugMode = ViewDebugMode::NORMALS; break;
     case VIEW_UVS: view.debugMode = ViewDebugMode::UVS; break;
+    case VIEW_UNSHADED: view.debugMode = ViewDebugMode::UNSHADED; break;
+    case VIEW_COLLIDERS: view.debugMode = ViewDebugMode::COLLIDERS; break;
     default: view.debugMode = ViewDebugMode::NONE; break;
     }
     renderer.RenderView(view);
@@ -1104,8 +1132,9 @@ static void ViewModeMenu()
         ImGui::SetTooltip("View mode");
     if (ImGui::BeginPopup("##ViewModePopup"))
     {
-        for (int i = 0; i < VIEW_COUNT; ++i)
+        for (int k = 0; k < VIEW_COUNT; ++k)
         {
+            const int i = VIEW_MODE_ORDER[k];
             const String item = String(VIEW_MODE_ICONS[i]) + "  " + VIEW_MODE_NAMES[i];
             if (ImGui::Selectable(item.c_str(), g_viewMode == i))
                 g_viewMode = i;
@@ -1143,10 +1172,9 @@ static void GizmosMenu()
         ImGui::Checkbox("Audio ranges", &g_gizmos.audioRanges);
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
             ImGui::SetTooltip("Every spatial sound's min and max distance (the selected one's always shows)");
-        if (ImGui::Checkbox("Physics world", &g_physicsDebugDraw))
-            Physics::SetDebugDraw(g_physicsDebugDraw);
+        ImGui::Checkbox("Navigation mesh", &g_navmeshDebugDraw);
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
-            ImGui::SetTooltip("Every collider and character as the physics engine sees them");
+            ImGui::SetTooltip("Where enemies can walk, built from the static colliders (it follows edits)");
 
         ImGui::Spacing();
         ImGui::TextDisabled("Icons");
@@ -1594,6 +1622,11 @@ void SceneView::Present(bool& show)
     ImVec2 contentRegionAvail = ImGui::GetContentRegionAvail();
     ImVec2 gizmoPos = ImVec2(windowPos.x + cursorPos.x, windowPos.y + cursorPos.y);
 
+    // Move the camera before drawing: the scene, markers and transform handles then all use
+    // this frame's camera (the handles lagged a frame behind the scene while flying).
+    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+    Update(sceneHovered);
+
     Render(contentRegionAvail);
     ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_renderTarget), contentRegionAvail, ImVec2(0, 1), ImVec2(1, 0));
     DrawMarkers(gizmoPos, contentRegionAvail, selected.Is<Entity>() ? selected.As<Entity>()->GetId() : INVALID_ENTITY_ID);
@@ -1605,12 +1638,10 @@ void SceneView::Present(bool& show)
     ShowOverlayBar();
     ImGui::SameLine(0.0f, 10.0f);
 
-    const bool sceneHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
     bool sceneActive = ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || sceneHovered;
     TransformGizmo::Controls(sceneActive && !ImGui::IsMouseDown(ImGuiMouseButton_Right) && !g_flying);
     if (g_showStats)
         ShowStats(gizmoPos, contentRegionAvail);
-    Update(sceneHovered);
 
     // The transform handles on the selected object
     bool usingGizmo = false;

@@ -3,6 +3,7 @@ import "device" for Input, Screen
 import "math" for Math, Vec3, Quat
 import "framework" for GameObject, Transform, Camera, AudioListener
 import "fx" for Fx
+import "gamestate" for GameState
 
 // Fixed-angle top-down camera in the style of the Gauntlet remakes: high above the player,
 // always facing the same way, easing after the target.
@@ -29,12 +30,20 @@ class ThirdPersonCamera is GameObject {
     static pitch { 58 }
     static yaw { 0 }
     static distance { 17 }
+    // Co-op: how much further out it may pull to keep every hero in view, and how far (in metres,
+    // across and along the view) a hero may get from the others before the leash holds them.
+    static maxZoom { 1.45 }
+    static leashX { 11 }
+    static leashZ { 7 }
 
     start() {
         _angles = Vec3.new(ThirdPersonCamera.pitch, ThirdPersonCamera.yaw, 0)
         transform.rotation = Quat.euler(_angles.x, _angles.y, 0)
         camera.fov = 45
-        if (target) _focus = target.transform.position.copy
+        _zoom = 1
+        var c = partyCentre
+        if (c != null) _focus = c
+        if (_focus == null && target) _focus = target.transform.position.copy
         // The ears follow the player rather than sitting on the camera 17 m up, so combat
         // and footsteps are heard at full strength while panning still follows the view.
         _ears = GameObject.create(Ears)
@@ -44,7 +53,7 @@ class ThirdPersonCamera is GameObject {
     place() {
         if (_focus == null) return
         var dir = -(transform.rotation * Vec3.new(0, 0, 1))
-        transform.position = _focus + Vec3.new(0, 1, 0) + dir * ThirdPersonCamera.distance + Fx.shakeOffset
+        transform.position = _focus + Vec3.new(0, 1, 0) + dir * ThirdPersonCamera.distance * _zoom + Fx.shakeOffset
         if (_ears != null) {
             _ears.transform.position = _focus + Vec3.new(0, 1.6, 0)
             _ears.transform.rotation = transform.rotation
@@ -66,9 +75,34 @@ class ThirdPersonCamera is GameObject {
         return origin + ray * t
     }
 
+    // The middle of the heroes standing (all of them when everyone is down), or null if none.
+    partyCentre {
+        var heroes = GameState.heroObjects
+        if (heroes.count == 0) return null
+        var up = heroes.where {|h| h.health > 0 && !h.isDown }.toList
+        if (up.count == 0) up = heroes
+        var lo = up[0].transform.position.copy
+        var hi = lo.copy
+        for (h in up) {
+            var p = h.transform.position
+            lo = Vec3.new(Math.min(lo.x, p.x), Math.min(lo.y, p.y), Math.min(lo.z, p.z))
+            hi = Vec3.new(Math.max(hi.x, p.x), Math.max(hi.y, p.y), Math.max(hi.z, p.z))
+        }
+        _spread = Math.max((hi.x - lo.x) / 16, (hi.z - lo.z) / 10)
+        return (lo + hi) * 0.5
+    }
+
     update() {
-        if (target) {
-            var p = target.transform.position
+        var c = partyCentre
+        if (c != null) {
+            // Pull out as the heroes spread (from about a screen's worth apart), up to maxZoom.
+            var want = Math.clamp(1 + (_spread - 0.6) * 0.8, 1, ThirdPersonCamera.maxZoom)
+            _zoom = Math.damp(_zoom, want, 3, Time.deltaTime)
+        }
+        if (c == null && target && target.isValid) c = target.transform.position
+        if (c != null) {
+            if (_focus == null) _focus = c.copy
+            var p = c
             _focus.x = Math.damp(_focus.x, p.x, 6, Time.deltaTime)
             _focus.y = Math.damp(_focus.y, p.y, 3, Time.deltaTime)
             _focus.z = Math.damp(_focus.z, p.z, 6, Time.deltaTime)

@@ -16,15 +16,15 @@ Gauntlet is a small 3D game engine with an integrated editor, scripted in [Wren]
 - **Projects:** a game is a folder with a `.project` file and its assets. The editor opens any project from its start screen.
 - **Packaging:** File > Package Game puts the player, your assets and settings in a folder, ready to zip and share. You don't need a compiler.
 
-## The Dungeon sample
+## The Gilded Sin sample
 
-Every download comes with **Dungeon**, a top-down dungeon crawler inspired by the arcade classic the engine is named after. It has three heroes, three levels joined by a loading screen, chests, levers, gates, torch-lit rooms with soft shadows, and lava. Its gameplay, camera, HUD and render pipeline are all Wren scripts, so it's also the best place to see how things are done.
+Every download comes with **Gilded Sin**, a top-down dungeon crawler inspired by the arcade classic the engine is named after. It has three heroes, three levels joined by a loading screen, chests, levers, gates, torch-lit rooms with soft shadows, and lava. Its gameplay, camera, HUD and render pipeline are all Wren scripts, so it's also the best place to see how things are done.
 
-![The three levels of the Dungeon sample](/media/levels.jpg)
+![The three levels of the Gilded Sin sample](/media/levels.jpg)
 
 ## Where to start
 
 1. [Install Gauntlet](getting-started/install.md), or [build it from source](getting-started/build-from-source.md).
-2. Take [a tour of the editor](getting-started/tour.md) with the Dungeon sample open.
+2. Take [a tour of the editor](getting-started/tour.md) with the Gilded Sin sample open.
 3. Follow the tutorials: [your first project](tutorials/first-project.md), [your first script](tutorials/first-script.md), [building a level](tutorials/level.md), [a render pipeline](tutorials/render-pipeline.md) and [packaging your game](tutorials/packaging.md).
 4. Keep the [scripting overview](scripting/overview.md) and the [API reference](scripting/api/framework.md) at hand while you work.

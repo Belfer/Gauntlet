@@ -46,6 +46,40 @@ void Window::SetVSync(bool on)
 		SDL_GL_SetSwapInterval(on ? 1 : 0);
 }
 
+void Window::SetFullscreen(bool on)
+{
+#ifdef GAUNTLET_EDITOR_BUILD
+	(void)on; // the editor owns the window; the game plays in its Game panel
+#else
+	if (g_window && on != IsFullscreen())
+		SDL_SetWindowFullscreen(g_window, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+#endif
+}
+
+bool Window::IsFullscreen()
+{
+	return g_window && (SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN) != 0;
+}
+
+void Window::SetMouseRect(int x, int y, int width, int height)
+{
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+	const SDL_Rect rect = { x, y, width, height };
+	if (g_window)
+		SDL_SetWindowMouseRect(g_window, &rect);
+#else
+	(void)x; (void)y; (void)width; (void)height;
+#endif
+}
+
+void Window::ClearMouseRect()
+{
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+	if (g_window)
+		SDL_SetWindowMouseRect(g_window, nullptr);
+#endif
+}
+
 void Window::SetCursorMode(CursorMode mode)
 {
 	const bool relative = mode == CursorMode::DISABLED;
@@ -97,7 +131,7 @@ bool Window::Create()
 	int width = Data::GetInt("Width", Data::GetInt("Window Width", 1280, DataTarget::GAME), DataTarget::SYSTEM);
 	int height = Data::GetInt("Height", Data::GetInt("Window Height", 720, DataTarget::GAME), DataTarget::SYSTEM);
 	// Declared after reading them: the player's size starts out as the project's.
-	Data::Declare<String>("Title", "Gauntlet", DataTarget::GAME, "The game's name: the window title, the packaged executable and the save folder (%APPDATA%/<Title>).");
+	Data::Declare<String>("Title", "Gauntlet", DataTarget::GAME, "The game's name: the window title, and, without its spaces, the packaged executable and the save folder (%APPDATA%/<Title>).");
 	Data::Declare<int>("Window Width", 1280, DataTarget::GAME, "The window's width the first time the game runs. After that it opens at the player's last size.");
 	Data::Declare<int>("Window Height", 720, DataTarget::GAME, "The window's height the first time the game runs. After that it opens at the player's last size.");
 	Data::Declare<int>("Width", width, DataTarget::SYSTEM, "The window's width when it was last closed.");

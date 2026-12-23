@@ -5,6 +5,7 @@ import "graphics" for Graphics
 import "character" for Character
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
+import "bounty" for Bounty
 
 class EnemyState {
     static idle { 0 }
@@ -38,11 +39,24 @@ class Enemy is Character {
 
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
+        // A body on the floor doesn't block the hero (the boss can rise again: solid once more).
+        if (newState == EnemyState.dead) {
+            controller.solid = false
+        } else if (oldState == EnemyState.dead) {
+            controller.solid = true
+        }
     }
 
     // Health bar placement and style, read by the HUD.
     barHeight { 2.4 }
     isBoss { false }
+    // Treasure to chase rather than a foe (the gilded skeleton): not counted as one left to kill.
+    isTreasure { false }
+
+    // Where it went over the edge of an open grate, while it dies there: what it carried
+    // spills at the rim instead of down the shaft (Grate in deep.wren).
+    fellAt { _fellAt }
+    fellAt=(v) { _fellAt = v }
 
     getHit(dir, dmg) {
         // Hits still land while staggered, so player combos can chain.
@@ -62,6 +76,7 @@ class Enemy is Character {
 
     onKilled() {
         GameState.kills = GameState.kills + 1
+        if (type.name == "SkeletonMage") Bounty.bump("mage")
         Sfx.at("bones", transform.position)
         Fx.death(transform.position)
         Fx.shake(0.1)
@@ -89,15 +104,25 @@ class Enemy is Character {
 
     update_idle() {}
 
+    // Blinded by a smoke bomb: forgets the hero and can't find them again for a while. A hit
+    // still gives the hero away.
+    blinded { _blind != null && _blind > 0 }
+    blind(seconds) {
+        _blind = seconds
+        target = null
+        if (state == EnemyState.seeking || state == EnemyState.attack || state == EnemyState.fleeing) state = EnemyState.roaming
+    }
+
     update_roaming() {
+        if (blinded) return
         var origin = transform.position
         // The cast below only reaches seekDistance (plus its radius): skip it, and the garbage it
         // makes, while the hero is farther away than that.
-        var hero = GameState.player
-        if (hero != null && hero.isValid && (hero.transform.position - origin).magnitude > seekDistance + 3) return
+        var hero = GameState.nearestHero(origin)
+        if (hero == null || (hero.transform.position - origin).magnitude > seekDistance + 3) return
         var hits = Physics.sphereCastAll(origin, Vec3.new(0, 1, 0), 1, seekDistance, CollisionFlags.default, CollisionFlags.character)
         for (hit in hits) {
-            if (hit.gameObject is Player) {
+            if (hit.gameObject is Player && !hit.gameObject.isDown) {
                 target = hit.gameObject
                 state = EnemyState.seeking
             }
@@ -138,8 +163,14 @@ class Enemy is Character {
     update() {
         super.update()
 
+        if (_blind != null && _blind > 0) _blind = _blind - Time.deltaTime
         // The hero can be swapped on the start screen: drop a target that is gone.
         if (target != null && !target.isValid) target = null
+        // A downed hero is left for one still standing (with everyone down, they gloat).
+        if (target != null && target is Player && target.isDown) {
+            var next = GameState.nearestHero(transform.position)
+            if (next != null) target = next
+        }
 
         if (target != null) {
             _targetDistance = (transform.position - target.transform.position).magnitude

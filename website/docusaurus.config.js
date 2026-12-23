@@ -77,7 +77,7 @@ module.exports = {
           { to: '/docs/tutorials/first-project', label: 'Tutorials', position: 'left' },
           { to: '/docs/scripting/overview', label: 'Scripting', position: 'left' },
           { to: '/download', label: 'Download', position: 'left' },
-          { to: '/dungeon', label: 'Dungeon', position: 'left' },
+          { to: '/gilded-sin', label: 'Gilded Sin', position: 'left' },
           { href: repo, label: 'GitHub', position: 'right' },
         ],
       },
@@ -87,7 +87,7 @@ module.exports = {
             title: 'Get started',
             items: [
               { label: 'Download', to: '/download' },
-              { label: 'Play Dungeon', to: '/dungeon' },
+              { label: 'Play Gilded Sin', to: '/gilded-sin' },
               { label: 'Installing', to: '/docs/getting-started/install' },
               { label: 'Your first project', to: '/docs/tutorials/first-project' },
             ],
@@ -113,7 +113,7 @@ module.exports = {
         copyright: [
           'Copyright © 2024–2026 Conor Damery',
           'Gauntlet is source-available and free to make games with, provided as is, without warranty.',
-          'The Dungeon sample uses KayKit art by Kay Lousberg and Kenney sounds (CC0).',
+          'The Gilded Sin sample uses KayKit art by Kay Lousberg and Kenney sounds (CC0).',
         ].map((line) => `<span class="footer__copyright-line">${line}</span>`).join(''),
       },
       prism: { theme: themes.github, darkTheme: themes.oneDark },

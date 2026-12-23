@@ -24,14 +24,10 @@ namespace fs = std::filesystem;
 // Written by the editor's build (see gauntlet_add_executables in GauntletPackage.cmake).
 extern const char* const g_gameExecutable;
 
-// The title, minus characters a file name can't have, with the player's extension.
-static String ExecutableName(String name)
+// The title as a file name (File::FileNameFromTitle), with the player's extension.
+static String ExecutableName(const String& title)
 {
-	for (auto& c : name)
-		if (strchr("<>:\"/\\|?*", c)) c = '_';
-	if (name.empty())
-		name = "Game";
-	return name + fs::path(g_gameExecutable).extension().string();
+	return File::FileNameFromTitle(title) + fs::path(g_gameExecutable).extension().string();
 }
 
 namespace
@@ -274,7 +270,7 @@ bool Packager::Start(const PackageOptions& options)
 		return false;
 	}
 
-	const String title = Data::GetString("Title", "Game", DataTarget::GAME);
+	const String title = File::FileNameFromTitle(Data::GetString("Title", "Game", DataTarget::GAME));
 	const String excludes = Data::GetString("Package Exclude", "", DataTarget::GAME);
 
 	// The package ships the .project file as it is on disk, so write any setting edits first.

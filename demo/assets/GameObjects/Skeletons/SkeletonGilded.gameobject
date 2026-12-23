@@ -1,0 +1,178 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "98d2d58d-0b1b-450f-9361-08d87116c83a",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "SkeletonGilded",
+        "className": "SkeletonGilded",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "06c82b73-fb18-8346-8400-05e146ae45b2",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Head_5.mesh"
+                            },
+                            {
+                                "uuid": "be28c5b6-d60c-80ac-a5ff-4f1666716272",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Jaw_6.mesh"
+                            },
+                            {
+                                "uuid": "d453647c-86ab-80c3-93f2-7ed6ad42680d",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Body_2.mesh"
+                            },
+                            {
+                                "uuid": "bf433d44-02c2-84d7-a817-5d33971893c5",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmLeft_0.mesh"
+                            },
+                            {
+                                "uuid": "b71fb287-f41c-8cf6-aea7-39d860b660a5",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmRight_1.mesh"
+                            },
+                            {
+                                "uuid": "a255dd73-0335-87c1-b00f-aa470421f0a1",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegLeft_7.mesh"
+                            },
+                            {
+                                "uuid": "b64a73b5-35a9-8892-9f64-3ecdc7e056e6",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegRight_8.mesh"
+                            },
+                            {
+                                "uuid": "851825d1-eb02-8a29-8584-760b8c7215c3",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Cloak_3.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "f779dd6c-441d-81d6-bbfb-72a6a4d5d088",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "41ab0de2-f9b9-8217-92d6-9452a0c3782f",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "5d197a92-6291-811a-8bf9-eae0b653201a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_41.animation"
+                            },
+                            {
+                                "uuid": "8eb53691-4577-8664-be48-290badc02042",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Walking_D_Skeletons_93.animation"
+                            },
+                            {
+                                "uuid": "043f87b2-d37c-890e-a66b-51c433efe0d7",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Hit_A_39.animation"
+                            },
+                            {
+                                "uuid": "d770e558-aa08-87a4-9058-45032a27becf",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Death_A_25.animation"
+                            },
+                            {
+                                "uuid": "225d7fad-1b0a-8797-9c97-1bf4dda2c204",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_1H_Melee_Attack_Chop_1.animation"
+                            },
+                            {
+                                "uuid": "5d239906-779b-8137-9730-70b331ceaa21",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Cheer_24.animation"
+                            },
+                            {
+                                "uuid": "dc1a11e6-acfc-8529-92de-b9022bf8016a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Running_A_54.animation"
+                            },
+                            {
+                                "uuid": "8965178f-4699-88f0-9fef-cbe615c8bbaa",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_1H_Melee_Attack_Slice_Diagonal_3.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}
