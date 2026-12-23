@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "3dcca5af-5166-8fc4-b7ed-dad2b7a5b70e",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Environment/wall_half_endcap_sloped.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

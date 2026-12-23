@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "30cf8d8c-59c1-8a56-b768-6f5e8cef049a",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Environment/barrier_corner.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

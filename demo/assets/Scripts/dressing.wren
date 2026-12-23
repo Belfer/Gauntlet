@@ -23,10 +23,11 @@ import "fx" for Fx
 // so small props standing on tables are scaled down.
 
 // An anchor the Dresser fills. Its forward (+Z) points into the room, away from the wall.
+#!components(Transform)
 class DressSocket is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
+        _trx = component(Transform)
     }
 
     transform { _trx }

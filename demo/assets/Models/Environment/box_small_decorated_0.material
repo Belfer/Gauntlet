@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "4af32d47-fc74-8ac2-9a12-1ee39ce8ebc9",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Environment/box_small_decorated.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

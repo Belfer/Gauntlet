@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"8e9fc324-1c44-44a4-8954-aa34a6d85457","type":"Shader","version":1}
 // ForwardPipeline's ambient occlusion blur, one direction at a time: smooths the noise out of the
 // occlusion (Source) without bleeding it across edges, by skipping samples at another depth
 // (SceneDepth, the scene's depth buffer).

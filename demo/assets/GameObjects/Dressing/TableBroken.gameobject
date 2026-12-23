@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "93c2d08e-9654-4e45-b645-e70790b89817",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "TableBroken",
         "className": "BreakableSolid",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/table_medium_broken_table_medium_broken_0.mesh"
+                                "uuid": "98647a10-70a9-8902-905a-2f68534609bd",
+                                "path": "[assets]/Models/Environment/table_medium_broken_table_medium_broken_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,7 +102,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": true
                     }

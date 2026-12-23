@@ -95,3 +95,8 @@ private:
 	mutable Vec4 m_packed[MAX_MATERIAL_PARAMS];
 	mutable bool m_blendedPrepared = false;
 };
+
+// A material's payload inside a .gameobject or .scene (RESOURCE_SYSTEM.md, section 5): the same
+// "shader", "textures" and "properties" a .material file holds, as the container's "data".
+void SaveMaterialInline(cereal::JSONOutputArchive& ar, const void* material);
+bool LoadMaterialInline(const String& dataJson, void* material);

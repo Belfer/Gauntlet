@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Environment/floor_tile_large.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SimpleLit.shader"
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
+            "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Environment/Textures/dungeon_texture.texture"
+                    "uuid": "72e7859d-4896-8cff-88d4-9872d56bb257",
+                    "path": "[assets]/Models/Environment/Textures/dungeon_texture.texture"
                 }
             }
         ]

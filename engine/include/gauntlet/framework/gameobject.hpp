@@ -49,6 +49,13 @@ struct GameObjectMetaData
 	GameObjectBindClassFn bindClassFn;
 	GameObjectConstructFn constructFn;
 	List<GameObjectPropertyDecl> properties;
+
+	// Components the class declares on itself and its base classes, by name, in component order:
+	//   #!components(Transform, MeshFilter, MeshRenderer)   every object of the class has them
+	//   #!optional(Light)                                   the script uses one if its asset adds it
+	// Declared components are added, with the object's saved values, before the constructor runs.
+	List<String> components;
+	List<String> optional;
 };
 
 struct GameObjectData
@@ -75,6 +82,10 @@ struct GameObjectData
 
 	static GameObjectData Load(const String& filepath);
 	static void Save(const String& filepath, const GameObjectData& data);
+	// The object as the JSON it is saved as (without its header or built-in resources), to compare.
+	static String ToText(const GameObjectData& data);
+	// Reads what ToText wrote; throws if it doesn't parse.
+	static GameObjectData FromText(const String& text);
 };
 
 class GameObjectBase
@@ -155,6 +166,8 @@ private:
 
 	friend class GameObject;
 
+	void AddComponents(const GameObjectData& data);
+
 	bool m_started = false;
 
 	Scene& m_scene;
@@ -183,6 +196,12 @@ public:
 	static const GameObjectMetaData& GetClassMetaData(const String& className);
 	static bool IsRegistered(const String& className);
 	static const GameObjectPropertyDecl* FindPropertyDecl(const String& className, const String& name);
+
+	// Whether the class declares the component (#!components), so no asset or object can do without it.
+	static bool IsRequiredComponent(const String& className, const String& component);
+	// Gives [data] a default component for each one its class declares and it lacks, and puts its
+	// components in component order. Returns whether it changed.
+	static bool AddDeclaredComponents(GameObjectData& data);
 
 	// Resolves a property through a chain of .gameobject assets (own values, then its asset, ...).
 	static const GameObjectProperty* ResolveProperty(const String& className, const String& asset, const List<GameObjectProperty>& own, const String& name);
@@ -226,6 +245,10 @@ public:
 	static void Save(const String& filename);
 
 	static Scene& GetCurrent();
+
+	// An asset was moved in the editor: the open scene's path, and the objects' links to their
+	// .gameobject asset and asset properties, follow it.
+	static void OnAssetMoved(const String& from, const String& to);
 
 	// Level changes requested from gameplay code (e.g. a script walking through a door)
 	// can't happen mid-update, so they are queued and applied between frames.

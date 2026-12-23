@@ -204,6 +204,7 @@ The camera a pipeline is drawing. You get one as `render`'s second argument.
 | `height` | The camera's height in pixels. |
 | `position` | The camera's position, a `Vec3`. |
 | `isSceneView` | Whether this is the editor's Scene view, not the game. |
+| `isPreview` | Whether this is an Asset Editor preview: one asset and a studio light rig, no scene. |
 
 ## Shader, Texture, Mesh
 

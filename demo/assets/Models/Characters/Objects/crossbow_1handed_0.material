@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "0383e45c-caa5-8637-a0e4-51c5750207df",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/crossbow_1handed.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

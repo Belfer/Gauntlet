@@ -1,7 +1,18 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "7564f11d-4363-85e3-84d4-0cd387bd05b7",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Skeletons/Objects/Skeleton_Arrow_Broken.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 0
+            "uuid": "",
+            "path": ""
         },
         "textures": []
     }

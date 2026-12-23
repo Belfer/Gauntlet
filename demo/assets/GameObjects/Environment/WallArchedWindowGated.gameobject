@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "ca0d0c1c-c3fd-4024-9323-bd979458f9cb",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WallArchedWindowGated",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/wall_archedwindow_gated_wall_archedwindow_gated_0.mesh"
+                                "uuid": "7da9da87-f627-8113-85f1-d3e9317119d2",
+                                "path": "[assets]/Models/Environment/wall_archedwindow_gated_wall_archedwindow_gated_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

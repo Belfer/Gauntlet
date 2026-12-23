@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "570a89e4-701f-4ac6-a260-710beba8c46f",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "ShieldSpiked",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_B_Skeleton_Shield_Large_B_0.mesh"
+                                "uuid": "90764915-9444-82bf-82a7-c58345199bdf",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_B_Skeleton_Shield_Large_B_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_B_0.material"
+                                "uuid": "2ce4bee1-0acc-80ab-9a9b-67326530197a",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Shield_Large_B_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

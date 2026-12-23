@@ -1,5 +1,7 @@
 #include "gauntlet/editor/core/packager.hpp"
 
+#include <gauntlet/engine/core/asset_header.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/log.hpp>
@@ -116,7 +118,7 @@ namespace
 	}
 
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
-		String assetsDir, String projectFile)
+		String assetsDir, String projectFile, String registryFile)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -168,10 +170,14 @@ namespace
 			if (ec) break;
 			if (!it->is_regular_file()) continue;
 			if (Excluded(it->path(), excludes)) { skipped++; continue; }
+			// The package gets its own registry.json, written below.
+			if (it->path().filename() == "registry.json") continue;
 			copies.push_back({ it->path(), packageDir / "assets" / fs::relative(it->path(), assetsDir) });
 		}
 		if (ec)
 			return fail("Could not read the assets folder: " + ec.message());
+		if (!registryFile.empty())
+			copies.push_back({ fs::u8path(registryFile), packageDir / "assets" / "registry.json" });
 
 		uintmax_t bytes = 0;
 		for (size_t i = 0; i < copies.size(); i++)
@@ -270,10 +276,19 @@ bool Packager::Start(const PackageOptions& options)
 	// The package ships the .project file as it is on disk, so write any setting edits first.
 	Data::Save(DataTarget::GAME);
 
+	// The asset registry lives on this thread, so write the package's copy of it now.
+	const String registryFile = (std::filesystem::temp_directory_path() / "gauntlet_package_registry.json").string();
+	if (!AssetRegistry::WritePackageRegistry(registryFile))
+	{
+		SetStatus("Could not write the asset registry for the package.");
+		s_state = PackageState::FAILED;
+		return false;
+	}
+
 	SetStatus("Starting");
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, gameExe, title, excludes,
-		File::GetPath("[assets]"), File::GetProjectFile());
+		File::GetPath("[assets]"), File::GetProjectFile(), registryFile);
 	return true;
 }
 

@@ -171,6 +171,7 @@ const char* AssetPicker::Icon(const char* type)
 	if (t == "skeleton") return ICON_FA_BONE;
 	if (t == "animation") return ICON_FA_RUNNING;
 	if (t == "gameobject") return ICON_FA_CUBES;
+	if (t == "data") return ICON_FA_DATABASE;
 	if (t == "scene") return ICON_FA_MAP;
 	if (t == "inputmap") return ICON_FA_GAMEPAD;
 	if (t == "ogg" || t == "audio") return ICON_FA_MUSIC;
@@ -188,6 +189,13 @@ static void SplitName(const String& path, String& name, String& ext)
 		ext = name.substr(dot);
 		name = name.substr(0, dot);
 	}
+}
+
+void AssetPicker::OpenField(const char* id, const char* type)
+{
+	ImGui::PushID(id);
+	Open("##picker", type);
+	ImGui::PopID();
 }
 
 float AssetPicker::FieldWidth(const String& path, const char* suffix)
@@ -225,14 +233,17 @@ const char* AssetPicker::Field(const char* id, const String& path, const char* t
 	draw->AddText(ImVec2(min.x + pad, textY), path.empty() ? dim : ImGui::GetColorU32(ImGuiCol_Text), Icon(type));
 	const float nameX = min.x + pad + ImGui::GetFontSize() * 1.6f;
 
-	if (path.empty())
+	if (path.empty() && !options.label)
 	{
 		draw->AddText(ImVec2(nameX, textY), dim, options.empty);
 	}
 	else
 	{
 		String name, ext;
-		SplitName(path, name, ext);
+		if (options.label)
+			name = options.label;
+		else
+			SplitName(path, name, ext);
 		const float suffixW = options.suffix ? ImGui::CalcTextSize(options.suffix).x : 0.0f;
 		const float right = max.x - pad - suffixW;
 		const float extW = ImGui::CalcTextSize(ext.c_str()).x;
@@ -268,7 +279,12 @@ const char* AssetPicker::Field(const char* id, const String& path, const char* t
 	static f64 s_pendingTime = 0.0;
 	const ImGuiID itemId = ImGui::GetItemID();
 	ImGui::PushID(id);
-	if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && !path.empty())
+	if (options.clicked)
+	{
+		if (ImGui::IsItemClicked())
+			*options.clicked = true;
+	}
+	else if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && !path.empty())
 	{
 		s_pendingPick = 0;
 		AssetsView::Reveal(path);

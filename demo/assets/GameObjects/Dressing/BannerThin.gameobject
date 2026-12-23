@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "58de4d78-c665-44cf-a8c0-0d863297a1f9",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "BannerThin",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_thin_red_banner_thin_red_0.mesh"
+                                "uuid": "4e192baa-12fb-8afc-ae32-052e1d92ab5b",
+                                "path": "[assets]/Models/Environment/banner_thin_red_banner_thin_red_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

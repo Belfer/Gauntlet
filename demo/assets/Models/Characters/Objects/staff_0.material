@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "4c7e9d34-d1a7-896f-bb49-612850bd3786",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Objects/staff.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SimpleLit.shader"
+            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
+            "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/mage_texture.texture"
+                    "uuid": "74bc8302-6fb3-820b-a640-948d5ad21292",
+                    "path": "[assets]/Models/Characters/Textures/mage_texture.texture"
                 }
             }
         ],

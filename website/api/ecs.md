@@ -7,7 +7,7 @@ sidebar_label: ecs
 import "ecs" for Entity
 ```
 
-The entity at the bottom of every GameObject. Most scripts never need this module: `GameObject` has `addComponent`, `getComponent`, `hasComponent`, `removeComponent` and `isValid` itself, and those call through to its entity. See [GameObjects](../gameobjects.md).
+The entity at the bottom of every GameObject. Most scripts never need this module: `GameObject` has `component`, `addComponent`, `getComponent`, `hasComponent`, `removeComponent` and `isValid` itself, and those call through to its entity. See [GameObjects](../gameobjects.md).
 
 ## Entity
 

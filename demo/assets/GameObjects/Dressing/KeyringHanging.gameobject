@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "bd66946f-c561-45f5-b361-f3293acde479",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "KeyringHanging",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/keyring_hanging_keyring_hanging_0.mesh"
+                                "uuid": "5b98b791-df98-83ca-8a1c-fc4d390fbf62",
+                                "path": "[assets]/Models/Environment/keyring_hanging_keyring_hanging_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

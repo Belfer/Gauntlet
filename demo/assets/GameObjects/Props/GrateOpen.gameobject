@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "fc38a889-3f8d-4895-9981-6d76f5b9a8ff",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "GrateOpen",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_big_grate_open_floor_tile_big_grate_open_0.mesh"
+                                "uuid": "534f3fbe-4e63-8d4e-ba80-d8ac80b3ad95",
+                                "path": "[assets]/Models/Environment/floor_tile_big_grate_open_floor_tile_big_grate_open_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,15 +1,25 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "11bcb294-e163-86c3-9761-b67b549f181d",
+        "type": "Material",
+        "version": 1,
+        "source": {
+            "path": "[assets]/Models/Characters/Mage/Mage.fbx",
+            "key": "material/_0"
+        }
+    },
     "material": {
         "shader": {
-            "storage": 1,
-            "filename": "[assets]/Shaders/SkinnedSimpleLit.shader"
+            "uuid": "e8338aee-7003-465b-b948-a8d21319bf1e",
+            "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [
             {
                 "key": "Albedo",
                 "value": {
-                    "storage": 1,
-                    "filename": "[assets]/Models/Characters/Textures/mage_texture.texture"
+                    "uuid": "74bc8302-6fb3-820b-a640-948d5ad21292",
+                    "path": "[assets]/Models/Characters/Textures/mage_texture.texture"
                 }
             }
         ],

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "48bbf4a8-da0c-43f1-ab7e-8a555736ff2c",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Chair",
         "className": "BreakableSolid",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/chair_chair_0.mesh"
+                                "uuid": "07edaa03-b825-83c2-b904-421cd21ff316",
+                                "path": "[assets]/Models/Environment/chair_chair_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,
@@ -96,7 +102,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": true
                     }

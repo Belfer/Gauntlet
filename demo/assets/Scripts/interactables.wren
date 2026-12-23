@@ -14,6 +14,7 @@ import "bounty" for Bounty
 
 // Something the player can use with E. Registers itself so the player can find it
 // and so other objects can find it by name (see GameState.register).
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Interactable is GameObject {
     // A base for other game objects: not listed in the editor's Add menu.
     static isAbstract { true }
@@ -21,10 +22,10 @@ class Interactable is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     transform { _trx }
@@ -63,13 +64,14 @@ class Interactable is GameObject {
 }
 
 // Loot that pops out of chests and enemies, bounces, then flies to the player.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Pickup is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
 
         _velocity = Vec3.new(0, 0, 0)
         _ground = 0
@@ -386,6 +388,7 @@ class Lever is Interactable {
 // A door leaf that sinks into the floor when opened, and rises again when closed (an ambush).
 // Its collider follows the transform. A wide gate is several leaves with the same name; they
 // open together.
+#!components(Transform, MeshFilter, MeshRenderer, Collider)
 class Gate is GameObject {
     // Opens every leaf of a gate, with one rumble and one message for all of them.
     static openAll(gates) {
@@ -412,10 +415,10 @@ class Gate is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _coll = addComponent(Collider)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _coll = component(Collider)
     }
 
     transform { _trx }
@@ -464,13 +467,14 @@ class Gate is GameObject {
 
 // A floor seal that lights up when stepped on. When every seal for a gate is lit
 // ("Seal:GateB"), that gate opens.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Seal is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -753,12 +757,13 @@ class Exit is Interactable {
 // A splinter of a smashed prop: tumbles out along the blow, bounces, lies a moment, then sinks
 // into the floor and is gone. No collider and no shadow, and the count follows the Particles
 // setting, so a smash stays cheap.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Debris is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -825,12 +830,13 @@ class Debris is GameObject {
 // A prop a blow, a bolt or a burst breaks apart: crates, boxes, stools, tables, bottles. Its kind
 // picks the sound, the splinters and what (if anything) rolls out. The set dressing's pieces are
 // these (levelgen.py BREAKS), so most of what furnishes a level can be wrecked.
+#!components(Transform, MeshFilter, MeshRenderer)
 class Breakable is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
     }
 
     transform { _trx }
@@ -902,10 +908,11 @@ class Breakable is GameObject {
 }
 
 // A breakable that blocks: big crates, tables, barrel stacks. Shots stop on it, and break it.
+#!components(Collider)
 class BreakableSolid is Breakable {
     construct new(data) {
         super(data)
-        _coll = addComponent(Collider)
+        _coll = component(Collider)
     }
 
     collider { _coll }
@@ -1117,10 +1124,11 @@ class BonePile is BreakableSolid {
 // An ambush: when the hero steps within reach, the gates named after the colon
 // ("Ambush:CellGate", placed open with startOpen) slam shut, the dead rise around the room, and
 // the gates only open again once every skeleton in the room has fallen.
+#!components(Transform)
 class Ambush is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
+        _trx = component(Transform)
     }
 
     transform { _trx }

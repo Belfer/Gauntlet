@@ -6,6 +6,9 @@
 #include <gauntlet/framework/systems/render_context.hpp>
 
 class Material;
+class MeshFilter;
+class MeshRenderer;
+class Light;
 
 class Renderer : public System
 {
@@ -15,6 +18,15 @@ public:
 	void UpdateLights();
 
 	void CollectDrawCommands();
+
+	// Asset previews (the editor's Asset Editor): what to draw and its lights come from asset
+	// data instead of the scene. Between Begin and End add renderers and lights, then call
+	// RenderView with view.preview set. The components must outlive the RenderView call; the
+	// next CollectDrawCommands or UpdateLights replaces them.
+	void BeginPreview();
+	void AddPreviewRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources = INVALID_GRAPHICS_HANDLE);
+	void AddPreviewLight(const Vec3& position, const Light& light);
+	void EndPreview();
 
 	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count, u32 instances = 1);
 	// Opaque geometry, then the sky, then blended materials and particles.
@@ -62,6 +74,10 @@ public:
 	GraphicsHandle GetMaterialBuffer() const;
 
 private:
+	void AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources);
+	void FinishDrawCommands(); // each draw's lights, then one upload of every draw's data
+	void AppendLight(const Vec3& position, const Light& light);
+	void UploadLights();
 	void DrawCommandList(bool blended);
 	void RenderBuiltinPipeline();
 	void RenderDebugView(ViewDebugMode mode);

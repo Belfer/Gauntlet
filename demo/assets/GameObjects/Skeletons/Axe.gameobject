@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "f653e308-3f2f-4669-833b-257a568e1bbc",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Axe",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Axe_Skeleton_Axe_0.mesh"
+                                "uuid": "e1fd4390-dafa-812f-bd14-e421c8afd9fb",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Axe_Skeleton_Axe_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Objects/Skeleton_Axe_0.material"
+                                "uuid": "a18ec29b-5a49-80ff-a05d-6d3dfba62e94",
+                                "path": "[assets]/Models/Skeletons/Objects/Skeleton_Axe_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -2,6 +2,7 @@ import "core" for Time
 import "math" for Vec3, Vec4
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 
+#!components(Transform, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes)
 class Character is GameObject {
     // A base for other game objects: not listed in the editor's Add menu.
     static isAbstract { true }
@@ -9,12 +10,12 @@ class Character is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _anim = addComponent(Animator)
-        _cc = addComponent(CharacterController)
-        _att = addComponent(Attributes)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _anim = component(Animator)
+        _cc = component(CharacterController)
+        _att = component(Attributes)
 
         _health = 100
         _maxHealth = 100

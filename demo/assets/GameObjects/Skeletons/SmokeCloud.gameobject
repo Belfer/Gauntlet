@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "92d168f0-3bf7-416a-be46-324ae108abb5",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "SmokeCloud",
         "className": "SmokeCloud",

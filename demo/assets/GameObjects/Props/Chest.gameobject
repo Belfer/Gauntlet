@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1e4d4bb6-ca4d-4731-bd2e-47d752d0b8f2",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Chest",
         "className": "Chest",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/chest_chest_0.mesh"
+                                "uuid": "7667de32-f196-8c36-b7b7-d0829b68c38c",
+                                "path": "[assets]/Models/Environment/chest_chest_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,7 +102,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": true
                     }

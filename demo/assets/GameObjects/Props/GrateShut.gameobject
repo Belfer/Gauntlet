@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1952b2f6-5aec-446b-bd3d-1092556efae8",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "GrateShut",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_big_grate_floor_tile_big_grate_0.mesh"
+                                "uuid": "5e47661b-8c23-8e3d-aea2-e711aa1286e0",
+                                "path": "[assets]/Models/Environment/floor_tile_big_grate_floor_tile_big_grate_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b4de6653-70a6-4b49-bbef-ac0bbdabbf16",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "ChestGoldLid",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/chest_gold_chest_gold_lid_1.mesh"
+                                "uuid": "8dd8b63a-1734-88bc-9c4b-f71cf00269eb",
+                                "path": "[assets]/Models/Environment/chest_gold_chest_gold_lid_1.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

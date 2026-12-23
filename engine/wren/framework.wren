@@ -21,9 +21,25 @@ foreign class GameObjectBase {
     foreign property(name)
 }
 
+// A game object class says which components it has before the class, so the engine and the
+// editor know them without making one; they are there, holding the object's saved values, when
+// the constructor runs:
+//
+//   #!components(Transform, MeshFilter, MeshRenderer, Collider)
+//   #!optional(Light)          // not required: used if the object's asset adds one
+//   class Barrel is GameObject {
+//       construct new(data) {
+//           super(data)
+//           _trx = component(Transform)
+//           _light = component(Light)   // null when the asset has none
+//       }
+//   }
+//
+// Subclasses get their base classes' components. An asset can add components the engine runs by
+// itself (a light, a sound, a collider); objects placed in a scene keep their asset's components.
 class GameObject {
     //! Creating objects
-    /// Your class's constructor, `construct new(data)`. Call `super(data)` first, then add components.
+    /// Your class's constructor, `construct new(data)`. Call `super(data)` first. The components the class declares with `#!components` are already there, holding the object's saved values.
     construct new(data) {
         _base = GameObjectBase.new(data, this)
     }
@@ -71,12 +87,44 @@ class GameObject {
     isValid { _base.entity.isValid }
     /// Whether the object has a component of that class.
     hasComponent(type) { _base.entity.hasComponent(type) }
-    /// Adds a component and returns it. Add each component once, in the constructor.
+    /// The object's component of that class, or `null`. Use it in the constructor for the components the class declares.
+    component(type) { _base.entity.hasComponent(type) ? _base.entity.getComponent(type) : null }
+    /// Adds a component while the game runs and returns it, or returns the one the object has.
     addComponent(type) { _base.entity.addComponent(type) }
     /// Returns the object's component of that class.
     getComponent(type) { _base.entity.getComponent(type) }
     /// Removes the component.
     removeComponent(type) { _base.entity.removeComponent(type) }
+}
+
+// Data-only assets (.data): a class declares its fields with #!property, as a GameObject does,
+// and each .data file holds values for them; the rest are the declared defaults. No entity, no
+// components, no update, no constructor to write.
+//
+//   class SwordData is DataAsset {
+//       #!property(type = "float", default = 10)
+//       damage { property("damage") }
+//   }
+//   var sword = DataAsset.load("[assets]/Data/sword.data")   // a SwordData, or null
+/// @internal
+foreign class DataAssetBase {
+    foreign property(name)
+    foreign path
+    foreign className
+    foreign static load_(path)
+}
+
+class DataAsset {
+    /// Loads the `.data` file at `path` and returns it as its class (a `SwordData`, say), or `null`.
+    static load(path) { DataAssetBase.load_(path) }
+
+    /// The value of a field declared with `#!property`: the asset's own value, else the declared default.
+    property(name) { _base.property(name) }
+
+    /// The asset's path.
+    path { _base.path }
+
+    toString { "%(_base.className)(%(path))" }
 }
 
 foreign class Scene {
@@ -118,6 +166,19 @@ foreign class Animator {
 
     /// The matrix of the bone called `name`, a `Mat4`. The identity if there's no such bone. It's relative to the object, so Gilded Sin multiplies it onto `transform.matrix` to put weapons in hands: `transform.matrix * animator.getBoneMatrix("handslot.r")`.
     foreign getBoneMatrix(name)
+
+    /// The matrix of the socket called `name`, made in the skeleton's Asset Editor tab (a bone's name works too). Like `getBoneMatrix`, it's relative to the object: multiply it onto `transform.matrix` to attach something there.
+    foreign getSocketMatrix(name)
+
+    /// The base clip's playhead in seconds. Setting it jumps there.
+    foreign time
+    foreign time=(v)
+
+    /// The names of the clip events (made in the animation's Asset Editor tab) the playheads passed this frame, in order: `if (animator.events.contains("footstep")) ...`
+    events { (0...eventCount_).map {|i| event_(i) }.toList }
+    /// @internal
+    foreign eventCount_
+    foreign event_(i)
 
     //! Layer
     // A layer plays a second clip on one bone and everything below it (layerMask, "spine" by

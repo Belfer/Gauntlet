@@ -4,21 +4,24 @@ sidebar_label: framework
 ---
 
 ```wren
-import "framework" for GameObject, Scene, Transform, MeshFilter, MeshRenderer, Collider
+import "framework" for GameObject, DataAsset, Scene, Transform, MeshFilter, MeshRenderer, Collider
 ```
 
-GameObjects, scenes and the components. For how GameObject classes, properties and `.gameobject` assets fit together, read [GameObjects](../gameobjects.md) first.
+GameObjects, data assets, scenes and the components. For how GameObject classes, properties and `.gameobject` assets fit together, read [GameObjects](../gameobjects.md) first.
 
 ## GameObject
 
 The base class for scripted objects. Extend it; the engine registers every subclass on its own.
 
+The `#!components` line above the class lists the components every object of it has; they are there, holding the object's saved values, when the constructor runs. `#!optional` names ones its `.gameobject` asset may add. Subclasses get their base classes' components.
+
 ```wren
+#!components(Transform, Light)
 class Torch is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _light = addComponent(Light)
+        _trx = component(Transform)
+        _light = component(Light)
     }
 
     transform { _trx }
@@ -53,9 +56,24 @@ All members are static.
 
 <!-- api Scene -->
 
+## DataAsset
+
+The base class for data-only assets: a class declares fields with `#!property`, as a GameObject does, and each `.data` file holds values for them (the rest are the declared defaults). No entity, components or update. Make one in Assets: right-click > **New Data Asset**.
+
+```wren
+class SwordData is DataAsset {
+    #!property(type = "float", default = 10)
+    damage { property("damage") }
+}
+
+var sword = DataAsset.load("[assets]/Data/sword.data")
+```
+
+<!-- api DataAsset -->
+
 ## Components
 
-Component classes, for `addComponent`, `getComponent`, `hasComponent` and `removeComponent`. Their values are set in the inspector and saved with the scene or asset; the members below are what a script can read and change. For what each component does, see [Components](../../guides/components.md).
+Component classes, for `#!components` and `component`. Their values are set in the inspector and saved with the scene or asset; the members below are what a script can read and change. For what each component does, see [Components](../../guides/components.md).
 
 | Class | Scriptable members |
 |---|---|
@@ -65,7 +83,7 @@ Component classes, for `addComponent`, `getComponent`, `hasComponent` and `remov
 | [`Collider`](#collider) | fitToMesh |
 | [`RigidBody`](#others) | none |
 | [`CharacterController`](#charactercontroller) | size, movement, impulses, solidity |
-| [`Animator`](#animator) | clips, speed, blending, layers, bones |
+| [`Animator`](#animator) | clips, speed, playhead, events, blending, layers, bones, sockets |
 | [`Camera`](#camera) | fov, aspect, near, far |
 | [`Light`](#light) | intensity, falloff, colour, shadow layers |
 | [`AudioSource`](#audiosource) | clip, volume, pitch, playback |
@@ -158,4 +176,4 @@ _sfx.play()
 
 ### Others
 
-`RigidBody`, `AudioListener`, `Attributes` and `Spline` have no scriptable members. Add them so the object has them, and set their values in the inspector. The object with an `AudioListener` is where the game's sound is heard from.
+`RigidBody`, `AudioListener`, `Attributes` and `Spline` have no scriptable members. Declare them, or add them to the object's asset, and set their values in the inspector. The object with an `AudioListener` is where the game's sound is heard from.

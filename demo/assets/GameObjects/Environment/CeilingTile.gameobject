@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "caae4703-a5be-429b-a874-acf5000fd9a0",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "CeilingTile",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/ceiling_tile_ceiling_tile_0.mesh"
+                                "uuid": "c2b4e1ee-8bc7-83fa-ba37-64f6ac2cfc38",
+                                "path": "[assets]/Models/Environment/ceiling_tile_ceiling_tile_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,3 +1,4 @@
+// meta: {"format":2,"uuid":"d59c78c0-22cb-43d7-860c-0d5798b17742","type":"Shader","version":1}
 // Bloom, first step: keeps what is brighter than Threshold (in scene HDR, before exposure),
 // downsampled with four bilinear taps.
 #pragma property Source texture black

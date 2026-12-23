@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "02e4623b-111d-4ed7-aadc-74aaf11aa5e3",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Axe1H",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/axe_1handed_axe_1handed_0.mesh"
+                                "uuid": "bddf0a07-813e-8e52-9f42-899beff4396e",
+                                "path": "[assets]/Models/Characters/Objects/axe_1handed_axe_1handed_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/axe_1handed_0.material"
+                                "uuid": "fac975e6-6ac2-8107-866b-f47e2a166a04",
+                                "path": "[assets]/Models/Characters/Objects/axe_1handed_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "6903a206-dc7a-42ea-a705-d79fa967040f",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "ShieldSquare",
         "className": "DynamicObject",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
+                                "uuid": "dd4a9d3a-bdd8-8ca0-9c96-14daf6f7c251",
+                                "path": "[assets]/Models/Characters/Objects/shield_square_shield_square_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/shield_square_0.material"
+                                "uuid": "2ec2598d-c857-88f4-955c-dfa1cc82fa48",
+                                "path": "[assets]/Models/Characters/Objects/shield_square_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -91,7 +97,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         }
                     }
                 }

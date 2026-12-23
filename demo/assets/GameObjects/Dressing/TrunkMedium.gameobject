@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "c8e4b9cc-b66d-451d-b283-5699808deff3",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "TrunkMedium",
         "className": "BreakableSolid",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/trunk_medium_B_trunk_medium_B_0.mesh"
+                                "uuid": "e3d074ef-13cb-8b51-a8ac-f649545c08ab",
+                                "path": "[assets]/Models/Environment/trunk_medium_B_trunk_medium_B_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -96,7 +102,8 @@
                         },
                         "isConcave": false,
                         "mesh": {
-                            "storage": 0
+                            "uuid": "",
+                            "path": ""
                         },
                         "fitToMesh": true
                     }

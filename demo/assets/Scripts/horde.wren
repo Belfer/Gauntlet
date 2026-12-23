@@ -209,11 +209,12 @@ class Horde {
 }
 
 // A dark alcove the horde climbs out of; it glows brighter as each skeleton comes through.
+#!components(Transform, Light)
 class HordeGate is GameObject {
     construct new(data) {
         super(data)
-        _trx = addComponent(Transform)
-        _light = addComponent(Light)
+        _trx = component(Transform)
+        _light = component(Light)
     }
 
     transform { _trx }

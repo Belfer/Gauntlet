@@ -29,8 +29,14 @@ public:
 		float width = 0.0f;
 		const char* suffix = nullptr;
 		const char* tooltip = nullptr; // replaces the default "Click to pick..." line
+		const char* label = nullptr;   // shown instead of the file's name (a built-in resource's)
+		bool* clicked = nullptr;       // when set, a click sets it instead of opening the picker
 	};
 	static const char* Field(const char* id, const String& path, const char* type, const FieldOptions& options);
+
+	// Opens the picker of the field with this id, as a click on it would. Call it where the
+	// field is drawn (same window and id stack), not from inside a popup.
+	static void OpenField(const char* id, const char* type);
 
 	// The width a field needs to show this path's name in full (for fields sized to fit).
 	static float FieldWidth(const String& path, const char* suffix = nullptr);

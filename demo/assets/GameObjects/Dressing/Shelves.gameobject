@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "2f8bbe06-8f81-4f66-a958-f77cd8c927f9",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Shelves",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/shelves_shelves_0.mesh"
+                                "uuid": "580a6e15-95f9-89a6-90fa-ab79ac0e3456",
+                                "path": "[assets]/Models/Environment/shelves_shelves_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

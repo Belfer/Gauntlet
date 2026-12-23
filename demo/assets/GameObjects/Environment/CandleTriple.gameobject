@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "5444662f-291a-49a6-8bb9-513a0bec84c2",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "CandleTriple",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/candle_triple_candle_triple_0.mesh"
+                                "uuid": "95b16179-ffdc-865b-a676-a4cfbd980ba2",
+                                "path": "[assets]/Models/Environment/candle_triple_candle_triple_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

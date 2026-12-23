@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b69126c9-6103-4b14-ad86-0dc9a4b65efa",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "ArcherCape",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Rogue/Rogue_Rogue_Cape_6.mesh"
+                                "uuid": "2faf6d7f-1d06-86d0-8cfc-72edb9f6c0e6",
+                                "path": "[assets]/Models/Characters/Rogue/Rogue_Rogue_Cape_6.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Rogue/Rogue_Gear.material"
+                                "uuid": "88e63673-81f9-83c1-ba32-a33b8e13a2ff",
+                                "path": "[assets]/Models/Characters/Rogue/Rogue_Gear.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -17,6 +17,7 @@
 #include <gauntlet/engine/core/module.hpp>
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/resource.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/application.hpp>
 #include <gauntlet/engine/modules/window.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
@@ -31,16 +32,26 @@
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
 #include <gauntlet/framework/gameobject.hpp>
+#include <gauntlet/framework/resources/resource_types.hpp>
 
 #include "gauntlet/editor/core/assets.hpp"
+#include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/profiler_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
+#include "gauntlet/editor/core/asset_selftest.hpp"
+#include "gauntlet/editor/core/asset_migration.hpp"
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
 #include "gauntlet/editor/views/settings_view.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_STATIC
+#include <stb_image_write.h>
 
 static bool s_running = true;
 static String s_project;
@@ -150,6 +161,27 @@ int Runtime::Launch(int argc, char** argv)
 	if (!Initialize())
 		return EXIT_FAILURE;
 
+	// GauntletEditor <project> --migrate-assets: convert the project to asset ids and exit.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--migrate-assets")
+			continue;
+		AssetMigrationReport report;
+		const bool ok = AssetMigration::Run(report);
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
+	// GauntletEditor <project> --asset-selftest: check the resource system and exit.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--asset-selftest")
+			continue;
+		const bool ok = RunAssetSelfTest();
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
 	// GauntletEditor --package <folder> [--no-zip]: package the game and exit.
 	for (int i = 1; i + 1 < argc; i++)
 	{
@@ -222,6 +254,42 @@ int Runtime::Launch(int argc, char** argv)
 	if (!File::Exists(scenePath))
 		Scene::Save(scenePath); // a new project: start its main scene
 
+	// GauntletEditor <project> --capture <file.png> [--select <asset>] [--inspect <asset>]
+	// [--scene <scene>] [--object <name>] [--open <asset>]: draw some frames, save the window to a PNG and exit, for
+	// checking editor UI without someone at the screen. --select opens the Resources panel on that
+	// asset; --inspect selects it in the asset browser, so the Inspector shows it. --scene opens
+	// another scene for this run only, and --object selects the first object of that name.
+	String capturePath;
+	String inspectPath;
+	String objectName;
+	String openPath;	// --open <asset>: opens it in the Asset Editor
+	for (int i = 1; i + 1 < argc; i++)
+	{
+		if (String(argv[i]) == "--capture")
+			capturePath = argv[i + 1];
+		else if (String(argv[i]) == "--select")
+			ResourcesView::Select(AssetRegistry::Resolve(argv[i + 1]));
+		else if (String(argv[i]) == "--inspect")
+			inspectPath = argv[i + 1];
+		else if (String(argv[i]) == "--object")
+			objectName = argv[i + 1];
+		else if (String(argv[i]) == "--open")
+			openPath = argv[i + 1];
+		else if (String(argv[i]) == "--scene")
+		{
+			Scene::RequestLoad(argv[i + 1]);
+			Scene::ApplyPendingLoad();
+		}
+	}
+	for (GameObjectBase* gameObj : Scene::GetCurrent().GetGameObjects())
+	{
+		if (objectName.empty() || gameObj->GetName() != objectName)
+			continue;
+		Selection::SetSelected(Object<Entity>(gameObj->GetEntity()));
+		break;
+	}
+	int captureFrames = 120;
+
 	while (IsRunning())
 	{
 		// Closes the last frame's profile before any of this frame's scopes open.
@@ -259,9 +327,41 @@ int Runtime::Launch(int argc, char** argv)
 		ImGuiImpl::EndFrame();
 		Graphics::EndFrame();
 
+		if (!openPath.empty() && AssetManager::GetAssetTree().IsValid(std::hash<String>()(openPath)))
+		{
+			AssetEditorView::Open(openPath);
+			openPath.clear();
+		}
+		if (!inspectPath.empty())
+		{
+			// The asset tree fills in on a thread; its node ids are the hash of the path.
+			const TreeNodeId node = std::hash<String>()(inspectPath);
+			if (AssetManager::GetAssetTree().IsValid(node))
+			{
+				Selection::SetSelected(Object<TreeNodeId>(node));
+				inspectPath.clear();
+			}
+		}
+		if (!capturePath.empty() && --captureFrames == 0)
+		{
+			int width = 0, height = 0;
+			List<u8> rgba;
+			Graphics::ReadBackBuffer(width, height, rgba);
+			for (SizeType p = 3; p < rgba.size(); p += 4)
+				rgba[p] = 255;
+			if (stbi_write_png(capturePath.c_str(), width, height, 4, rgba.data(), width * 4))
+				GAUNTLET_LOGI("Captured the editor to {}", capturePath);
+			else
+				GAUNTLET_LOGE("Couldn't write {}", capturePath);
+			s_running = false;
+		}
+
 		Window::Display();
 
 		AssetManager::Refresh();
+		AssetRegistry::Update();
+		// Unload what nothing refers to any more.
+		ResourceCache::Collect();
 	}
 
 	SceneView::Shutdown();
@@ -291,6 +391,31 @@ bool Runtime::Initialize()
 	Data::Declare<String>("Main Scene", "[assets]/main.scene", DataTarget::GAME, "The scene the game starts in.");
 	Data::Declare<String>("Current Scene", "", DataTarget::EDITOR, "The scene open in the editor.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
+	RegisterResourceTypes();
+	// The editor may fix asset files on disk (duplicate ids after a copy).
+	AssetRegistry::SetWritable(true);
+	AssetRegistry::Initialize();
+	// Moving an asset keeps its id, so references by id hold; these hold paths instead.
+	AssetRegistry::AddMoveListener([](const String& from, const String& to)
+	{
+		Scene::OnAssetMoved(from, to);
+		ResourceCache::RenameContainer(from, to);
+		for (DataTarget target : { DataTarget::GAME, DataTarget::EDITOR })
+		{
+			bool changed = false;
+			for (auto& [name, value] : Data::GetDatabase(target).GetStorage<String>())
+			{
+				if (value == from)
+				{
+					value = to;
+					changed = true;
+					GAUNTLET_LOGI("Setting \"{}\" now points at {}", name, to);
+				}
+			}
+			if (changed && !Data::IsReadOnly(target))
+				Data::Save(target);
+		}
+	});
 	ResourceManager::Initialize();
 
 	Script::CreateVm();
@@ -356,6 +481,7 @@ void Runtime::Shutdown()
 	// Meshes, textures and sounds free their GPU and audio objects, so this goes while the GL
 	// context and the audio device still exist (Mesa crashes on GL calls without a context).
 	ResourceManager::Shutdown();
+	AssetRegistry::Shutdown();
 	Graphics::Shutdown();
 	Navigation::Shutdown();
 	Physics::Shutdown();

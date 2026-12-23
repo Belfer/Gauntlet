@@ -21,14 +21,15 @@ import "fx" for Fx, Sfx
 //   scaled up, with blades for wing bones, horns and tail spines.
 
 // The demigod's body: the captive's skeleton, without physics, which the boss scripts move.
+#!components(Transform, MeshFilter, MeshRenderer, Animator)
 class BoneAvatar is GameObject {
     construct new(data) {
         super(data)
 
-        _trx = addComponent(Transform)
-        _mf = addComponent(MeshFilter)
-        _mr = addComponent(MeshRenderer)
-        _anim = addComponent(Animator)
+        _trx = component(Transform)
+        _mf = component(MeshFilter)
+        _mr = component(MeshRenderer)
+        _anim = component(Animator)
     }
 
     transform { _trx }

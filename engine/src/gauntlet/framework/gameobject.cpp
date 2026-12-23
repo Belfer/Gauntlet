@@ -1,10 +1,16 @@
 #include "gauntlet/framework/gameobject.hpp"
+#include "gauntlet/framework/placed_objects.hpp"
 #include <chrono>
 #include <gauntlet/engine/core/profiler.hpp>
 
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/asset_header.serial.hpp>
+#include <gauntlet/engine/core/json.hpp>
+#include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/core/application.hpp>
+#include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
 
 #include <cereal/archives/json.hpp>
@@ -19,6 +25,7 @@
 #include "gauntlet/framework/components/collider.hpp"
 #include "gauntlet/framework/resources/mesh.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -55,11 +62,49 @@ public:
 
 static GameObjectReceiver g_receiver;
 
+// Inline resources (RESOURCE_SYSTEM.md, section 5): a .gameobject or .scene keeps the resources
+// made inside it in a "resources" section after its header, written and read with yyjson next to
+// the cereal payload, so the payload's references to them ({uuid, path: "file#name"}) find them.
+static void AddInlineResources(String& text, const String& container)
+{
+	if (ResourceCache::GetInline(container).empty())
+		return;
+	AssetFile::InsertJsonMember(text, "resources", ResourceCache::WriteInline(container));
+}
+
+// Puts a container's inline resources in the cache before its objects refer to them.
+static void RestoreInlineResources(const String& text, const String& container)
+{
+	if (text.find("\"resources\"") == String::npos)
+		return;
+	const JsonDocument doc = JsonDocument::Parse(text);
+	const JsonValue resources = doc.Root()["resources"];
+	if (resources.IsArray())
+		ResourceCache::RestoreInline(container, resources.Write());
+}
+
+static String ReadFileText(const String& path)
+{
+	std::ifstream stream(File::GetPath(path), std::ios::binary);
+	std::stringstream buffer;
+	buffer << stream.rdbuf();
+	return buffer.str();
+}
+
+static void WriteFileText(const String& path, const String& text)
+{
+	std::ofstream stream(File::GetPath(path));	// text mode, as the files always were
+	stream << text;
+}
+
 GameObjectData GameObjectData::Load(const String& filepath)
 {
 	GameObjectData gameObjData;
 
-	std::ifstream stream(File::GetPath(filepath));
+	ResourceOwnerScope owner("GameObject " + filepath);
+	const String text = ReadFileText(filepath);
+	RestoreInlineResources(text, filepath);
+	std::istringstream stream(text);
 	cereal::JSONInputArchive ar(stream);
 	ar(cereal::make_nvp("gameobject", gameObjData));
 
@@ -68,9 +113,36 @@ GameObjectData GameObjectData::Load(const String& filepath)
 
 void GameObjectData::Save(const String& filepath, const GameObjectData& data)
 {
-	std::ofstream stream(File::GetPath(filepath));
-	cereal::JSONOutputArchive ar(stream);
-	ar(cereal::make_nvp("gameobject", data));
+	const AssetHeader header = AssetRegistry::HeaderForSave(filepath, "GameObject");
+	std::ostringstream stream;
+	{
+		cereal::JSONOutputArchive ar(stream);
+		ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
+		ar(cereal::make_nvp("gameobject", data));
+	}
+	String text = stream.str();
+	AddInlineResources(text, filepath);
+	WriteFileText(filepath, text);
+	AssetRegistry::NotifySaved(filepath);
+}
+
+String GameObjectData::ToText(const GameObjectData& data)
+{
+	std::ostringstream stream;
+	{
+		cereal::JSONOutputArchive ar(stream);
+		ar(cereal::make_nvp("gameobject", data));
+	}
+	return stream.str();
+}
+
+GameObjectData GameObjectData::FromText(const String& text)
+{
+	GameObjectData gameObjData;
+	std::istringstream stream(text);
+	cereal::JSONInputArchive ar(stream);
+	ar(cereal::make_nvp("gameobject", gameObjData));
+	return gameObjData;
 }
 
 GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObjectBindObjectFn bindObjFn, GameObjectStartFn startFn, GameObjectUpdateFn updateFn)
@@ -89,7 +161,41 @@ GameObjectBase::GameObjectBase(Scene& scene, const GameObjectData& data, GameObj
 	else
 		m_entity = EntityManager::CreateEntityWithId(data.entity.GetId());
 
+	AddComponents(data);
 	m_scene.Add(this);
+}
+
+// The components the class declares and the ones its data has (an asset can add components the
+// engine runs by itself: a light, a sound, a collider), in component order, holding the saved
+// values: all there before the script's constructor runs. Initialize copies the values again
+// afterwards, so saved values still win over what a constructor sets.
+void GameObjectBase::AddComponents(const GameObjectData& data)
+{
+	List<const ComponentClassWrapper*> classes;
+	auto add = [&classes](const ComponentClassWrapper* cls)
+	{
+		if (cls && cls->add && std::find(classes.begin(), classes.end(), cls) == classes.end())
+			classes.emplace_back(cls);
+	};
+	if (GameObject::IsRegistered(m_className))
+		for (const auto& name : GameObject::GetClassMetaData(m_className).components)
+			add(Script::FindComponentClass(name));
+	for (const auto& cmp : data.components)
+		if (cmp)
+			add(Script::FindComponentClass(cmp->GetTypeId()));
+	std::stable_sort(classes.begin(), classes.end(), [](const ComponentClassWrapper* a, const ComponentClassWrapper* b)
+		{
+			const i32 oa = Script::ComponentOrder(a->name), ob = Script::ComponentOrder(b->name);
+			return oa != ob ? oa < ob : a->name < b->name;
+		});
+
+	for (const auto* cls : classes)
+	{
+		ComponentBase* target = cls->add(m_entity);
+		for (const auto& cmp : data.components)
+			if (cmp && cmp->GetTypeId() == cls->typeId)
+				target->Copy(*cmp);
+	}
 }
 
 GameObjectBase::~GameObjectBase()
@@ -324,6 +430,47 @@ void GameObject::Shutdown()
 	g_currentScene.m_gameObjects.clear();
 }
 
+bool GameObject::IsRequiredComponent(const String& className, const String& component)
+{
+	if (!IsRegistered(className))
+		return false;
+	const auto& required = GetClassMetaData(className).components;
+	return std::find(required.begin(), required.end(), component) != required.end();
+}
+
+bool GameObject::AddDeclaredComponents(GameObjectData& data)
+{
+	bool changed = false;
+	if (IsRegistered(data.className))
+	{
+		for (const auto& name : GetClassMetaData(data.className).components)
+		{
+			const ComponentClassWrapper* cls = Script::FindComponentClass(name);
+			if (!cls || !cls->make)
+				continue;
+			const bool has = std::any_of(data.components.begin(), data.components.end(),
+				[cls](const std::shared_ptr<ComponentBase>& c) { return c && c->GetTypeId() == cls->typeId; });
+			if (!has)
+			{
+				data.components.push_back(cls->make());
+				changed = true;
+			}
+		}
+	}
+
+	auto order = [](const std::shared_ptr<ComponentBase>& c)
+	{
+		const ComponentClassWrapper* cls = c ? Script::FindComponentClass(c->GetTypeId()) : nullptr;
+		return cls ? Script::ComponentOrder(cls->name) : 2000;
+	};
+	if (!std::is_sorted(data.components.begin(), data.components.end(), [&order](const auto& a, const auto& b) { return order(a) < order(b); }))
+	{
+		std::stable_sort(data.components.begin(), data.components.end(), [&order](const auto& a, const auto& b) { return order(a) < order(b); });
+		changed = true;
+	}
+	return changed;
+}
+
 void GameObject::Register(const String& className, const GameObjectMetaData& metaData)
 {
 	if (g_gameObjectMetaDataMap.find(className) != g_gameObjectMetaDataMap.end())
@@ -331,6 +478,7 @@ void GameObject::Register(const String& className, const GameObjectMetaData& met
 
 	g_gameObjectClasses.emplace_back(className);
 	g_gameObjectMetaDataMap.insert(std::make_pair(className, metaData));
+	PlacedObjects::InvalidateAsset(""); // instances are compared with the declared components too
 
 	GAUNTLET_LOGD("Registered GameObject class: {}", className);
 }
@@ -413,6 +561,7 @@ const GameObjectData* GameObject::GetAssetData(const String& filepath)
 void GameObject::InvalidateAsset(const String& filepath)
 {
 	g_assetCache.erase(filepath);
+	PlacedObjects::InvalidateAsset(filepath);
 }
 
 GameObjectBase& GameObject::New(Scene& scene, const String& className)
@@ -465,6 +614,22 @@ void GameObject::Save(const GameObjectBase& gameObj, const String& filepath)
 	for (const auto cmpPtr : cmpPtrs)
 	{
 		gameObjData.components.emplace_back(cmpPtr, [](ComponentBase*) {});
+	}
+
+	// Resources made inline in the scene that this object uses now live in its asset, under the
+	// same ids, so the scene's references to them still hold.
+	const List<InlineResource> sceneResources = ResourceCache::GetInline(g_currentScenePath);
+	if (!sceneResources.empty())
+	{
+		std::ostringstream stream;
+		{
+			cereal::JSONOutputArchive ar(stream);
+			ar(cereal::make_nvp("gameobject", gameObjData));
+		}
+		const String text = stream.str();
+		for (const InlineResource& res : sceneResources)
+			if (text.find(res.id.ToString()) != String::npos)
+				ResourceCache::SetContainer(res.handle, filepath);
 	}
 
 	GameObjectData::Save(filepath, gameObjData);
@@ -579,7 +744,11 @@ String Scene::SaveToString()
 	}
 	Serial<Scene>::writeBounds = true;
 	Serial<Scene>::writePayloads = true;
-	return stream.str();
+	// Objects placed from assets as asset + overrides, and with the scene's inline resources,
+	// so editing one is a scene change (undo, unsaved changes).
+	String text = PlacedObjects::Compact(stream.str());
+	AddInlineResources(text, g_currentScenePath);
+	return text;
 }
 
 void Scene::LoadFromString(const String& text)
@@ -591,7 +760,9 @@ void Scene::LoadFromString(const String& text)
 	g_currentScene.m_pendingRemoved.clear();
 	try
 	{
-		std::istringstream stream(text);
+		ResourceOwnerScope owner("Scene " + g_currentScenePath);
+		RestoreInlineResources(text, g_currentScenePath);
+		std::istringstream stream(PlacedObjects::Expand(text));
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", g_currentScene));
 	}
@@ -656,7 +827,11 @@ void Scene::Load(Scene& scene, const String& filename)
 	const auto start = std::chrono::steady_clock::now();
 	try
 	{
-		std::ifstream stream(File::GetPath(filename));
+		ResourceOwnerScope owner("Scene " + filename);
+		const String text = ReadFileText(filename);
+		RestoreInlineResources(text, filename);
+		// Objects placed from assets start from the assets as they are now.
+		std::istringstream stream(PlacedObjects::Expand(text));
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", scene));
 	}
@@ -673,15 +848,45 @@ void Scene::Load(Scene& scene, const String& filename)
 
 void Scene::Save(const Scene& scene, const String& filename)
 {
+	const AssetHeader header = AssetRegistry::HeaderForSave(filename, "Scene");
 	try
 	{
-		std::ofstream stream(File::GetPath(filename));
-		cereal::JSONOutputArchive ar(stream);
-		ar(cereal::make_nvp("scene", scene));
+		std::ostringstream stream;
+		{
+			cereal::JSONOutputArchive ar(stream);
+			ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
+			ar(cereal::make_nvp("scene", scene));
+		}
+		// Objects placed from assets keep only what they change (framework/placed_objects.hpp).
+		String text = PlacedObjects::Compact(stream.str());
+		AddInlineResources(text, filename);
+		WriteFileText(filename, text);
 	}
 	catch (cereal::Exception& e)
 	{
 		GAUNTLET_LOGW("Failed to save scene ({}): {}", filename, e.what());
+	}
+	AssetRegistry::NotifySaved(filename);
+}
+
+void Scene::OnAssetMoved(const String& from, const String& to)
+{
+	if (g_currentScenePath == from)
+		g_currentScenePath = to;
+	g_assetCache.clear();
+	PlacedObjects::InvalidateAsset("");
+	for (GameObjectBase* gameObj : g_currentScene.m_gameObjects)
+	{
+		if (gameObj->GetAsset() == from)
+			gameObj->SetAsset(to);
+		for (GameObjectProperty prop : gameObj->GetProperties())
+		{
+			if (prop.text == from)
+			{
+				prop.text = to;
+				gameObj->SetProperty(prop);
+			}
+		}
 	}
 }
 

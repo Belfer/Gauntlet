@@ -1,7 +1,12 @@
 #include "gauntlet/editor/views/asset_inspector.hpp"
+#include "gauntlet/editor/views/resources_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
+#include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 
+#include <gauntlet/engine/core/macros.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
@@ -209,6 +214,7 @@ static void Build(const Asset& asset)
 			Fact("Name", anim.GetName());
 			Fact("Length", Num(anim.GetDuration() / tps, 2) + " s");
 			Fact("Channels", std::to_string(anim.GetChannels().size()));
+			Fact("Form", anim.IsBinaryFile() ? "Binary" : "JSON text");
 			for (const auto& channel : anim.GetChannels())
 				g_info.items.push_back(channel.first);
 			std::sort(g_info.items.begin(), g_info.items.end());
@@ -222,6 +228,7 @@ static void Build(const Asset& asset)
 		{
 			const Skeleton& skel = g_info.skeleton.GetData();
 			Fact("Bones", std::to_string(skel.GetBones().size()));
+			Fact("Form", skel.IsBinaryFile() ? "Binary" : "JSON text");
 			for (const auto& bone : skel.GetBoneMap())
 				g_info.items.push_back(bone.first);
 			std::sort(g_info.items.begin(), g_info.items.end());
@@ -244,6 +251,59 @@ static void Build(const Asset& asset)
 	{
 		g_info.preview = ReadText(asset.path, 64 * 1024);
 	}
+}
+
+// The asset's identity: its id and header, or how it is found when it has none, and what uses it.
+static void AssetIdentity(const String& path)
+{
+	const AssetRecord* rec = AssetRegistry::FindByPath(AssetRegistry::NormalizePath(path));
+	if (!rec)
+		return;
+
+	const List<AssetId> users = AssetRegistry::GetReferencedBy(rec->id);
+	if (ImGui::BeginTable("##identity", 2, ImGuiTableFlags_SizingStretchProp))
+	{
+		ImGui::TableSetupColumn("##label", ImGuiTableColumnFlags_WidthFixed);
+		ImGui::TableSetupColumn("##value", ImGuiTableColumnFlags_WidthStretch);
+		const auto row = [](const char* label, const String& value)
+		{
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::TextDisabled("%s", label);
+			ImGui::TableNextColumn();
+			ImGui::TextWrapped("%s", value.c_str());
+		};
+		if (rec->IsExternal())
+		{
+			row("Asset", rec->type + ", found by its path (no header)");
+		}
+		else if (rec->legacy)
+		{
+			row("Asset", rec->type + ", no header yet (File > Convert to asset ids...)");
+		}
+		else
+		{
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::TextDisabled("Id");
+			ImGui::TableNextColumn();
+			const String id = rec->id.ToString();
+			ImGui::TextUnformatted(id.c_str());
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+				ImGui::SetTooltip("Click to copy");
+			if (ImGui::IsItemClicked())
+				ImGui::SetClipboardText(id.c_str());
+			row("Type", rec->type);
+		}
+		if (!rec->sourcePath.empty())
+			row("Imported from", rec->sourcePath);
+		if (!rec->subresources.empty())
+			row("Inline resources", std::to_string(rec->subresources.size()));
+		row("Used by", users.empty() ? String("nothing (by id)") : std::to_string(users.size()) + (users.size() == 1 ? " asset" : " assets"));
+		ImGui::EndTable();
+	}
+	if (ImGui::SmallButton(ICON_FA_CUBES "  Show in Resources"))
+		ResourcesView::Select(rec->id);
 }
 
 static void ShowInExplorer(const String& path)
@@ -282,6 +342,12 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 			Toolbar::OpenScene(asset.path);
 		ImGui::SameLine();
 	}
+	if (AssetEditorView::CanOpen(asset.path) && !AssetEditorView::IsOpen(asset.path))
+	{
+		if (ImGui::Button(ICON_FA_PHOTO_VIDEO "  Open in Asset Editor"))
+			AssetEditorView::Open(asset.path);
+		ImGui::SameLine();
+	}
 	if (CanOpenAsText(ext))
 	{
 		if (ImGui::Button(ICON_FA_CODE "  Open in Script Editor"))
@@ -299,8 +365,72 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 	}
 	if (ImGui::Button(ICON_FA_EXTERNAL_LINK_ALT "  Show in Explorer"))
 		ShowInExplorer(asset.path);
+	if ((ext == "animation" && g_info.animation) || (ext == "skeleton" && g_info.skeleton))
+	{
+		// Clips and rigs come in two forms under one extension; this file's can be switched.
+		const bool binary = ext == "animation" ? g_info.animation->IsBinaryFile() : g_info.skeleton->IsBinaryFile();
+		ImGui::SameLine();
+		if (ImGui::Button(binary ? ICON_FA_FILE_ALT "  Save as JSON" : ICON_FA_FILE_ARCHIVE "  Save as binary"))
+		{
+			if (!AssetImporter::SetClipFormat(asset.path, !binary))
+				GAUNTLET_LOGW("Couldn't rewrite {}", asset.path);
+			Build(asset);
+		}
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip(binary ? "Rewrite it as JSON text: readable, and easy to write by hand or by AI." : "Rewrite it in binary: about a quarter of the size.\nThe form is kept in its header, so reimporting keeps it.");
+	}
 
 	ImGui::Separator();
+
+	if (!asset.isDirectory)
+	{
+		AssetIdentity(asset.path);
+		ImGui::Separator();
+	}
+
+	// A model's import settings, kept in its outputs' headers (the model itself has none).
+	if (ext == "fbx" || ext == "gltf" || ext == "glb" || ext == "obj")
+	{
+		List<String> clips;
+		SizeType binary = 0;
+		const String source = AssetRegistry::NormalizePath(asset.path);
+		AssetRegistry::ForEach([&](const AssetRecord& rec)
+			{
+				if ((rec.type == "Animation" || rec.type == "Skeleton") && !rec.IsSubresource() && rec.sourcePath == source)
+				{
+					clips.push_back(rec.path);
+					binary += AssetImporter::WantsBinary(rec.path) ? 1 : 0;
+				}
+			});
+		if (!clips.empty())
+		{
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextDisabled("Animations as");
+			ImGui::SameLine();
+			const char* current = binary == 0 ? "JSON text" : binary == clips.size() ? "Binary" : "Mixed";
+			ImGui::SetNextItemWidth(140);
+			if (ImGui::BeginCombo("##clipform", current))
+			{
+				for (int want = 0; want < 2; ++want)
+				{
+					if (!ImGui::Selectable(want ? "Binary" : "JSON text", want == 1 ? binary == clips.size() : binary == 0))
+						continue;
+					SizeType failed = 0;
+					for (const String& clip : clips)
+						if (!AssetImporter::SetClipFormat(clip, want == 1))
+							failed++;
+					if (failed)
+						GAUNTLET_LOGW("Couldn't rewrite {} of {}'s clips and rigs", failed, asset.name);
+				}
+				ImGui::EndCombo();
+			}
+			ImGui::SameLine();
+			ImGui::TextDisabled("(%d files)", (int)clips.size());
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("The form of the skeletons and animations imported from this model.\nJSON is readable and easy to write by hand or by AI; binary is about a quarter of the size.\nKept in each file's header, so reimporting keeps it.");
+			ImGui::Separator();
+		}
+	}
 
 	if (hasOwnEditor)
 		return;

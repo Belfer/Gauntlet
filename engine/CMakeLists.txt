@@ -56,6 +56,9 @@ include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # Setup common engine sources
 set (GAUNTLET_SRCS
+	"src/gauntlet/engine/core/asset_header.cpp"
+	"src/gauntlet/engine/core/asset_id.cpp"
+	"src/gauntlet/engine/core/asset_registry.cpp"
 	"src/gauntlet/engine/core/crash.cpp"
 	"src/gauntlet/engine/core/benchmark.cpp"
 	"src/gauntlet/engine/core/data.cpp"
@@ -63,6 +66,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/engine/core/file.cpp"
 	"src/gauntlet/engine/core/input.cpp"
 	"src/gauntlet/engine/core/input_map.cpp"
+	"src/gauntlet/engine/core/json.cpp"
 	"src/gauntlet/engine/core/log.cpp"
 	"src/gauntlet/engine/core/math.cpp"
 	"src/gauntlet/engine/core/memory.cpp"
@@ -97,20 +101,23 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/components/spline.cpp"
 	"src/gauntlet/framework/components/transform.cpp"
 	"src/gauntlet/framework/resources/animation.cpp"
+	"src/gauntlet/framework/resources/data_asset.cpp"
 	"src/gauntlet/framework/resources/material.cpp"
 	"src/gauntlet/framework/resources/mesh.cpp"
 	"src/gauntlet/framework/resources/shader.cpp"
 	"src/gauntlet/framework/resources/skeleton.cpp"
 	"src/gauntlet/framework/resources/texture.cpp"
+	"src/gauntlet/framework/resources/resource_types.cpp"
 	"src/gauntlet/framework/systems/renderer.cpp"
 	"src/gauntlet/framework/systems/particles.cpp"
 	"src/gauntlet/framework/systems/ui.cpp"
 	"src/gauntlet/framework/systems/dynamics.cpp"
 	"src/gauntlet/framework/systems/acoustics.cpp"
 	"src/gauntlet/framework/gameobject.cpp"
+	"src/gauntlet/framework/placed_objects.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal fmt glm ImWren::Debugger imgui file_embed gamepad_db)
+set (GAUNTLET_LIBS ctti wnaabi cereal yyjson fmt glm ImWren::Debugger imgui file_embed gamepad_db)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"
@@ -124,10 +131,13 @@ set (GAUNTLET_LIBS ${GAUNTLET_LIBS} sdl2 sdl2_net imgui_sdl2 glad imgui_opengl3 
 # Editor-only sources
 set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/asset_importer.cpp"
+	"src/gauntlet/editor/core/asset_migration.cpp"
 	"src/gauntlet/editor/core/asset_picker.cpp"
+	"src/gauntlet/editor/core/asset_selftest.cpp"
 	"src/gauntlet/editor/core/assets.cpp"
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
+	"src/gauntlet/editor/core/preview_viewport.cpp"
 	"src/gauntlet/editor/core/projects.cpp"
 	"src/gauntlet/editor/core/selection.cpp"
 	"src/gauntlet/editor/core/toolbar.cpp"
@@ -136,6 +146,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/gizmos/spline_gizmo.cpp"
 	"src/gauntlet/editor/gizmos/transform_gizmo.cpp"
 
+	"src/gauntlet/editor/views/asset_editor_view.cpp"
 	"src/gauntlet/editor/views/asset_inspector.cpp"
 	"src/gauntlet/editor/views/inputmap_inspector.cpp"
 	"src/gauntlet/editor/views/assets_view.cpp"
@@ -148,6 +159,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/views/launcher_view.cpp"
 	"src/gauntlet/editor/views/package_view.cpp"
 	"src/gauntlet/editor/views/profiler_view.cpp"
+	"src/gauntlet/editor/views/resources_view.cpp"
 	"src/gauntlet/editor/views/scene_view.cpp"
 	"src/gauntlet/editor/views/script_view.cpp"
 	"src/gauntlet/editor/views/settings_view.cpp"

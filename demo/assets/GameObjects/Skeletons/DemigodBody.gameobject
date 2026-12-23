@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "b9fd78ba-8eb4-44e2-980f-c703eac39388",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "DemigodBody",
         "className": "BoneAvatar",
@@ -39,36 +45,36 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Head_5.mesh"
+                                "uuid": "06c82b73-fb18-8346-8400-05e146ae45b2",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Head_5.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Jaw_6.mesh"
+                                "uuid": "be28c5b6-d60c-80ac-a5ff-4f1666716272",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Jaw_6.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Body_2.mesh"
+                                "uuid": "d453647c-86ab-80c3-93f2-7ed6ad42680d",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Body_2.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmLeft_0.mesh"
+                                "uuid": "bf433d44-02c2-84d7-a817-5d33971893c5",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmLeft_0.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmRight_1.mesh"
+                                "uuid": "b71fb287-f41c-8cf6-aea7-39d860b660a5",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_ArmRight_1.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegLeft_7.mesh"
+                                "uuid": "a255dd73-0335-87c1-b00f-aa470421f0a1",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegLeft_7.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegRight_8.mesh"
+                                "uuid": "b64a73b5-35a9-8892-9f64-3ecdc7e056e6",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_LegRight_8.mesh"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Cloak_3.mesh"
+                                "uuid": "851825d1-eb02-8a29-8584-760b8c7215c3",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Skeleton_Minion_Cloak_3.mesh"
                             }
                         ]
                     }
@@ -82,8 +88,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
+                                "uuid": "f779dd6c-441d-81d6-bbfb-72a6a4d5d088",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,
@@ -100,49 +106,49 @@
                     "id": 2147483652,
                     "data": {
                         "skeleton": {
-                            "storage": 1,
-                            "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
+                            "uuid": "41ab0de2-f9b9-8217-92d6-9452a0c3782f",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_0.skeleton"
                         },
                         "animations": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Idle_46.animation"
+                                "uuid": "76117b77-5e5a-810d-91b6-04e4feee14a0",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Idle_46.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Shoot_77.animation"
+                                "uuid": "eb405903-51ad-86ab-8fe1-233914c66ee6",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Shoot_77.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Summon_78.animation"
+                                "uuid": "917f9c1a-f7d5-8068-8fa3-9ad89efb1915",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spellcast_Summon_78.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Hit_B_40.animation"
+                                "uuid": "9fc22009-b4a6-85d2-aabf-2d48db59ff82",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Hit_B_40.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Death_C_Skeletons_30.animation"
+                                "uuid": "edb019b1-b04d-82ac-8528-77e3cc1de21f",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Death_C_Skeletons_30.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Taunt_80.animation"
+                                "uuid": "7f2e2a31-e8d6-84c4-95ad-e64f4bc2cb7b",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Taunt_80.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Land_48.animation"
+                                "uuid": "70e35411-dfbb-8146-986e-35f2bda4af8f",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Land_48.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_Combat_42.animation"
+                                "uuid": "f75578d6-91ed-866f-bcbb-33a4cb85dbd6",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Idle_Combat_42.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spawn_Air_72.animation"
+                                "uuid": "a516d222-2787-8ceb-aaf8-3d2c60b7549a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Spawn_Air_72.animation"
                             },
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Start_47.animation"
+                                "uuid": "310237d3-bf10-858a-9779-8f271d76cd86",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Minion/Skeleton_Minion_Jump_Start_47.animation"
                             }
                         ]
                     }

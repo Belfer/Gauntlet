@@ -38,6 +38,7 @@
 #include <gauntlet/framework/systems/renderer.hpp>
 #include <gauntlet/framework/systems/render_context.hpp>
 #include <gauntlet/framework/resources/material.hpp>
+#include <gauntlet/framework/resources/data_asset.hpp>
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
 #include <gauntlet/framework/systems/particles.hpp>
@@ -64,9 +65,10 @@ struct ScriptMaterial
 	explicit ScriptMaterial(const String& shaderPath)
 	{
 		static u32 s_count = 0;
+		ResourceOwnerScope owner("Scripts");	// for the editor's resource view
 		Material material;
 		material.SetShader(Resource<Shader>(shaderPath));
-		res = Resource<Material>(Resource<Material>::MakeHandle("[script]/material_" + std::to_string(++s_count)), material);
+		res = Resource<Material>::Create(material, "Script material " + std::to_string(++s_count) + " (" + shaderPath + ")");
 	}
 	Resource<Material> res;
 };
@@ -89,6 +91,7 @@ static WrenHandle* s_goUpdateMethod = nullptr;
 
 // Render pipelines: Wren classes extending RenderPipeline, by name.
 static HashMap<String, WrenHandle*> s_pipelineClasses;
+static HashMap<String, WrenHandle*> s_dataAssetClasses;	// DataAsset subclasses by name
 static WrenHandle* s_pipelineInstance = nullptr;
 static String s_pipelineInstanceName;
 static WrenHandle* s_pipelineNewMethod = nullptr;
@@ -401,6 +404,10 @@ void Script::DestroyVm()
 			s_renderMethod = nullptr;
 		}
 
+		for (auto& entry : s_dataAssetClasses)
+			wrenReleaseHandle(s_vm, entry.second);
+		s_dataAssetClasses.clear();
+		DataAsset::ClearClasses();
 		for (auto& entry : s_pipelineClasses)
 			wrenReleaseHandle(s_vm, entry.second);
 		s_pipelineClasses.clear();
@@ -758,6 +765,11 @@ bool Script::RenderPipeline(const String& className)
 	return ScriptDebug::Call(s_vm, s_pipelineRenderMethod, false) && !s_error;
 }
 
+bool Script::Run(const String& moduleName, const String& source)
+{
+	return s_vm && wrenInterpret(s_vm, moduleName.c_str(), source.c_str()) == WREN_RESULT_SUCCESS;
+}
+
 bool Script::HasError()
 {
 	return s_error;
@@ -806,6 +818,31 @@ List<String> Script::GetComponentClassNames()
 void Script::RegisterComponentClass(TypeId typeId, const ComponentClassWrapper& wrapper)
 {
 	s_componentClassWrappers.insert(std::make_pair(typeId, wrapper));
+}
+
+const ComponentClassWrapper* Script::FindComponentClass(const String& name)
+{
+	for (const auto& entry : s_componentClassWrappers)
+		if (entry.second.name == name)
+			return &entry.second;
+	return nullptr;
+}
+
+const ComponentClassWrapper* Script::FindComponentClass(TypeId typeId)
+{
+	auto it = s_componentClassWrappers.find(typeId);
+	return it != s_componentClassWrappers.end() ? &it->second : nullptr;
+}
+
+i32 Script::ComponentOrder(const String& name)
+{
+	// Where it sits, then what draws it, what moves it, what it gives off; the rest by name after.
+	static const char* order[] = { "Transform", "MeshFilter", "MeshRenderer", "Animator", "CharacterController",
+		"Collider", "RigidBody", "Attributes", "Light", "Camera", "AudioSource", "AudioListener", "Spline" };
+	for (i32 i = 0; i < (i32)(sizeof(order) / sizeof(order[0])); ++i)
+		if (name == order[i])
+			return i;
+	return 1000;
 }
 
 static void GetComponentCallInfo(WrenVM* vm, Entity& entity, ComponentClassWrapper& wrapper)
@@ -996,6 +1033,46 @@ static void ReadPropertyDecls(WrenVM* vm, ObjClass* classObj, List<GameObjectPro
 		[&symbol](const GameObjectPropertyDecl& a, const GameObjectPropertyDecl& b) { return symbol(a) < symbol(b); });
 }
 
+// `#!components(Transform, MeshFilter)` before a class lands in its ClassAttributes too, as
+// self[group][key] = [null]: the keys are the names. Base classes' come first; a name the engine
+// has no component class for is reported and left out.
+static void ReadComponentDecls(ObjClass* classObj, const char* groupName, List<String>& out)
+{
+	if (classObj == nullptr)
+		return;
+	ReadComponentDecls(classObj->superclass, groupName, out);
+	if (!IS_INSTANCE(classObj->attributes))
+		return;
+	const Value group = AttrFind(AS_INSTANCE(classObj->attributes)->fields[0], groupName);
+	if (!IS_MAP(group))
+		return;
+
+	ObjMap* m = AS_MAP(group);
+	for (uint32_t i = 0; i < m->capacity; i++)
+	{
+		const MapEntry& e = m->entries[i];
+		if (IS_UNDEFINED(e.key) || !IS_STRING(e.key))
+			continue;
+		const String name = AS_CSTRING(e.key);
+		if (Script::FindComponentClass(name) == nullptr)
+		{
+			GAUNTLET_LOGW("{}: #!{}({}): there is no component called {}", ClassName(classObj), groupName, name, name);
+			continue;
+		}
+		if (std::find(out.begin(), out.end(), name) == out.end())
+			out.emplace_back(name);
+	}
+}
+
+static void SortComponentNames(List<String>& names)
+{
+	std::sort(names.begin(), names.end(), [](const String& a, const String& b)
+		{
+			const i32 oa = Script::ComponentOrder(a), ob = Script::ComponentOrder(b);
+			return oa != ob ? oa < ob : a < b;
+		});
+}
+
 // GameObjectBase.property(name): the value in effect for this object, typed as declared.
 static void GameObjectBaseProperty(WrenVM* vm)
 {
@@ -1032,6 +1109,83 @@ static void LoadGameObjectData(WrenVM* vm)
 	ScriptArg<GameObjectData>::Set(vm, 0, data);
 }
 
+// --- Data assets ---------------------------------------------------------------------
+// A DataAsset script object keeps its .data resource in a DataAssetBase (field _base), as a
+// GameObject keeps its native half in a GameObjectBase.
+struct DataAssetRef
+{
+	Resource<DataAsset> res;
+};
+
+static void DataAssetBaseProperty(WrenVM* vm)
+{
+	const auto& ref = ScriptArg<DataAssetRef&>::Get(vm, 0);
+	const String name = ScriptArg<String>::Get(vm, 1);
+	const DataAsset* data = ref.res ? &ref.res.GetData() : nullptr;
+	const auto* decl = data ? DataAsset::FindDecl(data->className, name) : nullptr;
+	const auto* prop = data ? data->Get(name) : nullptr;
+	if (!decl || !prop)
+	{
+		wrenSetSlotNull(vm, 0);
+		return;
+	}
+
+	switch (decl->type)
+	{
+	case GameObjectPropertyType::FLOAT: ScriptArg<f64>::Set(vm, 0, prop->value.x); break;
+	case GameObjectPropertyType::INT: ScriptArg<f64>::Set(vm, 0, std::round(prop->value.x)); break;
+	case GameObjectPropertyType::BOOL: ScriptArg<bool>::Set(vm, 0, prop->value.x != 0.0f); break;
+	case GameObjectPropertyType::STRING:
+	case GameObjectPropertyType::ASSET: ScriptArg<String>::Set(vm, 0, prop->text); break;
+	case GameObjectPropertyType::COLOR: ScriptArg<Vec4>::Set(vm, 0, prop->value); break;
+	case GameObjectPropertyType::VEC3: ScriptArg<Vec3>::Set(vm, 0, Vec3(prop->value.x, prop->value.y, prop->value.z)); break;
+	}
+}
+
+// DataAssetBase.load_(path): the asset as an object of the script class it names, or null.
+// The object is made without calling a constructor, so data classes need none.
+static void LoadDataAsset(WrenVM* vm)
+{
+	const String path = ScriptArg<String>::Get(vm, 1);
+	Resource<DataAsset> res;
+	{
+		ResourceOwnerScope owner("Scripts");
+		res = Resource<DataAsset>(path);
+	}
+	if (!res)
+	{
+		GAUNTLET_LOGW("DataAsset.load: can't load {}", path);
+		wrenSetSlotNull(vm, 0);
+		return;
+	}
+	auto it = s_dataAssetClasses.find(res.GetData().className);
+	if (it == s_dataAssetClasses.end() || !IS_CLASS(it->second->value))
+	{
+		GAUNTLET_LOGW("DataAsset.load: {} is a '{}', which no script declares (class {} is DataAsset)", path, res.GetData().className, res.GetData().className);
+		wrenSetSlotNull(vm, 0);
+		return;
+	}
+
+	ScriptArg<DataAssetRef>::Set(vm, 0, DataAssetRef{ res });	// slot 0 keeps it alive meanwhile
+	ObjClass* classObj = AS_CLASS(it->second->value);
+	const Value instance = wrenNewInstance(vm, classObj);
+	if (classObj->numFields > 0)
+		AS_INSTANCE(instance)->fields[0] = vm->apiStack[0];	// DataAsset's _base
+	vm->apiStack[0] = instance;
+}
+
+static void RegisterDataAssetClass(WrenVM* vm, WrenHandle* classHandle, const String& className)
+{
+	List<GameObjectPropertyDecl> properties;
+	ReadPropertyDecls(vm, IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr, properties);
+	DataAsset::RegisterClass(className, properties);
+
+	auto it = s_dataAssetClasses.find(className);
+	if (it != s_dataAssetClasses.end())
+		wrenReleaseHandle(vm, it->second);
+	s_dataAssetClasses[className] = classHandle;
+}
+
 static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const String& className)
 {
 	GameObjectMetaData metaData
@@ -1048,7 +1202,15 @@ static void RegisterGameObjectClass(WrenVM* vm, WrenHandle* classHandle, const S
 			return ScriptDebug::Call(vm, s_goNewMethod, false);
 		}
 	};
-	ReadPropertyDecls(vm, IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr, metaData.properties);
+	ObjClass* classObj = IS_CLASS(classHandle->value) ? AS_CLASS(classHandle->value) : nullptr;
+	ReadPropertyDecls(vm, classObj, metaData.properties);
+	ReadComponentDecls(classObj, "components", metaData.components);
+	ReadComponentDecls(classObj, "optional", metaData.optional);
+	SortComponentNames(metaData.components);
+	SortComponentNames(metaData.optional);
+	metaData.optional.erase(std::remove_if(metaData.optional.begin(), metaData.optional.end(),
+		[&metaData](const String& n) { return std::find(metaData.components.begin(), metaData.components.end(), n) != metaData.components.end(); }),
+		metaData.optional.end());
 
 	GameObject::Register(className, metaData);
 }
@@ -1178,6 +1340,12 @@ void Script::BindApi()
 		[](WrenVM* vm, WrenHandle* classHandle, const String&, const String& className)
 		{
 			RegisterGameObjectClass(vm, classHandle, className);
+		});
+
+	Script::RegisterNativeBase("DataAsset",
+		[](WrenVM* vm, WrenHandle* classHandle, const String&, const String& className)
+		{
+			RegisterDataAssetClass(vm, classHandle, className);
 		});
 
 	Script::RegisterNativeBase("RenderPipeline",
@@ -1776,6 +1944,7 @@ void Script::BindApi()
 			Script::BindGetter<RenderView, u32, &RenderView::height>("height");
 			Script::BindGetter<RenderView, Vec3, &RenderView::position>("position");
 			Script::BindGetter<RenderView, bool, &RenderView::sceneView>("isSceneView");
+			Script::BindGetter<RenderView, bool, &RenderView::preview>("isPreview");
 		}
 		Script::EndClass();
 
@@ -2018,6 +2187,19 @@ void Script::BindApi()
 		}
 		Script::EndClass();
 
+		Script::BeginClass<DataAssetRef>("DataAssetBase");
+		{
+			Script::BindCFunction(false, "property(_)", DataAssetBaseProperty);
+			Script::BindCFunction(false, "path", [](WrenVM* vm) { ScriptArg<String>::Set(vm, 0, ScriptArg<DataAssetRef&>::Get(vm, 0).res.GetPath()); });
+			Script::BindCFunction(false, "className", [](WrenVM* vm)
+				{
+					const auto& ref = ScriptArg<DataAssetRef&>::Get(vm, 0);
+					ScriptArg<String>::Set(vm, 0, ref.res ? ref.res.GetData().className : String());
+				});
+			Script::BindCFunction(true, "load_(_)", LoadDataAsset);
+		}
+		Script::EndClass();
+
 		Script::BeginClass<Scene>("Scene");
 		{
 			Script::BindFunction<decltype(&Scene::RequestLoad), &Scene::RequestLoad>(true, "load(_)");
@@ -2041,6 +2223,11 @@ void Script::BindApi()
 			Script::BindFunction<decltype(&Animator::SetLooping), &Animator::SetLooping>(false, "looping=(_)");
 
 			Script::BindFunction<decltype(&Animator::GetBoneMatrix), &Animator::GetBoneMatrix>(false, "getBoneMatrix(_)");
+			Script::BindFunction<decltype(&Animator::GetSocketMatrix), &Animator::GetSocketMatrix>(false, "getSocketMatrix(_)");
+			Script::BindFunction<decltype(&Animator::GetTime), &Animator::GetTime>(false, "time");
+			Script::BindFunction<decltype(&Animator::SetTime), &Animator::SetTime>(false, "time=(_)");
+			Script::BindFunction<decltype(&Animator::GetFiredEventCount), &Animator::GetFiredEventCount>(false, "eventCount_");
+			Script::BindFunction<decltype(&Animator::GetFiredEvent), &Animator::GetFiredEvent>(false, "event_(_)");
 
 			Script::BindFunction<decltype(&Animator::GetLayerMask), &Animator::GetLayerMask>(false, "layerMask");
 			Script::BindFunction<decltype(&Animator::SetLayerMask), &Animator::SetLayerMask>(false, "layerMask=(_)");

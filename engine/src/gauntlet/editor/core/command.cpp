@@ -188,6 +188,7 @@ static bool IsSceneEditWindow(ImGuiWindow* window)
 		return true;
 	const char* name = window->RootWindow->Name;
 	return std::strstr(name, "ScriptEditor") == nullptr
+		&& std::strstr(name, "AssetEditor") == nullptr
 		&& std::strstr(name, "Debugger") == nullptr
 		&& std::strstr(name, "Console") == nullptr
 		&& std::strstr(name, "SettingsPanel") == nullptr;

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "ecaf0361-c858-4fdd-a821-e6885c25cd62",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Claymore",
         "className": "Item",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/sword_2handed_sword_2handed_0.mesh"
+                                "uuid": "f7a28f4a-72ea-8ecd-b390-59565b70a08d",
+                                "path": "[assets]/Models/Characters/Objects/sword_2handed_sword_2handed_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Characters/Objects/sword_2handed_0.material"
+                                "uuid": "4b257ebb-d8c2-81d2-85d3-9731d2f56f44",
+                                "path": "[assets]/Models/Characters/Objects/sword_2handed_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

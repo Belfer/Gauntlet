@@ -12,6 +12,7 @@
 #include <gauntlet/engine/core/module.hpp>
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/resource.hpp>
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/application.hpp>
 #include <gauntlet/engine/modules/window.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
@@ -25,6 +26,7 @@
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
 #include <gauntlet/framework/gameobject.hpp>
+#include <gauntlet/framework/resources/resource_types.hpp>
 
 static bool s_running = true;
 static u64 s_frames = 0;
@@ -120,6 +122,9 @@ int Runtime::Launch(int argc, char** argv)
 		Graphics::EndFrame();
 
 		Window::Display();
+
+		// Unload what nothing refers to any more.
+		ResourceCache::Collect();
 	}
 
 	Shutdown();
@@ -139,6 +144,8 @@ bool Runtime::Initialize()
 	Data::Initialize();
 	Data::Declare<String>("Main Scene", "[assets]/main.scene", DataTarget::GAME, "The scene the game starts in.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
+	RegisterResourceTypes();
+	AssetRegistry::Initialize();
 	ResourceManager::Initialize();
 
 	Script::CreateVm();
@@ -204,6 +211,7 @@ void Runtime::Shutdown()
 	// Meshes, textures and sounds free their GPU and audio objects, so this goes while the GL
 	// context and the audio device still exist (Mesa crashes on GL calls without a context).
 	ResourceManager::Shutdown();
+	AssetRegistry::Shutdown();
 	Graphics::Shutdown();
 	Navigation::Shutdown();
 	Physics::Shutdown();

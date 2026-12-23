@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "23896448-0d03-47ce-b1f6-71fdcac98d13",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Chair",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/chair_chair_0.mesh"
+                                "uuid": "07edaa03-b825-83c2-b904-421cd21ff316",
+                                "path": "[assets]/Models/Environment/chair_chair_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/banner_blue_0.material"
+                                "uuid": "32ce886e-200c-8799-ac4e-8b4706882ed2",
+                                "path": "[assets]/Models/Environment/banner_blue_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "1bb9b494-615d-4fb1-8c5c-3a0bfe3d5ac5",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "Plate",
         "className": "Breakable",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/plate_plate_0.mesh"
+                                "uuid": "2d7af1b4-4761-82bf-9c60-a459d7d2ef10",
+                                "path": "[assets]/Models/Environment/plate_plate_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 0,

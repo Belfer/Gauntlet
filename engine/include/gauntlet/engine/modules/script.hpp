@@ -40,12 +40,18 @@ struct ComponentClassWrapper
 	using GetComponentFn = void(*)(WrenVM*, Entity);
 	using RemoveComponentFn = void(*)(WrenVM*, Entity);
 
-	String name; // the component's script class name
+	String name; // the component's script class name (also its name in saved files)
+	TypeId typeId = INVALID_TYPEID;
 
 	HasComponentFn hasComponentFn = nullptr;
 	AddComponentFn addComponentFn = nullptr;
 	GetComponentFn getComponentFn = nullptr;
 	RemoveComponentFn removeComponentFn = nullptr;
+
+	// Without the VM: what the engine and the editor use to give an entity its components.
+	ComponentBase* (*add)(Entity) = nullptr;		// the entity's component of this type, added if it has none
+	void (*remove)(Entity) = nullptr;				// removes it, if the entity has one
+	std::shared_ptr<ComponentBase> (*make)() = nullptr;	// a default one, outside any entity (as GameObjectData keeps them)
 };
 
 // Called for every script class that extends a native base class, e.g. `class Player is GameObject`.
@@ -63,6 +69,11 @@ public:
 	// ("module.Class"), and the component classes scripts can use.
 	static void ForEachNativeBase(const std::function<void(const String& base, const List<String>& subclasses)>& fn);
 	static List<String> GetComponentClassNames();
+	// Component classes by name or type, or null. Their order (ComponentOrder) is the order an
+	// object's components are added in and listed in: Transform first, then what draws it, ...
+	static const ComponentClassWrapper* FindComponentClass(const String& name);
+	static const ComponentClassWrapper* FindComponentClass(TypeId typeId);
+	static i32 ComponentOrder(const String& name);
 
 	// Runs the RenderPipeline subclass called className for the camera being rendered (see
 	// RenderContext). Returns false, so the engine can use its own pipeline, when there is no
@@ -70,6 +81,10 @@ public:
 	static bool RenderPipeline(const String& className);
 
 	static bool HasError();
+
+	// Compiles and runs [source] as a module of its own; false if it doesn't compile or aborts.
+	// For tools and tests (the editor's self-test), not for game code.
+	static bool Run(const String& moduleName, const String& source);
 	static void ClearError();
 
 	static void BeginModule(const char* moduleName);
@@ -764,13 +779,28 @@ void Script::BeginComponentClass(const char* className)
 
 	ComponentClassWrapper wrapper;
 	wrapper.name = className;
+	wrapper.typeId = Type<TCmp>::Id();
+	wrapper.add = [](Entity e) -> ComponentBase*
+	{
+		return e.HasComponent<TCmp>() ? &e.GetComponent<TCmp>() : &e.AddComponent<TCmp>();
+	};
+	wrapper.remove = [](Entity e)
+	{
+		if (e.HasComponent<TCmp>())
+			e.RemoveComponent<TCmp>();
+	};
+	wrapper.make = []() -> std::shared_ptr<ComponentBase>
+	{
+		return std::make_shared<TCmp>();
+	};
 	wrapper.hasComponentFn = [](WrenVM* vm, Entity e)
 	{
 		ScriptArg<bool>::Set(vm, 0, e.HasComponent<TCmp>());
 	};
 	wrapper.addComponentFn = [](WrenVM* vm, Entity e)
 	{
-		auto& cmp = e.AddComponent<TCmp>();
+		// Declared components are already there when the constructor runs: give that one back.
+		auto& cmp = e.HasComponent<TCmp>() ? e.GetComponent<TCmp>() : e.AddComponent<TCmp>();
 		ScriptArg<TCmp&>::Set(vm, 0, cmp);
 	};
 	wrapper.getComponentFn = [](WrenVM* vm, Entity e)

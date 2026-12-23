@@ -181,6 +181,8 @@ public:
 
 	static void SetRenderTarget(const GraphicsHandle renderTarget, const GraphicsHandle depthStencil);
 	static void ReadPixels(u32 x, u32 y, u32 w, u32 h, void* pixelData, const GraphicsHandle renderTarget);
+	// The window's back buffer as RGBA rows, top row first (for tools that capture the screen).
+	static void ReadBackBuffer(int& width, int& height, List<u8>& rgba);
 
 	static void SetViewport(const f32 viewport[4]);
 

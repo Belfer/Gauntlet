@@ -6,7 +6,9 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
+#include "gauntlet/editor/views/asset_editor_view.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/time.hpp>
 #include <gauntlet/engine/core/data.hpp>
@@ -16,6 +18,7 @@
 #include <gauntlet/engine/modules/graphics.hpp>
 
 #include <gauntlet/framework/gameobject.hpp>
+#include <gauntlet/framework/resources/data_asset.hpp>
 
 #include <algorithm>
 #include <cstring>
@@ -180,7 +183,8 @@ static void ShowNavigationBar()
 			{
 				const String from = (const char*)payload->Data;
 				const String name = from.substr(from.find_last_of("\\/") + 1);
-				File::Move(from, node.data.path + "/" + name);
+				// The registry keeps its id, so references hold.
+				AssetRegistry::Move(from, node.data.path + "/" + name);
 			}
 			ImGui::EndDragDropTarget();
 		}
@@ -347,6 +351,7 @@ static const char* GetAssetIcon(bool isDirectory, const String& extension)
 			{ hashFn("animation"),	ICON_FA_RUNNING },
 			{ hashFn("scene"),		ICON_FA_MAP },
 			{ hashFn("gameobject"),	ICON_FA_CUBES },
+			{ hashFn("data"),		ICON_FA_DATABASE },
 			{ hashFn("wren"),		ICON_FA_CODE },
 			{ hashFn("texture"),	ICON_FA_IMAGE },
 			{ hashFn("shader"),		ICON_FA_YIN_YANG },
@@ -373,6 +378,7 @@ static ImVec4 GetAssetIconColor(bool isDirectory, const String& extension)
 	if (isDirectory)						return ImVec4(0.95f, 0.70f, 0.32f, 1.0f); // amber
 	if (extension == "scene")				return ImVec4(0.98f, 0.55f, 0.25f, 1.0f);
 	if (extension == "gameobject")			return ImVec4(0.45f, 0.75f, 0.98f, 1.0f);
+	if (extension == "data")				return ImVec4(0.70f, 0.85f, 0.95f, 1.0f);
 	if (extension == "wren")				return ImVec4(0.55f, 0.85f, 0.50f, 1.0f);
 	if (extension == "shader")				return ImVec4(0.75f, 0.60f, 0.98f, 1.0f);
 	if (extension == "mesh")				return ImVec4(0.50f, 0.80f, 0.85f, 1.0f);
@@ -449,6 +455,10 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			Toolbar::OpenScene(asset.path);
 		}
+		else if (AssetEditorView::CanOpen(asset.path))
+		{
+			AssetEditorView::Open(asset.path);
+		}
 		else if (asset.extension == "wren" || asset.extension == "shader" || asset.extension == "glsl" || asset.extension == "txt"
 			|| asset.extension == "json" || asset.extension == "md")
 		{
@@ -468,6 +478,7 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		if (ImGui::MenuItem("Delete"))
 		{
 			File::Delete(asset.path);
+			AssetRegistry::NotifyDeleted(asset.path);
 		}
 		ImGui::EndPopup();
 	}
@@ -488,15 +499,15 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 	{
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(0, ImGuiDragDropFlags_AcceptBeforeDelivery))
+			// Drop an asset on a folder to move it there.
+			const ImGuiPayload* payload = ImGui::GetDragDropPayload();
+			if (payload && payload->Data && payload->DataType[0] != '\0' && std::strcmp(payload->DataType, "entity") != 0
+				&& ImGui::AcceptDragDropPayload(payload->DataType))
 			{
-				if (payload->IsDelivery() && payload->SourceId == fileSourceId)
-				{
-					//payload->SourceId
-					auto path = (const char*)payload->Data;
-					String newPath = asset.path.c_str();
-					//File::Move(path, newPath);
-				}
+				const String from = (const char*)payload->Data;
+				const String name = from.substr(from.find_last_of("\\/") + 1);
+				if (from != asset.path && from.rfind(asset.path + "/", 0) != 0)
+					AssetRegistry::Move(from, asset.path + "/" + name);
 			}
 			ImGui::EndDragDropTarget();
 		}
@@ -520,10 +531,8 @@ static void ShowAssetLabel(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			// Apply changes
 			String newPath = asset.path.substr(0, asset.path.find_last_of("\\/")) + "\\" + g_fileEditName;
-			if (File::Move(asset.path, newPath))
-			{
-				// TODO: Handle failed rename?
-			}
+			// Renaming keeps the asset's id, so references hold.
+			AssetRegistry::Move(asset.path, newPath);
 
 			g_fileEditNode = INVALID_TREENODE_ID;
 			g_fileEditFocused = false;
@@ -691,6 +700,22 @@ static void NewGameObjectAsset(const String& className)
 	GameObjectData::Save(path, data); // the asset watcher picks the new file up
 }
 
+// A new .data asset of a script class that extends DataAsset, with the class's defaults.
+static void NewDataAsset(const String& className)
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/" + className + ".data";
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/" + className + std::to_string(i) + ".data";
+
+	DataAsset data;
+	data.className = className;
+	Resource<DataAsset>::Create(data, className).Save(path); // the asset watcher picks the new file up
+}
+
 void AssetsView::Present(bool& show)
 {
 	static float leftPanelWidth = 200.0f;
@@ -793,6 +818,16 @@ void AssetsView::Present(bool& show)
 			for (const auto& className : GameObject::GetClasses())
 				if (ImGui::MenuItem(className.c_str()))
 					NewGameObjectAsset(className);
+			ImGui::EndMenu();
+		}
+
+		if (ImGui::BeginMenu("New Data Asset"))
+		{
+			for (const auto& className : DataAsset::GetClasses())
+				if (ImGui::MenuItem(className.c_str()))
+					NewDataAsset(className);
+			if (DataAsset::GetClasses().empty())
+				ImGui::TextDisabled("Declare one in a script: class Sword is DataAsset { ... }");
 			ImGui::EndMenu();
 		}
 

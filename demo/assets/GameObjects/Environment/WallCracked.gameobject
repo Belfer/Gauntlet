@@ -1,4 +1,10 @@
 {
+    "meta": {
+        "format": 2,
+        "uuid": "792c3f27-7a77-421a-a9f9-0970f5ca34e7",
+        "type": "GameObject",
+        "version": 1
+    },
     "gameobject": {
         "name": "WallCracked",
         "className": "StaticModel",
@@ -39,8 +45,8 @@
                     "data": {
                         "meshes": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/wall_cracked_wall_cracked_0.mesh"
+                                "uuid": "720a773d-dbac-8929-993d-be937b5b93ba",
+                                "path": "[assets]/Models/Environment/wall_cracked_wall_cracked_0.mesh"
                             }
                         ]
                     }
@@ -54,8 +60,8 @@
                     "data": {
                         "materials": [
                             {
-                                "storage": 1,
-                                "filename": "[assets]/Models/Environment/floor_tile_large_0.material"
+                                "uuid": "5b0088ef-e72c-89b4-b04a-f7a6572f1960",
+                                "path": "[assets]/Models/Environment/floor_tile_large_0.material"
                             }
                         ],
                         "shadowCastingMode": 1,

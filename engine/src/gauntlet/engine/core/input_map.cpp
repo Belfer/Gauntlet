@@ -1,5 +1,6 @@
 #include "gauntlet/engine/core/input_map.hpp"
 
+#include "gauntlet/engine/core/asset_registry.hpp"
 #include "gauntlet/engine/core/input.hpp"
 #include "gauntlet/engine/core/data.hpp"
 #include "gauntlet/engine/core/file.hpp"
@@ -366,8 +367,12 @@ bool InputMap::Load(const String& path)
 
 bool InputMap::Save(const String& path)
 {
-	if (!File::WriteTextFile(path, SaveToString()))
+	// The asset's header goes first, keeping its id.
+	String text = SaveToString();
+	AssetFile::SpliceJsonHeader(text, AssetRegistry::HeaderForSave(path, "InputMap"));
+	if (!File::WriteTextFile(path, text))
 		return false;
+	AssetRegistry::NotifySaved(path);
 	s_path = path;
 	s_assetActions = s_actions;
 	return true;

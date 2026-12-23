@@ -1,6 +1,9 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/json.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/containers/list.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
@@ -20,16 +23,142 @@
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <cctype>
 #include <cstring>
 #include <fstream>
 #include <sstream>
 
-template <typename T>
-static Resource<T> ImportResource(const String& filename, const T& data)
+// One source being imported. Sources are someone else's format and carry no header: their id is
+// derived from their path, and each output's header names the source it came from.
+struct ImportSession
 {
-    auto res = Resource<T>(Resource<T>::MakeHandle(filename), data);
-    res.Save(filename);
-    return res;
+    String sourcePath;
+    AssetId sourceId;
+    bool ok = true;
+};
+
+static ImportSession BeginImport(const String& sourcePath)
+{
+    ImportSession session;
+    session.sourcePath = AssetRegistry::NormalizePath(sourcePath);
+    session.sourceId = AssetId::FromLegacyPath(session.sourcePath);
+    return session;
+}
+
+// What we add to an imported output, which the model doesn't have: a reimport keeps it.
+template <typename T>
+static void KeepAuthored(const String&, T&) {}
+
+static void KeepAuthored(const String& path, Skeleton& data)
+{
+    Skeleton old;
+    if (File::Exists(path) && Resource<Skeleton>::Load(path, old))
+        data.SetSockets(old.GetSockets());
+}
+
+static void KeepAuthored(const String& path, Animation& data)
+{
+    Animation old;
+    if (File::Exists(path) && Resource<Animation>::Load(path, old))
+        data.SetEvents(old.GetEvents());
+}
+
+// Clips and rigs have a text and a binary form. Each output's header keeps the one it's imported
+// in ("import": { "format": "binary" }); a new output takes the project's default ("Binary Imported
+// Animations"). Other outputs have one form.
+template <typename T>
+static void ApplyFormat(T&, AssetHeader&) {}
+
+static bool ImportBinary(AssetHeader& header)
+{
+	String format = header.GetImport("format");
+	if (format != "binary" && format != "text")
+		format = Data::GetBool("Binary Imported Animations", false, DataTarget::GAME) ? "binary" : "text";
+	header.SetImport("format", format);
+	return format == "binary";
+}
+
+static void ApplyFormat(Skeleton& data, AssetHeader& header) { data.SetBinaryFile(ImportBinary(header)); }
+static void ApplyFormat(Animation& data, AssetHeader& header) { data.SetBinaryFile(ImportBinary(header)); }
+
+template <typename T>
+static bool ImportResource(ImportSession& session, const String& filename, const String& typeName, const T& data)
+{
+    const String path = AssetRegistry::NormalizePath(filename);
+    const String key = AssetImporter::OutputKey(typeName, session.sourcePath, path);
+
+    // A new output's id comes from its source and its key; an output that already has an id keeps
+    // it, so reimporting never breaks references to it.
+    AssetHeader header;
+    header.type = typeName;
+    header.id = AssetId::Derive(session.sourceId, key);
+    if (const AssetRecord* rec = AssetRegistry::FindByPath(path); rec && !rec->legacy && !rec->IsSubresource())
+    {
+        header.id = rec->id;
+        // Its import settings stay as they were.
+        AssetHeader old;
+        if (AssetFile::ReadHeader(path, rec->kind, old))
+            header.import = old.import;
+    }
+    header.sourcePath = session.sourcePath;
+    header.sourceKey = key;
+
+    T output = data;
+    try { KeepAuthored(path, output); }
+    catch (std::exception&) {}
+    ApplyFormat(output, header);
+    const bool ok = Resource<T>::Create(output, path).Save(path, &header);
+    session.ok &= ok;
+    return ok;
+}
+
+template <typename T>
+static bool RewriteForm(const String& path, bool binary)
+{
+    Resource<T> res(path);
+    if (!res)
+        return false;
+    res.GetData().SetBinaryFile(binary);
+    return res.Save(path);
+}
+
+bool AssetImporter::SetClipFormat(const String& path, bool binary)
+{
+    const bool animation = path.size() > 10 && path.compare(path.size() - 10, 10, ".animation") == 0;
+    if (!(animation ? RewriteForm<Animation>(path, binary) : RewriteForm<Skeleton>(path, binary)))
+        return false;
+    AssetHeader header;
+    if (!AssetFile::ReadHeader(path, AssetHeaderKind::JSON, header))
+        return true; // no header yet: the migration gives it one
+    header.SetImport("format", binary ? "binary" : "text");
+    const bool ok = AssetFile::RewriteHeader(path, AssetHeaderKind::JSON, header);
+    AssetRegistry::NotifySaved(path);
+    return ok;
+}
+
+bool AssetImporter::WantsBinary(const String& path)
+{
+    AssetHeader header;
+    AssetFile::ReadHeader(path, AssetHeaderKind::JSON, header);
+    const String format = header.GetImport("format");
+    if (format == "binary" || format == "text")
+        return format == "binary";
+    return Data::GetBool("Binary Imported Animations", false, DataTarget::GAME);
+}
+
+String AssetImporter::OutputKey(const String& typeName, const String& sourcePath, const String& outputPath)
+{
+    // Outputs are written as "<source without extension><suffix><ext>": the suffix names it.
+    const String stem = File::RemoveExt(sourcePath);
+    String suffix = File::RemoveExt(outputPath);
+    if (suffix.rfind(stem, 0) == 0)
+        suffix = suffix.substr(stem.size());
+    else
+        suffix = suffix.substr(suffix.find_last_of('/') + 1);
+    String type = typeName;
+    for (char& c : type)
+        c = (char)std::tolower((unsigned char)c);
+    return type + "/" + suffix;
 }
 
 bool AssetImporter::ImportTexture(const String& filename)
@@ -48,8 +177,8 @@ bool AssetImporter::ImportTexture(const String& filename)
     memcpy(texture.pixels.data(), pData, texture.pixels.size());
     stbi_image_free(pData);
 
-    auto res = ImportResource(File::RemoveExt(filename) + ".texture", texture);
-    return res.IsValid();
+    ImportSession session = BeginImport(filename);
+    return ImportResource(session, File::RemoveExt(filename) + ".texture", "Texture", texture);
 }
 
 template <typename TData>
@@ -432,6 +561,7 @@ bool AssetImporter::ImportModel(const String& filename)
     }
 
     ModelData data{};
+    ImportSession session = BeginImport(filename);
     
     // Extract textures
     if (pScene->HasTextures())
@@ -446,7 +576,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.textures.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.textures[i].name + "_" + std::to_string(i) + ".texture";
-            auto res = ImportResource(name, data.textures[i].data);
+            ImportResource(session, name, "Texture", data.textures[i].data);
         }
     }
 
@@ -463,7 +593,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.materials.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.materials[i].name + "_" + std::to_string(i) + ".material";
-            auto res = ImportResource(name, data.materials[i].data);
+            ImportResource(session, name, "Material", data.materials[i].data);
         }
     }
 
@@ -480,7 +610,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.skeletons.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.skeletons[i].name + "_" + std::to_string(i) + ".skeleton";
-            auto res = ImportResource(name, data.skeletons[i].data);
+            ImportResource(session, name, "Skeleton", data.skeletons[i].data);
         }
     }
 
@@ -497,7 +627,7 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.meshes.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.meshes[i].name + "_" + std::to_string(i) + ".mesh";
-            auto res = ImportResource(name, data.meshes[i].data);
+            ImportResource(session, name, "Mesh", data.meshes[i].data);
         }
     }
 
@@ -514,9 +644,9 @@ bool AssetImporter::ImportModel(const String& filename)
         for (SizeType i = 0; i < data.animations.size(); ++i)
         {
             String name = File::RemoveExt(filename) + data.animations[i].name + "_" + std::to_string(i) + ".animation";
-            auto res = ImportResource(name, data.animations[i].data);
+            ImportResource(session, name, "Animation", data.animations[i].data);
         }
     }
 
-    return true;
+    return session.ok;
 }
