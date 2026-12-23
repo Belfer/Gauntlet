@@ -3,6 +3,7 @@ import "math" for Math, Vec3, Vec4, Quat
 import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Animator, Collider, Light
 import "graphics" for Particles
 import "gamestate" for GameState
+import "online" for Online
 import "director" for Director
 import "fx" for Fx, Sfx
 import "render" for Layers
@@ -359,6 +360,13 @@ class Merchant is GameObject {
     sold() { act(Fx.rng.float() < 0.5 ? Merchant.cheer : Merchant.hand) }
 
     act(slot) {
+        if (Online.isHost) rpc("netAct_", [slot])
+        netAct_(slot)
+    }
+
+    // Online, on a client: he greets or counts coins as on the host.
+    #!rpc
+    netAct_(slot) {
         animator.looping = false
         animator.current = Merchant.idle == slot ? Merchant.cheer : Merchant.idle
         animator.current = slot

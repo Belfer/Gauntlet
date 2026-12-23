@@ -17,7 +17,9 @@ extern "C" {
 
 // RPC payloads (Network adds who it is from or for):
 //   object: [scene hash u16][network id u32][rpc index u16][arguments]
-//   static: [class name: u8 length, bytes][signature: u8 length, bytes][arguments]
+//   static: [class name: u8 length, bytes][signature: u8 length, bytes][scene hash u16][arguments]
+// GameObjects in a static RPC's arguments come through as null when it was sent from another
+// scene (its network ids would name other objects here).
 // The arguments are NetCodec values. Methods run through the framework module's Rpc class,
 // which calls them by name from Wren (a foreign method can't call back into the VM).
 
@@ -28,6 +30,7 @@ namespace
 	WrenHandle* s_networkClass = nullptr;  // network's Network
 	WrenHandle* s_dispatchMethod = nullptr; // Network.dispatch_(_,_,_)
 	WrenVM* s_handlesVm = nullptr;
+	bool s_objectsHere = true;             // whether the RPC being run names this scene's objects
 
 	void ReleaseHandles(WrenVM* vm)
 	{
@@ -328,7 +331,7 @@ namespace
 		case NetValue::Type::Quat: ScriptArg<Quat>::Set(vm, slot, Quat(v.v[0], v.v[1], v.v[2], v.v[3])); break;
 		case NetValue::Type::Object:
 		{
-			GameObjectBase* obj = Scene::GetCurrent().FindByNetId(v.object);
+			GameObjectBase* obj = s_objectsHere ? Scene::GetCurrent().FindByNetId(v.object) : nullptr;
 			if (obj == nullptr)
 			{
 				wrenSetSlotNull(vm, slot); // gone here, or not made yet
@@ -449,8 +452,11 @@ namespace
 		if (kind == Network::RPC_STATIC_KIND)
 		{
 			String className, signature;
-			if (!GetStr8(data, size, pos, className) || !GetStr8(data, size, pos, signature))
+			u16 hash;
+			if (!GetStr8(data, size, pos, className) || !GetStr8(data, size, pos, signature) || size - pos < 2)
 				return false;
+			std::memcpy(&hash, data + pos, 2);
+			pos += 2;
 			const Value classValue = FindClass(vm, className);
 			GameObjectRpcDecl decl;
 			if (!IS_CLASS(classValue) || !FindStaticDecl(AS_CLASS(classValue), signature, decl))
@@ -470,7 +476,11 @@ namespace
 				return false;
 			}
 			if (run)
+			{
+				s_objectsHere = hash == Scene::GetCurrent().GetNetHash();
 				Invoke(vm, signature.substr(0, signature.find('(')), args, sender, [vm, classValue]() { vm->apiStack[1] = classValue; });
+				s_objectsHere = true;
+			}
 			return true;
 		}
 		return false;
@@ -684,6 +694,9 @@ void NetworkScript::BindApi()
 						return Abort(vm, "the class or method name is too long");
 					PutStr8(payload, className);
 					PutStr8(payload, signature);
+					const u16 hash = Scene::GetCurrent().GetNetHash();
+					payload.push_back(static_cast<u8>(hash & 0xff));
+					payload.push_back(static_cast<u8>(hash >> 8));
 					String error;
 					if (!EncodeArgs(args, payload, error))
 						return Abort(vm, className + "." + signature + ": " + error);

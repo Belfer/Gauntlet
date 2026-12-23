@@ -670,7 +670,12 @@ class Director {
             drawWorldHud(dt)
             GameState.acting = __shopper
             updateShop()
-            drawShop()
+            // Online, the shop shows on its shopper's screen; the others wait while they trade.
+            if (Online.isLocal(shopperOrLead)) {
+                drawShop()
+            } else {
+                drawShopWait()
+            }
             GameState.acting = null
 
         } else if (__state == "ascend") {
@@ -755,38 +760,116 @@ class Director {
     static shopWidth { 620 }
     static shopTop { UI.height * 0.5 - (Shop.items.count * shopRow + 150) * 0.5 }
 
+    // Whoever is trading (the lead when nobody in particular opened it).
+    static shopperOrLead { __shopper != null ? __shopper : GameState.lead }
+
     static updateShop() {
         if (GameState.consoleOpen) return
+        var who = shopperOrLead
+        // Online, a client only shows the host's shop; its shopper's mouse goes there as picks
+        // (their keys and pad reach the host with the rest of their input).
+        if (Online.puppet) return updateClientShop(who)
+        // The shopper left the game mid-trade.
+        if (Online.isHost && !GameState.party.contains(who)) return closeShop()
         var items = Shop.items
         var old = __shopPick
-        var who = __shopper != null ? __shopper : GameState.lead
         if (who.justPressed("ui_up")) __shopPick = (__shopPick + items.count - 1) % items.count
         if (who.justPressed("ui_down")) __shopPick = (__shopPick + 1) % items.count
 
-        // The mouse picks the row under it.
+        // The mouse picks the row under it (this machine's mouse: only for a shopper here).
+        var mouse = Online.isLocal(who)
+        var over = null
+        if (mouse) {
+            var m = shopMouse()
+            over = m[0]
+            if (m[1] && over != null) __shopPick = over
+        }
+        if (__shopPick != old) Sfx.play("swing", 0.25)
+
+        var clicked = mouse && who.hasMouse && Input.getMouseButtonOnce(MouseButton.left) && over != null
+        if (clicked) __shopPick = over
+        // The interact press that opened it waits a moment, so the same press doesn't buy or close.
+        // (On a pad the same button interacts and accepts: there it buys, and B leaves.)
+        var accept = who.justPressed("ui_accept")
+        if (clicked || (__t > 0.25 && accept)) shopBuy()
+        if (__t > 0.25 && ((who.justPressed("interact") && !accept) || who.justPressed("ui_cancel") || who.justPressed("potion"))) closeShop()
+    }
+
+    // The shop row under the mouse (or null), and whether the mouse moved since last frame.
+    static shopMouse() {
         var s = Screen.height > 0 ? UI.height / Screen.height : 1
         var mx = Input.getMouseX() * s
         var my = Input.getMouseY() * s
         var x = UI.width * 0.5 - shopWidth * 0.5
         var over = null
-        for (i in 0...items.count) {
+        for (i in 0...Shop.items.count) {
             var y = shopTop + 96 + i * shopRow
             if (mx >= x && mx <= x + shopWidth && my >= y && my < y + shopRow - 6) over = i
         }
         var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
         __mouse = [mx, my]
-        if (moved && over != null) __shopPick = over
-        if (__shopPick != old) Sfx.play("swing", 0.25)
+        return [over, moved]
+    }
 
-        var clicked = who.hasMouse && Input.getMouseButtonOnce(MouseButton.left) && over != null
-        if (clicked) __shopPick = over
-        // The interact press that opened it waits a moment, so the same press doesn't buy or close.
-        // (On a pad the same button interacts and accepts: there it buys, and B leaves.)
-        var accept = who.justPressed("ui_accept")
-        if (clicked || (__t > 0.25 && accept)) {
-            if (Shop.buy(items[__shopPick]) && __merchant != null && __merchant.isValid) __merchant.sold()
+    // Host: buys the picked item for the shopper.
+    static shopBuy() {
+        // With the shopper's purse (an RPC from their machine runs outside the shop's frame).
+        var was = GameState.acting
+        GameState.acting = __shopper
+        var ok = Shop.buy(Shop.items[__shopPick])
+        GameState.acting = was
+        if (ok && __merchant != null && __merchant.isValid) __merchant.sold()
+        // A shopper on another machine hears it there.
+        if (Online.isHost && !Online.isLocal(shopperOrLead)) Network.rpc(Director, "shopSound_", [ok])
+    }
+
+    // --- The shop online ---
+
+    // Client: the shopper here picks rows with the mouse and buys with a click.
+    static updateClientShop(who) {
+        if (!Online.isLocal(who)) return
+        var m = shopMouse()
+        if (m[1] && m[0] != null && m[0] != __shopPick) {
+            __shopPick = m[0]
+            Sfx.play("swing", 0.25)
+            Network.rpcId(1, Director, "shopInput_", [__shopPick, false])
         }
-        if (__t > 0.25 && ((who.justPressed("interact") && !accept) || who.justPressed("ui_cancel") || who.justPressed("potion"))) closeShop()
+        if (who.hasMouse && Input.getMouseButtonOnce(MouseButton.left) && m[0] != null) {
+            __shopPick = m[0]
+            Network.rpcId(1, Director, "shopInput_", [__shopPick, true])
+        }
+    }
+
+    // Host: a client's shopper pointed at a row (buy: and clicked it).
+    #!rpc(mode = "any")
+    static shopInput_(pick, buy) {
+        if (!Online.isHost || __state != "shop" || pick < 0 || pick >= Shop.items.count) return
+        var who = shopperOrLead
+        if (who.pad == null || who.pad.peer != Network.remoteSender) return
+        __shopPick = pick
+        if (buy) shopBuy()
+    }
+
+    // Client: the host sold the shopper here something (or couldn't).
+    #!rpc
+    static shopSound_(bought) {
+        if (__state != "shop" || !Online.isLocal(shopperOrLead)) return
+        if (bought) {
+            Sfx.play("coins")
+            Sfx.play("confirm", 0.6)
+        } else {
+            Sfx.play("denied")
+        }
+    }
+
+    // While another player trades: who it is, over the frozen world.
+    static drawShopWait() {
+        var a = Math.min(__t / 0.2, 1)
+        var who = shopperOrLead
+        var c = who.color
+        var cy = UI.height * 0.2
+        UI.rect(0, cy - 14, UI.width, 70, Vec4.new(0, 0, 0, 0.5 * a))
+        UI.text("%(who) is trading with Vesper", UI.width * 0.5, cy, 30, Vec4.new(c.x, c.y, c.z, a), 1)
     }
 
     static drawShop() {
@@ -1658,7 +1741,8 @@ class Director {
         var picks = party.map {|m| __picks != null && __picks[m.slot] != null ? __picks[m.slot] : (m.slot == 0 ? __pick : -1) }.toList
         var ready = party.map {|m| __ready != null && __ready[m.slot] == true }.toList
         var path = __targetLevel != null ? __targetLevel.path : null
-        var msg = [__state, path, picks, ready, heroes, __trueEnd == true]
+        var shop = __state == "shop" ? [shopperOrLead.slot, __shopPick, __line] : null
+        var msg = [__state, path, picks, ready, heroes, __trueEnd == true, shop]
         var key = msg.toString
         __syncClock = (__syncClock == null ? 0 : __syncClock) + dt
         if (key == __sentKey && __syncClock < 1) return
@@ -1668,7 +1752,7 @@ class Director {
     }
 
     #!rpc
-    static follow_(state, path, picks, ready, heroes, trueEnd) {
+    static follow_(state, path, picks, ready, heroes, trueEnd, shop) {
         var party = GameState.party
         for (i in 0...party.count) {
             var m = party[i]
@@ -1678,7 +1762,25 @@ class Director {
         }
         __trueEnd = trueEnd
         var to = state
-        if (to == "pause" || to == "settings" || to == "shop") to = "play"
+        if (to == "pause" || to == "settings") to = "play"
+        if (to == "shop") {
+            // Who is trading, and the row they are on.
+            var who = null
+            if (shop != null) {
+                for (m in party) {
+                    if (m.slot == shop[0]) who = m
+                }
+            }
+            if (who == null) {
+                to = "play"
+            } else {
+                if (__state == "shop" && __shopPick != shop[1] && Online.isLocal(who)) Sfx.play("swing", 0.25)
+                __shopper = who
+                __shopPick = shop[1]
+                __line = shop[2]
+                __merchant = null
+            }
+        }
         if (to == "dares" || to == "achievements" || to == "title" || to == "online") to = "select"
         __clientState = to
         if (to == "fadeOut" || to == "loading") {
@@ -1710,6 +1812,8 @@ class Director {
         }
         if (to == "dead") Audio.stopMusic(2)
         if (to == "victory") Audio.stopMusic(1)
+        // The host's world stands still while someone trades.
+        if (to == "shop") Time.scale = 0
     }
 
     // Client: this machine has the level loaded.

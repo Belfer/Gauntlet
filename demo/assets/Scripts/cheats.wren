@@ -175,9 +175,9 @@ class Cheats {
             ["win", "", "finish this level as if the exit was reached"],
             ["god", "", "take no damage (again to turn off)"],
             ["hero", "[name]", "list the heroes, or swap to one where you stand: hero highlander"],
-            ["goto", "<name>", "move next to a named object: goto SecretWall, goto Exit"],
+            ["goto", "<name> [player]", "move next to a named object: goto SecretWall, goto Exit, goto Merchant 2"],
             ["heal", "", "restore full health"],
-            ["gold", "[amount]", "add gold (100)"],
+            ["gold", "[amount] [player]", "add gold (100), to the first player or another: gold 50 2"],
             ["potions", "[amount]", "add potions (3)"],
             ["killall", "", "destroy every skeleton in the level"],
             ["aerie", "", "go to the demigod's arena, the true final fight"],
@@ -228,13 +228,26 @@ class Cheats {
             swapHero(args.count > 0 ? args[0] : null)
         } else if (cmd == "goto") {
             if (args.count == 0) return say("goto <name>: SecretWall, Exit, Lever:GateA...", bad)
+            if (args.count < 2) return gotoObject(args[0])
+            // Another player of the party: goto Merchant 2.
+            var n = Num.fromString(args[1])
+            var party = GameState.party
+            if (n == null || !n.isInteger || n < 1 || n > party.count) return say("player must be 1 to %(party.count)", bad)
+            GameState.acting = party[n - 1]
             gotoObject(args[0])
+            GameState.acting = null
         } else if (cmd == "heal") {
             heal()
         } else if (cmd == "gold") {
             var n = args.count > 0 ? Num.fromString(args[0]) : 100
             if (n == null) return say("amount must be a number", bad)
+            if (args.count < 2) return addGold(n)
+            var who = Num.fromString(args[1])
+            var party = GameState.party
+            if (who == null || !who.isInteger || who < 1 || who > party.count) return say("player must be 1 to %(party.count)", bad)
+            GameState.acting = party[who - 1]
             addGold(n)
+            GameState.acting = null
         } else if (cmd == "potions") {
             var n = args.count > 0 ? Num.fromString(args[0]) : 3
             if (n == null) return say("amount must be a number", bad)
@@ -393,7 +406,8 @@ class Cheats {
         }
         if (hits.count == 0) return say("nothing called %(name) here", bad)
         var old = GameState.player
-        if (old == null || GameState.hero == null) return say("pick a hero on the start screen first", bad)
+        var hero = GameState.acting.hero
+        if (old == null || hero == null) return say("pick a hero on the start screen first", bad)
         var at = hits[0].transform.position
         var to = old.transform.position - at
         to = Vec3.new(to.x, 0, to.z)
@@ -401,7 +415,7 @@ class Cheats {
         var pos = Vec3.new(at.x + to.x, old.transform.position.y, at.z + to.z)
         var rot = old.transform.rotation
         GameState.health = Math.min(old.health, GameState.maxHealth)
-        var obj = GameState.spawnHero(GameState.hero)
+        var obj = GameState.spawnHero(hero)
         obj.transform.position = pos
         obj.transform.rotation = rot
         Fx.bigDust(pos, 12)

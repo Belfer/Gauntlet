@@ -388,6 +388,14 @@ About 4–5 weeks.
       Bone Pit's wave counter, countdown and wave cards follow the host (`Horde.sync_`). The Warden
       follows the host's acts for its boss bar and burns away with its axe and shield; the
       Unchained gets its flying pose 15 times a second (`netPose_`).
-- [ ] Phase 1, step 5, still to do: the merchant's shop for remote players, the archer's ammo and
+- [x] Phase 1, step 5: the merchant's shop online. The host runs it and the world stands still
+      while anyone trades, as in local co-op. The shop shows on the shopper's own screen (the host
+      sends who and which row with the screens it shares); everyone else sees "P2 is trading with
+      Vesper". A remote shopper's keys and pad reach the host with their input; their mouse picks
+      and clicks go as `Director.shopInput_`, and they hear their sales there. Vesper's greeting
+      and cheer play on every machine. Engine: a class RPC now carries its scene, and GameObjects
+      in it from another scene arrive as null (a level change raced the character stream onto the
+      wrong objects). Console: `goto <name> [player]` and `gold [amount] [player]`.
+- [ ] Phase 1, step 5, still to do: the archer's ammo and
       the wizard's field on clients, the bounty line and the captive's rising on clients, joining
       mid-run, and achievements and progress for clients (only the host's save counts now).
