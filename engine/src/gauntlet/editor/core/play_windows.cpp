@@ -35,7 +35,7 @@ namespace
 #endif
 
 	int Count() { return std::clamp(Data::GetInt("Play Windows", 1, DataTarget::EDITOR), 1, MAX_WINDOWS); }
-	bool Online() { return Data::GetBool("Play Online", true, DataTarget::EDITOR); }
+	bool Online() { return Data::GetBool("Play Online", false, DataTarget::EDITOR); }
 
 	// Splits a command line at spaces, keeping "quoted parts" whole.
 	List<String> SplitArguments(const String& line)
@@ -127,7 +127,7 @@ namespace
 void PlayWindows::Initialize()
 {
 	Data::Declare<int>("Play Windows", 1, DataTarget::EDITOR, "How many copies of the game Play runs: the editor's Game view and the rest in their own windows (1 to 4), for trying a network game.");
-	Data::Declare<bool>("Play Online", true, DataTarget::EDITOR, "With more than one Play window: the editor's game hosts (--host) and the other windows join it (--join).");
+	Data::Declare<bool>("Play Online", false, DataTarget::EDITOR, "With more than one Play window: the editor's game hosts (--host) and the other windows join it (--join), for a game that hosts or joins from the command line. Off, every copy starts as the game does and you host and join from its own menus.");
 	Data::Declare<String>("Play Window Arguments", "--net-overlay", DataTarget::EDITOR, "Added to the command line of each extra Play window, such as --net-sim loss=5,latency=50 or --net-overlay.");
 }
 
@@ -199,8 +199,10 @@ void PlayWindows::DrawSettings()
 		ImGui::SetTooltip("How many copies of the game Play runs: the editor's Game view and the rest in their own windows");
 
 	ImGui::BeginDisabled(count < 2);
-	bool& online = Data::GetBool("Play Online", true, DataTarget::EDITOR);
-	ImGui::Checkbox("Online: the editor hosts, the windows join", &online);
+	bool& online = Data::GetBool("Play Online", false, DataTarget::EDITOR);
+	ImGui::Checkbox("Start online: the editor hosts, the windows join", &online);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("Starts the editor's game with --host and the windows with --join 127.0.0.1. Off, each copy starts as the game does, and you host and join from its own menus");
 	String& extra = Data::GetString("Play Window Arguments", "--net-overlay", DataTarget::EDITOR);
 	char buf[256];
 	snprintf(buf, sizeof(buf), "%s", extra.c_str());

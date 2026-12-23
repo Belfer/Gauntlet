@@ -184,6 +184,8 @@ class Input {
     foreign static getKey(key)
     /// Whether the key went down this frame (held this frame, not the last).
     foreign static getKeyOnce(key)
+    /// The text typed this frame, as the keyboard layout makes it (letters, digits, the numpad, symbols): for a text field. Backspace and Enter aren't in it; read them with `getKeyOnce`.
+    foreign static text
 
     //! Mouse
     /// Whether mouse input is available.

@@ -87,7 +87,13 @@ static void DrawGame(const ImVec2& size, bool playing, bool paused, bool focused
 	ImDrawList* draw = ImGui::GetWindowDrawList();
 
 	if (playing && g_hasFrame)
+	{
+		// Opaque, as on the game's own screen: translucent overlays and text leave alpha below 1
+		// in the picture, and blended over the panel it would look darker and washed out.
+		draw->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glDisable(GL_BLEND); }, nullptr);
 		ImGui::Image((void*)(intptr_t)GraphicsOpenGL::GetTextureHandle(g_color), size, ImVec2(0, 1), ImVec2(1, 0));
+		draw->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
+	}
 	else
 		ImGui::Dummy(size);
 

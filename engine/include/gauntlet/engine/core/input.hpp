@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gauntlet/engine/core/type.hpp"
+#include "gauntlet/engine/containers/string.hpp"
 
 
 /// <summary>
@@ -223,6 +224,10 @@ public:
 	/// <param name="key">The keycode of the key to check.</param>
 	/// <returns>true if the given key is being pressed in this frame and not in the previous; false otherwise.</returns>
 	static bool GetKeyOnce(Key key);
+
+	// The text typed this frame, in UTF-8: what the keyboard layout makes of the keys (letters,
+	// digits, the numpad, symbols), for a text field. Backspace and Enter aren't in it.
+	static const String& GetText();
 
 	/// <summary>
 	/// Checks and returns whether mouse input is currently available.

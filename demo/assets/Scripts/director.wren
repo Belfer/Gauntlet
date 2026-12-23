@@ -1593,7 +1593,9 @@ class Director {
     // players pick their heroes and play with their input sent to the host. A level starts once
     // every client has loaded it.
 
-    static onlineItems { ["Host a game", "Join", "Back"] }
+    // The address row is a text field: typed into while it is highlighted.
+    static onlineItems { ["Host a game", "Address", "Join", "Back"] }
+    static addressRow { 1 }
 
     static openOnline(device) {
         __state = "online"
@@ -1610,13 +1612,18 @@ class Director {
         if (ui("ui_down")) __onlinePick = (__onlinePick + 1) % items.count
         if (__onlinePick != old) Sfx.play("swing", 0.35)
 
-        // The address: digits and dots from the keyboard while Join is highlighted.
-        if (__onlinePick == 1) {
-            for (i in 0...10) {
-                if (Input.getKeyOnce(Director.digitKeys[i])) __address = __address + "%(i)"
+        // The address field, while it is highlighted: what is typed (an IP or a host name, and
+        // :port), and Backspace rubs out, so there it doesn't go back.
+        var editing = __onlinePick == addressRow
+        var erased = false
+        if (editing) {
+            for (c in Input.text) {
+                if ("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.:-".contains(c) && __address.count < 64) __address = __address + c
             }
-            if (Input.getKeyOnce(Key.period)) __address = __address + "."
             if (Input.getKeyOnce(Key.backspace) && __address.count > 0) __address = __address[0...-1]
+            // Backspace is also ui_cancel, which can see the press a frame later: in the field it
+            // only ever rubs out (Esc or B go back).
+            erased = Input.getKey(Key.backspace) || Input.getKeyOnce(Key.backspace)
         }
 
         var s = Screen.height > 0 ? UI.height / Screen.height : 1
@@ -1632,15 +1639,21 @@ class Director {
         var clicked = Input.getMouseButtonOnce(MouseButton.left) && over != null
         if (clicked) __onlinePick = over
 
-        if (__t > 0.2 && ui("ui_cancel")) {
+        if (__t > 0.2 && ui("ui_cancel") && !erased) {
             __state = "title"
             __t = 0
             return
         }
         if (__t < 0.3 || !(clicked || ui("ui_accept"))) return
+        // Whoever confirms plays: the keyboard and mouse, or the pad that pressed A.
+        var device = Input.deviceThatJustPressed("ui_accept")
+        if (device != Input.noDevice) __onlineDevice = device
         var item = items[__onlinePick]
         Sfx.play("confirm")
-        if (item == "Back") {
+        if (item == "Address") {
+            // Enter in the field moves on to Join.
+            __onlinePick = __onlinePick + 1
+        } else if (item == "Back") {
             __state = "title"
             __t = 0
         } else if (item == "Host a game") {
@@ -1654,7 +1667,10 @@ class Director {
             __trainOnly = false
             __state = "select"
             __t = 0
-        } else if (__address.count > 0) {
+        } else if (__address.count == 0) {
+            __onlinePick = addressRow
+            toast("Type the host's address first")
+        } else {
             Data.setString("Join Address", __address, DataTarget.player)
             startParty(__onlineDevice)
             if (!Network.join(__address)) {
@@ -1662,6 +1678,7 @@ class Director {
                 leaveParty()
                 return
             }
+            __joiningTo = null
             __state = "joining"
             __t = 0
         }
@@ -1684,12 +1701,22 @@ class Director {
                 UI.rect(w * 0.5 - 220, y - 6, 4, 52, Vec4.new(0.85, 0.6, 1, a))
             }
             var label = items[i]
-            if (label == "Join") label = "Join " + (__address.count > 0 ? __address : "(type an address)") + (on && (__clock * 2).floor % 2 == 0 ? "_" : "")
             var c = on ? Vec4.new(1, 0.9, 0.7, a) : Vec4.new(0.8, 0.74, 0.66, 0.65 * a)
-            UI.text(label, w * 0.5, y, on ? 34 : 30, c, 1)
+            if (label == "Address") {
+                // A field: a box with the address in it, and a caret while it is being typed in.
+                UI.rect(w * 0.5 - 190, y - 2, 380, 44, Vec4.new(0, 0, 0, 0.45 * a))
+                UI.rect(w * 0.5 - 190, y + 40, 380, 2, on ? Vec4.new(1, 0.85, 0.55, a) : Vec4.new(0.8, 0.74, 0.66, 0.4 * a))
+                var text = __address.count > 0 ? __address : (on ? "" : "host address")
+                var caret = on && (__clock * 2).floor % 2 == 0 ? "_" : ""
+                var tc = __address.count > 0 ? c : Vec4.new(0.6, 0.55, 0.5, 0.6 * a)
+                UI.text(text + caret, w * 0.5, y + 2, 28, tc, 1)
+            } else {
+                UI.text(label, w * 0.5, y, on ? 34 : 30, c, 1)
+            }
         }
         var p = 0.6 + (__clock * 3).sin * 0.3
-        UI.text("Type the host's address with the number keys and . (the port is the Network Port setting)", w * 0.5, menuY(items.count) + 20, 18, Vec4.new(1, 0.9, 0.8, p * a), 1)
+        var hint = __onlinePick == addressRow ? "Type the host's IP or name, and :port if it isn't the Network Port setting" : "Hosting? The others join with your IP address (LAN, or with the port forwarded)"
+        UI.text(hint, w * 0.5, menuY(items.count) + 20, 18, Vec4.new(1, 0.9, 0.8, p * a), 1)
         drawReticle()
     }
 
@@ -1705,7 +1732,7 @@ class Director {
     static drawJoining() {
         fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.75))
         var dots = "..."[0...((__clock * 3).floor % 3) + 1]
-        UI.text("Joining %(__address)%(dots)", UI.width * 0.5, UI.height * 0.42, 40, Vec4.new(1, 0.88, 0.65, 1), 1)
+        UI.text("Joining %(__joiningTo != null ? __joiningTo : __address)%(dots)", UI.width * 0.5, UI.height * 0.42, 40, Vec4.new(1, 0.88, 0.65, 1), 1)
         Prompts.hint("{ui_cancel} cancel", UI.width * 0.5, UI.height * 0.42 + 70, 20, Vec4.new(1, 0.9, 0.8, 0.7), 1)
     }
 
@@ -1720,8 +1747,7 @@ class Director {
             __clientState = null
             // Until the host's first word: if its run is under way, this machine loads its level.
             __fresh = true
-            // Joined from the command line (--join), not the menu: this machine's player sits down.
-            if (!Players.list.any {|p| p.isLocal }) Players.join(Input.keyboardMouse)
+            __hadLocal = false
         }
         Network.onJoinFailed {|peer, reason|
             System.print("Couldn't join: %(reason)")
@@ -1743,8 +1769,15 @@ class Director {
     // with more than one window: the title goes straight to it, as Online > Host or Join would.
     static adoptSession() {
         if (Network.isActive && Network.isServer) {
+            // Whoever presses A or Enter first hosts with that device (keyboard and mouse, or a pad).
+            fullscreen(Vec4.new(0.02, 0.012, 0.03, 0.75))
+            Prompts.hint("Hosting a game: {ui_accept} to start", UI.width * 0.5, UI.height * 0.5, 30, Vec4.new(1, 0.88, 0.65, 1), 1)
+            var device = Input.deviceThatJustPressed("ui_accept")
+            if (device == Input.noDevice && Input.getMouseButtonOnce(MouseButton.left)) device = Input.keyboardMouse
+            if (device == Input.noDevice) return true
             System.print("Hosting an online game (started outside the menu)")
-            startParty(Input.keyboardMouse)
+            Sfx.play("confirm")
+            startParty(device)
             __askTrain = false
             __trainOnly = false
             __state = "select"
@@ -1752,7 +1785,7 @@ class Director {
             return true
         }
         if (Network.isJoining) {
-            __address = "the host"
+            __joiningTo = "the host"
             __state = "joining"
             __t = 0
             return true
@@ -1938,8 +1971,11 @@ class Director {
                 Fx.dust(GameState.spawn[0] + GameState.spawnOffset(m.slot))
             }
         }
-        // Every player here left the party (Esc on the picker): leave the game.
-        if (__t > 1 && GameState.party.count > 1 && !GameState.party.any {|m| Online.isLocal(m) }) offline("You left the game")
+        // Every player here left the party (Esc on the picker): leave the game. One that joined
+        // from the command line has nobody here until someone presses A or Enter to sit down.
+        var here = GameState.party.any {|m| Online.isLocal(m) }
+        if (here) __hadLocal = true
+        if (__t > 1 && __hadLocal == true && GameState.party.count > 1 && !here) offline("You left the game")
     }
 
     #!rpc

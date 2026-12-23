@@ -32,6 +32,11 @@ static bool mousebuttons_pressed[nr_mousebuttons];
 
 static float mousepos[2];
 
+// Text typed (SDL_TEXTINPUT: the keyboard layout's characters, the numpad's too), gathered as it
+// arrives and handed out a frame at a time by Poll.
+static String text_typed;
+static String text_frame;
+
 // Gamepads: each slot keeps its pad while it is connected. A slot remembers the last pad it had
 // (GUID and serial), so the same pad plugged back in returns to it if it is still free.
 static constexpr int nr_buttons = 15;
@@ -330,6 +335,9 @@ void Input::HandleEvent(const void* pEvent)
 			CloseGamepad(index, true);
 		break;
 	}
+	case SDL_TEXTINPUT:
+		text_typed += event.text.text;
+		break;
 	case SDL_WINDOWEVENT:
 		// Keys held while the window loses focus never see their release.
 		if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
@@ -343,9 +351,16 @@ void Input::HandleEvent(const void* pEvent)
 	}
 }
 
+const String& Input::GetText()
+{
+	return text_frame;
+}
+
 void Input::Poll()
 {
 	PROFILE_FUNCTION_IN(ProfileCategory::INPUT);
+	text_frame.swap(text_typed);
+	text_typed.clear();
 	for (int i = 0; i < nr_keys; ++i)
 	{
 		prev_keys_down[i] = keys_down[i];

@@ -431,10 +431,18 @@ About 4–5 weeks.
 - [x] Editor: Play with more than one window, for trying a network game. The button beside
       Play sets how many copies run (1 to 4): the editor's Game view and the rest as the game
       runs, each in its own window placed down the right of the screen (`GAUNTLET_WINDOW`).
-      Online (the default) the editor's game hosts and the windows join it; extra arguments go
-      to each window (`--net-overlay` by default). Stop, or closing the editor, closes them.
-      Editor settings "Play Windows", "Play Online", "Play Window Arguments". Engine:
-      `Network::StartWith`. Gilded Sin's title goes straight to a game hosted or joined outside
-      its menu (`--host`, `--join`, or the editor).
+      Off by default, every window starts at the title like a normal launch, so the game's own
+      menu decides who hosts. With "Start online" ticked the editor's game hosts and the windows
+      join it. Extra arguments go to each window (`--net-overlay` by default). Stop, or closing
+      the editor, closes them. Editor settings "Play Windows", "Play Online", "Play Window
+      Arguments". Engine: `Network::StartWith`. Gilded Sin's title goes straight to a game hosted
+      or joined outside its menu (`--host`, `--join`, or the editor). The host waits for any
+      device to press accept and plays with that one. A client takes a seat like a local player,
+      with accept on its pad or keyboard.
+- [x] Gilded Sin's Online menu: Host a game / Address / Join / Back. The address is its own row:
+      any typed text goes in it (`Input.text`, the frame's SDL text input), and Backspace there
+      erases instead of going back. Engine: `Input.text`. The editor's Game view is drawn without
+      blending, so its colours match the game's own window (translucent overlays left alpha
+      below 1 in the frame, and the panel showed through).
 - [ ] Phase 1, step 5, still to do: achievements and progress for clients (only the host's save
       counts now).

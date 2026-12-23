@@ -1609,6 +1609,7 @@ void Script::BindApi()
 
 			Script::BindFunction<decltype(&Input::GetKey), &Input::GetKey>(true, "getKey(_)");
 			Script::BindFunction<decltype(&Input::GetKeyOnce), &Input::GetKeyOnce>(true, "getKeyOnce(_)");
+			Script::BindCFunction(true, "text", [](WrenVM* vm) { ScriptArg<String>::Set(vm, 0, Input::GetText()); });
 
 			Script::BindFunction<decltype(&Input::GetMouse), &Input::GetMouse>(true, "getMouse()");
 			Script::BindFunction<decltype(&Input::GetMouseButton), &Input::GetMouseButton>(true, "getMouseButton(_)");

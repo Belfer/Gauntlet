@@ -4,8 +4,8 @@
 
 // Play with more than one copy of the game, for trying a network game from the editor: the
 // editor's Game view is the first, and the rest run as the game would, each in its own window.
-// Online (the default) the editor's game hosts and the windows join it; they close when play
-// stops. Kept in the editor settings: "Play Windows", "Play Online", "Play Window Arguments".
+// Each starts as the game does; with "Play Online" on, the editor's game hosts and the windows
+// join it. They close when play stops. Kept in the editor settings: "Play Windows", "Play Online", "Play Window Arguments".
 class PlayWindows
 {
 public:
