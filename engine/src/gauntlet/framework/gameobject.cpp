@@ -1,4 +1,5 @@
 #include "gauntlet/framework/gameobject.hpp"
+#include "gauntlet/framework/placed_objects.hpp"
 #include <chrono>
 #include <gauntlet/engine/core/profiler.hpp>
 
@@ -481,6 +482,7 @@ const GameObjectData* GameObject::GetAssetData(const String& filepath)
 void GameObject::InvalidateAsset(const String& filepath)
 {
 	g_assetCache.erase(filepath);
+	PlacedObjects::InvalidateAsset(filepath);
 }
 
 GameObjectBase& GameObject::New(Scene& scene, const String& className)
@@ -638,8 +640,9 @@ String Scene::SaveToString()
 		GAUNTLET_LOGW("Failed to save the scene to text: {}", e.what());
 	}
 	Serial<Scene>::writeBounds = true;
-	// With its inline resources, so editing one is a scene change (undo, unsaved changes).
-	String text = stream.str();
+	// Objects placed from assets as asset + overrides, and with the scene's inline resources,
+	// so editing one is a scene change (undo, unsaved changes).
+	String text = PlacedObjects::Compact(stream.str());
 	AddInlineResources(text, g_currentScenePath);
 	return text;
 }
@@ -655,7 +658,7 @@ void Scene::LoadFromString(const String& text)
 	{
 		ResourceOwnerScope owner("Scene " + g_currentScenePath);
 		RestoreInlineResources(text, g_currentScenePath);
-		std::istringstream stream(text);
+		std::istringstream stream(PlacedObjects::Expand(text));
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", g_currentScene));
 	}
@@ -706,7 +709,8 @@ void Scene::Load(Scene& scene, const String& filename)
 		ResourceOwnerScope owner("Scene " + filename);
 		const String text = ReadFileText(filename);
 		RestoreInlineResources(text, filename);
-		std::istringstream stream(text);
+		// Objects placed from assets start from the assets as they are now.
+		std::istringstream stream(PlacedObjects::Expand(text));
 		cereal::JSONInputArchive ar(stream);
 		ar(cereal::make_nvp("scene", scene));
 	}
@@ -730,7 +734,8 @@ void Scene::Save(const Scene& scene, const String& filename)
 			ar(cereal::make_nvp("meta", AssetHeaderNvp{ header }));
 			ar(cereal::make_nvp("scene", scene));
 		}
-		String text = stream.str();
+		// Objects placed from assets keep only what they change (framework/placed_objects.hpp).
+		String text = PlacedObjects::Compact(stream.str());
 		AddInlineResources(text, filename);
 		WriteFileText(filename, text);
 	}
@@ -746,6 +751,7 @@ void Scene::OnAssetMoved(const String& from, const String& to)
 	if (g_currentScenePath == from)
 		g_currentScenePath = to;
 	g_assetCache.clear();
+	PlacedObjects::InvalidateAsset("");
 	for (GameObjectBase* gameObj : g_currentScene.m_gameObjects)
 	{
 		if (gameObj->GetAsset() == from)

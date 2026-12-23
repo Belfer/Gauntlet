@@ -4,6 +4,7 @@
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/asset_header.hpp>
 #include <gauntlet/engine/core/data.hpp>
+#include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/engine/core/resource.hpp>
@@ -400,6 +401,25 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		}
 	}
 
+	// 4. Scenes keep the objects placed from a .gameobject as the asset plus what they change.
+	for (const AssetRecord& rec : records)
+	{
+		if (rec.path.size() < 6 || rec.path.compare(rec.path.size() - 6, 6, ".scene") != 0)
+			continue;
+		const String text = ReadText(rec.path);
+		PlacedObjects::Stats stats;
+		const String compact = PlacedObjects::Compact(text, &stats);
+		if (stats.instances == 0 || compact == text)
+			continue;
+		if (!WriteFileAtomic(rec.path, compact))
+		{
+			report.failures.push_back(rec.path);
+			continue;
+		}
+		report.scenes++;
+		report.instances += stats.instances;
+	}
+
 	AssetRegistry::Scan();
 
 	const f64 seconds = std::chrono::duration<f64>(std::chrono::steady_clock::now() - start).count();
@@ -407,6 +427,8 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		seconds, report.outputs, report.assets, report.references, report.files);
 	if (report.converted > 0)
 		GAUNTLET_LOGI("  {} imported clips and rigs put in their import form ({} binary, {} JSON)", report.converted, report.convertedToBinary, report.converted - report.convertedToBinary);
+	if (report.scenes > 0)
+		GAUNTLET_LOGI("  {} objects in {} scenes kept as their asset plus overrides", report.instances, report.scenes);
 	for (const String& path : report.unresolved)
 		GAUNTLET_LOGW("  A reference to {}, which doesn't exist, was kept as a path", path);
 	for (const String& path : report.failures)

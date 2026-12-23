@@ -113,6 +113,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/systems/dynamics.cpp"
 	"src/gauntlet/framework/systems/acoustics.cpp"
 	"src/gauntlet/framework/gameobject.cpp"
+	"src/gauntlet/framework/placed_objects.cpp"
 )
 
 set (GAUNTLET_LIBS ctti wnaabi cereal yyjson fmt glm ImWren::Debugger imgui file_embed gamepad_db)
@@ -135,7 +136,6 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/assets.cpp"
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
-	"src/gauntlet/editor/core/placed_objects.cpp"
 	"src/gauntlet/editor/core/preview_viewport.cpp"
 	"src/gauntlet/editor/core/projects.cpp"
 	"src/gauntlet/editor/core/selection.cpp"

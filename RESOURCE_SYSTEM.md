@@ -325,8 +325,8 @@ built-in resources it uses into the new file, and moving a file moves its built-
 
 **.gameobject assets are edited in the inspector.** Selecting one in Assets shows its name, script
 values and every saved component with the same editors as a scene object, and saves the file once
-an edit settles. Objects placed from it afterwards start like that. Objects already placed keep
-their own components (they were copied when placed) and get script values they didn't set.
+an edit settles. Every object placed from it changes with it, except where the object overrides
+a value in its scene (see "Placed objects are instances" below).
 
 **Data assets.** A Wren class that `is DataAsset` declares fields with `#!property`, as a
 GameObject does, and a `.data` file holds values for them (the rest are the declared defaults).
@@ -353,17 +353,64 @@ Not done yet:
   "data"`) stores a path, so it can name a .data file but not a built-in data asset.
 - Save as File picks the file name itself; there is no save dialog to choose one.
 
+## Placed objects are instances
+
+An object placed from a `.gameobject` is an instance of it. Its scene keeps the asset reference
+and what that instance changes, not a copy of the asset's components, so changing the asset
+changes every instance in every scene except where an instance overrides it. Each placed object
+is its own instance: overriding one doesn't touch the others.
+
+```json
+{
+    "name": "Torch",
+    "className": "Torch",
+    "entity": { "id": 7400000000000000271 },
+    "overrides": {
+        "components": {
+            "Transform": { "position": { "x": 3.0, "y": 3.35, "z": 32.0 } },
+            "Light": { "linear": 0.2 }
+        },
+        "added": [ { "type": "AudioSource", "data": { ... } } ],
+        "removed": [ "Collider" ]
+    },
+    "asset": "[assets]/GameObjects/Props/Torch.gameobject",
+    "assetUuid": "019821f8-...",
+    ...
+}
+```
+
+- Components are named by type, with `#n` for the n-th of a type after the first (`Light#1`).
+- An override names only the fields that differ from the asset. Vectors, colours and lists count
+  as one field. An instance with no overrides has `"overrides": {}`.
+- `added` holds components the instance has and the asset doesn't, whole; `removed` the ones the
+  asset has and the instance doesn't.
+- Script values (`properties`) were already linked to the asset this way.
+- Objects not placed from an asset keep their `"components"` as before. So does an instance whose
+  asset can't be read when the scene is saved. If the asset is missing when a scene loads, the
+  instance gets only its added components and a warning, and its overrides are kept for the next
+  save.
+
+`framework/placed_objects.hpp` does it on the JSON text cereal reads and writes, so it covers every
+component type, Wren ones too: `PlacedObjects::Compact` after `Scene::Save` and `SaveToString`
+(undo snapshots are compact too), `PlacedObjects::Expand` before `Scene::Load` and
+`LoadFromString`, in the game as in the editor. It renumbers cereal's polymorphic type and pointer
+ids to what cereal would have written. An asset's components are read once and re-read when the
+file changes. `--migrate-assets` converts scenes written before this; Dungeon's 15 scenes hold 306
+instances (most of their objects are placed by hand, not from assets). The self-test checks the overrides kept,
+an asset change reaching instances, added and removed components, the renumbering, and that every
+scene in the project expands and compacts back to itself.
+
+Not done yet: the Inspector doesn't mark overridden fields or offer "Revert to asset" per field, and
+a `.gameobject` made from another one still keeps its full components (assets aren't instances of
+each other).
+
 ## Asset Editor
 
 View > Asset Editor, or double-click a `.gameobject`, `.skeleton` or `.animation` in Assets (or "Open in Asset Editor" in the Inspector). Tabs like the Script Editor's, for watching an asset while you change it. The Inspector keeps the controls.
 
 - **Working copy.** While an asset is open in a tab, the Inspector edits the tab's copy. Nothing is written until Ctrl+S. The tab shows `*` until then, and has its own undo (Ctrl+Z / Ctrl+Y over the tab or the Inspector). Closing a changed tab asks first, and so does quitting.
 - **GameObject.** Shows the object's meshes in 3D with a studio light rig (key, fill and back), optionally its own Light, and its Animator's clips playing. Right-drag or Alt+drag orbits, middle-drag pans, the wheel zooms, F frames.
-- **Saving a .gameobject updates placed objects** (`PlacedObjects`), a three-way update per component field:
-  - A field an object still has as the asset had it gets the new value. A field the object set itself keeps its value.
-  - Vectors, colours and lists count as one field. Components the asset gained or lost aren't added or removed.
-  - The open scene is reloaded as one undo step. Other scenes that reference the asset are rewritten on disk.
-  - Turn it off with "Update placed objects on save".
+- **Saving a .gameobject changes every object placed from it**: scenes keep only their overrides (below), so other scenes get the change when they load. The open scene's instances are brought up to date at once (`PlacedObjects::SaveAsset`: overrides taken against the asset as it was, applied to it as it is now).
 - **Skeleton.** Bones drawn over a `.gameobject` that uses the skeleton, in bind pose. Click a joint (or pick one in the Inspector's bone tree) to add a socket, then move or rotate it with the gizmo or the Inspector. Sockets are saved in the `.skeleton`, and reimporting keeps them. In Wren: `animator.getSocketMatrix("name")` (a bone's name works too).
 - **Animation.** Plays on a `.gameobject` that uses the clip, or one using a skeleton imported from the same file. Falls back to bones only.
   - The timeline has transport, speed and loop controls, plus a draggable playhead.

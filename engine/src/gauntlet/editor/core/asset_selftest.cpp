@@ -14,7 +14,7 @@
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/framework/components/animator.hpp>
-#include "gauntlet/editor/core/placed_objects.hpp"
+#include <gauntlet/framework/placed_objects.hpp>
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
@@ -298,11 +298,11 @@ namespace
 		return Resource<T>::Save(a + ".json", original, header) && Resource<T>::Save(b + ".json", loaded, header) && Read(a + ".json") == Read(b + ".json");
 	}
 
-	// The Asset Editor's runtime side: sockets and events reach an Animator, and saving a
-	// .gameobject updates placed objects field by field.
+	// The Asset Editor's runtime side: sockets and events reach an Animator, and objects placed
+	// from a .gameobject are kept as asset + overrides, so they follow the asset.
 	void TestAnimatorAndPlacedObjects()
 	{
-		GAUNTLET_LOGI("Animator sockets and events, placed-object updates");
+		GAUNTLET_LOGI("Animator sockets and events, placed objects as asset + overrides");
 		List<Skeleton::Bone> bones(2);
 		bones[1].local.data[12] = 0.25f;
 		HashMap<String, SizeType> boneMap{ { "Root", 0 }, { "Spine", 1 } };
@@ -340,27 +340,95 @@ namespace
 		anim.OnRemoved();
 
 		auto light = [](const char* id, bool named, const char* intensity, const String& color) {
-			return String("{\"polymorphic_id\":") + id + (named ? ",\"polymorphic_name\":\"Light\"" : "") + ",\"ptr_wrapper\":{\"id\":" + id
+			return String("{\"polymorphic_id\":") + id + (named ? ",\"polymorphic_name\":\"Light\"" : "") + ",\"ptr_wrapper\":{\"id\":2147483649"
 				+ ",\"data\":{\"intensity\":" + intensity + ",\"color\":" + color + ",\"range\":5.0}}}";
 		};
 		const String white = "{\"x\":1.0,\"y\":1.0,\"z\":1.0}", red = "{\"x\":1.0,\"y\":0.0,\"z\":0.0}", green = "{\"x\":0.0,\"y\":1.0,\"z\":0.0}";
-		const String transform = "{\"polymorphic_id\":2147483649,\"polymorphic_name\":\"Transform\",\"ptr_wrapper\":{\"id\":2147483649,\"data\":{\"position\":{\"x\":4.0,\"y\":0.0,\"z\":0.0}}}}";
-		const String base = "{\"gameobject\":{\"name\":\"L\",\"className\":\"L\",\"components\":[" + light("2147483649", true, "1.0", white) + "]}}";
-		const String updated = "{\"gameobject\":{\"name\":\"L\",\"className\":\"L\",\"components\":[" + light("2147483649", true, "2.0", red) + "]}}";
-		String scene = "{\"scene\":{\"gameObjects\":["
-			"{\"name\":\"a\",\"className\":\"L\",\"asset\":\"[assets]/L.gameobject\",\"components\":[" + transform + "," + light("2147483650", true, "1.0", green) + "]},"
-			"{\"name\":\"b\",\"className\":\"L\",\"asset\":\"[assets]/L.gameobject\",\"components\":[" + light("2147483650", false, "3.0", white) + "]},"
-			"{\"name\":\"c\",\"className\":\"L\",\"asset\":\"[assets]/Other.gameobject\",\"components\":[" + light("2147483650", false, "1.0", white) + "]}]}}";
-		const PlacedObjects::Result result = PlacedObjects::UpdateText(scene, "[assets]/L.gameobject", base, updated);
-		const JsonDocument doc = JsonDocument::Parse(scene);
-		const JsonValue objs = doc.Root()["scene"]["gameObjects"];
-		auto data = [&](SizeType o, SizeType c) { return objs.At(o)["components"].At(c)["ptr_wrapper"]["data"]; };
-		Check(result.objects == 2 && result.fields == 2, "two placed objects get one field each");
-		Check(data(0, 1)["intensity"].GetNumber() == 2.0 && data(0, 1)["color"]["y"].GetNumber() == 1.0, "a value the object kept takes the asset's new one; its own colour stays");
-		Check(data(1, 0)["intensity"].GetNumber() == 3.0 && data(1, 0)["color"]["y"].GetNumber() == 0.0, "its own intensity stays; the colour it kept follows the asset");
-		Check(data(2, 0)["intensity"].GetNumber() == 1.0 && data(0, 0)["position"]["x"].GetNumber() == 4.0, "objects from other assets and other components are left alone");
-		String unchanged = scene;
-		Check(PlacedObjects::UpdateText(unchanged, "[assets]/L.gameobject", updated, updated).fields == 0 && unchanged == scene, "no change to the asset changes nothing");
+		auto transform = [](const char* id, bool named) {
+			return String("{\"polymorphic_id\":") + id + (named ? ",\"polymorphic_name\":\"Transform\"" : "") + ",\"ptr_wrapper\":{\"id\":2147483649"
+				+ ",\"data\":{\"position\":{\"x\":4.0,\"y\":0.0,\"z\":0.0}}}}";
+		};
+		const String assetPath = ROOT + "/L.gameobject";
+		auto asset = [&](const char* intensity, const String& color) {
+			Write(assetPath, "{\"meta\":{\"type\":\"GameObject\"},\"gameobject\":{\"name\":\"L\",\"className\":\"L\",\"components\":[" + light("2147483649", true, intensity, color) + "]}}");
+			PlacedObjects::InvalidateAsset(assetPath);
+		};
+		asset("1.0", white);
+		auto object = [&](const char* name, const char* assetFile, const String& components) {
+			return String("{\"name\":\"") + name + "\",\"className\":\"L\",\"entity\":{\"id\":1},\"components\":[" + components + "],\"asset\":\"" + assetFile + "\",\"properties\":[]}";
+		};
+		const String L = assetPath, other = ROOT + "/Missing.gameobject";
+		const String scene = "{\"scene\":{\"gameObjects\":["
+			+ object("a", L.c_str(), transform("2147483649", true) + "," + light("2147483650", true, "1.0", green)) + ","
+			+ object("b", L.c_str(), light("2", false, "3.0", white)) + ","
+			+ object("c", other.c_str(), light("2", false, "1.0", white)) + ","
+			+ object("d", L.c_str(), light("2", false, "1.0", white)) + ","
+			+ object("e", L.c_str(), transform("1", false)) + ","
+			+ object("f", "", light("2", false, "1.0", white)) + "]}}";
+
+		PlacedObjects::Stats stats;
+		const String compact = PlacedObjects::Compact(scene, &stats);
+		const JsonDocument cdoc = JsonDocument::Parse(compact);
+		const JsonValue cobjs = cdoc.Root()["scene"]["gameObjects"];
+		auto overrides = [&](SizeType o) { return cobjs.At(o)["overrides"]; };
+		Check(stats.instances == 4 && stats.missing == 1, "a scene keeps the objects placed from an asset as asset + overrides");
+		Check(!cobjs.At(0)["components"].Exists() && overrides(0)["components"]["Light"]["color"]["y"].GetNumber() == 1.0
+			&& !overrides(0)["components"]["Light"]["intensity"].Exists() && overrides(0)["added"].At(0)["type"].GetString() == "Transform",
+			"an override holds only the values that differ from the asset, and the components it added");
+		Check(overrides(1)["components"]["Light"]["intensity"].GetNumber() == 3.0 && !overrides(1)["components"]["Light"]["color"].Exists(), "another instance keeps its own overrides");
+		Check(overrides(3).IsObject() && !overrides(3)["components"].Exists() && !overrides(3)["added"].Exists(), "an instance like its asset overrides nothing");
+		Check(overrides(4)["removed"].At(0).GetString() == "Light", "a component an instance lacks is listed as removed");
+		Check(cobjs.At(2)["components"].IsArray() && cobjs.At(5)["components"].IsArray(), "objects whose asset is missing, or with none, keep their components");
+		Check(compact.find("\"polymorphic_name\": \"Light\"") != String::npos && compact.find("polymorphic_name") == compact.rfind("polymorphic_name")
+			&& compact.find("\"id\": 2147483650") != String::npos && compact.find("\"id\": 2147483651") == String::npos,
+			"what's left is numbered again: a type named where it first appears, pointers counted");
+
+		auto light0 = [](const JsonValue& objs, SizeType o) {
+			const JsonValue comps = objs.At(o)["components"];
+			for (SizeType i = 0; i < comps.Size(); ++i)
+				if (comps.At(i)["ptr_wrapper"]["data"]["intensity"].Exists())
+					return comps.At(i)["ptr_wrapper"]["data"];
+			return JsonValue();
+		};
+		{
+			const String expanded = PlacedObjects::Expand(compact);
+			const JsonDocument edoc = JsonDocument::Parse(expanded);
+			const JsonValue objs = edoc.Root()["scene"]["gameObjects"];
+			Check(light0(objs, 0)["intensity"].GetNumber() == 1.0 && light0(objs, 0)["color"]["y"].GetNumber() == 1.0 && objs.At(0)["components"].Size() == 2
+				&& light0(objs, 1)["intensity"].GetNumber() == 3.0 && objs.At(4)["components"].Size() == 1, "loading puts each instance back as it was saved");
+			Check(PlacedObjects::Compact(expanded) == compact, "compacting what loading gives is the same scene");
+			SizeType names = 0, pos = 0;
+			while ((pos = expanded.find("polymorphic_name", pos)) != String::npos) { names++; pos++; }
+			Check(names == 2 && expanded.find("\"id\": 2147483655") != String::npos && expanded.find("\"id\": 2147483656") == String::npos,
+				"types and pointers are numbered as cereal numbers them");
+		}
+
+		asset("2.0", red);
+		{
+			const JsonDocument edoc = JsonDocument::Parse(PlacedObjects::Expand(compact));
+			const JsonValue objs = edoc.Root()["scene"]["gameObjects"];
+			Check(light0(objs, 0)["intensity"].GetNumber() == 2.0 && light0(objs, 0)["color"]["y"].GetNumber() == 1.0,
+				"changing the asset changes its instances: a value an instance doesn't override follows the asset");
+			Check(light0(objs, 1)["intensity"].GetNumber() == 3.0 && light0(objs, 1)["color"]["y"].GetNumber() == 0.0, "an override stays over the asset's new value");
+			Check(light0(objs, 3)["intensity"].GetNumber() == 2.0 && light0(objs, 3)["color"]["x"].GetNumber() == 1.0, "an instance that overrides nothing is the asset as it is now");
+		}
+		fs::remove(Full(assetPath));
+		PlacedObjects::InvalidateAsset(assetPath);
+
+		// The project's own scenes: what loading makes of each, compacted, is the file again.
+		SizeType scenes = 0, stable = 0, instances = 0;
+		AssetRegistry::ForEach([&](const AssetRecord& rec)
+		{
+			if (rec.path.size() < 6 || rec.path.compare(rec.path.size() - 6, 6, ".scene") != 0)
+				return;
+			const String text = Read(rec.path);
+			PlacedObjects::Stats stats;
+			const String expanded = PlacedObjects::Expand(text, &stats);
+			scenes++;
+			instances += stats.instances;
+			stable += stats.missing == 0 && PlacedObjects::Compact(expanded) == PlacedObjects::Compact(text) ? 1 : 0;
+		});
+		Check(stable == scenes, "each of the project's " + std::to_string(scenes) + " scenes (" + std::to_string(instances) + " instances) expands and compacts back to itself");
 	}
 
 	void TestFormats()

@@ -14,6 +14,7 @@
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/inspector.hpp>
 
+#include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/gameobject.hpp>
 #include <gauntlet/framework/resources/data_asset.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
@@ -1387,15 +1388,14 @@ static void InspectGameObjectAsset(const String& path)
 		const String text = GameObjectData::ToText(data);
 		if (text != g_selectedAssetSaved || g_selectedAssetEdited)
 		{
-			GameObjectData::Save(path, data);
-			GameObject::InvalidateAsset(path);
+			PlacedObjects::SaveAsset(path, [&] { GameObjectData::Save(path, data); });
 			g_selectedAssetSaved = text;
 			g_selectedAssetEdited = false;
 		}
 	}
 
 	ImGui::Spacing();
-	ImGui::TextWrapped("Objects placed from now on start like this. Ones already placed keep their components and get script values they didn't set themselves.");
+	ImGui::TextWrapped("Every object placed from this asset gets these values, except the ones it overrides in its scene.");
 	ImGui::TextDisabled("Drag it into the Scene view to place one.");
 }
 

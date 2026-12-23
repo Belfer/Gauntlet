@@ -3,7 +3,6 @@
 #include "gauntlet/editor/core/assets.hpp"
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/core/preview_viewport.hpp"
-#include "gauntlet/editor/core/placed_objects.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/json.hpp>
@@ -11,6 +10,7 @@
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/core/time.hpp>
 #include <gauntlet/engine/core/ecs.hpp>
+#include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/gameobject.hpp>
 #include <gauntlet/framework/components/transform.hpp>
 #include <gauntlet/framework/components/mesh_filter.hpp>
@@ -388,12 +388,11 @@ namespace
 	{
 	public:
 		GameObjectData data;
-		String savedObject;		// the object as last saved (ToText), the base of the three-way update
+		String savedObject;		// the object as last saved (ToText)
 		String savedInline;		// its built-in resources as last saved
 		PreviewSubject preview;
 		String previewOf;		// the snapshot the preview was made from
 		bool playing = true;
-		bool updatePlaced = true;
 
 		const char* Icon() const override { return ICON_FA_CUBE; }
 
@@ -415,21 +414,12 @@ namespace
 
 		bool Write() override
 		{
-			GameObjectData::Save(path, data);
-			GameObject::InvalidateAsset(path);
+			// Scenes keep only what their instances change, so every scene gets the new values
+			// when it loads; the open one is brought up to date now.
+			const SizeType placed = PlacedObjects::SaveAsset(path, [this] { GameObjectData::Save(path, data); });
 			const String now = GameObjectData::ToText(data);
-			if (updatePlaced && now != savedObject)
-			{
-				List<String> scenes;
-				const PlacedObjects::Result open = PlacedObjects::UpdateOpenScene(path, savedObject, now);
-				const PlacedObjects::Result files = PlacedObjects::UpdateSceneFiles(path, savedObject, now, &scenes);
-				const SizeType objects = open.objects + files.objects;
-				if (objects > 0)
-					SetStatus("Saved. Updated " + std::to_string(objects) + (objects == 1 ? " placed object" : " placed objects")
-						+ (scenes.empty() ? String() : " (" + std::to_string(scenes.size()) + (scenes.size() == 1 ? " other scene)" : " other scenes)")));
-				else
-					SetStatus("Saved. No placed object still had the old values.");
-			}
+			if (placed > 0)
+				SetStatus("Saved. " + std::to_string(placed) + (placed == 1 ? " object" : " objects") + " in the open scene updated.");
 			else
 				SetStatus("Saved.");
 			savedObject = now;
@@ -534,9 +524,7 @@ namespace
 		{
 			InspectorView::InspectGameObject(data, path, nullptr);
 			ImGui::Spacing();
-			ImGui::Checkbox("Update placed objects on save", &updatePlaced);
-			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Objects already placed from this asset get each changed value they\nstill have as it was. Values they set themselves stay.\nThe open scene updates as one undo step; other scenes are saved.");
+			ImGui::TextDisabled("Saving changes every object placed from this asset,\nexcept the values an object overrides in its scene.");
 		}
 	};
 
