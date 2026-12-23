@@ -182,6 +182,7 @@ class Cheats {
             ["gold", "[amount] [player]", "add gold (100), to the first player or another: gold 50 2"],
             ["potions", "[amount]", "add potions (3)"],
             ["killall", "", "destroy every skeleton in the level"],
+            ["plunge", "[skeleton]", "drop the hero, or the nearest skeleton, below the world (the death plane)"],
             ["aerie", "", "go to the demigod's arena, the true final fight"],
             ["elite", "[trait]", "make a skeleton an elite: hasted, vampiric, splitting or warded"],
             ["variants", "[count]", "swap skeletons for variants: shieldbearer, necromancer, archer, bomber (1)"],
@@ -257,6 +258,25 @@ class Cheats {
             var n = args.count > 0 ? Num.fromString(args[0]) : 3
             if (n == null) return say("amount must be a number", bad)
             addPotions(n)
+        } else if (cmd == "plunge") {
+            var p = GameState.player
+            if (p == null) return say("no hero in this level", bad)
+            var who = p
+            if (args.count > 0) {
+                who = null
+                var best = 1e9
+                for (e in GameState.enemies) {
+                    var m = (e.transform.position - p.transform.position).magnitude
+                    if (e.health > 0 && m < best) {
+                        best = m
+                        who = e
+                    }
+                }
+                if (who == null) return say("no skeleton standing", bad)
+            }
+            var at = who.transform.position
+            who.transform.position = Vec3.new(at.x, -20, at.z)
+            say("dropped below the world", good)
         } else if (cmd == "killall") {
             var n = 0
             for (e in GameState.enemies.toList) {

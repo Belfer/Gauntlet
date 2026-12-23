@@ -1118,8 +1118,8 @@ class SkeletonNecromancer is SkeletonMage {
 }
 
 // A crossbow in place of a staff: it keeps farther off than a mage and looses a slow, heavy bolt
-// that no blade can turn back and no shield stops (Projectile.reflectable): only a dodge or a
-// wall does. Waves.variants swaps a mage for one now and then.
+// that no blade can turn back (Projectile.reflectable): a raised shield, a guard, a field, a
+// dodge or a wall stops it. Waves.variants swaps a mage for one now and then.
 class SkeletonArcher is SkeletonMage {
     construct new(data) {
         super(data)

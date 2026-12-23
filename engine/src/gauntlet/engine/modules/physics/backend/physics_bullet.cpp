@@ -865,7 +865,10 @@ PhysicsHandle Physics::CreateCharacterController(const CharacterControllerInfo& 
     PackID(characterController_impl.ghostObject, info.id);
 
     characterController_impl.characterController = new btKinematicCharacterController(characterController_impl.ghostObject, characterController_impl.collisionShape, info.stepHeight, ConvertVec3(info.up));
-    characterController_impl.characterController->setUseGhostSweepTest(true);
+    // Sweeps against the world, not only what the ghost already overlaps: a long step (a dodge, a
+    // slow frame) that starts clear of a thin collider such as a gate leaf still finds it, rather
+    // than ending inside it and being pushed out the far side.
+    characterController_impl.characterController->setUseGhostSweepTest(false);
     
     g_dynamicsWorld->addCollisionObject(characterController_impl.ghostObject, info.collisionGroup, info.collisionMask);
     g_dynamicsWorld->addAction(characterController_impl.characterController);

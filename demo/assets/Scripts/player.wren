@@ -77,14 +77,9 @@ class Player is Character {
     // Whether right mouse went down this frame.
     altPressed { _altPressed == true }
 
-    // A heavy crossbow bolt (a skeleton archer's): no shield, guard or bubble stops it, but a
-    // dodge still does.
-    getHitThrough(dir, dmg) {
-        _through = true
-        var hurt = getHit(dir, dmg)
-        _through = false
-        return hurt
-    }
+    // A heavy crossbow bolt (a skeleton archer's): no blade knocks it back (Projectile.reflectable),
+    // but a raised shield, a guard or a field stops it like any blow, and a dodge slips it.
+    getHitThrough(dir, dmg) { getHit(dir, dmg) }
 
     // A fall into an open grate (Grate in deep.wren): no shield, guard or dodge stops it.
     fall(dmg) {
@@ -96,7 +91,7 @@ class Player is Character {
 
     getHit(dir, dmg) {
         if (puppet) return false
-        if (_falling != true && _through != true && blocks(dir)) return false
+        if (_falling != true && blocks(dir)) return false
         if (GameState.god && state != PlayerState.dead) {
             flash()
             Fx.number(transform.position, "immune", Vec3.new(1, 0.85, 0.4))
@@ -691,6 +686,15 @@ class Player is Character {
         GameState.acting = _member
         leash()
         super.update()
+        // The death plane (Character.deathPlane): a hero who falls off the world is lost at once
+        // rather than stuck falling; with god mode on, they are set back at the level's start.
+        if (health > 0 && !isDown && transform.position.y < Character.deathPlane) {
+            if (GameState.god) {
+                transform.position = GameState.spawn[0]
+            } else {
+                fall(99999)
+            }
+        }
 
         if (_member.furious) {
             _member.furyTime = Math.max(0, _member.furyTime - Time.deltaTime)

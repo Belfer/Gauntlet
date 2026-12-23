@@ -8,6 +8,10 @@ class Character is GameObject {
     // A base for other game objects: not listed in the editor's Add menu.
     static isAbstract { true }
 
+    // Below this height a character has fallen off the world: the lowest floor of any level
+    // sits above y = -5, so this never catches one still on solid ground.
+    static deathPlane { -12 }
+
     construct new(data) {
         super(data)
 

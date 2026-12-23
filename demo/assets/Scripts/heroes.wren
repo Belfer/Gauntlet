@@ -41,6 +41,8 @@ class Barbarian is Player {
 
     onStateChange(oldState, newState) {
         super.onStateChange(oldState, newState)
+        // A blow or a fall that knocks the barbarian out of the block cuts a bash short.
+        if (oldState == PlayerState.block) _bashing = false
 
         if (newState == PlayerState.attack) {
             _stick = pickTarget()
@@ -241,8 +243,85 @@ class Barbarian is Player {
     // How fast the barbarian walks behind the shield, as a share of running.
     blockMoveScale { 0.4 }
 
+    // How hard a shield bash throws enemies back, and how far in front it reaches.
+    bashPush { 15 }
+    bashReach { 2.4 }
+    bashSpeed { 1.5 }
+
+    // An attack behind the shield bashes with it: enemies close in front are thrown back,
+    // unhurt. The shield stays up throughout, and an attack pressed during the bash goes
+    // straight on to the combo's second swing, as if the bash had been its first.
+    startBash() {
+        _bashing = true
+        _bashTime = 0
+        _bashHit = false
+        _queued = false
+        move = Vec3.new(0, 0, 0)
+        Sfx.at("whoosh", transform.position, 0.6, 0.8)
+    }
+
+    update_bash() {
+        animator.speed = bashSpeed
+        animator.looping = false
+        animator.current = block_attack_anim
+        deflectSpells()
+
+        _bashTime = _bashTime + Time.deltaTime
+        var t = _bashTime * bashSpeed / animator.duration(block_attack_anim)
+        // A short shove forward behind the shield.
+        if (t < 0.35) {
+            move = aimDirection
+            moveSpeed = 5 * (1 - t / 0.35)
+        } else {
+            move = Vec3.new(0, 0, 0)
+        }
+
+        if (!_bashHit && t > 0.3) {
+            _bashHit = true
+            var fwd = forward
+            var any = false
+            for (e in GameState.enemies) {
+                if (e.health > 0 && e.controller != null) {
+                    var d = e.transform.position - transform.position
+                    d.y = 0
+                    var m = d.magnitude
+                    if (m < bashReach && m > 0.01 && Vec3.dot(d / m, fwd) > 0.2) {
+                        e.controller.applyImpulse(d / m * bashPush)
+                        any = true
+                    }
+                }
+            }
+            var c = shield.transform.position
+            Sfx.at("block", c, any ? 0.9 : 0.5, 0.7)
+            if (any) {
+                Fx.sparks(c, fwd)
+                Fx.dust(transform.position + fwd * 1.2)
+                Fx.hitStop(0.05)
+                Fx.shake(0.12)
+                member.rumble(0.4, 0.5, 0.15)
+            }
+        }
+
+        if (attacked) _queued = true
+        if (_queued && (t > 0.55 || animator.hasEnded)) {
+            _bashing = false
+            _blocked = false
+            _combo = 1
+            state = PlayerState.attack
+        } else if (animator.hasEnded) {
+            _bashing = false
+            moveSpeed = runSpeed
+            if (!altHeld) {
+                _blocked = false
+                state = PlayerState.idle
+            }
+        }
+    }
+
     update_block() {
         faceAim()
+        if (_bashing == true) return update_bash()
+        if (attacked) return startBash()
         // Shield up, still walking: slowly, facing the cursor.
         if (move.sqrMagnitude > 0) {
             move = screenMove

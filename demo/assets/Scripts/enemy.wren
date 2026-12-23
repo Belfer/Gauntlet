@@ -176,6 +176,12 @@ class Enemy is Character {
     update() {
         super.update()
         if (puppet) return
+        // The death plane: one that falls off the world (a stair with no rail) dies at once
+        // rather than tumbling forever where no blade can reach it.
+        if (health > 0 && transform.position.y < Character.deathPlane) {
+            getHit(Vec3.new(0, 0, 0), 99999)
+            return
+        }
 
         if (_blind != null && _blind > 0) _blind = _blind - Time.deltaTime
         // The hero can be swapped on the start screen: drop a target that is gone.
