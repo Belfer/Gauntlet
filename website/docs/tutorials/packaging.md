@@ -3,7 +3,7 @@ title: Packaging your game
 sidebar_label: Packaging
 ---
 
-Packaging copies the player, your project file and your assets into one folder that runs on its own. You don't need a compiler: the editor ships with the player it packages.
+Packaging puts the player, your project file and your assets into one folder that runs on its own. The assets are compressed into a pack file. You don't need a compiler: the editor ships with the player it packages.
 
 ## From the editor
 
@@ -15,16 +15,17 @@ Packaging copies the player, your project file and your assets into one folder t
    |---|---|
    | Output folder | Where the package goes. It starts as the project's `package/` folder. |
    | Leave out | Asset files to leave out, separated by `;`. It starts as `*.fbx;*.png`. |
+   | Pack assets | Compresses the assets into `paks/base.gpak` (on by default). Off copies them as loose files into `assets/`, which is handy for checking what a package holds. |
    | Also make a .zip | Zips the package as well. |
 
    The panel shows the folder it will make, and the zip.
-4. Click **Package**. A progress bar shows each file as it's copied.
+4. Click **Package**. A progress bar shows each file as it's cooked and compressed.
 
-When it's done the panel says how many files it copied, how big the package is, and how many files it left out. **Show in folder** opens the output folder. **Run it** starts the packaged game (Windows only).
+When it's done the panel says how many assets it packed, how much smaller they got, how many came from the cook cache, and how many files it left out. **Show in folder** opens the output folder. **Run it** starts the packaged game (Windows only).
 
 Packaging is off while the game is playing. Stop it first.
 
-The output folder and the zip choice are your own editor settings. **Leave out** is the project setting **Package Exclude**, saved in the `.project` file, so everyone packaging the project, and the CMake packaging below, uses the same list.
+The output folder, Pack assets and the zip choice are your own editor settings. **Leave out** is the project setting **Package Exclude**, saved in the `.project` file, so everyone packaging the project, and the CMake packaging below, uses the same list.
 
 :::caution
 A Debug build of the editor packages a Debug player, and the panel warns you. Use a release download, or a Release build, for packages you share.
@@ -39,14 +40,28 @@ package/
   MyGame/
     MyGame.exe         the player, renamed after the title
     MyGame.project     the project file, with its settings
-    assets/            everything in assets/ except the Leave out patterns
-    *.dll              the Microsoft C++ runtime (Windows)
+    paks/base.gpak     everything in assets/ except the Leave out patterns, compressed
+    *.dll              SDL and the Microsoft C++ runtime (Windows)
   MyGame.zip
 ```
 
 On Linux the player has no extension, there are no DLLs, and the archive is `MyGame.tar.gz`.
 
 Characters that can't be in a file name (`< > : " / \ | ? *`) are replaced with `_` in the executable's name.
+
+With **Pack assets** off there is an `assets/` folder in place of `paks/`.
+
+### The pack
+
+`base.gpak` holds each asset as its own compressed blob (zstd), so the game reads only the files it loads and never unpacks the whole thing. Files that are already compressed, such as `.ogg` sounds, are stored as they are. Gilded Sin's 204 MB of assets pack into 23 MB.
+
+Compressing takes the most time, so the compressed blobs are kept in the project's `user/cook_cache/` folder, keyed by each file's contents. Packaging again only compresses the files that changed: Gilded Sin packages in about 15 seconds the first time and a few seconds after. The folder can be deleted at any time.
+
+To see what a pack holds, and check that every file in it is intact:
+
+```sh
+GauntletEditor --pak-list path/to/MyGame/paks/base.gpak --verify
+```
 
 ### Leaving files out
 
@@ -62,7 +77,7 @@ On Windows, the zip is made with `tar.exe`, which comes with Windows 10 and late
 
 ## Running a packaged game
 
-Double-click the executable. The player looks next to itself: when it finds an `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**.
+Double-click the executable. The player looks next to itself: when it finds a `paks/` or `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**. It reads every `.gpak` in `paks/`; with both folders, files in a pack come first.
 
 The packaged game keeps its own files per user, never in its folder:
 
@@ -81,9 +96,10 @@ The editor can package from the command line, for scripts and build machines:
 ```sh
 GauntletEditor "path/to/My Game.project" --package path/to/output
 GauntletEditor "path/to/My Game.project" --package path/to/output --no-zip
+GauntletEditor "path/to/My Game.project" --package path/to/output --loose
 ```
 
-It starts the engine, does what the **Package** button does using the project's **Package Exclude**, and exits without opening the editor's panels. The exit code is 0 when it worked and 1 when it didn't; the reason is in the project's `user/log.txt`. The engine still opens a window while it works, so it needs a desktop session with OpenGL ES 3.0 or newer. See the [command line reference](../reference/command-line.md).
+It does what the **Package** button does using the project's **Package Exclude**, and exits. `--loose` copies the assets as files instead of packing them. The exit code is 0 when it worked and 1 when it didn't, with the reason printed. It opens no window and needs no graphics driver, so it runs on build servers. See the [command line reference](../reference/command-line.md).
 
 ## With CMake
 
@@ -94,7 +110,7 @@ cmake --workflow --preset package          # Windows
 cmake --workflow --preset package-linux    # Linux
 ```
 
-This configures and builds Release, then zips the game into `out/package/<Title>-<version>-<platform>.zip` (`win64` or `linux`). It packages the project named in the top-level `CMakeLists.txt`, which is the Gilded Sin sample. It reads the Title and Package Exclude from that project's `.project` file, so the result matches the editor's.
+This configures and builds Release, then zips the game, with its assets as loose files, into `out/package/<Title>-<version>-<platform>.zip` (`win64` or `linux`). It packages the project named in the top-level `CMakeLists.txt`, which is the Gilded Sin sample. It reads the Title and Package Exclude from that project's `.project` file, so the result matches the editor's.
 
 To install the game into a folder instead of zipping it:
 

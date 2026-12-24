@@ -9,6 +9,7 @@ struct PackageOptions
 {
 	String outputDir;   // the package goes in <outputDir>/<Title>
 	bool zip = true;    // also write <outputDir>/<Title>.zip
+	bool pack = true;   // assets go in paks/base.gpak; off: copied as loose files into assets/
 };
 
 enum struct PackageState

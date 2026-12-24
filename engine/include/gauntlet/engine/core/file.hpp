@@ -94,6 +94,9 @@ public:
 	// Whether the folder on disk is searched after a root's mounts (on by default).
 	static void SetLooseFiles(const String& root, bool enabled);
 	static bool HasMounts();
+	// Mounts every .gpak in a folder on root: base.gpak lowest, the others above it by name.
+	// Returns how many mounted. A packaged game does this for paks/ at start.
+	static int MountPacks(const String& folder, const String& root);
 
 private:
 	friend class Runtime;

@@ -57,3 +57,6 @@
 [submodule "engine/extern/recastnavigation"]
 	path = engine/extern/recastnavigation
 	url = https://github.com/recastnavigation/recastnavigation.git
+[submodule "engine/extern/zstd"]
+	path = engine/extern/zstd
+	url = https://github.com/facebook/zstd.git

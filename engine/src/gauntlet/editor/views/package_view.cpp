@@ -60,6 +60,7 @@ void PackageView::Present(bool& show)
 	String& excludes = Data::GetString("Package Exclude", "*.fbx;*.png", DataTarget::GAME);
 	String& outputDir = Data::GetString("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR);
 	bool& zip = Data::GetBool("Package Zip", true, DataTarget::EDITOR);
+	bool& pack = Data::GetBool("Package Pack Assets", true, DataTarget::EDITOR);
 
 	ImGui::BeginDisabled(running);
 	ImGui::PushItemWidth(360);
@@ -68,6 +69,9 @@ void PackageView::Present(bool& show)
 	ImGui::PopItemWidth();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 		ImGui::SetTooltip("Source files the game doesn't load, separated by ';'.\nSaved in the project settings (the .project file).");
+	ImGui::Checkbox("Pack assets", &pack);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("Compress the assets into paks/base.gpak (each file on its own, so loading reads only what it needs).\nOff: copy them as loose files into assets/, for debugging a package.\nCompressed files are kept in the project's user/cook_cache, so packaging again only redoes what changed.");
 	ImGui::Checkbox("Also make a .zip", &zip);
 	ImGui::EndDisabled();
 
@@ -88,6 +92,7 @@ void PackageView::Present(bool& show)
 		PackageOptions options;
 		options.outputDir = outputDir;
 		options.zip = zip;
+		options.pack = pack;
 		Packager::Start(options);
 	}
 	ImGui::EndDisabled();

@@ -109,23 +109,19 @@ jobs:
             mv "$stage/g.exe" "dist/Gauntlet-${VERSION:-dev}-windows-x64-setup.exe"
           fi
 
-          # The Gilded Sin game, packaged the way File > Package Game does it (packager.cpp): the
-          # player renamed to the game's title, its libraries, the project file and the assets
-          # minus the project's "Package Exclude" patterns (*.fbx, *.png).
+          # The Gilded Sin game, packaged by the installed editor exactly as File > Package Game
+          # does it (packager.cpp), without a window: the player renamed to the game's title, its
+          # libraries, the project file and the assets cooked into paks/base.gpak, minus the
+          # project's "Package Exclude" patterns (*.fbx, *.png).
           game="GildedSin-${VERSION:-dev}-${PLATFORM}"
           gdir="dist/$game/GildedSin"
-          mkdir -p "$gdir"
-          if [ -f "$out/Gauntlet.exe" ]; then
-            cp "$out/Gauntlet.exe" "$gdir/GildedSin.exe"
-            cp "$out"/*.dll "$gdir/"
-          else
-            cp "$out/Gauntlet" "$gdir/GildedSin"
-            chmod +x "$gdir/GildedSin"
-            find "$out" -maxdepth 1 -name '*.so*' -exec cp -P {} "$gdir/" \;
-          fi
-          cp "$out/samples/GildedSin/GildedSin.project" "$gdir/GildedSin.project"
-          cp -r "$out/samples/GildedSin/assets" "$gdir/assets"
-          find "$gdir/assets" \( -iname '*.fbx' -o -iname '*.png' \) -delete
+          "$editor" "$out/samples/GildedSin/GildedSin.project" --package "dist/$game" --no-zip
+          if [ ! -f "$gdir/paks/base.gpak" ]; then echo "::error::The game wasn't packed"; exit 1; fi
+          "$editor" --pak-list "$gdir/paks/base.gpak" --verify | tail -1
+          # Packaging leaves the registry and cook caches in the sample's user/; not for the editor zip.
+          rm -rf "$out/samples/GildedSin/user"
+          # Linux builds SDL2_net from source: its library ships next to the player.
+          find "$out" -maxdepth 1 -name '*.so*' -exec cp -P {} "$gdir/" \;
           cp "$out/LICENSE.txt" "$gdir/LICENSE.txt"
           printf 'Gilded Sin %s\n\nMade with the Gauntlet engine, Copyright (c) Conor Damery.\nhttps://belfer.github.io/Gauntlet/gilded-sin\n\nArt: KayKit by Kay Lousberg (CC0). Sounds: Kenney (CC0). Fonts: Apache 2.0.\n' "${VERSION:-dev}" > "$gdir/README.txt"
           find "$gdir" -maxdepth 1 | sort

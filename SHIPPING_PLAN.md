@@ -197,6 +197,18 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   registry scan stay on disk. The self-test mounts the whole of Gilded Sin in memory, turns loose
   files off and loads all 1,647 shipped files (359 meshes, 766 clips, 271 materials, 14 shaders,
   ...); Gilded Sin runs clean from the project and as a package.
+- **Step 2, packs: done.** `.gpak` format 1 as above (header, 16-byte aligned blobs, zstd-compressed
+  table with paths and FNV-1a content hashes; encryption flags reserved). `PackMount` reads it
+  (thread-safe, folders indexed at open); `PackWriter` cooks (identity for now) and compresses on
+  worker threads, storing a blob raw when zstd saves under 5% or the file is already compressed
+  (.ogg). The cook cache is `<project>/user/cook_cache/`, keyed by content hash, zstd level and
+  `COOK_VERSION`. The packager writes `paks/base.gpak` with `registry.json` inside ("Pack assets",
+  on by default; `--loose` for the old folder). The player mounts every `paks/*.gpak` (base lowest,
+  others above it by name) and turns loose files off when there's no `assets/`.
+  `--package` now runs without a window or GPU, so CI uses it; `--pak-list <pak> [--verify]`.
+  Gilded Sin: 204 MB of assets in a 23 MB pack (animations 123 → 15 MB, meshes 25 → 5 MB), 16 s
+  cold, 1–3 s from the cache; the packed game loads as fast as loose files.
+  Not covered yet: the CMake `--component game` install still ships loose assets.
 
 ## Decisions
 

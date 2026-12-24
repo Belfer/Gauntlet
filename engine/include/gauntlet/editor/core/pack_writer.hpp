@@ -1,0 +1,44 @@
+#pragma once
+
+#include <gauntlet/engine/core/pack.hpp>
+#include <gauntlet/engine/containers/list.hpp>
+#include <gauntlet/engine/containers/string.hpp>
+
+#include <atomic>
+#include <functional>
+
+// Writes a .gpak (see pack.hpp) from files on disk. Each file is cooked (today: as it is; textures
+// and meshes get their own cookers later) and compressed on worker threads. Cooked, compressed
+// blobs are kept in a cook cache keyed by the file's content, the settings and the cooker
+// version, so packaging again only redoes what changed.
+struct PackInput
+{
+	String relative;	// path in the pack, e.g. Models/Rogue.mesh
+	String source;		// file on disk
+};
+
+struct PackWriteOptions
+{
+	int level = 19;		// zstd level
+	String cacheDir;	// empty: no cook cache
+	std::function<void(float progress, const String& status)> progress;	// called from worker threads
+};
+
+struct PackWriteResult
+{
+	SizeType files = 0;
+	u64 rawBytes = 0;
+	u64 storedBytes = 0;	// the pack file's size
+	SizeType cached = 0;	// blobs taken from the cook cache
+	SizeType stored = 0;	// blobs kept uncompressed (zstd didn't help)
+	String error;
+};
+
+namespace PackWriter
+{
+	// The cooker's version: part of every cache key, so changing how files are cooked or
+	// compressed invalidates the cache. Bump it with any such change.
+	constexpr u32 COOK_VERSION = 1;
+
+	bool Write(const String& packPath, const List<PackInput>& inputs, const PackWriteOptions& options, PackWriteResult& result);
+}

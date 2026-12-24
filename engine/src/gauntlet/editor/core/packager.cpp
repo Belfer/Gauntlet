@@ -1,4 +1,5 @@
 #include "gauntlet/editor/core/packager.hpp"
+#include "gauntlet/editor/core/pack_writer.hpp"
 
 #include <gauntlet/engine/core/asset_header.hpp>
 #include <gauntlet/engine/core/asset_registry.hpp>
@@ -118,7 +119,7 @@ namespace
 	}
 
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
-		String assetsDir, String projectFile, String registryFile)
+		String assetsDir, String projectFile, String registryFile, String cacheDir)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -165,6 +166,7 @@ namespace
 					copies.push_back({ entry.path(), packageDir / entry.path().filename() });
 
 		size_t skipped = 0;
+		List<PackInput> packed;
 		for (auto it = fs::recursive_directory_iterator(assetsDir, ec); it != fs::recursive_directory_iterator(); it.increment(ec))
 		{
 			if (ec) break;
@@ -172,12 +174,40 @@ namespace
 			if (Excluded(it->path(), excludes)) { skipped++; continue; }
 			// The package gets its own registry.json, written below.
 			if (it->path().filename() == "registry.json") continue;
-			copies.push_back({ it->path(), packageDir / "assets" / fs::relative(it->path(), assetsDir) });
+			const fs::path relative = fs::relative(it->path(), assetsDir);
+			// The self-test's scratch folder, if a run was cut short.
+			if (relative.begin() != relative.end() && *relative.begin() == ".asset-selftest") continue;
+			if (options.pack)
+				packed.push_back({ relative.generic_u8string(), it->path().u8string() });
+			else
+				copies.push_back({ it->path(), packageDir / "assets" / relative });
 		}
 		if (ec)
 			return fail("Could not read the assets folder: " + ec.message());
 		if (!registryFile.empty())
-			copies.push_back({ fs::u8path(registryFile), packageDir / "assets" / "registry.json" });
+		{
+			if (options.pack)
+				packed.push_back({ "registry.json", registryFile });
+			else
+				copies.push_back({ fs::u8path(registryFile), packageDir / "assets" / "registry.json" });
+		}
+
+		// Packed: cooking and compressing is most of the work, so it gets most of the bar.
+		const float copyShare = options.pack ? 0.15f : 0.9f;
+		PackWriteResult packResult;
+		if (options.pack)
+		{
+			fs::create_directories(packageDir / "paks", ec);
+			PackWriteOptions packOptions;
+			packOptions.cacheDir = cacheDir;
+			packOptions.progress = [&](float progress, const String& status)
+			{
+				SetStatus(status);
+				s_progress = 0.05f + 0.8f * progress;
+			};
+			if (!PackWriter::Write((packageDir / "paks" / "base.gpak").u8string(), packed, packOptions, packResult))
+				return fail("Could not write the pack: " + packResult.error);
+		}
 
 		uintmax_t bytes = 0;
 		for (size_t i = 0; i < copies.size(); i++)
@@ -189,7 +219,7 @@ namespace
 			if (ec)
 				return fail("Could not copy '" + Generic(copy.from) + "': " + ec.message());
 			bytes += fs::file_size(copy.to, ec);
-			s_progress = 0.9f * (float)(i + 1) / (float)copies.size();
+			s_progress = (options.pack ? 0.85f : 0.0f) + copyShare * (float)(i + 1) / (float)copies.size();
 		}
 
 		String zipPath;
@@ -214,8 +244,14 @@ namespace
 			std::lock_guard<std::mutex> lock(s_mutex);
 			s_packageDir = Generic(packageDir);
 			s_zipPath = zipPath;
-			s_status = std::to_string(copies.size()) + " files, " + std::to_string((bytes + (1 << 19)) >> 20) + " MB"
-				+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
+			const auto mb = [](u64 b) { return std::to_string((b + (1 << 19)) >> 20); };
+			if (options.pack)
+				s_status = std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
+					+ " MB (" + std::to_string(packResult.cached) + " from the cook cache), " + mb(bytes) + " MB of program files"
+					+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
+			else
+				s_status = std::to_string(copies.size()) + " files, " + mb(bytes) + " MB"
+					+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
 		}
 		s_progress = 1.0f;
 		s_state = PackageState::DONE;
@@ -288,7 +324,7 @@ bool Packager::Start(const PackageOptions& options)
 	SetStatus("Starting");
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, gameExe, title, excludes,
-		File::GetPath("[assets]"), File::GetProjectFile(), registryFile);
+		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache");
 	return true;
 }
 

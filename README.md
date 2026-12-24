@@ -245,11 +245,11 @@ A release folder holds `GauntletEditor`, `Gauntlet`, `engine/` (the editor's res
 
 ## Packaging
 
-- **From the editor:** File > Package Game. It copies the player, the project's assets and its settings to `<project>/package/<Title>/` and zips them. No compiler needed.
+- **From the editor:** File > Package Game. It copies the player and the project's settings to `<project>/package/<Title>/`, compresses the assets into `paks/base.gpak` and zips the folder. No compiler needed.
 - **From the command line:** `cmake --workflow --preset package` builds Release and writes `out/package/GildedSin-<version>-win64.zip`.
 - **Scripted, no CMake:** `GauntletEditor.exe <project> --package <folder> [--no-zip]` does what the editor's button does, then exits.
 
-Either way, the package holds the player named after the game (`GildedSin.exe`), its project file (`GildedSin.project`), `assets/` and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in the project settings.
+Either way, the package holds the player named after the game (`GildedSin.exe`), its project file (`GildedSin.project`), its assets (`paks/base.gpak` from the editor, `assets/` from CMake) and the MSVC runtime DLLs. Source files the game doesn't load (`*.fbx`, `*.png`) are left out; the list is "Package Exclude" in the project settings.
 
 ## Settings
 

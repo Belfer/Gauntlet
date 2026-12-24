@@ -1,4 +1,5 @@
 #include "gauntlet/engine/core/file.hpp"
+#include "gauntlet/engine/core/pack.hpp"
 #include <cstring>
 
 #include "gauntlet/engine/core/macros.hpp"
@@ -158,7 +159,11 @@ void File::Initialize()
 	// Otherwise the data comes from the project opened with SetProject.
 	const String exeDir = GetExecutableDir();
 #ifndef GAUNTLET_EDITOR_BUILD
-	if (Exists(exeDir + "/assets"))
+	// The assets are packed in paks/*.gpak, or loose in assets/ (File > Package Game with
+	// "Pack assets" off), or both, the packs searched first.
+	const bool loose = Exists(exeDir + "/assets");
+	const bool packed = Exists(exeDir + "/paks");
+	if (loose || packed)
 	{
 		const String projectFile = FindProjectFile(exeDir);
 		s_packaged = !projectFile.empty();
@@ -166,7 +171,14 @@ void File::Initialize()
 		{
 			s_projectFile = projectFile;
 			AddWildcard("[project]", exeDir);
-			AddWildcard("[assets]", exeDir + "/assets");
+			if (loose)
+				AddWildcard("[assets]", exeDir + "/assets");
+			else
+				s_wildcards["[assets]"] = exeDir + "/assets";	// no folder: everything comes from the packs
+			if (packed)
+				MountPacks(exeDir + "/paks", "[assets]");
+			if (!loose)
+				SetLooseFiles("[assets]", false);
 		}
 	}
 #endif
@@ -550,6 +562,37 @@ bool File::HasMounts()
 {
 	std::shared_lock<std::shared_mutex> lock(s_mountMutex);
 	return !s_mounts.empty();
+}
+
+int File::MountPacks(const String& folder, const String& root)
+{
+	// base.gpak first, then the rest by name, each above the one before (patch_1 over base).
+	List<String> packs;
+	std::error_code ec;
+	for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::u8path(folder), ec))
+		if (entry.is_regular_file(ec) && entry.path().extension() == ".gpak")
+			packs.push_back(Generic(entry.path().u8string()));
+	std::sort(packs.begin(), packs.end(), [](const String& a, const String& b)
+	{
+		const bool aBase = a.size() >= 10 && a.compare(a.size() - 10, 10, "/base.gpak") == 0;
+		const bool bBase = b.size() >= 10 && b.compare(b.size() - 10, 10, "/base.gpak") == 0;
+		return aBase != bBase ? aBase : a < b;
+	});
+
+	int mounted = 0;
+	for (const auto& path : packs)
+	{
+		auto pack = std::make_shared<PackMount>();
+		String error;
+		if (!pack->Open(path, &error))
+		{
+			GAUNTLET_LOGE("Pack not mounted: {}", error);
+			continue;
+		}
+		GAUNTLET_LOGI("Mounted {} ({} files) on {}", path, pack->GetEntries().size(), root);
+		Mount(root, std::move(pack), mounted++);
+	}
+	return mounted;
 }
 
 InputFile File::Open(const String& filename, bool binary)

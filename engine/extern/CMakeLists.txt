@@ -19,6 +19,18 @@ add_library (yyjson STATIC "yyjson/src/yyjson.c")
 target_include_directories (yyjson PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/yyjson/src)
 set_target_properties (yyjson PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# zstd 1.5.7: compression of the blobs in a game's .gpak packs. The player only decompresses;
+# the compressor is linked only where it's used (the editor's packager).
+file (GLOB ZSTD_SOURCES
+	"${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib/common/*.c"
+	"${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib/compress/*.c"
+	"${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib/decompress/*.c")
+add_library (zstd STATIC ${ZSTD_SOURCES})
+target_include_directories (zstd PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib)
+# The x86-64 assembly decoder needs a GNU assembler; the C one is used everywhere instead.
+target_compile_definitions (zstd PRIVATE ZSTD_DISABLE_ASM)
+set_target_properties (zstd PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # FMT lib
 #set(FMT_MODULE ON)
 

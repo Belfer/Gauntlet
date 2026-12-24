@@ -4,6 +4,7 @@
 #include "gauntlet/editor/views/launcher_view.hpp"
 
 #include <chrono>
+#include <cstdio>
 #include <thread>
 
 #include <gauntlet/engine/core/memory.hpp>
@@ -12,6 +13,7 @@
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/profiler.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/pack.hpp>
 #include <gauntlet/engine/core/input.hpp>
 #include <gauntlet/engine/core/input_map.hpp>
 #include <gauntlet/engine/core/module.hpp>
@@ -146,9 +148,48 @@ void Runtime::Reload()
 	Application::Reload();
 }
 
+// GauntletEditor --pak-list <file.gpak> [--verify]: what a pack holds (and whether every blob
+// still matches its hash), without opening a project or a window.
+static int ListPack(int argc, char** argv)
+{
+	String path;
+	bool verify = false;
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) == "--pak-list" && i + 1 < argc)
+			path = argv[i + 1];
+		if (String(argv[i]) == "--verify")
+			verify = true;
+	}
+	PackMount pack;
+	String error;
+	if (!pack.Open(path, &error))
+	{
+		std::fprintf(stderr, "%s\n", error.c_str());
+		return EXIT_FAILURE;
+	}
+	u64 raw = 0, stored = 0;
+	SizeType bad = 0;
+	for (const auto& e : pack.GetEntries())
+	{
+		const bool ok = !verify || pack.Verify(e);
+		bad += ok ? 0 : 1;
+		std::printf("%-5s %12llu %12llu  %s%s\n", e.codec == Pack::Codec::ZSTD ? "zstd" : "raw",
+			(unsigned long long)e.rawSize, (unsigned long long)e.storedSize, e.path.c_str(), ok ? "" : "  BAD");
+		raw += e.rawSize;
+		stored += e.storedSize;
+	}
+	std::printf("%zu files, %.1f MB in %.1f MB (%.0f%%)%s\n", pack.GetEntries().size(), raw / 1048576.0, stored / 1048576.0,
+		raw ? 100.0 * stored / raw : 0.0, verify ? (bad ? (", " + std::to_string(bad) + " damaged").c_str() : ", all verified") : "");
+	return bad ? EXIT_FAILURE : EXIT_SUCCESS;
+}
+
 int Runtime::Launch(int argc, char** argv)
 {
 	Log::InstallCrashHandler();
+	for (int i = 1; i < argc; i++)
+		if (String(argv[i]) == "--pak-list")
+			return ListPack(argc, argv);
 	// GauntletEditor <path/Name.project> opens a project; with none, the start screen picks one
 	// and the editor starts again on it.
 	s_project = FindProjectArgument(argc, argv);
@@ -158,6 +199,44 @@ int Runtime::Launch(int argc, char** argv)
 		if (project.empty())
 			return EXIT_SUCCESS;
 		return Projects::Launch(project) ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
+	// GauntletEditor <project> --package <folder> [--no-zip] [--loose]: package the game and exit.
+	// --loose copies the assets as files instead of packing them. Needs no window or GPU (only the
+	// project, its settings and the asset registry), so it runs on a build server.
+	for (int i = 1; i + 1 < argc; i++)
+	{
+		if (String(argv[i]) != "--package")
+			continue;
+
+		PackageOptions options;
+		options.outputDir = argv[i + 1];
+		for (int j = 1; j < argc; j++)
+		{
+			if (String(argv[j]) == "--no-zip")
+				options.zip = false;
+			if (String(argv[j]) == "--loose")
+				options.pack = false;
+		}
+
+		Time::Initialize();
+		File::Initialize();
+		if (!File::SetProject(s_project))
+			return EXIT_FAILURE;
+		Data::Initialize();
+		RegisterResourceTypes();
+		AssetRegistry::Initialize();
+
+		Packager::Start(options);
+		while (Packager::GetState() == PackageState::RUNNING)
+			std::this_thread::sleep_for(std::chrono::milliseconds(50));
+		Packager::Update();
+		Packager::Shutdown();
+		const bool ok = Packager::GetState() == PackageState::DONE;
+		if (!ok)
+			std::fprintf(stderr, "Packaging failed: %s\n", Packager::GetStatus().c_str());
+		AssetRegistry::Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 	}
 
 	if (!Initialize())
@@ -180,28 +259,6 @@ int Runtime::Launch(int argc, char** argv)
 		if (String(argv[i]) != "--asset-selftest")
 			continue;
 		const bool ok = RunAssetSelfTest();
-		Shutdown();
-		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
-	}
-
-	// GauntletEditor --package <folder> [--no-zip]: package the game and exit.
-	for (int i = 1; i + 1 < argc; i++)
-	{
-		if (String(argv[i]) != "--package")
-			continue;
-
-		PackageOptions options;
-		options.outputDir = argv[i + 1];
-		for (int j = 1; j < argc; j++)
-			if (String(argv[j]) == "--no-zip")
-				options.zip = false;
-
-		Packager::Start(options);
-		while (Packager::GetState() == PackageState::RUNNING)
-			std::this_thread::sleep_for(std::chrono::milliseconds(50));
-		Packager::Update();
-
-		const bool ok = Packager::GetState() == PackageState::DONE;
 		Shutdown();
 		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 	}

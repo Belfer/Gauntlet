@@ -19,6 +19,8 @@
 #include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/gameobject.hpp>
 #include "gauntlet/editor/core/asset_importer.hpp"
+#include "gauntlet/editor/core/pack_writer.hpp"
+#include <gauntlet/engine/core/pack.hpp>
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
 
@@ -761,6 +763,115 @@ namespace
 		Check(!second, "no file anywhere has a second file next to it");
 	}
 
+	// .gpak: write, read back through a mount, the cook cache, and damage detection.
+	void TestPacks()
+	{
+		GAUNTLET_LOGI("Packs");
+		const fs::path dir = Full(ROOT) / "pack";
+		std::error_code ec;
+		fs::create_directories(dir / "src" / "Sub", ec);
+		String json = "{\n";
+		for (int i = 0; i < 500; i++)
+			json += "    \"key" + std::to_string(i) + "\": [1, 2, 3, 4],\n";
+		json += "    \"end\": 0\n}\n";
+		String noise;
+		u32 x = 12345;
+		for (int i = 0; i < 4096; i++) { x = x * 1103515245u + 12345u; noise += static_cast<char>(x >> 24); }
+		const auto put = [&](const char* name, const String& text)
+		{
+			std::ofstream out(dir / "src" / name, std::ios::binary);
+			out << text;
+		};
+		put("a.json", json);
+		put("Sub/Noise.bin", noise);
+		put("Sub/sound.ogg", "OggS fake");
+		put("empty.txt", "");
+		const List<PackInput> inputs = {
+			{ "a.json", (dir / "src" / "a.json").u8string() },
+			{ "Sub/Noise.bin", (dir / "src" / "Sub" / "Noise.bin").u8string() },
+			{ "Sub/sound.ogg", (dir / "src" / "Sub" / "sound.ogg").u8string() },
+			{ "empty.txt", (dir / "src" / "empty.txt").u8string() },
+		};
+		PackWriteOptions options;
+		options.level = 3;
+		options.cacheDir = (dir / "cache").u8string();
+		PackWriteResult result;
+		const String packPath = (dir / "test.gpak").u8string();
+		Check(PackWriter::Write(packPath, inputs, options, result) && result.files == 4 && result.cached == 0, "write a pack");
+		Check(result.storedBytes < result.rawBytes, "it's smaller than its files");
+
+		auto pack = std::make_shared<PackMount>();
+		String error;
+		Check(pack->Open(packPath, &error), "open it" + (error.empty() ? String() : ": " + error));
+		const auto entry = [&](const String& path) -> const Pack::Entry*
+		{
+			for (const auto& e : pack->GetEntries())
+				if (e.path == path) return &e;
+			return nullptr;
+		};
+		Check(entry("a.json") && entry("a.json")->codec == Pack::Codec::ZSTD, "text is compressed");
+		Check(entry("Sub/Noise.bin") && entry("Sub/Noise.bin")->codec == Pack::Codec::RAW, "data zstd can't shrink is stored as is");
+		Check(entry("Sub/sound.ogg") && entry("Sub/sound.ogg")->codec == Pack::Codec::RAW, ".ogg is stored without trying");
+		bool aligned = true, verified = true;
+		for (const auto& e : pack->GetEntries())
+		{
+			aligned = aligned && e.offset % Pack::ALIGNMENT == 0;
+			verified = verified && pack->Verify(e);
+		}
+		Check(aligned && verified, "every blob is aligned and matches its hash");
+
+		const String root = "[selftestpack]";
+		File::Mount(root, pack);
+		File::SetLooseFiles(root, false);
+		Check(File::ReadTextFile(root + "/a.json") == json && File::ReadBinaryFile(root + "/sub/noise.bin").size() == noise.size()
+			&& File::Exists(root + "/empty.txt") && File::ReadBinaryFile(root + "/empty.txt").empty(), "files read back through the mount");
+		List<FileHandle> listed;
+		File::ListFiles(root + "/Sub", listed);
+		Check(listed.size() == 2 && File::Exists(root + "/Sub") && !File::Exists(root + "/nope.json"), "folders list and missing files are missing");
+		File::Unmount(pack.get());
+		File::SetLooseFiles(root, true);
+		pack.reset();
+
+		Check(PackWriter::Write(packPath, inputs, options, result) && result.cached == 2, "packing again takes the compressed blobs from the cook cache");
+		{
+			PackMount again;
+			Check(again.Open(packPath) && again.GetEntries().size() == 4 && again.Verify(again.GetEntries()[0]), "and makes a pack that reads the same");
+		}
+
+		// Damage: flip a byte inside a compressed blob, then break the header.
+		{
+			PackMount reader;
+			reader.Open(packPath);
+			u64 at = 0;
+			for (const auto& e : reader.GetEntries())
+				if (e.path == "a.json") at = e.offset + e.storedSize / 2;
+			std::fstream file(fs::u8path(packPath), std::ios::in | std::ios::out | std::ios::binary);
+			file.seekg(static_cast<std::streamoff>(at));
+			char c = 0;
+			file.get(c);
+			file.seekp(static_cast<std::streamoff>(at));
+			file.put(static_cast<char>(c ^ 0x5A));
+		}
+		{
+			PackMount damaged;
+			damaged.Open(packPath);
+			const Pack::Entry* e = nullptr;
+			for (const auto& item : damaged.GetEntries())
+				if (item.path == "a.json") e = &item;
+			Check(e && !damaged.Verify(*e), "a damaged blob fails its check");
+		}
+		{
+			std::fstream file(fs::u8path(packPath), std::ios::in | std::ios::out | std::ios::binary);
+			file.seekp(0);
+			file.write("JUNK", 4);
+		}
+		{
+			PackMount junk;
+			String why;
+			Check(!junk.Open(packPath, &why) && !why.empty(), "a file that isn't a pack is refused");
+		}
+	}
+
 	// The read layer: mounts searched before the disk, so the same loaders read packs.
 	void TestMounts()
 	{
@@ -903,6 +1014,7 @@ bool RunAssetSelfTest()
 	TestFormats();
 	TestAnimatorAndPlacedObjects();
 	TestMounts();
+	TestPacks();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);
