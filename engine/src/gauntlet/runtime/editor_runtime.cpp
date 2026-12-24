@@ -41,6 +41,7 @@
 #include "gauntlet/editor/views/profiler_view.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
 #include "gauntlet/editor/core/asset_selftest.hpp"
+#include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/core/asset_migration.hpp"
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
@@ -180,6 +181,16 @@ int Runtime::Launch(int argc, char** argv)
 		if (String(argv[i]) != "--asset-selftest")
 			continue;
 		const bool ok = RunAssetSelfTest();
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
+	// GauntletEditor <project> --script-editor-selftest: check the script editor's commands and exit.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--script-editor-selftest")
+			continue;
+		const bool ok = ScriptView::RunSelfTest();
 		Shutdown();
 		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 	}

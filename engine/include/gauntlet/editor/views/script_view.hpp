@@ -23,4 +23,9 @@ public:
 	static int UnsavedCount();
 	// Saves every script with changes; false if one couldn't be written.
 	static bool SaveAll();
+
+	// GauntletEditor <project> --script-editor-selftest: checks find and replace, find in files,
+	// the editing commands and closing tabs on files in a scratch folder
+	// ([assets]/.script-selftest, removed afterwards). Logs each check; false if any failed.
+	static bool RunSelfTest();
 };

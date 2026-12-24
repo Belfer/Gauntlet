@@ -16,7 +16,7 @@ Open it with **Ctrl + 6** or View > Script Editor.
 - Double-click a `.wren` file in the asset browser. Shader, text, JSON and Markdown files (`.shader`, `.txt`, `.json`, `.md`) open the same way.
 - Click a frame in the debugger's call stack, or a breakpoint in its list, to open that file at that line.
 
-Each file gets a tab; hover a tab to see the file's full path. Right-click a tab to save it, close it or copy its path. The files you have open, and your breakpoints, are remembered for next time.
+Each file gets a tab; hover a tab to see the file's full path. Drag tabs to reorder them, and middle-click one to close it. Right-click a tab to save it, close it, close the others, close the tabs to its right, close every saved file or close them all, copy its path or show it in the asset browser. Closing files with unsaved changes asks once for all of them. The files you have open (in their order), and your breakpoints, are remembered for next time.
 
 The script editor opens files that exist. To make a new script, create the `.wren` file in the project's `assets` folder with your file manager or text editor, then double-click it in the asset browser.
 
@@ -27,6 +27,43 @@ Press **Ctrl + S** to save the file you're in. Saving a `.wren` file while the g
 A tab with unsaved changes is marked, and the status line under the code says "unsaved". Closing it (**Ctrl + W**, or the tab's close button) asks whether to save.
 
 Files are saved with the line endings they had, so saving changes only what you edited.
+
+### Editing
+
+The editor works like most code editors. Right-click in the code for a menu with these commands.
+
+| Shortcut | What it does |
+|---|---|
+| Ctrl + / | Comment or uncomment the lines |
+| Tab / Shift + Tab, Ctrl + ] / Ctrl + [ | Indent / outdent the selected lines |
+| Alt + Up / Alt + Down | Move the lines up / down |
+| Shift + Alt + Up / Shift + Alt + Down | Duplicate the lines above / below |
+| Ctrl + Shift + K | Delete the lines |
+| Ctrl + Enter / Shift + Enter | Start a new line below / above |
+| Ctrl + G | Go to a line (type `120`, or `120:8` for a column too). Clicking "Ln, Col" under the code does the same |
+| Ctrl + Z / Ctrl + Y | Undo / redo |
+
+**Several cursors.** Ctrl + click adds a cursor; Shift + Alt + drag selects a column. **Ctrl + D** selects the word at the cursor, then each press adds a cursor on its next match; **Ctrl + Shift + L** (or Ctrl + Shift + D) puts a cursor on every match. Whatever you type, delete or paste then happens at every cursor. **Escape** goes back to one cursor. The status line shows how many there are.
+
+### Find and replace
+
+**Ctrl + F** opens the find bar above the code, with the selected text or the word at the cursor. Matches are highlighted as you type, and the bar shows "3 of 12".
+
+- **Enter** / **Shift + Enter** (or **F3** / **Shift + F3**, also once the bar is closed) go to the next / previous match, round to the other end of the file.
+- **Aa** matches case (Alt + C); **Word** matches whole words only (Alt + W).
+- **Ctrl + H** opens it with the replace field. **Replace** (Enter in the replace field) replaces the selected match and selects the next; **Replace All** (Ctrl + Alt + Enter) replaces every match in the file as one change, so one Ctrl + Z undoes it. The replacement can be empty, to delete the matches.
+- **Escape** closes it.
+
+### Find in Files
+
+**Ctrl + Shift + F** opens the **Find in Files** panel (with the selected text, if any). It searches the text files in the project's `assets` folder (`.wren`, `.shader`, `.glsl`, `.md`, `.txt` and `.json`); press **Enter** to search. Files open in the editor are searched as they are in the editor, unsaved changes included.
+
+- **Aa** and **Word** work as in the find bar.
+- **Files to search** narrows it: `*.wren` picks files by extension, anything else (`Scripts/`, `player`) by a part of their path. Separate several with commas.
+- Results are listed by file with their line numbers. Click one to open the file at the match. Right-click a file to open it, copy its path or show it in the asset browser.
+- **Replace All** replaces every listed match, after asking. Files open in the editor change there, unsaved (undo with Ctrl + Z); the others are saved straight away and can't be undone. Saving `.wren` files this way reloads the scripts, as saving in the editor does.
+
+The panel is part of the Script Editor: it shows while the Script Editor is open.
 
 ### The engine's modules
 

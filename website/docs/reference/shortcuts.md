@@ -28,6 +28,19 @@ The game only gets keyboard and mouse input while the Game panel is focused: cli
 | Keys | |
 |---|---|
 | Ctrl + S | Save (reloads the scripts when the game isn't playing) |
+| Ctrl + W | Close the file (right-click a tab to close others, to the right, saved or all) |
+| Ctrl + F / Ctrl + H | Find / replace in the file |
+| Enter / Shift + Enter, F3 / Shift + F3 | Next / previous match |
+| Ctrl + Shift + F | Find (and replace) in the project's files |
+| Ctrl + G | Go to line |
+| Ctrl + D | Select the word, then add a cursor on its next match |
+| Ctrl + Shift + L | A cursor on every match |
+| Ctrl + click, Shift + Alt + drag | Add a cursor, select a column |
+| Ctrl + / | Comment / uncomment lines |
+| Tab / Shift + Tab | Indent / outdent the selected lines |
+| Alt + Up / Down | Move lines |
+| Shift + Alt + Up / Down | Duplicate lines |
+| Ctrl + Shift + K | Delete lines |
 | Ctrl + wheel, Ctrl + = / - / 0 | Bigger / smaller / default text |
 | F9, or click the gutter | Toggle a breakpoint |
 | F5 | Continue (while paused) |
