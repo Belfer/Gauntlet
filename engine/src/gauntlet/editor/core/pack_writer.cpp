@@ -1,5 +1,6 @@
 #include "gauntlet/editor/core/pack_writer.hpp"
 #include "gauntlet/editor/core/texture_cook.hpp"
+#include "gauntlet/editor/core/mesh_cook.hpp"
 
 #include <zstd.h>
 
@@ -62,20 +63,35 @@ namespace
 		return ext == ".ogg" || ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".zip" || ext == ".gpak";
 	}
 
-	bool IsTexture(const String& relative)
+	String Extension(const String& relative)
 	{
 		String ext = fs::path(relative).extension().string();
 		for (auto& c : ext)
 			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-		return ext == ".texture";
+		return ext;
 	}
 
-	// The cook step: textures to their GPU format (texture_cook.hpp); everything else as it is.
+	// The cook step: textures to their GPU format (texture_cook.hpp), meshes packed and
+	// reordered (mesh_cook.hpp); everything else as it is.
 	bool Cook(const String& relative, const PackWriteOptions& options, List<char>& data, String& error)
 	{
-		if (IsTexture(relative))
+		const String ext = Extension(relative);
+		if (ext == ".texture")
 			return TextureCook::CookFile(data, options.textures, error);
+		if (ext == ".mesh")
+			return MeshCook::CookFile(data, options.meshes, error);
 		return true;
+	}
+
+	// The settings that change what a file cooks to, for its cache key.
+	String CookSettings(const String& relative, const PackWriteOptions& options)
+	{
+		const String ext = Extension(relative);
+		if (ext == ".texture")
+			return options.textures.Key();
+		if (ext == ".mesh")
+			return options.meshes ? "mesh1" : "mesh-off";
+		return String();
 	}
 
 	// A cache entry is named by the source's hash, the cook settings that apply to it, the zstd
@@ -112,7 +128,7 @@ namespace
 
 		// Inline data (the secrets) never goes in the cache.
 		const bool useCache = !options.cacheDir.empty() && !input.source.empty();
-		const String settings = IsTexture(input.relative) ? options.textures.Key() : String();
+		const String settings = CookSettings(input.relative, options);
 		const fs::path cachePath = useCache
 			? fs::u8path(options.cacheDir) / CacheName(Pack::Hash(raw.data(), raw.size()), Pack::Hash(settings.data(), settings.size()), options.level)
 			: fs::path();

@@ -145,7 +145,7 @@ namespace
 
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
 		String assetsDir, String projectFile, String registryFile, String cacheDir,
-		Pack::Key key, String secretsJson, bool hardened, TextureCookSettings textures)
+		Pack::Key key, String secretsJson, bool hardened, TextureCookSettings textures, bool meshes)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -236,6 +236,7 @@ namespace
 			packOptions.cacheDir = cacheDir;
 			packOptions.key = key;
 			packOptions.textures = textures;
+			packOptions.meshes = meshes;
 			packOptions.progress = [&](float progress, const String& status)
 			{
 				SetStatus(status);
@@ -492,7 +493,8 @@ bool Packager::Start(const PackageOptions& options)
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, player, title, excludes,
 		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache",
-		key, std::move(secretsJson), hardened, TextureCook::ProjectDefaults());
+		key, std::move(secretsJson), hardened, TextureCook::ProjectDefaults(),
+		Data::GetBool("Cook Meshes", true, DataTarget::GAME));
 	return true;
 }
 

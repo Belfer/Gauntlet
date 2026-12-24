@@ -9,7 +9,7 @@
 #include <functional>
 
 // Writes a .gpak (see pack.hpp) from files on disk. Each file is cooked (textures to their GPU
-// format, texture_cook.hpp; the rest as it is for now) and compressed on worker threads. Cooked, compressed
+// format, texture_cook.hpp; meshes packed and reordered, mesh_cook.hpp; the rest as it is) and compressed on worker threads. Cooked, compressed
 // blobs are kept in a cook cache keyed by the file's content, the settings and the cooker
 // version, so packaging again only redoes what changed.
 struct PackInput
@@ -26,6 +26,7 @@ struct PackWriteOptions
 	String cacheDir;	// empty: no cook cache
 	Pack::Key key;		// valid: encrypt every blob and the table of contents
 	TextureCookSettings textures;	// the project's texture defaults (a texture's header can override them)
+	bool meshes = true;	// cook meshes (mesh_cook.hpp; a mesh's header can switch it off)
 	std::function<void(float progress, const String& status)> progress;	// called from worker threads
 };
 

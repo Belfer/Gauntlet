@@ -4,19 +4,42 @@
 #include <gauntlet/engine/containers/list.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
 
+#include <iosfwd>
+
+struct AssetHeader;
+
 class Mesh
 {
 public:
+	// The vertex in the GPU buffer, 44 bytes (the float streams would be 92). Shaders read the
+	// same inputs as before: normalized integers arrive as floats, so normal and tangent are
+	// vec3/vec4 in -1..1, colour and weights vec4 in 0..1, bones an ivec4.
 	struct Vertex
 	{
-		Vec3 position;
-		Vec4 color;
-		Vec3 normal;
-		Vec3 tangent;
-		Vec2 uv;
-		Vec4i bones;
-		Vec4 weights;
+		Vec3 position;		// float: tiles on a grid must meet exactly
+		u8 color[4];		// unorm8, clamped to 0..1
+		i8 normal[4];		// snorm8, w = 0
+		i8 tangent[4];		// snorm8, w = 0
+		Vec2 uv;			// float: palette textures are sampled at exact texels
+		i16 bones[4];
+		u8 weights[4];		// unorm8, summing to 255
 	};
+
+	// The vertex layout of every mesh pipeline, for the Vertex above.
+	static const LayoutElement* GetLayout();
+	static constexpr u32 LAYOUT_ELEMENTS = 7;
+
+	// The GPU vertices for a mesh's streams, and the streams back from GPU vertices (what a
+	// cooked mesh is loaded from: positions and uvs exact, the rest as quantized).
+	static void PackVertices(const Mesh& mesh, List<Vertex>& out);
+	static void UnpackVertices(const List<Vertex>& vertices, Mesh& mesh);
+
+	// The payload version of a cooked mesh: the transform, then the GPU vertices and the indices,
+	// each compressed with meshoptimizer's codecs (the packager's cook, mesh_cook.hpp).
+	static constexpr i32 COOKED_VERSION = 2;
+	static bool WriteCooked(std::ostream& stream, const Mat4& transform, const List<Vertex>& vertices, const List<u32>& indices, const AssetHeader& header);
+	// Reads either payload into the streams; for a cooked one also gives its GPU vertices.
+	static bool Read(std::istream& stream, Mesh& mesh, AssetHeader* header = nullptr, List<Vertex>* cooked = nullptr);
 
 public:
 	Mesh() {}

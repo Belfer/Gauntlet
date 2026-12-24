@@ -253,6 +253,22 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   Not done: per-platform profiles (the PS3's DXT1/DXT5 belong on platform/ps3, ASTC with a mobile
   profile), sRGB-correct mip filtering, a quality setting for the BC7 encoder.
 
+- **Step 5, meshes: done.** meshoptimizer 1.3 (MIT, submodule). Every mesh's GPU vertex is now
+  44 bytes instead of 92 (`Mesh::Vertex`: float position and uv, unorm8 colour and weights summing
+  to 255, snorm8 normal and tangent, int16 bones), described once by `Mesh::GetLayout()` for the
+  material and shadow pipelines. Normalized attributes arrive in shaders as floats, so no shader
+  changed and there's no octahedral decode; the GL backend gained INT8/UINT8/INT16/UINT16/FLOAT16
+  attributes (integer when not normalized). The cook (`mesh_cook.cpp`): pack, merge identical
+  vertices (`generateVertexRemap`), `optimizeVertexCache`, `optimizeOverdraw` (1.05),
+  `optimizeVertexFetch`, then payload version 2 = transform + `encodeVertexBuffer` +
+  `encodeIndexBuffer`; loading decodes straight into the GPU buffer and rebuilds the CPU streams
+  (colliders and bounds still use positions and triangles, which are exact). "Cook Meshes" project
+  setting, per-mesh `"cook": {"optimize": "off"}`. Gilded Sin: 359 meshes 25 MB → 4.9 MB raw
+  (5.3 → 4.3 MB in the pack), the editor's scene renders the same as before, the game runs clean
+  (also with `GAUNTLET_GLES=3.0`). Not done: u16 GPU indices (draws assume u32), LODs
+  (`meshopt_simplify`), half-float positions as a setting; the vertex codec stores little-endian
+  data, so the PS3 needs byte swapping after decoding.
+
 ## Decisions
 
 Settled 2026-12-24:

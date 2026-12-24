@@ -46,6 +46,13 @@ add_library (bc7enc STATIC "bc7enc_rdo/bc7enc.cpp")
 target_include_directories (bc7enc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bc7enc_rdo)
 set_target_properties (bc7enc PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# meshoptimizer 1.3 (MIT): the packager's mesh cook (vertex cache, overdraw and fetch order) and
+# the vertex and index codecs cooked meshes are stored with, which every runtime decodes.
+file (GLOB MESHOPT_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/meshoptimizer/src/*.cpp")
+add_library (meshoptimizer STATIC ${MESHOPT_SOURCES})
+target_include_directories (meshoptimizer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/meshoptimizer/src)
+set_target_properties (meshoptimizer PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # FMT lib
 #set(FMT_MODULE ON)
 

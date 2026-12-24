@@ -871,6 +871,11 @@ static GLenum GetValueType(GraphicsValueType vt)
         break;
     case GraphicsValueType::INT32: return GL_INT;
         break;
+    case GraphicsValueType::INT8: return GL_BYTE;
+    case GraphicsValueType::UINT8: return GL_UNSIGNED_BYTE;
+    case GraphicsValueType::INT16: return GL_SHORT;
+    case GraphicsValueType::UINT16: return GL_UNSIGNED_SHORT;
+    case GraphicsValueType::FLOAT16: return GL_HALF_FLOAT;
 
     default:
         GAUNTLET_LOGE("Value type not supported!");
@@ -888,6 +893,11 @@ static u32 GetValueSize(GraphicsValueType vt)
         break;
     case GraphicsValueType::INT32: return sizeof(i32);
         break;
+    case GraphicsValueType::INT8:
+    case GraphicsValueType::UINT8: return 1;
+    case GraphicsValueType::INT16:
+    case GraphicsValueType::UINT16:
+    case GraphicsValueType::FLOAT16: return 2;
 
     default:
         GAUNTLET_LOGE("Value type not supported!");
@@ -934,7 +944,11 @@ GraphicsHandle Graphics::CreatePipeline(const PipelineInfo& info)
         attrib.components = elem.numComponents;
         attrib.type = GetValueType(elem.valueType);
         attrib.normalized = elem.isNormalized;
-        attrib.integer = elem.valueType == GraphicsValueType::INT32;
+        // Integer inputs (ivec4): 32-bit ints, and the smaller signed and unsigned ones unless
+        // normalized (those are read as floats in 0..1 or -1..1).
+        const GraphicsValueType vt = elem.valueType;
+        attrib.integer = vt == GraphicsValueType::INT32 || (!elem.isNormalized && (vt == GraphicsValueType::INT8
+            || vt == GraphicsValueType::UINT8 || vt == GraphicsValueType::INT16 || vt == GraphicsValueType::UINT16));
         attrib.offset = relativeOffset;
         attrib.slot = elem.bufferSlot;
         attribs.push_back(attrib);

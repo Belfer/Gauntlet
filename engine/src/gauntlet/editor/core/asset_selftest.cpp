@@ -14,6 +14,8 @@
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/framework/resources/mesh.hpp>
+#include <gauntlet/framework/resources/mesh.serial.hpp>
+#include <cereal/archives/portable_binary.hpp>
 #include <gauntlet/framework/resources/shader.hpp>
 #include <gauntlet/framework/components/animator.hpp>
 #include <gauntlet/framework/placed_objects.hpp>
@@ -22,6 +24,8 @@
 #include "gauntlet/editor/core/pack_writer.hpp"
 #include "gauntlet/editor/core/hardened_key.hpp"
 #include "gauntlet/editor/core/texture_cook.hpp"
+#include "gauntlet/editor/core/mesh_cook.hpp"
+#include <meshoptimizer.h>
 #include <gauntlet/engine/core/texture_codec.hpp>
 #include "gauntlet/editor/core/packager.hpp"
 #include <gauntlet/engine/core/asset_id.hpp>
@@ -31,7 +35,9 @@
 #include <gauntlet/runtime/runtime.hpp>
 
 #include <cereal/archives/json.hpp>
+#include <array>
 #include <filesystem>
+#include <tuple>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -1052,6 +1058,139 @@ namespace
 		}
 	}
 
+	void TestMeshCook()
+	{
+		GAUNTLET_LOGI("Mesh cooking");
+		// A grid of quads, each with its own four vertices (so neighbours' corners are duplicates),
+		// skinned to two bones with weights that don't round evenly.
+		const int N = 12;
+		List<Vec3> positions, normals, tangents;
+		List<Vec4> colors, weights;
+		List<Vec2> uvs;
+		List<Vec4i> bones;
+		List<u32> triangles;
+		for (int y = 0; y < N; y++)
+			for (int x = 0; x < N; x++)
+			{
+				const u32 base = static_cast<u32>(positions.size());
+				const int corners[4][2] = { { x, y }, { x + 1, y }, { x + 1, y + 1 }, { x, y + 1 } };
+				for (const auto& c : corners)
+				{
+					positions.push_back(Vec3(c[0] * 0.5f, 0.0f, c[1] * 0.5f));
+					const f32 tilt = c[0] * 0.05f;
+					const f32 len = std::sqrt(tilt * tilt + 1.0f);
+					normals.push_back(Vec3(tilt / len, 1.0f / len, 0.0f));
+					tangents.push_back(Vec3(1, 0, 0));
+					colors.push_back(Vec4(c[0] / f32(N), c[1] / f32(N), 0.5f, 1.0f));
+					uvs.push_back(Vec2(c[0] / f32(N), c[1] / f32(N)));
+					bones.push_back(Vec4i(c[0] % 3, 1 + c[1] % 2, 0, 0));
+					const f32 w = 0.3333f + 0.01f * c[1];
+					weights.push_back(Vec4(w, 1.0f - w, 0.0f, 0.0f));
+				}
+				for (u32 i : { 0u, 2u, 1u, 0u, 3u, 2u })
+					triangles.push_back(base + i);
+			}
+		Mesh mesh(Mat4::Identity(), positions, colors, normals, tangents, uvs, bones, weights, triangles);
+
+		List<Mesh::Vertex> packed;
+		Mesh::PackVertices(mesh, packed);
+		Mesh back;
+		Mesh::UnpackVertices(packed, back);
+		bool exact = true, close = true, sums = true;
+		for (SizeType i = 0; i < packed.size(); i++)
+		{
+			exact = exact && back.GetVertices()[i].x == positions[i].x && back.GetVertices()[i].z == positions[i].z && back.GetUvs()[i].x == uvs[i].x
+				&& back.GetBones()[i].x == bones[i].x && back.GetBones()[i].y == bones[i].y;
+			close = close && std::fabs(back.GetNormals()[i].x - normals[i].x) <= 0.5f / 127 + 1e-6f && std::fabs(back.GetColors()[i].x - colors[i].x) <= 0.5f / 255 + 1e-6f;
+			sums = sums && packed[i].weights[0] + packed[i].weights[1] + packed[i].weights[2] + packed[i].weights[3] == 255;
+		}
+		Check(sizeof(Mesh::Vertex) == 44 && exact, "the GPU vertex is 44 bytes; positions, uvs and bones are exact");
+		Check(close, "normals and colours round to the nearest step");
+		Check(sums, "skin weights still add up to one after rounding");
+
+		AssetHeader header;
+		header.type = "Mesh";
+		header.id = AssetId::Generate();
+		const auto bytesOf = [](const Mesh& m, const AssetHeader& h)
+		{
+			std::ostringstream stream(std::ios::binary);
+			AssetHeader written = h;
+			written.version = 1;
+			AssetFile::WriteBinaryHeader(stream, written);
+			{
+				cereal::PortableBinaryOutputArchive archive(stream);
+				archive(cereal::make_nvp("mesh", m));
+			}
+			const std::string text = stream.str();
+			return List<char>(text.begin(), text.end());
+		};
+		List<char> file = bytesOf(mesh, header);
+		const List<char> source = file;
+		String error;
+		MeshCook::Stats stats;
+		Mesh cooked;
+		AssetHeader cookedHeader;
+		List<Mesh::Vertex> cookedVertices;
+		bool ok = MeshCook::CookFile(file, true, error, &stats);
+		{
+			std::istringstream in(std::string(file.data(), file.size()), std::ios::binary);
+			ok = ok && Mesh::Read(in, cooked, &cookedHeader, &cookedVertices);
+		}
+		Check(ok && cookedHeader.version == Mesh::COOKED_VERSION && cookedHeader.id == header.id && file.size() < source.size() / 3,
+			"a .mesh file cooks in place, keeping its id, at a third of the size or less (" + std::to_string(source.size()) + " -> " + std::to_string(file.size()) + " bytes)");
+		Check(ok && stats.merged > 0 && cooked.GetVertices().size() == positions.size() - stats.merged && cookedVertices.size() == cooked.GetVertices().size(),
+			"identical vertices are merged (" + std::to_string(stats.vertices) + " -> " + std::to_string(stats.vertices - stats.merged) + ")");
+
+		// The same triangles over the same corners, whatever the order.
+		const auto corners = [](const Mesh& m)
+		{
+			List<std::array<f32, 9>> tris;
+			const auto& t = m.GetTriangles();
+			const auto& v = m.GetVertices();
+			for (SizeType i = 0; i + 2 < t.size(); i += 3)
+			{
+				std::array<Vec3, 3> c = { v[t[i]], v[t[i + 1]], v[t[i + 2]] };
+				// Rotate so the smallest corner leads, keeping the winding.
+				int lead = 0;
+				for (int k = 1; k < 3; k++)
+					if (std::tie(c[k].x, c[k].y, c[k].z) < std::tie(c[lead].x, c[lead].y, c[lead].z))
+						lead = k;
+				std::array<f32, 9> key;
+				for (int k = 0; k < 3; k++)
+				{
+					const Vec3& p = c[(lead + k) % 3];
+					key[k * 3] = p.x; key[k * 3 + 1] = p.y; key[k * 3 + 2] = p.z;
+				}
+				tris.push_back(key);
+			}
+			std::sort(tris.begin(), tris.end());
+			return tris;
+		};
+		Check(ok && corners(cooked) == corners(mesh), "the cooked mesh has the same triangles, with the same winding");
+		Check(ok && stats.acmrAfter <= stats.acmrBefore, "the vertex cache does as well or better (ACMR " + Num(stats.acmrBefore, 2) + " -> " + Num(stats.acmrAfter, 2) + ")");
+
+		const List<char> cookedOnce = file;
+		Check(MeshCook::CookFile(file, true, error) && file == cookedOnce, "a cooked mesh isn't cooked again");
+		file = source;
+		Check(MeshCook::CookFile(file, false, error) && file == source, "with Cook Meshes off it ships as it is");
+		AssetHeader off = header;
+		off.SetCook("optimize", "off");
+		file = bytesOf(mesh, off);
+		const List<char> offSource = file;
+		Check(MeshCook::CookFile(file, true, error) && file == offSource, "a mesh's own \"optimize\": \"off\" wins");
+
+		{
+			const String path = ROOT + "/cooked.mesh";
+			std::ofstream(Full(path), std::ios::binary).write(cookedOnce.data(), static_cast<std::streamsize>(cookedOnce.size()));
+			Mesh loaded;
+			ok = Resource<Mesh>::Load(path, loaded);
+			Check(ok && loaded.GetVertexBuffers() != INVALID_GRAPHICS_HANDLE && loaded.GetTriangles().size() == triangles.size() && loaded.GetBoundsRadius() > 0,
+				"a cooked mesh loads, with its buffers and bounds");
+			if (ok)
+				Resource<Mesh>::Unload(loaded);
+		}
+	}
+
 	void TestHardenedKey()
 	{
 		GAUNTLET_LOGI("Hardened key code");
@@ -1377,6 +1516,7 @@ bool RunAssetSelfTest()
 	TestEncryption();
 	TestHardenedKey();
 	TestTextureCook();
+	TestMeshCook();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

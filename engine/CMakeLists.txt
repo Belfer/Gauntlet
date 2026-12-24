@@ -127,7 +127,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/placed_objects.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal yyjson zstd monocypher bcdec fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
+set (GAUNTLET_LIBS ctti wnaabi cereal yyjson zstd monocypher bcdec meshoptimizer fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"
@@ -165,6 +165,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/pack_writer.cpp"
 	"src/gauntlet/editor/core/hardened_key.cpp"
 	"src/gauntlet/editor/core/texture_cook.cpp"
+	"src/gauntlet/editor/core/mesh_cook.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
 	"src/gauntlet/editor/core/play_windows.cpp"
 	"src/gauntlet/editor/core/preview_viewport.cpp"

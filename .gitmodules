@@ -66,3 +66,6 @@
 [submodule "engine/extern/bc7enc_rdo"]
 	path = engine/extern/bc7enc_rdo
 	url = https://github.com/richgel999/bc7enc_rdo.git
+[submodule "engine/extern/meshoptimizer"]
+	path = engine/extern/meshoptimizer
+	url = https://github.com/zeux/meshoptimizer.git

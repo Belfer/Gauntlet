@@ -87,6 +87,14 @@ The project's defaults are in Settings: **Cook Texture Format** (`auto`), **Cook
 
 Every desktop GPU has the BC formats. A device without one (ARM Chromebooks, for instance) decodes it to RGBA when it loads, so the game still runs; the log says which formats it has. Cooked textures are kept in the cook cache like the rest, so only changed textures are cooked again.
 
+### Meshes
+
+Packaged meshes are cooked too ([meshoptimizer](https://github.com/zeux/meshoptimizer)): vertices that are identical are merged, and triangles and vertices are put in the order the GPU processes fastest (fewer vertex shader runs, less overdraw, fewer memory fetches). They are stored compactly, at about a fifth of the size: Gilded Sin's 359 meshes go from 25 MB to 5 MB.
+
+The cook doesn't change the geometry: the same triangles, with the same winding, over the same positions. Anything that relies on a mesh's vertex order or count would see a difference: turn **Cook Meshes** off in Settings, or for one mesh add `"cook": { "optimize": "off" }` to its header.
+
+Every mesh, packaged or not, now uses a 44-byte vertex on the GPU instead of 92: positions and UVs stay full floats, normals, tangents, colours and skin weights are stored as 8-bit values (normals to within half a degree), and bone indices as 16-bit integers. Shaders read the same inputs as before.
+
 ### Encryption
 
 With **Encrypt** on, every file in the pack and the list of their names are encrypted (XChaCha20-Poly1305) with the project's **pack key**, and the key is written into the packaged player. The pack can't be opened with archive tools, a file that was changed fails to load, and a pack only opens in the player it was packaged with.
