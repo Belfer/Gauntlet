@@ -525,14 +525,36 @@ static void ShowAssetLabel(f32 cellSize, TreeNodeId id, const Asset& asset)
 			ImGui::SetKeyboardFocusHere();
 		}
 
-		// Show input text box for renaming
-		if (ImGui::InputText("##EditFilePath", &g_fileEditName, ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_EnterReturnsTrue)
-			|| ImGui::IsItemDeactivated())
+		// Show input text box for renaming. Shaders, includes and scripts are found by their name, so
+		// a name another one has shows red and isn't taken.
+		const String newPath = asset.path.substr(0, asset.path.find_last_of("\\/")) + "/" + g_fileEditName;
+		const String taken = newPath != asset.path ? AssetRegistry::NameTakenBy(newPath) : String();
+		if (!taken.empty())
 		{
-			// Apply changes
-			String newPath = asset.path.substr(0, asset.path.find_last_of("\\/")) + "\\" + g_fileEditName;
-			// Renaming keeps the asset's id, so references hold.
-			AssetRegistry::Move(asset.path, newPath);
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.35f, 0.35f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.0f, 0.25f, 0.25f, 1.0f));
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		}
+		const bool entered = ImGui::InputText("##EditFilePath", &g_fileEditName, ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_EnterReturnsTrue);
+		const bool left = ImGui::IsItemDeactivated();
+		if (!taken.empty())
+		{
+			ImGui::PopStyleVar();
+			ImGui::PopStyleColor(2);
+			if (ImGui::IsItemHovered() || ImGui::IsItemActive())
+				ImGui::SetTooltip("%s already has this name", taken.c_str());
+		}
+		if (entered && !taken.empty())
+		{
+			// Keep editing: the name can't be used.
+			g_fileEditFocused = false;
+		}
+		else if (entered || left)
+		{
+			// Apply changes (or drop them, when the name is taken). Renaming keeps the asset's id, so
+			// references hold.
+			if (taken.empty())
+				AssetRegistry::Move(asset.path, newPath);
 
 			g_fileEditNode = INVALID_TREENODE_ID;
 			g_fileEditFocused = false;

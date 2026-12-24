@@ -697,6 +697,24 @@ namespace
 		const AssetRecord* code = AssetRegistry::FindByPath(script);
 		Check(code && code->IsNamed() && code->id == AssetId::FromName("tool.wren"), "a script is plain text, found by its name");
 		Check(AssetRegistry::Resolve("tool.wren") == code->id, "a script resolves by its file name alone");
+
+		// Names are unique: a second file with a name already taken is reported, and a rename onto one refused.
+		const AssetId codeId = code ? code->id : AssetId();	// a scan replaces the records
+		const String other = ROOT + "/art/other.wren";
+		Write(other, "System.print(\"other\")");
+		AssetRegistry::Scan();
+		Check(AssetRegistry::NameTakenBy(ROOT + "/elsewhere/tool.wren") == script, "a name another script has is taken");
+		Check(AssetRegistry::NameTakenBy(script).empty(), "a script's own name isn't taken by itself");
+		Check(!AssetRegistry::Move(other, ROOT + "/art/sub/tool.wren") && File::Exists(other), "renaming a script to a taken name is refused");
+		Write(ROOT + "/copy/tool.wren", "System.print(\"copy\")");
+		AssetRegistry::Scan();
+		bool duplicate = false;
+		for (const AssetProblem& problem : AssetRegistry::GetProblems())
+			duplicate |= problem.kind == AssetProblemKind::DUPLICATE_NAME && problem.path == ROOT + "/copy/tool.wren";
+		Check(duplicate && AssetRegistry::Resolve("tool.wren") == codeId, "a copy made outside the editor is a duplicate name; the first keeps it");
+		fs::remove(Full(ROOT + "/copy/tool.wren"));
+		fs::remove(Full(other));
+		AssetRegistry::Scan();
 		bool sourceMissing = false;
 		for (const AssetProblem& problem : AssetRegistry::GetProblems())
 			sourceMissing |= problem.kind == AssetProblemKind::MISSING_SOURCE && problem.path == output;

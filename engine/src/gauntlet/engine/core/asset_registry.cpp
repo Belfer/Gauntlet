@@ -755,6 +755,15 @@ namespace
 
 	void Publish(std::shared_ptr<RegistryState> state)
 	{
+		// Two files with one name are an error the console shows once, when the scan first finds it
+		// (at start, or after a file was copied or renamed outside the editor).
+		std::unordered_set<String> known;
+		for (const AssetProblem& p : s_state->problems)
+			if (p.kind == AssetProblemKind::DUPLICATE_NAME)
+				known.insert(p.path);
+		for (const AssetProblem& p : state->problems)
+			if (p.kind == AssetProblemKind::DUPLICATE_NAME && !known.count(p.path))
+				GAUNTLET_LOGE("{}: {}", p.path, p.detail);
 		s_state = std::move(state);
 		s_revision++;
 	}
@@ -997,6 +1006,15 @@ const AssetRecord* AssetRegistry::FindByName(const String& fileName)
 	return it != s_state->byName.end() ? Find(it->second) : nullptr;
 }
 
+String AssetRegistry::NameTakenBy(const String& path)
+{
+	const String normal = NormalizePath(path);
+	if (GetHeaderKind(normal) != AssetHeaderKind::NAMED)
+		return String();
+	const AssetRecord* rec = FindByName(FileNameOf(normal));
+	return rec && Lower(rec->path) != Lower(normal) ? rec->path : String();
+}
+
 const AssetRecord* AssetRegistry::FindByPath(const String& path)
 {
 	const String normal = NormalizePath(path);
@@ -1160,6 +1178,16 @@ bool AssetRegistry::Move(const String& from, const String& to)
 		return false;
 	}
 	const bool isDirectory = fs::is_directory(srcFull, ec);
+	// A file found by its name can't take a name another file has: neither would be found by it.
+	if (!isDirectory && Lower(FileNameOf(src)) != Lower(FileNameOf(dst)))
+	{
+		const String taken = NameTakenBy(dst);
+		if (!taken.empty())
+		{
+			GAUNTLET_LOGE("Can't rename {} to {}: {} already has that name, and shaders, includes and scripts are found by their name", src, FileNameOf(dst), taken);
+			return false;
+		}
+	}
 	fs::rename(srcFull, dstFull, ec);
 	if (ec)
 	{

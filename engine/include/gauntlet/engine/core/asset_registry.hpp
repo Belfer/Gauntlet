@@ -99,6 +99,9 @@ public:
 	static const AssetRecord* FindByPath(const String& path);
 	// A file found by its name (.shader, .glsl), e.g. "Lighting.glsl", case ignored.
 	static const AssetRecord* FindByName(const String& fileName);
+	// For a path to a file found by name: the other file that already has its name (the path it's
+	// at), or empty when the name is free. Renaming a file to such a name is refused.
+	static String NameTakenBy(const String& path);
 
 	// An id from "uuid:<id>", a bare id, a path ("[assets]/..."), or the name of a file found by name
 	// ("Sky.shader"). A path to a file the last scan
