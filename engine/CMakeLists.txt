@@ -166,6 +166,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/hardened_key.cpp"
 	"src/gauntlet/editor/core/texture_cook.cpp"
 	"src/gauntlet/editor/core/mesh_cook.cpp"
+	"src/gauntlet/editor/core/anim_cook.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
 	"src/gauntlet/editor/core/play_windows.cpp"
 	"src/gauntlet/editor/core/preview_viewport.cpp"

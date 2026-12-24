@@ -6,7 +6,7 @@ sidebar_label: Command line
 ## GauntletEditor
 
 ```sh
-GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose] [--hardened]] [--harden <file.cpp>] [--resave <scene>...] [--migrate-assets]
+GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose] [--hardened] [--patch <package>]] [--harden <file.cpp>] [--resave <scene>...] [--migrate-assets]
 GauntletEditor --pak-list <file.gpak> [--verify] [<project> | --key <hex>]
 GauntletEditor --pak-extract <file.gpak> <folder> [<project> | --key <hex>]
 ```
@@ -15,10 +15,11 @@ GauntletEditor --pak-extract <file.gpak> <folder> [<project> | --key <hex>]
 |---|---|
 | *(none)* | Opens the start screen: recent projects, New project, Open project. |
 | `path/to/Name.project` | Opens that project. |
-| `--package <folder>` | Packages the project into `<folder>`, as File > Package Game does, then exits. It doesn't open a window or need a graphics driver. |
+| `--package <folder>` | Packages the project into `<folder>`, as File > Package Game does, writes `<Title>.report.json` next to it, then exits. It doesn't open a window or need a graphics driver. |
 | `--no-zip` | With `--package`: leave the package as a folder, without the zip. |
 | `--loose` | With `--package`: copy the assets as files into `assets/` instead of packing them into `paks/base.gpak`. |
 | `--hardened` | With `--package`: ship the hardened player (`GauntletHardened`) instead of the standard one. See [the hardened player](../tutorials/packaging.md#the-hardened-player). |
+| `--patch <package>` | With `--package`: make a patch against the package in `<package>` (its folder): the new package holds that package's packs plus `paks/patch_NNN.gpak` with only the files that changed. See [patches](../tutorials/packaging.md#patches). |
 | `--harden <file.cpp>` | Writes the project's key code for a hardened player, then exits. Build with `-DGAUNTLET_HARDENED_KEY=<file.cpp>`. The file holds the pack key: keep it out of version control. |
 | `--pak-list <file.gpak>` | Lists what a pack holds (codec, size, compressed size, path) and its totals, then exits. `--verify` also checks every file against its hash and exits with 1 if any is damaged. |
 | `--pak-extract <file.gpak> <folder>` | Writes a pack's files into a folder, then exits. The secrets aren't written. |

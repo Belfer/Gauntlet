@@ -1,6 +1,7 @@
 #include "gauntlet/editor/core/pack_writer.hpp"
 #include "gauntlet/editor/core/texture_cook.hpp"
 #include "gauntlet/editor/core/mesh_cook.hpp"
+#include "gauntlet/editor/core/anim_cook.hpp"
 
 #include <zstd.h>
 
@@ -25,6 +26,7 @@ namespace
 		u64 hash = 0;
 		bool cached = false;
 		bool cooked = false;	// changed by its cooker (this run)
+		u64 sourceSize = 0;
 		String error;
 	};
 
@@ -80,6 +82,8 @@ namespace
 			return TextureCook::CookFile(data, options.textures, error);
 		if (ext == ".mesh")
 			return MeshCook::CookFile(data, options.meshes, error);
+		if (ext == ".animation")
+			return AnimCook::CookFile(data, options.animations, error);
 		return true;
 	}
 
@@ -91,6 +95,8 @@ namespace
 			return options.textures.Key();
 		if (ext == ".mesh")
 			return options.meshes ? "mesh1" : "mesh-off";
+		if (ext == ".animation")
+			return options.animations ? "anim1" : "anim-off";
 		return String();
 	}
 
@@ -117,6 +123,7 @@ namespace
 			blob.error = "can't read " + input.source;
 			return;
 		}
+		blob.sourceSize = raw.size();
 
 		if (raw.empty() || AlreadyCompressed(input.relative))
 		{
@@ -149,6 +156,7 @@ namespace
 				if (!asSource || blob.stored.size() == blob.rawSize)
 					return;
 				blob = Blob();	// the entry doesn't match the file: cook it again
+				blob.sourceSize = raw.size();
 			}
 		}
 
@@ -270,6 +278,20 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 	List<char> header(Pack::HEADER_SIZE, 0);
 	write(header.data(), header.size());
 
+	// A patch pack leaves out what the packs it goes on top of already have.
+	if (options.unchanged)
+	{
+		List<SizeType> changed;
+		for (const SizeType i : order)
+		{
+			if (options.unchanged(inputs[i].relative, blobs[i].hash))
+				result.unchanged++;
+			else
+				changed.push_back(i);
+		}
+		order = std::move(changed);
+	}
+
 	List<char> toc;
 	for (const SizeType i : order)
 	{
@@ -295,6 +317,7 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 		Pack::PutU16(toc, 0);
 		Pack::PutU64(toc, blob.hash);
 
+		result.entries.push_back({ path, blob.sourceSize, blob.rawSize, static_cast<u64>(blob.stored.size()), blob.cached, blob.cooked, inputs[i].hidden });
 		result.rawBytes += blob.rawSize;
 		result.cached += blob.cached ? 1 : 0;
 		result.cooked += blob.cooked ? 1 : 0;
@@ -319,7 +342,7 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 	header.insert(header.end(), Pack::MAGIC, Pack::MAGIC + 4);
 	Pack::PutU32(header, Pack::FORMAT);
 	Pack::PutU32(header, options.key.valid ? Pack::FLAG_ENCRYPTED : 0);
-	Pack::PutU32(header, static_cast<u32>(inputs.size()));
+	Pack::PutU32(header, static_cast<u32>(order.size()));
 	Pack::PutU64(header, tocOffset);
 	Pack::PutU64(header, tocFrame.size());
 	Pack::PutU64(header, toc.size());
@@ -342,7 +365,7 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 		result.error = "can't replace " + packPath + ": " + ec.message();
 		return false;
 	}
-	result.files = inputs.size();
+	result.files = order.size();
 	result.storedBytes = offset;
 	return true;
 }

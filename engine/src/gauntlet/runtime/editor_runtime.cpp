@@ -313,9 +313,10 @@ int Runtime::Launch(int argc, char** argv)
 		return EXIT_SUCCESS;
 	}
 
-	// GauntletEditor <project> --package <folder> [--no-zip] [--loose] [--hardened]: package the game
-	// and exit. --loose copies the assets as files instead of packing them; --hardened ships the
-	// hardened player. Needs no window or GPU (only the project, its settings and the asset
+	// GauntletEditor <project> --package <folder> [--no-zip] [--loose] [--hardened] [--patch <package>]:
+	// package the game and exit. --loose copies the assets as files instead of packing them;
+	// --hardened ships the hardened player; --patch keeps an earlier package's packs and adds a
+	// paks/patch_NNN.gpak with only what changed. A report goes to <folder>/<Title>.report.json. Needs no window or GPU (only the project, its settings and the asset
 	// registry), so it runs on a build server.
 	for (int i = 1; i + 1 < argc; i++)
 	{
@@ -332,6 +333,8 @@ int Runtime::Launch(int argc, char** argv)
 				options.pack = false;
 			if (String(argv[j]) == "--hardened")
 				options.hardened = true;
+			if (String(argv[j]) == "--patch" && j + 1 < argc)
+				options.patchFrom = argv[j + 1];
 		}
 
 		Time::Initialize();

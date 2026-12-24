@@ -294,6 +294,7 @@ void Toolbar::Initialize()
 	Data::Declare<String>("Cook Texture Format", "auto", DataTarget::GAME, "The GPU format packaged textures are cooked to: auto (BC7), bc7, bc1 (RGB, half the size), bc4 (one channel), bc5 (two, for normal maps) or rgba8 (as imported). A texture's Inspector can override it.");
 	Data::Declare<bool>("Cook Texture Mips", false, DataTarget::GAME, "Whether packaged textures get a full mip chain (smoother when far away; off draws them as the editor does). A texture's Inspector can override it.");
 	Data::Declare<bool>("Cook Meshes", true, DataTarget::GAME, "Whether packaged meshes are cooked: identical vertices merged, triangles and vertices reordered for the GPU, stored compactly. A mesh's header can switch it off (\"cook\": {\"optimize\": \"off\"}).");
+	Data::Declare<bool>("Cook Animations", true, DataTarget::GAME, "Whether packaged animation clips are cooked: keys the animator would rebuild anyway are dropped and the clip is stored compactly. A clip's header can switch it off (\"cook\": {\"optimize\": \"off\"}).");
 	Data::Declare<int>("Cook Texture Max Size", 0, DataTarget::GAME, "Packaged textures larger than this are scaled down by halves (0: keep their size). A texture's Inspector can override it.");
 	Data::Declare<String>("Secrets", "", DataTarget::GAME, "Names of the secrets the game needs, separated by ';' (such as EOS.ClientId; EOS.ClientSecret). Their values are set in Settings > Secrets, per user, and never saved in the project.");
 

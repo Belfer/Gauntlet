@@ -6,6 +6,10 @@
 #include <gauntlet/engine/containers/hash_map.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
 
+#include <iosfwd>
+
+struct AssetHeader;
+
 class Animation
 {
 public:
@@ -54,6 +58,16 @@ public:
 
 	inline const String& GetName() const { return m_name; }
 	inline const HashMap<String, Keyframes>& GetChannels() const { return m_channels; }
+	// For tools that change keys (the packager's cook): forgets the bone tables built from them.
+	inline HashMap<String, Keyframes>& EditChannels() { m_boneChannels.value.clear(); return m_channels; }
+
+	// The payload version of a cooked clip: binary, with key times and positions as floats and
+	// rotations in 7 bytes (the three smallest components in 16 bits each, and which one was
+	// dropped). Written by the packager's cook (anim_cook.hpp); loading reads it like any clip.
+	static constexpr i32 COOKED_VERSION = 2;
+	static bool WriteCooked(std::ostream& stream, const Animation& data, const AssetHeader& header);
+	// Reads a clip from bytes in any of its forms (JSON, binary, cooked).
+	static bool Read(const List<char>& bytes, Animation& data, AssetHeader* header = nullptr);
 
 	inline f32 GetDuration() const { return m_duration; }
 	inline f32 GetTicksPerSecond() const { return m_ticksPerSecond; }

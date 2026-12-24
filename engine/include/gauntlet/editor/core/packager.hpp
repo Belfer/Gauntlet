@@ -12,6 +12,9 @@ struct PackageOptions
 	bool zip = true;    // also write <outputDir>/<Title>.zip
 	bool pack = true;   // assets go in paks/base.gpak; off: copied as loose files into assets/
 	bool hardened = false; // ship the hardened player (also on with the project's "Package Player": "hardened")
+	// A packed package to patch: its packs are kept, and a new paks/patch_NNN.gpak holds only the
+	// files they don't already have as they are now. Ship that file as the patch.
+	String patchFrom;
 };
 
 enum struct PackageState
@@ -37,6 +40,7 @@ public:
 
 	static String GetPackageDir();   // the folder of the last run
 	static String GetZipPath();      // empty when no zip was made
+	static String GetReportPath();   // <outputDir>/<Title>.report.json, empty when none was written
 
 	// The game executable the editor would package, and whether it exists.
 	static String GetGameExecutable();

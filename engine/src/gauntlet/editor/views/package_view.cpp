@@ -96,6 +96,13 @@ void PackageView::Present(bool& show)
 	ImGui::EndDisabled();
 	ImGui::Unindent();
 	ImGui::EndDisabled();
+	ImGui::BeginDisabled(!pack);
+	String& patchFrom = Data::GetString("Package Patch From", "", DataTarget::EDITOR);
+	ImGui::SetNextItemWidth(360);
+	ImGui::InputTextWithHint("Patch", "(a full package)", &patchFrom);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("The folder of a package already released. Its packs are kept, and a new paks/patch_NNN.gpak holds only the files\nthat changed since: ship that one file as the patch. Needs the same pack key. Files deleted since stay in the old packs.\nEmpty: a full package.");
+	ImGui::EndDisabled();
 	ImGui::Checkbox("Also make a .zip", &zip);
 	ImGui::EndDisabled();
 
@@ -117,6 +124,7 @@ void PackageView::Present(bool& show)
 		options.outputDir = outputDir;
 		options.zip = zip;
 		options.pack = pack;
+		options.patchFrom = pack ? Data::GetString("Package Patch From", "", DataTarget::EDITOR) : String();
 		Packager::Start(options);
 	}
 	ImGui::EndDisabled();
@@ -138,6 +146,15 @@ void PackageView::Present(bool& show)
 			{
 				const String zipPath = Packager::GetZipPath();
 				ShowInFolder(zipPath.empty() ? Packager::GetPackageDir() : zipPath);
+			}
+			const String report = Packager::GetReportPath();
+			if (!report.empty())
+			{
+				ImGui::SameLine();
+				if (ImGui::Button(ICON_FA_FILE_ALT "  Report"))
+					ShowInFolder(report);
+				if (ImGui::IsItemHovered())
+					ImGui::SetTooltip("%s: the pack's size by type and its biggest files, before and after cooking.", report.c_str());
 			}
 			ImGui::SameLine();
 			if (ImGui::Button(ICON_FA_PLAY "  Run it"))

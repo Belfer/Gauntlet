@@ -9,11 +9,15 @@
 #include <gauntlet/engine/core/secrets.hpp>
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/json.hpp>
 #include <gauntlet/engine/core/log.hpp>
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/containers/list.hpp>
+#include <gauntlet/engine/containers/hash_map.hpp>
 
 #include <atomic>
+#include <map>
+#include <chrono>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -45,6 +49,7 @@ namespace
 	String s_status;
 	String s_packageDir;
 	String s_zipPath;
+	String s_reportPath;
 	bool s_logged = true;
 
 	void SetStatus(const String& status)
@@ -143,11 +148,85 @@ namespace
 		return true;
 	}
 
+	// package_report: what's in the pack, by type and the biggest files, before and after cooking.
+	String PackageReport(const String& title, const String& packName, const PackWriteResult& result, bool encrypted, bool hardened, bool patch,
+		const List<String>& secretNames, uintmax_t programBytes, size_t leftOut, f64 seconds)
+	{
+		struct Totals { u64 files = 0, source = 0, cooked = 0, stored = 0, fromCache = 0, cookedNow = 0; };
+		std::map<String, Totals> byType;
+		for (const auto& e : result.entries)
+		{
+			String ext = e.hidden ? String("(hidden)") : fs::path(fs::u8path(e.relative)).extension().u8string();
+			for (auto& c : ext)
+				c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+			Totals& t = byType[ext.empty() ? String("(none)") : ext];
+			t.files++;
+			t.source += e.sourceBytes;
+			t.cooked += e.rawBytes;
+			t.stored += e.storedBytes;
+			t.fromCache += e.cached ? 1 : 0;
+			t.cookedNow += e.cooked ? 1 : 0;
+		}
+		List<const PackEntryResult*> biggest;
+		for (const auto& e : result.entries)
+			if (!e.hidden)
+				biggest.push_back(&e);
+		std::sort(biggest.begin(), biggest.end(), [](auto* a, auto* b) { return a->storedBytes > b->storedBytes; });
+		if (biggest.size() > 20)
+			biggest.resize(20);
+
+		const auto n = [](u64 v) { return std::to_string(v); };
+		String out = "{\n    \"title\": ";
+		Json::AppendString(out, title);
+		out += ",\n    \"pack\": ";
+		Json::AppendString(out, "paks/" + packName);
+		out += String(",\n    \"patch\": ") + (patch ? "true" : "false");
+		out += String(",\n    \"encrypted\": ") + (encrypted ? "true" : "false");
+		out += String(",\n    \"hardenedPlayer\": ") + (hardened ? "true" : "false");
+		char secondsText[32];
+		std::snprintf(secondsText, sizeof(secondsText), "%.1f", seconds);
+		out += String(",\n    \"seconds\": ") + secondsText;
+		out += ",\n    \"files\": " + n(result.files) + ",\n    \"sourceBytes\": ";
+		u64 source = 0;
+		for (const auto& e : result.entries)
+			source += e.sourceBytes;
+		out += n(source) + ",\n    \"cookedBytes\": " + n(result.rawBytes) + ",\n    \"packBytes\": " + n(result.storedBytes);
+		out += ",\n    \"programBytes\": " + n(programBytes) + ",\n    \"fromCookCache\": " + n(result.cached) + ",\n    \"cooked\": " + n(result.cooked);
+		out += ",\n    \"unchangedLeftOut\": " + n(result.unchanged) + ",\n    \"sourceFilesLeftOut\": " + n(leftOut);
+		out += ",\n    \"secrets\": [";
+		for (SizeType i = 0; i < secretNames.size(); i++)
+		{
+			out += i ? ", " : "";
+			Json::AppendString(out, secretNames[i]);
+		}
+		out += "],\n    \"byType\": {";
+		bool first = true;
+		for (const auto& [ext, t] : byType)
+		{
+			out += first ? "\n        " : ",\n        ";
+			first = false;
+			Json::AppendString(out, ext);
+			out += ": { \"files\": " + n(t.files) + ", \"sourceBytes\": " + n(t.source) + ", \"cookedBytes\": " + n(t.cooked) + ", \"packBytes\": " + n(t.stored)
+				+ ", \"fromCookCache\": " + n(t.fromCache) + ", \"cooked\": " + n(t.cookedNow) + " }";
+		}
+		out += "\n    },\n    \"biggest\": [";
+		for (SizeType i = 0; i < biggest.size(); i++)
+		{
+			out += i ? ",\n        { \"path\": " : "\n        { \"path\": ";
+			Json::AppendString(out, biggest[i]->relative);
+			out += ", \"sourceBytes\": " + n(biggest[i]->sourceBytes) + ", \"cookedBytes\": " + n(biggest[i]->rawBytes) + ", \"packBytes\": " + n(biggest[i]->storedBytes) + " }";
+		}
+		out += "\n    ]\n}\n";
+		return out;
+	}
+
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
 		String assetsDir, String projectFile, String registryFile, String cacheDir,
-		Pack::Key key, String secretsJson, bool hardened, TextureCookSettings textures, bool meshes)
+		Pack::Key key, String secretsJson, bool hardened, TextureCookSettings textures, bool meshes, bool animations,
+		List<String> secretNames)
 	{
 		std::error_code ec;
+		const auto started = std::chrono::steady_clock::now();
 		const List<String> excludes = SplitPatterns(excludeText);
 
 		const fs::path outDir = fs::path(options.outputDir);
@@ -159,6 +238,57 @@ namespace
 			SetStatus(message);
 			s_state = PackageState::FAILED;
 		};
+
+		// A patch: the packs of the package it patches are set aside first (it may be the folder
+		// being replaced), and the new pack holds only what they don't already have.
+		const fs::path asidePaks = fs::temp_directory_path() / fs::u8path("gauntlet_patch_" + title);
+		List<fs::path> previousPacks;
+		HashMap<String, u64> previous;
+		String packName = "base.gpak";
+		if (!options.patchFrom.empty())
+		{
+			if (!options.pack)
+				return fail("A patch is a pack: turn on Pack assets.");
+			const fs::path from = fs::u8path(options.patchFrom) / "paks";
+			fs::remove_all(asidePaks, ec);
+			fs::create_directories(asidePaks, ec);
+			int patches = 0;
+			for (const auto& entry : fs::directory_iterator(from, ec))
+			{
+				if (!entry.is_regular_file() || entry.path().extension() != ".gpak")
+					continue;
+				fs::copy_file(entry.path(), asidePaks / entry.path().filename(), fs::copy_options::overwrite_existing, ec);
+				if (ec)
+					return fail("Could not copy " + Generic(entry.path()) + ": " + ec.message());
+				previousPacks.push_back(asidePaks / entry.path().filename());
+				patches += entry.path().filename().string().rfind("patch_", 0) == 0 ? 1 : 0;
+			}
+			if (previousPacks.empty())
+				return fail("'" + Generic(from) + "' has no packs to patch. Pick the folder of a packed package.");
+			// In the order the game mounts them: base first, then the rest by name.
+			std::sort(previousPacks.begin(), previousPacks.end(), [](const fs::path& a, const fs::path& b)
+			{
+				const bool aBase = a.filename() == "base.gpak", bBase = b.filename() == "base.gpak";
+				return aBase != bBase ? aBase : a.filename() < b.filename();
+			});
+			for (const auto& path : previousPacks)
+			{
+				PackMount pack;
+				String error;
+				if (!pack.Open(path.u8string(), key, &error))
+					return fail("Could not open " + path.filename().u8string() + " of the package to patch: " + error + " (a patch needs the pack key that package was made with)");
+				for (const auto& entry : pack.GetEntries())
+				{
+					String lower = entry.path;
+					for (auto& c : lower)
+						c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+					previous[lower] = entry.hash;
+				}
+			}
+			char name[32];
+			std::snprintf(name, sizeof(name), "patch_%03d.gpak", patches + 1);
+			packName = name;
+		}
 
 		// Only ever delete a folder this packager made before.
 		if (fs::exists(packageDir))
@@ -224,6 +354,12 @@ namespace
 		if (options.pack)
 		{
 			fs::create_directories(packageDir / "paks", ec);
+			for (const auto& path : previousPacks)
+			{
+				fs::copy_file(path, packageDir / "paks" / path.filename(), fs::copy_options::overwrite_existing, ec);
+				if (ec)
+					return fail("Could not copy " + path.filename().u8string() + " into the package: " + ec.message());
+			}
 			if (!secretsJson.empty())
 			{
 				PackInput secrets;
@@ -237,13 +373,29 @@ namespace
 			packOptions.key = key;
 			packOptions.textures = textures;
 			packOptions.meshes = meshes;
+			packOptions.animations = animations;
+			if (!options.patchFrom.empty())
+			{
+				packOptions.unchanged = [&](const String& relative, u64 hash)
+				{
+					String lower = relative;
+					for (auto& c : lower)
+						c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+					const auto it = previous.find(lower);
+					return it != previous.end() && it->second == hash;
+				};
+			}
 			packOptions.progress = [&](float progress, const String& status)
 			{
 				SetStatus(status);
 				s_progress = 0.05f + 0.8f * progress;
 			};
-			if (!PackWriter::Write((packageDir / "paks" / "base.gpak").u8string(), packed, packOptions, packResult))
+			if (!PackWriter::Write((packageDir / "paks" / fs::u8path(packName)).u8string(), packed, packOptions, packResult))
 				return fail("Could not write the pack: " + packResult.error);
+			fs::remove_all(asidePaks, ec);
+			// Nothing changed: no empty patch.
+			if (!options.patchFrom.empty() && packResult.files == 0)
+				fs::remove(packageDir / "paks" / fs::u8path(packName), ec);
 		}
 
 		uintmax_t bytes = 0;
@@ -285,13 +437,27 @@ namespace
 				return fail("The package folder is ready, but zipping it failed.");
 		}
 
+		// The report, beside the package (it isn't shipped).
+		String reportPath;
+		if (options.pack)
+		{
+			const f64 seconds = std::chrono::duration<f64>(std::chrono::steady_clock::now() - started).count();
+			reportPath = Generic(outDir / fs::u8path(title + ".report.json"));
+			const String report = PackageReport(title, packName, packResult, key.valid, hardened, !options.patchFrom.empty(), secretNames, bytes, skipped, seconds);
+			std::ofstream out(fs::u8path(reportPath), std::ios::binary | std::ios::trunc);
+			if (!out || !(out << report))
+				reportPath.clear();
+		}
+
 		{
 			std::lock_guard<std::mutex> lock(s_mutex);
 			s_packageDir = Generic(packageDir);
 			s_zipPath = zipPath;
+			s_reportPath = reportPath;
 			const auto mb = [](u64 b) { return std::to_string((b + (1 << 19)) >> 20); };
 			if (options.pack)
-				s_status = String(key.valid ? (hardened ? "encrypted, hardened player, " : "encrypted, ") : "") + std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
+				s_status = String(options.patchFrom.empty() ? "" : packResult.files ? packName + " (" + std::to_string(packResult.unchanged) + " unchanged files left out), " : String("nothing changed, no patch, "))
+					+ String(key.valid ? (hardened ? "encrypted, hardened player, " : "encrypted, ") : "") + std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
 					+ " MB (" + std::to_string(packResult.cached) + " from the cook cache" + (packResult.cooked ? ", " + std::to_string(packResult.cooked) + " cooked" : String()) + "), " + mb(bytes) + " MB of program files"
 					+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
 			else
@@ -342,6 +508,12 @@ String Packager::GetHardenedExecutable()
 	return File::GetExecutableDir() + "/" + name.stem().string() + "Hardened" + name.extension().string();
 }
 
+String Packager::GetReportPath()
+{
+	std::lock_guard<std::mutex> lock(s_mutex);
+	return s_reportPath;
+}
+
 String Packager::GetGameExecutable()
 {
 	return File::GetExecutableDir() + "/" + g_gameExecutable;
@@ -373,6 +545,7 @@ bool Packager::Start(const PackageOptions& options)
 		std::lock_guard<std::mutex> lock(s_mutex);
 		s_packageDir.clear();
 		s_zipPath.clear();
+		s_reportPath.clear();
 	}
 	s_progress = 0.0f;
 	s_logged = false;
@@ -494,7 +667,7 @@ bool Packager::Start(const PackageOptions& options)
 	s_thread = std::thread(Run, options, player, title, excludes,
 		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache",
 		key, std::move(secretsJson), hardened, TextureCook::ProjectDefaults(),
-		Data::GetBool("Cook Meshes", true, DataTarget::GAME));
+		Data::GetBool("Cook Meshes", true, DataTarget::GAME), Data::GetBool("Cook Animations", true, DataTarget::GAME), names);
 	return true;
 }
 

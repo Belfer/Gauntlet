@@ -95,6 +95,12 @@ The cook doesn't change the geometry: the same triangles, with the same winding,
 
 Every mesh, packaged or not, now uses a 44-byte vertex on the GPU instead of 92: positions and UVs stay full floats, normals, tangents, colours and skin weights are stored as 8-bit values (normals to within half a degree), and bone indices as 16-bit integers. Shaders read the same inputs as before.
 
+### Animations
+
+Packaged animation clips are cooked as well. Keys that the clip would land on anyway are dropped: a key goes when leaving it out moves no bone by more than 0.05° (rotation) or by more than a ten-thousandth of the clip's size (position), checked along the whole stretch it covered. A track that never changes keeps one key. Rotations are then stored in 7 bytes instead of 16. Gilded Sin's clips go from 129 MB of JSON to 11 MB cooked, 5 MB in the pack.
+
+To keep every key, turn **Cook Animations** off in Settings, or for one clip add `"cook": { "optimize": "off" }` to its header. Clips are then still stored in their compact binary form.
+
 ### Encryption
 
 With **Encrypt** on, every file in the pack and the list of their names are encrypted (XChaCha20-Poly1305) with the project's **pack key**, and the key is written into the packaged player. The pack can't be opened with archive tools, a file that was changed fails to load, and a pack only opens in the player it was packaged with.
@@ -152,6 +158,16 @@ Packaging replaces the previous package in the same place. For safety, it only d
 
 On Windows, the zip is made with `tar.exe`, which comes with Windows 10 and later. If zipping fails, the package folder is still there.
 
+### The package report
+
+Each package writes `<Title>.report.json` next to the package folder (the **Report** button shows it): how long it took, the file count, the sizes before and after cooking and in the pack, how many files came from the cook cache, the sizes by file type, the 20 biggest files, and the names (never the values) of the secrets it included. Compare two reports to see what made a package grow.
+
+### Patches
+
+A patch pack holds only what changed since an earlier package, so players download a few kilobytes instead of the whole game. Set **Patch** to the folder of the package already released, and package. The new package gets that package's packs, plus `paks/patch_001.gpak` with every file whose cooked contents differ from the ones in those packs (new files included). Patch it again from the new package and you get `patch_002.gpak`, and so on. When nothing changed, no patch is made.
+
+Ship the new `.gpak` to players who have the old package: the player reads `base.gpak` first and every other pack after it, in name order, and a file in a later pack replaces the one in an earlier pack. A patch must use the same pack key as the packs it patches. A file deleted from the project stays in the older packs: a patch can replace files but can't remove them.
+
 ## Running a packaged game
 
 Double-click the executable. The player looks next to itself: when it finds a `paks/` or `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**. It reads every `.gpak` in `paks/`; with both folders, files in a pack come first. If its packs can't be opened (damaged, or made for another build of the game), it says so and stops.
@@ -174,9 +190,10 @@ The editor can package from the command line, for scripts and build machines:
 GauntletEditor "path/to/My Game.project" --package path/to/output
 GauntletEditor "path/to/My Game.project" --package path/to/output --no-zip
 GauntletEditor "path/to/My Game.project" --package path/to/output --loose
+GauntletEditor "path/to/My Game.project" --package path/to/output --patch path/to/released
 ```
 
-It does what the **Package** button does using the project's **Package Exclude**, and exits. `--loose` copies the assets as files instead of packing them. The exit code is 0 when it worked and 1 when it didn't, with the reason printed. It opens no window and needs no graphics driver, so it runs on build servers. See the [command line reference](../reference/command-line.md).
+It does what the **Package** button does using the project's **Package Exclude**, and exits. `--loose` copies the assets as files instead of packing them, and `--patch` makes a [patch](#patches) against a released package. The exit code is 0 when it worked and 1 when it didn't, with the reason printed. It opens no window and needs no graphics driver, so it runs on build servers. See the [command line reference](../reference/command-line.md).
 
 ## With CMake
 

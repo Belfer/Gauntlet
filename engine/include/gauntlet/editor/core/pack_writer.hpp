@@ -27,7 +27,20 @@ struct PackWriteOptions
 	Pack::Key key;		// valid: encrypt every blob and the table of contents
 	TextureCookSettings textures;	// the project's texture defaults (a texture's header can override them)
 	bool meshes = true;	// cook meshes (mesh_cook.hpp; a mesh's header can switch it off)
+	bool animations = true;	// cook animation clips (anim_cook.hpp; likewise)
+	// For a patch pack: true for a file the packs underneath already have with this content hash
+	// (after cooking), which is then left out. Called on the calling thread.
+	std::function<bool(const String& relative, u64 hash)> unchanged;
 	std::function<void(float progress, const String& status)> progress;	// called from worker threads
+};
+
+struct PackEntryResult
+{
+	String relative;
+	u64 sourceBytes = 0;	// the file on disk
+	u64 rawBytes = 0;		// cooked
+	u64 storedBytes = 0;	// in the pack (compressed, and sealed when encrypted)
+	bool cached = false, cooked = false, hidden = false;
 };
 
 struct PackWriteResult
@@ -38,6 +51,8 @@ struct PackWriteResult
 	SizeType cached = 0;	// blobs taken from the cook cache
 	SizeType cooked = 0;	// files changed by a cooker in this run (not counting cached ones)
 	SizeType stored = 0;	// blobs kept uncompressed (zstd didn't help)
+	SizeType unchanged = 0;	// left out of a patch pack: the packs underneath have them
+	List<PackEntryResult> entries;	// what's in the pack, sorted by path
 	String error;
 };
 

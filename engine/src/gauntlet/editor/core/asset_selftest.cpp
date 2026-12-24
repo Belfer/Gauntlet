@@ -25,6 +25,7 @@
 #include "gauntlet/editor/core/hardened_key.hpp"
 #include "gauntlet/editor/core/texture_cook.hpp"
 #include "gauntlet/editor/core/mesh_cook.hpp"
+#include "gauntlet/editor/core/anim_cook.hpp"
 #include <meshoptimizer.h>
 #include <gauntlet/engine/core/texture_codec.hpp>
 #include "gauntlet/editor/core/packager.hpp"
@@ -1191,6 +1192,118 @@ namespace
 		}
 	}
 
+	// What the animator computes for a track at a time (animator.cpp: the segment's lerp/slerp,
+	// extrapolating past the ends).
+	template <typename TKey, typename TLerp>
+	auto SampleTrack(const List<TKey>& keys, f32 time, TLerp lerp)
+	{
+		if (keys.size() == 1)
+			return lerp(keys[0], keys[0], 0.0f);
+		const auto it = std::upper_bound(keys.begin() + 1, keys.end() - 1, time, [](f32 t, const TKey& key) { return t < key.timeStamp; });
+		const SizeType i0 = (SizeType)(it - (keys.begin() + 1));
+		const f32 t = (time - keys[i0].timeStamp) / (keys[i0 + 1].timeStamp - keys[i0].timeStamp);
+		return lerp(keys[i0], keys[i0 + 1], t);
+	}
+
+	void TestAnimCook()
+	{
+		GAUNTLET_LOGI("Animation cooking");
+		// 61 keys a track: a hip that walks in a straight line (reducible to its ends), a spine that
+		// sways (a curve), a bone that never moves, and a constant scale.
+		HashMap<String, Animation::Keyframes> channels;
+		auto& hips = channels["Hips"];
+		auto& spine = channels["Spine"];
+		auto& still = channels["Hand"];
+		for (int i = 0; i <= 60; i++)
+		{
+			const f32 t = f32(i);
+			hips.positionKeys.push_back({ Vec3(0.0f, 95.0f, t * 2.5f), t });
+			hips.rotationKeys.push_back({ Quat(0, 0, 0, 1), t });
+			const f32 angle = 0.4f * std::sin(t * 0.21f);
+			spine.rotationKeys.push_back({ Quat(0.0f, std::sin(angle * 0.5f), 0.0f, std::cos(angle * 0.5f)), t });
+			spine.positionKeys.push_back({ Vec3(0.0f, 10.0f + 0.5f * std::sin(t * 0.3f), 0.0f), t });
+			still.positionKeys.push_back({ Vec3(3.0f, 0.0f, 0.0f), t });
+			still.rotationKeys.push_back({ Quat(0.1f, 0.2f, 0.3f, std::sqrt(1.0f - 0.14f)), t });
+			still.scaleKeys.push_back({ Vec3(1, 1, 1), t });
+		}
+		Animation clip("Walk", 60.0f, 30.0f, channels);
+		clip.SetEvents({ { 0.5f, "Footstep" }, { 1.5f, "Footstep" } });
+		Animation reduced = clip;
+		AnimCook::Stats stats;
+		AnimCook::Reduce(reduced, &stats);
+		const auto& r = reduced.GetChannels();
+		Check(r.at("Hips").positionKeys.size() == 4 && r.at("Hips").rotationKeys.size() == 1 && r.at("Hand").positionKeys.size() == 1
+			&& r.at("Hand").rotationKeys.size() == 1 && r.at("Hand").scaleKeys.size() == 1,
+			"a straight line keeps its end keys, a still bone one key a track");
+		Check(r.at("Spine").rotationKeys.size() > 4 && r.at("Spine").rotationKeys.size() < 61, "a curve keeps the keys it needs (" + std::to_string(r.at("Spine").rotationKeys.size()) + " of 61)");
+
+		// Sampled densely, including past the ends, the reduced clip moves as the original did.
+		const auto lerpPos = [](const Animation::PositionKey& a, const Animation::PositionKey& b, f32 t) { return Vec3::Lerp(a.position, b.position, t); };
+		const auto slerp = [](const Animation::RotationKey& a, const Animation::RotationKey& b, f32 t) { return Quat::Slerp(a.rotation, b.rotation, t); };
+		const auto angleBetween = [](const Quat& a, const Quat& b) { return AnimCook::AngleDegrees(a, b); };
+		f32 worstAngle = 0.0f, worstPos = 0.0f;
+		for (f32 time = -2.0f; time <= 62.0f; time += 0.05f)
+			for (const char* bone : { "Hips", "Spine", "Hand" })
+			{
+				worstAngle = std::max(worstAngle, angleBetween(SampleTrack(clip.GetChannels().at(bone).rotationKeys, time, slerp), SampleTrack(r.at(bone).rotationKeys, time, slerp)));
+				const Vec3 a = SampleTrack(clip.GetChannels().at(bone).positionKeys, time, lerpPos), b = SampleTrack(r.at(bone).positionKeys, time, lerpPos);
+				worstPos = std::max(worstPos, std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z)));
+			}
+		Check(worstAngle <= AnimCook::ROTATION_TOLERANCE_DEGREES * 1.01f && worstPos <= 150.0f * AnimCook::POSITION_TOLERANCE * 1.01f,
+			"the reduced clip stays within the tolerances everywhere (" + Num(worstAngle, 4) + " degrees, " + Num(worstPos, 5) + " units)");
+
+		// Files: a JSON clip cooks to the compact binary form, and reads back.
+		AssetHeader header;
+		header.type = "Animation";
+		header.id = AssetId::Generate();
+		const String path = ROOT + "/walk.animation";
+		Check(Resource<Animation>::Create(clip, path).Save(path, &header), "save a JSON clip");
+		List<char> file = File::ReadBinaryFile(path);
+		const List<char> source = file;
+		String error;
+		Animation cooked;
+		AssetHeader cookedHeader;
+		bool ok = AnimCook::CookFile(file, true, error) && Animation::Read(file, cooked, &cookedHeader);
+		Check(ok && cooked.IsBinaryFile() && cookedHeader.version == Animation::COOKED_VERSION && cookedHeader.id == header.id && file.size() * 10 < source.size(),
+			"a JSON clip cooks to binary at a tenth of the size or less (" + std::to_string(source.size()) + " -> " + std::to_string(file.size()) + " bytes)");
+		bool same = ok && cooked.GetName() == "Walk" && cooked.GetDuration() == 60.0f && cooked.GetTicksPerSecond() == 30.0f && cooked.GetEvents().size() == 2
+			&& cooked.GetEvents()[1].name == "Footstep" && cooked.GetChannels().size() == 3;
+		f32 packedAngle = 0.0f;
+		for (SizeType i = 0; same && i < r.at("Spine").rotationKeys.size(); i++)
+		{
+			same = same && cooked.GetChannels().at("Spine").rotationKeys[i].timeStamp == r.at("Spine").rotationKeys[i].timeStamp;
+			packedAngle = std::max(packedAngle, angleBetween(cooked.GetChannels().at("Spine").rotationKeys[i].rotation, r.at("Spine").rotationKeys[i].rotation));
+		}
+		Check(same && packedAngle < 0.01f, "the cooked clip keeps its name, length, events and key times; rotations within " + Num(packedAngle, 4) + " degrees");
+
+		const List<char> cookedOnce = file;
+		Check(AnimCook::CookFile(file, true, error) && file == cookedOnce, "a cooked clip isn't cooked again");
+		file = source;
+		Check(AnimCook::CookFile(file, false, error) && file == source, "with Cook Animations off it ships as it is");
+		{
+			std::ofstream(Full(path), std::ios::binary).write(cookedOnce.data(), static_cast<std::streamsize>(cookedOnce.size()));
+			ResourceCache::Collect();
+			Animation loaded;
+			Check(Resource<Animation>::Load(path, loaded) && loaded.GetChannels().at("Hips").positionKeys.size() == 4, "a cooked clip loads like any other");
+		}
+
+		// Patch packs: only files the packs underneath don't have as they are.
+		List<PackInput> inputs = { { "a.txt", "", { 'a' } }, { "b.txt", "", { 'b' } }, { "c.txt", "", { 'c', '2' } } };
+		HashMap<String, u64> before;
+		before["a.txt"] = Pack::Hash("a", 1);
+		before["c.txt"] = Pack::Hash("c", 1);
+		PackWriteOptions options;
+		options.unchanged = [&](const String& relative, u64 hash) { auto it = before.find(relative); return it != before.end() && it->second == hash; };
+		PackWriteResult result;
+		ok = PackWriter::Write(Full(ROOT + "/patch.gpak").u8string(), inputs, options, result);
+		PackMount patch;
+		ok = ok && patch.Open(Full(ROOT + "/patch.gpak").u8string());
+		Check(ok && result.unchanged == 1 && result.files == 2 && patch.GetEntries().size() == 2 && !patch.Exists("a.txt") && patch.Exists("b.txt") && patch.Exists("c.txt"),
+			"a patch pack holds the new and changed files, not the unchanged ones");
+		Check(result.entries.size() == 2 && result.entries[0].relative == "b.txt" && result.entries[0].sourceBytes == 1 && result.entries[1].rawBytes == 2,
+			"the writer reports each entry's sizes (for the package report)");
+	}
+
 	void TestHardenedKey()
 	{
 		GAUNTLET_LOGI("Hardened key code");
@@ -1517,6 +1630,7 @@ bool RunAssetSelfTest()
 	TestHardenedKey();
 	TestTextureCook();
 	TestMeshCook();
+	TestAnimCook();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

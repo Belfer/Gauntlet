@@ -269,6 +269,20 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   (`meshopt_simplify`), half-float positions as a setting; the vertex codec stores little-endian
   data, so the PS3 needs byte swapping after decoding.
 
+- **Step 6, animations, report and patches: done.** Animation cook (`anim_cook.cpp`): greedy key
+  reduction per track, a key goes when every sample it covered stays within 0.05° (rotation, angle
+  measured as 4·asin(|a−b|/2) in doubles, since acos can't resolve the tolerance in floats) or
+  1e-4 × the clip's extent (position); first/last keys kept, constant tracks keep one. Cooked
+  payload version 2 stores rotations smallest-three (3×u16 + index). "Cook Animations" setting,
+  per-clip `"cook": {"optimize": "off"}`. Gilded Sin: animations 129 MB → 10.8 MB cooked → 4.9 MB
+  stored, the pack 22 → 11.7 MB. Package report `<Title>.report.json` (sizes per type, biggest
+  files, cache hits, secret names). Patch packs: `--patch <package>` / the Patch field, compares
+  cooked hashes against the old packs and writes `paks/patch_NNN.gpak` with only the changed
+  entries (one changed script: 2.5 KB patch, 1656 files left out; the game mounts base then the
+  patch and runs clean); no patch when nothing changed. Not done: tombstones for deleted files,
+  per-platform profiles, script/shader stripping, a missing-reference check in the report.
+  Benchmarks of steps 4–6 still to do on a quiet machine.
+
 ## Decisions
 
 Settled 2026-12-24:
