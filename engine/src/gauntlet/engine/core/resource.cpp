@@ -489,7 +489,10 @@ ResourceHandle ResourceCache::AcquirePath(TypeId typeId, const String& pathOrId,
 	// Nothing at that path: remember the path so the reference isn't lost, under the id the file
 	// would have until it gets a header.
 	AssetRegistry::ReportPathLookupFailed(pathOrId, S().owners[owner]);
-	return Acquire(typeId, AssetId::FromLegacyPath(AssetRegistry::NormalizePath(pathOrId)), pathOrId, owner);
+	const String normal = AssetRegistry::NormalizePath(pathOrId);
+	if (AssetRegistry::GetHeaderKind(normal) == AssetHeaderKind::NAMED)
+		return Acquire(typeId, AssetId::FromName(normal.substr(normal.find_last_of('/') + 1)), pathOrId, owner);
+	return Acquire(typeId, AssetId::FromLegacyPath(normal), pathOrId, owner);
 }
 
 ResourceHandle ResourceCache::CreateMemory(TypeId typeId, void* data, const String& name, ResourceOwner owner)

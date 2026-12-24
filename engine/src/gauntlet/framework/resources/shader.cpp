@@ -1,6 +1,7 @@
 #include "gauntlet/framework/resources/shader.hpp"
 #include "gauntlet/framework/resources/shader.serial.hpp"
 
+#include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/log.hpp>
 #include <gauntlet/engine/core/macros.hpp>
@@ -19,11 +20,12 @@
 template<>
 bool Resource<Shader>::Save(const String& filename, const Shader& data, const AssetHeader& header)
 {
-    // The shader's text is the file itself (edited in the script view): saving only writes its
-    // header line, keeping the source as it is.
-    if (!File::Exists(filename))
-        return false;
-    return AssetFile::RewriteHeader(filename, AssetHeaderKind::COMMENT, header);
+    // The shader's text is the file itself (edited in the script view), and it has no header: it's
+    // found by its file name. A header left from before stays until the project is converted, since
+    // references written then still use the id in it.
+    (void)data;
+    (void)header;
+    return File::Exists(filename);
 }
 
 namespace
@@ -176,11 +178,17 @@ namespace
 			stack.pop_back();
 		}
 
-		// "[assets]/..." as it is; anything else next to the file that includes it.
+		// A bare file name ("Lighting.glsl") wherever it is in the project; "[assets]/..." as it is;
+		// anything else next to the file that includes it.
 		static String Resolve(const String& file, const String& from)
 		{
 			if (!file.empty() && file[0] == '[')
 				return file;
+			if (file.find_first_of("/\\") == String::npos)
+			{
+				if (const AssetRecord* rec = AssetRegistry::FindByName(file))
+					return rec->path;
+			}
 			const auto slash = from.find_last_of("/\\");
 			return slash == String::npos ? file : from.substr(0, slash + 1) + file;
 		}

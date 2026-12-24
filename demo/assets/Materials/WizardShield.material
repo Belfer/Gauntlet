@@ -7,7 +7,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "9476e674-01b6-493f-aede-43b2d294065a",
+            "uuid": "a5e9a6d7-ac69-8886-bca5-4c730f8fd389",
             "path": "[assets]/Shaders/Shield.shader"
         },
         "textures": []

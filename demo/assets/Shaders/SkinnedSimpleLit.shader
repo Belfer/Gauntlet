@@ -1,4 +1,3 @@
-// meta: {"format":2,"uuid":"e8338aee-7003-465b-b948-a8d21319bf1e","type":"Shader","version":1}
 #pragma property Albedo texture white
 #pragma property Metal float 0 range(0, 1)
 #pragma property MetalTint color (0.9, 0.92, 1, 1)
@@ -99,9 +98,9 @@ flat in float Frag_LightCount;
 flat in vec4 Frag_Highlight;
 
 
-#include "Include/Lighting.glsl"
+#include "Lighting.glsl"
 
-#include "Include/Dissolve.glsl"
+#include "Dissolve.glsl"
 
 // Metal, set per renderer: a chrome look (a polished-metal figure) that mirrors a bright
 // sky band and a dark floor, brighter where the character is lit. Kept subtle at full strength.

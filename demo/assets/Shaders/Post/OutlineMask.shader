@@ -1,4 +1,3 @@
-// meta: {"format":2,"uuid":"d36b1c91-d334-4f9e-8b69-c66f9e21c0a1","type":"Shader","version":1}
 // Flat colour, used by ForwardPipeline to draw a mask of the renderers to outline.
 #pragma property Color color (1, 1, 1, 1)
 

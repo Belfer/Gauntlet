@@ -68,14 +68,23 @@ one asset. Where the header goes depends on the format:
 |---|---|---|
 | Our JSON formats | .material .gameobject .scene .inputmap | top-level `"meta"` member, written first |
 | Our binary formats | .mesh .texture .animation .skeleton | `GRES` magic, u32 little-endian length, the same JSON header, then the cereal payload |
-| Our text formats | .shader | first line `// meta: { … }`; the shader compiler skips it |
-| Someone else's format, plain text | .fbx .png .ogg .ttf .wren .glsl | none: found by its path |
+| Our text formats | .shader .glsl .wren | none: found by its file name, which is unique in the project |
+| Someone else's format | .fbx .png .ogg .ttf | none: found by its path |
 
 Someone else's files are inputs. Models and images are imported into our formats (.mesh,
 .texture, ...), which is what the game packages. Audio and fonts are still used raw for now; our own
-audio format will replace .ogg the way .texture replaced images. Plain text files (Wren scripts,
-GLSL includes) are data and stay as they are. A file found by its path gets an id made from that
-path, so references to it keep only the path (`{"uuid": "", "path": "..."}`).
+audio format will replace .ogg the way .texture replaced images. A file found by its path gets an
+id made from that path, so references to it keep only the path (`{"uuid": "", "path": "..."}`).
+
+Our plain text files (shaders, GLSL includes, Wren scripts) carry no header either: a line of JSON
+at the top of code is noise. Each is found by its file name instead, and its id is made from that
+name (`AssetId::FromName`, case ignored), so it stays the same wherever the file moves. That is
+why `#include "Lighting.glsl"` and `Material.new("Sky.shader")` need no folder, the way Wren finds
+a script by its class. Two such files with one name are a *duplicate name* problem: only one is
+found by it until the other is renamed. Renaming one in the editor gives it the new name's id and
+rewrites the files that refer to it. Shaders written before this had a `// meta:` first line; the
+registry still answers to the id in it (the record's `formerId`) until File > Convert removes the
+line and rewrites references to the name's id.
 
 ## 3. The registry: id → where
 
@@ -104,7 +113,7 @@ the asset references, mtime and size. It also keeps the reverse indexes path →
   An *Update path hints* command uses the referenced-by index to refresh them all at once, for clean
   diffs. Moving a folder moves everything in it the same way.
 - **Moves outside the editor (Explorer, git):** our files carry their id inside them, so moving
-  them anywhere keeps it. Someone else's files are found by path: moving one outside the editor
+  them anywhere keeps it, and files found by name keep their name. Someone else's files are found by path: moving one outside the editor
   breaks path references to it, and the resource view lists them. (Imported outputs keep their own
   ids, so references to a mesh or texture survive even if its .fbx moves.)
 - **Missing files:** references to an id the registry doesn't know become *missing* entries. The
@@ -283,7 +292,7 @@ over one detail panel:
   filtered by type and text and sortable by any column. Runtime-made materials name their holder
   ("Scripts", "Renderer").
 - **Registry:** every asset the registry knows, with its header kind ("By path" for someone else's
-  files and plain text, "No header yet" before converting), how many assets it uses and how many use
+  files, "By name" for shaders and scripts, "No header yet" before converting), how many assets it uses and how many use
   it.
 - **Problems:** missing references, missing paths, duplicate ids, outputs whose source is gone,
   failed loads and failed path lookups.
@@ -488,7 +497,7 @@ packaging may store them as compressed binary later. Done so far:
 | .scene, .gameobject, .material, .data, .inputmap | JSON (cereal), header in `"meta"` |
 | .skeleton | JSON, written by hand: `"bones"` in index order (meshes' bone weights refer to them by index), each `{ name, parent, local, offset }` with column-major matrices as 16 numbers; `"sockets"`, each `{ name, bone, position, rotation, scale }` |
 | .animation | JSON, written by hand: `name`, `duration` and `ticksPerSecond`; `"events"`, each `{ time (seconds), name }`; `"channels"` by bone name, each with `position` `[tick, x, y, z]`, `rotation` `[tick, x, y, z, w]` and `scale` `[tick, x, y, z]` keys, one per line |
-| .shader | text, header in a `// meta:` line |
+| .shader | text, no header: found by its file name |
 | .mesh, .texture | still binary (`GRES` header, then cereal's portable binary) |
 
 Numbers are written in the shortest form that reads back to the same float, so a load and save

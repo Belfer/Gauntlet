@@ -29,6 +29,7 @@ const char* AssetProblemKindName(AssetProblemKind kind)
 	case AssetProblemKind::BAD_HEADER: return "Bad header";
 	case AssetProblemKind::PATH_LOOKUP_FAILED: return "Path lookup failed";
 	case AssetProblemKind::LOAD_FAILED: return "Load failed";
+	case AssetProblemKind::DUPLICATE_NAME: return "Duplicate name";
 	}
 	return "?";
 }
@@ -36,7 +37,7 @@ const char* AssetProblemKindName(AssetProblemKind kind)
 namespace
 {
 	constexpr const char* ASSETS_ROOT = "[assets]";
-	constexpr i64 CACHE_FORMAT = 3;	// 3: .animation and .skeleton files can be binary
+	constexpr i64 CACHE_FORMAT = 4;	// 3: .animation and .skeleton files can be binary; 4: shaders found by name
 
 	struct ExtInfo
 	{
@@ -56,6 +57,12 @@ namespace
 			if (c >= 'A' && c <= 'Z')
 				c = char(c - 'A' + 'a');
 		return s;
+	}
+
+	String FileNameOf(const String& path)
+	{
+		const SizeType slash = path.find_last_of("/\\");
+		return slash == String::npos ? path : path.substr(slash + 1);
 	}
 
 	String ExtOf(const String& path)
@@ -87,6 +94,8 @@ namespace
 		HashMap<String, List<AssetId>> fileRecords;		// file path -> its record and subresources
 		HashMap<String, AssetId> byPath;
 		HashMap<String, AssetId> byPathLower;
+		HashMap<String, AssetId> byName;					// lower-case file name -> a file found by name
+		HashMap<AssetId, AssetId> formerIds;			// the header id a named file had -> its id now
 		HashMap<AssetId, List<AssetId>> referencedBy;
 		List<AssetProblem> scanProblems;				// found while scanning (duplicates, orphans, bad headers)
 		List<AssetProblem> problems;					// scanProblems plus missing references
@@ -307,6 +316,19 @@ namespace
 			break;
 		}
 
+		case AssetHeaderKind::NAMED:
+		{
+			// Found by its file name. A header left from before is only read for the id it had,
+			// which references written then still use. Scripts may load other files by literal paths.
+			const String text = ReadText(full);
+			AssetHeader former;
+			if (AssetFile::ReadCommentHeader(text, former))
+				rec.formerId = former.id;
+			if (ExtOf(path) == ".wren")
+				CollectScriptPaths(text, rec);
+			break;
+		}
+
 		case AssetHeaderKind::EXTERNAL:
 		{
 			// No header: found by its path. Scripts may load other files by literal paths.
@@ -319,7 +341,9 @@ namespace
 			break;
 		}
 
-		if (hasHeader)
+		if (ext.kind == AssetHeaderKind::NAMED)
+			rec.id = AssetId::FromName(FileNameOf(path));
+		else if (hasHeader)
 		{
 			rec.id = header.id;
 			if (!header.type.empty())
@@ -350,6 +374,24 @@ namespace
 			return;
 		state.byPath[rec.path] = rec.id;
 		state.byPathLower[Lower(rec.path)] = rec.id;
+		if (rec.IsNamed())
+		{
+			// Two files with one name: the one whose id is the name's keeps it (see Build).
+			const String name = Lower(FileNameOf(rec.path));
+			if (rec.id == AssetId::FromName(name) || state.byName.find(name) == state.byName.end())
+				state.byName[name] = rec.id;
+			if (rec.formerId.IsValid())
+				state.formerIds[rec.formerId] = rec.id;
+		}
+	}
+
+	// What a reference names: the id itself, or the named file that had it as its header id.
+	AssetId Canonical(const RegistryState& state, const AssetId& id)
+	{
+		if (state.records.find(id) != state.records.end())
+			return id;
+		const auto former = state.formerIds.find(id);
+		return former != state.formerIds.end() ? former->second : id;
 	}
 
 	// Rebuilds the indexes and the reference problems from the records.
@@ -357,6 +399,8 @@ namespace
 	{
 		state.byPath.clear();
 		state.byPathLower.clear();
+		state.byName.clear();
+		state.formerIds.clear();
 		state.referencedBy.clear();
 		state.fileRecords.clear();
 		for (const auto& [id, rec] : state.records)
@@ -368,8 +412,9 @@ namespace
 		state.problems = state.scanProblems;
 		for (const auto& [id, rec] : state.records)
 		{
-			for (const AssetId& ref : rec.references)
+			for (const AssetId& written : rec.references)
 			{
+				const AssetId ref = Canonical(state, written);
 				state.referencedBy[ref].push_back(id);
 				if (state.records.find(ref) == state.records.end())
 					state.problems.push_back({ AssetProblemKind::MISSING_REFERENCE, ref, rec.DisplayPath(), "Refers to an id no asset has" });
@@ -484,6 +529,15 @@ namespace
 			{
 				if (i == winner || scanned[i].path == scanned[winner].path)
 					continue;
+				if (scanned[i].IsNamed())
+				{
+					// Found by name: there's no header to give it a new id in, so it stays unfound
+					// (under a stand-in id) until one of the two is renamed.
+					state.scanProblems.push_back({ AssetProblemKind::DUPLICATE_NAME, id, scanned[i].path,
+						"Has the same name as " + scanned[winner].path + "; rename one, only " + scanned[winner].path + " is found by it" });
+					scanned[i].id = AssetId::Derive(id, scanned[i].path);
+					continue;
+				}
 				losers.insert(scanned[i].path);
 				state.scanProblems.push_back({ AssetProblemKind::DUPLICATE_ID, id, scanned[i].path,
 					"Has the same id as " + scanned[winner].path + (allowFixes ? "; given a new one" : "") });
@@ -542,6 +596,8 @@ namespace
 		}
 		if (rec.legacy)
 			obj.Set("legacy", true);
+		if (rec.formerId.IsValid())
+			obj.Set("formerId", rec.formerId.ToString());
 		if (!rec.references.empty())
 		{
 			JsonMutValue refs = obj.AddArray("refs");
@@ -567,6 +623,7 @@ namespace
 		rec.sourcePath = obj["sourcePath"].GetString();
 		rec.sourceKey = obj["sourceKey"].GetString();
 		rec.legacy = obj["legacy"].GetBool();
+		AssetId::Parse(obj["formerId"].GetStringView(), rec.formerId);
 		obj["refs"].ForEachElement([&](JsonValue v) { AssetId id; if (AssetId::Parse(v.GetStringView(), id)) rec.references.push_back(id); });
 		obj["pathRefs"].ForEachElement([&](JsonValue v) { rec.pathReferences.push_back(v.GetString()); });
 		return true;
@@ -680,6 +737,7 @@ namespace
 			AssetId::Parse(entry["parent"].GetStringView(), rec.parent);
 			rec.name = entry["name"].GetString();
 			rec.legacy = entry["legacy"].GetBool();
+			AssetId::Parse(entry["formerId"].GetStringView(), rec.formerId);
 			state.records[rec.id] = rec;
 		});
 		for (auto& [id, rec] : state.records)
@@ -784,8 +842,11 @@ namespace
 				const auto clash = state->records.find(rec.id);
 				if (clash != state->records.end() && clash->second.path != path)
 				{
-					// Saved under an id another file has: keep the other, and say so.
-					state->scanProblems.push_back({ AssetProblemKind::DUPLICATE_ID, rec.id, path, "Has the same id as " + clash->second.path });
+					// Saved under an id another file has (or named like it): keep the other, and say so.
+					if (rec.IsNamed())
+						state->scanProblems.push_back({ AssetProblemKind::DUPLICATE_NAME, rec.id, path, "Has the same name as " + clash->second.path + "; rename one" });
+					else
+						state->scanProblems.push_back({ AssetProblemKind::DUPLICATE_ID, rec.id, path, "Has the same id as " + clash->second.path });
 					continue;
 				}
 				state->records[rec.id] = std::move(rec);
@@ -918,8 +979,22 @@ void AssetRegistry::SetWritable(bool writable)
 
 const AssetRecord* AssetRegistry::Find(const AssetId& id)
 {
-	const auto it = s_state->records.find(id);
+	auto it = s_state->records.find(id);
+	if (it == s_state->records.end())
+	{
+		// The header id a shader had before shaders were found by name.
+		const auto former = s_state->formerIds.find(id);
+		if (former == s_state->formerIds.end())
+			return nullptr;
+		it = s_state->records.find(former->second);
+	}
 	return it != s_state->records.end() ? &it->second : nullptr;
+}
+
+const AssetRecord* AssetRegistry::FindByName(const String& fileName)
+{
+	const auto it = s_state->byName.find(Lower(fileName));
+	return it != s_state->byName.end() ? Find(it->second) : nullptr;
 }
 
 const AssetRecord* AssetRegistry::FindByPath(const String& path)
@@ -969,6 +1044,13 @@ AssetId AssetRegistry::Resolve(const String& pathOrId)
 
 	if (const AssetRecord* rec = FindByPath(normal))
 		return rec->id;
+
+	// A bare file name ("Sky.shader"): a file found by its name.
+	if (normal.find('/') == String::npos && normal.find('[') == String::npos)
+	{
+		if (const AssetRecord* rec = FindByName(normal))
+			return rec->id;
+	}
 
 	// Made since the last scan (a file a script or the editor just wrote): read it now.
 	if (s_initialized && !File::IsPackaged() && FindExt(normal) && File::Exists(normal))
@@ -1100,6 +1182,7 @@ bool AssetRegistry::Move(const String& from, const String& to)
 	bool legacyMoved = false;
 	List<std::pair<String, String>> movedFiles;
 	List<AssetRecord> rekeyed;
+	HashMap<AssetId, AssetId> renamed;	// files found by name that got another name: old id -> new
 	for (auto it = state->records.begin(); it != state->records.end();)
 	{
 		AssetRecord& rec = it->second;
@@ -1120,10 +1203,56 @@ bool AssetRegistry::Move(const String& from, const String& to)
 			it = state->records.erase(it);
 			continue;
 		}
+		// Found by name: the same name keeps its id; a new name is a new id.
+		if (rec.IsNamed() && !rec.IsSubresource() && rec.id != AssetId::FromName(FileNameOf(moved)))
+		{
+			const AssetId newId = AssetId::FromName(FileNameOf(moved));
+			renamed[rec.id] = newId;
+			if (rec.formerId.IsValid())
+				renamed[rec.formerId] = newId;
+			rec.id = newId;
+			rec.formerId = AssetId();
+			rekeyed.push_back(rec);
+			it = state->records.erase(it);
+			continue;
+		}
 		++it;
 	}
 	for (const AssetRecord& rec : rekeyed)
 		state->records[rec.id] = rec;
+
+	// Files that refer to a renamed one by id: write its new id into them.
+	if (!renamed.empty())
+	{
+		std::unordered_set<String> referring;
+		for (auto& [id, rec] : state->records)
+		{
+			if (rec.kind != AssetHeaderKind::JSON)
+				continue;
+			for (AssetId& ref : rec.references)
+			{
+				const auto to = renamed.find(ref);
+				if (to == renamed.end())
+					continue;
+				ref = to->second;
+				referring.insert(rec.path);
+			}
+		}
+		for (const String& path : referring)
+		{
+			String text = ReadText(fs::u8path(File::GetPath(path)));
+			if (text.compare(0, 4, "GRES") == 0)
+				continue;
+			for (const auto& [oldId, newId] : renamed)
+			{
+				const String from = oldId.ToString(), to = newId.ToString();
+				for (SizeType pos = text.find(from); pos != String::npos; pos = text.find(from, pos + to.size()))
+					text.replace(pos, from.size(), to);
+			}
+			if (!WriteFileAtomic(path, text))
+				GAUNTLET_LOGW("Couldn't point {} at the renamed {}", path, dst);
+		}
+	}
 
 	// Imported outputs name their source by path: point the ones whose source moved at its new place.
 	for (auto& [id, rec] : state->records)
@@ -1271,6 +1400,8 @@ bool AssetRegistry::WritePackageRegistry(const String& filename)
 		}
 		if (rec->legacy)
 			entry.Set("legacy", true);
+		if (rec->formerId.IsValid())
+			entry.Set("formerId", rec->formerId.ToString());
 	}
 	return writer.WriteFile(filename, false);
 }

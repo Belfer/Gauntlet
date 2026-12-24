@@ -11,7 +11,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "fc26b61b-a9b0-490c-9308-35e52a262bff",
+            "uuid": "4d2a4e0c-fb0c-829b-accc-d2c7aed72428",
             "path": "[assets]/Shaders/Spell.shader"
         },
         "textures": [

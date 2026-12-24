@@ -224,7 +224,8 @@ SizeType AssetMigration::CountLegacy()
 	SizeType count = 0;
 	AssetRegistry::ForEach([&](const AssetRecord& rec)
 	{
-		if (rec.legacy)
+		// Files found by name that still have the header they had before count too.
+		if (rec.legacy || rec.formerId.IsValid())
 			count++;
 	});
 	return count;
@@ -447,6 +448,51 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		report.instances += stats.instances;
 	}
 
+	// 6. Files found by their name (shaders) lose the header they had before; references to the id
+	// in it get the id of the name.
+	{
+		HashMap<String, String> renamed;	// old id -> new, as text
+		for (const AssetRecord& rec : records)
+		{
+			if (!rec.IsNamed() || !rec.formerId.IsValid())
+				continue;
+			String text = ReadText(rec.path);
+			AssetHeader former;
+			SizeType payloadStart = 0;
+			if (AssetFile::ReadCommentHeader(text, former, &payloadStart) && WriteFileAtomic(rec.path, text.substr(payloadStart)))
+			{
+				renamed[rec.formerId.ToString()] = rec.id.ToString();
+				report.named++;
+			}
+			else
+				report.failures.push_back(rec.path + " (couldn't remove its old header)");
+		}
+		if (!renamed.empty())
+		{
+			AssetRegistry::ForEach([&](const AssetRecord& rec)
+			{
+				if (rec.IsSubresource() || rec.kind != AssetHeaderKind::JSON)
+					return;
+				String text = ReadText(rec.path);
+				if (text.compare(0, 4, "GRES") == 0)
+					return;
+				SizeType count = 0;
+				for (const auto& [from, to] : renamed)
+					for (SizeType pos = text.find(from); pos != String::npos; pos = text.find(from, pos + to.size()))
+					{
+						text.replace(pos, from.size(), to);
+						count++;
+					}
+				if (count == 0)
+					return;
+				if (WriteFileAtomic(rec.path, text))
+					report.namedReferences += count;
+				else
+					report.failures.push_back(rec.path);
+			});
+		}
+	}
+
 	AssetRegistry::Scan();
 
 	const f64 seconds = std::chrono::duration<f64>(std::chrono::steady_clock::now() - start).count();
@@ -458,6 +504,8 @@ bool AssetMigration::Run(AssetMigrationReport& report)
 		GAUNTLET_LOGI("  {} .gameobject assets given the components their script declares", report.gameObjects);
 	if (report.scenes > 0)
 		GAUNTLET_LOGI("  {} objects in {} scenes kept as their asset plus overrides", report.instances, report.scenes);
+	if (report.named > 0)
+		GAUNTLET_LOGI("  {} shaders found by name now, without their old header; {} references to them rewritten", report.named, report.namedReferences);
 	for (const String& path : report.unresolved)
 		GAUNTLET_LOGW("  A reference to {}, which doesn't exist, was kept as a path", path);
 	for (const String& path : report.failures)

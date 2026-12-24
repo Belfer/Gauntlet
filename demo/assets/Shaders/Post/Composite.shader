@@ -1,4 +1,3 @@
-// meta: {"format":2,"uuid":"111ea3e8-54c8-4a24-b57b-2a0f929392c8","type":"Shader","version":1}
 // The last pass of ForwardPipeline: ambient occlusion, bloom, tonemap, vignette, the gloom of the Deep, a colour
 // tint (a blood moon's red), and an outline around the renderers in the outline mask.
 #pragma property Source texture black

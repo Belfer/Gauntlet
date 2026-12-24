@@ -1,4 +1,3 @@
-// meta: {"format":2,"uuid":"d134c85e-1597-4425-9121-d1c195b2a0ae","type":"Shader","version":1}
 #pragma property Albedo texture white
 
 #ifdef VERTEX
@@ -79,9 +78,9 @@ flat in float Frag_LightCount;
 flat in vec4 Frag_Highlight;
 
 
-#include "Include/Lighting.glsl"
+#include "Lighting.glsl"
 
-#include "Include/Dissolve.glsl"
+#include "Dissolve.glsl"
 
 void main()
 {

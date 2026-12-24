@@ -1,4 +1,3 @@
-// meta: {"format":2,"uuid":"91a1c1b5-f495-4dc3-98f1-25dd4b444aa1","type":"Shader","version":1}
 // The night sky above the roofless levels: a gradient, a violet band low down, twinkling stars and
 // the moon. ForwardPipeline draws it with RenderContext.drawSky after the opaque geometry, so it
 // only fills what nothing else covered. Horizon matches the Background Color setting and the

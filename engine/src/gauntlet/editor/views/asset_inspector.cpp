@@ -277,6 +277,10 @@ static void AssetIdentity(const String& path)
 		{
 			row("Asset", rec->type + ", found by its path (no header)");
 		}
+		else if (rec->IsNamed())
+		{
+			row("Asset", rec->type + ", found by its file name (no header)");
+		}
 		else if (rec->legacy)
 		{
 			row("Asset", rec->type + ", no header yet (File > Convert to asset ids...)");

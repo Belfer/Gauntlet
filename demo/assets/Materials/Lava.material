@@ -7,7 +7,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "7b2fafe3-33cb-497f-8c17-614645d5d766",
+            "uuid": "dbd3a048-b266-80ae-91bc-845e5fad98dd",
             "path": "[assets]/Shaders/Lava.shader"
         },
         "textures": [],

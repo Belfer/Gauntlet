@@ -92,7 +92,7 @@ A material is a shader plus values for its properties. Saved as a `.material` as
 }
 ```
 
-An empty `uuid` means the shader is found by its path. **File > Convert to asset ids...** gives the new file an id of its own, so you can move it later without breaking the pipeline.
+An empty `uuid` is fine: the shader is found by its path, and the editor writes its id when it saves the material. A shader's id comes from its file name, so moving it to another folder later doesn't break the pipeline.
 
 An empty `properties` list means every property has the shader's default.
 
@@ -334,7 +334,7 @@ void main()
 #endif
 ```
 
-Make the material in the pipeline's `construct new()` (`Material.new("[assets]/Shaders/Sky.shader")`) and call `context.drawSky(_sky)` between the geometry and translucent queues. `DisplayToHdr` turns a colour as you'd pick it into the HDR value that tonemaps back to it. Gilded Sin's night sky, with stars and a moon, is `demo/assets/Shaders/Sky.shader`.
+Make the material in the pipeline's `construct new()` (`Material.new("Sky.shader")`: a shader is found by its file name) and call `context.drawSky(_sky)` between the geometry and translucent queues. `DisplayToHdr` turns a colour as you'd pick it into the HDR value that tonemaps back to it. Gilded Sin's night sky, with stars and a moon, is `demo/assets/Shaders/Sky.shader`.
 
 ## Going further
 

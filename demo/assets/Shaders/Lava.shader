@@ -1,4 +1,3 @@
-// meta: {"format":2,"uuid":"7b2fafe3-33cb-497f-8c17-614645d5d766","type":"Shader","version":1}
 // Molten rock in a pit: a bright, creamy flow of orange and yellow with soft, slowly drifting
 // patches of cooler skin, flecks of darker crust, and bubbles that swell and pop. Self-lit, so
 // it needs no lights; the hottest parts are above 1 so the pipeline's bloom catches them.

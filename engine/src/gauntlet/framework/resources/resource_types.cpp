@@ -44,7 +44,8 @@ void RegisterResourceTypes()
 	material.saveInline = &SaveMaterialInline;
 	material.loadInline = &LoadMaterialInline;
 	ResourceCache::RegisterType(material);
-	ResourceCache::RegisterType(Resource<Shader>::MakeTypeInfo("Shader", { ".shader" }, AssetHeaderKind::COMMENT));
+	// Shaders are found by their file name, so a material or an #include can name one wherever it is.
+	ResourceCache::RegisterType(Resource<Shader>::MakeTypeInfo("Shader", { ".shader" }, AssetHeaderKind::NAMED));
 	ResourceTypeInfo dataAsset = Resource<DataAsset>::MakeTypeInfo("DataAsset", { ".data" }, AssetHeaderKind::JSON, true);
 	dataAsset.saveInline = &SaveDataAssetInline;
 	dataAsset.loadInline = &LoadDataAssetInline;
@@ -64,6 +65,8 @@ void RegisterResourceTypes()
 	AssetRegistry::RegisterExtension(".ogg", "Audio", AssetHeaderKind::EXTERNAL);
 	AssetRegistry::RegisterExtension(".ttf", "Font", AssetHeaderKind::EXTERNAL);
 	AssetRegistry::RegisterExtension(".otf", "Font", AssetHeaderKind::EXTERNAL);
-	AssetRegistry::RegisterExtension(".wren", "Script", AssetHeaderKind::EXTERNAL);
-	AssetRegistry::RegisterExtension(".glsl", "ShaderInclude", AssetHeaderKind::EXTERNAL);
+
+	// Our plain text files: no header, found by their file name, which is unique in the project.
+	AssetRegistry::RegisterExtension(".wren", "Script", AssetHeaderKind::NAMED);
+	AssetRegistry::RegisterExtension(".glsl", "ShaderInclude", AssetHeaderKind::NAMED);
 }

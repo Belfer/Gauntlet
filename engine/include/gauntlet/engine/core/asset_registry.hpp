@@ -22,6 +22,10 @@ struct AssetRecord
 	String sourcePath;
 	String sourceKey;
 
+	// Found by name (AssetHeaderKind::NAMED) but still carrying the header it had before: the id in
+	// it, which references written then still use. Find answers to it until the project is migrated.
+	AssetId formerId;
+
 	// One of our formats without a header yet: the id is derived from the path until converted.
 	// (Someone else's formats and plain text files never have a header: see IsExternal.)
 	bool legacy = false;
@@ -38,6 +42,8 @@ struct AssetRecord
 	bool IsExternal() const { return kind == AssetHeaderKind::EXTERNAL; }
 	// Found by its path rather than by an id in the file.
 	bool IsPathBased() const { return legacy || IsExternal(); }
+	// Found by its file name (.shader, .glsl): see AssetHeaderKind::NAMED.
+	bool IsNamed() const { return kind == AssetHeaderKind::NAMED; }
 	// "[assets]/x.material", or "[assets]/x.gameobject#Glow" for a subresource.
 	String DisplayPath() const { return IsSubresource() ? path + "#" + name : path; }
 };
@@ -51,6 +57,7 @@ enum class AssetProblemKind : u8
 	BAD_HEADER,				// a header that doesn't parse
 	PATH_LOOKUP_FAILED,		// a script or setting asked for a path that isn't there
 	LOAD_FAILED,			// the file is there but its loader failed
+	DUPLICATE_NAME,			// two files found by name (.shader, .glsl) have the same name; one is found
 };
 
 struct AssetProblem
@@ -90,8 +97,11 @@ public:
 
 	static const AssetRecord* Find(const AssetId& id);
 	static const AssetRecord* FindByPath(const String& path);
+	// A file found by its name (.shader, .glsl), e.g. "Lighting.glsl", case ignored.
+	static const AssetRecord* FindByName(const String& fileName);
 
-	// An id from "uuid:<id>", a bare id, or a path ("[assets]/..."). A path to a file the last scan
+	// An id from "uuid:<id>", a bare id, a path ("[assets]/..."), or the name of a file found by name
+	// ("Sky.shader"). A path to a file the last scan
 	// didn't see (made since) is scanned on the spot. Nil when nothing matches.
 	static AssetId Resolve(const String& pathOrId);
 	// For references stored as a path plus an id (a GameObject's "asset", asset properties):

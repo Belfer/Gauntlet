@@ -18,9 +18,11 @@ enum class AssetHeaderKind : u8
 	NONE,		// not an asset (license texts, editor files)
 	JSON,		// our JSON formats: a top-level "meta" member, written first
 	BINARY,		// our binary formats: "GRES", u32 length, the header JSON, then the payload
-	COMMENT,	// our text formats: a first line "// meta: {...}"
+	COMMENT,	// a first line "// meta: {...}": what shaders had before they were found by name
 	EXTERNAL,	// someone else's format (.fbx, .png, .ogg) or a plain text file (.wren): no header,
 				// found by its path. Never a second file next to it.
+	NAMED,		// our plain text formats (.shader, .glsl): no header, found by their file name, which
+				// is unique in the project; the id is derived from it, so moving keeps it.
 };
 
 // The metadata every asset carries. Plain JSON of strings and numbers, so tools (and the devl port)

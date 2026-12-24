@@ -11,7 +11,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "9668b9ae-67a9-46fa-aa4d-ef53a1a6be8c",
+            "uuid": "2cb877c9-d6cc-8eb7-90da-b4217dad84f5",
             "path": "[assets]/Shaders/GlowSimpleLit.shader"
         },
         "textures": [

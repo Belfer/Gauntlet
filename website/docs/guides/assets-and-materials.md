@@ -24,9 +24,9 @@ Audio.play("[assets]/Audio/Combat/hit_0.ogg", 1, 1)
 
 ## Asset ids
 
-Every file of Gauntlet's own (scenes, `.gameobject`s, materials, shaders, meshes, skeletons, animations, textures, input maps, data assets) has an id in a header at its top: a `"meta"` entry in JSON, a `// meta:` line in a shader. A reference to it saves the id and the path, and the id decides. So moving or renaming a file in the asset browser keeps everything that uses it working, and a file moved outside the editor is still found.
+Every file of Gauntlet's own (scenes, `.gameobject`s, materials, shaders, meshes, skeletons, animations, textures, input maps, data assets) has an id in a header at its top, a `"meta"` entry in JSON. A reference to it saves the id and the path, and the id decides. So moving or renaming a file in the asset browser keeps everything that uses it working, and a file moved outside the editor is still found.
 
-Other tools' files (`.fbx`, `.png`, `.ogg`, `.ttf`) and plain text (`.wren`, `.glsl`) have no header and are found by their path. A file the importer made names the file it came from.
+Code (`.shader`, `.glsl`, `.wren`) has no header: it's found by its file name, so every shader, include and script needs a name of its own in the project (the Resources view lists two with one name as a problem). Moving one to another folder changes nothing; renaming one in the asset browser updates what refers to it. Other tools' files (`.fbx`, `.png`, `.ogg`, `.ttf`) have no header either and are found by their path. A file the importer made names the file it came from.
 
 A project from before asset ids still loads. **File > Convert to asset ids...** gives its files ids and rewrites its references; `GauntletEditor <project> --migrate-assets` does the same from the command line.
 
@@ -101,7 +101,7 @@ A `.shader` file is GLSL ES. One file holds both stages: the engine compiles it 
 #endif
 
 #ifdef PIXEL
-#include "Include/Lighting.glsl"
+#include "Lighting.glsl"
 // ... pixel shader ...
 #endif
 ```
@@ -141,7 +141,7 @@ Older shaders used `// @property` comments for these. They aren't read any more:
 
 ### Includes
 
-**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. The path is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Gilded Sin's `Include/Dissolve.glsl` brings its `Dissolve` and `DissolveEdge` properties with it.
+**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. A bare name is the file of that name wherever it is in the project; a path with a folder is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Gilded Sin's `Dissolve.glsl` brings its `Dissolve` and `DissolveEdge` properties with it.
 
 Compiler messages name the file and line as `N:line`: `0` is the shader itself and the console lists which file each other number is.
 

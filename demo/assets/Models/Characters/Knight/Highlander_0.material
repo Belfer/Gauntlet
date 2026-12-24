@@ -7,7 +7,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "e8338aee-7003-465b-b948-a8d21319bf1e",
+            "uuid": "da0495eb-01e1-8ac6-8371-92f74fac0412",
             "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
         },
         "textures": [

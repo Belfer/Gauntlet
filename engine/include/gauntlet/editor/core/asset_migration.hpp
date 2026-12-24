@@ -29,6 +29,8 @@ struct AssetMigrationReport
 	SizeType gameObjects = 0;	// .gameobject assets given their script's declared components
 	SizeType scenes = 0;		// scenes whose placed objects became asset + overrides
 	SizeType instances = 0;		// those objects
+	SizeType named = 0;			// shaders that lost the header they had before they were found by name
+	SizeType namedReferences = 0;	// references to their old ids rewritten
 	List<String> unresolved;	// references to paths no asset has
 	List<String> failures;		// files that couldn't be written
 };

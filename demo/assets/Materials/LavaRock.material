@@ -7,7 +7,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "ba284cdc-e78a-49a7-b0f3-3fba28529d03",
+            "uuid": "b4e267eb-6af2-8ce4-bcde-77a625c19c15",
             "path": "[assets]/Shaders/LavaRock.shader"
         },
         "textures": [

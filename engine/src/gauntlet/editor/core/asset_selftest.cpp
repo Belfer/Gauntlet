@@ -695,7 +695,8 @@ namespace
 		Check(rec && rec->IsExternal() && !rec->legacy, "an image is found by its path and needs no converting");
 		Check(AssetRegistry::Resolve(source) == AssetId::FromLegacyPath(source) && AssetRegistry::PersistentId(source).empty(), "its id comes from its path, so references keep only the path");
 		const AssetRecord* code = AssetRegistry::FindByPath(script);
-		Check(code && code->IsExternal(), "a script is plain text, found by its path");
+		Check(code && code->IsNamed() && code->id == AssetId::FromName("tool.wren"), "a script is plain text, found by its name");
+		Check(AssetRegistry::Resolve("tool.wren") == code->id, "a script resolves by its file name alone");
 		bool sourceMissing = false;
 		for (const AssetProblem& problem : AssetRegistry::GetProblems())
 			sourceMissing |= problem.kind == AssetProblemKind::MISSING_SOURCE && problem.path == output;

@@ -11,7 +11,7 @@
     },
     "material": {
         "shader": {
-            "uuid": "d134c85e-1597-4425-9121-d1c195b2a0ae",
+            "uuid": "aab38f1b-af6a-8aad-94e5-1b5584e44f1e",
             "path": "[assets]/Shaders/SimpleLit.shader"
         },
         "textures": [

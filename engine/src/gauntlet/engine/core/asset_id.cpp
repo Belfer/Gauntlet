@@ -84,6 +84,16 @@ AssetId AssetId::FromLegacyPath(std::string_view path)
 	return Derive(LEGACY_NAMESPACE, normal);
 }
 
+AssetId AssetId::FromName(std::string_view fileName)
+{
+	constexpr AssetId NAME_NAMESPACE = AssetId(0x6761756E746C6574ULL, 0x2D6E616D65642121ULL);
+	String lower(fileName);
+	for (char& c : lower)
+		if (c >= 'A' && c <= 'Z')
+			c = char(c - 'A' + 'a');
+	return Derive(NAME_NAMESPACE, lower);
+}
+
 bool AssetId::Parse(std::string_view text, AssetId& out)
 {
 	out = AssetId();

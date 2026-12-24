@@ -29,6 +29,10 @@ struct AssetId
 	// the same in every run and on every machine.
 	static AssetId FromLegacyPath(std::string_view path);
 
+	// The id of a file found by its name (AssetHeaderKind::NAMED): derived from the file name
+	// ("Lighting.glsl"), case ignored, so it doesn't change when the file moves to another folder.
+	static AssetId FromName(std::string_view fileName);
+
 	// Parses the canonical text form (dashes optional, either case). False and nil if malformed.
 	static bool Parse(std::string_view text, AssetId& out);
 	static AssetId FromString(std::string_view text) { AssetId id; Parse(text, id); return id; }

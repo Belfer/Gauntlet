@@ -82,6 +82,7 @@ namespace
 		case AssetHeaderKind::BINARY: return "Binary";
 		case AssetHeaderKind::COMMENT: return "Text";
 		case AssetHeaderKind::EXTERNAL: return "By path";
+		case AssetHeaderKind::NAMED: return "By name";
 		default: return "-";
 		}
 	}
@@ -615,7 +616,10 @@ namespace
 				if (rec->IsSubresource())
 					Fact("Header", "Inline in " + rec->path + " as \"" + rec->name + "\"");
 				else if (rec->IsExternal())
-					Fact("Header", "None: someone else's format or plain text, found by its path");
+					Fact("Header", "None: someone else's format, found by its path");
+				else if (rec->IsNamed())
+					Fact("Header", rec->formerId.IsValid() ? "An old one, still answering to " + rec->formerId.ToString() + " (File > Convert removes it)"
+						: String("None: found by its file name, which is unique in the project"));
 				else if (rec->legacy)
 					Fact("Header", "None yet: found by its path until the project is converted");
 				else

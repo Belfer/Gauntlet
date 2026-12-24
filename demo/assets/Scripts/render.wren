@@ -46,13 +46,13 @@ class ForwardPipeline is RenderPipeline {
     static shadowSoft=(v) { __shadowSoft = v }
 
     construct new() {
-        _bright = Material.new("[assets]/Shaders/Post/BloomBright.shader")
-        _blur = Material.new("[assets]/Shaders/Post/BloomBlur.shader")
-        _composite = Material.new("[assets]/Shaders/Post/Composite.shader")
-        _outlineMask = Material.new("[assets]/Shaders/Post/OutlineMask.shader")
-        _ssao = Material.new("[assets]/Shaders/Post/Ssao.shader")
-        _aoBlur = Material.new("[assets]/Shaders/Post/AoBlur.shader")
-        _sky = Material.new("[assets]/Shaders/Sky.shader")
+        _bright = Material.new("BloomBright.shader")
+        _blur = Material.new("BloomBlur.shader")
+        _composite = Material.new("Composite.shader")
+        _outlineMask = Material.new("OutlineMask.shader")
+        _ssao = Material.new("Ssao.shader")
+        _aoBlur = Material.new("AoBlur.shader")
+        _sky = Material.new("Sky.shader")
     }
 
     // Torch shadows. The engine finds the nearest lights and culls what each cube face draws;
