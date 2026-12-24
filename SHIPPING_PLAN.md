@@ -173,7 +173,7 @@ without the user's OK.
 3. **Secrets and encryption.** Secrets store (env + DPAPI file), Secrets panel, `Secrets::Get`,
    per-project key, key slot in the player (standard tier), encrypted blobs and toc,
    `--pak-extract`.
-3b. **Hardened player.** Per-project key-recovery code generator, `GauntletPlayer_<Project>` CMake
+3b. **Hardened player.** Per-project key-recovery code generator, `GauntletHardened` CMake
    target, CI path for it.
 4. **Textures.** Compressed `TextureFormat`s (BC1–BC7) and `glCompressedTexImage2D` in the GL
    backend with an extension check at start, mips, BC cook with bc7enc_rdo per profile, inspector
@@ -220,7 +220,20 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   only that in a packaged game. Packaging refuses missing secrets and secrets in an unencrypted
   pack. `--pak-extract`; pack tools take `--key`, the env var or the project. A packaged game whose
   packs won't open says so and exits. Gilded Sin packs encrypted (same 23 MB) and runs.
-  Not done: the hardened per-game player (3b); signing a keyed player has to happen after packaging.
+  Not done: signing a keyed player has to happen after packaging.
+- **Step 3b, hardened player: done.** `GauntletEditor <project> --harden <file.cpp>` writes the
+  project's key code: the key run backwards through a random program of 24–40 steps (xor, add,
+  odd multiply, rotate, permute, byte mixing, each on a random set of bytes), the stored bytes in
+  volatile pieces of random sizes and names, the steps as straight-line code over 2–6 functions.
+  A new program every run. CMake `-DGAUNTLET_HARDENED_KEY=<file.cpp>` builds `GauntletHardened`:
+  the player with `runtime/player_key.cpp` built without a slot, calling the generated
+  `GauntletHardenedKey`. The player's key source is now per executable (`player_key.cpp` is in the
+  executables, not the engine library). The packager ships it when "Package Player" is "hardened"
+  (Package window: Hardened player; `--package ... --hardened`), copies it unpatched, and first
+  checks the key check it was built with against the project's key, refusing a player built for
+  another key. Gilded Sin: the hardened player has no slot marker and no run of 8 key bytes, packs
+  and runs the benchmark with no errors; a mismatched key is refused. Not done: a CI path (CI would
+  need the key, as a secret, to generate the code; it packages the standard player for now).
 
 ## Decisions
 

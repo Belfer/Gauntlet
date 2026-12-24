@@ -6,7 +6,7 @@ sidebar_label: Command line
 ## GauntletEditor
 
 ```sh
-GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose]] [--resave <scene>...] [--migrate-assets]
+GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose] [--hardened]] [--harden <file.cpp>] [--resave <scene>...] [--migrate-assets]
 GauntletEditor --pak-list <file.gpak> [--verify] [<project> | --key <hex>]
 GauntletEditor --pak-extract <file.gpak> <folder> [<project> | --key <hex>]
 ```
@@ -18,6 +18,8 @@ GauntletEditor --pak-extract <file.gpak> <folder> [<project> | --key <hex>]
 | `--package <folder>` | Packages the project into `<folder>`, as File > Package Game does, then exits. It doesn't open a window or need a graphics driver. |
 | `--no-zip` | With `--package`: leave the package as a folder, without the zip. |
 | `--loose` | With `--package`: copy the assets as files into `assets/` instead of packing them into `paks/base.gpak`. |
+| `--hardened` | With `--package`: ship the hardened player (`GauntletHardened`) instead of the standard one. See [the hardened player](../tutorials/packaging.md#the-hardened-player). |
+| `--harden <file.cpp>` | Writes the project's key code for a hardened player, then exits. Build with `-DGAUNTLET_HARDENED_KEY=<file.cpp>`. The file holds the pack key: keep it out of version control. |
 | `--pak-list <file.gpak>` | Lists what a pack holds (codec, size, compressed size, path) and its totals, then exits. `--verify` also checks every file against its hash and exits with 1 if any is damaged. |
 | `--pak-extract <file.gpak> <folder>` | Writes a pack's files into a folder, then exits. The secrets aren't written. |
 | `<project>` or `--key <hex>` | With `--pak-list` or `--pak-extract`: the key of an encrypted pack, from the project's stored pack key or given as 64 hex digits. `GAUNTLET_SECRET_PACK_KEY` works too. |

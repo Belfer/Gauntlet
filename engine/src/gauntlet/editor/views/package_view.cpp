@@ -62,6 +62,7 @@ void PackageView::Present(bool& show)
 	bool& zip = Data::GetBool("Package Zip", true, DataTarget::EDITOR);
 	bool& pack = Data::GetBool("Package Pack Assets", true, DataTarget::EDITOR);
 	bool& encrypt = Data::GetBool("Package Encrypt", true, DataTarget::GAME);
+	String& playerKind = Data::GetString("Package Player", "standard", DataTarget::GAME);
 
 	ImGui::BeginDisabled(running);
 	ImGui::PushItemWidth(360);
@@ -79,6 +80,20 @@ void PackageView::Present(bool& show)
 		Data::Save(DataTarget::GAME);
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGui::SetTooltip("Encrypt the pack with the project's pack key, and write the key into the packaged player.\nKeeps the assets out of archive tools and makes changed files fail to load; it doesn't stop someone determined.\nThe key and the game's secrets are in Settings > Secrets. Saved in the project settings.");
+	ImGui::BeginDisabled(!encrypt);
+	ImGui::Indent();
+	bool hardened = playerKind == "hardened";
+	if (ImGui::Checkbox("Hardened player", &hardened))
+	{
+		playerKind = hardened ? "hardened" : "standard";
+		Data::Save(DataTarget::GAME);
+	}
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Ship GauntletHardened instead of the standard player: it has no key slot, and gets the key back with code generated for this game alone,\nso a tool made for one Gauntlet game doesn't open the next. Build it with the project's key code:\n  GauntletEditor <project> --harden <file.cpp>, then CMake -DGAUNTLET_HARDENED_KEY=<file.cpp>.\nSaved in the project settings.");
+	if (hardened && !File::Exists(Packager::GetHardenedExecutable()))
+		ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), ICON_FA_EXCLAMATION_TRIANGLE "  Not built: %s", Packager::GetHardenedExecutable().c_str());
+	ImGui::Unindent();
+	ImGui::EndDisabled();
 	ImGui::Unindent();
 	ImGui::EndDisabled();
 	ImGui::Checkbox("Also make a .zip", &zip);

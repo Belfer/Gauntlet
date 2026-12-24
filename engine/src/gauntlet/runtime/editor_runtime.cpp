@@ -1,5 +1,6 @@
 #include "gauntlet/runtime/runtime.hpp"
 #include "gauntlet/editor/core/packager.hpp"
+#include "gauntlet/editor/core/hardened_key.hpp"
 #include "gauntlet/editor/core/projects.hpp"
 #include "gauntlet/editor/views/launcher_view.hpp"
 
@@ -290,9 +291,32 @@ int Runtime::Launch(int argc, char** argv)
 		return Projects::Launch(project) ? EXIT_SUCCESS : EXIT_FAILURE;
 	}
 
-	// GauntletEditor <project> --package <folder> [--no-zip] [--loose]: package the game and exit.
-	// --loose copies the assets as files instead of packing them. Needs no window or GPU (only the
-	// project, its settings and the asset registry), so it runs on a build server.
+	// GauntletEditor <project> --harden <file.cpp>: write the project's key code for a hardened
+	// player (CMake -DGAUNTLET_HARDENED_KEY=<file.cpp> builds GauntletHardened with it) and exit.
+	// Makes the pack key, kept for this user, if the project has none.
+	for (int i = 1; i + 1 < argc; i++)
+	{
+		if (String(argv[i]) != "--harden")
+			continue;
+		Time::Initialize();
+		File::Initialize();
+		if (!File::SetProject(s_project))
+			return EXIT_FAILURE;
+		Data::Initialize();
+		String error;
+		if (!HardenedKey::Write(argv[i + 1], error))
+		{
+			std::fprintf(stderr, "Could not write the key code: %s\n", error.c_str());
+			return EXIT_FAILURE;
+		}
+		std::printf("Wrote %s. It holds the pack key: keep it out of version control.\n", argv[i + 1]);
+		return EXIT_SUCCESS;
+	}
+
+	// GauntletEditor <project> --package <folder> [--no-zip] [--loose] [--hardened]: package the game
+	// and exit. --loose copies the assets as files instead of packing them; --hardened ships the
+	// hardened player. Needs no window or GPU (only the project, its settings and the asset
+	// registry), so it runs on a build server.
 	for (int i = 1; i + 1 < argc; i++)
 	{
 		if (String(argv[i]) != "--package")
@@ -306,6 +330,8 @@ int Runtime::Launch(int argc, char** argv)
 				options.zip = false;
 			if (String(argv[j]) == "--loose")
 				options.pack = false;
+			if (String(argv[j]) == "--hardened")
+				options.hardened = true;
 		}
 
 		Time::Initialize();

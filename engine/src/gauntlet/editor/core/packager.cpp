@@ -1,5 +1,6 @@
 #include "gauntlet/editor/core/packager.hpp"
 #include "gauntlet/editor/core/pack_writer.hpp"
+#include "gauntlet/editor/core/hardened_key.hpp"
 
 #include <gauntlet/engine/core/asset_header.hpp>
 #include <gauntlet/engine/core/asset_id.hpp>
@@ -143,7 +144,7 @@ namespace
 
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
 		String assetsDir, String projectFile, String registryFile, String cacheDir,
-		Pack::Key key, String secretsJson)
+		Pack::Key key, String secretsJson, bool hardened)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -255,7 +256,7 @@ namespace
 			s_progress = (options.pack ? 0.85f : 0.0f) + copyShare * (float)(i + 1) / (float)copies.size();
 		}
 
-		if (key.valid)
+		if (key.valid && !hardened)
 		{
 			SetStatus("Writing the key into the player");
 			String error;
@@ -287,7 +288,7 @@ namespace
 			s_zipPath = zipPath;
 			const auto mb = [](u64 b) { return std::to_string((b + (1 << 19)) >> 20); };
 			if (options.pack)
-				s_status = String(key.valid ? "encrypted, " : "") + std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
+				s_status = String(key.valid ? (hardened ? "encrypted, hardened player, " : "encrypted, ") : "") + std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
 					+ " MB (" + std::to_string(packResult.cached) + " from the cook cache), " + mb(bytes) + " MB of program files"
 					+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
 			else
@@ -310,6 +311,32 @@ bool Packager::EnsureProjectId()
 	}
 	Secrets::SetProjectId(id);
 	return !id.empty();
+}
+
+bool Packager::ProjectKey(Pack::Key& key, String& error)
+{
+	String hex;
+	if (Secrets::Get(Secrets::PACK_KEY, hex))
+	{
+		key = Pack::Key::FromHex(hex);
+		if (!key.valid)
+			return error = "The pack key (" + Secrets::Source(Secrets::PACK_KEY) + ") isn't 64 hex digits.", false;
+		return true;
+	}
+	// The first time: the project gets a key, kept in this user's store.
+	if (!EnsureProjectId())
+		return error = "Could not give the project an id for its secrets.", false;
+	key = Pack::Key::Generate();
+	if (!Secrets::Set(Secrets::PACK_KEY, key.ToHex()))
+		return error = "Could not save the new pack key in " + Secrets::StorePath(), false;
+	GAUNTLET_LOGI("Made the project's pack key, kept in {} (Settings > Secrets). Packages that patch this one need the same key.", Secrets::StorePath());
+	return true;
+}
+
+String Packager::GetHardenedExecutable()
+{
+	const fs::path name(g_gameExecutable);
+	return File::GetExecutableDir() + "/" + name.stem().string() + "Hardened" + name.extension().string();
 }
 
 String Packager::GetGameExecutable()
@@ -379,34 +406,12 @@ bool Packager::Start(const PackageOptions& options)
 	}
 	if (encrypt)
 	{
-		String hex;
-		if (Secrets::Get(Secrets::PACK_KEY, hex))
+		String error;
+		if (!ProjectKey(key, error))
 		{
-			key = Pack::Key::FromHex(hex);
-			if (!key.valid)
-			{
-				SetStatus("The pack key (" + Secrets::Source(Secrets::PACK_KEY) + ") isn't 64 hex digits.");
-				s_state = PackageState::FAILED;
-				return false;
-			}
-		}
-		else
-		{
-			// The first encrypted package: the project gets a key, kept in this user's store.
-			if (!EnsureProjectId())
-			{
-				SetStatus("Could not give the project an id for its secrets.");
-				s_state = PackageState::FAILED;
-				return false;
-			}
-			key = Pack::Key::Generate();
-			if (!Secrets::Set(Secrets::PACK_KEY, key.ToHex()))
-			{
-				SetStatus("Could not save the new pack key in " + Secrets::StorePath());
-				s_state = PackageState::FAILED;
-				return false;
-			}
-			GAUNTLET_LOGI("Made the project's pack key, kept in {} (Settings > Secrets). Packages that patch this one need the same key.", Secrets::StorePath());
+			SetStatus(error);
+			s_state = PackageState::FAILED;
+			return false;
 		}
 
 		List<std::pair<String, String>> values;
@@ -431,6 +436,47 @@ bool Packager::Start(const PackageOptions& options)
 			secretsJson = Secrets::ToJson(values);
 	}
 
+	// The player: the standard one gets the key written into its slot; a hardened one was built
+	// with the project's key code, so it must have been built for this key.
+	String player = gameExe;
+	const bool hardened = options.hardened || Data::GetString("Package Player", "standard", DataTarget::GAME) == "hardened";
+	if (hardened)
+	{
+		player = GetHardenedExecutable();
+		if (!encrypt)
+		{
+			SetStatus("A hardened player only matters for an encrypted pack: turn on Pack assets and Encrypt, or package the standard player.");
+			s_state = PackageState::FAILED;
+			return false;
+		}
+		if (!File::Exists(player))
+		{
+			SetStatus("The hardened player is missing: " + player + ". Make the key code with GauntletEditor <project> --harden <file.cpp> and build with -DGAUNTLET_HARDENED_KEY=<file.cpp>.");
+			s_state = PackageState::FAILED;
+			return false;
+		}
+		List<char> bytes;
+		{
+			std::ifstream in(fs::u8path(player), std::ios::binary | std::ios::ate);
+			bytes.resize(in ? static_cast<size_t>(in.tellg()) : 0);
+			in.seekg(0);
+			in.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+		}
+		u32 check = 0;
+		if (!HardenedKey::ReadPlayerCheck(bytes, check))
+		{
+			SetStatus(player + " isn't a hardened player.");
+			s_state = PackageState::FAILED;
+			return false;
+		}
+		if (check != key.Check())
+		{
+			SetStatus("The hardened player was built for another pack key. Make the key code again (--harden) and rebuild GauntletHardened.");
+			s_state = PackageState::FAILED;
+			return false;
+		}
+	}
+
 	// The asset registry lives on this thread, so write the package's copy of it now.
 	const String registryFile = (std::filesystem::temp_directory_path() / "gauntlet_package_registry.json").string();
 	if (!AssetRegistry::WritePackageRegistry(registryFile))
@@ -442,9 +488,9 @@ bool Packager::Start(const PackageOptions& options)
 
 	SetStatus("Starting");
 	s_state = PackageState::RUNNING;
-	s_thread = std::thread(Run, options, gameExe, title, excludes,
+	s_thread = std::thread(Run, options, player, title, excludes,
 		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache",
-		key, std::move(secretsJson));
+		key, std::move(secretsJson), hardened);
 	return true;
 }
 

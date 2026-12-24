@@ -29,7 +29,9 @@
 
 
 function (gauntlet_add_executables)
-	set (sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src/gauntlet/runtime/application.cpp")
+	set (sources
+		"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src/gauntlet/runtime/application.cpp"
+		"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src/gauntlet/runtime/player_key.cpp")
 	if (WIN32)
 		list (APPEND sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../resources/gauntlet.rc")
 	endif ()
@@ -37,6 +39,22 @@ function (gauntlet_add_executables)
 	# --- Player ---
 	add_executable (Gauntlet ${sources})
 	target_link_libraries (Gauntlet PRIVATE gauntlet)
+
+	# --- Hardened player ---
+	# A project's generated key code (GauntletEditor <path/Name.project> --harden <file.cpp>) builds
+	# GauntletHardened next to the player: the same player, with no key slot, recovering that
+	# project's pack key with code generated for it alone. File > Package game uses it when the
+	# project's "Package Player" is "hardened". The file holds the key: keep it out of git.
+	set (GAUNTLET_HARDENED_KEY "" CACHE FILEPATH "A project's generated key code (GauntletEditor <project> --harden <file.cpp>); builds GauntletHardened")
+	if (GAUNTLET_HARDENED_KEY)
+		if (NOT EXISTS "${GAUNTLET_HARDENED_KEY}")
+			message (FATAL_ERROR "GAUNTLET_HARDENED_KEY: ${GAUNTLET_HARDENED_KEY} doesn't exist. Make it with GauntletEditor <project> --harden <file.cpp>.")
+		endif ()
+		add_executable (GauntletHardened ${sources} "${GAUNTLET_HARDENED_KEY}")
+		target_link_libraries (GauntletHardened PRIVATE gauntlet)
+		target_compile_definitions (GauntletHardened PRIVATE GAUNTLET_HARDENED_KEY)
+		set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${GAUNTLET_HARDENED_KEY}")
+	endif ()
 
 	# The DLLs the executables need (SDL2, SDL2_net and the MSVC runtime): the SDL ones next to them so they
 	# run from the build tree, and all of them in redist/ so the editor's packager ships them.

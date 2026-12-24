@@ -71,41 +71,26 @@ u64 Pack::GetU64(const char* p)
 
 namespace
 {
-	// The key slot: a 16-byte marker the packager searches the copied player for, then the key
-	// masked with the mask after it. All zeros (as built) means no key. The marker's bytes exist
-	// once in the player, here; the code below only knows them xor 0x5A, so it can't be found twice.
-	constexpr size_t SLOT_MARKER_SIZE = 16;
-	constexpr size_t SLOT_SIZE = SLOT_MARKER_SIZE + 32 + 32;
-	constexpr u8 SLOT_MARKER_X[SLOT_MARKER_SIZE] = {
+	// The key slot's marker, xor 0x5A, so the code that searches for it doesn't hold its bytes and
+	// the marker exists once in a player: in its slot (runtime/player_key.cpp).
+	constexpr u8 SLOT_MARKER_X[Pack::SLOT_MARKER_SIZE] = {
 		0xC7 ^ 0x5A, 0x3A ^ 0x5A, 'G' ^ 0x5A, 'K' ^ 0x5A, 'e' ^ 0x5A, 'y' ^ 0x5A, 'S' ^ 0x5A, 'l' ^ 0x5A,
 		'o' ^ 0x5A, 't' ^ 0x5A, 0x91 ^ 0x5A, 0x5E ^ 0x5A, 0x02 ^ 0x5A, 0xD4 ^ 0x5A, 0x6B ^ 0x5A, 0xA8 ^ 0x5A };
-
-	Pack::Key KeyFromSlot(const u8* slot)
-	{
-		Pack::Key key;
-		bool any = false;
-		for (size_t i = 0; i < 32; i++)
-		{
-			const u8 mask = slot[SLOT_MARKER_SIZE + 32 + i];
-			key.bytes[i] = slot[SLOT_MARKER_SIZE + i] ^ mask;
-			any = any || mask != 0;
-		}
-		key.valid = any;
-		return key;
-	}
+	constexpr size_t SLOT_MARKER_SIZE = Pack::SLOT_MARKER_SIZE;
+	constexpr size_t SLOT_SIZE = Pack::SLOT_SIZE;
 }
 
-// Volatile, so the compiler reads the bytes the packager wrote instead of the zeros it built.
-extern "C" volatile u8 g_gauntletKeySlot[SLOT_SIZE] = {
-	0xC7, 0x3A, 'G', 'K', 'e', 'y', 'S', 'l', 'o', 't', 0x91, 0x5E, 0x02, 0xD4, 0x6B, 0xA8 };
-
-Pack::Key Pack::PlayerKey()
+Pack::Key Pack::KeyFromSlotBytes(const u8* slot)
 {
-	u8 slot[SLOT_SIZE];
-	for (size_t i = 0; i < SLOT_SIZE; i++)
-		slot[i] = g_gauntletKeySlot[i];
-	Key key = KeyFromSlot(slot);
-	crypto_wipe(slot, sizeof(slot));
+	Key key;
+	bool any = false;
+	for (size_t i = 0; i < 32; i++)
+	{
+		const u8 mask = slot[SLOT_MARKER_SIZE + 32 + i];
+		key.bytes[i] = slot[SLOT_MARKER_SIZE + i] ^ mask;
+		any = any || mask != 0;
+	}
+	key.valid = any;
 	return key;
 }
 
@@ -152,7 +137,7 @@ Pack::Key Pack::ReadKeySlot(const ::List<char>& exe)
 	const size_t at = FindSlot(exe, count);
 	if (count != 1)
 		return Key();
-	return KeyFromSlot(reinterpret_cast<const u8*>(exe.data() + at));
+	return KeyFromSlotBytes(reinterpret_cast<const u8*>(exe.data() + at));
 }
 
 void Pack::RandomBytes(void* out, size_t size)

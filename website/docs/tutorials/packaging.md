@@ -77,6 +77,29 @@ The first time you package with Encrypt on, the editor makes a random pack key a
 Any key a game needs to run is inside the game. Encryption stops casual copying of your assets and makes tampering show, but someone determined can still get at them. Never put anything in a game that must stay secret from its players, such as server credentials.
 :::
 
+### The hardened player
+
+The standard player is the same program for every Gauntlet game, and the engine's source is open, so anyone can see where it keeps the key. A tool written for one Gauntlet game would then open them all. The **hardened player** has no key slot: it gets the key back with code generated for your game alone, so each game takes its own reverse engineering. It still doesn't stop someone who runs your game under a debugger.
+
+1. Write the project's key code (it makes the pack key if the project has none yet):
+
+   ```
+   GauntletEditor path/to/Name.project --harden path/to/Name/user/hardened/hardened_key.cpp
+   ```
+
+   The file holds the key, obfuscated. Keep it out of version control: the project's `user/` folder is a good place. Every run writes a different program for the same key.
+
+2. Build with it. CMake builds `GauntletHardened` next to the player:
+
+   ```
+   cmake --preset windows -DGAUNTLET_HARDENED_KEY=path/to/hardened_key.cpp
+   cmake --build --preset release
+   ```
+
+3. In File > Package Game, tick **Hardened player** under Encrypt (it's saved in the project as "Package Player"), or add `--hardened` to `--package`.
+
+The packager checks that the hardened player was built for the project's current key, and refuses it otherwise. If you change the pack key, write the key code again and rebuild.
+
 ### Secrets
 
 Some values a game needs must not be in its repository: online service credentials, such as an Epic Online Services client id and secret, and the pack key.

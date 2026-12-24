@@ -68,9 +68,19 @@ namespace Pack
 	void Seal(const Key& key, const String& ad, ::List<char>& data);
 	bool Unseal(const Key& key, const String& ad, ::List<char>& data);
 
-	// The key the packager wrote into this player (see the key slot in pack.cpp). Invalid when it
-	// has none: the editor, and players packaged without encryption.
+	// The key this player opens its packs with. A standard player has a key slot the packager writes
+	// the key into; a hardened player (built with a project's generated key code) recovers it with
+	// code made for that game alone. Invalid when there's none: the editor, and players packaged
+	// without encryption. Defined per executable, in runtime/player_key.cpp.
 	Key PlayerKey();
+	// Whether this executable is a hardened player.
+	bool IsHardenedPlayer();
+
+	// The key slot: a 16-byte marker, the key masked with the 32-byte mask after it. All zeros (as
+	// built) means no key.
+	constexpr size_t SLOT_MARKER_SIZE = 16;
+	constexpr size_t SLOT_SIZE = SLOT_MARKER_SIZE + 32 + 32;
+	Key KeyFromSlotBytes(const u8* slot);
 	// The key slot inside an executable's bytes: finds the marker (exactly once) and writes the key,
 	// masked. False if the marker isn't there exactly once. The packager runs this on the copied
 	// player; ReadKeySlot is its inverse, for the self-test.

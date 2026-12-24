@@ -162,6 +162,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/assets.cpp"
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/pack_writer.cpp"
+	"src/gauntlet/editor/core/hardened_key.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
 	"src/gauntlet/editor/core/play_windows.cpp"
 	"src/gauntlet/editor/core/preview_viewport.cpp"

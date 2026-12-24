@@ -20,6 +20,7 @@
 #include <gauntlet/framework/gameobject.hpp>
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/pack_writer.hpp"
+#include "gauntlet/editor/core/hardened_key.hpp"
 #include "gauntlet/editor/core/packager.hpp"
 #include <gauntlet/engine/core/asset_id.hpp>
 #include <gauntlet/engine/core/pack.hpp>
@@ -877,6 +878,60 @@ namespace
 	}
 
 	// Encrypted packs, the player's key slot, hidden entries and the secrets store.
+	void TestHardenedKey()
+	{
+		GAUNTLET_LOGI("Hardened key code");
+		const Pack::Key key = Pack::Key::Generate();
+		bool roundTrips = true;
+		for (int i = 0; i < 20 && roundTrips; i++)
+		{
+			const HardenedKey::Program program = HardenedKey::Make(key);
+			const Pack::Key back = HardenedKey::Run(program);
+			roundTrips = back.valid && std::memcmp(back.bytes, key.bytes, 32) == 0 && program.steps.size() >= 24 && program.steps.size() <= 40;
+		}
+		Check(roundTrips, "programs run forwards give the key back (20 programs)");
+
+		const HardenedKey::Program a = HardenedKey::Make(key), b = HardenedKey::Make(key);
+		Check(std::memcmp(a.stored, b.stored, 32) != 0 && std::memcmp(a.stored, key.bytes, 32) != 0, "each program stores different bytes, none of them the key");
+		const String sourceA = HardenedKey::Emit(a, key), sourceB = HardenedKey::Emit(b, key);
+		Check(sourceA != sourceB && sourceA.find("GauntletHardenedKey") != String::npos && sourceA.find("g_gauntletHardenedInfo") != String::npos,
+			"each program's code is different and defines the player's functions");
+
+		// The key's bytes as the code would write them, in any run of four: none should appear.
+		bool keyHidden = true;
+		const String hex = key.ToHex();
+		for (int i = 0; i + 8 <= 64 && keyHidden; i += 2)
+			keyHidden = sourceA.find(hex.substr(i, 8)) == String::npos;
+		String asLiterals;
+		for (int i = 0; i < 4; i++)
+		{
+			char buffer[8];
+			std::snprintf(buffer, sizeof(buffer), "0x%02X, ", key.bytes[i]);
+			asLiterals += buffer;
+		}
+		Check(keyHidden && sourceA.find(asLiterals) == String::npos, "the code doesn't hold the key's bytes");
+
+		// A fake player: the info array's bytes somewhere in a blob.
+		const String marker = "g_gauntletHardenedInfo[24] = { ";
+		const size_t at = sourceA.find(marker);
+		List<char> exe(4096, '\x11');
+		bool parsed = at != String::npos;
+		if (parsed)
+		{
+			const char* p = sourceA.c_str() + at + marker.size();
+			for (int i = 0; i < 24; i++)
+			{
+				char* end = nullptr;
+				exe[1000 + i] = static_cast<char>(std::strtoul(p, &end, 16));
+				p = end + 2;
+			}
+		}
+		u32 check = 0;
+		Check(parsed && HardenedKey::ReadPlayerCheck(exe, check) && check == key.Check(), "the packager reads a hardened player's key check");
+		List<char> plain(4096, '\x11');
+		Check(!HardenedKey::ReadPlayerCheck(plain, check), "a standard player isn't taken for a hardened one");
+	}
+
 	void TestEncryption()
 	{
 		GAUNTLET_LOGI("Encryption and secrets");
@@ -1146,6 +1201,7 @@ bool RunAssetSelfTest()
 	TestMounts();
 	TestPacks();
 	TestEncryption();
+	TestHardenedKey();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);
