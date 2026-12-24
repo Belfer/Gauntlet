@@ -15,12 +15,17 @@
 #include <gauntlet/engine/containers/list.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
 
+#include <cereal/external/rapidjson/document.h>
+#include <cereal/external/rapidjson/prettywriter.h>
+#include <cereal/external/rapidjson/stringbuffer.h>
+
 #include <atomic>
 #include <map>
 #include <chrono>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <mutex>
 #include <thread>
 
@@ -293,8 +298,10 @@ namespace
 		// Only ever delete a folder this packager made before.
 		if (fs::exists(packageDir))
 		{
-			// Packages carry <Title>.project (older ones settings/game.json).
+			// Packed packages carry paks/base.gpak beside the player, loose ones <Title>.project
+			// (older ones settings/game.json).
 			const bool isPackage = fs::exists(packageDir / fs::u8path(title + ".project"))
+				|| (fs::exists(packageDir / "paks" / "base.gpak") && fs::exists(packageDir / ExecutableName(title)))
 				|| fs::exists(packageDir / "settings" / "game.json") || fs::is_empty(packageDir, ec);
 			if (!isPackage)
 				return fail("'" + Generic(packageDir) + "' exists and isn't a package. Pick another folder.");
@@ -313,7 +320,22 @@ namespace
 		struct Copy { fs::path from, to; };
 		List<Copy> copies;
 		copies.push_back({ gameExe, packageDir / ExecutableName(title) });
-		copies.push_back({ projectFile, packageDir / fs::u8path(title + ".project") });
+		// The project settings, without the editor's own: packed, a hidden entry of the pack (no
+		// file for players to edit); loose, <Title>.project beside the player.
+		String projectJson;
+		{
+			std::ifstream in(fs::u8path(projectFile), std::ios::binary);
+			projectJson.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+		}
+		const String shippedSettings = Packager::ShippedSettings(projectJson);
+		if (shippedSettings.empty())
+			return fail("Could not read the project settings from " + projectFile);
+		if (!options.pack)
+		{
+			std::ofstream out(packageDir / fs::u8path(title + ".project"), std::ios::binary | std::ios::trunc);
+			if (!out || !(out << shippedSettings))
+				return fail("Could not write " + title + ".project into the package");
+		}
 
 		const fs::path redist = exeDir / "redist";
 		if (fs::exists(redist))
@@ -359,6 +381,13 @@ namespace
 				fs::copy_file(path, packageDir / "paks" / path.filename(), fs::copy_options::overwrite_existing, ec);
 				if (ec)
 					return fail("Could not copy " + path.filename().u8string() + " into the package: " + ec.message());
+			}
+			{
+				PackInput settings;
+				settings.relative = Pack::PROJECT_ENTRY;
+				settings.data.assign(shippedSettings.begin(), shippedSettings.end());
+				settings.hidden = true;
+				packed.push_back(std::move(settings));
 			}
 			if (!secretsJson.empty())
 			{
@@ -469,6 +498,30 @@ namespace
 	}
 }
 
+String Packager::ShippedSettings(const String& projectJson)
+{
+	rapidjson::Document doc;
+	doc.Parse(projectJson.c_str());
+	if (doc.HasParseError() || !doc.IsObject())
+		return String();
+	const auto editorOnly = [](const char* name)
+	{
+		return std::strncmp(name, "Cook ", 5) == 0 || std::strncmp(name, "Package ", 8) == 0 || std::strcmp(name, "Project Id") == 0;
+	};
+	for (auto group = doc.MemberBegin(); group != doc.MemberEnd(); ++group)
+	{
+		if (!group->value.IsObject())
+			continue;
+		for (auto it = group->value.MemberBegin(); it != group->value.MemberEnd();)
+			it = editorOnly(it->name.GetString()) ? group->value.EraseMember(it) : it + 1;
+	}
+	rapidjson::StringBuffer buffer;
+	rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
+	writer.SetIndent(' ', 4);
+	doc.Accept(writer);
+	return String(buffer.GetString(), buffer.GetSize()) + "\n";
+}
+
 bool Packager::EnsureProjectId()
 {
 	String& id = Data::GetString("Project Id", "", DataTarget::GAME);
@@ -566,7 +619,7 @@ bool Packager::Start(const PackageOptions& options)
 	const String title = File::FileNameFromTitle(Data::GetString("Title", "Game", DataTarget::GAME));
 	const String excludes = Data::GetString("Package Exclude", "", DataTarget::GAME);
 
-	// The package ships the .project file as it is on disk, so write any setting edits first.
+	// The package ships the project settings from the .project file on disk, so write any setting edits first.
 	Data::Save(DataTarget::GAME);
 
 	// Encryption and secrets, settled here so a missing value stops packaging before it starts.

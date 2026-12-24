@@ -283,6 +283,14 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   per-platform profiles, script/shader stripping, a missing-reference check in the report.
   Benchmarks of steps 4–6 still to do on a quiet machine.
 
+- **Project settings in the pack: done.** A packed package has no `.project` file: the settings go
+  in the hidden pack entry `project` (`Pack::PROJECT_ENTRY`, beside `secrets`), without the
+  editor-only `Cook ...`, `Package ...` and `Project Id` (`Packager::ShippedSettings`). The player
+  is packaged when `paks/base.gpak` is beside it (or `assets/` and one `.project`), reads the
+  settings from the highest pack that has them (`File::GetShippedProject`, `Data::LoadText`), so a
+  patch can change settings. Loose packages keep a stripped `<Title>.project`; packages from before
+  (a loose `.project`, no entry) still run. The CMake loose packaging still copies the whole file.
+
 ## Decisions
 
 Settled 2026-12-24:

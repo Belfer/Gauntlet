@@ -204,6 +204,12 @@ void Data::Save(DataTarget target)
 
 void Data::Load(DataTarget target)
 {
+	if (target == DataTarget::GAME && !File::GetShippedProject().empty())
+	{
+		// A packed game: the settings come from its packs.
+		LoadText(target, File::GetShippedProject(), "the packed project settings");
+		return;
+	}
 	if (target == DataTarget::GAME)
 	{
 		// Projects made before the settings moved into the .project file keep them in
@@ -237,13 +243,16 @@ void Data::LoadFrom(DataTarget target, const String& path)
 {
 	if (path.empty() || !File::Exists(path))
 		return;
+	LoadText(target, File::ReadTextFile(path), File::GetPath(path));
+}
 
-	const String text = File::ReadTextFile(path);
+void Data::LoadText(DataTarget target, const String& text, const String& path)
+{
 	rapidjson::Document doc;
 	doc.Parse(text.c_str());
 	if (doc.HasParseError() || !doc.IsObject())
 	{
-		GAUNTLET_LOGE("Could not read settings from {}, using defaults.", File::GetPath(path));
+		GAUNTLET_LOGE("Could not read settings from {}, using defaults.", path);
 		return;
 	}
 

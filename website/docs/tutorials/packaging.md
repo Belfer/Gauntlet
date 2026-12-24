@@ -40,8 +40,8 @@ The package is named after the project's **Title** setting, without its spaces:
 package/
   MyGame/
     MyGame.exe         the player, renamed after the title
-    MyGame.project     the project file, with its settings
-    paks/base.gpak     everything in assets/ except the Leave out patterns, compressed
+    paks/base.gpak     everything in assets/ except the Leave out patterns, compressed,
+                       and the project settings
     *.dll              SDL and the Microsoft C++ runtime (Windows)
   MyGame.zip
 ```
@@ -50,7 +50,9 @@ On Linux the player has no extension, there are no DLLs, and the archive is `MyG
 
 Characters that can't be in a file name (`< > : " / \ | ? *`) are replaced with `_` in the executable's name.
 
-With **Pack assets** off there is an `assets/` folder in place of `paks/`.
+With **Pack assets** off there is an `assets/` folder in place of `paks/`, and the project settings are in `MyGame.project` beside the player.
+
+The project settings ship inside the pack, encrypted along with everything else, so players can't change how the game behaves by editing a file. They ship without the settings only the editor uses: the **Cook** and **Package** settings and the project id. A patch carries the settings too when they changed, so a patch can change them.
 
 ### The pack
 
@@ -154,7 +156,7 @@ The default, `*.fbx;*.png`, leaves out the source files the game never loads: mo
 
 ### Packaging again
 
-Packaging replaces the previous package in the same place. For safety, it only deletes a folder that looks like one of its own packages (it holds the `.project` file, or is empty). If the folder exists and isn't a package, packaging stops and asks you to pick another folder.
+Packaging replaces the previous package in the same place. For safety, it only deletes a folder that looks like one of its own packages (it holds the player and `paks/base.gpak`, or the `.project` file, or is empty). If the folder exists and isn't a package, packaging stops and asks you to pick another folder.
 
 On Windows, the zip is made with `tar.exe`, which comes with Windows 10 and later. If zipping fails, the package folder is still there.
 
@@ -170,7 +172,7 @@ Ship the new `.gpak` to players who have the old package: the player reads `base
 
 ## Running a packaged game
 
-Double-click the executable. The player looks next to itself: when it finds a `paks/` or `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**. It reads every `.gpak` in `paks/`; with both folders, files in a pack come first. If its packs can't be opened (damaged, or made for another build of the game), it says so and stops.
+Double-click the executable. The player looks next to itself: when it finds `paks/base.gpak`, or an `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**. A packed game takes its settings from its packs. It reads every `.gpak` in `paks/`; with both folders, files in a pack come first. If its packs can't be opened (damaged, or made for another build of the game), it says so and stops.
 
 The packaged game keeps its own files per user, never in its folder:
 
@@ -178,7 +180,7 @@ The packaged game keeps its own files per user, never in its folder:
 |---|---|---|
 | Window size, save game, log | `%APPDATA%\MyGame\` | `~/.local/share/MyGame/` |
 
-The folder is named after the Title. The game never writes its `.project` file. See [files](../reference/files.md).
+The folder is named after the Title. The game never writes its project settings. See [files](../reference/files.md).
 
 To share the game, send the zip. The player needs a graphics driver with OpenGL ES 3.0 or newer, like the editor.
 

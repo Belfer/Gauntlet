@@ -1321,6 +1321,21 @@ namespace
 			"the writer reports each entry's sizes (for the package report)");
 	}
 
+	void TestShippedSettings()
+	{
+		GAUNTLET_LOGI("Shipped project settings");
+		const String project = "{\n  \"Name\": \"Test\", \"Engine\": \"1.0.1\",\n"
+			"  \"bool\": {\"Demo Unchained\": false, \"Cook Meshes\": true},\n"
+			"  \"int\": {\"Max Players\": 4, \"Cook Texture Max Size\": 2048},\n"
+			"  \"string\": {\"Main Scene\": \"[assets]/main.scene\", \"Package Exclude\": \"*.fbx\", \"Package Player\": \"standard\", \"Project Id\": \"abc\", \"Title\": \"Test\"}\n}";
+		const String shipped = Packager::ShippedSettings(project);
+		Check(shipped.find("Cook ") == String::npos && shipped.find("Package ") == String::npos && shipped.find("Project Id") == String::npos,
+			"the editor's settings (Cook, Package, Project Id) are left out");
+		Check(shipped.find("\"Name\": \"Test\"") != String::npos && shipped.find("Demo Unchained") != String::npos && shipped.find("\"Max Players\": 4") != String::npos
+			&& shipped.find("[assets]/main.scene") != String::npos && shipped.find("\"Title\": \"Test\"") != String::npos, "the game's settings and the file's name stay");
+		Check(Packager::ShippedSettings("not json").empty(), "a broken .project file gives nothing");
+	}
+
 	void TestHardenedKey()
 	{
 		GAUNTLET_LOGI("Hardened key code");
@@ -1445,6 +1460,12 @@ namespace
 		secret.data.assign(json.begin(), json.end());
 		secret.hidden = true;
 		inputs.push_back(secret);
+		PackInput settings;
+		settings.relative = Pack::PROJECT_ENTRY;
+		const String settingsJson = "{\"string\": {\"Main Scene\": \"[assets]/selftest-level.scene\"}}";
+		settings.data.assign(settingsJson.begin(), settingsJson.end());
+		settings.hidden = true;
+		inputs.push_back(settings);
 		PackWriteOptions options;
 		options.level = 3;
 		options.key = key;
@@ -1454,7 +1475,7 @@ namespace
 		{
 			std::ifstream in(fs::u8path(packPath), std::ios::binary);
 			const String bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-			Check(bytes.find("Docs/a.json") == String::npos && bytes.find("s3cr3t") == String::npos, "no file name or secret shows in its bytes");
+			Check(bytes.find("Docs/a.json") == String::npos && bytes.find("s3cr3t") == String::npos && bytes.find("selftest-level") == String::npos, "no file name, secret or project setting shows in its bytes");
 		}
 		{
 			PackMount noKey, wrongKey;
@@ -1474,9 +1495,10 @@ namespace
 		File::SetLooseFiles(root, false);
 		List<FileHandle> listed;
 		File::ListFiles(root, listed);
-		Check(File::ReadTextFile(root + "/Docs/a.json").size() > 100 && !File::Exists(root + "/secrets") && listed.size() == 1, "files read through the mount; the hidden entry isn't a file");
+		Check(File::ReadTextFile(root + "/Docs/a.json").size() > 100 && !File::Exists(root + "/secrets") && !File::Exists(root + "/project") && listed.size() == 1, "files read through the mount; the hidden entries aren't files");
 		List<char> shipped;
 		Check(pack->ReadHidden(Pack::SECRETS_ENTRY, shipped) && String(shipped.begin(), shipped.end()) == json, "the engine reads the hidden entry");
+		Check(pack->ReadHidden(Pack::PROJECT_ENTRY, shipped) && String(shipped.begin(), shipped.end()) == settingsJson, "and the project settings beside it");
 		File::Unmount(pack.get());
 		File::SetLooseFiles(root, true);
 
@@ -1644,6 +1666,7 @@ bool RunAssetSelfTest()
 	TestMounts();
 	TestPacks();
 	TestEncryption();
+	TestShippedSettings();
 	TestHardenedKey();
 	TestTextureCook();
 	TestMeshCook();

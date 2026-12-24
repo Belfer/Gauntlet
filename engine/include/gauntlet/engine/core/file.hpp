@@ -42,8 +42,12 @@ public:
 	// (samples/<Name>/<Name>.project), or the build's demo (GAUNTLET_DEFAULT_PROJECT). "" if none.
 	static String GetDefaultProject();
 
-	// True when running from a packaged build (assets/ and the .project file next to the executable).
+	// True when running from a packaged build: paks/base.gpak next to the executable (the project
+	// settings inside it), or assets/ and the .project file (a loose package).
 	static bool IsPackaged();
+	// A packed game's project settings, read from its packs (the highest pack that has them);
+	// "" otherwise.
+	static const String& GetShippedProject();
 
 	// Opens a project: [project] is the folder holding the .project file (which also holds the
 	// project settings), [assets] its assets/ folder.

@@ -56,4 +56,7 @@ public:
 	// The hardened player next to the editor (GauntletHardened.exe), built when CMake was given
 	// GAUNTLET_HARDENED_KEY.
 	static String GetHardenedExecutable();
+	// The project settings a package ships: the .project file's JSON without the settings only
+	// the editor uses ("Cook ...", "Package ...", "Project Id"). "" if it isn't valid JSON.
+	static String ShippedSettings(const String& projectJson);
 };

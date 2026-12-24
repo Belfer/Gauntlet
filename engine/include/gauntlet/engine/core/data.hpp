@@ -112,6 +112,8 @@ public:
 	static void Save(DataTarget target);
 	static void Load(DataTarget target);
 	static void LoadFrom(DataTarget target, const String& path);
+	// Reads settings from JSON text; path names it in messages.
+	static void LoadText(DataTarget target, const String& text, const String& path);
 	static const String& GetFilepath(DataTarget target);
 	static bool IsReadOnly(DataTarget target);
 	// Whether a settings file holds any settings (a .project file may hold only its name).

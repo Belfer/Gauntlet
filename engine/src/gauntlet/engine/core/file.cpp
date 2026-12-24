@@ -71,7 +71,8 @@ static List<String> StringSplit(const String& source, const char* delimiter, boo
 
 static bool s_packaged = false;
 
-String File::GetExecutableDir()
+// The executable's full path, with forward slashes.
+static String ExecutablePath()
 {
 	String path;
 #if defined(GAUNTLET_PLATFORM_PC)
@@ -94,6 +95,12 @@ String File::GetExecutableDir()
 #endif
 	for (auto& c : path)
 		if (c == '\\') c = '/';
+	return path;
+}
+
+String File::GetExecutableDir()
+{
+	const String path = ExecutablePath();
 	const auto slash = path.find_last_of('/');
 	return slash == String::npos ? String(".") : path.substr(0, slash);
 }
@@ -104,6 +111,7 @@ bool File::IsPackaged()
 }
 
 static String s_projectFile;
+static String s_shippedProject;
 
 static String Generic(String path)
 {
@@ -156,7 +164,8 @@ String File::GetDefaultProject()
 void File::Initialize()
 {
 	// A packaged game keeps its data next to the executable:
-	//   Game.exe, Game.project (its settings), assets/
+	//   Game.exe, paks/base.gpak (assets and project settings, maybe paks/patch_NNN.gpak)
+	//   or Game.exe, Game.project (its settings), assets/ (a loose package)
 	// Otherwise the data comes from the project opened with SetProject.
 	const String exeDir = GetExecutableDir();
 #ifndef GAUNTLET_EDITOR_BUILD
@@ -167,10 +176,18 @@ void File::Initialize()
 	if (loose || packed)
 	{
 		const String projectFile = FindProjectFile(exeDir);
-		s_packaged = !projectFile.empty();
+		s_packaged = !projectFile.empty() || Exists(exeDir + "/paks/base.gpak");
 		if (s_packaged)
 		{
-			s_projectFile = projectFile;
+			// A packed game has no .project file: its settings come from the packs. The name
+			// stands for the project in messages and is never opened.
+			if (!projectFile.empty())
+				s_projectFile = projectFile;
+			else
+			{
+				const String exe = ExecutablePath();
+				s_projectFile = exeDir + "/" + RemoveExt(exe.substr(exe.find_last_of('/') + 1)) + ".project";
+			}
 			AddWildcard("[project]", exeDir);
 			if (loose)
 				AddWildcard("[assets]", exeDir + "/assets");
@@ -182,6 +199,8 @@ void File::Initialize()
 				Secrets::SetShipped("{}");	// a packaged game never reads the environment or a store
 			if (!loose)
 				SetLooseFiles("[assets]", false);
+			if (projectFile.empty() && s_shippedProject.empty())
+				GAUNTLET_LOGE("The packs in {} have no project settings: package the game again.", exeDir + "/paks");
 		}
 	}
 #endif
@@ -208,6 +227,11 @@ bool File::SetProject(const String& projectFile)
 	AddWildcard("[assets]", dir + "/assets");
 	Secrets::SetProject(s_projectFile);
 	return true;
+}
+
+const String& File::GetShippedProject()
+{
+	return s_shippedProject;
 }
 
 const String& File::GetProjectFile()
@@ -601,6 +625,9 @@ int File::MountPacks(const String& folder, const String& root)
 		List<char> data;
 		if (pack->ReadHidden(Pack::SECRETS_ENTRY, data))
 			secrets.assign(data.begin(), data.end());
+		// Likewise the project settings.
+		if (pack->ReadHidden(Pack::PROJECT_ENTRY, data))
+			s_shippedProject.assign(data.begin(), data.end());
 		Mount(root, std::move(pack), mounted++);
 	}
 	// A packaged game reads secrets only from its packs, never the environment or a store.

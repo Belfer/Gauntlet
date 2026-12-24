@@ -40,6 +40,8 @@ namespace Pack
 
 	// The hidden entry with the project's client secrets (Secrets::Get in a packaged game).
 	constexpr const char* SECRETS_ENTRY = "secrets";
+	// The hidden entry with the project settings (the .project file, without the editor's own).
+	constexpr const char* PROJECT_ENTRY = "project";
 
 	enum class Codec : u8
 	{
