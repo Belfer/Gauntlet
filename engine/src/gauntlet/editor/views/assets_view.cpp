@@ -43,6 +43,12 @@ static String g_fileEditName;
 
 static bool g_showNewAssetPopup = false;
 static bool g_newFileIsShader = false;	// the New File dialog makes a starter shader
+
+// Delete asks first, and says what uses the file (or anything in the folder).
+static String g_deletePath;
+static List<String> g_deleteUsers;
+static bool g_deleteRequest = false;
+static bool g_deleteIsFolder = false;
 static TreeNodeId g_openFolderRequest = INVALID_TREENODE_ID; // opened after the grid is drawn
 
 // Folder history for back / forward, by path: the asset tree is rebuilt when files change.
@@ -481,10 +487,12 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 	{
 		ProcessAssetContextMenu(id, asset);
 
-		if (ImGui::MenuItem("Delete"))
+		if (ImGui::MenuItem("Delete..."))
 		{
-			File::Delete(asset.path);
-			AssetRegistry::NotifyDeleted(asset.path);
+			g_deletePath = asset.path;
+			g_deleteIsFolder = asset.isDirectory;
+			g_deleteUsers = AssetRegistry::GetUsers(asset.path);
+			g_deleteRequest = true;
 		}
 		ImGui::EndPopup();
 	}
@@ -790,6 +798,54 @@ static void ShowNewFilePopup()
 	ImGui::EndPopup();
 }
 
+// Delete...: asks first, and lists what still uses the file or folder.
+static void ShowDeletePopup()
+{
+	if (g_deleteRequest)
+	{
+		g_deleteRequest = false;
+		ImGui::OpenPopup("Delete");
+	}
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal("Delete", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+
+	const String name = g_deletePath.substr(g_deletePath.find_last_of("\\/") + 1);
+	const bool folder = g_deleteIsFolder;
+	ImGui::Text("Delete %s%s?", name.c_str(), folder ? " and everything in it" : "");
+	ImGui::TextDisabled("%s", g_deletePath.c_str());
+	if (!g_deleteUsers.empty())
+	{
+		ImGui::Spacing();
+		const ImVec4 warn(1.0f, 0.75f, 0.25f, 1.0f);
+		ImGui::TextColored(warn, ICON_FA_EXCLAMATION_TRIANGLE "  Still used by %d %s:", int(g_deleteUsers.size()), g_deleteUsers.size() == 1 ? "file" : "files");
+		const f32 rows = f32(Math::Min<SizeType>(g_deleteUsers.size(), 10));
+		ImGui::BeginChild("users", ImVec2(ImGui::GetFontSize() * 30.0f, rows * ImGui::GetTextLineHeightWithSpacing() + ImGui::GetStyle().WindowPadding.y * 2), true);
+		for (const String& user : g_deleteUsers)
+			ImGui::TextUnformatted(user.c_str());
+		ImGui::EndChild();
+		ImGui::TextColored(warn, "They'll lose it: references to it become missing.");
+	}
+	ImGui::Spacing();
+	ImGui::TextDisabled("This can't be undone.");
+
+	if (!g_deleteUsers.empty())
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.15f, 0.15f, 1.0f));
+	const bool confirm = ImGui::Button(g_deleteUsers.empty() ? "Delete" : "Delete anyway");
+	if (!g_deleteUsers.empty())
+		ImGui::PopStyleColor();
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		ImGui::CloseCurrentPopup();
+	else if (confirm)
+	{
+		File::Delete(g_deletePath);
+		AssetRegistry::NotifyDeleted(g_deletePath);
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
+}
+
 // A new empty scene. Double-click it to open it.
 static void NewSceneAsset()
 {
@@ -1056,6 +1112,7 @@ void AssetsView::Present(bool& show)
 		g_showNewAssetPopup = true;
 
 	ShowNewFilePopup();
+	ShowDeletePopup();
 
 	ImGui::End();
 }

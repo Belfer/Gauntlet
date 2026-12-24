@@ -1,5 +1,6 @@
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/resources_view.hpp"
+#include "gauntlet/editor/views/assets_view.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/core/asset_importer.hpp"
@@ -8,6 +9,7 @@
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/math.hpp>
 #include <gauntlet/engine/core/resource.hpp>
 #include <gauntlet/engine/modules/audio.hpp>
 #include <gauntlet/engine/modules/graphics/backend/graphics_opengl.hpp>
@@ -22,6 +24,7 @@
 #include <stb_image.h>
 
 #include <algorithm>
+#include <functional>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -254,9 +257,8 @@ static void Build(const Asset& asset)
 }
 
 // The asset's identity: its id and header, or how it is found when it has none, and what uses it.
-static void AssetIdentity(const String& path)
+static void AssetIdentity(const AssetRecord* rec)
 {
-	const AssetRecord* rec = AssetRegistry::FindByPath(AssetRegistry::NormalizePath(path));
 	if (!rec)
 		return;
 
@@ -327,70 +329,104 @@ static bool CanOpenAsText(const String& ext)
 
 void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 {
-	if (g_info.path != asset.path)
+	// Details (path, size, id, users) open from the info icon; closed again for each new selection.
+	static bool s_details = false;
+	const bool selected = g_info.path != asset.path;
+	if (selected)
+	{
 		Build(asset);
+		s_details = false;
+	}
 
 	const String& ext = asset.extension;
+	const AssetRecord* rec = asset.isDirectory ? nullptr : AssetRegistry::FindByPath(AssetRegistry::NormalizePath(asset.path));
 
-	// Header: what it is, its size and when it changed
+	// One line: its name and type, then what can be done with it as icons at the end (tooltips
+	// say what each does). Everything else (path, size, id, users) is under Details.
+	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(asset.name.c_str());
-	ImGui::TextDisabled("%s%s%s%s", asset.isDirectory ? "Folder" : ("." + ext).c_str(),
-		asset.isDirectory ? "" : ("   " + HumanSize(g_info.bytes)).c_str(),
-		g_info.modified.empty() ? "" : "   ", g_info.modified.c_str());
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 		ImGui::SetTooltip("%s", asset.path.c_str());
+	ImGui::SameLine();
+	if (asset.isDirectory)
+		ImGui::TextDisabled("Folder");
+	else if (rec && !rec->type.empty())
+		ImGui::TextDisabled("%s", rec->type.c_str());
+	else
+		ImGui::TextDisabled(".%s", ext.c_str());
 
+	struct Action
+	{
+		const char* icon;
+		String tip;
+		std::function<void()> run;
+	};
+	List<Action> actions;
 	if (ext == "scene")
-	{
-		if (ImGui::Button(ICON_FA_FOLDER_OPEN "  Open scene"))
-			Toolbar::OpenScene(asset.path);
-		ImGui::SameLine();
-	}
+		actions.push_back({ ICON_FA_FOLDER_OPEN, "Open scene", [&] { Toolbar::OpenScene(asset.path); } });
 	if (AssetEditorView::CanOpen(asset.path) && !AssetEditorView::IsOpen(asset.path))
-	{
-		if (ImGui::Button(ICON_FA_PHOTO_VIDEO "  Open in Asset Editor"))
-			AssetEditorView::Open(asset.path);
-		ImGui::SameLine();
-	}
+		actions.push_back({ ICON_FA_PHOTO_VIDEO, "Open in Asset Editor", [&] { AssetEditorView::Open(asset.path); } });
 	if (CanOpenAsText(ext))
-	{
-		if (ImGui::Button(ICON_FA_CODE "  Open in Script Editor"))
-			ScriptView::Open(asset.path);
-		ImGui::SameLine();
-	}
+		actions.push_back({ ICON_FA_CODE, "Open in Script Editor", [&] { ScriptView::Open(asset.path); } });
 	if (ext == "ogg" || ext == "wav")
 	{
-		if (ImGui::Button(ICON_FA_PLAY "  Play"))
-			Audio::Play(asset.path, 1.0f, 1.0f);
-		ImGui::SameLine();
-		if (ImGui::Button(ICON_FA_STOP "  Stop"))
-			Audio::StopAll();
-		ImGui::SameLine();
+		actions.push_back({ ICON_FA_PLAY, "Play", [&] { Audio::Play(asset.path, 1.0f, 1.0f); } });
+		actions.push_back({ ICON_FA_STOP, "Stop", [] { Audio::StopAll(); } });
 	}
-	if (ImGui::Button(ICON_FA_EXTERNAL_LINK_ALT "  Show in Explorer"))
-		ShowInExplorer(asset.path);
 	if ((ext == "animation" && g_info.animation) || (ext == "skeleton" && g_info.skeleton))
 	{
 		// Clips and rigs come in two forms under one extension; this file's can be switched.
 		const bool binary = ext == "animation" ? g_info.animation->IsBinaryFile() : g_info.skeleton->IsBinaryFile();
-		ImGui::SameLine();
-		if (ImGui::Button(binary ? ICON_FA_FILE_ALT "  Save as JSON" : ICON_FA_FILE_ARCHIVE "  Save as binary"))
-		{
-			if (!AssetImporter::SetClipFormat(asset.path, !binary))
-				GAUNTLET_LOGW("Couldn't rewrite {}", asset.path);
-			Build(asset);
-		}
-		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(binary ? "Rewrite it as JSON text: readable, and easy to write by hand or by AI." : "Rewrite it in binary: about a quarter of the size.\nThe form is kept in its header, so reimporting keeps it.");
+		actions.push_back({ binary ? ICON_FA_FILE_ALT : ICON_FA_FILE_ARCHIVE,
+			binary ? "Save as JSON: readable, and easy to write by hand or by AI" : "Save as binary: about a quarter of the size.\nThe form is kept in its header, so reimporting keeps it.",
+			[&, binary]
+			{
+				if (!AssetImporter::SetClipFormat(asset.path, !binary))
+					GAUNTLET_LOGW("Couldn't rewrite {}", asset.path);
+				Build(asset);
+			} });
 	}
+	actions.push_back({ ICON_FA_INFO_CIRCLE, s_details ? "Hide details" : "Details: path, size, id and what uses it", [] { s_details = !s_details; } });
+	actions.push_back({ ICON_FA_CROSSHAIRS, "Show in Assets", [&] { AssetsView::Reveal(asset.path); } });
+	actions.push_back({ ICON_FA_EXTERNAL_LINK_ALT, "Show in Explorer", [&] { ShowInExplorer(asset.path); } });
 
-	ImGui::Separator();
-
-	if (!asset.isDirectory)
+	const f32 size = ImGui::GetFrameHeight();
+	const f32 spacing = ImGui::GetStyle().ItemSpacing.x * 0.5f;
+	const f32 width = actions.size() * size + (actions.size() - 1) * spacing;
+	ImGui::SameLine(Math::Max(ImGui::GetCursorPosX(), ImGui::GetContentRegionMax().x - width));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+	for (SizeType i = 0; i < actions.size(); i++)
 	{
-		AssetIdentity(asset.path);
-		ImGui::Separator();
+		if (i > 0)
+			ImGui::SameLine(0, spacing);
+		ImGui::PushID(int(i));
+		const bool reveal = i + 3 >= actions.size();	// details and the two "show in" ones are quieter
+		const bool on = i + 3 == actions.size() && s_details;
+		if (reveal)
+			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(on ? ImGuiCol_Text : ImGuiCol_TextDisabled));
+		if (ImGui::Button(actions[i].icon, ImVec2(size, size)))
+			actions[i].run();
+		if (reveal)
+			ImGui::PopStyleColor();
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("%s", actions[i].tip.c_str());
+		ImGui::PopID();
 	}
+	ImGui::PopStyleColor();
+
+	// Details: plain grey text under the name line, not a header (headers are components).
+	if (s_details)
+	{
+		ImGui::Indent(ImGui::GetStyle().IndentSpacing * 0.5f);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+		ImGui::TextWrapped("%s", asset.path.c_str());
+		if (!asset.isDirectory)
+			ImGui::Text("%s%s%s", HumanSize(g_info.bytes).c_str(), g_info.modified.empty() ? "" : ", changed ", g_info.modified.c_str());
+		ImGui::PopStyleColor();
+		AssetIdentity(rec);
+		ImGui::Unindent(ImGui::GetStyle().IndentSpacing * 0.5f);
+	}
+	ImGui::Separator();
 
 	// A model's import settings, kept in its outputs' headers (the model itself has none).
 	if (ext == "fbx" || ext == "gltf" || ext == "glb" || ext == "obj")

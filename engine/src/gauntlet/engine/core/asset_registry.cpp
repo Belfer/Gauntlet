@@ -1006,6 +1006,64 @@ const AssetRecord* AssetRegistry::FindByName(const String& fileName)
 	return it != s_state->byName.end() ? Find(it->second) : nullptr;
 }
 
+List<String> AssetRegistry::GetUsers(const String& path)
+{
+	const StatePtr state = s_state;	// stays alive while this reads it
+	const String normal = NormalizePath(path);
+	auto inside = [&](const String& p)
+	{
+		return p == normal || (p.size() > normal.size() && StartsWith(p, normal) && p[normal.size()] == '/');
+	};
+
+	std::unordered_set<String> users;
+	List<String> names;	// the files found by name that are going, lower case
+	List<String> modules;	// the scripts that are going, as an import names them: import "player"
+	for (const auto& [id, rec] : state->records)
+	{
+		if (!inside(rec.path))
+			continue;
+		const auto refs = state->referencedBy.find(id);
+		if (refs != state->referencedBy.end())
+		{
+			for (const AssetId& user : refs->second)
+			{
+				const auto it = state->records.find(user);
+				if (it != state->records.end() && !inside(it->second.path))
+					users.insert(it->second.path);
+			}
+		}
+		if (rec.IsNamed() && !rec.IsSubresource())
+		{
+			const String name = Lower(FileNameOf(rec.path));
+			names.push_back(name);
+			if (ExtOf(name) == ".wren")
+				modules.push_back("import \"" + name.substr(0, name.size() - 5) + "\"");
+		}
+	}
+	for (const auto& [id, rec] : state->records)
+	{
+		if (rec.IsSubresource() || inside(rec.path))
+			continue;
+		for (const String& ref : rec.pathReferences)
+			if (inside(ref))
+				users.insert(rec.path);
+		if (names.empty() || !rec.IsNamed() || users.count(rec.path))
+			continue;
+		const String text = Lower(ReadText(fs::u8path(File::GetPath(rec.path))));
+		bool uses = false;
+		for (const String& name : names)
+			uses |= text.find("\"" + name + "\"") != String::npos || text.find("/" + name + "\"") != String::npos;
+		if (ExtOf(rec.path) == ".wren")
+			for (const String& module : modules)
+				uses |= text.find(module) != String::npos;
+		if (uses)
+			users.insert(rec.path);
+	}
+	List<String> out(users.begin(), users.end());
+	std::sort(out.begin(), out.end());
+	return out;
+}
+
 String AssetRegistry::NameTakenBy(const String& path)
 {
 	const String normal = NormalizePath(path);

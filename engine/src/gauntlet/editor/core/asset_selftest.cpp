@@ -21,6 +21,7 @@
 #include <gauntlet/runtime/runtime.hpp>
 
 #include <cereal/archives/json.hpp>
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -726,6 +727,22 @@ namespace
 		Check(Resource<Animation>::Load(clipPath, back) && back.GetName() == "NewAnimation", "a new animation loads back");
 		fs::remove(Full(clipPath));
 		fs::remove(Full(rigPath));
+
+		// What uses a file, before it's deleted: a script that imports it, and (in a project with
+		// Gilded Sin's shaders) the shaders that include an include.
+		Write(ROOT + "/art/user.wren", "import \"tool\" for Tool\n");
+		AssetRegistry::Scan();
+		const List<String> scriptUsers = AssetRegistry::GetUsers(script);
+		Check(std::find(scriptUsers.begin(), scriptUsers.end(), ROOT + "/art/user.wren") != scriptUsers.end(), "a script that imports a script uses it");
+		Check(AssetRegistry::GetUsers(ROOT + "/art").empty(), "a folder isn't used by the files inside it");
+		fs::remove(Full(ROOT + "/art/user.wren"));
+		if (AssetRegistry::FindByName("Lighting.glsl") && AssetRegistry::FindByName("SimpleLit.shader"))
+		{
+			const List<String> includers = AssetRegistry::GetUsers(AssetRegistry::FindByName("Lighting.glsl")->path);
+			Check(std::find(includers.begin(), includers.end(), AssetRegistry::FindByName("SimpleLit.shader")->path) != includers.end(), "a shader that includes an include uses it");
+			Check(!AssetRegistry::GetUsers(AssetRegistry::FindByName("SimpleLit.shader")->path).empty(), "a shader is used by its materials");
+		}
+		AssetRegistry::Scan();
 
 		// Names are unique: a second file with a name already taken is reported, and a rename onto one refused.
 		const String other = ROOT + "/art/other.wren";
