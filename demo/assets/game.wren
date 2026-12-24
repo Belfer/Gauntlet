@@ -31,6 +31,8 @@ class Game {
         Data.declareInt("VSync", 1, DataTarget.player, "Wait for the screen's refresh: 0 off, 1 on.")
         Data.declareInt("Fullscreen", 0, DataTarget.player, "Fill the whole screen: 0 off (a window), 1 on. Ignored in the editor.")
         Data.declareString("Join Address", "127.0.0.1", DataTarget.player, "The address Online > Join last used (the host's IP; the port is the Network Port setting).")
+        Data.declareBool("Hoard Open", false, DataTarget.player, "Whether the true ending has opened Vesper's Hoard, the last campaign.")
+        Data.declareBool("Vesper Slain", false, DataTarget.player, "Whether Vesper, the Gilded Sin, has been beaten.")
         Data.declareBool("Graphics Detected", false, DataTarget.player, "Whether the first launch has picked a quality preset for this computer's graphics (Settings.detect).")
     }
     

@@ -80,6 +80,30 @@ class Projectile is GameObject {
     reflectable=(v) { _reflectable = v }
     canDeflect { !_reflected && _reflectable }
 
+    // A bolt that no blade turns back still breaks on one: a melee hero's swing that meets it
+    // smashes it out of the air (Barbarian, Highlander). Spells fly back instead (deflect).
+    canSmash { !_reflected && !_reflectable && _kind == "bolt" }
+
+    smash() {
+        Fx.sparks(transform.position, _direction * -1)
+        Sfx.at("block", transform.position, 0.7, 1.5)
+        Fx.number(transform.position, "smashed", Vec3.new(0.85, 0.85, 0.9))
+        // Online, on a client: the host owns the bolt, so it breaks it there for everyone.
+        if (Online.puppet && netId != 0) {
+            rpc("netSmash_", [])
+            netRemove()
+            return
+        }
+        remove()
+    }
+
+    // On the host: a client's hero broke this bolt with a swing.
+    #!rpc(mode = "any")
+    netSmash_() {
+        if (!Online.isHost || !isValid || !canSmash) return
+        remove()
+    }
+
     // Knocked back by the player's weapon: now it hurts enemies, harder and faster.
     deflect(dir, newTarget) {
         _direction = dir.normalized

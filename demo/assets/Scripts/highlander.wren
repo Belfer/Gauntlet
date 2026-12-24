@@ -275,6 +275,13 @@ class Highlander is Player {
         var fwd = forward
         var chest = transform.position + Vec3.up
         for (p in GameState.projectiles.toList) {
+            // A bolt the blade meets breaks.
+            if (p.canSmash && p.target != Enemy) {
+                var d = p.transform.position - chest
+                var flat = Vec3.new(d.x, 0, d.z)
+                var m = flat.magnitude
+                if (d.magnitude < swingReach && (m < 0.3 || Vec3.dot(flat / m, fwd) > swingArc)) p.smash()
+            }
             if (p.canDeflect && p.target != Enemy) {
                 var d = p.transform.position - chest
                 var flat = Vec3.new(d.x, 0, d.z)
@@ -337,6 +344,7 @@ class Highlander is Player {
         // Spells that reach the blade fly back the way they came.
         var chest = transform.position + Vec3.up
         for (p in GameState.projectiles.toList) {
+            if (p.canSmash && p.target != Enemy && (p.transform.position - chest).magnitude < whirlRadius - 0.3) p.smash()
             if (p.canDeflect && p.target != Enemy && (p.transform.position - chest).magnitude < whirlRadius - 0.3) {
                 var back = p.owner != null && p.owner.isValid && p.owner.health > 0 ? p.owner.transform.position + Vec3.up - p.transform.position : p.direction * -1
                 p.deflect(back, Enemy)

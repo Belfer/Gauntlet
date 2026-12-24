@@ -27,7 +27,11 @@ class Achievements {
             ["ACH_GILDED", "The Gilded Door", "Open the gilded door in the Bone Sanctum."],
             ["ACH_GILDED_CATCH", "Fool's Gold", "Catch a gilded skeleton before it slips away."],
             ["ACH_BLOOD_MOON", "Red Harvest", "Finish a level under a blood moon."],
-            ["ACH_CURSED", "Should Have Known", "Clear the dead that rise from a cursed chest."]
+            ["ACH_CURSED", "Should Have Known", "Clear the dead that rise from a cursed chest."],
+            ["ACH_HOARD", "Name Your Price", "Close Vesper's ledger: win Vesper's Hoard."],
+            ["ACH_PAUPER", "Pauper's Crown", "Beat Vesper with under 100 greed on the ledger."],
+            ["ACH_REFLECTION", "Unflattering", "Break your reflection in the Mirror Vault without taking a hit."],
+            ["ACH_IN_THE_DARK", "In the Dark", "Beat Vesper without lighting a single brazier."]
         ]
     }
 

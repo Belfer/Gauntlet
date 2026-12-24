@@ -46,6 +46,9 @@ class Director {
         __started = false
         __clock = 0
         __trueEnd = false
+        // The next run is Vesper's Hoard rather than the story (picked on the title or the hero
+        // picker once the true ending has opened it).
+        __hoard = false
         __bossShown = 0
         __bossTrail = 1
         __gloom = 0
@@ -67,6 +70,8 @@ class Director {
     }
 
     static state { __state }
+    // Whether the run being picked (or played) is Vesper's Hoard.
+    static hoard { __hoard == true }
     // False while the console is open, so the hero ignores the keys typed into it.
     static playing { (__state == "play" || __state == "fadeIn") && !GameState.consoleOpen }
     static shopping { __state == "shop" }
@@ -131,15 +136,23 @@ class Director {
         if (GameState.isLastLevel) {
             System.print("Victory in %(GameState.time.round) s")
             var id = GameState.campaign.id
-            if (id == "main" || id == "deep") {
+            if (id == "main" || id == "deep" || id == "hoard") {
                 GameState.runsFinished = GameState.runsFinished + 1
                 for (m in GameState.party) {
                     if (m.hero != null) GameState.markHeroWon(m.hero)
                 }
-                Achievements.unlock(id == "deep" ? "ACH_TRUE_END" : "ACH_FIRST_VICTORY")
+                if (id == "hoard") {
+                    GameState.vesperSlain = true
+                    Achievements.unlock("ACH_HOARD")
+                } else {
+                    Achievements.unlock(id == "deep" ? "ACH_TRUE_END" : "ACH_FIRST_VICTORY")
+                }
                 if (GameState.heroes.all {|h| GameState.heroWon(h) }) Achievements.unlock("ACH_ALL_HEROES")
                 Dares.won()
             }
+            // The true ending opens the last campaign: Vesper has been keeping count.
+            __hoardOpened = id == "deep" && !GameState.hoardOpen
+            if (id == "deep") GameState.hoardOpen = true
             // The bottom of the Deep is the true end of the story.
             __trueEnd = id == "deep"
             __state = "victory"
@@ -958,6 +971,7 @@ class Director {
 
         if (ui("ui_left")) __pick = (__pick + count - 1) % count
         if (ui("ui_right")) __pick = (__pick + 1) % count
+        if (ui("ui_up") || ui("ui_down")) toggleHoard()
 
         // The mouse picks the card under it, once it moves.
         var s = Screen.height > 0 ? UI.height / Screen.height : 1
@@ -993,7 +1007,7 @@ class Director {
         // From Training, any pick goes to their training room. A hero's first pick in a run
         // asks whether to train first or go straight in.
         if (confirm && __trainOnly) return startTraining()
-        if (confirm && !Online.active && !GameState.trained(heroes[__pick])) {
+        if (confirm && !Online.active && !__hoard && !GameState.trained(heroes[__pick])) {
             Sfx.play("confirm")
             __askTrain = true
             __askPick = 0
@@ -1259,6 +1273,9 @@ class Director {
         var moved = __mouse != null && (__mouse[0] - mx).abs + (__mouse[1] - my).abs > 2
         __mouse = [mx, my]
 
+        var lead = GameState.lead
+        if (lead != null && Online.isLocal(lead) && (lead.justPressed("ui_up") || lead.justPressed("ui_down"))) toggleHoard()
+
         var leaving = []
         for (m in GameState.party) {
             var k = m.slot
@@ -1345,10 +1362,36 @@ class Director {
         Bounty.post()
         Sfx.play("confirm")
         Fx.bigDust(GameState.spawn != null ? GameState.spawn[0] : Vec3.zero, 16)
+        if (__hoard) return startHoard()
         __state = "play"
         __t = 0
         __card = 0
         beginPlay()
+    }
+
+    // Vesper's Hoard starts in the Counting House, not the hall the heroes were picked in. Each
+    // hero is staked for it, the way a merchant extends credit: gold, potions, and one thing off
+    // the shelf.
+    static startHoard() {
+        System.print("Vesper's Hoard: " + GameState.party.map {|m| m.hero.name }.join(", "))
+        for (m in GameState.party) {
+            GameState.acting = m
+            GameState.gold = GameState.gold + 40
+            if (!Dares.on("dry")) GameState.potions = GameState.potions + 2
+            Shop.give(Shop.strongboxItem)
+            GameState.acting = null
+        }
+        __card = 0
+        load(GameState.campaignById("hoard").levels[0])
+    }
+
+    // Up / down on the hero picker switch the run between the story and Vesper's Hoard, once
+    // it is open.
+    static toggleHoard() {
+        if (!GameState.hoardOpen || __trainOnly || __askTrain || Online.puppet) return
+        __hoard = !__hoard
+        Sfx.play("swing", 0.5)
+        Fx.shake(0.04)
     }
 
     // --- Dares (dares.wren): handicaps for the run, offered once the story has been won ---
@@ -1586,6 +1629,8 @@ class Director {
         var line = Waves.reinforce()
         if (line != null) toast(line)
         if (Waves.keys() != null) toast("A gold chest stands somewhere here. One of the dead has its key")
+        var boxes = Waves.hoardKeys()
+        if (boxes > 0) toast(boxes == 1 ? "Vesper's strongbox is locked. One of her guards has the key" : "%(boxes) strongboxes, %(boxes) keys. Her guards carry them")
         var moon = Waves.bloodMoon()
         if (moon != null) toast(moon)
         Waves.curseChest()
@@ -1914,7 +1959,7 @@ class Director {
         // start in the scene the game opened in, which no load named).
         if (__state != "fadeOut" && __state != "loading" && !GameState.inTraining && GameState.spawn != null) path = GameState.level.path
         var shop = __state == "shop" ? [shopperOrLead.slot, __shopPick, __line] : null
-        var msg = [__state, path, picks, ready, heroes, __trueEnd == true, shop]
+        var msg = [__state, path, picks, ready, heroes, __trueEnd == true, shop, __hoard == true]
         var key = msg.toString
         __syncClock = (__syncClock == null ? 0 : __syncClock) + dt
         if (key == __sentKey && __syncClock < 1) return
@@ -1924,7 +1969,7 @@ class Director {
     }
 
     #!rpc
-    static follow_(state, path, picks, ready, heroes, trueEnd, shop) {
+    static follow_(state, path, picks, ready, heroes, trueEnd, shop, hoard) {
         var party = GameState.party
         for (i in 0...party.count) {
             var m = party[i]
@@ -1933,6 +1978,16 @@ class Director {
             if (i < ready.count) __ready[m.slot] = ready[i]
         }
         __trueEnd = trueEnd
+        __hoard = hoard
+        // The host's win counts in this player's save too: the true end opens the hoard here,
+        // and the hoard's end closes Vesper's ledger.
+        if (state == "victory" && __state != "victory") {
+            if (trueEnd && !GameState.hoardOpen) {
+                __hoardOpened = true
+                GameState.hoardOpen = true
+            }
+            if (GameState.campaign.id == "hoard") GameState.vesperSlain = true
+        }
         var to = state
         if (to == "pause" || to == "settings") to = "play"
         if (to == "shop") {
@@ -2075,8 +2130,8 @@ class Director {
 
     // --- Title screen ---
 
-    static menuItems { ["New Run", "Online", "Training", "Achievements", "Settings", "Quit"] }
-    static menuY(i) { UI.height * 0.48 + i * 54 }
+    static menuItems { GameState.hoardOpen ? ["New Run", "Vesper's Hoard", "Online", "Training", "Achievements", "Settings", "Quit"] : ["New Run", "Online", "Training", "Achievements", "Settings", "Quit"] }
+    static menuY(i) { UI.height * (menuItems.count > 6 ? 0.44 : 0.48) + i * 54 }
 
     static updateTitle() {
         // The hall behind needs someone in it for the camera to look at: the hero the picker
@@ -2119,6 +2174,7 @@ class Director {
         }
         if (item == "Settings") return openSettings("title")
         if (item == "Achievements") return openAchievements()
+        __hoard = item == "Vesper's Hoard"
         if (item == "Online") return openOnline(device)
         __trainOnly = item == "Training"
         if (__trainOnly) {
@@ -2169,6 +2225,7 @@ class Director {
         var notes = []
         if (runs > 0) notes.add("Runs won: %(runs)")
         if (GameState.demigodSlain) notes.add("The Unchained has fallen")
+        if (GameState.vesperSlain) notes.add("Vesper's ledger is closed")
         if (Achievements.unlockedCount > 0) notes.add("Achievements: %(Achievements.unlockedCount) of %(Achievements.count)")
         if (notes.count > 0) UI.text(notes.join("   |   "), w * 0.5, menuY(items.count) + 24, 18, Vec4.new(0.8, 0.6, 1, 0.7 * a), 1)
 
@@ -2203,6 +2260,12 @@ class Director {
 
         UI.text(GameState.level.subtitle, w * 0.5, 40, 20, Vec4.new(0.85, 0.6, 1, a), 1)
         UI.text(__trainOnly ? "Choose a hero to train" : "Choose your hero", w * 0.5, 66, 52, Vec4.new(1, 0.88, 0.65, a), 1)
+        if (GameState.hoardOpen && !__trainOnly) {
+            var name = __hoard ? "VESPER'S HOARD" : "THE STORY"
+            var pc = __hoard ? Vec4.new(1, 0.8, 0.3, a) : Vec4.new(0.85, 0.6, 1, a)
+            UI.text(name, w * 0.5, 126, 22, pc, 1)
+            if (!Online.puppet) Prompts.hint("{updown} switch", w * 0.5, 152, 16, Vec4.new(1, 0.9, 0.8, 0.55 * a), 1)
+        }
 
         var heroes = GameState.heroes
         var coop = GameState.coop && __picks != null
@@ -2373,7 +2436,11 @@ class Director {
             UI.text("Bounty: %(Bounty.text)  %(Bounty.count)/%(Bounty.goal)", w - 334, extra, 16, Vec4.new(1, 0.75, 0.4, 0.8), 0)
             extra = extra + 22
         }
-        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, extra, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
+        if (GameState.bloodMoon) {
+            UI.text("Blood moon: double coins", w - 334, extra, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
+            extra = extra + 22
+        }
+        if (GameState.inHoard) drawLedger(w - 334, extra)
 
         // Combo counter: pops on each hit, fades as the chain runs out.
         if (player != null && player.chain >= 2) {
@@ -2451,6 +2518,14 @@ class Director {
     // A panel per player along the bottom (in their colour), and over each hero their tag, what
     // they can use, and a revive bar while they are down.
 
+    // Vesper's ledger: every coin picked up in her hoard, which she means to collect on.
+    static drawLedger(x, y) {
+        var greed = GameState.greed
+        var c = GameState.greedFrozen ? Vec4.new(1, 0.55, 0.2, 0.8 + (__clock * 5).sin * 0.2) : Vec4.new(1, 0.8, 0.3, 0.85)
+        UI.rect(x, y + 3, 12, 12, Vec4.new(c.x, c.y, c.z, 0.9))
+        UI.text("Ledger: %(greed) greed" + (GameState.greedFrozen ? "  (closed)" : ""), x + 20, y, 17, c, 0)
+    }
+
     static drawCoopHud(dt) {
         // Level and objective, as alone.
         var level = GameState.level
@@ -2465,7 +2540,11 @@ class Director {
             UI.text("Bounty: %(Bounty.text)  %(Bounty.count)/%(Bounty.goal)", w - 334, extra, 16, Vec4.new(1, 0.75, 0.4, 0.8), 0)
             extra = extra + 22
         }
-        if (GameState.bloodMoon) UI.text("Blood moon: double coins", w - 334, extra, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
+        if (GameState.bloodMoon) {
+            UI.text("Blood moon: double coins", w - 334, extra, 17, Vec4.new(1, 0.35, 0.3, 0.75 + (__clock * 3).sin * 0.2), 0)
+            extra = extra + 22
+        }
+        if (GameState.inHoard) drawLedger(w - 334, extra)
 
         var party = GameState.party
         var n = party.count
@@ -2701,13 +2780,15 @@ class Director {
         var y = UI.height * 0.3
         var line = GameState.campaign.victoryLine
         UI.text(line, w * 0.5, y - 30, 20, Vec4.new(0.85, 0.6, 1, a), 1)
-        UI.text(__trueEnd ? "True Victory" : "Victory", w * 0.5, y, 64, Vec4.new(1, 0.85, 0.45, a), 1)
+        var hoardWon = GameState.campaign.id == "hoard"
+        UI.text(__trueEnd ? "True Victory" : (hoardWon ? "The Hoard Is Yours" : "Victory"), w * 0.5, y, 64, Vec4.new(1, 0.85, 0.45, a), 1)
         if (Dares.any) UI.text("Dared: " + Dares.active.map {|id| Dares.name(id) }.join(", "), w * 0.5, y + 72, 20, Vec4.new(1, 0.75, 0.35, a * 0.9), 1)
 
         var mins = (GameState.time / 60).floor
         var secs = (GameState.time % 60).floor
         var time = "%(mins):" + (secs < 10 ? "0" : "") + "%(secs)"
         var rows = [["Skeletons destroyed", "%(GameState.kills)"], ["Gold found", "%(GameState.partyGold)"], ["Time", time]]
+        if (hoardWon) rows.insert(2, ["Greed on the ledger", "%(GameState.greed)"])
         for (i in 0...rows.count) {
             var ry = y + 110 + i * 40
             UI.text(rows[i][0], w * 0.5 - 180, ry, 24, Vec4.new(0.85, 0.82, 0.78, a), 0)
@@ -2720,10 +2801,14 @@ class Director {
             if (runs == 1) hint = "Behind you, the captive's bones twitch."
             if (runs >= 2) hint = "Something behind the sanctum gate is waking."
         }
+        // The first true ending: the merchant was keeping count all along.
+        if (__trueEnd && __hoardOpened == true) hint = "Vesper, somewhere above: \"Thank you for your custom.\""
+        if (hoardWon) hint = "\"Name your price.\" She never got to hear yours."
         if (hint != null && __t > 1.2) UI.text(hint, w * 0.5, y + 228, 20, Vec4.new(0.8, 0.6, 1, Math.min((__t - 1.2) / 1.5, 1) * 0.85), 1)
         // Until the captive rises, the next run suggests a hero that hasn't won yet.
         var next = !__trueEnd && GameState.campaign.id == "main" && !GameState.demigodSlain ? GameState.untriedHero : null
         if (next != null && __t > 1.6) UI.text("Next run, try the %(next.name).", w * 0.5, y + 252, 18, Vec4.new(1, 0.85, 0.6, Math.min((__t - 1.6) / 1.5, 1) * 0.8), 1)
+        if (__trueEnd && __hoardOpened == true && __t > 1.6) UI.text("A new campaign is open on the hero picker: Vesper's Hoard", w * 0.5, y + 252, 18, Vec4.new(1, 0.8, 0.3, Math.min((__t - 1.6) / 1.5, 1) * 0.9), 1)
         if (__t > 2 && Online.puppet) {
             UI.text("Waiting for the host", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, 0.6 + (__clock * 3).sin * 0.3), 1)
         } else if (__t > 2) {

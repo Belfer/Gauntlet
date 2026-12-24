@@ -1,0 +1,78 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "de70f859-73f6-4324-b3ee-8cf25ae07f5f",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "VesperDagger",
+        "className": "Item",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "9718a66c-3887-818e-b401-f526fc285b71",
+                                "path": "[assets]/Models/Characters/Objects/dagger_dagger_0.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "cec349d4-6591-8811-adcb-c100796a2f85",
+                                "path": "[assets]/Models/Characters/Objects/dagger_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 0,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

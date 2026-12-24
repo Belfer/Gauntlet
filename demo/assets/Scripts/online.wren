@@ -300,9 +300,9 @@ class Online {
         }
     }
 
-    // The party's purses and belts, and the run's kills, keys and time.
+    // The party's purses and belts, and the run's kills, keys, time and greed (Vesper's Hoard).
     static sendMembers_() {
-        var list = [GameState.kills, GameState.keys, GameState.time]
+        var list = [GameState.kills, GameState.keys, GameState.time, GameState.greed]
         for (m in GameState.party) {
             list.add([m.health, m.maxHealth, m.gold, m.potions, m.fury, m.flask, m.furyTime, m.secondWinds, m.vigor, m.whetstone, m.ironRind, m.boneCharm])
         }
@@ -314,9 +314,10 @@ class Online {
         GameState.kills = list[0]
         GameState.keys = list[1]
         GameState.time = list[2]
+        GameState.greed = list[3]
         var party = GameState.party
-        for (i in 3...list.count) {
-            var k = i - 3
+        for (i in 4...list.count) {
+            var k = i - 4
             if (k < party.count) {
                 var m = party[k]
                 var s = list[i]

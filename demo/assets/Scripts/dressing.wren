@@ -88,6 +88,7 @@ class Dresser {
         var file = GameState.level.file
         if (file.contains("Deep/")) return "deep"
         if (file.contains("Vaults/")) return "vault"
+        if (file.contains("Hoard/")) return "hoard"
         if (file == "main.scene") return "hall"
         return "crypt"
     }
@@ -263,6 +264,35 @@ class Kits {
                 [["Plate", 0, 0, 0, 0, 3, 0.7], ["Bottle", 0.45, 0, 0.2, 0, 3, 0.5]]
             ]
         }
-        __kits = { "crypt": crypt }
+        // Vesper's Hoard: her counting rooms, gold on every shelf and in every corner.
+        var hoard = {
+            "wall": [
+                // Her colours.
+                [["BannerYellow", 0, 0, -0.3, 0, 2]],
+                [["BannerShieldYellow", 0, 0, -0.3, 0, 2], ["CoinsSmall", 0.6, 0, 0.45, 20, 3, 0.6]],
+                [["BannerTripleYellow", 0, 0, -0.3, 0, 2]],
+                // A gilded trophy over a stack of coin.
+                [["SwordShieldGold", 0, 1.9, 0.1, 0, 2], ["CoinsMedium", 0.4, 0, 0.45, 0, 3, 0.8]],
+                // Strongboxes nobody gets to open.
+                [["ChestGoldDecor", 0, 0, 0.55, 0, 1], ["CoinsSmall", 0.85, 0, 0.5, 40, 3, 0.6]],
+                [["TrunkLarge", 0, 0, 0.6, 0, 1], ["CoinsMedium", -0.85, 0, 0.45, 0, 3, 0.7]],
+                // The counting table: candles, a plate of coin, her keys.
+                [["TableSmall", 0, 0, 0.6, 0, 1], ["CandleLit", 0.2, 1.0, 0.6, 0, 3, 0.4],
+                 ["CoinsSmall", -0.2, 1.0, 0.55, 0, 3, 0.4], ["Keyring", 0.75, 0, 1.0, 30, 3, 0.8]],
+                [["ShelfCandles", 0, 1.5, 0.02, 0, 2], ["CoinsMedium", 0.35, 0, 0.4, 0, 3, 0.7]]
+            ],
+            "corner": [
+                [["CoinsLarge", 0, 0, 0.8, 45, 2], ["CoinsSmall", 0.8, 0, 0.3, 10, 3, 0.7]],
+                [["ChestGoldDecor", 0, 0, 0.9, 45, 1], ["CandleMelted", 0.8, 0, 0.3, 0, 3, 0.6]],
+                candles,
+                [["Column", 0, 0, 0.6, 0, 1], ["CoinsSmall", 0, 1.4, 0.6, 0, 3, 0.5]]
+            ],
+            "floor": [
+                [["CoinsMedium", 0, 0, 0, 0, 3]],
+                [["CoinsSmall", 0, 0, 0, 0, 3], ["CoinsSmall", 0.5, 0, 0.4, 60, 3, 0.7]],
+                [["Plate", 0, 0, 0, 0, 3, 0.7], ["CoinsSmall", 0.45, 0, 0.2, 0, 3, 0.5]]
+            ]
+        }
+        __kits = { "crypt": crypt, "hoard": hoard }
     }
 }

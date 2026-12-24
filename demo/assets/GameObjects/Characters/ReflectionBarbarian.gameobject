@@ -1,0 +1,222 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "3b9c0b87-807c-45e8-897b-a23291765923",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "ReflectionBarbarian",
+        "className": "ReflectionBarbarian",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "9dc9ae99-6bd8-81f8-b706-a03909fcda93",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Head_3.mesh"
+                            },
+                            {
+                                "uuid": "01d568dc-13c7-88a5-b0e2-f4f33b57f113",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_Body_2.mesh"
+                            },
+                            {
+                                "uuid": "93291df9-f631-8fcd-b809-ac1ec5dcc4b0",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmLeft_0.mesh"
+                            },
+                            {
+                                "uuid": "430d1bb0-4575-8aa0-99cb-ef02ab0a2655",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_ArmRight_1.mesh"
+                            },
+                            {
+                                "uuid": "c5957e12-fdcf-8cf7-a66e-a6618947c889",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegLeft_4.mesh"
+                            },
+                            {
+                                "uuid": "6dbcefc0-bf75-817c-b0cb-6c33a62858ce",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Barbarian_LegRight_5.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "5c9500a0-3a60-8635-b37d-cfe762cfc88b",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "c492a736-c5c6-8fd9-bb03-a424546261c9",
+                            "path": "[assets]/Models/Characters/Barbarian/Barbarian_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "5ea876b7-ae66-81f2-a685-c1a612df8cd3",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Idle_1.animation"
+                            },
+                            {
+                                "uuid": "5c73556d-607d-86cc-84e3-631b66d55e5a",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_2H_Melee_Idle_34.animation"
+                            },
+                            {
+                                "uuid": "4e23bee4-211e-85de-8079-9f7786cf210a",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_A_6.animation"
+                            },
+                            {
+                                "uuid": "d652fe11-1505-89db-9c59-b01c3c419e63",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Left_9.animation"
+                            },
+                            {
+                                "uuid": "48ba6eee-f41f-898f-aaec-32d3e2d3e1bd",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Running_Strafe_Right_8.animation"
+                            },
+                            {
+                                "uuid": "c6ca3d04-07d7-854b-939d-e449e0af949d",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Walking_Backwards_5.animation"
+                            },
+                            {
+                                "uuid": "f024b15a-a2a1-8598-8eb7-efc421c72ad2",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Attack_51.animation"
+                            },
+                            {
+                                "uuid": "f2b55bc0-a39c-8eb4-a1b3-db867f3f59c9",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Diagonal_31.animation"
+                            },
+                            {
+                                "uuid": "b9675b9a-2710-88c8-8e6b-27ff503a3c19",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Chop_30.animation"
+                            },
+                            {
+                                "uuid": "4c20ebf6-1195-873d-ac60-bbf50ce6ba84",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Slice_Horizontal_32.animation"
+                            },
+                            {
+                                "uuid": "ad6929bd-97cb-8c73-b7b8-cd3a27847599",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_1H_Melee_Attack_Stab_33.animation"
+                            },
+                            {
+                                "uuid": "4a815634-2392-809a-ba05-4e9939b768ae",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Blocking_49.animation"
+                            },
+                            {
+                                "uuid": "d9df98e7-bc2f-8e8b-97ba-4c90492c5223",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Block_Hit_50.animation"
+                            },
+                            {
+                                "uuid": "bbdd4fc2-0a41-84a7-8997-6d654c8a9dbb",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Hit_A_24.animation"
+                            },
+                            {
+                                "uuid": "c70ba277-032a-8b23-8003-36c4ead79ae2",
+                                "path": "[assets]/Models/Characters/Barbarian/Barbarian_Death_B_28.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": [],
+        "bounds": {
+            "min": {
+                "x": 3.227558135986328,
+                "y": 6.219780921936035,
+                "z": -13.889729499816895
+            },
+            "max": {
+                "x": 5.170064926147461,
+                "y": 8.40612506866455,
+                "z": -12.903550148010254
+            }
+        },
+        "colliderBounds": {
+            "min": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "max": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    }
+}

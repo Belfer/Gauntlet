@@ -211,10 +211,27 @@ class FireVent is GameObject {
     // 0 quiet, 1 smoking, 2 aflame.
     stageNow { stage(_t % period) }
 
+    // Whether it fires on its own cycle; one that doesn't waits quiet until burst() (Vesper's
+    // molten vents, hoard.wren).
+    cycling { true }
+
+    // One warning and one flame now, from a vent that doesn't cycle (a cycling one ignores it).
+    burst() {
+        if (cycling || _shot == true) return
+        _shot = true
+        _t = period - FireVent.fireTime - FireVent.warnTime
+    }
+
+    // The flame's colours: its rising tongues (from, to) and the hot core over the bars.
+    flameFrom { Vec4.new(1, Fx.rng.float(0.55, 0.8), 0.2, 1) }
+    flameTo { Vec4.new(1, 0.12, 0, 0) }
+    coreFrom { Vec4.new(1, 0.9, 0.5, 0.9) }
+    coreTo { Vec4.new(1, 0.4, 0.05, 0) }
+
     start() {
         GameState.register(name, this)
         _base = transform.position.copy
-        _t = phase
+        _t = cycling ? phase : 0
         _struck = []
         _burning = [] // [obj, seconds left, until next tick]
         _puff = 0
@@ -231,9 +248,17 @@ class FireVent is GameObject {
     update() {
         var dt = Time.deltaTime
         var was = _t % period
-        _t = _t + dt
+        // A vent that doesn't cycle stands still at the start of its cycle (quiet) between bursts.
+        _t = _t + (cycling || _shot == true ? dt : 0)
         var t = _t % period
-        if (t < was) _struck.clear()
+        if (t < was) {
+            _struck.clear()
+            if (!cycling) {
+                _shot = false
+                _t = 0
+                t = 0
+            }
+        }
         var s = stage(t)
         var before = stage(was)
         var rng = Fx.rng
@@ -259,10 +284,10 @@ class FireVent is GameObject {
                 _puff = 0.016 / Fx.particleScale
                 for (i in 0...4) {
                     var p = _base + Vec3.new(rng.float(-reach, reach) * 0.75, 0.15, rng.float(-reach, reach) * 0.75)
-                    Particles.emit(p, Vec3.up * rng.float(5, 8), 0.5, 1, Vec4.new(1, rng.float(0.55, 0.8), 0.2, 1), Vec4.new(1, 0.12, 0, 0), rng.float(0.7, 1.1), rng.float(0.45, 0.7), 2, true)
+                    Particles.emit(p, Vec3.up * rng.float(5, 8), 0.5, 1, flameFrom, flameTo, rng.float(0.7, 1.1), rng.float(0.45, 0.7), 2, true)
                 }
                 // A hot core low over the bars.
-                Particles.emit(_base + Vec3.new(rng.float(-0.6, 0.6), 0.3, rng.float(-0.6, 0.6)), Vec3.up * 2, 0.6, 1, Vec4.new(1, 0.9, 0.5, 0.9), Vec4.new(1, 0.4, 0.05, 0), 1.4, 0.3, 0, true)
+                Particles.emit(_base + Vec3.new(rng.float(-0.6, 0.6), 0.3, rng.float(-0.6, 0.6)), Vec3.up * 2, 0.6, 1, coreFrom, coreTo, 1.4, 0.3, 0, true)
             }
             for (p in GameState.heroObjects) {
                 if (p.health > 0) scorch(p)

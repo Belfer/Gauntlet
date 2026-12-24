@@ -121,6 +121,12 @@ class Barbarian is Player {
         var fwd = forward
         var chest = transform.position + Vec3.up * 1.0
         for (p in GameState.projectiles.toList) {
+            // A bolt the axe meets breaks.
+            if (p.canSmash && p.target != Enemy) {
+                var d = p.transform.position - chest
+                var flat = Vec3.new(d.x, 0, d.z)
+                if (d.magnitude < 2.2 && flat.sqrMagnitude > 0.0001 && Vec3.dot(flat.normalized, fwd) > 0) p.smash()
+            }
             if (p.canDeflect && p.target != Enemy) {
                 var d = p.transform.position - chest
                 var dist = d.magnitude

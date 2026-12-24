@@ -50,6 +50,16 @@ class Shop {
         return null
     }
 
+    // What one of Vesper's strongboxes holds (and each hero's stake at the start of her hoard),
+    // for the acting member: a lasting upgrade or a draught for the belt that they can still use,
+    // else a potion.
+    static strongboxItems { ["whetstone", "rind", "vigor", "wind", "fury", "flask"] }
+    static strongboxItem {
+        var options = strongboxItems.where {|item| reason(item) == null }.toList
+        if (options.count == 0) return Dares.on("dry") ? "mend" : "potion"
+        return options[Fx.rng.int(0, options.count)]
+    }
+
     static player { GameState.player != null && GameState.player.isValid ? GameState.player : null }
 
     // Why it can't be bought right now (besides gold), or null.
@@ -75,6 +85,17 @@ class Shop {
             return false
         }
         GameState.gold = GameState.gold - price(item)
+        give(item)
+        var p = player
+        Sfx.play("coins")
+        Sfx.play("confirm", 0.6)
+        if (p != null) Fx.gold(p.transform.position + Vec3.up)
+        return true
+    }
+
+    // What one of them does for the acting member (GameState.acting), however it was got:
+    // bought here, or found in one of Vesper's strongboxes (hoard.wren).
+    static give(item) {
         var p = player
         if (item == "potion") {
             GameState.potions = GameState.potions + 1
@@ -98,9 +119,5 @@ class Shop {
             GameState.flask = GameState.flask + 1
         }
         if (p != null) GameState.health = p.health
-        Sfx.play("coins")
-        Sfx.play("confirm", 0.6)
-        if (p != null) Fx.gold(p.transform.position + Vec3.up)
-        return true
     }
 }

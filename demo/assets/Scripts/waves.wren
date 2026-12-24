@@ -26,7 +26,7 @@ class Waves {
             "minion": "SkeletonMinion", "rogue": "SkeletonRogue",
             "warrior": "SkeletonWarrior", "mage": "SkeletonMage",
             "shieldbearer": "SkeletonShieldbearer", "necromancer": "SkeletonNecromancer", "archer": "SkeletonArcher",
-            "bomber": "SkeletonBomber"
+            "bomber": "SkeletonBomber", "gilded": "SkeletonGildedGuard"
         }
     }
 
@@ -72,10 +72,13 @@ class Waves {
     // Where the after-the-story events (blood moons, cursed chests) happen: looped story runs, the
     // Deep and the vaults; never training, the aerie or the Bone Pit.
     static eventful {
-        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return false
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene") || hoardArena) return false
         var id = GameState.campaign.id
-        return (id == "main" && GameState.loop >= 1) || id == "deep" || id == "vaults"
+        return (id == "main" && GameState.loop >= 1) || id == "deep" || id == "vaults" || id == "hoard"
     }
+
+    // The rooms of Vesper's Hoard that are one fight, laid out for it: the Mirror Vault and her throne.
+    static hoardArena { GameState.inHoard && (GameState.level.file.endsWith("mirror.scene") || GameState.level.file.endsWith("throne.scene")) }
 
     // Called by the Director once a level is in play, first of all: a few skeletons away from the
     // start are swapped for a variant of their kind, a warrior for a shieldbearer, a mage for a
@@ -84,7 +87,7 @@ class Waves {
     // or the Great Hall on the first run; one on the rest of the first run; up to three after.
     // Returns how many were swapped.
     static variants() {
-        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return 0
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene") || hoardArena) return 0
         var first = GameState.campaign.id == "main" && GameState.loop == 0
         if (first && GameState.levelIndex == 0) return 0
         return swapVariants(first ? 1 : (eventful ? 3 : 1))
@@ -210,6 +213,8 @@ class Waves {
     // in the level and one skeleton carries its key. Not in training, the aerie or the Bone Pit.
     static keys() {
         if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return null
+        // The hoard has its own locks: its strongboxes (hoardKeys).
+        if (GameState.inHoard) return null
         if (Fx.rng.float() >= lockedChance) return null
         return placeLockedChest()
     }
@@ -247,13 +252,45 @@ class Waves {
         return chest
     }
 
+    // Called by the Director once a level is in play: in Vesper's Hoard, one of the dead away from
+    // the start carries the key to each of the level's strongboxes (hoard.wren). Where there
+    // aren't enough of them, a gilded guard rises by the box with its key. Returns how many keys
+    // were handed out.
+    static hoardKeys() {
+        if (!GameState.inHoard) return 0
+        var boxes = GameState.interactables.where {|o| o.type.name == "Strongbox" && o.canInteract }.toList
+        if (boxes.count == 0) return 0
+        var start = GameState.spawn != null ? GameState.spawn[0] : null
+        var bearers = []
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isTreasure && e.type.name.startsWith("Skeleton") && !e.keybearer &&
+                (start == null || (e.transform.position - start).magnitude > 9)) bearers.add(e)
+        }
+        var n = 0
+        for (box in boxes) {
+            var bearer = null
+            if (bearers.count > 0) {
+                bearer = bearers.removeAt(Fx.rng.int(0, bearers.count))
+            } else {
+                var path = "[assets]/GameObjects/Skeletons/SkeletonGildedGuard.gameobject"
+                bearer = GameObject.load(path)
+                Online.spawned(bearer, path)
+                bearer.transform.position = spotNear(box.transform.position + Vec3.up * 0.1)
+                Fx.dust(bearer.transform.position)
+            }
+            bearer.giveKey()
+            n = n + 1
+        }
+        return n
+    }
+
     // Chance a level is visited by a gilded skeleton (skeleton.wren SkeletonGilded).
     static gildedChance { 0.3 }
 
     // Called by the Director once a level is in play: now and then, a gilded skeleton wanders
     // the far side of the level. Not in training, the aerie or the Bone Pit. True if one came.
     static gilded() {
-        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene")) return false
+        if (GameState.inTraining || GameState.onAerie || GameState.level.file.endsWith("pit.scene") || hoardArena) return false
         if (Fx.rng.float() >= gildedChance) return false
         return spawnGilded() != null
     }

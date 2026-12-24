@@ -122,9 +122,11 @@ def folder_for(class_name, name):
     """The hierarchy folder an object goes in, so generated levels come out organized."""
     if class_name == "SoundSource":
         return "Audio"
-    if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden"):
+    if class_name.startswith("Skeleton") or class_name in ("Captive", "Demigod", "Warden", "Vesper"):
         return "Enemies"
     if class_name in ("Merchant", "SpikeTrap", "FireVent", "Grate", "BonePile", "Lantern", "HordeGate") or name == "HordeGrate":
+        return "Gameplay"
+    if class_name in ("Strongbox", "TithePost", "TitheHorn", "MoltenVent", "LooseCoins", "Brazier", "MirrorSpawn"):
         return "Gameplay"
     if class_name in ("Player", "Chest", "Lever", "Gate", "Seal", "Exit", "SecretWall", "Ambush"):
         return "Gameplay"
@@ -146,9 +148,30 @@ def prop(name, x=0.0, text=""):
 
 
 def go_from_json(g):
+    if "components" not in g:
+        return instance_from_json(g)
     comps = [(c.get("polymorphic_name"), c["ptr_wrapper"].get("data", {})) for c in g["components"]]
     obj = GameObject(g["name"], g["className"], comps, g.get("asset", ""), g.get("properties", []))
     obj.raw = g
+    obj.folder = g.get("folder")
+    return obj
+
+
+def asset_components(path):
+    """The components of a .gameobject asset, as (type, data) with every type named."""
+    with open(os.path.join(ROOT, path.replace("[assets]/", ""))) as f:
+        raw = json.load(f)["gameobject"]["components"]
+    names = {c["polymorphic_id"] & 0x7FFFFFFF: c["polymorphic_name"] for c in raw if "polymorphic_name" in c}
+    return [(names[c["polymorphic_id"] & 0x7FFFFFFF], copy.deepcopy(c["ptr_wrapper"].get("data", {}))) for c in raw]
+
+
+def instance_from_json(g):
+    """A placed instance of a .gameobject asset (the engine saves only what it overrides): its
+    asset's components with the overrides on top."""
+    overrides = g.get("overrides", {}).get("components", {})
+    comps = [(t, dict(d, **overrides.get(t, {}))) for t, d in asset_components(g["asset"])]
+    obj = GameObject(g["name"], g["className"], comps, g.get("asset", ""), g.get("properties", []))
+    obj.raw = None
     obj.folder = g.get("folder")
     return obj
 
@@ -1180,7 +1203,7 @@ class MapBuilder:
                 mesh = rng.choice(floor_meshes)
                 if ch == "^":
                     mesh = SPIKE_BASE
-                if ch == "F":
+                if ch in "Ffd":
                     mesh = VENT_BASE
                 if ch in "OQT":
                     pass  # the grate draws its own floor
@@ -1249,7 +1272,7 @@ class MapBuilder:
         rng.shuffle(torch_slots)
         used = []
         for pos, facing, cell in torch_slots:
-            if self.rows[cell[0]][cell[1]] in "GHXZVah":
+            if self.rows[cell[0]][cell[1]] in "GHXZVah123":
                 continue
             if all((pos[0] - u[0]) ** 2 + (pos[2] - u[2]) ** 2 > 7.5 ** 2 for u in used):
                 used.append(pos)
@@ -1345,7 +1368,7 @@ class MapBuilder:
         return self.objs
 
     # Cells the dressing keeps clear of: the start, exits, doorways, the secret wall, anything used.
-    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQTB"
+    KEEP_CLEAR = "PXGHZVMLKSCcbNDW^~AaYFOQTB$fdugjkvE123UR"
 
     def low_wall(self, r, c, dr, dc):
         # The same rule build() uses: camera-side walls and walls with floor behind are low.
@@ -1368,7 +1391,7 @@ class MapBuilder:
         out = set()
         for r, row in enumerate(self.rows):
             for c, ch in enumerate(row):
-                if ch in "XGHZVLKSCcM" and (r, c) in prev:
+                if ch in "XGHZVLKSCcM$UR123k" and (r, c) in prev:
                     cell = (r, c)
                     while cell is not None:
                         out.add(cell)
@@ -1387,7 +1410,7 @@ class MapBuilder:
             for c, ch in enumerate(row):
                 if self.solid(r, c) or ch in self.KEEP_CLEAR:
                     continue
-                if any(self.rows[r + dr][c + dc] in "XGHZVa" for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                if any(self.rows[r + dr][c + dc] in "XGHZVa123" for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))
                        if not self.solid(r + dr, c + dc)):
                     continue
                 x, _, z = self.center(r, c, y)
@@ -1791,6 +1814,379 @@ def build_crypt(templates):
     return builder.build({"S": "GateB", "H": "GateB", "A": "CellGate", "a": "CellGate"})
 
 
+# --- Vesper's Hoard (Scenes/Hoard/): the last campaign, opened by the true ending ---------------
+# New map key: $ a strongbox (a gold chest one of Vesper's guards has the key to), f a molten vent
+# (a fire vent of molten gold, on its own cycle), d a dormant one (only Vesper fires it),
+# u a gilded guard, g loose coins, j a heap of gold, k a brazier (lights the dark in Vesper's
+# fight), v Vesper, E where a reflection rises in the Mirror Vault, 1 2 3 tithe gates (named
+# gates[digit]), U a tithe post and R its horn (gates["U"] and gates["R"]: lists, one per post or
+# horn in reading order: (gate, price) for a post, the gate for a horn).
+
+HOARD_TORCH = (1.0, 0.62, 0.25)
+HOARD_FLOORS = ["floor_tile_large_floor_tile_large_0.mesh"] * 6 + ["floor_tile_large_rocks_floor_tile_large_rocks_0.mesh"]
+
+# Gold for the hoard's dressing kit (Kits in dressing.wren): written by the hoard command only.
+HOARD_DRESSING = [
+    ("CoinsMedium", "coin_stack_medium", False, False),
+    ("CoinsLarge", "coin_stack_large", False, True),
+    ("BannerYellow", "banner_yellow", False, False),
+    ("BannerShieldYellow", "banner_shield_yellow", False, False),
+    ("BannerTripleYellow", "banner_triple_yellow", False, False),
+    ("SwordShieldGold", "sword_shield_gold", False, False),
+    ("ChestGoldDecor", "chest_gold", True, True),
+    ("TrunkLarge", "trunk_large_A", True, True),
+    ("Keyring", "keyring", False, False),
+]
+
+VESPER_ANIMS = ["Idle_1", "Walking_A_2", "Running_A_6", "Hit_A_24", "Death_A_26", "Throw_21",
+                "Dualwield_Melee_Attack_Slice_41", "Dualwield_Melee_Attack_Stab_42", "Dodge_Forward_15",
+                "Spellcast_Raise_61", "Spellcast_Long_62", "Use_Item_20", "Cheer_23", "Dodge_Backward_16",
+                "Interact_22",
+                # The Gilded Sin's own (tools/animgen.py), slots 15 on.
+                "Demon_Hover", "Demon_Slam", "Demon_Sweep", "Demon_Roar", "Demon_Rise", "Demon_Cast"]
+VESPER_SCALE = 1.15
+
+
+def vesper(template, pos, facing):
+    """Vesper, the Gilded Sin: the hooded trader of the Deep, on her own ground."""
+    obj = skeleton_character(template, "Rogue", pos, facing)
+    obj.name = "Vesper"
+    obj.class_name = "Vesper"
+    obj.asset = GAMEOBJECTS + "Characters/Vesper.gameobject"
+    comps = []
+    for t, d in obj.components:
+        if t == "Transform":
+            d = transform(pos, yaw(facing), (VESPER_SCALE,) * 3)[1]
+        elif t == "MeshFilter":
+            d = {"meshes": [res(HOODED + p + ".mesh") for p in HOODED_PARTS]}
+        elif t == "MeshRenderer":
+            d = dict(d, materials=[res(HOODED + "0.material")])
+        elif t == "Animator":
+            d = {"skeleton": res(HOODED + "0.skeleton"), "animations": [res(HOODED + a + ".animation") for a in VESPER_ANIMS]}
+        comps.append((t, d))
+    obj.components = comps
+    return obj
+
+
+def strongbox(pos, facing):
+    return GameObject("Strongbox", "Strongbox", [transform(pos, yaw(facing), (S, S, S)),
+                                                 mesh_filter(ENV + "chest_gold_chest_gold_0.mesh"), mesh_renderer(),
+                                                 collider("box", (0, 0.45, 0), (0.8, 0.45, 0.6))])
+
+
+def tithe_post(pos, facing, gate_name, price):
+    return GameObject("Tithe:" + gate_name, "TithePost", [transform(pos, yaw(facing), (0.009, 0.0072, 0.009)),
+                                                          mesh_filter(ENV + "column_column_0.mesh"), mesh_renderer(),
+                                                          collider("box", (0, 0.45, 0), (0.3, 0.45, 0.3))],
+                      "", [prop("price", price)])
+
+
+def tithe_horn(pos, facing, gate_name):
+    return GameObject("Horn:" + gate_name, "TitheHorn", [transform(pos, yaw(facing), (0.009, 0.0072, 0.009)),
+                                                         mesh_filter(ENV + "column_column_0.mesh"), mesh_renderer(),
+                                                         collider("box", (0, 0.45, 0), (0.3, 0.45, 0.3))])
+
+
+def molten_vent(pos, phase, dormant=False):
+    props = [prop("phase", phase)] + ([prop("dormant", 1)] if dormant else [])
+    return GameObject("MoltenVent", "MoltenVent", [transform(pos)], properties=props)
+
+
+def brazier(pos):
+    """A brazier in Vesper's hall: dark until a hero lights it (Brazier in vesper.wren)."""
+    return GameObject("Brazier", "Brazier", [transform(pos, scale=(S * 2.2, S * 2.2, S * 2.2)),
+                                             mesh_filter(ENV + "torch_torch_0.mesh"), mesh_renderer(),
+                                             collider("box", (0, 0.6, 0), (0.4, 0.6, 0.4)),
+                                             light(0.0, (1.0, 0.7, 0.3), 0.09, 0.02)])
+
+
+def gold_heap(pos, facing):
+    a = math.radians(facing)
+    side = (math.cos(a), -math.sin(a))
+    x, y, z = pos
+    return [static("GoldHeap", "coin_stack_large_coin_stack_large_0.mesh", pos, yaw(facing), (S * 1.6, S * 1.6, S * 1.6), col=collider()),
+            static("GoldHeapChest", "chest_gold_chest_gold_0.mesh", (x + side[0] * 1.2, y, z + side[1] * 1.2), yaw(facing + 20), col=collider()),
+            static("GoldHeapCoins", "coin_stack_medium_coin_stack_medium_0.mesh", (x - side[0] * 1.1, y, z - side[1] * 1.0), yaw(facing - 30))]
+
+
+class HoardBuilder(MapBuilder):
+    """The MapBuilder with the hoard's pieces."""
+
+    def build(self, gates, y=0.0):
+        rows = self.rows
+        # The new pieces are cells MapBuilder sees as floor; tithe gates are doorways like G.
+        objs = MapBuilder.build(self, gates, y)
+        posts = list(gates.get("U", []))
+        horns = list(gates.get("R", []))
+        for r, row in enumerate(rows):
+            for c, ch in enumerate(row):
+                x, _, z = self.center(r, c, y)
+                p = (x, y, z)
+                if ch == "$":
+                    facing, off = self.against_wall(r, c)
+                    objs.append(strongbox((x + off[0], y, z + off[1]), facing))
+                elif ch in "fd":
+                    objs.append(molten_vent(p, (r * 3 + c) * 0.7 % 4.6, dormant=(ch == "d")))
+                elif ch == "u":
+                    objs.append(gilded_guard(self.t["mage"], (x, y + 0.3, z), self.rng.uniform(0, 360)))
+                elif ch == "g":
+                    objs.append(GameObject("LooseCoins", "LooseCoins", [transform((x + self.rng.uniform(-0.6, 0.6), y, z + self.rng.uniform(-0.6, 0.6)))]))
+                elif ch == "j":
+                    objs += gold_heap(p, self.rng.choice((0, 90, 180, 270)))
+                elif ch == "k":
+                    objs.append(brazier(p))
+                elif ch == "v":
+                    objs.append(vesper(self.t["mage"], (x, y + 0.3, z), 0))
+                elif ch == "E":
+                    objs.append(GameObject("MirrorSpawn", "MirrorSpawn", [transform((x, y + 0.3, z))]))
+                elif ch in "123":
+                    along_z = not self.solid(r, c - 1)
+                    objs += doorway(p, along_z)
+                    objs.append(gate(p, 90 if along_z else 0, gates[ch]))
+                elif ch == "U":
+                    facing, off = self.against_wall(r, c)
+                    name, price = posts.pop(0)
+                    objs.append(tithe_post((x + off[0], y, z + off[1]), facing, name, price))
+                elif ch == "R":
+                    facing, off = self.against_wall(r, c)
+                    objs.append(tithe_horn((x + off[0], y, z + off[1]), facing, horns.pop(0)))
+        assert not posts and not horns, "more tithe posts or horns named than placed"
+        return objs
+
+
+def gilded_guard(template, pos, facing):
+    obj = skeleton_character(template, "Warrior", pos, facing)
+    obj.name = "GildedGuard"
+    obj.class_name = "SkeletonGildedGuard"
+    obj.asset = GAMEOBJECTS + "Skeletons/SkeletonGildedGuard.gameobject"
+    return obj
+
+
+# The keys are with the guards; the strongboxes wait in the side rooms. Coin lies loose about.
+COUNTING = [
+    "#################",
+    "#...#####...g...#",
+    "#.P.#####.n...$.#",
+    "#...........r...#",
+    "##.######...g...#",
+    "##.######.o...o.#",
+    "#g..n..##...u...#",
+    "#.o...o##.#####.#",
+    "#..r...##.#####.#",
+    "#$..g..##.n.....#",
+    "####.####...m...#",
+    "####.#######..###",
+    "##.....w....g.###",
+    "##.u......X...###",
+    "#################",
+]
+
+# The mint: a lever by the start opens the vent hall; the stair is shut until the second lever.
+MINT = [
+    "#################",
+    "#.P.#...........#",
+    "#.L.G.f.f.f.f.f.#",
+    "#.c.#.n.......r.#",
+    "#####.f.f.f.f.f.#",
+    "#g..........u...#",
+    "#.#######.#######",
+    "#.#.K...#.#.....#",
+    "#.#.....#.H..X..#",
+    "#.#.f.f.#.#.....#",
+    "#.#..u..#.#######",
+    "#....r....u..$..#",
+    "#################",
+]
+
+# Three halls, three tithe gates: pay at the post, or sound the horn beside it and fight.
+TITHE = [
+    "###################",
+    "#.....#.....#.....#",
+    "#.P...#..n..#..r..#",
+    "#.....1..u..2.....#",
+    "#.c...#..g..#..u..#",
+    "#.U.R.#.U.R.#.U.R.#",
+    "#############3#####",
+    "#########.........#",
+    "#########.r..w..g.#",
+    "#########....X....#",
+    "###################",
+]
+
+# A round vault and nothing in it, until the heroes walk in: each meets their own reflection.
+MIRROR = [
+    "#############",
+    "#####.X.#####",
+    "###.......###",
+    "##..o...o..##",
+    "##.E.....E.##",
+    "##....j....##",
+    "##.E.....E.##",
+    "##..o...o..##",
+    "###.......###",
+    "#####.P.#####",
+    "#####...#####",
+    "#############",
+]
+
+# Vesper's hall: braziers in the corners, molten grates in the floor, and her, counting.
+THRONE = [
+    "#################",
+    "#######.X.#######",
+    "#######...#######",
+    "##k...........k##",
+    "##..d.d.v.d.d..##",
+    "##.............##",
+    "##.o..d...d..o.##",
+    "##.............##",
+    "##..d.d...d.d..##",
+    "##k...........k##",
+    "######.....######",
+    "######..P..######",
+    "#################",
+]
+
+HOARD = [
+    ("counting", COUNTING, 53, {}, 12),
+    ("mint", MINT, 59, {"L": "MintGate", "G": "MintGate", "K": "StairGate", "H": "StairGate"}, 10),
+    ("tithe", TITHE, 61, {"1": "Tithe1", "2": "Tithe2", "3": "Tithe3", "U": [("Tithe1", 40), ("Tithe2", 60), ("Tithe3", 80)],
+                          "R": ["Tithe1", "Tithe2", "Tithe3"]}, 12),
+    ("mirror", MIRROR, 67, {"X": "clear"}, 8),
+    ("throne", THRONE, 71, {"X": "clear"}, 6),
+]
+
+
+def hoard_reachable(rows, gates):
+    """Whether the exit can be reached from the start, opening gates only once what opens them
+    (a lever, a seal, a tithe post) has been reached without them."""
+    openers = {}
+    for ch, target in gates.items():
+        if ch in "LKSUR" and isinstance(target, str):
+            openers.setdefault(target, set()).add(ch)
+    tithe = {name for name, _ in gates.get("U", [])}
+    shut = {ch: gates[ch] for ch in "GH123" if ch in gates}
+    opened = set()
+    start = find(rows, "P")
+    while True:
+        seen, todo = {start}, [start]
+        while todo:
+            r, c = todo.pop()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (r + dr, c + dc)
+                if n in seen or not (0 <= n[0] < len(rows) and 0 <= n[1] < len(rows[0])):
+                    continue
+                ch = rows[n[0]][n[1]]
+                if ch in "#~" or (ch in shut and shut[ch] not in opened):
+                    continue
+                seen.add(n)
+                todo.append(n)
+        got = set(opened)
+        for (r, c) in seen:
+            ch = rows[r][c]
+            if ch in "LK" and ch in gates:
+                got.add(gates[ch])
+        posts = [(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "U"]
+        for i, cell in enumerate(posts):
+            if cell in seen:
+                got.add(gates["U"][i][0])
+        if got == opened:
+            return find(rows, "X") in seen
+        opened = got
+
+
+def write_hoard_assets(templates):
+    """Only what the hoard adds: its dressing pieces, the gilded guard, Vesper and her daggers,
+    and the reflections of the Mirror Vault. New files are written in the old resource format;
+    run the editor's --migrate-assets once after (the hoard command prints how)."""
+    folder = os.path.join(ROOT, "GameObjects", "Dressing")
+    for name, model, solid, shadows in HOARD_DRESSING:
+        comps = [transform((0, 0, 0), scale=(S, S, S)), mesh_filter(ENV + "%s_%s_0.mesh" % (model, model)),
+                 mesh_renderer(shadows=1 if shadows else 0)]
+        obj = fit_colliders([GameObject(name, "StaticModel", comps + [collider("box")])])[0] if solid else GameObject(name, "Item", comps)
+        keep_asset(os.path.join(folder, name + ".gameobject"), obj)
+    skel = os.path.join(ROOT, "GameObjects", "Skeletons")
+    copy_asset(os.path.join(skel, "SkeletonWarrior.gameobject"), os.path.join(skel, "SkeletonGildedGuard.gameobject"),
+               "SkeletonGildedGuard", "SkeletonGildedGuard")
+    chars = os.path.join(ROOT, "GameObjects", "Characters")
+    obj = vesper(templates["mage"], (0, 0, 0), 0)
+    obj.asset = ""
+    keep_asset(os.path.join(chars, "Vesper.gameobject"), obj)
+    keep_asset(os.path.join(chars, "VesperDagger.gameobject"),
+               GameObject("VesperDagger", "Item", [transform((0, 0, 0)), mesh_filter("[assets]/Models/Characters/Objects/dagger_dagger_0.mesh"),
+                                                   mesh_renderer("[assets]/Models/Characters/Objects/dagger_0.material", shadows=0)]))
+    # The imported dagger material came without a shader: the rogue's palette, lit like the
+    # other carried weapons. Edited in place, so its asset id stays.
+    mat_path = os.path.join(ROOT, "Models", "Characters", "Objects", "dagger_0.material")
+    with open(mat_path) as f:
+        mat = json.load(f)
+    with open(os.path.join(ROOT, "Models", "Characters", "Objects", "axe_1handed_0.material")) as f:
+        shader = json.load(f)["material"]["shader"]
+    with open(os.path.join(ROOT, "Models", "Characters", "RogueHooded", "RogueHooded_0.material")) as f:
+        albedo = json.load(f)["material"]["textures"]
+    mat["material"]["shader"] = shader
+    mat["material"]["textures"] = albedo
+    with open(mat_path, "w", newline="\n") as f:
+        json.dump(mat, f, indent=4)
+    # A reflection of each hero: their asset, under a class of the dead (mirror.wren).
+    for hero in ("Barbarian", "Archer", "Wizard", "Highlander"):
+        copy_asset(os.path.join(chars, hero + ".gameobject"), os.path.join(chars, "Reflection" + hero + ".gameobject"),
+                   "Reflection" + hero, "Reflection" + hero)
+
+
+def keep_asset(path, obj):
+    """Writes a new .gameobject in the old format, or updates one already migrated (keeping its id
+    and tuned property values)."""
+    if os.path.exists(path):
+        with open(path) as f:
+            old = json.load(f)
+        obj.properties = old["gameobject"].get("properties", [])
+        if "meta" in old:
+            ar = Archive()
+            out = {"meta": old["meta"], "gameobject": ar.game_object(obj, 0)}
+            with open(path, "w", newline="\n") as f:
+                json.dump(out, f, indent=4)
+            print("updated", os.path.relpath(path, ROOT))
+            return
+    save_prefab(path, obj)
+
+
+def copy_asset(src, dst, name, class_name):
+    """A .gameobject that is another one under a new name and class, without its tuned values
+    (the new class has its own defaults), and with an asset id of its own."""
+    import uuid
+    with open(src) as f:
+        doc = json.load(f)
+    keep = None
+    if os.path.exists(dst):
+        with open(dst) as f:
+            keep = json.load(f).get("meta", {}).get("uuid")
+    doc["gameobject"]["name"] = name
+    doc["gameobject"]["className"] = class_name
+    doc["gameobject"]["properties"] = []
+    if "meta" in doc:
+        doc["meta"] = dict(doc["meta"], uuid=keep or str(uuid.uuid4()))
+    with open(dst, "w", newline="\n") as f:
+        json.dump(doc, f, indent=4)
+    print("wrote", os.path.relpath(dst, ROOT))
+
+
+def build_hoard(templates):
+    folder = os.path.join(ROOT, "Scenes", "Hoard")
+    os.makedirs(folder, exist_ok=True)
+    scenes = []
+    for name, rows, seed, gates, torches in HOARD:
+        assert len({len(r) for r in rows}) == 1, name + ": rows differ in length"
+        assert hoard_reachable(rows, gates), name + ": no way from the start to the exit"
+        builder = HoardBuilder(rows, seed, templates, floors=HOARD_FLOORS, torch_color=HOARD_TORCH, torches=torches)
+        builder.dress = True
+        objs = builder.build(gates)
+        if name == "throne":
+            objs.append(lantern(builder.center(*find(rows, "P"))))
+        save_scene(os.path.join(folder, name + ".scene"), add_sounds(fit_colliders(objs)))
+        scenes.append("[assets]/Scenes/Hoard/%s.scene" % name)
+    return scenes
+
+
 def read_templates():
     """The player and mage the generated levels clone, read from the hall (which is not changed)."""
     hall = load_scene(os.path.join(ROOT, "main.scene"))
@@ -1855,7 +2251,8 @@ def resave(scenes):
     """Loads and saves each scene in the editor, which adds each object's world bounds
     ("bounds" for meshes, "colliderBounds" for collision) so the layout can be checked from the files."""
     import subprocess
-    exe = os.path.join(ROOT, "..", "..", "out", "build", "windows", "Release", "GauntletEditor.exe")
+    # GAUNTLET_EDITOR names another build's editor (a worktree without its own build).
+    exe = os.environ.get("GAUNTLET_EDITOR") or os.path.join(ROOT, "..", "..", "out", "build", "windows", "Release", "GauntletEditor.exe")
     if not os.path.exists(exe):
         print("skipped bounds: build the editor first")
         return
@@ -1890,6 +2287,13 @@ if __name__ == "__main__":
         crypt = build_crypt(templates)
         save_scene(os.path.join(ROOT, "Scenes", "crypt.scene"), add_sounds(fit_colliders(crypt)))
         resave(["[assets]/Scenes/crypt.scene", build_sanctum(templates), build_aerie(templates)] + build_deep(templates))
+    elif sys.argv[1:] == ["hoard"]:
+        # Only Vesper's Hoard: its assets and its five levels. Then, from demo/, migrate the new
+        # assets to asset ids and resave the scenes (see resave):
+        #   GauntletEditor GildedSin.project --migrate-assets
+        templates = read_templates()
+        write_hoard_assets(templates)
+        resave(build_hoard(templates))
     elif sys.argv[1:] == ["boss"]:
         templates = read_templates()
         write_boss_assets(templates)

@@ -194,6 +194,8 @@ class Cheats {
             ["variants", "[count]", "swap skeletons for variants: shieldbearer, necromancer, archer, bomber (1)"],
             ["bounty", "[kind | bump]", "show Vesper's bounty, post one (bounty chest) or count one towards it"],
             ["runs", "[count]", "show or set the story runs won (3rd run: the captive rises; 0 resets the save)"],
+            ["greed", "[amount]", "show or set the greed on Vesper's ledger (Vesper's Hoard)"],
+            ["openhoard", "[0 | 1]", "open Vesper's Hoard on the title and hero picker (0 closes it again)"],
             ["clear", "", "clear the console"],
             ["close", "", "close the console (or press ` / Escape)"]
         ]
@@ -328,10 +330,25 @@ class Cheats {
                 var n = Num.fromString(args[0])
                 if (n == null || n < 0 || !n.isInteger) return say("count must be a whole number", bad)
                 GameState.runsFinished = n
-                if (n == 0) GameState.demigodSlain = false   // a fresh save
+                if (n == 0) {
+                    // A fresh save.
+                    GameState.demigodSlain = false
+                    GameState.hoardOpen = false
+                    GameState.vesperSlain = false
+                }
             }
             var runs = GameState.runsFinished
             say("story runs won: %(runs)" + (GameState.ascends ? "  (the captive rises this run)" : ""), good)
+        } else if (cmd == "greed") {
+            if (args.count > 0) {
+                var n = Num.fromString(args[0])
+                if (n == null || n < 0 || !n.isInteger) return say("greed must be a whole number", bad)
+                GameState.greed = n
+            }
+            say("greed on the ledger: %(GameState.greed)" + (GameState.greedFrozen ? "  (closed)" : ""), good)
+        } else if (cmd == "openhoard") {
+            GameState.hoardOpen = !(args.count > 0 && args[0] == "0")
+            say(GameState.hoardOpen ? "Vesper's Hoard is open" : "Vesper's Hoard is closed", good)
         } else if (cmd == "clear") {
             __log.clear()
         } else if (cmd == "close" || cmd == "exit" || cmd == "quit") {

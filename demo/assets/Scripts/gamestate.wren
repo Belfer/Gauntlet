@@ -238,6 +238,25 @@ class GameState {
                 "Destroy everything that still stands",
                 "This is the last of them. Spend your gold before you go in.")
         ]
+        // Vesper's Hoard: the last campaign, opened by the true ending (Hoard Open). The trader
+        // was the Gilded Sin all along; her hoard is where the gold the heroes spent went.
+        var hoard = [
+            Level.new("Scenes/Hoard/counting.scene", "The Counting House", "HOARD I",
+                "Find the keys to Vesper's strongboxes",
+                "Every coin you pick up, Vesper counts. You will face them all again at the end."),
+            Level.new("Scenes/Hoard/mint.scene", "The Mint", "HOARD II",
+                "Pull the levers to reach the stair",
+                "Molten gold spits up through the grates. Watch the smoke, then step aside."),
+            Level.new("Scenes/Hoard/tithe.scene", "The Tithe Halls", "HOARD III",
+                "Pay or fight your way through",
+                "Every door has a price. Pay it in gold, or sound the horn and fight for it."),
+            Level.new("Scenes/Hoard/mirror.scene", "The Mirror Vault", "HOARD IV",
+                "Break your reflection",
+                "It knows every move you do. So do you: you learned them in training."),
+            Level.new("Scenes/Hoard/throne.scene", "The Gilded Throne", "FINAL",
+                "Close Vesper's ledger",
+                "Block her coins back at her. In the dark, light the braziers. Leave her nothing to spend.")
+        ]
         // Each hero's training room, played before their first run (tutorial.wren).
         var training = [
             Level.new("Scenes/Training/barbarian.scene", "The Yard", "TRAINING",
@@ -257,7 +276,9 @@ class GameState {
             Campaign.new("training", "Training", training,
                 "TRAINING COMPLETE", "Descend to the Great Hall"),
             Campaign.new("vaults", "The Forgotten Vaults", vaults,
-                "THE FORGOTTEN VAULTS ARE SEALED", "Climb out of the vaults")
+                "THE FORGOTTEN VAULTS ARE SEALED", "Climb out of the vaults"),
+            Campaign.new("hoard", "Vesper's Hoard", hoard,
+                "VESPER'S LEDGER IS CLOSED", "Claim the hoard")
         ]
         __heroes = [
             Hero.new("barbarian", "Barbarian", "AXE AND SHIELD",
@@ -408,6 +429,7 @@ class GameState {
     static resetRun() {
         __kills = 0
         __time = 0
+        __greed = 0
         for (m in __party) m.resetRun()
         markLevelStart()
     }
@@ -415,11 +437,13 @@ class GameState {
     // Called when a level begins: remember the state so a retry restarts from here.
     static markLevelStart() {
         __levelStartKills = __kills
+        __levelStartGreed = greed
         for (m in __party) m.markLevelStart()
     }
 
     static restoreLevelStart() {
         __kills = __levelStartKills
+        __greed = __levelStartGreed == null ? 0 : __levelStartGreed
         for (m in __party) m.restoreLevelStart()
     }
 
@@ -462,11 +486,37 @@ class GameState {
     }
 
     // How dark it is beyond the hero's light (ForwardPipeline.gloom): the Deep is dark.
-    // With more heroes than the one lantern lights, the dark is a little kinder.
-    static gloom { (!onAerie && campaign.id == "deep") ? (coop ? 0.72 : 0.88) : 0 }
+    // With more heroes than the one lantern lights, the dark is a little kinder. A level can
+    // bring its own dark for a while (gloomOverride: Vesper snuffing her braziers).
+    static gloom {
+        if (__gloomOverride != null) return __gloomOverride
+        return (!onAerie && campaign.id == "deep") ? (coop ? 0.72 : 0.88) : 0
+    }
+    static gloomOverride { __gloomOverride }
+    static gloomOverride=(v) { __gloomOverride = v }
+
+    // --- Vesper's Hoard ---
+
+    // Gold the party has picked up in the hoard this run (5 a coin). It never goes down when
+    // gold is spent: Vesper counts what was taken, and spends it against the heroes at the end.
+    static greed { __greed == null ? 0 : __greed }
+    static greed=(v) { __greed = v }
+    // While the last of her hoard is being spent, coins picked up no longer count.
+    static greedFrozen { __greedFrozen == true }
+    static greedFrozen=(v) { __greedFrozen = v }
+    static inHoard { !onAerie && campaign.id == "hoard" }
+
+    // Whether the true ending has opened Vesper's Hoard (the player save).
+    static hoardOpen { Data.getBool("Hoard Open", false, DataTarget.player) }
+    static hoardOpen=(v) { Data.setBool("Hoard Open", v, DataTarget.player) }
+    // Whether Vesper has been beaten.
+    static vesperSlain { Data.getBool("Vesper Slain", false, DataTarget.player) }
+    static vesperSlain=(v) { Data.setBool("Vesper Slain", v, DataTarget.player) }
 
     static clearScene() {
         __bloodMoon = false
+        __gloomOverride = null
+        __greedFrozen = false
         __keys = 0
         __enemies = []
         __projectiles = []

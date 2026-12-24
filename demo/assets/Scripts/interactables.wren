@@ -84,6 +84,11 @@ class Pickup is GameObject {
     transform { _trx }
     meshRenderer { _mr }
 
+    // Something loose coins slide to when no hero is near enough to take them (Vesper drawing
+    // her hoard back, vesper.wren): an object with swallow(coin), or null.
+    static magnet { __magnet != null && __magnet.isValid ? __magnet : null }
+    static magnet=(v) { __magnet = v }
+
     static spawn(kind, position, velocity, ground) {
         var file = kind == "potion" ? "Potion" : (kind == "key" ? "Key" : "Coin")
         var path = "[assets]/GameObjects/Props/%(file).gameobject"
@@ -137,6 +142,35 @@ class Pickup is GameObject {
         }
     }
 
+    // Online, on a client: the host's copy slides to that object (Pickup.magnet).
+    #!rpc
+    netSlide_(id) { _slideTo = Network.find(id) }
+
+    // Slides along the floor towards an object; at it, it is swallowed (on the host) or hides
+    // until the host says so. True while it slides.
+    slide_(to, dt) {
+        if (_hidden == true) return true
+        var pos = transform.position
+        var d = to.transform.position - pos
+        d.y = 0
+        var dist = d.magnitude
+        if (dist < 0.9) {
+            if (Online.puppet) {
+                _hidden = true
+                transform.scale = _baseScale * 0.001
+                return true
+            }
+            to.swallow(this)
+            Online.despawned(this)
+            destroy()
+            return true
+        }
+        transform.position = pos + d / dist * Math.min(3.4 * dt, dist)
+        transform.rotation = Quat.euler(0, _spin * 3, 0) * Quat.euler(90, 0, 0)
+        if (Fx.rng.float() < dt * 6) Fx.glow(pos + Vec3.up * 0.15, Vec4.new(1, 0.85, 0.3, 1), 1)
+        return true
+    }
+
     // On the host: who it flies to now (or null); clients hear when that changes.
     chasing_=(hero) {
         if (hero == _chasing) return
@@ -175,8 +209,9 @@ class Pickup is GameObject {
 
         var pos = transform.position
         if (Online.puppet) {
-            // A client's copy goes where the host's does (netChase_).
+            // A client's copy goes where the host's does (netChase_, netSlide_).
             if (netFly_(dt)) return
+            if (_slideTo != null && _slideTo.isValid && slide_(_slideTo, dt)) return
         } else {
             // It flies to the nearest hero standing, and is theirs.
             var player = GameState.nearestHero(pos)
@@ -201,6 +236,15 @@ class Pickup is GameObject {
                 transform.position = pos + to / dist * Math.min(speed * dt, dist)
                 transform.rotation = Quat.euler(0, _spin * 2, 0) * Quat.euler(_kind == "coin" ? 90 : 0, 0, 0)
                 return
+            }
+            // A coin nobody is taking slides away to whatever draws it in.
+            var magnet = _kind == "coin" && _age > 0.9 ? Pickup.magnet : null
+            if (magnet != null) {
+                if (_slideTo != magnet) {
+                    _slideTo = magnet
+                    if (Online.isHost && netId != 0 && magnet.netId != 0) rpc("netSlide_", [magnet.netId])
+                }
+                if (slide_(magnet, dt)) return
             }
         }
 
@@ -231,6 +275,8 @@ class Pickup is GameObject {
     collect() {
         if (_kind == "coin") {
             GameState.gold = GameState.gold + 5
+            // In Vesper's Hoard every coin taken goes on her ledger (until she closes it).
+            if (GameState.inHoard && !GameState.greedFrozen) GameState.greed = GameState.greed + 5
             Sfx.play("coins", 0.45)
             Fx.gold(transform.position)
             Fx.number(transform.position + Vec3.up * -1.2, "+5", Vec3.new(1, 0.85, 0.3))
@@ -238,7 +284,7 @@ class Pickup is GameObject {
             GameState.keys = GameState.keys + 1
             Sfx.play("pickup", 0.9)
             Fx.gold(transform.position)
-            Director.toast("A key! The gold chest can be opened")
+            Director.toast(GameState.inHoard ? "A key! A strongbox can be opened" : "A key! The gold chest can be opened")
         } else {
             GameState.potions = GameState.potions + 1
             Sfx.play("pickup", 0.8)

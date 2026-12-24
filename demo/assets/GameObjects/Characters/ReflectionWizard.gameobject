@@ -1,0 +1,218 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "971322b8-3bf9-4844-a343-f99322e84969",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "ReflectionWizard",
+        "className": "ReflectionWizard",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "9f24aaed-8d98-8edf-b78f-998e85952db6",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Head_3.mesh"
+                            },
+                            {
+                                "uuid": "fe18bbde-72c6-8391-8569-4ebb99a67e37",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_Body_2.mesh"
+                            },
+                            {
+                                "uuid": "b43125bd-a29e-831f-a129-544f66084580",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_ArmLeft_0.mesh"
+                            },
+                            {
+                                "uuid": "20a82a12-af96-882e-8402-80a455fa9247",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_ArmRight_1.mesh"
+                            },
+                            {
+                                "uuid": "c2e60efa-be3a-8cfc-990b-c5f7ebcfff2d",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_LegLeft_4.mesh"
+                            },
+                            {
+                                "uuid": "3794d74e-0c43-8a3b-a0da-11b0c31be9dc",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Mage_LegRight_5.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "11bcb294-e163-86c3-9761-b67b549f181d",
+                                "path": "[assets]/Models/Characters/Mage/Mage_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "c36d7c98-e1dc-83f7-90cc-d4b1cde4e72e",
+                            "path": "[assets]/Models/Characters/Mage/Mage_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "52020b67-1339-8475-9aa9-b2ee72a17eaf",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Idle_1.animation"
+                            },
+                            {
+                                "uuid": "e9abcf7a-9703-8bfe-81ba-d024c136dd21",
+                                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Aiming_56.animation"
+                            },
+                            {
+                                "uuid": "a8532a0e-b68d-8511-878c-0d61bfda7abc",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Running_A_6.animation"
+                            },
+                            {
+                                "uuid": "0bf52875-63f4-8527-8608-00ac8dbc5396",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Left_9.animation"
+                            },
+                            {
+                                "uuid": "3c3399ac-c576-8285-a301-2592d0273beb",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Running_Strafe_Right_8.animation"
+                            },
+                            {
+                                "uuid": "29cee88a-1700-889f-9db6-c963c0bc8b5f",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Walking_Backwards_5.animation"
+                            },
+                            {
+                                "uuid": "b759f775-f716-85fb-ae4a-ca6dfb98c690",
+                                "path": "[assets]/Models/Characters/Mage/Mage_2H_Ranged_Shoot_57.animation"
+                            },
+                            {
+                                "uuid": "e9c78ea8-da39-8b0e-a128-32845c560eee",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Spellcast_Long_62.animation"
+                            },
+                            {
+                                "uuid": "cac98b92-f73c-866b-938e-5aa6713595fb",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Hit_A_24.animation"
+                            },
+                            {
+                                "uuid": "72dd951b-5e1f-85a1-b556-24bd5912b7ba",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Death_A_26.animation"
+                            },
+                            {
+                                "uuid": "344885f1-99a3-89fc-8b18-5f21b250a8de",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Forward_15.animation"
+                            },
+                            {
+                                "uuid": "85fd4e65-9915-80ce-bdfb-ee10530d903a",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Backward_16.animation"
+                            },
+                            {
+                                "uuid": "3f511203-e7f0-8b6b-ae56-3f028dc755db",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Left_18.animation"
+                            },
+                            {
+                                "uuid": "d2237df5-614f-81a4-9d93-1a1a81a493cc",
+                                "path": "[assets]/Models/Characters/Mage/Mage_Dodge_Right_17.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": [],
+        "bounds": {
+            "min": {
+                "x": 3.227558135986328,
+                "y": 6.219780921936035,
+                "z": -13.889729499816895
+            },
+            "max": {
+                "x": 5.170064926147461,
+                "y": 8.40612506866455,
+                "z": -12.903550148010254
+            }
+        },
+        "colliderBounds": {
+            "min": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "max": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    }
+}

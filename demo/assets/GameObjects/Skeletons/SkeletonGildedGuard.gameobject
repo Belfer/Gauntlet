@@ -1,0 +1,182 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "489287d5-7a79-40c6-83f3-5b3fb855183b",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "SkeletonGildedGuard",
+        "className": "SkeletonGildedGuard",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.25,
+                            "y": 1.25,
+                            "z": 1.25
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "0b054f37-21d3-87b2-90f0-67a23cc90bd5",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Helmet_0.mesh"
+                            },
+                            {
+                                "uuid": "de5d2871-36bc-8aeb-b37b-6f76eee8c897",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Head_6.mesh"
+                            },
+                            {
+                                "uuid": "922f4461-0757-8351-bac0-11f80a98e1ea",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Jaw_7.mesh"
+                            },
+                            {
+                                "uuid": "47f71079-e1f6-8380-bf26-aa4dbe95cb9b",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Body_3.mesh"
+                            },
+                            {
+                                "uuid": "39187c19-53ae-8853-ba3a-5a00597ef9c7",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_ArmLeft_1.mesh"
+                            },
+                            {
+                                "uuid": "ccbdcf4c-f19c-870b-a2e2-6c1297bea862",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_ArmRight_2.mesh"
+                            },
+                            {
+                                "uuid": "8127250b-fc04-893f-ac62-f8f24ae057f9",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_LegLeft_8.mesh"
+                            },
+                            {
+                                "uuid": "e1afc9b0-328a-8c5b-a94d-56be1ce065b8",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_LegRight_9.mesh"
+                            },
+                            {
+                                "uuid": "08827823-20fe-82bf-8fc5-d305e8c9e81e",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Skeleton_Warrior_Cloak_4.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "7580a810-89ab-8573-85ad-31b47f432fea",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "1c18894f-f418-8fce-92a0-caf74939249f",
+                            "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "6d39378c-5721-88de-b5df-bb1174774e0c",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Idle_41.animation"
+                            },
+                            {
+                                "uuid": "426698b3-de0e-807c-bc53-0e17d4e759e1",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Walking_D_Skeletons_93.animation"
+                            },
+                            {
+                                "uuid": "4c801095-f022-80da-878e-c44db1091f6a",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Hit_B_40.animation"
+                            },
+                            {
+                                "uuid": "d130d6a8-5acd-88da-b9ef-a0149723dca2",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Death_A_25.animation"
+                            },
+                            {
+                                "uuid": "7d7d1146-ff77-89da-90e6-d8e05a6d1c33",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Chop_1.animation"
+                            },
+                            {
+                                "uuid": "c50ccc86-0558-8476-a9b6-6e7374dee923",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Cheer_24.animation"
+                            },
+                            {
+                                "uuid": "ee999e5f-73d8-8086-a8e3-0fa4ef30f5e9",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_Running_A_54.animation"
+                            },
+                            {
+                                "uuid": "67aaa0f5-31cd-8ece-a255-27a926e5fa80",
+                                "path": "[assets]/Models/Skeletons/Skeleton_Warrior/Skeleton_Warrior_1H_Melee_Attack_Slice_Diagonal_3.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

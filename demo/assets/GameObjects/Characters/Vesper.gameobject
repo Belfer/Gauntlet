@@ -1,0 +1,226 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "0231254a-fedf-4a62-9fc9-99cadf5f2b89",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "Vesper",
+        "className": "Vesper",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.15,
+                            "y": 1.15,
+                            "z": 1.15
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "2950961f-2e01-814c-9cf9-9e9e38d83276",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
+                            },
+                            {
+                                "uuid": "d5665533-c81b-86a1-a6ef-55288a73dca4",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
+                            },
+                            {
+                                "uuid": "4bcbe10e-5ed0-82f1-8fef-80b58578c276",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
+                            },
+                            {
+                                "uuid": "45373a02-7c84-8be3-828f-4151a15f9f65",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
+                            },
+                            {
+                                "uuid": "039a2423-8bd2-8104-b4fe-84c359544067",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
+                            },
+                            {
+                                "uuid": "7efc2cf5-77d8-899a-ac0e-c22bdec6f694",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
+                            },
+                            {
+                                "uuid": "26b0079c-6045-831f-ba2d-4ee0c68c818d",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "40c4243b-dffd-85b9-a1c4-74b5ce1d0047",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "84633eec-6764-8136-89ce-f3472212dcbd",
+                            "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "f10904d7-19c9-89ca-8b60-d98666660b97",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
+                            },
+                            {
+                                "uuid": "ac053dfc-f214-8f1a-84d1-a944e7dd9ed4",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Walking_A_2.animation"
+                            },
+                            {
+                                "uuid": "e950b810-6bbb-848d-8bd2-7425c68dffb4",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Running_A_6.animation"
+                            },
+                            {
+                                "uuid": "394a5356-9d62-82e9-9055-2df55bbed22e",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Hit_A_24.animation"
+                            },
+                            {
+                                "uuid": "8e2a1244-4066-87a6-b6cc-ff83c49e4bf7",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Death_A_26.animation"
+                            },
+                            {
+                                "uuid": "33dd3fd5-7f25-8d09-b3d5-fda3babd1c60",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Throw_21.animation"
+                            },
+                            {
+                                "uuid": "1f109a8f-88ae-867a-a214-606539cb9a52",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Dualwield_Melee_Attack_Slice_41.animation"
+                            },
+                            {
+                                "uuid": "dd83349a-70ea-813e-8d80-335977f1a736",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Dualwield_Melee_Attack_Stab_42.animation"
+                            },
+                            {
+                                "uuid": "5f0f5569-3a9e-899c-9393-9f40ff5f0ea3",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Dodge_Forward_15.animation"
+                            },
+                            {
+                                "uuid": "ee3f06dc-e0f7-8c42-b577-ad517c2f3b21",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Spellcast_Raise_61.animation"
+                            },
+                            {
+                                "uuid": "378a8b86-c191-863f-82af-3718313ca7b5",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Spellcast_Long_62.animation"
+                            },
+                            {
+                                "uuid": "851a5084-8201-8ea6-92d5-ca7ac6bfd0f7",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Use_Item_20.animation"
+                            },
+                            {
+                                "uuid": "605ff102-75ae-8cbb-9cad-77f8e40c55c7",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Cheer_23.animation"
+                            },
+                            {
+                                "uuid": "9caed256-66a3-8d50-88b0-a50a06115d69",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Dodge_Backward_16.animation"
+                            },
+                            {
+                                "uuid": "e2839735-6a48-8b20-bfe9-b8c66685253e",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Interact_22.animation"
+                            },
+                            {
+                                "uuid": "e42c76e7-ccdd-598c-977e-b548e9822362",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Demon_Hover.animation"
+                            },
+                            {
+                                "uuid": "bbafa729-8edd-5744-a920-ce615c0d38cf",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Demon_Slam.animation"
+                            },
+                            {
+                                "uuid": "7c050923-49c5-535b-bac4-45bd1accb6e6",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Demon_Sweep.animation"
+                            },
+                            {
+                                "uuid": "80beb9b6-572f-5314-ab80-8d033543b1d0",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Demon_Roar.animation"
+                            },
+                            {
+                                "uuid": "d6fade16-3af6-591a-81fd-a99705392ffd",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Demon_Rise.animation"
+                            },
+                            {
+                                "uuid": "a60eaf6b-f3cf-5e97-91ff-7ea450c30ff5",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Demon_Cast.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": []
+    }
+}

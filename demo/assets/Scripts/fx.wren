@@ -211,8 +211,25 @@ class Fx {
     }
 
     static number(pos, text, c) {
+        // A word ("blocked", "smashed", "immune"...) shows once per burst: the same word near
+        // the same spot is dropped while the last one is fresh. Damage numbers always show.
+        if (isWord(text)) {
+            for (n in __numbers) {
+                if (n[3] < Fx.wordGap && n[1] == text && (n[0] - pos).magnitude < 2) return
+            }
+        }
         Online.echo("fx", "number", [pos, text, c])
         __numbers.add([pos + Vec3.new(__rng.float(-0.3, 0.3), 0, __rng.float(-0.3, 0.3)), text, c, 0])
+    }
+
+    // How long a word label holds off the same word near it (seconds).
+    static wordGap { 0.4 }
+
+    // Whether a label is a word rather than a number ("-12", "+5", "34!", "-10 gold" are numbers).
+    static isWord(text) {
+        if (!(text is String) || text.count == 0) return false
+        var c = text[0]
+        return c != "-" && c != "+" && !"0123456789".contains(c)
     }
 
     static clear() {
