@@ -14,6 +14,9 @@
 #include <gauntlet/engine/core/profiler.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/pack.hpp>
+#include <gauntlet/engine/core/secrets.hpp>
+#include <filesystem>
+#include <fstream>
 #include <gauntlet/engine/core/input.hpp>
 #include <gauntlet/engine/core/input_map.hpp>
 #include <gauntlet/engine/core/module.hpp>
@@ -148,7 +151,35 @@ void Runtime::Reload()
 	Application::Reload();
 }
 
-// GauntletEditor --pak-list <file.gpak> [--verify]: what a pack holds (and whether every blob
+// The key for the pack tools: --key <64 hex digits>, else GAUNTLET_SECRET_PACK_KEY, else the
+// store of a project named on the command line.
+static Pack::Key ToolKey(int argc, char** argv)
+{
+	for (int i = 1; i + 1 < argc; i++)
+		if (String(argv[i]) == "--key")
+			return Pack::Key::FromHex(argv[i + 1]);
+	for (int i = 1; i < argc; i++)
+	{
+		const String arg = argv[i];
+		if (arg.size() > 8 && arg.compare(arg.size() - 8, 8, ".project") == 0)
+			Secrets::SetProject(arg);
+	}
+	String hex;
+	return Secrets::Get(Secrets::PACK_KEY, hex) ? Pack::Key::FromHex(hex) : Pack::Key();
+}
+
+static bool OpenToolPack(const String& path, int argc, char** argv, PackMount& pack)
+{
+	String error;
+	if (pack.Open(path, ToolKey(argc, argv), &error))
+		return true;
+	std::fprintf(stderr, "%s\n", error.c_str());
+	if (error.find("key") != String::npos)
+		std::fprintf(stderr, "Give the key with --key <hex>, GAUNTLET_SECRET_PACK_KEY, or the project's .project file (its stored key).\n");
+	return false;
+}
+
+// GauntletEditor --pak-list <file.gpak> [--verify] [key]: what a pack holds (and whether every blob
 // still matches its hash), without opening a project or a window.
 static int ListPack(int argc, char** argv)
 {
@@ -162,34 +193,92 @@ static int ListPack(int argc, char** argv)
 			verify = true;
 	}
 	PackMount pack;
-	String error;
-	if (!pack.Open(path, &error))
-	{
-		std::fprintf(stderr, "%s\n", error.c_str());
+	if (!OpenToolPack(path, argc, argv, pack))
 		return EXIT_FAILURE;
-	}
 	u64 raw = 0, stored = 0;
 	SizeType bad = 0;
 	for (const auto& e : pack.GetEntries())
 	{
 		const bool ok = !verify || pack.Verify(e);
 		bad += ok ? 0 : 1;
-		std::printf("%-5s %12llu %12llu  %s%s\n", e.codec == Pack::Codec::ZSTD ? "zstd" : "raw",
-			(unsigned long long)e.rawSize, (unsigned long long)e.storedSize, e.path.c_str(), ok ? "" : "  BAD");
+		const bool hidden = (e.flags & Pack::ENTRY_HIDDEN) != 0;
+		std::printf("%-5s %12llu %12llu  %s%s%s\n", e.codec == Pack::Codec::ZSTD ? "zstd" : "raw",
+			(unsigned long long)e.rawSize, (unsigned long long)e.storedSize, e.path.c_str(), hidden ? "  (hidden)" : "", ok ? "" : "  BAD");
 		raw += e.rawSize;
 		stored += e.storedSize;
 	}
-	std::printf("%zu files, %.1f MB in %.1f MB (%.0f%%)%s\n", pack.GetEntries().size(), raw / 1048576.0, stored / 1048576.0,
-		raw ? 100.0 * stored / raw : 0.0, verify ? (bad ? (", " + std::to_string(bad) + " damaged").c_str() : ", all verified") : "");
+	std::printf("%zu files, %.1f MB in %.1f MB (%.0f%%)%s%s\n", pack.GetEntries().size(), raw / 1048576.0, stored / 1048576.0,
+		raw ? 100.0 * stored / raw : 0.0, pack.IsEncrypted() ? ", encrypted" : "",
+		verify ? (bad ? (", " + std::to_string(bad) + " damaged").c_str() : ", all verified") : "");
 	return bad ? EXIT_FAILURE : EXIT_SUCCESS;
+}
+
+// GauntletEditor --pak-extract <file.gpak> <folder> [key]: writes a pack's files into a folder, for
+// debugging a shipped build. Hidden entries (the secrets) aren't written.
+static int ExtractPack(int argc, char** argv)
+{
+	String path, folder;
+	for (int i = 1; i + 2 < argc; i++)
+	{
+		if (String(argv[i]) == "--pak-extract")
+		{
+			path = argv[i + 1];
+			folder = argv[i + 2];
+		}
+	}
+	if (path.empty() || folder.empty())
+	{
+		std::fprintf(stderr, "Usage: GauntletEditor --pak-extract <file.gpak> <folder> [--key <hex> | <project.project>]\n");
+		return EXIT_FAILURE;
+	}
+	PackMount pack;
+	if (!OpenToolPack(path, argc, argv, pack))
+		return EXIT_FAILURE;
+	namespace fs = std::filesystem;
+	SizeType written = 0, failed = 0, hidden = 0;
+	for (const auto& e : pack.GetEntries())
+	{
+		if (e.flags & Pack::ENTRY_HIDDEN)
+		{
+			hidden++;
+			continue;
+		}
+		const fs::path relative = fs::u8path(e.path).lexically_normal();
+		if (relative.is_absolute() || (!relative.empty() && *relative.begin() == ".."))
+		{
+			std::fprintf(stderr, "skipped %s: outside the folder\n", e.path.c_str());
+			failed++;
+			continue;
+		}
+		List<char> data;
+		const fs::path target = fs::u8path(folder) / relative;
+		std::error_code ec;
+		fs::create_directories(target.parent_path(), ec);
+		std::ofstream out(target, std::ios::binary | std::ios::trunc);
+		if (!pack.ReadEntry(e, data) || !out || (!data.empty() && !out.write(data.data(), static_cast<std::streamsize>(data.size()))))
+		{
+			std::fprintf(stderr, "failed %s\n", e.path.c_str());
+			failed++;
+			continue;
+		}
+		written++;
+	}
+	std::printf("%zu files written to %s%s%s\n", written, folder.c_str(),
+		hidden ? (", " + std::to_string(hidden) + " hidden entries (secrets) left out").c_str() : "",
+		failed ? (", " + std::to_string(failed) + " failed").c_str() : "");
+	return failed ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
 int Runtime::Launch(int argc, char** argv)
 {
 	Log::InstallCrashHandler();
 	for (int i = 1; i < argc; i++)
+	{
 		if (String(argv[i]) == "--pak-list")
 			return ListPack(argc, argv);
+		if (String(argv[i]) == "--pak-extract")
+			return ExtractPack(argc, argv);
+	}
 	// GauntletEditor <path/Name.project> opens a project; with none, the start screen picks one
 	// and the editor starts again on it.
 	s_project = FindProjectArgument(argc, argv);

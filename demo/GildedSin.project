@@ -17,6 +17,7 @@
         "Input Map": "[assets]/Input/dungeon.inputmap",
         "Main Scene": "[assets]/main.scene",
         "Package Exclude": "*.fbx;*.png",
+        "Project Id": "298c887c-8b9f-40a1-a8de-153b2944d2fd",
         "Render Pipeline": "ForwardPipeline",
         "Title": "Gilded Sin",
         "UI Font": "[assets]/Fonts/DroidSerif-Bold.ttf"

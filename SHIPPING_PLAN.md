@@ -209,6 +209,18 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   Gilded Sin: 204 MB of assets in a 23 MB pack (animations 123 → 15 MB, meshes 25 → 5 MB), 16 s
   cold, 1–3 s from the cache; the packed game loads as fast as loose files.
   Not covered yet: the CMake `--component game` install still ships loose assets.
+- **Step 3, secrets and encryption: done.** Monocypher 4.0.2 (submodule). Packs seal every blob
+  (path as associated data) and the table of contents; the header's key check tells a missing key
+  from a wrong one. The pack key is the secret `Pack.Key`, made on the first encrypted package; the
+  packager writes it, masked, into the copied player's key slot (a 16-byte marker found exactly
+  once) and the player reads it at start. Secrets: names in the "Secrets" project setting, values
+  from `GAUNTLET_SECRET_<NAME>` or the per-user store (`%APPDATA%/Gauntlet Editor/secrets/<Project
+  Id>.json`, DPAPI on Windows, mode 600 on Linux); Settings > Secrets edits them without showing
+  them. They ship as a hidden, encrypted pack entry; `Secrets::Get` (C++ only, not in Wren) reads
+  only that in a packaged game. Packaging refuses missing secrets and secrets in an unencrypted
+  pack. `--pak-extract`; pack tools take `--key`, the env var or the project. A packaged game whose
+  packs won't open says so and exits. Gilded Sin packs encrypted (same 23 MB) and runs.
+  Not done: the hardened per-game player (3b); signing a keyed player has to happen after packaging.
 
 ## Decisions
 

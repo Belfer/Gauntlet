@@ -1,5 +1,7 @@
 #include "gauntlet/runtime/runtime.hpp"
 
+#include <SDL.h>
+
 #include <gauntlet/engine/core/benchmark.hpp>
 #include <gauntlet/engine/core/memory.hpp>
 #include <gauntlet/engine/core/log.hpp>
@@ -147,6 +149,15 @@ bool Runtime::Initialize()
 	File::Initialize();
 	if (!File::IsPackaged() && !File::SetProject(s_project))
 		return false;
+	// A packaged game whose packs didn't open (another game's player, or a damaged download) has
+	// nothing to play: say so instead of showing an empty window.
+	if (File::IsPackaged() && !File::HasMounts() && !File::Exists(File::GetExecutableDir() + "/assets"))
+	{
+		const char* message = "The game's data can't be opened: it's damaged, or it belongs to another build of the game. Download the game again.";
+		GAUNTLET_LOGE("{}", message);
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Can't start", message, nullptr);
+		return false;
+	}
 	Data::Initialize();
 	Data::Declare<String>("Main Scene", "[assets]/main.scene", DataTarget::GAME, "The scene the game starts in.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));

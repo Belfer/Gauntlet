@@ -20,12 +20,16 @@
 #include <gauntlet/framework/gameobject.hpp>
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/pack_writer.hpp"
+#include "gauntlet/editor/core/packager.hpp"
+#include <gauntlet/engine/core/asset_id.hpp>
 #include <gauntlet/engine/core/pack.hpp>
+#include <gauntlet/engine/core/secrets.hpp>
 #include <gauntlet/engine/modules/script.hpp>
 #include <gauntlet/runtime/runtime.hpp>
 
 #include <cereal/archives/json.hpp>
 #include <filesystem>
+#include <cstring>
 #include <fstream>
 #include <sstream>
 
@@ -802,7 +806,7 @@ namespace
 
 		auto pack = std::make_shared<PackMount>();
 		String error;
-		Check(pack->Open(packPath, &error), "open it" + (error.empty() ? String() : ": " + error));
+		Check(pack->Open(packPath, Pack::Key(), &error), "open it" + (error.empty() ? String() : ": " + error));
 		const auto entry = [&](const String& path) -> const Pack::Entry*
 		{
 			for (const auto& e : pack->GetEntries())
@@ -868,8 +872,134 @@ namespace
 		{
 			PackMount junk;
 			String why;
-			Check(!junk.Open(packPath, &why) && !why.empty(), "a file that isn't a pack is refused");
+			Check(!junk.Open(packPath, Pack::Key(), &why) && !why.empty(), "a file that isn't a pack is refused");
 		}
+	}
+
+	// Encrypted packs, the player's key slot, hidden entries and the secrets store.
+	void TestEncryption()
+	{
+		GAUNTLET_LOGI("Encryption and secrets");
+		const Pack::Key key = Pack::Key::Generate();
+		const Pack::Key other = Pack::Key::Generate();
+		Check(key.valid && Pack::Key::FromHex(key.ToHex()).valid && std::memcmp(Pack::Key::FromHex(key.ToHex()).bytes, key.bytes, 32) == 0
+			&& !Pack::Key::FromHex("abc").valid && key.Check() != other.Check(), "keys round trip through hex and have distinct checks");
+
+		List<char> data = { 'h', 'e', 'l', 'l', 'o' };
+		List<char> sealed = data;
+		Pack::Seal(key, "a.txt", sealed);
+		List<char> copy = sealed;
+		Check(sealed.size() == data.size() + Pack::SEAL_OVERHEAD && Pack::Unseal(key, "a.txt", copy) && copy == data, "seal and unseal");
+		copy = sealed;
+		Check(!Pack::Unseal(other, "a.txt", copy), "the wrong key fails");
+		copy = sealed;
+		Check(!Pack::Unseal(key, "b.txt", copy), "another entry's path fails (blobs can't be swapped)");
+		copy = sealed;
+		copy.back() ^= 1;
+		Check(!Pack::Unseal(key, "a.txt", copy), "a changed byte fails");
+		List<char> again = data;
+		Pack::Seal(key, "a.txt", again);
+		Check(again != sealed, "sealing twice gives different bytes (fresh nonce)");
+
+		// The key slot, in a fake executable with the marker the real slot has.
+		const Pack::Key none = Pack::PlayerKey();
+		Check(!none.valid, "the editor's own slot holds no key");
+		{
+			List<char> exe(4096, 'x');
+			const u8 marker[16] = { 0xC7, 0x3A, 'G', 'K', 'e', 'y', 'S', 'l', 'o', 't', 0x91, 0x5E, 0x02, 0xD4, 0x6B, 0xA8 };
+			std::memcpy(exe.data() + 1000, marker, 16);
+			std::fill(exe.begin() + 1016, exe.begin() + 1080, '\0');
+			Check(!Pack::ReadKeySlot(exe).valid, "an unwritten slot has no key");
+			Check(Pack::WriteKeySlot(exe, key), "write a key into the slot");
+			const Pack::Key back = Pack::ReadKeySlot(exe);
+			Check(back.valid && std::memcmp(back.bytes, key.bytes, 32) == 0, "read it back");
+			bool plain = false;
+			for (size_t i = 0; i + 32 <= exe.size(); i++)
+				plain = plain || std::memcmp(exe.data() + i, key.bytes, 32) == 0;
+			Check(!plain, "the key isn't stored as plain bytes");
+			std::memcpy(exe.data() + 3000, marker, 16);
+			Check(!Pack::WriteKeySlot(exe, key), "two markers: refused");
+		}
+		{
+			// The built player, if it's next to the editor: exactly one slot.
+			const String player = Packager::GetGameExecutable();
+			std::ifstream in(fs::u8path(player), std::ios::binary);
+			if (in)
+			{
+				List<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				List<char> keyed = bytes;
+				Check(Pack::WriteKeySlot(keyed, key) && keyed.size() == bytes.size(), "the built player has one key slot");
+			}
+		}
+
+		// An encrypted pack with a hidden entry.
+		const fs::path dir = Full(ROOT) / "crypt";
+		std::error_code ec;
+		fs::create_directories(dir, ec);
+		{
+			std::ofstream out(dir / "a.json", std::ios::binary);
+			for (int i = 0; i < 200; i++) out << "{\"x\": " << i << "}\n";
+		}
+		List<PackInput> inputs = { { "Docs/a.json", (dir / "a.json").u8string() } };
+		PackInput secret;
+		secret.relative = Pack::SECRETS_ENTRY;
+		const String json = Secrets::ToJson({ { "EOS.ClientSecret", "s3cr3t" } });
+		secret.data.assign(json.begin(), json.end());
+		secret.hidden = true;
+		inputs.push_back(secret);
+		PackWriteOptions options;
+		options.level = 3;
+		options.key = key;
+		PackWriteResult result;
+		const String packPath = (dir / "crypt.gpak").u8string();
+		Check(PackWriter::Write(packPath, inputs, options, result), "write an encrypted pack");
+		{
+			std::ifstream in(fs::u8path(packPath), std::ios::binary);
+			const String bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+			Check(bytes.find("Docs/a.json") == String::npos && bytes.find("s3cr3t") == String::npos, "no file name or secret shows in its bytes");
+		}
+		{
+			PackMount noKey, wrongKey;
+			String why;
+			Check(!noKey.Open(packPath, Pack::Key(), &why) && why.find("no key") != String::npos, "without a key it won't open");
+			Check(!wrongKey.Open(packPath, other, &why) && why.find("another key") != String::npos, "with another key it says so");
+		}
+		auto pack = std::make_shared<PackMount>();
+		String error;
+		Check(pack->Open(packPath, key, &error) && pack->IsEncrypted(), "with its key it opens" + (error.empty() ? String() : ": " + error));
+		bool verified = true;
+		for (const auto& e : pack->GetEntries())
+			verified = verified && pack->Verify(e);
+		Check(verified, "every blob decrypts and matches its hash");
+		const String root = "[selftestcrypt]";
+		File::Mount(root, pack);
+		File::SetLooseFiles(root, false);
+		List<FileHandle> listed;
+		File::ListFiles(root, listed);
+		Check(File::ReadTextFile(root + "/Docs/a.json").size() > 100 && !File::Exists(root + "/secrets") && listed.size() == 1, "files read through the mount; the hidden entry isn't a file");
+		List<char> shipped;
+		Check(pack->ReadHidden(Pack::SECRETS_ENTRY, shipped) && String(shipped.begin(), shipped.end()) == json, "the engine reads the hidden entry");
+		File::Unmount(pack.get());
+		File::SetLooseFiles(root, true);
+
+		// The per-user store, under a throwaway project id.
+		const String savedId = Secrets::GetProjectId();
+		const String testId = "selftest-" + AssetId::Generate().ToString();
+		Secrets::SetProjectId(testId);
+		String value;
+		Check(Secrets::Set("Test.Value", "abc 123") && Secrets::Get("Test.Value", value) && value == "abc 123" && Secrets::Source("Test.Value") == "this user", "a value saves in this user's store");
+		{
+			std::ifstream in(fs::u8path(Secrets::StorePath()), std::ios::binary);
+			const String bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+			Check(!bytes.empty() && bytes.find("abc 123") == String::npos && bytes.find("Test.Value") == String::npos, "the store file doesn't show it");
+		}
+		Secrets::Reload();
+		Check(Secrets::Get("Test.Value", value) && value == "abc 123", "and reads back from the file");
+		Check(Secrets::Remove("Test.Value") && !Secrets::Get("Test.Value", value), "remove it");
+		Check(Secrets::EnvironmentName("EOS.ClientId") == "GAUNTLET_SECRET_EOS_CLIENTID", "environment names");
+		Check(Secrets::ParseNames(" A.b ; c,,A.b ") == List<String>{ "A.b", "c" }, "declared names parse");
+		fs::remove(fs::u8path(Secrets::StorePath()), ec);
+		Secrets::SetProjectId(savedId);
 	}
 
 	// The read layer: mounts searched before the disk, so the same loaders read packs.
@@ -1015,6 +1145,7 @@ bool RunAssetSelfTest()
 	TestAnimatorAndPlacedObjects();
 	TestMounts();
 	TestPacks();
+	TestEncryption();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

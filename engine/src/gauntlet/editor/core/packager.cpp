@@ -2,7 +2,9 @@
 #include "gauntlet/editor/core/pack_writer.hpp"
 
 #include <gauntlet/engine/core/asset_header.hpp>
+#include <gauntlet/engine/core/asset_id.hpp>
 #include <gauntlet/engine/core/asset_registry.hpp>
+#include <gauntlet/engine/core/secrets.hpp>
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/log.hpp>
@@ -12,6 +14,7 @@
 #include <atomic>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <thread>
 
@@ -118,8 +121,29 @@ namespace
 #endif
 	}
 
+	// Writes the pack key into the copied player's key slot.
+	bool PatchKeySlot(const fs::path& exe, const Pack::Key& key, String& error)
+	{
+		List<char> bytes;
+		{
+			std::ifstream in(exe, std::ios::binary | std::ios::ate);
+			if (!in)
+				return error = "can't read the copied player", false;
+			bytes.resize(static_cast<size_t>(in.tellg()));
+			in.seekg(0);
+			in.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+		}
+		if (!Pack::WriteKeySlot(bytes, key))
+			return error = "the player has no key slot (it's older than encrypted packs): build it again", false;
+		std::ofstream out(exe, std::ios::binary | std::ios::trunc);
+		if (!out || !out.write(bytes.data(), static_cast<std::streamsize>(bytes.size())))
+			return error = "can't write the copied player", false;
+		return true;
+	}
+
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
-		String assetsDir, String projectFile, String registryFile, String cacheDir)
+		String assetsDir, String projectFile, String registryFile, String cacheDir,
+		Pack::Key key, String secretsJson)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -198,8 +222,17 @@ namespace
 		if (options.pack)
 		{
 			fs::create_directories(packageDir / "paks", ec);
+			if (!secretsJson.empty())
+			{
+				PackInput secrets;
+				secrets.relative = Pack::SECRETS_ENTRY;
+				secrets.data.assign(secretsJson.begin(), secretsJson.end());
+				secrets.hidden = true;
+				packed.push_back(std::move(secrets));
+			}
 			PackWriteOptions packOptions;
 			packOptions.cacheDir = cacheDir;
+			packOptions.key = key;
 			packOptions.progress = [&](float progress, const String& status)
 			{
 				SetStatus(status);
@@ -220,6 +253,14 @@ namespace
 				return fail("Could not copy '" + Generic(copy.from) + "': " + ec.message());
 			bytes += fs::file_size(copy.to, ec);
 			s_progress = (options.pack ? 0.85f : 0.0f) + copyShare * (float)(i + 1) / (float)copies.size();
+		}
+
+		if (key.valid)
+		{
+			SetStatus("Writing the key into the player");
+			String error;
+			if (!PatchKeySlot(packageDir / ExecutableName(title), key, error))
+				return fail("Could not key the player: " + error);
 		}
 
 		String zipPath;
@@ -246,7 +287,7 @@ namespace
 			s_zipPath = zipPath;
 			const auto mb = [](u64 b) { return std::to_string((b + (1 << 19)) >> 20); };
 			if (options.pack)
-				s_status = std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
+				s_status = String(key.valid ? "encrypted, " : "") + std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
 					+ " MB (" + std::to_string(packResult.cached) + " from the cook cache), " + mb(bytes) + " MB of program files"
 					+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
 			else
@@ -256,6 +297,19 @@ namespace
 		s_progress = 1.0f;
 		s_state = PackageState::DONE;
 	}
+}
+
+bool Packager::EnsureProjectId()
+{
+	String& id = Data::GetString("Project Id", "", DataTarget::GAME);
+	if (id.empty())
+	{
+		id = AssetId::Generate().ToString();
+		Data::Save(DataTarget::GAME);
+		GAUNTLET_LOGI("The project's id is now {} (names its secrets store)", id);
+	}
+	Secrets::SetProjectId(id);
+	return !id.empty();
 }
 
 String Packager::GetGameExecutable()
@@ -312,6 +366,71 @@ bool Packager::Start(const PackageOptions& options)
 	// The package ships the .project file as it is on disk, so write any setting edits first.
 	Data::Save(DataTarget::GAME);
 
+	// Encryption and secrets, settled here so a missing value stops packaging before it starts.
+	Pack::Key key;
+	String secretsJson;
+	const bool encrypt = options.pack && Data::GetBool("Package Encrypt", true, DataTarget::GAME);
+	const List<String> names = Secrets::ParseNames(Data::GetString("Secrets", "", DataTarget::GAME));
+	if (!names.empty() && !encrypt)
+	{
+		SetStatus("The project has secrets (" + std::to_string(names.size()) + "), and they ship only in an encrypted pack: turn on Package Encrypt, and Pack assets.");
+		s_state = PackageState::FAILED;
+		return false;
+	}
+	if (encrypt)
+	{
+		String hex;
+		if (Secrets::Get(Secrets::PACK_KEY, hex))
+		{
+			key = Pack::Key::FromHex(hex);
+			if (!key.valid)
+			{
+				SetStatus("The pack key (" + Secrets::Source(Secrets::PACK_KEY) + ") isn't 64 hex digits.");
+				s_state = PackageState::FAILED;
+				return false;
+			}
+		}
+		else
+		{
+			// The first encrypted package: the project gets a key, kept in this user's store.
+			if (!EnsureProjectId())
+			{
+				SetStatus("Could not give the project an id for its secrets.");
+				s_state = PackageState::FAILED;
+				return false;
+			}
+			key = Pack::Key::Generate();
+			if (!Secrets::Set(Secrets::PACK_KEY, key.ToHex()))
+			{
+				SetStatus("Could not save the new pack key in " + Secrets::StorePath());
+				s_state = PackageState::FAILED;
+				return false;
+			}
+			GAUNTLET_LOGI("Made the project's pack key, kept in {} (Settings > Secrets). Packages that patch this one need the same key.", Secrets::StorePath());
+		}
+
+		List<std::pair<String, String>> values;
+		String missing;
+		for (const auto& name : names)
+		{
+			String value;
+			if (name == Secrets::PACK_KEY)
+				continue;	// in the player's key slot, never shipped as a secret
+			if (Secrets::Get(name, value))
+				values.emplace_back(name, value);
+			else
+				missing += (missing.empty() ? "" : ", ") + name + " (or " + Secrets::EnvironmentName(name) + ")";
+		}
+		if (!missing.empty())
+		{
+			SetStatus("Secrets without a value: " + missing + ". Set them in Settings > Secrets.");
+			s_state = PackageState::FAILED;
+			return false;
+		}
+		if (!values.empty())
+			secretsJson = Secrets::ToJson(values);
+	}
+
 	// The asset registry lives on this thread, so write the package's copy of it now.
 	const String registryFile = (std::filesystem::temp_directory_path() / "gauntlet_package_registry.json").string();
 	if (!AssetRegistry::WritePackageRegistry(registryFile))
@@ -324,7 +443,8 @@ bool Packager::Start(const PackageOptions& options)
 	SetStatus("Starting");
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, gameExe, title, excludes,
-		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache");
+		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache",
+		key, std::move(secretsJson));
 	return true;
 }
 

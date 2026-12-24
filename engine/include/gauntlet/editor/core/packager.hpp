@@ -41,4 +41,7 @@ public:
 	// The game's file name in the package: its title without spaces, e.g. GildedSin.exe.
 	static String GetPackagedExecutableName();
 	static bool IsDebugBuild();
+	// Gives the project a "Project Id" setting if it has none (it names the per-user secrets
+	// store) and points Secrets at it. False if it couldn't.
+	static bool EnsureProjectId();
 };

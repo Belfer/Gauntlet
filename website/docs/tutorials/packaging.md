@@ -16,6 +16,7 @@ Packaging puts the player, your project file and your assets into one folder tha
    | Output folder | Where the package goes. It starts as the project's `package/` folder. |
    | Leave out | Asset files to leave out, separated by `;`. It starts as `*.fbx;*.png`. |
    | Pack assets | Compresses the assets into `paks/base.gpak` (on by default). Off copies them as loose files into `assets/`, which is handy for checking what a package holds. |
+   | Encrypt | Encrypts the pack (on by default). See [encryption](#encryption) below. Saved in the project settings. |
    | Also make a .zip | Zips the package as well. |
 
    The panel shows the folder it will make, and the zip.
@@ -57,11 +58,36 @@ With **Pack assets** off there is an `assets/` folder in place of `paks/`.
 
 Compressing takes the most time, so the compressed blobs are kept in the project's `user/cook_cache/` folder, keyed by each file's contents. Packaging again only compresses the files that changed: Gilded Sin packages in about 15 seconds the first time and a few seconds after. The folder can be deleted at any time.
 
-To see what a pack holds, and check that every file in it is intact:
+To see what a pack holds, and check that every file in it is intact, or to unpack it for debugging:
 
 ```sh
-GauntletEditor --pak-list path/to/MyGame/paks/base.gpak --verify
+GauntletEditor --pak-list path/to/MyGame/paks/base.gpak --verify "path/to/My Game.project"
+GauntletEditor --pak-extract path/to/MyGame/paks/base.gpak path/to/folder "path/to/My Game.project"
 ```
+
+An encrypted pack needs its key: give the project (its stored key), `--key <64 hex digits>`, or set `GAUNTLET_SECRET_PACK_KEY`. Extracting leaves the secrets out.
+
+### Encryption
+
+With **Encrypt** on, every file in the pack and the list of their names are encrypted (XChaCha20-Poly1305) with the project's **pack key**, and the key is written into the packaged player. The pack can't be opened with archive tools, a file that was changed fails to load, and a pack only opens in the player it was packaged with.
+
+The first time you package with Encrypt on, the editor makes a random pack key and keeps it for you in Settings > Secrets (below). Keep it if you'll patch a released game: a patch has to use the same key.
+
+:::note What encryption doesn't do
+Any key a game needs to run is inside the game. Encryption stops casual copying of your assets and makes tampering show, but someone determined can still get at them. Never put anything in a game that must stay secret from its players, such as server credentials.
+:::
+
+### Secrets
+
+Some values a game needs must not be in its repository: online service credentials, such as an Epic Online Services client id and secret, and the pack key.
+
+1. List the names your game needs in the **Secrets** project setting, separated by `;`: `EOS.ClientId; EOS.ClientSecret`. Only the names are saved in the `.project` file.
+2. Open **Settings > Secrets**, type each value and press Enter. Values are kept for you alone, outside the project, in `%APPDATA%\Gauntlet Editor\secrets\` (encrypted with your Windows account) or `~/.local/share/Gauntlet Editor/secrets/` on Linux. They're never shown again; a value can be replaced or forgotten.
+3. On a build server, set environment variables instead: `GAUNTLET_SECRET_` and the name in capitals, with `_` for anything that isn't a letter or digit (`GAUNTLET_SECRET_EOS_CLIENTID`, `GAUNTLET_SECRET_PACK_KEY`). They win over stored values.
+
+Packaging puts the secrets in the encrypted pack, as an entry that no script and no file read can open; packaging stops if a declared secret has no value, or if the pack isn't encrypted. The engine reads them with `Secrets::Get` in C++. They aren't available to Wren scripts, on purpose.
+
+The project's **Project Id** setting, made the first time a secret is saved, names the store. It isn't secret.
 
 ### Leaving files out
 
@@ -77,7 +103,7 @@ On Windows, the zip is made with `tar.exe`, which comes with Windows 10 and late
 
 ## Running a packaged game
 
-Double-click the executable. The player looks next to itself: when it finds a `paks/` or `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**. It reads every `.gpak` in `paks/`; with both folders, files in a pack come first.
+Double-click the executable. The player looks next to itself: when it finds a `paks/` or `assets/` folder and exactly one `.project` file, it plays that, starting in the project's **Main Scene**. It reads every `.gpak` in `paks/`; with both folders, files in a pack come first. If its packs can't be opened (damaged, or made for another build of the game), it says so and stops.
 
 The packaged game keeps its own files per user, never in its folder:
 

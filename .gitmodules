@@ -60,3 +60,6 @@
 [submodule "engine/extern/zstd"]
 	path = engine/extern/zstd
 	url = https://github.com/facebook/zstd.git
+[submodule "engine/extern/monocypher"]
+	path = engine/extern/monocypher
+	url = https://github.com/LoupVaillant/Monocypher.git

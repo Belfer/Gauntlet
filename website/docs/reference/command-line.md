@@ -7,7 +7,8 @@ sidebar_label: Command line
 
 ```sh
 GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose]] [--resave <scene>...] [--migrate-assets]
-GauntletEditor --pak-list <file.gpak> [--verify]
+GauntletEditor --pak-list <file.gpak> [--verify] [<project> | --key <hex>]
+GauntletEditor --pak-extract <file.gpak> <folder> [<project> | --key <hex>]
 ```
 
 | Argument | |
@@ -17,7 +18,9 @@ GauntletEditor --pak-list <file.gpak> [--verify]
 | `--package <folder>` | Packages the project into `<folder>`, as File > Package Game does, then exits. It doesn't open a window or need a graphics driver. |
 | `--no-zip` | With `--package`: leave the package as a folder, without the zip. |
 | `--loose` | With `--package`: copy the assets as files into `assets/` instead of packing them into `paks/base.gpak`. |
-| `--pak-list <file.gpak>` | Lists what a pack holds (codec, size, compressed size, path) and its totals, then exits. Needs no project. `--verify` also checks every file against its hash and exits with 1 if any is damaged. |
+| `--pak-list <file.gpak>` | Lists what a pack holds (codec, size, compressed size, path) and its totals, then exits. `--verify` also checks every file against its hash and exits with 1 if any is damaged. |
+| `--pak-extract <file.gpak> <folder>` | Writes a pack's files into a folder, then exits. The secrets aren't written. |
+| `<project>` or `--key <hex>` | With `--pak-list` or `--pak-extract`: the key of an encrypted pack, from the project's stored pack key or given as 64 hex digits. `GAUNTLET_SECRET_PACK_KEY` works too. |
 | `--resave <scene>...` | Loads each scene and saves it again, then exits. Scenes are given as asset paths such as `[assets]/main.scene`. Saving refreshes each object's `bounds` and `colliderBounds` in the file. |
 | `--migrate-assets` | Converts a project from before asset ids, as File > Convert to asset ids... does, then exits. See [asset ids](../guides/assets-and-materials.md#asset-ids). |
 | `--capture <file.png>` | Saves a picture of the editor after a few frames, then exits. `--scene <scene>` opens another scene for this run, `--object <name>` selects an object in it, `--inspect <asset>` selects an asset and `--open <asset>` opens one in the Asset Editor. |

@@ -61,6 +61,7 @@ void PackageView::Present(bool& show)
 	String& outputDir = Data::GetString("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR);
 	bool& zip = Data::GetBool("Package Zip", true, DataTarget::EDITOR);
 	bool& pack = Data::GetBool("Package Pack Assets", true, DataTarget::EDITOR);
+	bool& encrypt = Data::GetBool("Package Encrypt", true, DataTarget::GAME);
 
 	ImGui::BeginDisabled(running);
 	ImGui::PushItemWidth(360);
@@ -72,6 +73,14 @@ void PackageView::Present(bool& show)
 	ImGui::Checkbox("Pack assets", &pack);
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 		ImGui::SetTooltip("Compress the assets into paks/base.gpak (each file on its own, so loading reads only what it needs).\nOff: copy them as loose files into assets/, for debugging a package.\nCompressed files are kept in the project's user/cook_cache, so packaging again only redoes what changed.");
+	ImGui::BeginDisabled(!pack);
+	ImGui::Indent();
+	if (ImGui::Checkbox("Encrypt", &encrypt))
+		Data::Save(DataTarget::GAME);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Encrypt the pack with the project's pack key, and write the key into the packaged player.\nKeeps the assets out of archive tools and makes changed files fail to load; it doesn't stop someone determined.\nThe key and the game's secrets are in Settings > Secrets. Saved in the project settings.");
+	ImGui::Unindent();
+	ImGui::EndDisabled();
 	ImGui::Checkbox("Also make a .zip", &zip);
 	ImGui::EndDisabled();
 

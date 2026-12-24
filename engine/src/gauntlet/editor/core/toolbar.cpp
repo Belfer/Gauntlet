@@ -289,6 +289,9 @@ void Toolbar::Initialize()
 	Data::Declare<String>("Package Exclude", "*.fbx;*.png", DataTarget::GAME, "Asset files left out of packages, separated by ';' (source files the game doesn't load).");
 	Data::Declare<String>("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR, "Where File > Package game writes the package.");
 	Data::Declare<bool>("Package Zip", true, DataTarget::EDITOR, "Whether File > Package game also zips the package.");
+	Data::Declare<bool>("Package Pack Assets", true, DataTarget::EDITOR, "Whether File > Package game compresses the assets into paks/base.gpak (off: loose files in assets/).");
+	Data::Declare<bool>("Package Encrypt", true, DataTarget::GAME, "Encrypt the game's pack, with the project's pack key (Settings > Secrets). Secrets ship only in an encrypted pack.");
+	Data::Declare<String>("Secrets", "", DataTarget::GAME, "Names of the secrets the game needs, separated by ';' (such as EOS.ClientId; EOS.ClientSecret). Their values are set in Settings > Secrets, per user, and never saved in the project.");
 
 	ui_scale = Data::GetFloat("Toolbar UI Scale", 1.0f, DataTarget::EDITOR);
 

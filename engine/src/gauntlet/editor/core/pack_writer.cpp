@@ -75,7 +75,9 @@ namespace
 	void MakeBlob(const PackInput& input, const PackWriteOptions& options, Blob& blob)
 	{
 		List<char> raw;
-		if (!ReadAll(fs::u8path(input.source), raw))
+		if (input.source.empty())
+			raw = input.data;
+		else if (!ReadAll(fs::u8path(input.source), raw))
 		{
 			blob.error = "can't read " + input.source;
 			return;
@@ -91,8 +93,10 @@ namespace
 		}
 
 		// The cache holds the zstd frame, or an empty ".raw" marker when zstd didn't help.
-		const fs::path cacheBase = options.cacheDir.empty() ? fs::path() : fs::u8path(options.cacheDir) / CacheName(blob.hash, options.level);
-		if (!options.cacheDir.empty())
+		// Inline data (the secrets) never goes in the cache.
+		const bool useCache = !options.cacheDir.empty() && !input.source.empty();
+		const fs::path cacheBase = useCache ? fs::u8path(options.cacheDir) / CacheName(blob.hash, options.level) : fs::path();
+		if (useCache)
 		{
 			std::error_code ec;
 			if (fs::exists(cacheBase.string() + ".raw", ec))
@@ -125,7 +129,7 @@ namespace
 			blob.stored = std::move(raw);
 		}
 
-		if (!options.cacheDir.empty())
+		if (useCache)
 		{
 			if (helps)
 				WriteAll(cacheBase.string() + ".zst", blob.stored.data(), blob.stored.size());
@@ -164,7 +168,7 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 			if (options.progress)
 			{
 				std::lock_guard<std::mutex> lock(progressMutex);
-				options.progress(static_cast<float>(finished) / static_cast<float>(std::max<SizeType>(1, inputs.size())), "Cooking " + inputs[i].relative);
+				options.progress(static_cast<float>(finished) / static_cast<float>(std::max<SizeType>(1, inputs.size())), "Cooking " + (inputs[i].hidden ? String("(hidden)") : inputs[i].relative));
 			}
 		}
 	};
@@ -214,18 +218,24 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 	for (const SizeType i : order)
 	{
 		align();
-		const Blob& blob = blobs[i];
+		Blob& blob = blobs[i];
+		const String& path = inputs[i].relative;
+		u8 flags = inputs[i].hidden ? Pack::ENTRY_HIDDEN : 0;
+		if (options.key.valid)
+		{
+			Pack::Seal(options.key, path, blob.stored);
+			flags |= Pack::ENTRY_ENCRYPTED;
+		}
 		const u64 at = offset;
 		write(blob.stored.data(), blob.stored.size());
 
-		const String& path = inputs[i].relative;
 		Pack::PutU16(toc, static_cast<u16>(path.size()));
 		toc.insert(toc.end(), path.begin(), path.end());
 		Pack::PutU64(toc, at);
 		Pack::PutU64(toc, blob.stored.size());
 		Pack::PutU64(toc, blob.rawSize);
 		toc.push_back(static_cast<char>(blob.codec));
-		toc.push_back(0);	// flags
+		toc.push_back(static_cast<char>(flags));
 		Pack::PutU16(toc, 0);
 		Pack::PutU64(toc, blob.hash);
 
@@ -243,18 +253,21 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 		result.error = "can't compress the table of contents";
 		return false;
 	}
-	write(tocFrame.data(), tocSize);
+	tocFrame.resize(tocSize);
+	if (options.key.valid)
+		Pack::Seal(options.key, "gpak-toc", tocFrame);
+	write(tocFrame.data(), tocFrame.size());
 
 	header.clear();
 	header.insert(header.end(), Pack::MAGIC, Pack::MAGIC + 4);
 	Pack::PutU32(header, Pack::FORMAT);
-	Pack::PutU32(header, 0);	// flags
+	Pack::PutU32(header, options.key.valid ? Pack::FLAG_ENCRYPTED : 0);
 	Pack::PutU32(header, static_cast<u32>(inputs.size()));
 	Pack::PutU64(header, tocOffset);
-	Pack::PutU64(header, tocSize);
+	Pack::PutU64(header, tocFrame.size());
 	Pack::PutU64(header, toc.size());
 	Pack::PutU32(header, static_cast<u32>(Pack::Codec::ZSTD));
-	Pack::PutU32(header, 0);
+	Pack::PutU32(header, options.key.valid ? options.key.Check() : 0);
 	out.seekp(0);
 	out.write(header.data(), static_cast<std::streamsize>(header.size()));
 	out.close();

@@ -14,13 +14,16 @@
 struct PackInput
 {
 	String relative;	// path in the pack, e.g. Models/Rogue.mesh
-	String source;		// file on disk
+	String source;		// file on disk; empty when data holds the bytes
+	List<char> data;	// the bytes, when there's no source file (the shipped secrets)
+	bool hidden = false;	// Pack::ENTRY_HIDDEN: not a file the game can open
 };
 
 struct PackWriteOptions
 {
 	int level = 19;		// zstd level
 	String cacheDir;	// empty: no cook cache
+	Pack::Key key;		// valid: encrypt every blob and the table of contents
 	std::function<void(float progress, const String& status)> progress;	// called from worker threads
 };
 

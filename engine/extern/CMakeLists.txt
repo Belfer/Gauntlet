@@ -31,6 +31,12 @@ target_include_directories (zstd PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib)
 target_compile_definitions (zstd PRIVATE ZSTD_DISABLE_ASM)
 set_target_properties (zstd PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# Monocypher 4.0.2: XChaCha20-Poly1305 for encrypted packs and BLAKE2b for key checks. One portable
+# C file (big-endian PS3 included).
+add_library (monocypher STATIC "monocypher/src/monocypher.c")
+target_include_directories (monocypher PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/monocypher/src)
+set_target_properties (monocypher PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # FMT lib
 #set(FMT_MODULE ON)
 

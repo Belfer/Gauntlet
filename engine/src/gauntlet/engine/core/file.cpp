@@ -1,5 +1,6 @@
 #include "gauntlet/engine/core/file.hpp"
 #include "gauntlet/engine/core/pack.hpp"
+#include "gauntlet/engine/core/secrets.hpp"
 #include <cstring>
 
 #include "gauntlet/engine/core/macros.hpp"
@@ -177,6 +178,8 @@ void File::Initialize()
 				s_wildcards["[assets]"] = exeDir + "/assets";	// no folder: everything comes from the packs
 			if (packed)
 				MountPacks(exeDir + "/paks", "[assets]");
+			else
+				Secrets::SetShipped("{}");	// a packaged game never reads the environment or a store
 			if (!loose)
 				SetLooseFiles("[assets]", false);
 		}
@@ -203,6 +206,7 @@ bool File::SetProject(const String& projectFile)
 	const String dir = Generic(file.parent_path().lexically_normal().u8string());
 	AddWildcard("[project]", dir);
 	AddWildcard("[assets]", dir + "/assets");
+	Secrets::SetProject(s_projectFile);
 	return true;
 }
 
@@ -579,19 +583,29 @@ int File::MountPacks(const String& folder, const String& root)
 		return aBase != bBase ? aBase : a < b;
 	});
 
+	// Encrypted packs open with the key the packager wrote into this player.
+	const Pack::Key key = Pack::PlayerKey();
 	int mounted = 0;
+	String secrets;
 	for (const auto& path : packs)
 	{
 		auto pack = std::make_shared<PackMount>();
 		String error;
-		if (!pack->Open(path, &error))
+		if (!pack->Open(path, key, &error))
 		{
 			GAUNTLET_LOGE("Pack not mounted: {}", error);
 			continue;
 		}
-		GAUNTLET_LOGI("Mounted {} ({} files) on {}", path, pack->GetEntries().size(), root);
+		GAUNTLET_LOGI("Mounted {} ({} files{}) on {}", path, pack->GetEntries().size(), pack->IsEncrypted() ? ", encrypted" : "", root);
+		// The secrets of the highest pack that has them.
+		List<char> data;
+		if (pack->ReadHidden(Pack::SECRETS_ENTRY, data))
+			secrets.assign(data.begin(), data.end());
 		Mount(root, std::move(pack), mounted++);
 	}
+	// A packaged game reads secrets only from its packs, never the environment or a store.
+	Secrets::SetShipped(secrets.empty() ? String("{}") : secrets);
+	std::fill(secrets.begin(), secrets.end(), '\0');
 	return mounted;
 }
 

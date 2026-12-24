@@ -70,6 +70,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/engine/core/ecs.cpp"
 	"src/gauntlet/engine/core/file.cpp"
 	"src/gauntlet/engine/core/pack.cpp"
+	"src/gauntlet/engine/core/secrets.cpp"
 	"src/gauntlet/engine/core/input.cpp"
 	"src/gauntlet/engine/core/input_map.cpp"
 	"src/gauntlet/engine/core/json.cpp"
@@ -125,7 +126,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/placed_objects.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal yyjson zstd fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
+set (GAUNTLET_LIBS ctti wnaabi cereal yyjson zstd monocypher fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"
