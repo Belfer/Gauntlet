@@ -4,8 +4,9 @@
 #include <cmath>
 #include <cstring>
 
-// [newest frame u32][frame count u8][action count u8], then each frame from the newest back:
-// [player count u8], each [slot u8][aim x f32][aim y f32][a strength byte per action].
+// [newest frame u32][frame count u8][action count u8][name count u8][each name: length u8, bytes],
+// then each frame from the newest back: [player count u8], each [slot u8][vector count u8]
+// [each vector: name index u8, x f32, y f32, z f32][a strength byte per action].
 
 namespace
 {
@@ -29,9 +30,40 @@ namespace
 		return s > 0.0f ? static_cast<u8>(std::max(1.0f, std::round(s * 255.0f))) : 0;
 	}
 
-	u32 FrameSize(const List<PlayerInputFrame>& players, u32 actions)
+	int IndexOf(const List<String>& names, const String& name)
 	{
-		return 1 + static_cast<u32>(players.size()) * (9 + actions);
+		for (SizeType i = 0; i < names.size(); ++i)
+			if (names[i] == name)
+				return static_cast<int>(i);
+		return -1;
+	}
+
+	String TableName(const String& name)
+	{
+		return name.substr(0, InputStreamWriter::MaxNameLength);
+	}
+
+	// The vectors of a player that go in a message with this name table, by their index in it.
+	List<std::pair<u8, const PlayerVector*>> VectorsToSend(const PlayerInputFrame& p, const List<String>& names)
+	{
+		List<std::pair<u8, const PlayerVector*>> out;
+		for (const auto& v : p.vectors)
+		{
+			if (static_cast<int>(out.size()) >= InputStreamWriter::MaxVectors)
+				break;
+			const int index = IndexOf(names, TableName(v.name));
+			if (index >= 0)
+				out.emplace_back(static_cast<u8>(index), &v);
+		}
+		return out;
+	}
+
+	u32 FrameSize(const List<PlayerInputFrame>& players, u32 actions, const List<String>& names)
+	{
+		u32 size = 1;
+		for (const auto& p : players)
+			size += 2 + actions + 13 * static_cast<u32>(VectorsToSend(p, names).size());
+		return size;
 	}
 
 	struct Reader
@@ -74,17 +106,31 @@ List<u8> InputStreamWriter::Write(const List<PlayerInputFrame>& players, u32 max
 		actions = std::max<u32>(actions, static_cast<u32>(p.strengths.size()));
 	actions = std::min<u32>(actions, 255);
 
+	// The vector names of every frame that may go, newest first.
+	List<String> names;
+	for (const auto& [frame, ps] : m_history)
+		for (const auto& p : ps)
+			for (const auto& v : p.vectors)
+			{
+				const String name = TableName(v.name);
+				if (static_cast<int>(names.size()) < MaxNames && IndexOf(names, name) < 0)
+					names.push_back(name);
+			}
+
 	// As many frames as fit, newest first; older frames with another action count are left out.
-	u32 size = 6;
+	u32 size = 7;
+	for (const auto& name : names)
+		size += 1 + static_cast<u32>(name.size());
 	u8 count = 0;
 	for (const auto& [frame, ps] : m_history)
 	{
 		bool sameActions = true;
 		for (const auto& p : ps)
 			sameActions &= p.strengths.size() == actions || p.strengths.empty();
-		if (!sameActions || size + FrameSize(ps, actions) > maxSize)
+		const u32 frameSize = FrameSize(ps, actions, names);
+		if (!sameActions || size + frameSize > maxSize)
 			break;
-		size += FrameSize(ps, actions);
+		size += frameSize;
 		++count;
 	}
 
@@ -93,6 +139,12 @@ List<u8> InputStreamWriter::Write(const List<PlayerInputFrame>& players, u32 max
 	PutU32(out, m_frame);
 	out.push_back(count);
 	out.push_back(static_cast<u8>(actions));
+	out.push_back(static_cast<u8>(names.size()));
+	for (const auto& name : names)
+	{
+		out.push_back(static_cast<u8>(name.size()));
+		out.insert(out.end(), name.begin(), name.end());
+	}
 	for (u8 i = 0; i < count; ++i)
 	{
 		const auto& ps = m_history[i].second;
@@ -100,8 +152,15 @@ List<u8> InputStreamWriter::Write(const List<PlayerInputFrame>& players, u32 max
 		for (const auto& p : ps)
 		{
 			out.push_back(p.slot);
-			PutF32(out, p.aimX);
-			PutF32(out, p.aimY);
+			const auto vectors = VectorsToSend(p, names);
+			out.push_back(static_cast<u8>(vectors.size()));
+			for (const auto& [index, v] : vectors)
+			{
+				out.push_back(index);
+				PutF32(out, v->x);
+				PutF32(out, v->y);
+				PutF32(out, v->z);
+			}
 			for (u32 a = 0; a < actions; ++a)
 				out.push_back(a < p.strengths.size() ? ToByte(p.strengths[a]) : 0);
 		}
@@ -130,6 +189,16 @@ bool InputStreamReader::Read(u32 sender, const u8* data, u32 size, const std::fu
 	const u32 newest = r.U32();
 	const u8 count = r.U8();
 	const u8 actions = r.U8();
+	const u8 nameCount = r.U8();
+	List<String> names(nameCount);
+	for (u8 i = 0; i < nameCount && r.ok; ++i)
+	{
+		const u8 length = r.U8();
+		if (!r.Has(length))
+			break;
+		names[i].assign(reinterpret_cast<const char*>(data + r.pos), length);
+		r.pos += length;
+	}
 	if (!r.ok || count == 0)
 		return r.ok;
 
@@ -148,9 +217,23 @@ bool InputStreamReader::Read(u32 sender, const u8* data, u32 size, const std::fu
 		{
 			PlayerInputFrame p;
 			p.slot = r.U8();
-			p.aimX = r.F32();
-			p.aimY = r.F32();
-			if (!r.Has(actions))
+			const u8 vectors = r.U8();
+			for (u8 k = 0; k < vectors && r.ok; ++k)
+			{
+				const u8 index = r.U8();
+				PlayerVector v;
+				v.x = r.F32();
+				v.y = r.F32();
+				v.z = r.F32();
+				if (index >= names.size())
+				{
+					r.ok = false; // names a vector the table doesn't have
+					break;
+				}
+				v.name = names[index];
+				p.vectors.push_back(std::move(v));
+			}
+			if (!r.ok || !r.Has(actions))
 				break;
 			p.strengths.resize(actions);
 			for (u8 a = 0; a < actions; ++a)
@@ -187,8 +270,14 @@ bool InputStreamReader::Read(u32 sender, const u8* data, u32 size, const std::fu
 					s.pressedSince[a] = 1;
 				s.strengths[a] = p.strengths[a];
 			}
-			s.aimX = p.aimX;
-			s.aimY = p.aimY;
+			for (const auto& v : p.vectors)
+			{
+				auto it = std::find_if(s.vectors.begin(), s.vectors.end(), [&](const PlayerVector& have) { return have.name == v.name; });
+				if (it != s.vectors.end())
+					*it = v;
+				else if (static_cast<int>(s.vectors.size()) < InputStreamWriter::MaxNames)
+					s.vectors.push_back(v);
+			}
 			s.known = true;
 		}
 	}

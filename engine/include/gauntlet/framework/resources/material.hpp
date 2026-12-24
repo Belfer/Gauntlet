@@ -56,6 +56,9 @@ public:
 	// The same shader as a fullscreen pass: no vertex input (the vertex shader uses gl_VertexID),
 	// no depth test, no culling. Built on first use.
 	GraphicsHandle GetBlitPipeline() const;
+	// The same fullscreen pass behind what was drawn: tested against the depth buffer, not written
+	// to it (RenderContext::DrawSky). Built on first use.
+	GraphicsHandle GetSkyPipeline() const;
 	// The same pipeline drawing many objects in one call (see Shader::GetInstancedVertex). Built on
 	// first use; invalid when the shader can't be instanced.
 	GraphicsHandle GetInstancedPipeline() const;
@@ -82,6 +85,7 @@ private:
 	GraphicsHandle m_pipeline = INVALID_GRAPHICS_HANDLE;
 	GraphicsHandle m_resources = INVALID_GRAPHICS_HANDLE;
 	mutable GraphicsHandle m_blitPipeline = INVALID_GRAPHICS_HANDLE;
+	mutable GraphicsHandle m_skyPipeline = INVALID_GRAPHICS_HANDLE;
 	mutable GraphicsHandle m_instancedPipeline = INVALID_GRAPHICS_HANDLE;
 	mutable bool m_instancedTried = false;
 

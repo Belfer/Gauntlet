@@ -89,6 +89,6 @@ Keyboard keys for `Input.getKey` and `Input.getKeyOnce`, mouse buttons for `Inpu
 
 ## Screen
 
-The window: the size the game is drawn at (in the editor, the Game panel), VSync, fullscreen, and quitting. All members are static.
+The window: the size the game is drawn at (in the editor, the Game panel), VSync, fullscreen, the mouse cursor, and quitting. All members are static.
 
 <!-- api Screen -->

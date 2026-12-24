@@ -1,6 +1,7 @@
 #include "gauntlet/framework/systems/ui.hpp"
 #include <gauntlet/engine/core/profiler.hpp>
 
+#include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/containers/list.hpp>
@@ -11,12 +12,12 @@
 #include <fstream>
 #include <iterator>
 
+#include <ui_default_font.h>
+
 #define STB_RECT_PACK_IMPLEMENTATION
 #include <stb_rect_pack.h>
 #define STB_TRUETYPE_IMPLEMENTATION
 #include <stb_truetype.h>
-
-static const char* FONT_PATH = "[assets]/Fonts/DroidSerif-Bold.ttf";
 
 static constexpr i32 ATLAS_SIZE = 1024;
 // With icon fonts registered the atlas grows to make room for them.
@@ -171,14 +172,24 @@ static bool PackAtlas(const List<u8>& ttf, i32 size, List<u8>& alpha)
     return ok;
 }
 
+// The project's "UI Font", or the engine's own (Droid Sans Bold, compiled in) when it names
+// none or the file can't be read.
+static void ReadTextFont(List<u8>& ttf)
+{
+    const String& path = Data::GetString("UI Font", "", DataTarget::GAME);
+    if (!path.empty())
+    {
+        if (ReadFile(path, ttf))
+            return;
+        GAUNTLET_LOGE("UI font not found: {} (using the engine's)", path);
+    }
+    ttf.assign(ui_default_font_data, ui_default_font_data + ui_default_font_size);
+}
+
 static void BakeFont()
 {
     List<u8> ttf;
-    if (!ReadFile(FONT_PATH, ttf))
-    {
-        GAUNTLET_LOGE("UI font not found: {}", FONT_PATH);
-        return;
-    }
+    ReadTextFont(ttf);
 
     List<u8> alpha;
     g_ui->atlasSize = s_iconFonts.empty() ? ATLAS_SIZE : ATLAS_SIZE_ICONS;
@@ -209,6 +220,7 @@ static void BakeFont()
 
 void UI::Initialize()
 {
+    Data::Declare<String>("UI Font", "", DataTarget::GAME, "The TrueType font of the game's UI text (UI.text), e.g. [assets]/Fonts/MyFont.ttf. Empty: the engine's own (Droid Sans Bold).");
     g_ui = new UIState();
     BakeFont();
 

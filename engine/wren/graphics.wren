@@ -226,7 +226,7 @@ class RenderContext {
     foreign static setTarget(texture)
     /// Clears the target to `color` (`Vec4`), and its depth too if `depth` is `true`.
     foreign static clear(color, depth)
-    /// Clears the target to the scene's background colour, and clears depth.
+    /// Clears the target to the project's **Background Color** setting, and clears depth.
     foreign static clearBackground()
 
     //! Drawing
@@ -238,8 +238,8 @@ class RenderContext {
     foreign static setupCamera()
     /// Draws the mesh renderers in `queue` (a `RenderQueue` value) whose `layers` share a bit with `layerMask`. `material` is `null` to draw each with its own material, or a `Material` to draw them all with.
     foreign static drawRenderers(queue, layerMask, material)
-    /// Draws the sky.
-    foreign static drawSky()
+    /// Draws a sky with `material` (a `Material`) behind what is already drawn: its shader covers the screen from `gl_VertexID` at the far plane (`z` just under `w`), is tested against the scene's depth and doesn't write it. It can read the camera from `ConstantBuffer` (`inverse(ViewProjMtx)` gives each pixel's view direction). Call it after the opaque geometry.
+    foreign static drawSky(material)
     /// Draws the particles.
     foreign static drawParticles()
     /// Draws debug lines.

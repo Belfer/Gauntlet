@@ -10,11 +10,15 @@
         "Window Height": 720,
         "Window Width": 1280
     },
+    "uint": {
+        "Background Color": 471474175
+    },
     "string": {
         "Input Map": "[assets]/Input/dungeon.inputmap",
         "Main Scene": "[assets]/main.scene",
         "Package Exclude": "*.fbx;*.png",
         "Render Pipeline": "ForwardPipeline",
-        "Title": "Gilded Sin"
+        "Title": "Gilded Sin",
+        "UI Font": "[assets]/Fonts/DroidSerif-Bold.ttf"
     }
 }

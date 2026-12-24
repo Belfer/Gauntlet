@@ -282,7 +282,8 @@ namespace
 				in.pressedSince[k] = 0;
 			}
 			InputMap::SetRemoteInput(i, strengths, pressed);
-			Players::SetAim(i, Vec2(in.aimX, in.aimY));
+			for (const auto& v : in.vectors)
+				Players::SetVector(i, v.name, Vec3(v.x, v.y, v.z));
 		}
 		InputMap::UpdateRemote();
 	}
@@ -306,9 +307,8 @@ namespace
 			if (device != InputDevice::NONE)
 				for (size_t k = 0; k < order.size(); ++k)
 					f.strengths[k] = InputMap::GetActionStrength(actions[order[k]].name, device);
-			const Vec2 aim = Players::GetAim(i);
-			f.aimX = aim.x;
-			f.aimY = aim.y;
+			for (const auto& [name, value] : Players::GetVectors(i))
+				f.vectors.push_back(PlayerVector { name, value.x, value.y, value.z });
 			frames.push_back(std::move(f));
 		}
 		if (frames.empty())

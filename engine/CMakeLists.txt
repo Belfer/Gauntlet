@@ -52,6 +52,11 @@ include (GamepadDb)
 add_library (gamepad_db STATIC)
 gauntlet_embed_gamepad_db (gamepad_db "${CMAKE_CURRENT_SOURCE_DIR}/extern/SDL_GameControllerDB/gamecontrollerdb.txt")
 
+# The UI's text font when the project names none ("UI Font"), compiled in.
+include (EmbedBinary)
+add_library (ui_default_font STATIC)
+gauntlet_embed_binary (ui_default_font "${CMAKE_CURRENT_SOURCE_DIR}/extern/free-fonts/Droid/Droid Sans/TTF/DroidSans-Bold.ttf" ui_default_font)
+
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # Setup common engine sources
@@ -119,7 +124,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/placed_objects.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal yyjson fmt glm ImWren::Debugger imgui file_embed gamepad_db)
+set (GAUNTLET_LIBS ctti wnaabi cereal yyjson fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"

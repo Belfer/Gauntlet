@@ -29,9 +29,8 @@ public:
 	void EndPreview();
 
 	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count, u32 instances = 1);
-	// Opaque geometry, then the sky, then blended materials and particles.
+	// Opaque geometry; then blended materials and particles.
 	void DrawCommands();
-	void DrawSky(const Vec3& cameraPos, const Mat4& viewProjMtx);
 	void DrawTransparent(const Mat4& viewMtx, const Mat4& viewProjMtx);
 
 	// Renders torch shadow maps for the lights nearest viewPos. Call after
@@ -51,9 +50,6 @@ public:
 	void EndShadows(bool soft);
 
 	void BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight);
-
-	// Background colour used by every view; matches the fog colour of the lit shaders.
-	static const f32* GetClearColor();
 
 	// Renders one camera with the project's render pipeline ("Render Pipeline" in the game
 	// settings, a Wren class extending RenderPipeline), or the built-in one if there is none.

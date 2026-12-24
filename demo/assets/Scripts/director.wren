@@ -24,6 +24,7 @@ import "camera" for ThirdPersonCamera
 // Everything here is drawn with the engine's UI layer, not ImGui.
 class Director {
     static init() {
+        Screen.cursor = "hidden" // the game draws its own reticle and menu pointer
         // The game opens on the title screen; later runs start on the hero picker.
         __state = GameState.hero == null ? "title" : "fadeIn"
         __menu = "title"

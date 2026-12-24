@@ -3,6 +3,8 @@
 #include "gauntlet/engine/core/type.hpp"
 
 // TODO: remove this class
+ENUM(CursorMode, NORMAL, HIDDEN, DISABLED, CAPTURED);
+
 class Screen
 {
 public:
@@ -19,9 +21,14 @@ public:
 	// A script asked to quit: the game closes, the editor stops playing.
 	static void RequestQuit();
 	static bool ConsumeQuitRequest();
-};
 
-ENUM(CursorMode, NORMAL, HIDDEN, DISABLED, CAPTURED);
+	// The mouse cursor the game wants while it runs: NORMAL (the system's arrow, the default),
+	// HIDDEN (the game draws its own), DISABLED (hidden, and the mouse moves without running out
+	// of room: mouse look) or CAPTURED (shown, kept inside the window). The game's own window
+	// takes it at once; the editor's Game panel follows it while the game has the mouse.
+	static void SetCursorMode(CursorMode mode);
+	static CursorMode GetCursorMode();
+};
 
 class Window
 {

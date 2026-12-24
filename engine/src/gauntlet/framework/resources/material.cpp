@@ -111,6 +111,32 @@ GraphicsHandle Material::GetBlitPipeline() const
     return m_blitPipeline;
 }
 
+GraphicsHandle Material::GetSkyPipeline() const
+{
+    if (m_skyPipeline != INVALID_GRAPHICS_HANDLE || !m_shader)
+        return m_skyPipeline;
+
+    const auto& shaderData = m_shader.GetData();
+    if (shaderData.GetVertex() == INVALID_GRAPHICS_HANDLE || shaderData.GetPixel() == INVALID_GRAPHICS_HANDLE)
+        return INVALID_GRAPHICS_HANDLE;
+
+    PipelineInfo pipelineInfo;
+    pipelineInfo.numRenderTargets = 1;
+    pipelineInfo.renderTargetFormats[0] = Graphics::GetColorBufferFormat();
+    pipelineInfo.depthStencilFormat = Graphics::GetDepthBufferFormat();
+    pipelineInfo.topology = PipelineTopology::TRIANGLES;
+    pipelineInfo.faceCull = PipelineFaceCull::NONE;
+    pipelineInfo.depthEnable = true;
+    pipelineInfo.depthWrite = false;
+    pipelineInfo.blendEnable = shaderData.IsBlended();
+    pipelineInfo.blend = shaderData.GetBlend();
+    pipelineInfo.numElements = 0;
+    pipelineInfo.vertShader = shaderData.GetVertex();
+    pipelineInfo.pixelShader = shaderData.GetPixel();
+    m_skyPipeline = Graphics::CreatePipeline(pipelineInfo);
+    return m_skyPipeline;
+}
+
 // The vertex layout of every mesh (Mesh's vertex buffer).
 static const LayoutElement MESH_LAYOUT[] =
 {
@@ -173,6 +199,11 @@ void Material::BuildPipeline()
     {
         Graphics::DestroyPipeline(m_blitPipeline);
         m_blitPipeline = INVALID_GRAPHICS_HANDLE;
+    }
+    if (m_skyPipeline != INVALID_GRAPHICS_HANDLE)
+    {
+        Graphics::DestroyPipeline(m_skyPipeline);
+        m_skyPipeline = INVALID_GRAPHICS_HANDLE;
     }
 
     if (m_pipeline != INVALID_GRAPHICS_HANDLE)
@@ -263,6 +294,8 @@ void Resource<Material>::Unload(const Material& data)
 {
     Graphics::DestroyPipeline(data.m_pipeline);
     Graphics::DestroyPipeline(data.m_blitPipeline);
+    if (data.m_skyPipeline != INVALID_GRAPHICS_HANDLE)
+        Graphics::DestroyPipeline(data.m_skyPipeline);
     if (data.m_instancedPipeline != INVALID_GRAPHICS_HANDLE)
         Graphics::DestroyPipeline(data.m_instancedPipeline);
     Graphics::DestroyResourceBinding(data.m_resources);

@@ -110,10 +110,13 @@ static void DrawGame(const ImVec2& size, bool playing, bool paused, bool focused
 	}
 
 	const bool active = playing && !paused && focused && g_captured;
-	if (active)
-	{
-		// The game draws its own aim reticle
+	// The cursor the game asked for (Screen.cursor). Mouse look (DISABLED) can't be relative inside
+	// a panel: it is hidden and kept in the panel, like HIDDEN.
+	const CursorMode cursor = Screen::GetCursorMode();
+	if (active && (cursor == CursorMode::HIDDEN || cursor == CursorMode::DISABLED))
 		ImGui::SetMouseCursor(ImGuiMouseCursor_None);
+	if (active && cursor != CursorMode::NORMAL)
+	{
 		Window::SetMouseRect((int)(pos.x - origin.x), (int)(pos.y - origin.y), (int)size.x, (int)size.y);
 		g_confined = true;
 	}
@@ -179,6 +182,7 @@ void GameView::SetMaximized(bool maximized)
 void GameView::OnStop()
 {
 	g_maximized = false;
+	Screen::SetCursorMode(CursorMode::NORMAL); // the next run starts with the default again
 	Release();
 	Input::ClearViewport();
 	g_hasFrame = false;

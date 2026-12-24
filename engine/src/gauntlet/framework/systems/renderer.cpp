@@ -206,91 +206,6 @@ void main()
 }
 )";
 
-// Procedural night sky, seen above the roofless dungeon. Drawn after opaque geometry
-// at the far plane so it only fills pixels nothing else covered.
-struct SkyData
-{
-    Mat4 invViewProj = Mat4::Identity();
-    Vec4 cameraPos = Vec4(0, 0, 0, 0); // w: time (s)
-};
-
-static const char* SKY_VERTEX_SRC = R"(
-layout (std140) uniform SkyBuffer
-{
-    mat4 InvViewProj;
-    vec4 CameraPos;
-};
-
-out vec3 Frag_Dir; // w is 1, so this interpolates linearly in screen space
-
-void main()
-{
-    // One triangle that covers the screen.
-    vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
-    gl_Position = vec4(pos, 0.99999, 1.0);
-
-    vec4 far = InvViewProj * vec4(pos, 1.0, 1.0);
-    Frag_Dir = far.xyz / far.w - CameraPos.xyz;
-}
-)";
-
-static const char* SKY_PIXEL_SRC = R"(
-layout (std140) uniform SkyBuffer
-{
-    mat4 InvViewProj;
-    vec4 CameraPos;
-};
-
-in vec3 Frag_Dir;
-
-layout (location = 0) out vec4 Out_Color;
-
-// Matches the clear colour, so the horizon melts into the fog of distant walls.
-const vec3 HORIZON = vec3(0.110, 0.100, 0.120);
-const vec3 ZENITH  = vec3(0.020, 0.028, 0.070);
-const vec3 MOON_DIR = normalize(vec3(-0.45, 0.55, 0.70));
-
-float Hash(vec3 p)
-{
-    p = fract(p * 0.3183099 + 0.1);
-    p *= 17.0;
-    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-
-void main()
-{
-    vec3 dir = normalize(Frag_Dir);
-    float up = clamp(dir.y, 0.0, 1.0);
-
-    vec3 color = mix(HORIZON, ZENITH, pow(up, 0.6));
-
-    // A faint violet band low in the sky.
-    color += vec3(0.05, 0.02, 0.08) * exp(-abs(dir.y - 0.12) * 9.0);
-
-    // Stars: one candidate per cell, soft dot, slow twinkle.
-    vec3 cell = floor(dir * 140.0);
-    float h = Hash(cell);
-    if (h > 0.985)
-    {
-        vec3 center = (cell + 0.5 + (vec3(Hash(cell + 1.7), Hash(cell + 3.1), Hash(cell + 5.3)) - 0.5) * 0.6) / 140.0;
-        float d = length(dir - normalize(center)) * 140.0;
-        float twinkle = 0.6 + 0.4 * sin(CameraPos.w * (1.0 + h * 3.0) + h * 40.0);
-        color += vec3(0.85, 0.85, 1.0) * smoothstep(0.35, 0.0, d) * twinkle * smoothstep(0.0, 0.25, up);
-    }
-
-    // Moon disc and glow.
-    float m = dot(dir, MOON_DIR);
-    color += vec3(0.90, 0.88, 0.80) * smoothstep(0.9988, 0.9993, m);
-    color += vec3(0.20, 0.22, 0.32) * pow(max(m, 0.0), 64.0) * 0.6;
-
-    Out_Color = vec4(DisplayToHdr(color), 1.0);
-}
-)";
-
-// Background colour, kept in step with FOG_COLOR in the lit shaders so distant
-// geometry fades into it.
-static const f32 CLEAR_COLOR[] = { 0.11f, 0.10f, 0.12f, 1.0f };
-
 struct LightData
 {
     u32 type = 0;
@@ -434,12 +349,6 @@ public:
     GraphicsHandle shadowPipeline = INVALID_GRAPHICS_HANDLE;
     GraphicsHandle shadowSkinnedPipeline = INVALID_GRAPHICS_HANDLE;
 
-    // Sky
-    GraphicsHandle skyShaders[2] = { INVALID_GRAPHICS_HANDLE, INVALID_GRAPHICS_HANDLE };
-    GraphicsHandle skyPipeline = INVALID_GRAPHICS_HANDLE;
-    GraphicsHandle skyBuffer = INVALID_GRAPHICS_HANDLE;
-    GraphicsHandle skyResources = INVALID_GRAPHICS_HANDLE;
-
     List<ViewData> views;
     List<LightData> lights;
     List<u32> lightShadowIgnore; // per light, MeshRenderer layers that cast no shadow from it
@@ -526,6 +435,7 @@ static GraphicsHandle CreateShadowPipeline(GraphicsHandle vertShader, GraphicsHa
 void Renderer::Initialize()
 {
     Data::Declare<String>("Render Pipeline", "", DataTarget::GAME, "The Wren RenderPipeline class that draws each frame. Empty: the built-in forward renderer.");
+    Data::Declare<unsigned>("Background Color", 0x1A1A1AFFu, DataTarget::GAME, "The colour every view is cleared to before the scene is drawn (RenderContext.clearBackground()). A sky drawn by the render pipeline covers it.");
 
     m_impl = new Renderer::Impl();
 
@@ -631,42 +541,6 @@ void Renderer::Initialize()
         Graphics::BindResource(m_impl->shadowResources, "ShadowInstances", m_impl->shadowInstanceArena);
     }
 
-    // Sky
-    {
-        ShaderInfo info;
-        info.shaderType = ShaderType::VERTEX;
-        info.source = SKY_VERTEX_SRC;
-        m_impl->skyShaders[0] = Graphics::CreateShader(info);
-        info.shaderType = ShaderType::PIXEL;
-        const String skyPixelSrc = String(DISPLAY_TO_HDR_GLSL) + SKY_PIXEL_SRC;
-        info.source = skyPixelSrc.c_str();
-        m_impl->skyShaders[1] = Graphics::CreateShader(info);
-
-        PipelineInfo pipelineInfo;
-        pipelineInfo.numRenderTargets = 1;
-        pipelineInfo.renderTargetFormats[0] = Graphics::GetColorBufferFormat();
-        pipelineInfo.depthStencilFormat = Graphics::GetDepthBufferFormat();
-        pipelineInfo.topology = PipelineTopology::TRIANGLES;
-        pipelineInfo.faceCull = PipelineFaceCull::NONE;
-        pipelineInfo.depthEnable = true;
-        pipelineInfo.depthWrite = false;
-        pipelineInfo.vertShader = m_impl->skyShaders[0];
-        pipelineInfo.pixelShader = m_impl->skyShaders[1];
-        m_impl->skyPipeline = Graphics::CreatePipeline(pipelineInfo);
-
-        m_impl->skyBuffer = CreateUniformBuffer();
-
-        ResourceBindingElement resourceElems[] =
-        {
-            ResourceBindingElement { ShaderType::VERTEX, "SkyBuffer", 1, ResourceBindingType::UNIFORM_BUFFER, ResourceBindingAccess::STATIC }
-        };
-        ResourceBindingInfo resourceBindingInfo;
-        resourceBindingInfo.resources = resourceElems;
-        resourceBindingInfo.numResources = 1;
-        m_impl->skyResources = Graphics::CreateResourceBinding(resourceBindingInfo);
-        Graphics::BindResource(m_impl->skyResources, "SkyBuffer", m_impl->skyBuffer);
-    }
-
     Particles::Initialize();
     UI::Initialize();
 }
@@ -698,12 +572,6 @@ void Renderer::Shutdown()
 
     Graphics::DestroyResourceBinding(m_impl->resources);
     Graphics::DestroyResourceBinding(m_impl->shadowResources);
-
-    Graphics::DestroyPipeline(m_impl->skyPipeline);
-    Graphics::DestroyShader(m_impl->skyShaders[0]);
-    Graphics::DestroyShader(m_impl->skyShaders[1]);
-    Graphics::DestroyBuffer(m_impl->skyBuffer);
-    Graphics::DestroyResourceBinding(m_impl->skyResources);
 
     RenderContext::Shutdown();
     UI::Shutdown();
@@ -1260,18 +1128,6 @@ GraphicsHandle Renderer::GetMaterialBuffer() const
     return m_impl->materialBuffer;
 }
 
-void Renderer::DrawSky(const Vec3& cameraPos, const Mat4& viewProjMtx)
-{
-    SkyData sky;
-    sky.invViewProj = viewProjMtx.Inverse();
-    sky.cameraPos = Vec4(cameraPos.x, cameraPos.y, cameraPos.z, Time::GetTime());
-    Graphics::UpdateBuffer(m_impl->skyBuffer, BufferData(&sky, sizeof(SkyData)));
-
-    Graphics::SetPipeline(m_impl->skyPipeline);
-    Graphics::CommitResources(m_impl->skyPipeline, m_impl->skyResources);
-    Graphics::Draw(DrawAttribs(3));
-}
-
 void Renderer::DrawTransparent(const Mat4& viewMtx, const Mat4& viewProjMtx)
 {
     DrawCommandList(true);
@@ -1520,11 +1376,6 @@ void Renderer::EndShadows(bool soft)
     Graphics::UpdateBuffer(m_impl->shadowBuffer, BufferData(&m_impl->shadowData, sizeof(ShadowData)));
 }
 
-const f32* Renderer::GetClearColor()
-{
-    return CLEAR_COLOR;
-}
-
 void Renderer::BindConstants(const Mat4& viewMtx, const Mat4& projMtx, const Mat4& viewProjMtx, f32 viewportWidth, f32 viewportHeight)
 {
     ConstantData constants;
@@ -1601,7 +1452,6 @@ void main()
     RenderContext::ClearBackground();
     RenderContext::SetupCamera();
     RenderContext::DrawRenderers(RenderQueue::GEOMETRY, ~0u, nullptr);
-    RenderContext::DrawSky();
     RenderContext::DrawRenderers(RenderQueue::TRANSLUCENT, ~0u, nullptr);
     RenderContext::DrawParticles();
     RenderContext::DrawGizmos();
@@ -1968,10 +1818,18 @@ void RenderContext::Clear(const Vec4& color, bool depth)
         Graphics::ClearDepthStencil(INVALID_GRAPHICS_HANDLE, GraphicsClearFlags::DEPTH, 1.0f, 0);
 }
 
+Vec4 RenderContext::GetBackgroundColor()
+{
+    // Packed 0xRRGGBBAA, as the editor's colour fields store it.
+    const u32 c = Data::GetUInt("Background Color", 0x1A1A1AFFu, DataTarget::GAME);
+    return Vec4(((c >> 24) & 0xFF) / 255.0f, ((c >> 16) & 0xFF) / 255.0f, ((c >> 8) & 0xFF) / 255.0f, (c & 0xFF) / 255.0f);
+}
+
 void RenderContext::ClearBackground()
 {
     PROFILE_SECTION("Clear");
-    const Vec3 hdr = DisplayToHdr(Vec3(CLEAR_COLOR[0], CLEAR_COLOR[1], CLEAR_COLOR[2]));
+    const Vec4 color = GetBackgroundColor();
+    const Vec3 hdr = DisplayToHdr(Vec3(color.x, color.y, color.z));
     Clear(Vec4(hdr.x, hdr.y, hdr.z, 1.0f), true);
 }
 
@@ -2029,11 +1887,29 @@ void RenderContext::DrawRenderers(RenderQueue queue, u32 layerMask, const Materi
         s_renderer->DrawRenderers(queue, layerMask, overrideMaterial);
 }
 
-void RenderContext::DrawSky()
+void RenderContext::DrawSky(const Material& material)
 {
     PROFILE_SECTION("Sky");
-    if (s_renderer)
-        s_renderer->DrawSky(s_view.position, s_view.viewProjMtx);
+    if (!s_renderer)
+        return;
+
+    const GraphicsHandle pipeline = material.GetSkyPipeline();
+    if (pipeline == INVALID_GRAPHICS_HANDLE)
+        return;
+
+    // Into the current target, tested against the depth of what was drawn there.
+    BindTarget(s_currentTarget, true);
+    material.BindTextures();
+
+    MaterialData params;
+    material.Pack(params.params);
+    Graphics::UpdateBuffer(s_renderer->GetMaterialBuffer(), BufferData(&params, sizeof(MaterialData)));
+
+    Graphics::SetPipeline(pipeline);
+    Graphics::CommitResources(pipeline, s_renderer->GetGlobalResources());
+    if (material.GetResources() != INVALID_GRAPHICS_HANDLE)
+        Graphics::CommitResources(pipeline, material.GetResources());
+    Graphics::Draw(DrawAttribs(3));
 }
 
 void RenderContext::DrawParticles()

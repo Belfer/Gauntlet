@@ -65,8 +65,10 @@ public:
 	// INVALID_GRAPHICS_HANDLE: the camera's own target. Also sets the viewport.
 	static void SetTarget(GraphicsHandle target);
 	static void Clear(const Vec4& color, bool depth);
-	// Clears to the scene's background colour, in the linear HDR space the lit shaders write.
+	// Clears to the project's "Background Color" (and depth), in the linear HDR space the lit shaders write.
 	static void ClearBackground();
+	// The "Background Color" setting, as the display colour it is (0..1).
+	static Vec4 GetBackgroundColor();
 
 	// Torch shadow maps for the nearest lights (at most 4; 0 turns them off), each cube face
 	// faceSize pixels square (128 to 1024), with soft (PCF) or hard edges.
@@ -81,7 +83,10 @@ public:
 	static void SetupCamera();
 	// Mesh renderers whose layers share a bit with layerMask; overrideMaterial replaces their materials.
 	static void DrawRenderers(RenderQueue queue, u32 layerMask, const Material* overrideMaterial);
-	static void DrawSky();
+	// A sky: the material's shader drawn on one screen-covering triangle (its vertex shader places it
+	// from gl_VertexID, at the far plane) behind what is already in the current target, tested
+	// against its depth and not written to it. It reads the camera from ConstantBuffer.
+	static void DrawSky(const Material& material);
 	static void DrawParticles();
 	static void DrawGizmos();
 

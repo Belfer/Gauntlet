@@ -350,7 +350,8 @@ About 4–5 weeks.
       (`network/input_stream.hpp`, tested by `gauntlet_input_stream_tests`); the host keeps the
       newest and remembers presses between its frames, so taps aren't lost. A remote player's device
       is `InputDevice::Remote(slot)` (-16 - slot): the per-player queries read what their machine sent.
-      `Player.aim` (a Vec2 the game sets on the player's machine), `Player.ownerDevice` (their device
+      `Player.aim` (a Vec2 the game sets on the player's machine; since replaced by named vectors,
+      `Player.setVector(name, v)` / `Player.vector(name)`), `Player.ownerDevice` (their device
       at home: `usesKeyboardMouse` / `usesGamepad` use it), `Input.isRemote(device)`
 - [x] Phase 1, step 4: RPCs, network ids, authority, the transform stream and the Wren `network`
       module. A scene file's objects get netIds 1..N when it loads, with a hash of the scene so RPCs
@@ -378,7 +379,7 @@ About 4–5 weeks.
       (15 a second); the host's effects, sounds and toasts play on clients; purses and belts follow
       5 times a second. Monsters, crossbow bolts and spells made during play are spawned on clients
       by file (`Online.spawned`, `Online.shot`) and removed with the host's. A mouse player's aim goes
-      with their input (`Player.aim`). The host ending the game, or losing it, sends clients to the
+      with their input (now the player's `"aim"` vector). The host ending the game, or losing it, sends clients to the
       title. Engine: `Key.period`, and a bare `#!rpc` (no parentheses) now counts.
 - [x] Phase 1, step 5, second part: the world on clients. Coins, potions and keys are thrown on
       clients as on the host and go when a hero takes them there. Chests (and their curse), levers,

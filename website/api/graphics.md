@@ -63,7 +63,7 @@ The base class for a render pipeline. Extend it, then put the class's name in th
 
 ## RenderContext
 
-What a pipeline can do for the camera it's drawing. All members are static; the `context` argument of `render` is this class, so you can write `context.drawSky()`.
+What a pipeline can do for the camera it's drawing. All members are static; the `context` argument of `render` is this class, so you can write `context.drawSky(material)`.
 
 Render textures are numbers. `null` means the camera's own target. Scenes render into linear HDR, so a pipeline should end with a pass that tonemaps into the camera's target.
 

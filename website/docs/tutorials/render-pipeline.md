@@ -20,12 +20,13 @@ context.setTarget(hdr)
 context.clearBackground()
 context.setupCamera()
 context.drawRenderers(RenderQueue.geometry, 0xFFFFFFFF, null)
-context.drawSky()
 context.drawRenderers(RenderQueue.translucent, 0xFFFFFFFF, null)
 context.drawParticles()
 context.drawGizmos()
 context.blit(hdr, null, tonemap)
 ```
+
+`clearBackground()` clears to the project setting **Background Color**. The built-in pipeline draws no sky: what nothing covers stays that colour. A pipeline of your own can draw one with `context.drawSky(material)` after the opaque geometry (see [A sky](#a-sky)).
 
 The scene is drawn into an HDR render texture, in linear colour. The last step, `blit`, runs a full-screen shader that tonemaps that texture into the camera's own target (`null`). Your pipeline has to end the same way, or the picture will look washed out and too bright.
 
@@ -116,7 +117,6 @@ class GradedPipeline is RenderPipeline {
         context.clearBackground()
         context.setupCamera()
         context.drawRenderers(RenderQueue.geometry, 0xFFFFFFFF, null)
-        context.drawSky()
         context.drawRenderers(RenderQueue.translucent, 0xFFFFFFFF, null)
         context.drawParticles()
         context.drawGizmos()
@@ -129,9 +129,9 @@ class GradedPipeline is RenderPipeline {
 Things to know:
 
 - The class needs a `construct new()` with no arguments. Make materials there, not in `render`, which runs every frame for every camera.
-- `context` is the `RenderContext` class, so its static methods read naturally: `context.drawSky()`.
+- `context` is the `RenderContext` class, so its static methods read naturally: `context.drawParticles()`.
 - Render textures are numbers. `context.temporary(scale, hdr)` gives you one for this camera only; `null` stands for the camera's own target.
-- `drawRenderers(queue, layerMask, material)` draws the mesh renderers in a queue. `RenderQueue.geometry` is opaque materials and `RenderQueue.translucent` is blended ones, drawn after the sky. The mask is matched against each renderer's `layers`; `0xFFFFFFFF` takes them all. Passing a material instead of `null` draws them all with that material.
+- `drawRenderers(queue, layerMask, material)` draws the mesh renderers in a queue. `RenderQueue.geometry` is opaque materials and `RenderQueue.translucent` is blended ones, drawn after any sky. The mask is matched against each renderer's `layers`; `0xFFFFFFFF` takes them all. Passing a material instead of `null` draws them all with that material.
 - Call `drawShadows()` before you draw lit geometry. `drawShadows(lights, faceSize, soft)` sets the quality: `drawShadows(1, 256, false)` is cheap, `drawShadows(0, 512, false)` turns shadows off. The demo's `ForwardPipeline` keeps these as settings its Settings menu changes. To run the shadow pass yourself (choose the casters, skip faces), use the [shadow steps](../scripting/api/graphics.md#shadow-steps): `beginShadows`, `shadowCasters`, `setShadowCaster`, `drawShadowFace` and `endShadows`; the demo's pipeline does.
 
 Press **Ctrl + R** in the editor (or File > Reload scripts) to compile the new script. The Types panel (View > Types) lists `GradedPipeline` under RenderPipeline.
@@ -293,6 +293,48 @@ Every line the engine reads starts with `#pragma`. It removes them before compil
 In the shader's code, a `float` property is a float, `color` and `vector` properties are `vec4`s, and a `texture` property is a `sampler2D`. A shader can have up to 16 properties besides its textures.
 
 The editor loads a shader the first time something uses it. If you change a shader after that and the change doesn't show, restart the editor.
+
+## A sky
+
+The engine has no sky of its own. A pipeline draws one with `context.drawSky(material)` after the opaque geometry: the material's shader covers the screen behind everything already drawn (it is tested against the scene's depth and doesn't write it). Its vertex shader places one big triangle from `gl_VertexID`, just in front of the far plane, and works out each pixel's view direction from the camera in `ConstantBuffer`:
+
+```glsl
+#pragma property Horizon color (0.6, 0.7, 0.8, 1)
+#pragma property Zenith color (0.2, 0.35, 0.7, 1)
+
+layout (std140) uniform ConstantBuffer
+{
+    mat4 ViewMtx;
+    mat4 ProjMtx;
+    mat4 ViewProjMtx;
+    vec4 FrameParams; // x: time (s), y: viewport width, z: viewport height
+};
+
+#ifdef VERTEX
+out vec3 Frag_Dir;
+
+void main()
+{
+    vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+    gl_Position = vec4(pos, 0.99999, 1.0);
+    vec4 far = inverse(ViewProjMtx) * vec4(pos, 1.0, 1.0);
+    Frag_Dir = far.xyz / far.w - inverse(ViewMtx)[3].xyz;
+}
+#endif
+
+#ifdef PIXEL
+in vec3 Frag_Dir;
+layout (location = 0) out vec4 Out_Color;
+
+void main()
+{
+    float up = clamp(normalize(Frag_Dir).y, 0.0, 1.0);
+    Out_Color = vec4(DisplayToHdr(mix(Horizon.rgb, Zenith.rgb, up)), 1.0);
+}
+#endif
+```
+
+Make the material in the pipeline's `construct new()` (`Material.new("[assets]/Shaders/Sky.shader")`) and call `context.drawSky(_sky)` between the geometry and translucent queues. `DisplayToHdr` turns a colour as you'd pick it into the HDR value that tonemaps back to it. Gilded Sin's night sky, with stars and a moon, is `demo/assets/Shaders/Sky.shader`.
 
 ## Going further
 

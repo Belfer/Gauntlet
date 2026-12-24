@@ -717,7 +717,7 @@ struct PlayerSlot
 	int lostPad = -1;          // the pad a player lost, to give it back when it returns
 	u32 peer = 1;              // the machine the player plays on
 	int ownerDevice = InputDevice::NONE; // a remote player's device on their machine
-	Vec2 aim = Vec2(0.0f, 0.0f);
+	List<std::pair<String, Vec3>> vectors; // Players::SetVector
 	bool joined = false, left = false, lost = false, restored = false;              // this frame
 	bool joinedNext = false, leftNext = false, lostNext = false, restoredNext = false; // next frame
 };
@@ -775,7 +775,7 @@ int Players::Join(int device)
 		p.device = device;
 		p.lostPad = -1;
 		p.peer = s_localPeer;
-		p.aim = Vec2(0.0f, 0.0f);
+		p.vectors.clear();
 		p.joinedNext = true;
 		return i;
 	}
@@ -821,12 +821,44 @@ int Players::GetOwnerDevice(int player)
 	return InputDevice::IsRemote(p.device) ? p.ownerDevice : p.device;
 }
 
-Vec2 Players::GetAim(int player) { return IsActive(player) ? s_players[player].aim : Vec2(0.0f, 0.0f); }
-
-void Players::SetAim(int player, Vec2 aim)
+bool Players::FindVector(int player, const String& name, Vec3& out)
 {
-	if (IsActive(player))
-		s_players[player].aim = aim;
+	if (!IsActive(player))
+		return false;
+	for (const auto& [key, value] : s_players[player].vectors)
+	{
+		if (key == name)
+		{
+			out = value;
+			return true;
+		}
+	}
+	return false;
+}
+
+void Players::SetVector(int player, const String& name, const Vec3& value)
+{
+	if (!IsActive(player))
+		return;
+	auto& vectors = s_players[player].vectors;
+	for (auto& [key, have] : vectors)
+	{
+		if (key == name)
+		{
+			have = value;
+			return;
+		}
+	}
+	if (static_cast<int>(vectors.size()) < MAX_VECTORS)
+		vectors.emplace_back(name, value);
+	else
+		GAUNTLET_LOGW("Players: player {} already has {} vectors; '{}' is not kept", player, MAX_VECTORS, name);
+}
+
+const List<std::pair<String, Vec3>>& Players::GetVectors(int player)
+{
+	static const List<std::pair<String, Vec3>> none;
+	return IsActive(player) ? s_players[player].vectors : none;
 }
 u32 Players::GetLocalPeer() { return s_localPeer; }
 
@@ -853,7 +885,7 @@ void Players::Assign(int player, int device, u32 peer, int ownerDevice)
 	p.device = device;
 	p.lostPad = -1;
 	p.peer = peer;
-	p.aim = Vec2(0.0f, 0.0f);
+	p.vectors.clear();
 	p.joinedNext = true;
 }
 

@@ -280,10 +280,19 @@ class Players {
     // The device the player uses on their own machine (for a remote player, what their machine
     // reported): keyboard and mouse or a pad, for prompts and aiming.
     foreign static ownerDevice(player)
-    // Where the player aims (a Vec2), set by the game on the player's own machine each frame
-    // and sent to the host with their input.
-    foreign static aim(player)
-    foreign static setAim(player, aim)
+    /// A named vector the game sets for a player on the player's own machine, each frame it changes, and that goes to the host with their input in a network game: what actions can't carry, such as where the mouse points in the world or a camera's yaw and pitch. `vector` is a `Vec3`, or `null` when the player has none by that name (not set, or not arrived yet). `setVector` takes a `Vec3` or a `Vec2` (kept as `Vec3.new(x, y, 0)`). Up to 16 names a player.
+    static vector(player, name) { vector_(player, name) }
+    static setVector(player, name, value) {
+        // By class name: the math module can't be imported from here (it loads after this one).
+        var kind = value == null ? null : value.type.name
+        if (kind != "Vec2" && kind != "Vec3") Fiber.abort("Players.setVector takes a Vec3 or a Vec2.")
+        if (!(name is String)) Fiber.abort("Players.setVector takes a name String.")
+        setVector_(player, name, value.x, value.y, kind == "Vec2" ? 0 : value.z)
+    }
+    /// @internal
+    foreign static vector_(player, name)
+    /// @internal
+    foreign static setVector_(player, name, x, y, z)
 
     /// The active players as `Player` objects.
     static list {
@@ -308,9 +317,9 @@ class Player {
     isLocal { Players.isLocal(_index) }
     /// The device the player uses on their own machine (for a remote player, what their machine reported).
     ownerDevice { Players.ownerDevice(_index) }
-    /// Where the player aims, a `Vec2`: set on the player's own machine each frame and sent to the host.
-    aim { Players.aim(_index) }
-    aim=(v) { Players.setAim(_index, v) }
+    /// A named vector set on the player's own machine and sent to the host (see `Players.vector`).
+    vector(name) { Players.vector(_index, name) }
+    setVector(name, value) { Players.setVector(_index, name, value) }
     /// Which kind of device the player has on their own machine (aim with the mouse or a stick).
     usesKeyboardMouse { ownerDevice == Input.keyboardMouse }
     usesGamepad { ownerDevice >= 0 }
@@ -349,4 +358,7 @@ class Screen {
     /// Fills the screen (borderless, at the desktop's resolution) or plays in a window. Ignored in the editor, which keeps the game in its Game panel; there `fullscreen` reads false.
     foreign static fullscreen
     foreign static fullscreen=(on)
+    /// The mouse cursor while the game runs: `"visible"` (the system's arrow, the default), `"hidden"` (the game draws its own), `"locked"` (hidden, and the mouse never runs out of room: mouse look) or `"confined"` (shown, kept inside the window). In the editor's Game panel it applies while the game has the mouse, and `"locked"` acts like `"hidden"`.
+    foreign static cursor
+    foreign static cursor=(mode)
 }

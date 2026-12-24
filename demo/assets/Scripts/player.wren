@@ -386,8 +386,8 @@ class Player is Character {
         if (remoteMouse) _mouseAim = true
         if (!lockAim) {
             if (remoteMouse) {
-                var a = m.pad.aim
-                _aim = Vec3.new(a.x, transform.position.y, a.y)
+                var a = m.pad.vector("aim")
+                if (a != null) _aim = Vec3.new(a.x, transform.position.y, a.z)
             } else if (_mouseAim) {
                 _aim = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
             } else {
@@ -681,7 +681,7 @@ class Player is Character {
     }
 
     // Online, on a client: the host moves this hero. One of this machine's own players sends
-    // where their mouse points (Player.aim; the rest of their input goes on its own).
+    // where their mouse points (the player's "aim" vector; the rest of their input goes on its own).
     puppetUpdate() {
         super.puppetUpdate()
         if (Online.isLocal(_member)) {
@@ -689,7 +689,7 @@ class Player is Character {
             if (m.pad != null && m.hasMouse && _cam != null && _cam.isValid) {
                 var a = _cam.groundPoint(Input.getMouseX(), Input.getMouseY(), Screen.width, Screen.height, transform.position.y)
                 if (a != null) {
-                    m.pad.aim = Vec2.new(a.x, a.z)
+                    m.pad.setVector("aim", a)
                     _aim = a
                 }
             }

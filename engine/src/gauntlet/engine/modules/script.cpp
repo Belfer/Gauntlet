@@ -1675,8 +1675,19 @@ void Script::BindApi()
 			Script::BindCFunction(true, "isLocal(_)", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Players::IsLocal(ScriptArg<i32>::Get(vm, 1))); });
 			Script::BindCFunction(true, "localPeer", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, static_cast<i32>(Players::GetLocalPeer())); });
 			Script::BindCFunction(true, "ownerDevice(_)", [](WrenVM* vm) { ScriptArg<i32>::Set(vm, 0, Players::GetOwnerDevice(ScriptArg<i32>::Get(vm, 1))); });
-			Script::BindCFunction(true, "aim(_)", [](WrenVM* vm) { ScriptArg<Vec2>::Set(vm, 0, Players::GetAim(ScriptArg<i32>::Get(vm, 1))); });
-			Script::BindCFunction(true, "setAim(_,_)", [](WrenVM* vm) { Players::SetAim(ScriptArg<i32>::Get(vm, 1), ScriptArg<Vec2>::Get(vm, 2)); });
+			Script::BindCFunction(true, "vector_(_,_)", [](WrenVM* vm)
+				{
+					Vec3 value;
+					if (Players::FindVector(ScriptArg<i32>::Get(vm, 1), ScriptArg<String>::Get(vm, 2), value))
+						ScriptArg<Vec3>::Set(vm, 0, value);
+					else
+						wrenSetSlotNull(vm, 0);
+				});
+			Script::BindCFunction(true, "setVector_(_,_,_,_,_)", [](WrenVM* vm)
+				{
+					const Vec3 value(ScriptArg<f32>::Get(vm, 3), ScriptArg<f32>::Get(vm, 4), ScriptArg<f32>::Get(vm, 5));
+					Players::SetVector(ScriptArg<i32>::Get(vm, 1), ScriptArg<String>::Get(vm, 2), value);
+				});
 		}
 		Script::EndClass();
 
@@ -1688,6 +1699,26 @@ void Script::BindApi()
 			Script::BindCFunction(true, "vsync=(_)", [](WrenVM* vm) { Window::SetVSync(ScriptArg<bool>::Get(vm, 1)); });
 			Script::BindCFunction(true, "fullscreen=(_)", [](WrenVM* vm) { Window::SetFullscreen(ScriptArg<bool>::Get(vm, 1)); });
 			Script::BindFunction<decltype(&Window::IsFullscreen), &Window::IsFullscreen>(true, "fullscreen");
+			// "visible", "hidden", "locked" (mouse look) or "confined" (see Screen::SetCursorMode).
+			static const char* const CURSOR_NAMES[] = { "visible", "hidden", "locked", "confined" };
+			Script::BindCFunction(true, "cursor", [](WrenVM* vm)
+				{
+					wrenSetSlotString(vm, 0, CURSOR_NAMES[(int)Screen::GetCursorMode()]);
+				});
+			Script::BindCFunction(true, "cursor=(_)", [](WrenVM* vm)
+				{
+					const String name = ScriptArg<String>::Get(vm, 1);
+					for (int i = 0; i < 4; ++i)
+					{
+						if (name == CURSOR_NAMES[i])
+						{
+							Screen::SetCursorMode((CursorMode)i);
+							return;
+						}
+					}
+					wrenSetSlotString(vm, 0, "Screen.cursor is \"visible\", \"hidden\", \"locked\" or \"confined\".");
+					wrenAbortFiber(vm, 0);
+				});
 		}
 		Script::EndClass();
 	}
@@ -2017,7 +2048,11 @@ void Script::BindApi()
 				{
 					RenderContext::DrawRenderers(RenderQueue((i32)wrenGetSlotDouble(vm, 1)), (u32)wrenGetSlotDouble(vm, 2), GetMaterial(vm, 3));
 				});
-			Script::BindCFunction(true, "drawSky()", [](WrenVM* vm) { RenderContext::DrawSky(); });
+			Script::BindCFunction(true, "drawSky(_)", [](WrenVM* vm)
+				{
+					if (const Material* material = GetMaterial(vm, 1))
+						RenderContext::DrawSky(*material);
+				});
 			Script::BindCFunction(true, "drawParticles()", [](WrenVM* vm) { RenderContext::DrawParticles(); });
 			Script::BindCFunction(true, "drawGizmos()", [](WrenVM* vm) { RenderContext::DrawGizmos(); });
 			Script::BindCFunction(true, "setGlobalTexture(_,_)", [](WrenVM* vm)

@@ -52,6 +52,7 @@ class ForwardPipeline is RenderPipeline {
         _outlineMask = Material.new("[assets]/Shaders/Post/OutlineMask.shader")
         _ssao = Material.new("[assets]/Shaders/Post/Ssao.shader")
         _aoBlur = Material.new("[assets]/Shaders/Post/AoBlur.shader")
+        _sky = Material.new("[assets]/Shaders/Sky.shader")
     }
 
     // Torch shadows. The engine finds the nearest lights and culls what each cube face draws;
@@ -79,7 +80,7 @@ class ForwardPipeline is RenderPipeline {
         context.clearBackground()
         context.setupCamera()
         context.drawRenderers(RenderQueue.geometry, Layers.all, null)
-        context.drawSky()
+        context.drawSky(_sky)
         context.drawRenderers(RenderQueue.translucent, Layers.all, null)
         context.drawParticles()
         context.drawGizmos()

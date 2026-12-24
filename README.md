@@ -107,6 +107,7 @@ The frame is built by a Wren class that extends `RenderPipeline`. The engine fin
 class ForwardPipeline is RenderPipeline {
     construct new() {
         _composite = Material.new("[assets]/Shaders/Post/Composite.shader")
+        _sky = Material.new("[assets]/Shaders/Sky.shader")
     }
 
     render(context, camera) {
@@ -116,7 +117,7 @@ class ForwardPipeline is RenderPipeline {
         context.clearBackground()
         context.setupCamera()
         context.drawRenderers(RenderQueue.geometry, Layers.all, null)
-        context.drawSky()
+        context.drawSky(_sky)                 // the night sky, behind the walls
         context.drawRenderers(RenderQueue.translucent, Layers.all, null)
         context.drawParticles()
         context.blit(hdr, null, _composite)   // tonemap into the camera's target

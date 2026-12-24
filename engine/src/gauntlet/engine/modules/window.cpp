@@ -47,6 +47,21 @@ bool Screen::ConsumeQuitRequest()
 	return requested;
 }
 
+static CursorMode cursorMode = CursorMode::NORMAL;
+
+void Screen::SetCursorMode(CursorMode mode)
+{
+	cursorMode = mode;
+#ifndef GAUNTLET_EDITOR_BUILD
+	Window::SetCursorMode(mode); // in the editor, the Game panel applies it (it owns the window's cursor)
+#endif
+}
+
+CursorMode Screen::GetCursorMode()
+{
+	return cursorMode;
+}
+
 void Screen::SetWidth(int width)
 {
 	screenWidth = width;

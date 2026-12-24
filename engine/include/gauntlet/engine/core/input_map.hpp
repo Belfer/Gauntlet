@@ -186,10 +186,15 @@ public:
 	// The device the player uses on their own machine: for a remote player, the one their
 	// machine reported (keyboard and mouse or a pad: for prompts and aiming); for a local one, GetDevice.
 	static int GetOwnerDevice(int player);
-	// Where the player aims, set by the game on the player's machine each frame (Dungeon: a world
-	// direction on the ground) and sent to the host with their input.
-	static Vec2 GetAim(int player);
-	static void SetAim(int player, Vec2 aim);
+	// Named vectors the game sets on the player's machine each frame, sent to the host with their
+	// input: what actions can't carry, such as where the mouse points in the world, or a camera's
+	// yaw and pitch. Offline they are simply kept. Find is false for a name the player has no
+	// value for (never set, or not arrived yet). Up to MAX_VECTORS names per player.
+	static constexpr int MAX_VECTORS = 16;
+	static bool FindVector(int player, const String& name, Vec3& out);
+	static void SetVector(int player, const String& name, const Vec3& value);
+	// Every vector the player has, in the order they were first set.
+	static const List<std::pair<String, Vec3>>& GetVectors(int player);
 
 	// Puts a player in a slot as the roster says (the joined/left flags follow), or takes them out.
 	static void Assign(int player, int device, u32 peer, int ownerDevice);
