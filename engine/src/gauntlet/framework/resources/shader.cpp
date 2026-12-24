@@ -140,7 +140,8 @@ namespace
 						out += "\n";
 						continue;
 					}
-					std::ifstream stream(File::GetPath(file));
+					InputFile streamFile = File::Open(file, false);
+					std::istream& stream = streamFile.Stream();
 					if (stream.fail())
 					{
 						GAUNTLET_LOGE("{} line {}: can't open {}", name, number, file);
@@ -429,7 +430,8 @@ GraphicsHandle Shader::GetInstancedVertex() const
 template<>
 bool Resource<Shader>::Load(const String& filename, Shader& data)
 {
-    std::ifstream stream(File::GetPath(filename));
+    InputFile streamFile = File::Open(filename, false);
+    std::istream& stream = streamFile.Stream();
     if (stream.fail())
         return false;
 

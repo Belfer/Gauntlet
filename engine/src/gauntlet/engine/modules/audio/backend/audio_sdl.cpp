@@ -85,7 +85,9 @@ static ClipPtr LoadClip(const String& path)
     int channels = 0;
     int rate = 0;
     short* pcm = nullptr;
-    const int frames = stb_vorbis_decode_filename(File::GetPath(path).c_str(), &channels, &rate, &pcm);
+    // Read through the mounts (packs), then decode from memory.
+    const List<char> ogg = File::Exists(path) ? File::ReadBinaryFile(path) : List<char>();
+    const int frames = ogg.empty() ? 0 : stb_vorbis_decode_memory(reinterpret_cast<const unsigned char*>(ogg.data()), static_cast<int>(ogg.size()), &channels, &rate, &pcm);
     if (frames <= 0 || pcm == nullptr)
     {
         GAUNTLET_LOGE("Failed to load audio clip: {}", path);

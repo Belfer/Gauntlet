@@ -263,7 +263,8 @@ template<>
 bool Resource<Material>::Load(const String& filename, Material& data)
 {
     // Deserialize data
-    std::ifstream stream(File::GetPath(filename));
+    InputFile streamFile = File::Open(filename, false);
+    std::istream& stream = streamFile.Stream();
     if (stream.fail())
         return false;
 

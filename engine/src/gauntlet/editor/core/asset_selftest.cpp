@@ -13,6 +13,8 @@
 #include <gauntlet/framework/resources/data_asset.hpp>
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/resources/skeleton.hpp>
+#include <gauntlet/framework/resources/mesh.hpp>
+#include <gauntlet/framework/resources/shader.hpp>
 #include <gauntlet/framework/components/animator.hpp>
 #include <gauntlet/framework/placed_objects.hpp>
 #include <gauntlet/framework/gameobject.hpp>
@@ -758,6 +760,129 @@ namespace
 			second |= entry.path().extension() == ".meta";
 		Check(!second, "no file anywhere has a second file next to it");
 	}
+
+	// The read layer: mounts searched before the disk, so the same loaders read packs.
+	void TestMounts()
+	{
+		GAUNTLET_LOGI("Mounts");
+		const String root = "[selftestmount]";
+		auto low = std::make_shared<MemoryMount>();
+		low->Add("a.txt", { 'l', 'o', 'w' });
+		low->Add("dir/b.bin", { 'B', 'I', 'N' });
+		auto high = std::make_shared<MemoryMount>();
+		high->Add("A.txt", { 'h', 'i', '\r', '\n', 'x' });
+		File::Mount(root, low, 0);
+		File::Mount(root, high, 1);
+		File::SetLooseFiles(root, false);
+
+		Check(File::ReadTextFile(root + "/a.txt") == "hi\nx", "a higher priority mount wins, case ignored, and text drops \\r");
+		Check(File::ReadBinaryFile(root + "/a.txt").size() == 5, "binary reads keep every byte");
+		Check(File::Exists(root + "/dir/b.bin") && File::Exists(root + "/dir") && !File::Exists(root + "/nope"), "Exists sees files and folders");
+		{
+			InputFile file = File::Open(root + "\\dir\\.\\b.bin");
+			std::istream& in = file.Stream();
+			in.seekg(0, std::ios::end);
+			const auto size = in.tellg();
+			in.seekg(1);
+			char c = 0;
+			in.get(c);
+			Check(file.FromMount() && size == 3 && c == 'I', "an opened file seeks like an ifstream");
+		}
+		{
+			InputFile missing = File::Open(root + "/nope");
+			Check(!missing && !missing.Stream(), "a missing file opens as a failed stream");
+		}
+		List<FileHandle> listed;
+		File::ListFiles(root, listed);
+		Check(listed.size() == 2 && listed[0].filename == "A.txt" && listed[1].filename == "dir" && listed[1].isDirectory
+			&& listed[1].filepath == root + "/dir", "ListFiles lists a mount's files and folders once");
+		String found;
+		Check(File::Find(root, "b.bin", found) && found == root + "/dir/b.bin", "Find looks inside mounts");
+		File::Unmount(high.get());
+		Check(File::ReadTextFile(root + "/a.txt") == "low", "unmounting uncovers the next mount");
+		File::Unmount(low.get());
+		File::SetLooseFiles(root, true);
+		Check(!File::HasMounts(), "nothing left mounted");
+
+		// Every asset the game loads, read with the folder on disk turned off.
+		GAUNTLET_LOGI("Every asset loads from a mount, with loose files off");
+		const fs::path assets = Full("[assets]");
+		auto all = std::make_shared<MemoryMount>();
+		std::error_code ec;
+		static const char* SHIPPED[] = { ".mesh", ".texture", ".material", ".animation", ".skeleton", ".gameobject",
+			".scene", ".shader", ".glsl", ".wren", ".ogg", ".ttf", ".data", ".inputmap", ".json" };
+		HashMap<String, List<String>> byExt;
+		for (auto it = fs::recursive_directory_iterator(assets, ec); it != fs::recursive_directory_iterator(); it.increment(ec))
+		{
+			if (ec || !it->is_regular_file())
+				continue;
+			const String ext = it->path().extension().string();
+			if (std::find_if(std::begin(SHIPPED), std::end(SHIPPED), [&](const char* e) { return ext == e; }) == std::end(SHIPPED))
+				continue;
+			const String relative = fs::relative(it->path(), assets).generic_u8string();
+			if (relative.rfind(".asset-selftest", 0) == 0)
+				continue;
+			std::ifstream in(it->path(), std::ios::binary);
+			List<char> data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+			all->Add(relative, std::move(data));
+			byExt[ext].push_back("[assets]/" + relative);
+		}
+		File::Mount("[assets]", all);
+		File::SetLooseFiles("[assets]", false);
+
+		const auto count = [&](const char* ext) { return byExt.count(ext) ? byExt[ext].size() : SizeType(0); };
+		SizeType failed = 0;
+		const auto each = [&](const char* ext, const auto& load)
+		{
+			if (!byExt.count(ext))
+				return;
+			SizeType bad = 0;
+			for (const auto& path : byExt[ext])
+			{
+				bool ok = false;
+				try { ok = load(path); } catch (const std::exception& e) { GAUNTLET_LOGE("  {}: {}", path, e.what()); }
+				if (!ok)
+				{
+					GAUNTLET_LOGE("  could not load {} from the mount", path);
+					bad++;
+				}
+			}
+			failed += bad;
+			Check(bad == 0, std::to_string(byExt[ext].size() - bad) + " of " + std::to_string(byExt[ext].size()) + " " + ext + " files load");
+		};
+
+		each(".mesh", [](const String& path) { Mesh m; const bool ok = Resource<Mesh>::Load(path, m) && !m.GetVertices().empty(); if (ok) Resource<Mesh>::Unload(m); return ok; });
+		each(".texture", [](const String& path) { Texture t; const bool ok = Resource<Texture>::Load(path, t) && t.width > 0; if (ok) Resource<Texture>::Unload(t); return ok; });
+		each(".skeleton", [](const String& path) { Skeleton k; return Resource<Skeleton>::Load(path, k) && !k.GetBones().empty(); });
+		each(".animation", [](const String& path) { Animation a; return Resource<Animation>::Load(path, a) && a.GetDuration() > 0.0f; });
+		each(".shader", [](const String& path)
+		{
+			Shader sh;
+			const bool ok = Resource<Shader>::Load(path, sh) && sh.GetVertex() != INVALID_GRAPHICS_HANDLE && sh.GetPixel() != INVALID_GRAPHICS_HANDLE;
+			Resource<Shader>::Unload(sh);
+			return ok;
+		});
+		each(".material", [](const String& path) { Material m; const bool ok = Resource<Material>::Load(path, m); if (ok) Resource<Material>::Unload(m); return ok; });
+		each(".gameobject", [](const String& path) { GameObjectData::Load(path); return true; });
+		each(".scene", [](const String& path) { return JsonDocument::ParseFile(path).Root().IsObject(); });
+		each(".wren", [](const String& path)
+		{
+			const String name = path.substr(path.find_last_of('/') + 1);
+			String found;
+			return !File::ReadTextFile(path).empty() && File::Find("[assets]", name, found);
+		});
+		each(".ogg", [](const String& path) { return File::ReadBinaryFile(path).size() > 4; });
+		each(".ttf", [](const String& path) { return File::ReadBinaryFile(path).size() > 4; });
+		Check(failed == 0 && count(".mesh") > 0 && count(".material") > 0, "the whole project reads without the disk");
+
+		int scripts = 0;
+		File::FindEach("[assets]", ".wren", [&](const String&, const String&) { scripts++; });
+		Check(scripts == (int)count(".wren"), "FindEach finds every script in the mount");
+
+		File::SetLooseFiles("[assets]", true);
+		File::Unmount(all.get());
+		ResourceCache::Collect();
+	}
 }
 
 bool RunAssetSelfTest()
@@ -777,6 +902,7 @@ bool RunAssetSelfTest()
 	TestDataAssets();
 	TestFormats();
 	TestAnimatorAndPlacedObjects();
+	TestMounts();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

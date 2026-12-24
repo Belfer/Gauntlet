@@ -62,7 +62,8 @@ namespace
 	// The old binary format: anything that isn't a JSON object.
 	bool IsBinary(const String& filename)
 	{
-		std::ifstream stream(File::GetPath(filename), std::ios::binary);
+		InputFile streamFile = File::Open(filename);
+		std::istream& stream = streamFile.Stream();
 		char c = 0;
 		while (stream.get(c) && (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\xEF' || c == '\xBB' || c == '\xBF'))
 			;
@@ -139,7 +140,8 @@ bool Resource<Animation>::Load(const String& filename, Animation& data)
 {
 	if (IsBinary(filename))
 	{
-		std::ifstream stream(File::GetPath(filename), std::ios::binary);
+		InputFile streamFile = File::Open(filename);
+		std::istream& stream = streamFile.Stream();
 		AssetFile::ReadBinaryHeader(stream, nullptr);
 		cereal::PortableBinaryInputArchive archive(stream);
 		archive(cereal::make_nvp("animation", data));

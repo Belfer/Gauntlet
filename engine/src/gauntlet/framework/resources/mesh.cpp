@@ -33,7 +33,8 @@ template<>
 bool Resource<Mesh>::Load(const String& filename, Mesh& data)
 {
     // Deserialize data
-    std::ifstream stream(File::GetPath(filename), std::ios::binary);
+    InputFile streamFile = File::Open(filename);
+    std::istream& stream = streamFile.Stream();
     if (stream.fail())
         return false;
 

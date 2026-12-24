@@ -215,7 +215,8 @@ namespace
 
 	String ReadAll(const String& path)
 	{
-		std::ifstream stream(File::GetPath(path), std::ios::binary);
+		InputFile streamFile = File::Open(path);
+		std::istream& stream = streamFile.Stream();
 		if (!stream)
 			return String();
 		std::stringstream buffer;
@@ -328,13 +329,15 @@ bool AssetFile::ReadHeader(const String& path, AssetHeaderKind kind, AssetHeader
 
 	case AssetHeaderKind::BINARY:
 	{
-		std::ifstream stream(File::GetPath(path), std::ios::binary);
+		InputFile streamFile = File::Open(path);
+		std::istream& stream = streamFile.Stream();
 		return stream && ReadBinaryHeader(stream, &out) && out.IsValid();
 	}
 
 	case AssetHeaderKind::COMMENT:
 	{
-		std::ifstream stream(File::GetPath(path), std::ios::binary);
+		InputFile streamFile = File::Open(path);
+		std::istream& stream = streamFile.Stream();
 		String line;
 		if (!stream || !std::getline(stream, line))
 			return false;
@@ -413,13 +416,14 @@ bool AssetFile::RewriteHeader(const String& path, AssetHeaderKind kind, const As
 
 	case AssetHeaderKind::BINARY:
 	{
-		std::ifstream in(File::GetPath(path), std::ios::binary);
+		InputFile inFile = File::Open(path);
+		std::istream& in = inFile.Stream();
 		if (!in)
 			return false;
 		ReadBinaryHeader(in, nullptr);	// skips an existing header, rewinds otherwise
 		std::stringstream payload;
 		payload << in.rdbuf();
-		in.close();
+		inFile = InputFile();	// closed before the file is replaced
 		std::ostringstream out(std::ios::binary);
 		WriteBinaryHeader(out, header);
 		out << payload.str();
