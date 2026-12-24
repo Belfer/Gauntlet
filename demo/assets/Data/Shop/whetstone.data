@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "fd31d473-8190-4839-a32f-5eb77d197013",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "ShopItemData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Whetstone"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Every hit lands 15% harder. ({owned} of 3)"
+            },
+            {
+                "name": "prices",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "35, 65, 100"
+            },
+            {
+                "name": "limited",
+                "value": {
+                    "x": 1.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            }
+        ]
+    }
+}

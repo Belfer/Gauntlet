@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "72fcfc8f-02b9-4f46-ab1a-277b38783188",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "ShopItemData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Iron Rind"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Every hit you take lands 10% softer. ({owned} of 2)"
+            },
+            {
+                "name": "prices",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "40, 80"
+            },
+            {
+                "name": "limited",
+                "value": {
+                    "x": 1.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            }
+        ]
+    }
+}

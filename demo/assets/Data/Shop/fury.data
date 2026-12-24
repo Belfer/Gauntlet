@@ -1,0 +1,43 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "dcba215c-2686-4d6d-bec5-363ed4787424",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "ShopItemData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Fury Draught"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "{fury} drinks it: 8 seconds of +50% might and quicker feet. ({owned} carried)"
+            },
+            {
+                "name": "prices",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "20"
+            }
+        ]
+    }
+}

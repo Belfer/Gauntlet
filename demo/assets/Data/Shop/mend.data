@@ -1,0 +1,43 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "b920d8fb-b99f-47d9-aab9-24125c805dff",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "ShopItemData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Mend"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Closes every wound, here and now."
+            },
+            {
+                "name": "prices",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "15"
+            }
+        ]
+    }
+}

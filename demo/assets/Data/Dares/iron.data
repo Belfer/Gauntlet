@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "f95b77ba-78a7-4472-ad66-c1e80bf1a280",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "DareData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Iron Will"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Vesper won't trade with you. Pride only."
+            },
+            {
+                "name": "gold",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            },
+            {
+                "name": "achievement",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "ACH_DARE_IRON"
+            }
+        ]
+    }
+}

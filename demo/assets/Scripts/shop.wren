@@ -2,52 +2,70 @@ import "math" for Math, Vec3
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
 import "dares" for Dares
+import "framework" for DataAsset
+
+// One thing the merchant sells: Data/Shop/<item>.data, edited in the Inspector. What it does when
+// bought, and why it can't be, are Shop's (give, reason).
+class ShopItemData is DataAsset {
+    #!property(type = "string", default = "", tip = "The name the shop shows")
+    title { property("title") }
+
+    #!property(type = "string", default = "", tip = "The line under it. {owned} is how many the shopper has; {action} tokens are drawn as their buttons")
+    blurb { property("blurb") }
+
+    #!property(type = "string", default = "10", tip = "Its price; for an upgrade, one price per purchase, e.g. 30, 55, 90")
+    prices { property("prices").split(",").map {|p| Num.fromString(p.trim()) }.toList }
+
+    #!property(type = "bool", default = false, tip = "Sold out once each of its prices has been paid")
+    limited { property("limited") }
+}
 
 // What the merchant sells (Merchant in deep.wren; the Director draws the shop). Gold from
 // chests and skeletons buys potions and healing, and upgrades that last the rest of the run.
 class Shop {
     static items { ["potion", "mend", "vigor", "rind", "whetstone", "charm", "wind", "fury", "flask"] }
 
+    // Its data asset (Data/Shop/<item>.data), loaded once; null for an item that has none.
+    static data(item) {
+        if (__data == null) __data = {}
+        if (!__data.containsKey(item)) {
+            var d = DataAsset.load("[assets]/Data/Shop/%(item).data")
+            if (d == null) System.print("Shop: no data asset for %(item)")
+            __data[item] = d
+        }
+        return __data[item]
+    }
+
     static name(item) {
-        return {
-            "potion": "Potion",
-            "mend": "Mend",
-            "vigor": "Vigor",
-            "whetstone": "Whetstone",
-            "wind": "Second Wind",
-            "rind": "Iron Rind",
-            "charm": "Bone Charm",
-            "fury": "Fury Draught",
-            "flask": "Thunder Flask"
-        }[item]
+        var d = data(item)
+        return d == null ? null : d.title
+    }
+
+    // How many of it the acting member has: upgrades bought, draughts carried.
+    static owned(item) {
+        if (item == "vigor") return GameState.vigor
+        if (item == "whetstone") return GameState.whetstone
+        if (item == "rind") return GameState.ironRind
+        if (item == "charm") return GameState.boneCharm ? 1 : 0
+        if (item == "fury") return GameState.fury
+        if (item == "flask") return GameState.flask
+        return 0
     }
 
     // Item text; {action} tokens are drawn as the shopper's buttons (Prompts.hint).
     static blurb(item) {
-        if (item == "potion") return "One more for the belt. {potion} drinks it."
-        if (item == "mend") return "Closes every wound, here and now."
-        if (item == "vigor") return "+20 most health, and heals 20. (%(GameState.vigor) of 3)"
-        if (item == "whetstone") return "Every hit lands 15\% harder. (%(GameState.whetstone) of 3)"
-        if (item == "wind") return "The next killing blow leaves you at half health instead."
-        if (item == "rind") return "Every hit you take lands 10\% softer. (%(GameState.ironRind) of 2)"
-        if (item == "charm") return "Every skeleton you fell drops one more coin. Pays off over a long run."
-        if (item == "fury") return "{fury} drinks it: 8 seconds of +50\% might and quicker feet. (%(GameState.fury) carried)"
-        if (item == "flask") return "{flask} smashes it at your feet: a blast that hurts the dead around you and throws them back. (%(GameState.flask) carried)"
-        return ""
+        var d = data(item)
+        return d == null ? "" : d.blurb.replace("{owned}", "%(owned(item))")
     }
 
     // Its price now, or null once it can't be bought again.
     static price(item) {
-        if (item == "potion") return 12
-        if (item == "mend") return 15
-        if (item == "vigor") return GameState.vigor < 3 ? [30, 55, 90][GameState.vigor] : null
-        if (item == "whetstone") return GameState.whetstone < 3 ? [35, 65, 100][GameState.whetstone] : null
-        if (item == "wind") return 70
-        if (item == "rind") return GameState.ironRind < 2 ? [40, 80][GameState.ironRind] : null
-        if (item == "charm") return GameState.boneCharm ? null : 45
-        if (item == "fury") return 20
-        if (item == "flask") return 22
-        return null
+        var d = data(item)
+        if (d == null) return null
+        var prices = d.prices
+        if (!d.limited) return prices[0]
+        var n = owned(item)
+        return n < prices.count ? prices[n] : null
     }
 
     // What one of Vesper's strongboxes holds (and each hero's stake at the start of her hoard),

@@ -1,6 +1,23 @@
 import "core" for Data, DataTarget
 import "gamestate" for GameState
 import "achievements" for Achievements
+import "framework" for DataAsset
+
+// One dare: Data/Dares/<id>.data, edited in the Inspector. What it does is Dares' (apply, and
+// the checks for Dares.on(id) around the game).
+class DareData is DataAsset {
+    #!property(type = "string", default = "", tip = "The name the picker shows")
+    title { property("title") }
+
+    #!property(type = "string", default = "", tip = "The line under it")
+    blurb { property("blurb") }
+
+    #!property(type = "int", default = 0, min = 0, max = 200, tip = "Gold it pays up front")
+    gold { property("gold") }
+
+    #!property(type = "string", default = "", tip = "The achievement unlocked by winning a run with it")
+    achievement { property("achievement") }
+}
 
 // Dares: handicaps picked after the hero, before a story run, once a run has been won. Each
 // pays gold up front (Iron Will pays nothing: there would be nowhere to spend it), a run with
@@ -8,35 +25,25 @@ import "achievements" for Achievements
 // Beaten, one bit per entry of all) and unlocks its achievement. They hold until the next run
 // is started from the hero picker; a level retry keeps them.
 class Dares {
+    // In the picker's order. Saves keep which were beaten as one bit per entry, so new dares go at
+    // the end.
     static all { ["glass", "dry", "torchless", "swarm", "iron", "unseen"] }
 
-    static name(id) {
-        return {
-            "glass": "Glass Bones", "dry": "No Potions", "torchless": "Torchless",
-            "swarm": "Swarm", "iron": "Iron Will", "unseen": "Unseen"
-        }[id]
+    // Its data asset (Data/Dares/<id>.data), loaded once.
+    static data(id) {
+        if (__data == null) __data = {}
+        if (!__data.containsKey(id)) {
+            var d = DataAsset.load("[assets]/Data/Dares/%(id).data")
+            if (d == null) System.print("Dares: no data asset for %(id)")
+            __data[id] = d
+        }
+        return __data[id]
     }
 
-    static blurb(id) {
-        if (id == "glass") return "Half the health, all run long."
-        if (id == "dry") return "No belt: potions are worth coins instead."
-        if (id == "torchless") return "The dark of the Deep on every level."
-        if (id == "swarm") return "The dead turn out in their greatest number."
-        if (id == "iron") return "Vesper won't trade with you. Pride only."
-        if (id == "unseen") return "No health bars over the dead."
-        return ""
-    }
-
-    static gold(id) {
-        return { "glass": 60, "dry": 40, "torchless": 50, "swarm": 50, "iron": 0, "unseen": 25 }[id]
-    }
-
-    static achievement(id) {
-        return {
-            "glass": "ACH_DARE_GLASS", "dry": "ACH_DARE_DRY", "torchless": "ACH_DARE_TORCHLESS",
-            "swarm": "ACH_DARE_SWARM", "iron": "ACH_DARE_IRON", "unseen": "ACH_DARE_UNSEEN"
-        }[id]
-    }
+    static name(id) { data(id) == null ? null : data(id).title }
+    static blurb(id) { data(id) == null ? "" : data(id).blurb }
+    static gold(id) { data(id) == null ? 0 : data(id).gold }
+    static achievement(id) { data(id) == null ? null : data(id).achievement }
 
     // The picker is offered once the story has been won.
     static unlocked { GameState.runsFinished > 0 || GameState.demigodSlain }

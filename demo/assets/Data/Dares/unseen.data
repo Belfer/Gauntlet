@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "3e45c5fd-2a5b-4a93-a76a-2ad56b2c8a57",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "DareData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Unseen"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "No health bars over the dead."
+            },
+            {
+                "name": "gold",
+                "value": {
+                    "x": 25.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            },
+            {
+                "name": "achievement",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "ACH_DARE_UNSEEN"
+            }
+        ]
+    }
+}

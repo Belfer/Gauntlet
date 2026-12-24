@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "e0144fa4-6846-462b-b51c-d3845b5ff62b",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "ShopItemData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Bone Charm"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Every skeleton you fell drops one more coin. Pays off over a long run."
+            },
+            {
+                "name": "prices",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "45"
+            },
+            {
+                "name": "limited",
+                "value": {
+                    "x": 1.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            }
+        ]
+    }
+}

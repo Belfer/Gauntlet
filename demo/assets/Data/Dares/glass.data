@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "37eaf771-60e3-437d-a62a-f9af68444c75",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "DareData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Glass Bones"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Half the health, all run long."
+            },
+            {
+                "name": "gold",
+                "value": {
+                    "x": 60.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            },
+            {
+                "name": "achievement",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "ACH_DARE_GLASS"
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "36b98cd9-0f81-49c5-9713-6a6032ae83b6",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "DareData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "No Potions"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "No belt: potions are worth coins instead."
+            },
+            {
+                "name": "gold",
+                "value": {
+                    "x": 40.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            },
+            {
+                "name": "achievement",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "ACH_DARE_DRY"
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "24e67660-a7cd-42cb-aedf-60a531e6ec66",
+        "type": "DataAsset",
+        "version": 1
+    },
+    "data": {
+        "class": "DareData",
+        "values": [
+            {
+                "name": "title",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "Swarm"
+            },
+            {
+                "name": "blurb",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "The dead turn out in their greatest number."
+            },
+            {
+                "name": "gold",
+                "value": {
+                    "x": 50.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": ""
+            },
+            {
+                "name": "achievement",
+                "value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 0.0
+                },
+                "text": "ACH_DARE_SWARM"
+            }
+        ]
+    }
+}
