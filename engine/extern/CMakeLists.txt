@@ -37,6 +37,15 @@ add_library (monocypher STATIC "monocypher/src/monocypher.c")
 target_include_directories (monocypher PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/monocypher/src)
 set_target_properties (monocypher PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# bc7enc_rdo (MIT): BC1, BC4, BC5 (rgbcx) and BC7 for cooked textures. The decoders are in every
+# runtime (a device without a format decodes it at load); the BC7 encoder only in the editor.
+add_library (bcdec STATIC "bc7enc_rdo/rgbcx.cpp" "bc7enc_rdo/bc7decomp.cpp")
+target_include_directories (bcdec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bc7enc_rdo)
+set_target_properties (bcdec PROPERTIES POSITION_INDEPENDENT_CODE ON)
+add_library (bc7enc STATIC "bc7enc_rdo/bc7enc.cpp")
+target_include_directories (bc7enc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bc7enc_rdo)
+set_target_properties (bc7enc PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # FMT lib
 #set(FMT_MODULE ON)
 

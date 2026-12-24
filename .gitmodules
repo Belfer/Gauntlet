@@ -63,3 +63,6 @@
 [submodule "engine/extern/monocypher"]
 	path = engine/extern/monocypher
 	url = https://github.com/LoupVaillant/Monocypher.git
+[submodule "engine/extern/bc7enc_rdo"]
+	path = engine/extern/bc7enc_rdo
+	url = https://github.com/richgel999/bc7enc_rdo.git

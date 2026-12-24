@@ -29,6 +29,9 @@ struct GlCaps
     bool attribBinding = false;   // ES 3.1: glVertexAttribFormat/Binding, glBindVertexBuffer
     bool floatTargets = false;    // ES 3.2 or EXT_color_buffer_(half_)float: RGBA16F render targets
     bool debugOutput = false;     // ES 3.2 or KHR_debug: driver messages in the log
+    bool bc1 = false;             // EXT_texture_compression_s3tc (or _dxt1)
+    bool rgtc = false;            // EXT_texture_compression_rgtc: BC4, BC5
+    bool bptc = false;            // EXT_texture_compression_bptc: BC7
 };
 static GlCaps s_caps;
 static String s_glslHeader;
@@ -164,6 +167,9 @@ static void DetectCaps()
     s_caps.attribBinding = es31;
     s_caps.floatTargets = es32 || (useExtensions && (GLAD_GL_EXT_color_buffer_float || GLAD_GL_EXT_color_buffer_half_float));
     s_caps.debugOutput = es32 || (useExtensions && GLAD_GL_KHR_debug);
+    s_caps.bc1 = useExtensions && (GLAD_GL_EXT_texture_compression_s3tc || GLAD_GL_EXT_texture_compression_dxt1);
+    s_caps.rgtc = useExtensions && GLAD_GL_EXT_texture_compression_rgtc;
+    s_caps.bptc = useExtensions && GLAD_GL_EXT_texture_compression_bptc;
 
     s_glslHeader = "#version " + std::to_string(s_caps.esVersion) + " es\n"
         "#define GAUNTLET_GLSL_ES " + std::to_string(s_caps.esVersion) + "\n"
@@ -175,6 +181,8 @@ static void DetectCaps()
         s_caps.attribBinding ? "yes" : "no (3.0 fallback)",
         s_caps.floatTargets ? "yes" : "no (HDR targets use RGBA8)",
         s_caps.debugOutput ? "yes" : "no");
+    GAUNTLET_LOGI("Compressed textures: BC1 {}, BC4/BC5 {}, BC7 {} (the ones without are decoded at load)",
+        s_caps.bc1 ? "yes" : "no", s_caps.rgtc ? "yes" : "no", s_caps.bptc ? "yes" : "no");
 
     if (s_caps.debugOutput)
     {
@@ -557,6 +565,10 @@ static GLenum GetTextureFormat(TextureFormat format)
     case TextureFormat::D24_UNORM_S8_UINT: return GL_DEPTH24_STENCIL8;
     case TextureFormat::D32_FLOAT: return GL_DEPTH_COMPONENT32F;
     case TextureFormat::RGBA16_FLOAT: return s_caps.floatTargets ? GL_RGBA16F : GL_RGBA8;
+    case TextureFormat::BC1_UNORM: return GL_COMPRESSED_RGB_S3TC_DXT1_EXT;
+    case TextureFormat::BC4_UNORM: return GL_COMPRESSED_RED_RGTC1_EXT;
+    case TextureFormat::BC5_UNORM: return GL_COMPRESSED_RED_GREEN_RGTC2_EXT;
+    case TextureFormat::BC7_UNORM: return GL_COMPRESSED_RGBA_BPTC_UNORM_EXT;
 
     default:
         GAUNTLET_FAIL("Texture format not supported!");
@@ -576,19 +588,34 @@ static GraphicsHandle StoreTexture(const TextureImpl& texture_impl)
 
 // The sampling state, on the sampler object (used when the renderer binds the texture) and
 // on the texture itself (used when ImGui draws it).
-static void SetSampling(GLuint texture, GLuint sampler, bool linear, bool clamp)
+// With mips, minifying blends between levels (linear) or picks the nearest one (nearest).
+static void SetSampling(GLuint texture, GLuint sampler, bool linear, bool clamp, bool mips = false)
 {
     const GLint wrap = clamp ? GL_CLAMP_TO_EDGE : GL_REPEAT;
     const GLint filter = linear ? GL_LINEAR : GL_NEAREST;
+    const GLint minFilter = !mips ? filter : linear ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST;
     glSamplerParameteri(sampler, GL_TEXTURE_WRAP_S, wrap);
     glSamplerParameteri(sampler, GL_TEXTURE_WRAP_T, wrap);
-    glSamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, filter);
+    glSamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, minFilter);
     glSamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, filter);
     glBindTexture(GL_TEXTURE_2D, texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+}
+
+bool Graphics::IsFormatSupported(TextureFormat format)
+{
+    switch (format)
+    {
+    case TextureFormat::BC1_UNORM: return s_caps.bc1;
+    case TextureFormat::BC4_UNORM:
+    case TextureFormat::BC5_UNORM: return s_caps.rgtc;
+    case TextureFormat::BC7_UNORM: return s_caps.bptc;
+    case TextureFormat::UNKNOWN: return false;
+    default: return true;
+    }
 }
 
 // A sampleable depth texture that is also its own render target. Sampled with
@@ -678,20 +705,47 @@ GraphicsHandle Graphics::CreateTexture(const TextureInfo& info, const BufferData
 {
     TextureImpl texture_impl;
 
-    // The pixels are always RGBA bytes; ES only takes those into an RGBA texture.
+    // Uncompressed pixels are always RGBA bytes; ES only takes those into an RGBA texture.
     GLenum internalFormat = GetTextureFormat(info.format);
     if (internalFormat == GL_RGB8)
         internalFormat = GL_RGBA8;
+    u32 blockBytes = 0;
+    switch (info.format)
+    {
+    case TextureFormat::BC1_UNORM:
+    case TextureFormat::BC4_UNORM: blockBytes = 8; break;
+    case TextureFormat::BC5_UNORM:
+    case TextureFormat::BC7_UNORM: blockBytes = 16; break;
+    default: break;
+    }
+    const u32 levels = std::max(1u, info.mipLevels);
 
     // Model textures are small colour palettes and want NEAREST; UI atlases ask for LINEAR.
     const bool linear = info.flags & TextureFlags::LINEAR_FILTER;
     glGenTextures(1, &texture_impl.texture);
     glBindTexture(GL_TEXTURE_2D, texture_impl.texture);
-    glTexStorage2D(GL_TEXTURE_2D, 1, internalFormat, info.width, info.height);
+    glTexStorage2D(GL_TEXTURE_2D, levels, internalFormat, info.width, info.height);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, info.width, info.height, GL_RGBA, GL_UNSIGNED_BYTE, data.pData);
+    const u8* bytes = static_cast<const u8*>(data.pData);
+    u64 offset = 0;
+    for (u32 level = 0; level < levels; ++level)
+    {
+        const u32 w = std::max(1u, info.width >> level);
+        const u32 h = std::max(1u, info.height >> level);
+        const u64 size = blockBytes ? u64((w + 3) / 4) * ((h + 3) / 4) * blockBytes : u64(w) * h * 4;
+        if (offset + size > data.dataSize)
+        {
+            GAUNTLET_LOGE("Texture data ends at level {} of {} ({} bytes, {} needed)", level, levels, data.dataSize, offset + size);
+            break;
+        }
+        if (blockBytes)
+            glCompressedTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, w, h, internalFormat, (GLsizei)size, bytes + offset);
+        else
+            glTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, bytes + offset);
+        offset += size;
+    }
     glGenSamplers(1, &texture_impl.sampler);
-    SetSampling(texture_impl.texture, texture_impl.sampler, linear, linear);
+    SetSampling(texture_impl.texture, texture_impl.sampler, linear, linear, levels > 1);
     glBindTexture(GL_TEXTURE_2D, 0);
     ForgetActiveTexture();
 

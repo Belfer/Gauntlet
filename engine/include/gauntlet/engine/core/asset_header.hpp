@@ -49,6 +49,12 @@ struct AssetHeader
 	String GetImport(const String& key, const String& fallback = String()) const;
 	void SetImport(const String& key, const String& value);	// "" removes it
 
+	// How the packager cooks it for shipping, also kept for reimports: "cook": { "format": "bc7" }.
+	// Empty values mean the project's default.
+	List<std::pair<String, String>> cook;
+	String GetCook(const String& key, const String& fallback = String()) const;
+	void SetCook(const String& key, const String& value);	// "" removes it
+
 	bool IsValid() const { return id.IsValid(); }
 	bool HasSource() const { return !sourcePath.empty(); }
 

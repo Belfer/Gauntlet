@@ -1,5 +1,6 @@
 #include "gauntlet/editor/core/packager.hpp"
 #include "gauntlet/editor/core/pack_writer.hpp"
+#include "gauntlet/editor/core/texture_cook.hpp"
 #include "gauntlet/editor/core/hardened_key.hpp"
 
 #include <gauntlet/engine/core/asset_header.hpp>
@@ -144,7 +145,7 @@ namespace
 
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
 		String assetsDir, String projectFile, String registryFile, String cacheDir,
-		Pack::Key key, String secretsJson, bool hardened)
+		Pack::Key key, String secretsJson, bool hardened, TextureCookSettings textures)
 	{
 		std::error_code ec;
 		const List<String> excludes = SplitPatterns(excludeText);
@@ -234,6 +235,7 @@ namespace
 			PackWriteOptions packOptions;
 			packOptions.cacheDir = cacheDir;
 			packOptions.key = key;
+			packOptions.textures = textures;
 			packOptions.progress = [&](float progress, const String& status)
 			{
 				SetStatus(status);
@@ -289,7 +291,7 @@ namespace
 			const auto mb = [](u64 b) { return std::to_string((b + (1 << 19)) >> 20); };
 			if (options.pack)
 				s_status = String(key.valid ? (hardened ? "encrypted, hardened player, " : "encrypted, ") : "") + std::to_string(packResult.files) + " assets packed, " + mb(packResult.rawBytes) + " MB into " + mb(packResult.storedBytes)
-					+ " MB (" + std::to_string(packResult.cached) + " from the cook cache), " + mb(bytes) + " MB of program files"
+					+ " MB (" + std::to_string(packResult.cached) + " from the cook cache" + (packResult.cooked ? ", " + std::to_string(packResult.cooked) + " cooked" : String()) + "), " + mb(bytes) + " MB of program files"
 					+ (skipped ? ", " + std::to_string(skipped) + " source files left out" : "");
 			else
 				s_status = std::to_string(copies.size()) + " files, " + mb(bytes) + " MB"
@@ -490,7 +492,7 @@ bool Packager::Start(const PackageOptions& options)
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, player, title, excludes,
 		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache",
-		key, std::move(secretsJson), hardened);
+		key, std::move(secretsJson), hardened, TextureCook::ProjectDefaults());
 	return true;
 }
 

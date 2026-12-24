@@ -67,6 +67,26 @@ GauntletEditor --pak-extract path/to/MyGame/paks/base.gpak path/to/folder "path/
 
 An encrypted pack needs its key: give the project (its stored key), `--key <64 hex digits>`, or set `GAUNTLET_SECRET_PACK_KEY`. Extracting leaves the secrets out.
 
+### Textures
+
+In the editor, textures are plain RGBA (4 bytes a pixel). In the pack they are **cooked** into a format the GPU reads compressed, so they take less video memory and load faster. Gilded Sin's character textures go from 4 MB to 1 MB of GPU memory each.
+
+| Format | What it keeps | GPU memory |
+|---|---|---|
+| `auto`, `bc7` | RGBA, close to the source (flat colour palettes stay exact) | 1 byte a pixel |
+| `bc1` | RGB, colours rounded to 5:6:5 bits, no alpha | half a byte a pixel |
+| `bc4` | red only (masks, roughness); reads as (r, 0, 0, 1) | half a byte a pixel |
+| `bc5` | red and green (normal maps whose shader rebuilds z) | 1 byte a pixel |
+| `rgba8` | exactly as imported (UI, pixel art) | 4 bytes a pixel |
+
+The project's defaults are in Settings: **Cook Texture Format** (`auto`), **Cook Texture Mips** (off) and **Cook Texture Max Size** (0, keep the size). Any texture can override them under **Cook (packaging)** in its Inspector, which also shows what it will ship as. The settings are saved in the texture's header, so reimporting keeps them.
+
+- **Mips** adds a full chain of smaller copies: distant surfaces look smoother and draw faster, for a third more memory. Off draws textures as the editor does.
+- **Max size** scales a texture down by halves until it fits, for a smaller package.
+- Textures whose sides aren't multiples of 4 stay `rgba8`.
+
+Every desktop GPU has the BC formats. A device without one (ARM Chromebooks, for instance) decodes it to RGBA when it loads, so the game still runs; the log says which formats it has. Cooked textures are kept in the cook cache like the rest, so only changed textures are cooked again.
+
 ### Encryption
 
 With **Encrypt** on, every file in the pack and the list of their names are encrypted (XChaCha20-Poly1305) with the project's **pack key**, and the key is written into the packaged player. The pack can't be opened with archive tools, a file that was changed fails to load, and a pack only opens in the player it was packaged with.

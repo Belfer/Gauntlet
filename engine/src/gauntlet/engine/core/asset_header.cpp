@@ -28,6 +28,46 @@ void AssetHeader::Write(JsonMutValue& object) const
 		for (const auto& [key, value] : import)
 			settings.Set(key, value);
 	}
+	if (!cook.empty())
+	{
+		JsonMutValue settings = object.AddObject("cook");
+		for (const auto& [key, value] : cook)
+			settings.Set(key, value);
+	}
+}
+
+static String GetSetting(const List<std::pair<String, String>>& list, const String& key, const String& fallback)
+{
+	for (const auto& [k, v] : list)
+		if (k == key)
+			return v;
+	return fallback;
+}
+
+static void SetSetting(List<std::pair<String, String>>& list, const String& key, const String& value)
+{
+	for (auto it = list.begin(); it != list.end(); ++it)
+	{
+		if (it->first != key)
+			continue;
+		if (value.empty())
+			list.erase(it);
+		else
+			it->second = value;
+		return;
+	}
+	if (!value.empty())
+		list.emplace_back(key, value);
+}
+
+String AssetHeader::GetCook(const String& key, const String& fallback) const
+{
+	return GetSetting(cook, key, fallback);
+}
+
+void AssetHeader::SetCook(const String& key, const String& value)
+{
+	SetSetting(cook, key, value);
 }
 
 String AssetHeader::GetImport(const String& key, const String& fallback) const
@@ -72,6 +112,10 @@ bool AssetHeader::Read(const JsonValue& object, AssetHeader& out)
 	object["import"].ForEachMember([&](std::string_view key, JsonValue value)
 		{
 			out.import.emplace_back(String(key), value.IsString() ? value.GetString() : value.Write());
+		});
+	object["cook"].ForEachMember([&](std::string_view key, JsonValue value)
+		{
+			out.cook.emplace_back(String(key), value.IsString() ? value.GetString() : value.Write());
 		});
 	return out.id.IsValid();
 }

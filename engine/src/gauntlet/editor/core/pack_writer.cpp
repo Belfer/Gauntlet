@@ -1,4 +1,5 @@
 #include "gauntlet/editor/core/pack_writer.hpp"
+#include "gauntlet/editor/core/texture_cook.hpp"
 
 #include <zstd.h>
 
@@ -22,6 +23,7 @@ namespace
 		u64 rawSize = 0;
 		u64 hash = 0;
 		bool cached = false;
+		bool cooked = false;	// changed by its cooker (this run)
 		String error;
 	};
 
@@ -60,15 +62,32 @@ namespace
 		return ext == ".ogg" || ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".zip" || ext == ".gpak";
 	}
 
-	// The cook step. Every file is shipped as it is for now; texture and mesh cookers plug in here.
-	void Cook(const String& /*relative*/, List<char>& /*data*/)
+	bool IsTexture(const String& relative)
 	{
+		String ext = fs::path(relative).extension().string();
+		for (auto& c : ext)
+			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+		return ext == ".texture";
 	}
 
-	String CacheName(u64 hash, int level)
+	// The cook step: textures to their GPU format (texture_cook.hpp); everything else as it is.
+	bool Cook(const String& relative, const PackWriteOptions& options, List<char>& data, String& error)
 	{
-		char name[64];
-		std::snprintf(name, sizeof(name), "%016" PRIx64 "-z%d-v%u", hash, level, PackWriter::COOK_VERSION);
+		if (IsTexture(relative))
+			return TextureCook::CookFile(data, options.textures, error);
+		return true;
+	}
+
+	// A cache entry is named by the source's hash, the cook settings that apply to it, the zstd
+	// level and the cooker's version. It holds the cooked blob's hash, raw size and codec, then
+	// the stored bytes, or none when the blob is the source as it is (zstd didn't help, nothing
+	// was cooked).
+	constexpr size_t CACHE_HEADER = 8 + 8 + 1 + 1;
+
+	String CacheName(u64 sourceHash, u64 settingsHash, int level)
+	{
+		char name[96];
+		std::snprintf(name, sizeof(name), "%016" PRIx64 "-%08" PRIx64 "-z%d-v%u.blob", sourceHash, settingsHash & 0xFFFFFFFFu, level, PackWriter::COOK_VERSION);
 		return name;
 	}
 
@@ -82,38 +101,54 @@ namespace
 			blob.error = "can't read " + input.source;
 			return;
 		}
-		Cook(input.relative, raw);
-		blob.rawSize = raw.size();
-		blob.hash = Pack::Hash(raw.data(), raw.size());
 
 		if (raw.empty() || AlreadyCompressed(input.relative))
 		{
+			blob.rawSize = raw.size();
+			blob.hash = Pack::Hash(raw.data(), raw.size());
 			blob.stored = std::move(raw);
 			return;
 		}
 
-		// The cache holds the zstd frame, or an empty ".raw" marker when zstd didn't help.
 		// Inline data (the secrets) never goes in the cache.
 		const bool useCache = !options.cacheDir.empty() && !input.source.empty();
-		const fs::path cacheBase = useCache ? fs::u8path(options.cacheDir) / CacheName(blob.hash, options.level) : fs::path();
+		const String settings = IsTexture(input.relative) ? options.textures.Key() : String();
+		const fs::path cachePath = useCache
+			? fs::u8path(options.cacheDir) / CacheName(Pack::Hash(raw.data(), raw.size()), Pack::Hash(settings.data(), settings.size()), options.level)
+			: fs::path();
 		if (useCache)
 		{
-			std::error_code ec;
-			if (fs::exists(cacheBase.string() + ".raw", ec))
+			List<char> entry;
+			if (ReadAll(cachePath, entry) && entry.size() >= CACHE_HEADER)
 			{
-				blob.stored = std::move(raw);
+				blob.hash = Pack::GetU64(entry.data());
+				blob.rawSize = Pack::GetU64(entry.data() + 8);
+				blob.codec = static_cast<Pack::Codec>(static_cast<u8>(entry[16]));
+				const bool asSource = entry[17] != 0;
+				if (asSource)
+					blob.stored = std::move(raw);
+				else
+					blob.stored.assign(entry.begin() + CACHE_HEADER, entry.end());
 				blob.cached = true;
-				return;
-			}
-			List<char> frame;
-			if (ReadAll(cacheBase.string() + ".zst", frame) && ZSTD_getFrameContentSize(frame.data(), frame.size()) == blob.rawSize)
-			{
-				blob.codec = Pack::Codec::ZSTD;
-				blob.stored = std::move(frame);
-				blob.cached = true;
-				return;
+				if (!asSource || blob.stored.size() == blob.rawSize)
+					return;
+				blob = Blob();	// the entry doesn't match the file: cook it again
 			}
 		}
+
+		const SizeType sourceSize = raw.size();
+		const u64 sourceHash = Pack::Hash(raw.data(), raw.size());
+		String error;
+		if (!Cook(input.relative, options, raw, error))
+		{
+			blob.error = input.relative + ": " + error;
+			return;
+		}
+		blob.rawSize = raw.size();
+		blob.hash = Pack::Hash(raw.data(), raw.size());
+		const bool cooked = raw.size() != sourceSize || blob.hash != sourceHash;
+		if (cooked)
+			blob.cooked = true;
 
 		List<char> frame(ZSTD_compressBound(raw.size()));
 		const size_t size = ZSTD_compress(frame.data(), frame.size(), raw.data(), raw.size(), options.level);
@@ -131,10 +166,15 @@ namespace
 
 		if (useCache)
 		{
-			if (helps)
-				WriteAll(cacheBase.string() + ".zst", blob.stored.data(), blob.stored.size());
-			else
-				WriteAll(cacheBase.string() + ".raw", nullptr, 0);
+			const bool asSource = !helps && !cooked;
+			List<char> entry;
+			Pack::PutU64(entry, blob.hash);
+			Pack::PutU64(entry, blob.rawSize);
+			entry.push_back(static_cast<char>(static_cast<u8>(blob.codec)));
+			entry.push_back(asSource ? 1 : 0);
+			if (!asSource)
+				entry.insert(entry.end(), blob.stored.begin(), blob.stored.end());
+			WriteAll(cachePath, entry.data(), entry.size());
 		}
 	}
 }
@@ -241,6 +281,7 @@ bool PackWriter::Write(const String& packPath, const List<PackInput>& inputs, co
 
 		result.rawBytes += blob.rawSize;
 		result.cached += blob.cached ? 1 : 0;
+		result.cooked += blob.cooked ? 1 : 0;
 		result.stored += (blob.codec == Pack::Codec::RAW) ? 1 : 0;
 	}
 

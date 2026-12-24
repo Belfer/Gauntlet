@@ -235,6 +235,24 @@ Steps 4 and 5 are independent of each other once step 2 is in.
   and runs the benchmark with no errors; a mismatched key is refused. Not done: a CI path (CI would
   need the key, as a secret, to generate the code; it packages the standard player for now).
 
+- **Step 4, textures: done (desktop).** bc7enc_rdo (MIT, submodule): `rgbcx` BC1/BC4/BC5 and
+  `bc7decomp` in every runtime, the BC7 encoder in the editor only. `TextureFormat` has BC1, BC4,
+  BC5 and BC7; `TextureInfo::mipLevels`; the GL backend uploads compressed levels with
+  `glCompressedTexSubImage2D`, checks EXT_texture_compression_s3tc/dxt1, rgtc and bptc at start
+  (`Graphics::IsFormatSupported`), and sets mipmap filtering when there are levels. A device
+  without a format gets it decoded to RGBA8 at load (`TextureCodec`), so a desktop pack runs
+  anywhere (tested with `GAUNTLET_GLES=3.0`, which turns the extensions off). Texture payload
+  version 2 adds format and levels after the pixels; imported textures stay version 1. The
+  cooker (`texture_cook.cpp`): area-weighted resize by halves to a max size, full mip chain
+  (box), encode; settings are the project's "Cook Texture Format/Mips/Max Size" with per-texture
+  overrides in the header's new `cook` member (kept by reimports), edited under Inspector > Cook.
+  Default auto = BC7, mips off (Gilded Sin's palette textures are drawn NEAREST without mips; on
+  would change the look). The cook cache is now keyed by the source's hash and the settings, so a
+  texture isn't re-encoded unless it or its settings change (`COOK_VERSION` 2). Gilded Sin: 7
+  textures, 28 MB → 7 MB of GPU memory, the pack stays 23 MB, 14 s cold, runs clean.
+  Not done: per-platform profiles (the PS3's DXT1/DXT5 belong on platform/ps3, ASTC with a mobile
+  profile), sRGB-correct mip filtering, a quality setting for the BC7 encoder.
+
 ## Decisions
 
 Settled 2026-12-24:

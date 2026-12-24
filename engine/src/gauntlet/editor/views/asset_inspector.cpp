@@ -4,6 +4,8 @@
 #include "gauntlet/editor/views/asset_editor_view.hpp"
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
+#include "gauntlet/editor/core/texture_cook.hpp"
+#include <gauntlet/engine/core/texture_codec.hpp>
 
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/core/asset_registry.hpp>
@@ -325,6 +327,80 @@ static bool CanOpenAsText(const String& ext)
 	return IsTextFile(ext);
 }
 
+// A texture's cook settings (how the packager ships it), kept in its header's "cook" member.
+// Each can be left to the project's default (Settings: Cook Texture ...).
+static void TextureCookSettingsUI(const String& path)
+{
+	AssetHeader header;
+	if (!AssetFile::ReadHeader(path, AssetHeaderKind::BINARY, header))
+		return;
+	const TextureCookSettings defaults = TextureCook::ProjectDefaults();
+	const TextureCookSettings resolved = TextureCook::Resolve(header, defaults);
+	bool changed = false;
+
+	ImGui::SetNextItemOpen(false, ImGuiCond_Once);
+	if (!ImGui::CollapsingHeader("Cook (packaging)"))
+		return;
+
+	const String format = header.GetCook("format");
+	const String formatLabel = format.empty() ? "Project (" + defaults.format + ")" : format;
+	ImGui::SetNextItemWidth(180);
+	if (ImGui::BeginCombo("Format", formatLabel.c_str()))
+	{
+		if (ImGui::Selectable(("Project (" + defaults.format + ")").c_str(), format.empty()))
+			header.SetCook("format", ""), changed = true;
+		for (const char* name : TextureCook::FormatNames())
+			if (ImGui::Selectable(name, format == name))
+				header.SetCook("format", name), changed = true;
+		ImGui::EndCombo();
+	}
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("The GPU format it ships in. auto and bc7: RGBA, close to the source, a quarter of RGBA8's memory.\nbc1: RGB at half that (colours to 5:6:5 bits). bc4: red only. bc5: red and green (normal maps whose shader rebuilds z).\nrgba8: exactly as imported, for UI and pixel art. Sizes that aren't multiples of 4 stay rgba8.");
+
+	const String mips = header.GetCook("mips");
+	const char* mipsLabels[] = { "Project", "On", "Off" };
+	int mipsIndex = mips == "on" ? 1 : mips == "off" ? 2 : 0;
+	ImGui::SetNextItemWidth(180);
+	if (ImGui::Combo("Mips", &mipsIndex, mipsLabels, 3))
+		header.SetCook("mips", mipsIndex == 1 ? "on" : mipsIndex == 2 ? "off" : ""), changed = true;
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("A full mip chain: smoother and faster to draw far away, a third more memory.\nOff draws it as the editor does (one level).");
+
+	const String maxSize = header.GetCook("maxSize");
+	int maxIndex = 0;
+	const int sizes[] = { -1, 0, 4096, 2048, 1024, 512, 256, 128 };
+	const char* sizeLabels[] = { "Project", "Keep", "4096", "2048", "1024", "512", "256", "128" };
+	if (!maxSize.empty())
+		for (int i = 1; i < 8; i++)
+			if (std::atoi(maxSize.c_str()) == sizes[i])
+				maxIndex = i;
+	ImGui::SetNextItemWidth(180);
+	if (ImGui::Combo("Max size", &maxIndex, sizeLabels, 8))
+		header.SetCook("maxSize", maxIndex == 0 ? "" : std::to_string(sizes[maxIndex])), changed = true;
+
+	if (g_info.texture)
+	{
+		const Texture& tex = g_info.texture.GetData();
+		Texture probe;
+		probe.width = tex.width;
+		probe.height = tex.height;
+		u32 w = (u32)tex.width, h = (u32)tex.height;
+		while (resolved.maxSize > 0 && Math::Max(w, h) > (u32)resolved.maxSize && Math::Max(w, h) > 1)
+			w = Math::Max(1u, w / 2), h = Math::Max(1u, h / 2);
+		probe.width = (i32)w;
+		probe.height = (i32)h;
+		const TextureFormat shipped = TextureCook::Choose(probe, resolved.format);
+		const u32 levels = resolved.mips ? TextureCodec::FullMipCount(w, h) : 1;
+		const char* names[] = { "RGBA8", "BC1", "BC4", "BC5", "BC7" };
+		const int n = shipped == TextureFormat::BC1_UNORM ? 1 : shipped == TextureFormat::BC4_UNORM ? 2 : shipped == TextureFormat::BC5_UNORM ? 3 : shipped == TextureFormat::BC7_UNORM ? 4 : 0;
+		ImGui::TextDisabled("Ships as %s, %u x %u, %u level%s: %s of GPU memory (now %s)", names[n], w, h, levels, levels == 1 ? "" : "s",
+			HumanSize(TextureCodec::Bytes(shipped, w, h, levels)).c_str(), HumanSize(u64(tex.width) * tex.height * 4).c_str());
+	}
+
+	if (changed && !AssetFile::RewriteHeader(path, AssetHeaderKind::BINARY, header))
+		GAUNTLET_LOGW("Couldn't save the cook settings of {}", path);
+}
+
 void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 {
 	if (g_info.path != asset.path)
@@ -434,6 +510,12 @@ void AssetInspector::Inspect(const Asset& asset, bool hasOwnEditor)
 				ImGui::SetTooltip("The form of the skeletons and animations imported from this model.\nJSON is readable and easy to write by hand or by AI; binary is about a quarter of the size.\nKept in each file's header, so reimporting keeps it.");
 			ImGui::Separator();
 		}
+	}
+
+	if (ext == "texture")
+	{
+		TextureCookSettingsUI(asset.path);
+		ImGui::Separator();
 	}
 
 	if (hasOwnEditor)

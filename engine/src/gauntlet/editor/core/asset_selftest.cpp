@@ -21,6 +21,8 @@
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/pack_writer.hpp"
 #include "gauntlet/editor/core/hardened_key.hpp"
+#include "gauntlet/editor/core/texture_cook.hpp"
+#include <gauntlet/engine/core/texture_codec.hpp>
 #include "gauntlet/editor/core/packager.hpp"
 #include <gauntlet/engine/core/asset_id.hpp>
 #include <gauntlet/engine/core/pack.hpp>
@@ -878,6 +880,178 @@ namespace
 	}
 
 	// Encrypted packs, the player's key slot, hidden entries and the secrets store.
+	String Num(double value, int decimals)
+	{
+		char buffer[32];
+		std::snprintf(buffer, sizeof(buffer), "%.*f", decimals, value);
+		return buffer;
+	}
+
+	// Largest and mean per-channel difference between two RGBA8 images, over the channels in mask.
+	void Difference(const List<u8>& a, const List<u8>& b, size_t pixels, const bool mask[4], int& worst, double& mean)
+	{
+		worst = 0;
+		double sum = 0;
+		int counted = 0;
+		for (size_t i = 0; i < pixels * 4; i++)
+		{
+			if (!mask[i % 4])
+				continue;
+			const int d = std::abs(int(a[i]) - int(b[i]));
+			worst = std::max(worst, d);
+			sum += d;
+			counted++;
+		}
+		mean = counted ? sum / counted : 0;
+	}
+
+	void TestTextureCook()
+	{
+		GAUNTLET_LOGI("Texture cooking");
+		Check(TextureCodec::LevelBytes(TextureFormat::BC7_UNORM, 8, 8) == 64 && TextureCodec::LevelBytes(TextureFormat::BC1_UNORM, 6, 2) == 16
+			&& TextureCodec::LevelBytes(TextureFormat::RGBA8_UNORM, 3, 3) == 36 && TextureCodec::FullMipCount(1024, 512) == 11 && TextureCodec::FullMipCount(1, 1) == 1
+			&& TextureCodec::Bytes(TextureFormat::BC4_UNORM, 8, 8, 4) == 32 + 8 + 8 + 8,
+			"level and chain sizes (blocks round up, small levels are one block)");
+
+		// A smooth gradient with an alpha ramp, and a palette of flat 8x8 cells like the models'.
+		Texture gradient;
+		gradient.width = gradient.height = 64;
+		gradient.channels = 4;
+		gradient.depth = 1;
+		gradient.pixels.resize(64 * 64 * 4);
+		Texture palette = gradient;
+		for (int y = 0; y < 64; y++)
+			for (int x = 0; x < 64; x++)
+			{
+				u8* g = &gradient.pixels[(y * 64 + x) * 4];
+				g[0] = u8(x * 4); g[1] = u8(y * 4); g[2] = u8(255 - x * 2); g[3] = u8(128 + y);
+				u8* p = &palette.pixels[(y * 64 + x) * 4];
+				const int cell = (y / 8) * 8 + x / 8;
+				p[0] = u8(cell * 37); p[1] = u8(cell * 91 + 13); p[2] = u8(cell * 53 + 101); p[3] = 255;
+			}
+
+		const auto cook = [](const Texture& source, const char* format, bool mips, int maxSize, Texture& out)
+		{
+			TextureCookSettings settings;
+			settings.format = format;
+			settings.mips = mips;
+			settings.maxSize = maxSize;
+			String error;
+			return TextureCook::Cook(source, settings, out, error);
+		};
+		const auto decoded = [](const Texture& t, List<u8>& rgba)
+		{
+			return TextureCodec::Decode(t.format, t.width, t.height, t.levels, t.pixels, rgba);
+		};
+		const bool all[4] = { true, true, true, true }, rgb[4] = { true, true, true, false };
+
+		Texture out;
+		List<u8> rgba;
+		int worst = 0;
+		double mean = 0;
+		bool ok = cook(gradient, "auto", false, 0, out) && out.format == TextureFormat::BC7_UNORM && out.levels == 1 && out.pixels.size() == 64 * 64 && decoded(out, rgba);
+		if (ok) Difference(gradient.pixels, rgba, 64 * 64, all, worst, mean);
+		Check(ok && mean < 2.0 && worst < 16, "auto is BC7 and keeps a gradient with alpha close (mean " + Num(mean, 2) + ", worst " + std::to_string(worst) + ")");
+
+		ok = cook(palette, "bc7", false, 0, out) && decoded(out, rgba);
+		if (ok) Difference(palette.pixels, rgba, 64 * 64, all, worst, mean);
+		Check(ok && worst <= 2, "BC7 keeps flat palette cells (worst " + std::to_string(worst) + ")");
+
+		ok = cook(gradient, "bc1", false, 0, out) && out.format == TextureFormat::BC1_UNORM && out.pixels.size() == 64 * 64 / 2 && decoded(out, rgba);
+		if (ok) Difference(gradient.pixels, rgba, 64 * 64, rgb, worst, mean);
+		bool opaque = ok;
+		for (size_t i = 3; ok && i < rgba.size(); i += 4)
+			opaque = opaque && rgba[i] == 255;
+		Check(ok && mean < 4.0 && opaque, "BC1 is opaque RGB at half BC7's size (mean " + Num(mean, 2) + ")");
+
+		ok = cook(gradient, "bc4", false, 0, out) && out.format == TextureFormat::BC4_UNORM && decoded(out, rgba);
+		bool redOnly = ok;
+		for (size_t i = 0; ok && i < rgba.size(); i += 4)
+			redOnly = redOnly && std::abs(int(rgba[i]) - int(gradient.pixels[i])) <= 4 && rgba[i + 1] == 0 && rgba[i + 2] == 0 && rgba[i + 3] == 255;
+		Check(redOnly, "BC4 keeps red and reads (r, 0, 0, 1)");
+
+		ok = cook(gradient, "bc5", false, 0, out) && out.format == TextureFormat::BC5_UNORM && decoded(out, rgba);
+		bool redGreen = ok;
+		for (size_t i = 0; ok && i < rgba.size(); i += 4)
+			redGreen = redGreen && std::abs(int(rgba[i]) - int(gradient.pixels[i])) <= 4 && std::abs(int(rgba[i + 1]) - int(gradient.pixels[i + 1])) <= 4 && rgba[i + 2] == 0;
+		Check(redGreen, "BC5 keeps red and green");
+
+		ok = cook(palette, "bc7", true, 0, out) && out.levels == 7 && out.pixels.size() == TextureCodec::Bytes(TextureFormat::BC7_UNORM, 64, 64, 7) && decoded(out, rgba);
+		bool lastIsMean = ok;
+		if (ok)
+		{
+			const u8* last = rgba.data() + rgba.size() - 4;
+			for (int c = 0; c < 3; c++)
+			{
+				double sum = 0;
+				for (size_t i = c; i < palette.pixels.size(); i += 4)
+					sum += palette.pixels[i];
+				lastIsMean = lastIsMean && std::abs(last[c] - sum / (64 * 64)) <= 3;
+			}
+		}
+		Check(lastIsMean, "mips go down to 1x1, which is the image's average");
+
+		ok = cook(gradient, "rgba8", false, 16, out) && out.width == 16 && out.height == 16 && out.format == TextureFormat::RGBA8_UNORM && out.pixels.size() == 16 * 16 * 4;
+		Check(ok && std::abs(int(out.pixels[0]) - 6) <= 1, "max size scales down by halves, averaging (rgba8 stays uncompressed)");
+
+		Texture odd = gradient;
+		odd.width = odd.height = 6;
+		odd.pixels.resize(6 * 6 * 4);
+		Check(cook(odd, "bc7", false, 0, out) && out.format == TextureFormat::RGBA8_UNORM, "a size that isn't a multiple of 4 stays RGBA8");
+
+		// Files: cooking a .texture's bytes keeps its header, and loads like any texture.
+		AssetHeader header;
+		header.type = "Texture";
+		header.id = AssetId::Generate();
+		const auto bytesOf = [](const Texture& t, const AssetHeader& h)
+		{
+			std::ostringstream stream(std::ios::binary);
+			Texture::Write(stream, t, h);
+			const std::string text = stream.str();
+			return List<char>(text.begin(), text.end());
+		};
+		const auto readBack = [](const List<char>& bytes, Texture& t, AssetHeader& h)
+		{
+			std::istringstream stream(std::string(bytes.data(), bytes.size()), std::ios::binary);
+			return Texture::Read(stream, t, &h);
+		};
+		TextureCookSettings defaults;
+		List<char> file = bytesOf(palette, header);
+		const List<char> source = file;
+		String error;
+		Texture back;
+		AssetHeader backHeader;
+		ok = TextureCook::CookFile(file, defaults, error) && readBack(file, back, backHeader);
+		Check(ok && back.format == TextureFormat::BC7_UNORM && backHeader.id == header.id && backHeader.version == Texture::COOKED_VERSION && file.size() < source.size() / 3,
+			"a .texture file cooks in place, keeping its id (version 2)");
+		const List<char> cookedOnce = file;
+		Check(TextureCook::CookFile(file, defaults, error) && file == cookedOnce, "a cooked file isn't cooked again");
+
+		defaults.format = "rgba8";
+		file = source;
+		Check(TextureCook::CookFile(file, defaults, error) && file == source, "rgba8 without mips or resize leaves the file as it is");
+
+		AssetHeader overridden = header;
+		overridden.SetCook("format", "bc1");
+		overridden.SetCook("mips", "on");
+		file = bytesOf(palette, overridden);
+		ok = TextureCook::CookFile(file, defaults, error) && readBack(file, back, backHeader);
+		Check(ok && back.format == TextureFormat::BC1_UNORM && back.levels == 7 && backHeader.GetCook("format") == "bc1",
+			"a texture's own cook settings win over the project's");
+
+		{
+			const String path = ROOT + "/cooked.texture";
+			std::ofstream(Full(path), std::ios::binary).write(file.data(), static_cast<std::streamsize>(file.size()));
+			Texture loaded;
+			ok = Resource<Texture>::Load(path, loaded);
+			Check(ok && loaded.levels == 7 && loaded.GetTexture() != INVALID_GRAPHICS_HANDLE
+				&& (loaded.format == TextureFormat::BC1_UNORM || (!Graphics::IsFormatSupported(TextureFormat::BC1_UNORM) && loaded.format == TextureFormat::RGBA8_UNORM)),
+				String("a cooked texture loads with its mips (") + (Graphics::IsFormatSupported(TextureFormat::BC1_UNORM) ? "on the GPU as BC1" : "decoded, no BC1 here") + ")");
+			if (ok)
+				Resource<Texture>::Unload(loaded);
+		}
+	}
+
 	void TestHardenedKey()
 	{
 		GAUNTLET_LOGI("Hardened key code");
@@ -1202,6 +1376,7 @@ bool RunAssetSelfTest()
 	TestPacks();
 	TestEncryption();
 	TestHardenedKey();
+	TestTextureCook();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

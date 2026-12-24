@@ -71,6 +71,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/engine/core/file.cpp"
 	"src/gauntlet/engine/core/pack.cpp"
 	"src/gauntlet/engine/core/secrets.cpp"
+	"src/gauntlet/engine/core/texture_codec.cpp"
 	"src/gauntlet/engine/core/input.cpp"
 	"src/gauntlet/engine/core/input_map.cpp"
 	"src/gauntlet/engine/core/json.cpp"
@@ -126,7 +127,7 @@ set (GAUNTLET_SRCS
 	"src/gauntlet/framework/placed_objects.cpp"
 )
 
-set (GAUNTLET_LIBS ctti wnaabi cereal yyjson zstd monocypher fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
+set (GAUNTLET_LIBS ctti wnaabi cereal yyjson zstd monocypher bcdec fmt glm ImWren::Debugger imgui file_embed gamepad_db ui_default_font)
 
 set (GAUNTLET_SRCS ${GAUNTLET_SRCS}
 	"src/gauntlet/engine/modules/window/backend/window_sdl.cpp"
@@ -163,6 +164,7 @@ set (GAUNTLET_EDITOR_SRCS
 	"src/gauntlet/editor/core/command.cpp"
 	"src/gauntlet/editor/core/pack_writer.cpp"
 	"src/gauntlet/editor/core/hardened_key.cpp"
+	"src/gauntlet/editor/core/texture_cook.cpp"
 	"src/gauntlet/editor/core/packager.cpp"
 	"src/gauntlet/editor/core/play_windows.cpp"
 	"src/gauntlet/editor/core/preview_viewport.cpp"
@@ -194,7 +196,7 @@ set (GAUNTLET_EDITOR_SRCS
 
 	"src/gauntlet/runtime/editor_runtime.cpp"
 )
-set (GAUNTLET_EDITOR_LIBS assimp implot ImGuizmo texteditor ImWren::ImWren IconFontCppHeaders FontAwesome FreeFonts)
+set (GAUNTLET_EDITOR_LIBS bc7enc assimp implot ImGuizmo texteditor ImWren::ImWren IconFontCppHeaders FontAwesome FreeFonts)
 
 function (gauntlet_add_runtime NAME)
 	cmake_parse_arguments (ARG "EDITOR" "" "SOURCES;LIBS" ${ARGN})

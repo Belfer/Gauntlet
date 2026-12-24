@@ -98,7 +98,10 @@ static bool ImportResource(ImportSession& session, const String& filename, const
         // Its import settings stay as they were.
         AssetHeader old;
         if (AssetFile::ReadHeader(path, rec->kind, old))
+        {
             header.import = old.import;
+            header.cook = old.cook;
+        }
     }
     header.sourcePath = session.sourcePath;
     header.sourceKey = key;
