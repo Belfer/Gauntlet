@@ -16,7 +16,9 @@ ENUM(BufferType, VERTEX_BUFFER, INDEX_BUFFER, UNIFORM_BUFFER, STORAGE_BUFFER);
 ENUM(BufferUsage, IMMUTABLE, DEFAULT, DYNAMIC);
 ENUM(BufferAccess, NONE, READ, WRITE);
 
-ENUM(TextureFormat, UNKNOWN, RGB8_UNORM, RGBA8_UNORM, RG32_UINT, D24_UNORM_S8_UINT, D32_FLOAT, RGBA16_FLOAT);
+// The BC formats are block-compressed (4x4 pixels a block): BC1 RGB, 8 bytes a block; BC4 one channel
+// (red), 8 bytes; BC5 two (red, green), 16 bytes; BC7 RGBA, 16 bytes.
+ENUM(TextureFormat, UNKNOWN, RGB8_UNORM, RGBA8_UNORM, RG32_UINT, D24_UNORM_S8_UINT, D32_FLOAT, RGBA16_FLOAT, BC1_UNORM, BC4_UNORM, BC5_UNORM, BC7_UNORM);
 ENUM(TextureFlags, NONE = GAUNTLET_BIT(0), SHADER_RESOURCE = GAUNTLET_BIT(1), RENDER_TARGET = GAUNTLET_BIT(2), DEPTH_STENCIL = GAUNTLET_BIT(3), LINEAR_FILTER = GAUNTLET_BIT(4));
 
 ENUM(ResourceBindingType, UNKNOWN, TEXTURE, UNIFORM_BUFFER, STORAGE_BUFFER);
@@ -46,6 +48,7 @@ struct TextureInfo
 	u32 width = 0;
 	u32 height = 0;
 	TextureFlags flags = TextureFlags::SHADER_RESOURCE;
+	u32 mipLevels = 1;	// with data: the levels in it, one after the other, largest first
 };
 
 struct BufferData
@@ -173,6 +176,9 @@ struct GraphicsStats
 class Graphics
 {
 public:
+	// Whether textures of a format can be made from data on this device (the BC formats need
+	// driver extensions). Texture loading decodes an unsupported one to RGBA8.
+	static bool IsFormatSupported(TextureFormat format);
 	static TextureFormat GetColorBufferFormat();
 	static TextureFormat GetDepthBufferFormat();
 

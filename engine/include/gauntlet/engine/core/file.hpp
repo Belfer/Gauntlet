@@ -1,10 +1,12 @@
 #pragma once
 
 #include "gauntlet/engine/core/byte_types.hpp"
+#include "gauntlet/engine/core/file_mount.hpp"
 #include "gauntlet/engine/containers/list.hpp"
 #include "gauntlet/engine/containers/string.hpp"
 
 #include <functional>
+#include <memory>
 
 // TODO: Clean up the whole file handle way of working with files
 // Would also be nice to implement a watch system to detect changes and re-load them.
@@ -77,9 +79,24 @@ public:
 	static bool Find(const String& root, const String& filename, String& filepath);
 	static void FindEach(const String& root, const String& ext, const FindEachCallback& callback);
 
+	// Reading goes through the mounts on the path's root, then the folder on disk.
+	// Every loader reads this way, so the same code loads from loose files and from packs.
+	// Text mode drops the '\r' of "\r\n", as std::ifstream's text mode does on Windows.
+	static InputFile Open(const String& filename, bool binary = true);
 	static List<char> ReadBinaryFile(const String& filename);
 	static String ReadTextFile(const String& filename);
 	static bool WriteTextFile(const String& filename, const String& text);
+
+	// Mounts: see FileMount. root is a wildcard such as "[assets]". A higher priority is
+	// searched first (a patch over the base pack); equal priorities in mount order, newest first.
+	static void Mount(const String& root, std::shared_ptr<FileMount> mount, int priority = 0);
+	static void Unmount(const FileMount* mount);
+	// Whether the folder on disk is searched after a root's mounts (on by default).
+	static void SetLooseFiles(const String& root, bool enabled);
+	static bool HasMounts();
+	// Mounts every .gpak in a folder on root: base.gpak lowest, the others above it by name.
+	// Returns how many mounted. A packaged game does this for paks/ at start.
+	static int MountPacks(const String& folder, const String& root);
 
 private:
 	friend class Runtime;

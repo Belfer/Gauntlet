@@ -1,4 +1,5 @@
 #include "gauntlet/framework/resources/material.hpp"
+#include "gauntlet/framework/resources/mesh.hpp"
 #include "gauntlet/framework/resources/material.serial.hpp"
 
 #include <gauntlet/engine/core/file.hpp>
@@ -137,18 +138,6 @@ GraphicsHandle Material::GetSkyPipeline() const
     return m_skyPipeline;
 }
 
-// The vertex layout of every mesh (Mesh's vertex buffer).
-static const LayoutElement MESH_LAYOUT[] =
-{
-    LayoutElement { 0, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-    LayoutElement { 1, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 },
-    LayoutElement { 2, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-    LayoutElement { 3, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-    LayoutElement { 4, 0, 2, GraphicsValueType::FLOAT32, false, 0, 0 },
-    LayoutElement { 5, 0, 4, GraphicsValueType::INT32, false, 0, 0 },
-    LayoutElement { 6, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 }
-};
-
 static PipelineInfo MeshPipelineInfo(const Shader& shaderData)
 {
     PipelineInfo pipelineInfo;
@@ -164,8 +153,8 @@ static PipelineInfo MeshPipelineInfo(const Shader& shaderData)
         pipelineInfo.blendEnable = true;
         pipelineInfo.blend = shaderData.GetBlend();
     }
-    pipelineInfo.layoutElements = MESH_LAYOUT;
-    pipelineInfo.numElements = 7;
+    pipelineInfo.layoutElements = Mesh::GetLayout();
+    pipelineInfo.numElements = Mesh::LAYOUT_ELEMENTS;
     pipelineInfo.vertShader = shaderData.GetVertex();
     pipelineInfo.pixelShader = shaderData.GetPixel();
     return pipelineInfo;
@@ -263,7 +252,8 @@ template<>
 bool Resource<Material>::Load(const String& filename, Material& data)
 {
     // Deserialize data
-    std::ifstream stream(File::GetPath(filename));
+    InputFile streamFile = File::Open(filename, false);
+    std::istream& stream = streamFile.Stream();
     if (stream.fail())
         return false;
 

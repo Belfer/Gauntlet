@@ -60,6 +60,9 @@ void PackageView::Present(bool& show)
 	String& excludes = Data::GetString("Package Exclude", "*.fbx;*.png", DataTarget::GAME);
 	String& outputDir = Data::GetString("Package Output Folder", File::GetProjectDir() + "/package", DataTarget::EDITOR);
 	bool& zip = Data::GetBool("Package Zip", true, DataTarget::EDITOR);
+	bool& pack = Data::GetBool("Package Pack Assets", true, DataTarget::EDITOR);
+	bool& encrypt = Data::GetBool("Package Encrypt", true, DataTarget::GAME);
+	String& playerKind = Data::GetString("Package Player", "standard", DataTarget::GAME);
 
 	ImGui::BeginDisabled(running);
 	ImGui::PushItemWidth(360);
@@ -68,6 +71,38 @@ void PackageView::Present(bool& show)
 	ImGui::PopItemWidth();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
 		ImGui::SetTooltip("Source files the game doesn't load, separated by ';'.\nSaved in the project settings (the .project file).");
+	ImGui::Checkbox("Pack assets", &pack);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+		ImGui::SetTooltip("Compress the assets into paks/base.gpak (each file on its own, so loading reads only what it needs).\nOff: copy them as loose files into assets/, for debugging a package.\nCompressed files are kept in the project's user/cook_cache, so packaging again only redoes what changed.");
+	ImGui::BeginDisabled(!pack);
+	ImGui::Indent();
+	if (ImGui::Checkbox("Encrypt", &encrypt))
+		Data::Save(DataTarget::GAME);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Encrypt the pack with the project's pack key, and write the key into the packaged player.\nKeeps the assets out of archive tools and makes changed files fail to load; it doesn't stop someone determined.\nThe key and the game's secrets are in Settings > Secrets. Saved in the project settings.");
+	ImGui::BeginDisabled(!encrypt);
+	ImGui::Indent();
+	bool hardened = playerKind == "hardened";
+	if (ImGui::Checkbox("Hardened player", &hardened))
+	{
+		playerKind = hardened ? "hardened" : "standard";
+		Data::Save(DataTarget::GAME);
+	}
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Ship GauntletHardened instead of the standard player: it has no key slot, and gets the key back with code generated for this game alone,\nso a tool made for one Gauntlet game doesn't open the next. Build it with the project's key code:\n  GauntletEditor <project> --harden <file.cpp>, then CMake -DGAUNTLET_HARDENED_KEY=<file.cpp>.\nSaved in the project settings.");
+	if (hardened && !File::Exists(Packager::GetHardenedExecutable()))
+		ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), ICON_FA_EXCLAMATION_TRIANGLE "  Not built: %s", Packager::GetHardenedExecutable().c_str());
+	ImGui::Unindent();
+	ImGui::EndDisabled();
+	ImGui::Unindent();
+	ImGui::EndDisabled();
+	ImGui::BeginDisabled(!pack);
+	String& patchFrom = Data::GetString("Package Patch From", "", DataTarget::EDITOR);
+	ImGui::SetNextItemWidth(360);
+	ImGui::InputTextWithHint("Patch", "(a full package)", &patchFrom);
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("The folder of a package already released. Its packs are kept, and a new paks/patch_NNN.gpak holds only the files\nthat changed since: ship that one file as the patch. Needs the same pack key. Files deleted since stay in the old packs.\nEmpty: a full package.");
+	ImGui::EndDisabled();
 	ImGui::Checkbox("Also make a .zip", &zip);
 	ImGui::EndDisabled();
 
@@ -88,6 +123,8 @@ void PackageView::Present(bool& show)
 		PackageOptions options;
 		options.outputDir = outputDir;
 		options.zip = zip;
+		options.pack = pack;
+		options.patchFrom = pack ? Data::GetString("Package Patch From", "", DataTarget::EDITOR) : String();
 		Packager::Start(options);
 	}
 	ImGui::EndDisabled();
@@ -109,6 +146,15 @@ void PackageView::Present(bool& show)
 			{
 				const String zipPath = Packager::GetZipPath();
 				ShowInFolder(zipPath.empty() ? Packager::GetPackageDir() : zipPath);
+			}
+			const String report = Packager::GetReportPath();
+			if (!report.empty())
+			{
+				ImGui::SameLine();
+				if (ImGui::Button(ICON_FA_FILE_ALT "  Report"))
+					ShowInFolder(report);
+				if (ImGui::IsItemHovered())
+					ImGui::SetTooltip("%s: the pack's size by type and its biggest files, before and after cooking.", report.c_str());
 			}
 			ImGui::SameLine();
 			if (ImGui::Button(ICON_FA_PLAY "  Run it"))

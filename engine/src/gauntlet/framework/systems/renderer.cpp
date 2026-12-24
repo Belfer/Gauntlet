@@ -408,16 +408,6 @@ static GraphicsHandle CreateUniformBuffer()
 static GraphicsHandle CreateShadowPipeline(GraphicsHandle vertShader, GraphicsHandle pixelShader)
 {
     // Same vertex layout as Material pipelines; only position and skinning are read.
-    LayoutElement layoutElems[] =
-    {
-        LayoutElement { 0, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 1, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 2, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 3, 0, 3, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 4, 0, 2, GraphicsValueType::FLOAT32, false, 0, 0 },
-        LayoutElement { 5, 0, 4, GraphicsValueType::INT32, false, 0, 0 },
-        LayoutElement { 6, 0, 4, GraphicsValueType::FLOAT32, false, 0, 0 }
-    };
 
     PipelineInfo info;
     info.numRenderTargets = 0;
@@ -425,8 +415,8 @@ static GraphicsHandle CreateShadowPipeline(GraphicsHandle vertShader, GraphicsHa
     info.topology = PipelineTopology::TRIANGLES;
     info.faceCull = PipelineFaceCull::NONE; // thin, single-sided walls must still block light
     info.depthEnable = true;
-    info.layoutElements = layoutElems;
-    info.numElements = 7;
+    info.layoutElements = Mesh::GetLayout();
+    info.numElements = Mesh::LAYOUT_ELEMENTS;
     info.vertShader = vertShader;
     info.pixelShader = pixelShader;
     return Graphics::CreatePipeline(info);

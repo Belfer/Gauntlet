@@ -1,9 +1,13 @@
 #include "gauntlet/editor/core/asset_picker.hpp"
 #include "gauntlet/editor/views/data_view.hpp"
 #include "gauntlet/editor/core/command.hpp"
+#include "gauntlet/editor/core/packager.hpp"
 
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/log.hpp>
+#include <gauntlet/engine/core/pack.hpp>
+#include <gauntlet/engine/core/secrets.hpp>
 #include <gauntlet/engine/containers/list.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
 
@@ -461,6 +465,103 @@ static void InspectTarget(const char* title, const char* about, DataTarget targe
 	ImGui::PopID();
 }
 
+
+// The project's secrets: the names it declares (the "Secrets" setting) and the pack key, each with
+// where its value comes from. Values are written to this user's store and never shown.
+static void InspectSecrets(const ImGuiTextFilter& filter)
+{
+	if (!filter.PassFilter("Secrets"))
+		return;
+	if (!ImGui::CollapsingHeader(ICON_FA_KEY "  Secrets"))
+		return;
+
+	ImGui::PushTextWrapPos(0.0f);
+	ImGui::TextDisabled("Values the game needs that must not be in the repository, such as online service credentials, and the key its pack is encrypted with. "
+		"They're kept for you alone, outside the project%s, or come from environment variables on build servers. Packaging puts the declared ones in the encrypted pack, where no script can read them.",
+#if defined(GAUNTLET_PLATFORM_PC)
+		" and encrypted with your Windows account"
+#else
+		""
+#endif
+	);
+	ImGui::PopTextWrapPos();
+
+	String& declared = Data::GetString("Secrets", "", DataTarget::GAME);
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	if (ImGui::InputTextWithHint("##secretnames", "Names the game needs, separated by ';' (EOS.ClientId; EOS.ClientSecret)", &declared, ImGuiInputTextFlags_EnterReturnsTrue))
+		Data::Save(DataTarget::GAME);
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		Data::Save(DataTarget::GAME);
+	Tooltip("The \"Secrets\" project setting: names only, saved in the .project file.");
+
+	List<String> names = Secrets::ParseNames(declared);
+	names.insert(names.begin(), Secrets::PACK_KEY);
+
+	static HashMap<String, String> s_editing;	// typed values not yet saved
+	if (ImGui::BeginTable("##secrets", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
+	{
+		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.35f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.65f);
+		ImGui::TableSetupColumn("##actions", ImGuiTableColumnFlags_WidthFixed);
+		for (const auto& name : names)
+		{
+			ImGui::PushID(name.c_str());
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted(name.c_str());
+			if (name == Secrets::PACK_KEY)
+				Tooltip("The key the game's pack is encrypted with: 64 hex digits. Made the first time you package with Encrypt on. It goes in the packaged player, not in the pack. Keep it: a patch for a released game needs the same key.");
+			else
+				Tooltip(("Environment variable: " + Secrets::EnvironmentName(name)).c_str());
+
+			ImGui::TableNextColumn();
+			const String source = Secrets::Source(name);
+			String& typed = s_editing[name];
+			ImGui::SetNextItemWidth(-FLT_MIN);
+			const String hint = source.empty() ? String("not set") : "set (" + source + ")";
+			const bool fromEnvironment = source == "environment";
+			ImGui::BeginDisabled(fromEnvironment);
+			const bool entered = ImGui::InputTextWithHint("##value", hint.c_str(), &typed, ImGuiInputTextFlags_Password | ImGuiInputTextFlags_EnterReturnsTrue);
+			ImGui::EndDisabled();
+			if (fromEnvironment)
+				Tooltip(("Comes from " + Secrets::EnvironmentName(name) + ", which wins over a stored value.").c_str());
+			else
+				Tooltip("Type a new value and press Enter. Stored values are never shown.");
+			if ((entered || ImGui::IsItemDeactivatedAfterEdit()) && !typed.empty())
+			{
+				if (name == Secrets::PACK_KEY && !Pack::Key::FromHex(typed).valid)
+					GAUNTLET_LOGE("A pack key is 64 hex digits");
+				else if (Packager::EnsureProjectId() && Secrets::Set(name, typed))
+					GAUNTLET_LOGI("Secret {} saved for this user", name);
+				else
+					GAUNTLET_LOGE("Could not save secret {} in {}", name, Secrets::StorePath());
+				std::fill(typed.begin(), typed.end(), '\0');
+				typed.clear();
+			}
+
+			ImGui::TableNextColumn();
+			if (name == Secrets::PACK_KEY && source.empty())
+			{
+				if (ImGui::SmallButton("Generate") && Packager::EnsureProjectId())
+					Secrets::Set(name, Pack::Key::Generate().ToHex());
+				Tooltip("Make a new random key.");
+				ImGui::SameLine();
+			}
+			ImGui::BeginDisabled(source != "this user");
+			if (ImGui::SmallButton(ICON_FA_TRASH))
+				Secrets::Remove(name);
+			ImGui::EndDisabled();
+			Tooltip("Forget this user's value.");
+			ImGui::PopID();
+		}
+		ImGui::EndTable();
+	}
+
+	const String store = Secrets::StorePath();
+	ImGui::TextDisabled("%s", store.empty() ? "No store yet: it's made with the first value." : ("Stored in " + store).c_str());
+}
+
 void DataView::Present(bool& show)
 {
 	const ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -486,6 +587,7 @@ void DataView::Present(bool& show)
 	Tooltip("Clear the filter");
 
 	ImGui::BeginChild("##targets");
+	InspectSecrets(filter);
 	InspectTarget(ICON_FA_GAMEPAD "  Project", "Shipped with the game: title, window size, main scene, package options. Only the editor writes this file.", DataTarget::GAME, filter);
 	InspectTarget(ICON_FA_DESKTOP "  User", "This user's window and device settings. A packaged game keeps them in %APPDATA%/<Title>; the editor keeps its own in editor/user.", DataTarget::SYSTEM, filter);
 	InspectTarget(ICON_FA_USER "  Player save", "Progress the game saves through scripts.", DataTarget::PLAYER, filter);

@@ -19,6 +19,40 @@ add_library (yyjson STATIC "yyjson/src/yyjson.c")
 target_include_directories (yyjson PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/yyjson/src)
 set_target_properties (yyjson PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# zstd 1.5.7: compression of the blobs in a game's .gpak packs. The player only decompresses;
+# the compressor is linked only where it's used (the editor's packager).
+file (GLOB ZSTD_SOURCES
+	"${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib/common/*.c"
+	"${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib/compress/*.c"
+	"${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib/decompress/*.c")
+add_library (zstd STATIC ${ZSTD_SOURCES})
+target_include_directories (zstd PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/zstd/lib)
+# The x86-64 assembly decoder needs a GNU assembler; the C one is used everywhere instead.
+target_compile_definitions (zstd PRIVATE ZSTD_DISABLE_ASM)
+set_target_properties (zstd PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Monocypher 4.0.2: XChaCha20-Poly1305 for encrypted packs and BLAKE2b for key checks. One portable
+# C file (big-endian PS3 included).
+add_library (monocypher STATIC "monocypher/src/monocypher.c")
+target_include_directories (monocypher PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/monocypher/src)
+set_target_properties (monocypher PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# bc7enc_rdo (MIT): BC1, BC4, BC5 (rgbcx) and BC7 for cooked textures. The decoders are in every
+# runtime (a device without a format decodes it at load); the BC7 encoder only in the editor.
+add_library (bcdec STATIC "bc7enc_rdo/rgbcx.cpp" "bc7enc_rdo/bc7decomp.cpp")
+target_include_directories (bcdec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bc7enc_rdo)
+set_target_properties (bcdec PROPERTIES POSITION_INDEPENDENT_CODE ON)
+add_library (bc7enc STATIC "bc7enc_rdo/bc7enc.cpp")
+target_include_directories (bc7enc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bc7enc_rdo)
+set_target_properties (bc7enc PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# meshoptimizer 1.3 (MIT): the packager's mesh cook (vertex cache, overdraw and fetch order) and
+# the vertex and index codecs cooked meshes are stored with, which every runtime decodes.
+file (GLOB MESHOPT_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/meshoptimizer/src/*.cpp")
+add_library (meshoptimizer STATIC ${MESHOPT_SOURCES})
+target_include_directories (meshoptimizer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/meshoptimizer/src)
+set_target_properties (meshoptimizer PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # FMT lib
 #set(FMT_MODULE ON)
 

@@ -125,7 +125,8 @@ static i32 PickBakeSize(f32 size)
 
 static bool ReadFile(const String& path, List<u8>& out)
 {
-    std::ifstream stream(File::GetPath(path), std::ios::binary);
+    InputFile streamFile = File::Open(path);
+    std::istream& stream = streamFile.Stream();
     if (stream.fail())
         return false;
     out.assign(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());

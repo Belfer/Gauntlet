@@ -57,3 +57,15 @@
 [submodule "engine/extern/recastnavigation"]
 	path = engine/extern/recastnavigation
 	url = https://github.com/recastnavigation/recastnavigation.git
+[submodule "engine/extern/zstd"]
+	path = engine/extern/zstd
+	url = https://github.com/facebook/zstd.git
+[submodule "engine/extern/monocypher"]
+	path = engine/extern/monocypher
+	url = https://github.com/LoupVaillant/Monocypher.git
+[submodule "engine/extern/bc7enc_rdo"]
+	path = engine/extern/bc7enc_rdo
+	url = https://github.com/richgel999/bc7enc_rdo.git
+[submodule "engine/extern/meshoptimizer"]
+	path = engine/extern/meshoptimizer
+	url = https://github.com/zeux/meshoptimizer.git

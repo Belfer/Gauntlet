@@ -85,7 +85,8 @@ static void RestoreInlineResources(const String& text, const String& container)
 
 static String ReadFileText(const String& path)
 {
-	std::ifstream stream(File::GetPath(path), std::ios::binary);
+	InputFile streamFile = File::Open(path);
+	std::istream& stream = streamFile.Stream();
 	std::stringstream buffer;
 	buffer << stream.rdbuf();
 	return buffer.str();

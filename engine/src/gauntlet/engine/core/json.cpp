@@ -135,7 +135,8 @@ JsonDocument JsonDocument::Parse(std::string_view text, String* error)
 
 JsonDocument JsonDocument::ParseFile(const String& path, String* error)
 {
-	std::ifstream stream(File::GetPath(path), std::ios::binary);
+	InputFile streamFile = File::Open(path);
+	std::istream& stream = streamFile.Stream();
 	if (!stream)
 	{
 		if (error)

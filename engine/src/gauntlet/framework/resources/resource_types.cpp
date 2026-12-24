@@ -17,9 +17,9 @@ namespace
 	{
 		const Mesh& mesh = *static_cast<const Mesh*>(data);
 		const SizeType vertices = mesh.GetVertices().size();
-		// CPU copies of every stream, plus the GPU's interleaved vertex and index buffers.
+		// CPU copies of every stream, plus the GPU's packed vertex and index buffers.
 		const SizeType perVertex = sizeof(Vec3) * 3 + sizeof(Vec4) * 2 + sizeof(Vec2) + sizeof(Vec4i);
-		return vertices * perVertex * 2 + mesh.GetTriangles().size() * sizeof(u32) * 2;
+		return vertices * (perVertex + sizeof(Mesh::Vertex)) + mesh.GetTriangles().size() * sizeof(u32) * 2;
 	}
 
 	SizeType TextureMemory(const void* data)

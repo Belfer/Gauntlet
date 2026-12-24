@@ -109,7 +109,8 @@ bool Resource<DataAsset>::Save(const String& filename, const DataAsset& data, co
 template<>
 bool Resource<DataAsset>::Load(const String& filename, DataAsset& data)
 {
-	std::ifstream stream(File::GetPath(filename));
+	InputFile streamFile = File::Open(filename, false);
+	std::istream& stream = streamFile.Stream();
 	if (stream.fail())
 		return false;
 

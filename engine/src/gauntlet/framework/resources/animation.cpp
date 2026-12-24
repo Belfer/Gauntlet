@@ -6,6 +6,7 @@
 #include <gauntlet/engine/core/json.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <cereal/archives/portable_binary.hpp>
 #include <cstring>
 #include <fstream>
@@ -57,16 +58,6 @@ namespace
 			AppendKey(out, keys[i].timeStamp, values(keys[i]), count);
 		}
 		out += "\n                ]";
-	}
-
-	// The old binary format: anything that isn't a JSON object.
-	bool IsBinary(const String& filename)
-	{
-		std::ifstream stream(File::GetPath(filename), std::ios::binary);
-		char c = 0;
-		while (stream.get(c) && (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\xEF' || c == '\xBB' || c == '\xBF'))
-			;
-		return stream && c != '{';
 	}
 }
 
@@ -134,25 +125,162 @@ bool Resource<Animation>::Save(const String& filename, const Animation& data, co
 	return stream.good();
 }
 
-template<>
-bool Resource<Animation>::Load(const String& filename, Animation& data)
+namespace
 {
-	if (IsBinary(filename))
+	constexpr f32 SQRT2 = 1.41421356237f;
+
+	// Smallest three: the largest component is dropped (and made positive, which is the same
+	// rotation), the others are in -1/sqrt2..1/sqrt2 and stored in 16 bits each.
+	void PackRotation(const Quat& q, u16 out[3], u8& dropped)
 	{
-		std::ifstream stream(File::GetPath(filename), std::ios::binary);
-		AssetFile::ReadBinaryHeader(stream, nullptr);
-		cereal::PortableBinaryInputArchive archive(stream);
-		archive(cereal::make_nvp("animation", data));
-		data.m_binaryFile = true;
-		return true;
+		f32 c[4] = { q.data[0], q.data[1], q.data[2], q.data[3] };
+		const f32 length = std::sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
+		for (f32& v : c)
+			v = length > 0.0f ? v / length : 0.0f;
+		int largest = 0;
+		for (int i = 1; i < 4; i++)
+			if (std::fabs(c[i]) > std::fabs(c[largest]))
+				largest = i;
+		const f32 sign = c[largest] < 0.0f ? -1.0f : 1.0f;
+		dropped = static_cast<u8>(largest);
+		for (int i = 0, k = 0; i < 4; i++)
+		{
+			if (i == largest)
+				continue;
+			const f32 v = Math::Clamp(c[i] * sign * SQRT2 * 0.5f + 0.5f, 0.0f, 1.0f);
+			out[k++] = static_cast<u16>(std::lround(v * 65535.0f));
+		}
 	}
 
-	const JsonDocument doc = JsonDocument::ParseFile(filename);
+	Quat UnpackRotation(const u16 in[3], u8 dropped)
+	{
+		Quat q;
+		f32 sum = 0.0f;
+		for (int i = 0, k = 0; i < 4; i++)
+		{
+			if (i == dropped)
+				continue;
+			const f32 v = (in[k++] / 65535.0f - 0.5f) * 2.0f / SQRT2;
+			q.data[i] = v;
+			sum += v * v;
+		}
+		q.data[dropped & 3] = std::sqrt(Math::Max(0.0f, 1.0f - sum));
+		return q;
+	}
+
+	bool ReadCooked(std::istream& stream, Animation::Keyframes* (*channelFor)(void*, const String&), void* context,
+		String& name, f32& duration, f32& tps, List<Animation::Event>& events)
+	{
+		cereal::PortableBinaryInputArchive archive(stream);
+		u32 eventCount = 0, channelCount = 0;
+		archive(name, duration, tps, eventCount);
+		events.resize(eventCount);
+		for (auto& e : events)
+			archive(e.time, e.name);
+		archive(channelCount);
+		for (u32 c = 0; c < channelCount; c++)
+		{
+			String bone;
+			List<f32> positions, rotationTimes, scales;
+			List<u16> rotations;
+			List<u8> dropped;
+			archive(bone, positions, rotationTimes, rotations, dropped, scales);
+			if (positions.size() % 4 != 0 || scales.size() % 4 != 0 || rotations.size() != rotationTimes.size() * 3 || dropped.size() != rotationTimes.size())
+				return false;
+			Animation::Keyframes& keys = *channelFor(context, bone);
+			for (SizeType i = 0; i < positions.size(); i += 4)
+				keys.positionKeys.push_back({ Vec3(positions[i + 1], positions[i + 2], positions[i + 3]), positions[i] });
+			for (SizeType i = 0; i < rotationTimes.size(); i++)
+				keys.rotationKeys.push_back({ UnpackRotation(&rotations[i * 3], dropped[i]), rotationTimes[i] });
+			for (SizeType i = 0; i < scales.size(); i += 4)
+				keys.scaleKeys.push_back({ Vec3(scales[i + 1], scales[i + 2], scales[i + 3]), scales[i] });
+		}
+		return true;
+	}
+}
+
+bool Animation::WriteCooked(std::ostream& stream, const Animation& data, const AssetHeader& header)
+{
+	AssetHeader written = header;
+	written.version = COOKED_VERSION;
+	if (written.type.empty())
+		written.type = "Animation";
+	AssetFile::WriteBinaryHeader(stream, written);
+
+	cereal::PortableBinaryOutputArchive archive(stream);
+	archive(data.m_name, data.m_duration, data.m_ticksPerSecond, static_cast<u32>(data.m_events.size()));
+	for (const auto& e : data.m_events)
+		archive(e.time, e.name);
+
+	// Sorted by bone name, so the same clip cooks to the same bytes.
+	List<const std::pair<const String, Keyframes>*> channels;
+	for (const auto& entry : data.m_channels)
+		channels.emplace_back(&entry);
+	std::sort(channels.begin(), channels.end(), [](auto* a, auto* b) { return a->first < b->first; });
+	archive(static_cast<u32>(channels.size()));
+	for (const auto* channel : channels)
+	{
+		const Keyframes& keys = channel->second;
+		List<f32> positions, rotationTimes, scales;
+		List<u16> rotations;
+		List<u8> dropped;
+		for (const auto& k : keys.positionKeys)
+			positions.insert(positions.end(), { k.timeStamp, k.position.x, k.position.y, k.position.z });
+		for (const auto& k : keys.rotationKeys)
+		{
+			u16 packed[3];
+			u8 index = 0;
+			PackRotation(k.rotation, packed, index);
+			rotationTimes.push_back(k.timeStamp);
+			rotations.insert(rotations.end(), packed, packed + 3);
+			dropped.push_back(index);
+		}
+		for (const auto& k : keys.scaleKeys)
+			scales.insert(scales.end(), { k.timeStamp, k.scale.x, k.scale.y, k.scale.z });
+		archive(channel->first, positions, rotationTimes, rotations, dropped, scales);
+	}
+	return static_cast<bool>(stream);
+}
+
+bool Animation::Read(const List<char>& bytes, Animation& data, AssetHeader* header)
+{
+	SizeType start = 0;
+	while (start < bytes.size() && (bytes[start] == ' ' || bytes[start] == '\t' || bytes[start] == '\r' || bytes[start] == '\n'
+		|| bytes[start] == '\xEF' || bytes[start] == '\xBB' || bytes[start] == '\xBF'))
+		start++;
+	data = Animation();
+
+	if (start < bytes.size() && bytes[start] != '{')
+	{
+		try
+		{
+			std::istringstream stream(std::string(bytes.data(), bytes.size()), std::ios::binary);
+			AssetHeader read;
+			const bool hasHeader = AssetFile::ReadBinaryHeader(stream, &read);
+			if (header)
+				*header = read;
+			data.m_binaryFile = true;
+			if (hasHeader && read.version >= COOKED_VERSION)
+				return ReadCooked(stream, [](void* self, const String& bone) { return &static_cast<Animation*>(self)->m_channels[bone]; }, &data,
+					data.m_name, data.m_duration, data.m_ticksPerSecond, data.m_events);
+			cereal::PortableBinaryInputArchive archive(stream);
+			archive(cereal::make_nvp("animation", data));
+			data.m_binaryFile = true;
+			return true;
+		}
+		catch (std::exception&)
+		{
+			return false;
+		}
+	}
+
+	const JsonDocument doc = JsonDocument::Parse(std::string_view(bytes.data() + start, bytes.size() - start));
+	if (header && doc)
+		AssetHeader::Read(doc.Root()["meta"], *header);
 	const JsonValue root = doc ? doc.Root()["animation"] : JsonValue();
 	if (!root.IsObject())
 		return false;
 
-	data = Animation();
 	data.m_name = root["name"].GetString();
 	data.m_duration = (f32)root["duration"].GetNumber();
 	data.m_ticksPerSecond = (f32)root["ticksPerSecond"].GetNumber();
@@ -190,6 +318,12 @@ bool Resource<Animation>::Load(const String& filename, Animation& data)
 				});
 		});
 	return true;
+}
+
+template<>
+bool Resource<Animation>::Load(const String& filename, Animation& data)
+{
+	return Animation::Read(File::ReadBinaryFile(filename), data);
 }
 
 template<>

@@ -1,4 +1,6 @@
 #include "gauntlet/engine/core/file.hpp"
+#include "gauntlet/engine/core/pack.hpp"
+#include "gauntlet/engine/core/secrets.hpp"
 #include <cstring>
 
 #include "gauntlet/engine/core/macros.hpp"
@@ -32,10 +34,13 @@
 #endif
 
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <cctype>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
+#include <shared_mutex>
 #include <sstream>
 
 HashMap<String, String> s_wildcards;
@@ -155,7 +160,11 @@ void File::Initialize()
 	// Otherwise the data comes from the project opened with SetProject.
 	const String exeDir = GetExecutableDir();
 #ifndef GAUNTLET_EDITOR_BUILD
-	if (Exists(exeDir + "/assets"))
+	// The assets are packed in paks/*.gpak, or loose in assets/ (File > Package Game with
+	// "Pack assets" off), or both, the packs searched first.
+	const bool loose = Exists(exeDir + "/assets");
+	const bool packed = Exists(exeDir + "/paks");
+	if (loose || packed)
 	{
 		const String projectFile = FindProjectFile(exeDir);
 		s_packaged = !projectFile.empty();
@@ -163,7 +172,16 @@ void File::Initialize()
 		{
 			s_projectFile = projectFile;
 			AddWildcard("[project]", exeDir);
-			AddWildcard("[assets]", exeDir + "/assets");
+			if (loose)
+				AddWildcard("[assets]", exeDir + "/assets");
+			else
+				s_wildcards["[assets]"] = exeDir + "/assets";	// no folder: everything comes from the packs
+			if (packed)
+				MountPacks(exeDir + "/paks", "[assets]");
+			else
+				Secrets::SetShipped("{}");	// a packaged game never reads the environment or a store
+			if (!loose)
+				SetLooseFiles("[assets]", false);
 		}
 	}
 #endif
@@ -188,6 +206,7 @@ bool File::SetProject(const String& projectFile)
 	const String dir = Generic(file.parent_path().lexically_normal().u8string());
 	AddWildcard("[project]", dir);
 	AddWildcard("[assets]", dir + "/assets");
+	Secrets::SetProject(s_projectFile);
 	return true;
 }
 
@@ -263,9 +282,369 @@ void File::SetSaveFolder(const String& gameName)
 	AddWildcard("[save]", savePath);
 }
 
+
+// Mounts ----------------------------------------------------------------------
+
+namespace
+{
+	// A read-only stream over bytes it owns, with seeking (headers are read with seekg/tellg).
+	class MemoryBuffer final : public std::streambuf
+	{
+	public:
+		explicit MemoryBuffer(List<char> data) : m_data(std::move(data))
+		{
+			char* begin = m_data.data();
+			setg(begin, begin, begin + m_data.size());
+		}
+
+	protected:
+		pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode which) override
+		{
+			if (!(which & std::ios_base::in))
+				return pos_type(off_type(-1));
+			off_type base = 0;
+			if (dir == std::ios_base::cur) base = gptr() - eback();
+			else if (dir == std::ios_base::end) base = egptr() - eback();
+			const off_type target = base + off;
+			if (target < 0 || target > egptr() - eback())
+				return pos_type(off_type(-1));
+			setg(eback(), eback() + target, egptr());
+			return pos_type(target);
+		}
+
+		pos_type seekpos(pos_type pos, std::ios_base::openmode which) override
+		{
+			return seekoff(off_type(pos), std::ios_base::beg, which);
+		}
+
+		std::streamsize showmanyc() override
+		{
+			const std::streamsize left = egptr() - gptr();
+			return left > 0 ? left : -1;
+		}
+
+	private:
+		List<char> m_data;
+	};
+
+	// The buffer is a base so it's built before the istream that reads from it.
+	struct MemoryBufferHolder
+	{
+		explicit MemoryBufferHolder(List<char> data) : buffer(std::move(data)) {}
+		MemoryBuffer buffer;
+	};
+
+	class MemoryStream final : private MemoryBufferHolder, public std::istream
+	{
+	public:
+		explicit MemoryStream(List<char> data)
+			: MemoryBufferHolder(std::move(data)), std::istream(&buffer) {}
+	};
+
+	struct MountEntry
+	{
+		String root;
+		std::shared_ptr<FileMount> mount;
+		int priority = 0;
+		u64 order = 0;
+	};
+
+	std::shared_mutex s_mountMutex;
+	List<MountEntry> s_mounts;
+	List<String> s_looseOff;	// roots whose folder on disk isn't searched
+	u64 s_mountOrder = 0;
+	std::atomic<bool> s_mountsActive{ false };	// any mount or loose-off root: the fast path skips all this
+
+	String Lower(String text)
+	{
+		for (auto& c : text)
+			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+		return text;
+	}
+
+	bool StartsWithNoCase(const String& text, const String& prefix)
+	{
+		if (text.size() < prefix.size())
+			return false;
+		for (size_t i = 0; i < prefix.size(); i++)
+			if (std::tolower(static_cast<unsigned char>(text[i])) != std::tolower(static_cast<unsigned char>(prefix[i])))
+				return false;
+		return true;
+	}
+
+	String NormalRelative(String path)
+	{
+		for (auto& c : path)
+			if (c == '\\') c = '/';
+		String out;
+		out.reserve(path.size());
+		for (size_t i = 0; i < path.size(); i++)
+		{
+			if (path[i] == '/' && (out.empty() || out.back() == '/'))
+				continue;
+			if (path[i] == '.' && (i + 1 == path.size() || path[i + 1] == '/' || path[i + 1] == '\\') && (out.empty() || out.back() == '/'))
+				continue; // "./"
+			out += path[i];
+		}
+		while (!out.empty() && out.back() == '/')
+			out.pop_back();
+		return out;
+	}
+
+	// If path is under root (as "[assets]/..." or as the folder it stands for), the rest of it.
+	bool UnderRoot(const String& path, const String& root, String& relative)
+	{
+		String p = path;
+		for (auto& c : p)
+			if (c == '\\') c = '/';
+		size_t skip = String::npos;
+		if (p.compare(0, root.size(), root) == 0)
+		{
+			skip = root.size();
+		}
+		else
+		{
+			String folder = File::GetPath(root);
+			for (auto& c : folder)
+				if (c == '\\') c = '/';
+			if (folder != root && StartsWithNoCase(p, folder))
+				skip = folder.size();
+		}
+		if (skip == String::npos || (skip < p.size() && p[skip] != '/'))
+			return false;
+		relative = NormalRelative(p.substr(skip));
+		return true;
+	}
+
+	struct Lookup
+	{
+		List<std::pair<std::shared_ptr<FileMount>, String>> mounts;	// in search order
+		bool loose = true;
+		bool any = false;	// the path is under a root that has mounts or loose files off
+	};
+
+	Lookup FindMounts(const String& path)
+	{
+		Lookup lookup;
+		if (!s_mountsActive.load(std::memory_order_acquire))
+			return lookup;
+		std::shared_lock<std::shared_mutex> lock(s_mountMutex);
+		String relative;
+		for (const auto& entry : s_mounts)
+		{
+			if (UnderRoot(path, entry.root, relative))
+			{
+				lookup.mounts.emplace_back(entry.mount, relative);
+				lookup.any = true;
+			}
+		}
+		for (const auto& root : s_looseOff)
+		{
+			if (UnderRoot(path, root, relative))
+			{
+				lookup.loose = false;
+				lookup.any = true;
+			}
+		}
+		return lookup;
+	}
+
+	void StripCarriageReturns(List<char>& data)
+	{
+		size_t out = 0;
+		for (size_t i = 0; i < data.size(); i++)
+		{
+			if (data[i] == '\r' && i + 1 < data.size() && data[i + 1] == '\n')
+				continue;
+			data[out++] = data[i];
+		}
+		data.resize(out);
+	}
+
+	bool ReadFromMounts(const Lookup& lookup, List<char>& data)
+	{
+		for (const auto& [mount, relative] : lookup.mounts)
+			if (!relative.empty() && mount->Read(relative, data))
+				return true;
+		return false;
+	}
+}
+
+void MemoryMount::Add(const String& relative, ::List<char> data)
+{
+	const String path = NormalRelative(relative);
+	m_files[Lower(path)] = Entry{ path, std::move(data) };
+}
+
+bool MemoryMount::Exists(const String& relative) const
+{
+	const String key = Lower(NormalRelative(relative));
+	if (key.empty() || m_files.count(key))
+		return true;
+	const String folder = key + "/";
+	for (const auto& [path, entry] : m_files)
+		if (path.compare(0, folder.size(), folder) == 0)
+			return true;
+	return false;
+}
+
+bool MemoryMount::Read(const String& relative, ::List<char>& data) const
+{
+	const auto it = m_files.find(Lower(NormalRelative(relative)));
+	if (it == m_files.end())
+		return false;
+	data = it->second.data;
+	return true;
+}
+
+void MemoryMount::List(const String& folder, ::List<FileHandle>& out) const
+{
+	const String key = Lower(NormalRelative(folder));
+	const String prefix = key.empty() ? key : key + "/";
+	HashMap<String, bool> seen;
+	for (const auto& [path, entry] : m_files)
+	{
+		if (path.compare(0, prefix.size(), prefix) != 0)
+			continue;
+		const size_t slash = path.find('/', prefix.size());
+		const size_t end = slash == String::npos ? path.size() : slash;
+		const String lowerName = path.substr(prefix.size(), end - prefix.size());
+		if (lowerName.empty() || seen.count(lowerName))
+			continue;
+		seen[lowerName] = true;
+		FileHandle handle;
+		handle.filename = entry.path.substr(prefix.size(), end - prefix.size());
+		handle.isDirectory = slash != String::npos;
+		out.emplace_back(handle);
+	}
+}
+
+InputFile::InputFile(InputFile&&) noexcept = default;
+InputFile& InputFile::operator=(InputFile&&) noexcept = default;
+InputFile::~InputFile() = default;
+
+std::istream& InputFile::Stream()
+{
+	if (m_stream)
+		return *m_stream;
+	// Not open: a stream with no buffer is bad and fails every read, as a failed ifstream does.
+	thread_local std::istream s_failed(nullptr);
+	return s_failed;
+}
+
+void File::Mount(const String& root, std::shared_ptr<FileMount> mount, int priority)
+{
+	if (!mount)
+		return;
+	std::unique_lock<std::shared_mutex> lock(s_mountMutex);
+	s_mounts.push_back(MountEntry{ root, std::move(mount), priority, ++s_mountOrder });
+	std::stable_sort(s_mounts.begin(), s_mounts.end(), [](const MountEntry& a, const MountEntry& b)
+	{
+		return a.priority != b.priority ? a.priority > b.priority : a.order > b.order;
+	});
+	s_mountsActive.store(true, std::memory_order_release);
+}
+
+void File::Unmount(const FileMount* mount)
+{
+	std::unique_lock<std::shared_mutex> lock(s_mountMutex);
+	s_mounts.erase(std::remove_if(s_mounts.begin(), s_mounts.end(),
+		[mount](const MountEntry& e) { return e.mount.get() == mount; }), s_mounts.end());
+	s_mountsActive.store(!s_mounts.empty() || !s_looseOff.empty(), std::memory_order_release);
+}
+
+void File::SetLooseFiles(const String& root, bool enabled)
+{
+	std::unique_lock<std::shared_mutex> lock(s_mountMutex);
+	s_looseOff.erase(std::remove(s_looseOff.begin(), s_looseOff.end(), root), s_looseOff.end());
+	if (!enabled)
+		s_looseOff.push_back(root);
+	s_mountsActive.store(!s_mounts.empty() || !s_looseOff.empty(), std::memory_order_release);
+}
+
+bool File::HasMounts()
+{
+	std::shared_lock<std::shared_mutex> lock(s_mountMutex);
+	return !s_mounts.empty();
+}
+
+int File::MountPacks(const String& folder, const String& root)
+{
+	// base.gpak first, then the rest by name, each above the one before (patch_1 over base).
+	List<String> packs;
+	std::error_code ec;
+	for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::u8path(folder), ec))
+		if (entry.is_regular_file(ec) && entry.path().extension() == ".gpak")
+			packs.push_back(Generic(entry.path().u8string()));
+	std::sort(packs.begin(), packs.end(), [](const String& a, const String& b)
+	{
+		const bool aBase = a.size() >= 10 && a.compare(a.size() - 10, 10, "/base.gpak") == 0;
+		const bool bBase = b.size() >= 10 && b.compare(b.size() - 10, 10, "/base.gpak") == 0;
+		return aBase != bBase ? aBase : a < b;
+	});
+
+	// Encrypted packs open with the key the packager wrote into this player.
+	const Pack::Key key = Pack::PlayerKey();
+	int mounted = 0;
+	String secrets;
+	for (const auto& path : packs)
+	{
+		auto pack = std::make_shared<PackMount>();
+		String error;
+		if (!pack->Open(path, key, &error))
+		{
+			GAUNTLET_LOGE("Pack not mounted: {}", error);
+			continue;
+		}
+		GAUNTLET_LOGI("Mounted {} ({} files{}) on {}", path, pack->GetEntries().size(), pack->IsEncrypted() ? ", encrypted" : "", root);
+		// The secrets of the highest pack that has them.
+		List<char> data;
+		if (pack->ReadHidden(Pack::SECRETS_ENTRY, data))
+			secrets.assign(data.begin(), data.end());
+		Mount(root, std::move(pack), mounted++);
+	}
+	// A packaged game reads secrets only from its packs, never the environment or a store.
+	Secrets::SetShipped(secrets.empty() ? String("{}") : secrets);
+	std::fill(secrets.begin(), secrets.end(), '\0');
+	return mounted;
+}
+
+InputFile File::Open(const String& filename, bool binary)
+{
+	InputFile file;
+	const Lookup lookup = FindMounts(filename);
+	List<char> data;
+	if (ReadFromMounts(lookup, data))
+	{
+		if (!binary)
+			StripCarriageReturns(data);
+		file.m_stream = std::make_unique<MemoryStream>(std::move(data));
+		file.m_fromMount = true;
+		return file;
+	}
+	if (!lookup.loose)
+		return file;
+
+	auto stream = std::make_unique<std::ifstream>(GetPath(filename), binary ? (std::ios::in | std::ios::binary) : std::ios::in);
+	if (stream->is_open())
+		file.m_stream = std::move(stream);
+	return file;
+}
+
 List<char> File::ReadBinaryFile(const String& filename)
 {
+	const Lookup lookup = FindMounts(filename);
+	{
+		List<char> data;
+		if (ReadFromMounts(lookup, data))
+			return data;
+	}
 	const auto path = GetPath(filename);
+	if (!lookup.loose)
+	{
+		GAUNTLET_LOGE("File {} is in no mount", filename);
+		return List<char>();
+	}
 	std::ifstream file(path, std::ios::binary | std::ios::ate);
 	if (!file.is_open())
 	{
@@ -286,7 +665,21 @@ List<char> File::ReadBinaryFile(const String& filename)
 
 String File::ReadTextFile(const String& filename)
 {
+	const Lookup lookup = FindMounts(filename);
+	{
+		List<char> data;
+		if (ReadFromMounts(lookup, data))
+		{
+			StripCarriageReturns(data);
+			return String(data.begin(), data.end());
+		}
+	}
 	const auto path = GetPath(filename);
+	if (!lookup.loose)
+	{
+		GAUNTLET_LOGE("File {} is in no mount", filename);
+		return String();
+	}
 
 	//std::ifstream file(path);
 	//return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -452,6 +845,18 @@ bool File::Delete(const String& filename)
 
 bool File::Exists(const String& path)
 {
+	const Lookup lookup = FindMounts(path);
+	for (const auto& [mount, relative] : lookup.mounts)
+		if (!relative.empty() && mount->Exists(relative))
+			return true;
+	if (!lookup.loose)
+	{
+		// The root itself still exists as a folder name.
+		for (const auto& [mount, rel] : lookup.mounts)
+			if (rel.empty())
+				return true;
+		return false;
+	}
 	const auto filepath = GetPath(path);
 	struct stat info;
 	return (stat(filepath.c_str(), &info) == 0);
@@ -600,8 +1005,46 @@ static bool ListFilesUnsorted(const String& root, List<FileHandle>& files)
 bool File::ListFiles(const String& root, List<FileHandle>& files)
 {
 	const size_t first = files.size();
-	if (!ListFilesUnsorted(root, files))
+	const Lookup lookup = FindMounts(root);
+	bool found = false;
+	if (lookup.any)
+	{
+		HashMap<String, bool> seen;
+		for (const auto& [mount, relative] : lookup.mounts)
+		{
+			if (!relative.empty() && !mount->Exists(relative))
+				continue;
+			List<FileHandle> listed;
+			mount->List(relative, listed);
+			found = true;
+			for (auto& handle : listed)
+			{
+				const String key = Lower(handle.filename);
+				if (seen.count(key))
+					continue;
+				seen[key] = true;
+				handle.filepath = root + "/" + handle.filename;
+				files.emplace_back(handle);
+			}
+		}
+		if (lookup.loose)
+		{
+			List<FileHandle> disk;
+			if (ListFilesUnsorted(root, disk))
+			{
+				found = true;
+				for (auto& handle : disk)
+					if (!seen.count(Lower(handle.filename)))
+						files.emplace_back(handle);
+			}
+		}
+		if (!found)
+			return false;
+	}
+	else if (!ListFilesUnsorted(root, files))
+	{
 		return false;
+	}
 
 	std::sort(files.begin() + first, files.end(), [](const FileHandle& a, const FileHandle& b)
 	{

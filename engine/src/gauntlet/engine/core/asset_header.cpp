@@ -28,6 +28,46 @@ void AssetHeader::Write(JsonMutValue& object) const
 		for (const auto& [key, value] : import)
 			settings.Set(key, value);
 	}
+	if (!cook.empty())
+	{
+		JsonMutValue settings = object.AddObject("cook");
+		for (const auto& [key, value] : cook)
+			settings.Set(key, value);
+	}
+}
+
+static String GetSetting(const List<std::pair<String, String>>& list, const String& key, const String& fallback)
+{
+	for (const auto& [k, v] : list)
+		if (k == key)
+			return v;
+	return fallback;
+}
+
+static void SetSetting(List<std::pair<String, String>>& list, const String& key, const String& value)
+{
+	for (auto it = list.begin(); it != list.end(); ++it)
+	{
+		if (it->first != key)
+			continue;
+		if (value.empty())
+			list.erase(it);
+		else
+			it->second = value;
+		return;
+	}
+	if (!value.empty())
+		list.emplace_back(key, value);
+}
+
+String AssetHeader::GetCook(const String& key, const String& fallback) const
+{
+	return GetSetting(cook, key, fallback);
+}
+
+void AssetHeader::SetCook(const String& key, const String& value)
+{
+	SetSetting(cook, key, value);
 }
 
 String AssetHeader::GetImport(const String& key, const String& fallback) const
@@ -72,6 +112,10 @@ bool AssetHeader::Read(const JsonValue& object, AssetHeader& out)
 	object["import"].ForEachMember([&](std::string_view key, JsonValue value)
 		{
 			out.import.emplace_back(String(key), value.IsString() ? value.GetString() : value.Write());
+		});
+	object["cook"].ForEachMember([&](std::string_view key, JsonValue value)
+		{
+			out.cook.emplace_back(String(key), value.IsString() ? value.GetString() : value.Write());
 		});
 	return out.id.IsValid();
 }
@@ -215,7 +259,8 @@ namespace
 
 	String ReadAll(const String& path)
 	{
-		std::ifstream stream(File::GetPath(path), std::ios::binary);
+		InputFile streamFile = File::Open(path);
+		std::istream& stream = streamFile.Stream();
 		if (!stream)
 			return String();
 		std::stringstream buffer;
@@ -328,13 +373,15 @@ bool AssetFile::ReadHeader(const String& path, AssetHeaderKind kind, AssetHeader
 
 	case AssetHeaderKind::BINARY:
 	{
-		std::ifstream stream(File::GetPath(path), std::ios::binary);
+		InputFile streamFile = File::Open(path);
+		std::istream& stream = streamFile.Stream();
 		return stream && ReadBinaryHeader(stream, &out) && out.IsValid();
 	}
 
 	case AssetHeaderKind::COMMENT:
 	{
-		std::ifstream stream(File::GetPath(path), std::ios::binary);
+		InputFile streamFile = File::Open(path);
+		std::istream& stream = streamFile.Stream();
 		String line;
 		if (!stream || !std::getline(stream, line))
 			return false;
@@ -413,13 +460,14 @@ bool AssetFile::RewriteHeader(const String& path, AssetHeaderKind kind, const As
 
 	case AssetHeaderKind::BINARY:
 	{
-		std::ifstream in(File::GetPath(path), std::ios::binary);
+		InputFile inFile = File::Open(path);
+		std::istream& in = inFile.Stream();
 		if (!in)
 			return false;
 		ReadBinaryHeader(in, nullptr);	// skips an existing header, rewinds otherwise
 		std::stringstream payload;
 		payload << in.rdbuf();
-		in.close();
+		inFile = InputFile();	// closed before the file is replaced
 		std::ostringstream out(std::ios::binary);
 		WriteBinaryHeader(out, header);
 		out << payload.str();
