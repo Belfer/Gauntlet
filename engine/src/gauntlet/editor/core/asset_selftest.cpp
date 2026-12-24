@@ -698,8 +698,36 @@ namespace
 		Check(code && code->IsNamed() && code->id == AssetId::FromName("tool.wren"), "a script is plain text, found by its name");
 		Check(AssetRegistry::Resolve("tool.wren") == code->id, "a script resolves by its file name alone");
 
-		// Names are unique: a second file with a name already taken is reported, and a rename onto one refused.
 		const AssetId codeId = code ? code->id : AssetId();	// a scan replaces the records
+
+		// A new empty scene (the asset browser's New Scene) is an asset with an id of its own.
+		const String emptyScene = ROOT + "/art/empty.scene";
+		Scene::Create(emptyScene);
+		AssetRegistry::Scan();
+		const AssetRecord* sceneRec = AssetRegistry::FindByPath(emptyScene);
+		Check(sceneRec && sceneRec->type == "Scene" && !sceneRec->legacy, "a new empty scene has a header with an id");
+		fs::remove(Full(emptyScene));
+
+		// New Asset > Animation and Skeleton: empty, in the JSON form, with ids.
+		const String clipPath = ROOT + "/art/NewAnimation.animation";
+		const String rigPath = ROOT + "/art/NewSkeleton.skeleton";
+		Animation clip("NewAnimation", 30.0f, 30.0f, {});
+		clip.SetBinaryFile(false);
+		Resource<Animation>::Create(clip, "NewAnimation").Save(clipPath);
+		Skeleton rig;
+		rig.SetBinaryFile(false);
+		Resource<Skeleton>::Create(rig, "NewSkeleton").Save(rigPath);
+		AssetRegistry::Scan();
+		const AssetRecord* clipRec = AssetRegistry::FindByPath(clipPath);
+		const AssetRecord* rigRec = AssetRegistry::FindByPath(rigPath);
+		Check(clipRec && !clipRec->legacy && Read(clipPath).find('{') == 0, "a new animation is JSON with an id");
+		Check(rigRec && !rigRec->legacy && Read(rigPath).find('{') == 0, "a new skeleton is JSON with an id");
+		Animation back;
+		Check(Resource<Animation>::Load(clipPath, back) && back.GetName() == "NewAnimation", "a new animation loads back");
+		fs::remove(Full(clipPath));
+		fs::remove(Full(rigPath));
+
+		// Names are unique: a second file with a name already taken is reported, and a rename onto one refused.
 		const String other = ROOT + "/art/other.wren";
 		Write(other, "System.print(\"other\")");
 		AssetRegistry::Scan();

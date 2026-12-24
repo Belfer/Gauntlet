@@ -10,6 +10,8 @@
 
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/json.hpp>
+#include <gauntlet/engine/core/log.hpp>
 #include <gauntlet/engine/core/time.hpp>
 #include <gauntlet/engine/core/data.hpp>
 #include <gauntlet/engine/core/macros.hpp>
@@ -19,6 +21,9 @@
 
 #include <gauntlet/framework/gameobject.hpp>
 #include <gauntlet/framework/resources/data_asset.hpp>
+#include <gauntlet/framework/resources/material.hpp>
+#include <gauntlet/framework/resources/animation.hpp>
+#include <gauntlet/framework/resources/skeleton.hpp>
 
 #include <algorithm>
 #include <cstring>
@@ -37,6 +42,7 @@ static bool g_fileEditFocused = false;
 static String g_fileEditName;
 
 static bool g_showNewAssetPopup = false;
+static bool g_newFileIsShader = false;	// the New File dialog makes a starter shader
 static TreeNodeId g_openFolderRequest = INVALID_TREENODE_ID; // opened after the grid is drawn
 
 // Folder history for back / forward, by path: the asset tree is rebuilt when files change.
@@ -635,60 +641,198 @@ static void ShowGridList(const ImGuiTextFilter& filter)
 	}
 }
 
-static void ShowCreatePopup()
+// New Asset > Shader: an unlit shader that compiles, with one property, to start from.
+static String StarterShader(const String& name)
 {
-	auto& io = ImGui::GetIO();
-	ImVec2 size = io.DisplaySize; //ImGui::GetMainViewport()->Size;
-	ImVec2 center = ImVec2(size.x * 0.5f, size.y * 0.5f); //ImGui::GetMainViewport()->GetCenter();
-	ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-	ImGui::SetNextWindowSize(ImVec2(size.x * 0.25f, size.y * 0.25f));
-	ImGui::SetNextWindowBgAlpha(0.8f);
+	return
+		"#pragma property Tint color (1, 1, 1, 1)\n"
+		"// " + name + ": unlit, one colour. #pragma property lines are what a material can set;\n"
+		"// #include \"File.glsl\" brings in shared code by its file name.\n"
+		"#ifdef VERTEX\n"
+		"layout (location = 0) in vec3 Position;\n"
+		"layout (location = 1) in vec4 Color;\n"
+		"layout (location = 2) in vec3 Normal;\n"
+		"layout (location = 3) in vec3 Tangent;\n"
+		"layout (location = 4) in vec2 UV;\n"
+		"\n"
+		"layout (std140) uniform ConstantBuffer\n"
+		"{\n"
+		"    mat4 ViewMtx;\n"
+		"    mat4 ProjMtx;\n"
+		"    mat4 ViewProjMtx;\n"
+		"    vec4 FrameParams; // x: time (s), y: viewport width, z: viewport height\n"
+		"};\n"
+		"\n"
+		"layout (std140) uniform ModelBuffer\n"
+		"{\n"
+		"    mat4 WorldMtx;\n"
+		"    mat4 MeshMtx;\n"
+		"    ivec4 LightIndices;\n"
+		"};\n"
+		"\n"
+		"out vec2 Frag_UV;\n"
+		"\n"
+		"void main()\n"
+		"{\n"
+		"    Frag_UV = UV;\n"
+		"    gl_Position = ViewProjMtx * WorldMtx * MeshMtx * vec4(Position, 1.0);\n"
+		"}\n"
+		"#endif\n"
+		"\n"
+		"#ifdef PIXEL\n"
+		"layout (location = 0) out vec4 Out_Color;\n"
+		"\n"
+		"in vec2 Frag_UV;\n"
+		"\n"
+		"void main()\n"
+		"{\n"
+		"    // DisplayToHdr turns a colour as picked into the value that tonemaps back to it.\n"
+		"    Out_Color = vec4(DisplayToHdr(Tint.rgb), Tint.a);\n"
+		"}\n"
+		"#endif\n";
+}
 
-	static const List<String> assets = { "Scene", "Material", "Shader" };
-	static SizeType selected = 0;
+// The name a new file gets: a starter shader's ".shader" can be left out.
+static String NewFileName(const String& typed)
+{
+	if (!g_newFileIsShader || typed.empty())
+		return typed;
+	const SizeType dot = typed.find_last_of('.');
+	return dot != String::npos && typed.substr(dot) == ".shader" ? typed : typed + ".shader";
+}
 
-	if (ImGui::BeginPopupModal("NewAssetPopup", &g_showNewAssetPopup, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize))
+// What's wrong with a new file's name, or empty when it can be made.
+static String NewFileProblem(const String& folder, const String& name)
+{
+	if (name.empty())
+		return g_newFileIsShader ? "Type a name, e.g. Water" : "Type a name with its extension, e.g. player.wren";
+	if (name.find_first_of("/\\:*?\"<>|") != String::npos)
+		return "A name can't have / \\ : * ? \" < > or |";
+	const SizeType dot = name.find_last_of('.');
+	if (dot == String::npos || dot == 0 || dot + 1 == name.size())
+		return "Give it an extension: .wren, .shader, .glsl, .md, ...";
+	if (File::Exists(folder + "/" + name))
+		return name + " is already in this folder";
+	const String taken = AssetRegistry::NameTakenBy(folder + "/" + name);
+	if (!taken.empty())
+		return taken + " already has this name";
+	return String();
+}
+
+// New File...: an empty file of any kind, named with its extension. Text files open in the
+// script editor.
+static void ShowNewFilePopup()
+{
+	static String s_name;
+	static bool s_focus = false;
+	if (g_showNewAssetPopup)
 	{
-		bool clickedOutside = (ImGui::IsMouseClicked(0) && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow));
-
-		f32 height = ImGui::GetCurrentWindow()->Size.y - ImGui::GetFrameHeightWithSpacing() * 2;
-		ImGui::BeginChild("top_panel", ImVec2(0, height), true);
-
-		if (ImGui::CollapsingHeader("Assets", ImGuiTreeNodeFlags_DefaultOpen))
-		{
-			ImGui::BeginChild("AssetList", ImVec2(0, 0), true, ImGuiWindowFlags_HorizontalScrollbar);
-			for (SizeType i = 0; i < assets.size(); ++i)
-			{
-				const auto& asset = assets[i];
-				if (ImGui::Selectable(asset.c_str(), selected == i))
-				{
-					selected = i;
-				}
-			}
-			ImGui::EndChild();
-		}
-
-		ImGui::EndChild();
-
-		ImGui::BeginChild("bottom_panel", ImVec2(0, 0), true);
-
-		if (ImGui::Button("Add"))
-		{
-			ImGui::CloseCurrentPopup();
-		}
-
-		ImGui::SameLine();
-
-		if (ImGui::Button("Cancel") || clickedOutside)
-		{
-			g_showNewAssetPopup = false;
-			ImGui::CloseCurrentPopup();
-		}
-
-		ImGui::EndChild();
-
-		ImGui::EndPopup();
+		g_showNewAssetPopup = false;
+		s_name.clear();
+		s_focus = true;
+		ImGui::OpenPopup("New File");
 	}
+
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal("New File", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+	const String name = NewFileName(s_name);
+
+	const String folder = g_selectedFolder != INVALID_TREENODE_ID ? AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path : String("[assets]");
+	ImGui::TextDisabled("In %s", folder.c_str());
+	if (s_focus)
+	{
+		ImGui::SetKeyboardFocusHere();
+		s_focus = false;
+	}
+	const String problem = NewFileProblem(folder, name);
+	const bool bad = !problem.empty() && !s_name.empty();
+	if (bad)
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.35f, 0.35f, 1.0f));
+	ImGui::SetNextItemWidth(ImGui::GetFontSize() * 22.0f);
+	const bool entered = ImGui::InputTextWithHint("##name", g_newFileIsShader ? "Name.shader" : "Name.ext", &s_name, ImGuiInputTextFlags_EnterReturnsTrue);
+	if (bad)
+		ImGui::PopStyleColor();
+	if (bad)
+		ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "%s", problem.c_str());
+	else if (!problem.empty())
+		ImGui::TextDisabled("%s", problem.c_str());
+	else
+		ImGui::TextDisabled("Shaders, includes and scripts need a name no other file has");
+
+	ImGui::BeginDisabled(!problem.empty());
+	const bool create = ImGui::Button("Create") || (entered && problem.empty());
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		ImGui::CloseCurrentPopup();
+	else if (entered && !problem.empty())
+		s_focus = true;	// keep typing
+
+	if (create)
+	{
+		const String path = folder + "/" + name;
+		const String stem = name.substr(0, name.find_last_of('.'));
+		if (WriteFileAtomic(path, g_newFileIsShader ? StarterShader(stem) : String()))
+		{
+			AssetRegistry::NotifySaved(path);
+			const String ext = name.substr(name.find_last_of('.') + 1);
+			if (ext == "wren" || ext == "shader" || ext == "glsl" || ext == "txt" || ext == "json" || ext == "md")
+				ScriptView::Open(path);
+			g_pingPath = path;
+			g_pingTime = ImGui::GetTime();
+			g_pingScroll = true;
+		}
+		else
+			GAUNTLET_LOGE("Couldn't create {}", path);
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
+}
+
+// A new empty scene. Double-click it to open it.
+static void NewSceneAsset()
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/NewScene.scene";
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/NewScene" + std::to_string(i) + ".scene";
+	Scene::Create(path); // the asset watcher picks the new file up
+	g_pingPath = path;
+	g_pingTime = ImGui::GetTime();
+	g_pingScroll = true;
+}
+
+// A new animation clip or skeleton, in the JSON form that's written by hand (RESOURCE_SYSTEM.md,
+// file formats) and edited in the Asset Editor.
+template <typename T>
+static void NewJsonAsset(const String& stem, const String& ext, T data)
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/" + stem + ext;
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/" + stem + std::to_string(i) + ext;
+	data.SetBinaryFile(false);
+	Resource<T>::Create(data, stem).Save(path); // the asset watcher picks the new file up
+	g_pingPath = path;
+	g_pingTime = ImGui::GetTime();
+	g_pingScroll = true;
+}
+
+// A new material: no shader yet, pick one in the inspector.
+static void NewMaterialAsset()
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/NewMaterial.material";
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/NewMaterial" + std::to_string(i) + ".material";
+	Resource<Material>::Create(Material(), "New material").Save(path); // the asset watcher picks the new file up
 }
 
 static void SaveGameObject(EntityId entityId)
@@ -826,13 +970,34 @@ void AssetsView::Present(bool& show)
 			File::CreateDirectory(File::GetPath(node.data.path + "/NewFolder"));
 		}
 
-		if (ImGui::MenuItem("New Asset"))
-			newAssetPopup = true;
-
-		if (ImGui::MenuItem("New Input Map"))
+		if (ImGui::MenuItem("New File..."))
 		{
-			const auto& node = AssetManager::GetAssetTree().GetNode(g_selectedFolder);
-			InputMapInspector::CreateAsset(node.data.path);
+			newAssetPopup = true;
+			g_newFileIsShader = false;
+		}
+
+		// The engine's own formats.
+		if (ImGui::BeginMenu("New Asset"))
+		{
+			if (ImGui::MenuItem("Scene"))
+				NewSceneAsset();
+			if (ImGui::MenuItem("Material"))
+				NewMaterialAsset();
+			if (ImGui::MenuItem("Shader..."))
+			{
+				newAssetPopup = true;
+				g_newFileIsShader = true;
+			}
+			if (ImGui::MenuItem("Input Map"))
+			{
+				const auto& node = AssetManager::GetAssetTree().GetNode(g_selectedFolder);
+				InputMapInspector::CreateAsset(node.data.path);
+			}
+			if (ImGui::MenuItem("Animation"))
+				NewJsonAsset<Animation>("NewAnimation", ".animation", Animation("NewAnimation", 30.0f, 30.0f, {}));
+			if (ImGui::MenuItem("Skeleton"))
+				NewJsonAsset<Skeleton>("NewSkeleton", ".skeleton", Skeleton());
+			ImGui::EndMenu();
 		}
 
 		if (ImGui::BeginMenu("New GameObject"))
@@ -888,12 +1053,9 @@ void AssetsView::Present(bool& show)
 	}
 
 	if (newAssetPopup)
-	{
 		g_showNewAssetPopup = true;
-		ImGui::OpenPopup("NewAssetPopup");
-	}
 
-	ShowCreatePopup();
+	ShowNewFilePopup();
 
 	ImGui::End();
 }
