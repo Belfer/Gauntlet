@@ -39,6 +39,18 @@ cmake --preset linux-release
 cmake --build --preset linux-release
 ```
 
+## Shader tools
+
+The editor cooks [Slang shaders](../guides/assets-and-materials.md#slang-shaders) when it loads them and when it packages a game, with two programs: Slang's compiler `slangc` (from [Slang's releases](https://github.com/shader-slang/slang/releases)) and `spirv-cross` (in the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home), or `spirv-cross` from your package manager). The build doesn't need them, but the editor does: without them, every Slang shader draws flat magenta and packaging stops. Gilded Sin's shaders are all Slang.
+
+Tell the build where Slang is, and the editor looks there first:
+
+```sh
+cmake --preset windows -DGAUNTLET_SLANG_DIR=C:/SDKs/Slang
+```
+
+`GAUNTLET_SLANG_DIR` is the folder with `bin/slangc` in it. The editor also finds `slangc` through the `SLANG_DIR` environment variable (the same folder), `GAUNTLET_SLANGC` (the program itself) or `PATH`, and `spirv-cross` through `GAUNTLET_SPIRV_CROSS`, the Vulkan SDK's `VULKAN_SDK` or `PATH`.
+
 ## Running from the build
 
 A build run from its build folder reads the engine's files (`engine/resources`, `engine/wren`, the fonts) straight from the source tree, so you can edit the engine's Wren modules and see the change on the next start. The start screen lists the `demo/` folder's Gilded Sin project.
