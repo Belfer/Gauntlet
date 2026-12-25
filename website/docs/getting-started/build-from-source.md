@@ -41,15 +41,16 @@ cmake --build --preset linux-release
 
 ## Shader tools
 
-The editor cooks [Slang shaders](../guides/assets-and-materials.md#slang-shaders) when it loads them and when it packages a game, with two programs: Slang's compiler `slangc` (from [Slang's releases](https://github.com/shader-slang/slang/releases)) and `spirv-cross` (in the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home), or `spirv-cross` from your package manager). The build doesn't need them, but the editor does: without them, every Slang shader draws flat magenta and packaging stops. Gilded Sin's shaders are all Slang.
+The editor cooks [Slang shaders](../guides/assets-and-materials.md#slang-shaders) when it loads them and when it packages a game, with two programs it carries in its own `tools` folder: Slang's compiler `slangc` and `spirv-cross`. A build gets them from where you point it, copies them next to the editor and installs them with it, so a release folder needs nothing installed:
 
-Tell the build where Slang is, and the editor looks there first:
+- **Slang:** unpack a release from [Slang's releases](https://github.com/shader-slang/slang/releases) and pass its folder (the one with `bin/slangc`) as `GAUNTLET_SLANG_DIR`, or set the `SLANG_DIR` environment variable before configuring.
+- **SPIRV-Cross:** found in the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home) (`VULKAN_SDK`) or on `PATH`, or pass the program as `GAUNTLET_SPIRV_CROSS`.
 
 ```sh
 cmake --preset windows -DGAUNTLET_SLANG_DIR=C:/SDKs/Slang
 ```
 
-`GAUNTLET_SLANG_DIR` is the folder with `bin/slangc` in it. The editor also finds `slangc` through the `SLANG_DIR` environment variable (the same folder), `GAUNTLET_SLANGC` (the program itself) or `PATH`, and `spirv-cross` through `GAUNTLET_SPIRV_CROSS`, the Vulkan SDK's `VULKAN_SDK` or `PATH`.
+If either is missing, the build still works and says so: the editor then looks for the programs on the machine (`GAUNTLET_SLANGC`, `SLANG_DIR`, `GAUNTLET_SPIRV_CROSS`, `VULKAN_SDK`, `PATH`), and without them every Slang shader draws flat magenta and packaging stops. The log's `Shader cook:` line says which copies it uses. The release builds use Slang 2026.24.2 and SPIRV-Cross `vulkan-sdk-1.4.370.0`.
 
 ## Running from the build
 

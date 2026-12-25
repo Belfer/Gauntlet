@@ -194,7 +194,7 @@ You don't have to use it. A Slang shader that doesn't include the framework decl
 
 The editor cooks a Slang shader when it loads it. Cooked shaders are kept in the project's `user/shader_cache` folder, so a shader is only cooked again when it, a file it includes or the cooker changes. A packaged game gets the cooked shader in place of its source (see [packaging](../tutorials/packaging.md#shaders)). If a shader can't be cooked, the console shows Slang's messages with the file and line, and the shader draws flat magenta until it's fixed. A shader that a GPU can't run at all draws magenta too.
 
-Cooking needs two tools on the machine running the editor: Slang's compiler (`slangc`) and SPIRV-Cross (part of the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home)). The editor finds `slangc` through the `SLANG_DIR` environment variable (the folder with `bin/slangc` in it), `GAUNTLET_SLANGC` (the program itself), the `GAUNTLET_SLANG_DIR` it was built with, or `PATH`; and `spirv-cross` through `GAUNTLET_SPIRV_CROSS`, the Vulkan SDK's `VULKAN_SDK`, or `PATH`. To cook one shader from the command line:
+Cooking uses two programs, Slang's compiler (`slangc`) and SPIRV-Cross, and the editor comes with both, in its `tools` folder: there is nothing to install. To use other copies, set `GAUNTLET_SLANGC` and `GAUNTLET_SPIRV_CROSS` to the programs. A build of the engine from source gets its copies as [Building from source](../getting-started/build-from-source.md#shader-tools) describes. To cook one shader from the command line:
 
 ```
 GauntletEditor <project> --cook-shader SimpleLit.shader --target gles --out SimpleLit.cooked

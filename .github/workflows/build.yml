@@ -60,8 +60,44 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libsdl2-dev
 
+      # The editor ships with its own shader tools (engine/cmake/ShaderTools.cmake): Slang's
+      # release for slangc, and SPIRV-Cross built from its tag for spirv-cross. Pinned versions.
+      - name: Shader tools
+        env:
+          SLANG_VERSION: 2026.24.2
+          SPIRV_CROSS_TAG: vulkan-sdk-1.4.370.0
+        run: |
+          set -e
+          tools="$RUNNER_TEMP/shader-tools"
+          mkdir -p "$tools/slang"
+          case "$RUNNER_OS" in
+            Windows) asset="slang-$SLANG_VERSION-windows-x86_64.zip" ;;
+            # The glibc 2.27 build, so the editor runs on older distributions too.
+            Linux)   asset="slang-$SLANG_VERSION-linux-x86_64-glibc-2.27.tar.gz" ;;
+          esac
+          curl -fsSL -o "$tools/$asset" "https://github.com/shader-slang/slang/releases/download/v$SLANG_VERSION/$asset"
+          case "$asset" in
+            *.zip) 7z x -bso0 -o"$tools/slang" "$tools/$asset" ;;
+            *)     tar -xzf "$tools/$asset" -C "$tools/slang" ;;
+          esac
+          slangc="$(find "$tools/slang" -path '*/bin/slangc' -o -path '*/bin/slangc.exe' | head -1)"
+          if [ -z "$slangc" ]; then echo "::error::No bin/slangc in $asset"; exit 1; fi
+          slang_dir="$(dirname "$(dirname "$slangc")")"
+
+          git clone --quiet --depth 1 --branch "$SPIRV_CROSS_TAG" https://github.com/KhronosGroup/SPIRV-Cross.git "$tools/SPIRV-Cross"
+          cmake -S "$tools/SPIRV-Cross" -B "$tools/spirv-cross-build" -DCMAKE_BUILD_TYPE=Release \
+            -DSPIRV_CROSS_CLI=ON -DSPIRV_CROSS_SHARED=OFF -DSPIRV_CROSS_ENABLE_TESTS=OFF
+          cmake --build "$tools/spirv-cross-build" --config Release --target spirv-cross --parallel
+          cross="$(find "$tools/spirv-cross-build" -type f \( -name spirv-cross -o -name spirv-cross.exe \) | head -1)"
+          if [ -z "$cross" ]; then echo "::error::spirv-cross didn't build"; exit 1; fi
+
+          if [ "$RUNNER_OS" = Windows ]; then slang_dir="$(cygpath -m "$slang_dir")"; cross="$(cygpath -m "$cross")"; fi
+          "$slangc" -version
+          echo "GAUNTLET_SLANG_DIR=$slang_dir" >> "$GITHUB_ENV"
+          echo "GAUNTLET_SPIRV_CROSS=$cross" >> "$GITHUB_ENV"
+
       - name: Configure
-        run: cmake -S . -B build ${{ matrix.configure }} -DGAUNTLET_PACKAGE_EDITOR=ON
+        run: cmake -S . -B build ${{ matrix.configure }} -DGAUNTLET_PACKAGE_EDITOR=ON -DGAUNTLET_SLANG_DIR="$GAUNTLET_SLANG_DIR" -DGAUNTLET_SPIRV_CROSS="$GAUNTLET_SPIRV_CROSS"
 
       - name: Build
         run: cmake --build build --config Release --parallel
@@ -87,9 +123,11 @@ jobs:
           if [[ "$PLATFORM" == linux-* ]]; then strip="--strip"; fi
           cmake --install build --config Release --component editor --prefix "$out" $strip
           editor="$out/GauntletEditor"
-          if [ -f "$editor.exe" ]; then editor="$editor.exe"; fi
+          exe=""
+          if [ -f "$editor.exe" ]; then editor="$editor.exe"; exe=".exe"; fi
           if [ ! -f "$editor" ]; then echo "::error::The editor wasn't installed"; exit 1; fi
-          for f in engine/resources/editor.json engine/wren/core.wren samples/GildedSin/GildedSin.project; do
+          for f in engine/resources/editor.json engine/wren/core.wren samples/GildedSin/GildedSin.project \
+                   tools/slang/bin/slangc$exe tools/spirv-cross$exe; do
             if [ ! -f "$out/$f" ]; then echo "::error::$f is missing from the package"; exit 1; fi
           done
           find "$out" \( -name '*.pdb' -o -name '*.ilk' -o -name '*.exp' -o -name '*.lib' \) -delete
@@ -110,7 +148,8 @@ jobs:
           fi
 
           # The Gilded Sin game, packaged by the installed editor exactly as File > Package Game
-          # does it (packager.cpp), without a window: the player renamed to the game's title, its
+          # does it (packager.cpp), without a window, its Slang shaders cooked with the editor's
+          # own tools: the player renamed to the game's title, its
           # libraries, the project file and the assets cooked into paks/base.gpak, minus the
           # project's "Package Exclude" patterns (*.fbx, *.png).
           game="GildedSin-${VERSION:-dev}-${PLATFORM}"

@@ -13,6 +13,7 @@
 #           <prefix>/GauntletEditor[.exe], Gauntlet[.exe]   the editor and the player it packages
 #           <prefix>/engine/{resources,wren,fonts}          the engine's own files (File::GetEngineDir)
 #           <prefix>/samples/<Name>/                         the sample project (File::GetDefaultProject)
+#           <prefix>/tools/                                  slangc and spirv-cross, for cooking Slang shaders (ShaderTools.cmake)
 #           <prefix>/LICENSE.txt, README.md
 #
 #   gauntlet_package_project (<path/Name.project>)
@@ -27,6 +28,8 @@
 #   <Title>/assets/...       everything except the "Package Exclude" patterns in the project settings
 #   <Title>/*.dll            the MSVC runtime, so it runs without installing a redistributable
 
+
+include (${CMAKE_CURRENT_LIST_DIR}/ShaderTools.cmake)
 
 function (gauntlet_add_executables)
 	set (sources
@@ -85,6 +88,8 @@ function (gauntlet_add_executables)
 		target_sources (GauntletEditor PRIVATE "${game_info}")
 		# Building the editor always builds the player it packages.
 		add_dependencies (GauntletEditor Gauntlet)
+		# Its own slangc and spirv-cross, in tools/ next to it (ShaderTools.cmake).
+		gauntlet_copy_shader_tools (GauntletEditor)
 
 		if (MSVC)
 			set_property (DIRECTORY ${CMAKE_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT GauntletEditor)
@@ -165,6 +170,8 @@ function (gauntlet_install_editor PROJECT_FILE)
 	# The sample, without its per-user editor state or packaged games.
 	install (FILES "${PROJECT_FILE}" DESTINATION "samples/${project_name}" COMPONENT editor)
 	install (DIRECTORY "${project_dir}/assets" DESTINATION "samples/${project_name}" COMPONENT editor)
+
+	gauntlet_install_shader_tools ()
 
 	install (FILES "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION . RENAME LICENSE.txt COMPONENT editor)
 	install (FILES "${CMAKE_SOURCE_DIR}/README.md" DESTINATION . COMPONENT editor)

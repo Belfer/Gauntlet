@@ -1,6 +1,8 @@
 #include "gauntlet/editor/core/shader_cook.hpp"
 
 #include <gauntlet/engine/containers/list.hpp>
+#include <gauntlet/engine/core/file.hpp>
+#include <gauntlet/engine/core/log.hpp>
 #include <gauntlet/framework/resources/shader.hpp>
 
 #include <cereal/external/rapidjson/document.h>
@@ -270,17 +272,23 @@ bool ShaderCook::FindTools(String& slangc, String& spirvCross, String& error)
 #else
 	const String builtSlang;
 #endif
+	// The editor's own copies (tools/ next to it, see engine/cmake/ShaderTools.cmake) come right
+	// after an explicit override, so a release needs nothing installed.
+	const String tools = File::GetExecutableDir() + "/tools";
 	const String slangDir = Env("SLANG_DIR");
-	slangc = FindProgram({ Env("GAUNTLET_SLANGC"), slangDir.empty() ? String() : slangDir + "/bin/slangc", builtSlang }, "slangc");
+	slangc = FindProgram({ Env("GAUNTLET_SLANGC"), tools + "/slang/bin/slangc", slangDir.empty() ? String() : slangDir + "/bin/slangc", builtSlang }, "slangc");
 
 	const String vulkan = Env("VULKAN_SDK");
-	spirvCross = FindProgram({ Env("GAUNTLET_SPIRV_CROSS"), vulkan.empty() ? String() : vulkan + "/Bin/spirv-cross",
+	spirvCross = FindProgram({ Env("GAUNTLET_SPIRV_CROSS"), tools + "/spirv-cross", vulkan.empty() ? String() : vulkan + "/Bin/spirv-cross",
 		vulkan.empty() ? String() : vulkan + "/bin/spirv-cross" }, "spirv-cross");
 
 	if (slangc.empty())
-		error = "Slang's compiler (slangc) isn't found: set SLANG_DIR to where Slang is (or GAUNTLET_SLANGC to slangc), or put it on PATH";
+		error = "Slang's compiler (slangc) isn't found: the editor's tools/slang folder is missing; set SLANG_DIR to where Slang is (or GAUNTLET_SLANGC to slangc), or put it on PATH";
 	else if (spirvCross.empty())
-		error = "spirv-cross isn't found: install the Vulkan SDK (VULKAN_SDK), set GAUNTLET_SPIRV_CROSS, or put it on PATH";
+		error = "spirv-cross isn't found: the editor's tools folder is missing it; install the Vulkan SDK (VULKAN_SDK), set GAUNTLET_SPIRV_CROSS, or put it on PATH";
+	static std::atomic<bool> s_logged{ false };
+	if (!slangc.empty() && !spirvCross.empty() && !s_logged.exchange(true))
+		GAUNTLET_LOGI("Shader cook: {}, {}", slangc, spirvCross);
 	return !slangc.empty() && !spirvCross.empty();
 }
 

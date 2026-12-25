@@ -105,7 +105,7 @@ To keep every key, turn **Cook Animations** off in Settings, or for one clip add
 
 ### Shaders
 
-[Slang shaders](../guides/assets-and-materials.md#slang-shaders) are cooked for the package's GPU: GLSL ES. The package gets the cooked shader in place of its source, and the `.slang` files they include are left out, since the game never reads them. Cooking needs the same tools as the editor does (`slangc` and `spirv-cross`), and a shader that doesn't cook stops packaging with Slang's messages. Cooked shaders go in the cook cache's `shaders` folder. GLSL shaders are packed as they are.
+[Slang shaders](../guides/assets-and-materials.md#slang-shaders) are cooked for the package's GPU: GLSL ES. The package gets the cooked shader in place of its source, and the `.slang` files they include are left out, since the game never reads them. Cooking uses the tools the editor comes with (`slangc` and `spirv-cross`, in its `tools` folder), and a shader that doesn't cook stops packaging with Slang's messages. Cooked shaders go in the cook cache's `shaders` folder. GLSL shaders are packed as they are.
 
 ### Encryption
 
