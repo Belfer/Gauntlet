@@ -231,9 +231,10 @@ gauntlet_add_runtime (gauntlet SOURCES "src/gauntlet/runtime/game_runtime.cpp")
 
 if (GAUNTLET_BUILD_EDITOR)
 	gauntlet_add_runtime (gauntlet_editor EDITOR SOURCES ${GAUNTLET_EDITOR_SRCS} LIBS ${GAUNTLET_EDITOR_LIBS})
-	# Slang shaders are cooked with Slang's compiler: where it is (with bin/slangc in it), if not
-	# given by SLANG_DIR or GAUNTLET_SLANGC when the editor runs (editor/core/shader_cook.hpp).
-	set (GAUNTLET_SLANG_DIR "$ENV{SLANG_DIR}" CACHE PATH "Where Slang is (bin/slangc), for cooking Slang shaders")
+	# Slang shaders are cooked with Slang's compiler. The editor ships with a copy (downloaded when
+	# this isn't set; cmake/ShaderTools.cmake); a Slang given here is used instead, and the editor
+	# also looks there when it has no copy of its own (editor/core/shader_cook.hpp).
+	set (GAUNTLET_SLANG_DIR "$ENV{SLANG_DIR}" CACHE PATH "An unpacked Slang release (with bin/slangc) to use instead of downloading one")
 	if (GAUNTLET_SLANG_DIR)
 		target_compile_definitions (gauntlet_editor PRIVATE GAUNTLET_SLANG_DIR="${GAUNTLET_SLANG_DIR}")
 	endif ()

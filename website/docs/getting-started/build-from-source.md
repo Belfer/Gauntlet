@@ -41,16 +41,12 @@ cmake --build --preset linux-release
 
 ## Shader tools
 
-The editor cooks [Slang shaders](../guides/assets-and-materials.md#slang-shaders) when it loads them and when it packages a game, with two programs it carries in its own `tools` folder: Slang's compiler `slangc` and `spirv-cross`. A build gets them from where you point it, copies them next to the editor and installs them with it, so a release folder needs nothing installed:
+The editor cooks [Slang shaders](../guides/assets-and-materials.md#slang-shaders) when it loads them and when it packages a game, with two programs it carries in its own `tools` folder: Slang's compiler `slangc` and `spirv-cross`. The build provides both, so there is nothing to install:
 
-- **Slang:** unpack a release from [Slang's releases](https://github.com/shader-slang/slang/releases) and pass its folder (the one with `bin/slangc`) as `GAUNTLET_SLANG_DIR`, or set the `SLANG_DIR` environment variable before configuring.
-- **SPIRV-Cross:** found in the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home) (`VULKAN_SDK`) or on `PATH`, or pass the program as `GAUNTLET_SPIRV_CROSS`.
+- **Slang:** configuring downloads Slang's release for your platform (2026.24.2, from [Slang's releases](https://github.com/shader-slang/slang/releases)) into the build folder, once, and checks it against its SHA-256. To use a Slang you already have, pass its folder (the one with `bin/slangc`) as `GAUNTLET_SLANG_DIR` or set `SLANG_DIR`; `-DGAUNTLET_SLANG_DOWNLOAD=OFF` turns the download off.
+- **SPIRV-Cross:** built from the `engine/extern/SPIRV-Cross` submodule. `GAUNTLET_SPIRV_CROSS` can name another `spirv-cross` program instead.
 
-```sh
-cmake --preset windows -DGAUNTLET_SLANG_DIR=C:/SDKs/Slang
-```
-
-If either is missing, the build still works and says so: the editor then looks for the programs on the machine (`GAUNTLET_SLANGC`, `SLANG_DIR`, `GAUNTLET_SPIRV_CROSS`, `VULKAN_SDK`, `PATH`), and without them every Slang shader draws flat magenta and packaging stops. The log's `Shader cook:` line says which copies it uses. The release builds use Slang 2026.24.2 and SPIRV-Cross `vulkan-sdk-1.4.370.0`.
+The build copies both next to the editor and installs them with it, so a release folder needs nothing on the machine either. Without them (offline with no Slang given, say) the build says so, the editor looks for the programs on the machine (`GAUNTLET_SLANGC`, `SLANG_DIR`, `GAUNTLET_SPIRV_CROSS`, `VULKAN_SDK`, `PATH`), and if they aren't there every Slang shader draws flat magenta and packaging stops. The log's `Shader cook:` line says which copies the editor uses.
 
 ## Running from the build
 

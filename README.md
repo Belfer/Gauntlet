@@ -228,7 +228,7 @@ cmake --preset windows
 cmake --build --preset release
 ```
 
-The editor cooks Slang shaders with [Slang](https://github.com/shader-slang/slang/releases)'s `slangc` and SPIRV-Cross (in the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home)), and ships its own copies in `tools/`. Tell the build where they are: `-DGAUNTLET_SLANG_DIR=<unpacked Slang release>` (e.g. `cmake --preset windows -DGAUNTLET_SLANG_DIR=C:/SDKs/Slang`); SPIRV-Cross is found in the Vulkan SDK, or pass `-DGAUNTLET_SPIRV_CROSS=<program>`. Without them, Slang shaders draw magenta.
+The editor cooks Slang shaders with [Slang](https://github.com/shader-slang/slang/releases)'s `slangc` and SPIRV-Cross, and ships its own copies in `tools/`: configuring downloads the pinned Slang release into the build folder (or pass `-DGAUNTLET_SLANG_DIR=<unpacked Slang release>`), and SPIRV-Cross builds from its submodule.
 
 Run `out/build/windows/Release/GauntletEditor.exe` and pick Gilded Sin on the start screen. In Visual Studio, open the folder and pick the `windows` preset, or open `out/build/windows/Gauntlet.sln`. GauntletEditor is the startup project.
 

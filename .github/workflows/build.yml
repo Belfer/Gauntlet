@@ -60,44 +60,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libsdl2-dev
 
-      # The editor ships with its own shader tools (engine/cmake/ShaderTools.cmake): Slang's
-      # release for slangc, and SPIRV-Cross built from its tag for spirv-cross. Pinned versions.
-      - name: Shader tools
-        env:
-          SLANG_VERSION: 2026.24.2
-          SPIRV_CROSS_TAG: vulkan-sdk-1.4.370.0
-        run: |
-          set -e
-          tools="$RUNNER_TEMP/shader-tools"
-          mkdir -p "$tools/slang"
-          case "$RUNNER_OS" in
-            Windows) asset="slang-$SLANG_VERSION-windows-x86_64.zip" ;;
-            # The glibc 2.27 build, so the editor runs on older distributions too.
-            Linux)   asset="slang-$SLANG_VERSION-linux-x86_64-glibc-2.27.tar.gz" ;;
-          esac
-          curl -fsSL -o "$tools/$asset" "https://github.com/shader-slang/slang/releases/download/v$SLANG_VERSION/$asset"
-          case "$asset" in
-            *.zip) 7z x -bso0 -o"$tools/slang" "$tools/$asset" ;;
-            *)     tar -xzf "$tools/$asset" -C "$tools/slang" ;;
-          esac
-          slangc="$(find "$tools/slang" -path '*/bin/slangc' -o -path '*/bin/slangc.exe' | head -1)"
-          if [ -z "$slangc" ]; then echo "::error::No bin/slangc in $asset"; exit 1; fi
-          slang_dir="$(dirname "$(dirname "$slangc")")"
-
-          git clone --quiet --depth 1 --branch "$SPIRV_CROSS_TAG" https://github.com/KhronosGroup/SPIRV-Cross.git "$tools/SPIRV-Cross"
-          cmake -S "$tools/SPIRV-Cross" -B "$tools/spirv-cross-build" -DCMAKE_BUILD_TYPE=Release \
-            -DSPIRV_CROSS_CLI=ON -DSPIRV_CROSS_SHARED=OFF -DSPIRV_CROSS_ENABLE_TESTS=OFF
-          cmake --build "$tools/spirv-cross-build" --config Release --target spirv-cross --parallel
-          cross="$(find "$tools/spirv-cross-build" -type f \( -name spirv-cross -o -name spirv-cross.exe \) | head -1)"
-          if [ -z "$cross" ]; then echo "::error::spirv-cross didn't build"; exit 1; fi
-
-          if [ "$RUNNER_OS" = Windows ]; then slang_dir="$(cygpath -m "$slang_dir")"; cross="$(cygpath -m "$cross")"; fi
-          "$slangc" -version
-          echo "GAUNTLET_SLANG_DIR=$slang_dir" >> "$GITHUB_ENV"
-          echo "GAUNTLET_SPIRV_CROSS=$cross" >> "$GITHUB_ENV"
-
       - name: Configure
-        run: cmake -S . -B build ${{ matrix.configure }} -DGAUNTLET_PACKAGE_EDITOR=ON -DGAUNTLET_SLANG_DIR="$GAUNTLET_SLANG_DIR" -DGAUNTLET_SPIRV_CROSS="$GAUNTLET_SPIRV_CROSS"
+        # Also downloads the Slang release the editor ships with, and builds SPIRV-Cross from its
+        # submodule (engine/cmake/ShaderTools.cmake).
+        run: cmake -S . -B build ${{ matrix.configure }} -DGAUNTLET_PACKAGE_EDITOR=ON
 
       - name: Build
         run: cmake --build build --config Release --parallel

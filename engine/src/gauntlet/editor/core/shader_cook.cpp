@@ -14,6 +14,8 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
+#include <map>
 #include <sstream>
 
 #if defined(_WIN32)
@@ -263,6 +265,28 @@ namespace
 	}
 
 	std::atomic<u32> s_workCounter{ 0 };
+
+	// Which version of a tool this is, for the cook cache: what it says its version is
+	// (slangc -version, spirv-cross --revision without its build time), asked once per run.
+	String ToolStamp(const String& path, const char* versionArg)
+	{
+		static std::mutex s_mutex;
+		static std::map<String, String> s_stamps;
+		std::lock_guard<std::mutex> lock(s_mutex);
+		const auto known = s_stamps.find(path);
+		if (known != s_stamps.end())
+			return known->second;
+		std::error_code ec;
+		const fs::path log = fs::temp_directory_path(ec) / ("gauntlet_tool_version_" + std::to_string(s_workCounter++) + ".log");
+		String text;
+		if (!RunTool({ path, versionArg }, log) || !ReadFile(log, text))
+			text = path + ";" + std::to_string(fs::file_size(fs::u8path(path), ec)); // at least the file
+		fs::remove(log, ec);
+		const SizeType built = text.find(" Timestamp:");
+		if (built != String::npos)
+			text.erase(built, text.find('\n', built) == String::npos ? String::npos : text.find('\n', built) - built);
+		return s_stamps[path] = Trim(text) + "\n";
+	}
 }
 
 bool ShaderCook::FindTools(String& slangc, String& spirvCross, String& error)
@@ -301,13 +325,15 @@ bool ShaderCook::Cook(const String& prepared, const String& target, const String
 		return error = "not a prepared Slang shader", false;
 
 	std::error_code ec;
-	const String name = Shader::CookCacheName(prepared, target);
-	if (!cacheDir.empty() && ReadFile(fs::u8path(cacheDir) / name, cooked) && !cooked.empty())
-		return true;
-
 	String slangc, spirvCross;
 	if (!FindTools(slangc, spirvCross, error))
 		return false;
+
+	// Cached by the source, the target and the tools that cook it: other tools (an upgrade, or
+	// GAUNTLET_SLANGC pointing elsewhere) cook it again.
+	const String name = Shader::CookCacheName(prepared + "\n" + ToolStamp(slangc, "-version") + ToolStamp(spirvCross, "--revision"), target);
+	if (!cacheDir.empty() && ReadFile(fs::u8path(cacheDir) / name, cooked) && !cooked.empty())
+		return true;
 
 	const fs::path work = (cacheDir.empty() ? fs::temp_directory_path(ec) / "gauntlet_shader_cook" : fs::u8path(cacheDir) / "work")
 		/ (name.substr(0, 16) + "-" + std::to_string(s_workCounter++));

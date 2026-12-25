@@ -69,3 +69,6 @@
 [submodule "engine/extern/meshoptimizer"]
 	path = engine/extern/meshoptimizer
 	url = https://github.com/zeux/meshoptimizer.git
+[submodule "engine/extern/SPIRV-Cross"]
+	path = engine/extern/SPIRV-Cross
+	url = https://github.com/KhronosGroup/SPIRV-Cross.git

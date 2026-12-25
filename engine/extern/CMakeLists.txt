@@ -53,6 +53,17 @@ add_library (meshoptimizer STATIC ${MESHOPT_SOURCES})
 target_include_directories (meshoptimizer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/meshoptimizer/src)
 set_target_properties (meshoptimizer PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# SPIRV-Cross (Apache 2.0), vulkan-sdk-1.4.370.0: its command line program turns the SPIR-V Slang
+# makes into each backend's language. The editor runs it to cook Slang shaders and ships it in its
+# tools/ folder (cmake/ShaderTools.cmake); nothing links it.
+if (GAUNTLET_BUILD_EDITOR)
+	set (SPIRV_CROSS_CLI ON CACHE BOOL "" FORCE)
+	set (SPIRV_CROSS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+	set (SPIRV_CROSS_SHARED OFF CACHE BOOL "" FORCE)
+	set (SPIRV_CROSS_SKIP_INSTALL ON CACHE BOOL "" FORCE)
+	add_subdirectory (SPIRV-Cross EXCLUDE_FROM_ALL)
+endif ()
+
 # FMT lib
 #set(FMT_MODULE ON)
 
