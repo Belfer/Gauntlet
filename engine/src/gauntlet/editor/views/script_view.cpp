@@ -1,3 +1,4 @@
+#include <gauntlet/framework/resources/shader.hpp>
 #include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/assets_view.hpp"
@@ -292,7 +293,10 @@ namespace
 	void SetupLanguage(Doc& d)
 	{
 		const String e = ExtOf(d.path);
-		if (e == ".shader")
+		// Slang is close enough to HLSL to colour as it.
+		if (e == ".slang" || (e == ".shader" && Shader::IsSlang(ReadDocText(d))))
+			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".hlsl"));
+		else if (e == ".shader")
 			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".glsl"));
 		else if (e == ".scene" || e == ".gameobject" || e == ".material" || e == ".project")
 			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".json"));
@@ -1022,7 +1026,7 @@ namespace
 
 	bool IsSearchedFile(const String& path)
 	{
-		static const char* exts[] = { ".wren", ".shader", ".glsl", ".md", ".txt", ".json" };
+		static const char* exts[] = { ".wren", ".shader", ".glsl", ".slang", ".md", ".txt", ".json" };
 		const String e = ExtOf(path);
 		for (const char* x : exts)
 			if (e == x)

@@ -101,12 +101,12 @@ A `.shader` file is GLSL ES. One file holds both stages: the engine compiles it 
 #endif
 
 #ifdef PIXEL
-#include "Lighting.glsl"
+#include "Common.glsl"
 // ... pixel shader ...
 #endif
 ```
 
-The easiest start is to copy a shader from the Gilded Sin sample's `Shaders` folder, such as `SimpleLit.shader`, and change it. Double-click a shader in the asset browser to edit it in the Script Editor.
+The Gilded Sin sample's shaders are Slang, on its shader framework (see [Slang shaders](#slang-shaders)): the easiest start is to copy one, such as `SimpleLit.shader`, and change it. Double-click a shader in the asset browser to edit it in the Script Editor.
 
 ### Shader directives
 
@@ -141,11 +141,66 @@ Older shaders used `// @property` comments for these. They aren't read any more:
 
 ### Includes
 
-**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. A bare name is the file of that name wherever it is in the project; a path with a folder is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Gilded Sin's `Dissolve.glsl` brings its `Dissolve` and `DissolveEdge` properties with it.
+**`#include "file.glsl"`** puts another file's code in its place, to share code between shaders. A bare name is the file of that name wherever it is in the project; a path with a folder is next to the file that includes it, or a full `[assets]/...` path. Each included file goes in at most once per stage, so a file can be included in both the `VERTEX` and `PIXEL` parts, and two includes that share a third don't clash. An included file can declare `#pragma property` lines too: Gilded Sin's `Gauntlet.slang` brings its `Dissolve` and `DissolveEdge` properties with it.
 
 Compiler messages name the file and line as `N:line`: `0` is the shader itself and the console lists which file each other number is.
 
 Select a shader in the asset browser to see its queue, whether it writes depth and its properties.
+
+**`#pragma fallback <part> <name>`** says what a GPU without shaders draws the material as. Fixed-function GPUs (PSP, PS2, GameCube and Wii) can't run a shader, so they draw a material from a few of its properties instead: `texture` names the base texture, `color` a colour that multiplies it, `emissive` one that's added unlit, `lighting vertex` or `lighting none` says whether hardware lights it, and `opacity` gives a blended material its alpha (a float property or a number, then an optional scale). Other GPUs ignore these lines. Without them, the material is drawn lit with its first texture.
+
+```glsl
+#pragma fallback texture Albedo
+#pragma fallback color Tint
+#pragma fallback lighting none
+#pragma fallback opacity Fade 0.35
+```
+
+To see a game as a GPU without shaders draws it, run the editor or the game with the environment variable `GAUNTLET_FIXED_FUNCTION=1`. Every material then draws as its fallback: lit per vertex by up to four of the object's lights, in display colours with per-vertex fog, the texture multiplied by the colour with the emissive part added. `RenderContext.fixedFunction` is true, so a render pipeline can draw the plain path: Gilded Sin's draws the scene straight to the screen, with no HDR, sky, shadows or post effects. The preview runs on the OpenGL backend.
+
+### Slang shaders
+
+A shader can be written in [Slang](https://shader-slang.org) instead of GLSL, so that one source runs on every GPU the engine supports: the editor cooks it into each backend's own shader language (GLSL ES for OpenGL ES). Its first lines include `#pragma language slang`. The `#pragma` lines and `#include` work as they do in GLSL shaders, properties are declared for you the same way, and the two stages are the entry points `vertexMain` and `pixelMain`:
+
+```hlsl
+#pragma language slang
+#pragma property Albedo texture white
+#include "Gauntlet.slang"
+
+struct MySurface : ISurface
+{
+    static Surface evaluate(SurfaceInput i) { return MakeSurface(Albedo.Sample(i.uv)); }
+
+    static float3 finish(SurfaceInput i, Surface s, float3 lit) { return lit; }
+};
+
+[shader("vertex")]
+Interpolants vertexMain(StaticVertex v) { return TransformStatic(v); }
+
+[shader("fragment")]
+float4 pixelMain(Interpolants v) : SV_Target { return ShadeLit<MySurface>(v); }
+```
+
+`Gauntlet.slang` is the shader framework, in Gilded Sin's `Shaders/Framework` folder: copy it into your project to use it. A shader built on it writes only a *surface*, what the material looks like at a point (`evaluate`) and a last touch on the lit colour (`finish`, for rims and sheens). The framework does the rest: the engine's buffers and vertex, static and skinned transforms (`TransformStatic`, `TransformSkinned`), the lights and their shadows, ambient, fog, highlight and dissolve. It also holds the platform-specific code, so a shader built on it has none of its own. Every one of Gilded Sin's shaders is written on it.
+
+A `Surface` comes from `MakeSurface(colour)`; then `tint` multiplies the albedo once it is linear (scorched rock in `LavaRock.shader`) and `emission` adds light of its own after lighting (its glow). Shaders that aren't lit surfaces use the framework's pieces on their own:
+
+- `TransformStatic` / `TransformSkinned` for the vertex, then a pixel stage of their own on the `Interpolants` they return (`Shield.shader`, `Spell.shader`); `SkinMatrix` for just the pose (`Post/OutlineMask.shader`).
+- `Blit` and `BlitInput` for a pass over the whole target (the post shaders), `BlitCorner` for the corner alone (`Sky.shader`). On the GPU the vertex comes from its id; where there are no vertex ids (Shader Model 3) the backend sends the corner.
+- `TexelSize(Texture)`, 1 / a texture's size: declare `TEXEL_SIZE_UNIFORM(Texture)` after the include, for the GPUs that can't ask a texture its size (there the backend fills a `Texture_TexelSize` uniform).
+- `Time()`, `CameraForward()`, `CameraPosition()`, `Inverse(matrix)`, `DepthToDistance(depth)`, `DisplayToHdr(colour)` and `ToLinear(colour)`.
+
+You don't have to use it. A Slang shader that doesn't include the framework declares what it uses itself, the engine's uniform blocks by their names (`cbuffer ModelBuffer { float4x4 WorldMtx; ... }`). Code for one kind of GPU goes in `#if` blocks on the defines the cook sets for it, such as `GAUNTLET_TIER_SM3` for Shader Model 3 class GPUs (no integer operations, a pixel program can't index its constants by a variable, little constant space); the framework and Gilded Sin's shaders already have those paths. Cooking for OpenGL ES sets none of them.
+
+The editor cooks a Slang shader when it loads it. Cooked shaders are kept in the project's `user/shader_cache` folder, so a shader is only cooked again when it, a file it includes or the cooker changes. A packaged game gets the cooked shader in place of its source (see [packaging](../tutorials/packaging.md#shaders)). If a shader can't be cooked, the console shows Slang's messages with the file and line, and the shader draws flat magenta until it's fixed. A shader that a GPU can't run at all draws magenta too.
+
+Cooking needs two tools on the machine running the editor: Slang's compiler (`slangc`) and SPIRV-Cross (part of the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home)). The editor finds `slangc` through the `SLANG_DIR` environment variable (the folder with `bin/slangc` in it), `GAUNTLET_SLANGC` (the program itself), the `GAUNTLET_SLANG_DIR` it was built with, or `PATH`; and `spirv-cross` through `GAUNTLET_SPIRV_CROSS`, the Vulkan SDK's `VULKAN_SDK`, or `PATH`. To cook one shader from the command line:
+
+```
+GauntletEditor <project> --cook-shader SimpleLit.shader --target gles --out SimpleLit.cooked
+```
+
+`--target` is `gles`, the default.
 
 ## Materials
 

@@ -69,4 +69,5 @@ void RegisterResourceTypes()
 	// Our plain text files: no header, found by their file name, which is unique in the project.
 	AssetRegistry::RegisterExtension(".wren", "Script", AssetHeaderKind::NAMED);
 	AssetRegistry::RegisterExtension(".glsl", "ShaderInclude", AssetHeaderKind::NAMED);
+	AssetRegistry::RegisterExtension(".slang", "ShaderInclude", AssetHeaderKind::NAMED);
 }

@@ -115,7 +115,7 @@ Read it before anything clears that depth (`clear(color, true)` or `clearBackgro
 
 #### Reading the shadow atlas
 
-The torch shadow atlas is bound for every blit and material shader, as it is for the lit shaders. A shader reads it by declaring the same uniforms as `Shaders/Include/Lighting.glsl`:
+The torch shadow atlas is bound for every blit and material shader, as it is for the lit shaders. A shader reads it by declaring the same uniforms as the lit shaders (`ShadowBuffer` and `ShadowMap` in `Shaders/Framework/Gauntlet.slang`):
 
 ```glsl
 layout (std140) uniform ShadowBuffer

@@ -103,6 +103,10 @@ Packaged animation clips are cooked as well. Keys that the clip would land on an
 
 To keep every key, turn **Cook Animations** off in Settings, or for one clip add `"cook": { "optimize": "off" }` to its header. Clips are then still stored in their compact binary form.
 
+### Shaders
+
+[Slang shaders](../guides/assets-and-materials.md#slang-shaders) are cooked for the package's GPU: GLSL ES. The package gets the cooked shader in place of its source, and the `.slang` files they include are left out, since the game never reads them. Cooking needs the same tools as the editor does (`slangc` and `spirv-cross`), and a shader that doesn't cook stops packaging with Slang's messages. Cooked shaders go in the cook cache's `shaders` folder. GLSL shaders are packed as they are.
+
 ### Encryption
 
 With **Encrypt** on, every file in the pack and the list of their names are encrypted (XChaCha20-Poly1305) with the project's **pack key**, and the key is written into the packaged player. The pack can't be opened with archive tools, a file that was changed fails to load, and a pack only opens in the player it was packaged with.

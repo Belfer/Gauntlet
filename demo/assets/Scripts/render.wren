@@ -73,6 +73,7 @@ class ForwardPipeline is RenderPipeline {
     }
 
     render(context, camera) {
+        if (context.fixedFunction) return renderFixedFunction(context)
         var hdr = context.temporary(camera.isSceneView ? 1 : ForwardPipeline.renderScale, true)
 
         drawShadows(context)
@@ -100,6 +101,19 @@ class ForwardPipeline is RenderPipeline {
         context.setGlobalTexture("OutlineMask", mask)
         context.setGlobalTexture("Occlusion", occlusion == null ? mask : occlusion)
         context.blit(hdr, null, _composite)
+    }
+
+    // The fixed-function preview (GAUNTLET_FIXED_FUNCTION=1): what a GPU without shaders draws,
+    // straight into the camera's target. Each material draws as its shader's fallback; there is
+    // no HDR, sky, shadows or post effects.
+    renderFixedFunction(context) {
+        context.setTarget(null)
+        context.clearBackground()
+        context.setupCamera()
+        context.drawRenderers(RenderQueue.geometry, Layers.all, null)
+        context.drawRenderers(RenderQueue.translucent, Layers.all, null)
+        context.drawParticles()
+        context.drawGizmos()
     }
 
     // White where an outlined renderer is. Clears depth so walls don't hide them; nothing

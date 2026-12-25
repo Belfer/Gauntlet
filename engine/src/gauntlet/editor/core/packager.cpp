@@ -2,6 +2,7 @@
 #include "gauntlet/editor/core/pack_writer.hpp"
 #include "gauntlet/editor/core/texture_cook.hpp"
 #include "gauntlet/editor/core/hardened_key.hpp"
+#include "gauntlet/editor/core/shader_cook.hpp"
 
 #include <gauntlet/engine/core/asset_header.hpp>
 #include <gauntlet/engine/core/asset_id.hpp>
@@ -14,6 +15,7 @@
 #include <gauntlet/engine/core/macros.hpp>
 #include <gauntlet/engine/containers/list.hpp>
 #include <gauntlet/engine/containers/hash_map.hpp>
+#include <gauntlet/framework/resources/shader.hpp>
 
 #include <cereal/external/rapidjson/document.h>
 #include <cereal/external/rapidjson/prettywriter.h>
@@ -228,7 +230,7 @@ namespace
 	void Run(PackageOptions options, String gameExe, String title, String excludeText,
 		String assetsDir, String projectFile, String registryFile, String cacheDir,
 		Pack::Key key, String secretsJson, bool hardened, TextureCookSettings textures, bool meshes, bool animations,
-		List<String> secretNames)
+		List<String> secretNames, std::map<String, String> slangShaders)
 	{
 		std::error_code ec;
 		const auto started = std::chrono::steady_clock::now();
@@ -316,6 +318,19 @@ namespace
 		if (ec)
 			return fail("Could not create '" + Generic(packageDir) + "': " + ec.message());
 
+		// Slang shaders, cooked for the player's GPU: the package gets them in place of their source.
+		const String shaderTarget = "gles";
+		std::map<String, String> cookedShaders;
+		SizeType shaderCount = 0;
+		for (const auto& [relative, prepared] : slangShaders)
+		{
+			SetStatus("Cooking shader " + std::to_string(++shaderCount) + " of " + std::to_string(slangShaders.size()) + ": " + relative);
+			String cooked, error;
+			if (!ShaderCook::Cook(prepared, shaderTarget, cacheDir + "/shaders", cooked, error))
+				return fail("Could not cook " + relative + " for " + shaderTarget + ": " + error);
+			cookedShaders[relative] = std::move(cooked);
+		}
+
 		// Collect the files first so progress is real.
 		struct Copy { fs::path from, to; };
 		List<Copy> copies;
@@ -355,6 +370,28 @@ namespace
 			const fs::path relative = fs::relative(it->path(), assetsDir);
 			// The self-test's scratch folder, if a run was cut short.
 			if (relative.begin() != relative.end() && *relative.begin() == ".asset-selftest") continue;
+			// Slang is only the source of cooked shaders: the game never reads it.
+			if (it->path().extension() == ".slang") { skipped++; continue; }
+			const auto cookedShader = cookedShaders.find(relative.generic_u8string());
+			if (cookedShader != cookedShaders.end())
+			{
+				if (options.pack)
+				{
+					PackInput input;
+					input.relative = relative.generic_u8string();
+					input.data.assign(cookedShader->second.begin(), cookedShader->second.end());
+					packed.push_back(std::move(input));
+				}
+				else
+				{
+					const fs::path to = packageDir / "assets" / relative;
+					fs::create_directories(to.parent_path(), ec);
+					std::ofstream out(to, std::ios::binary | std::ios::trunc);
+					if (!out || !out.write(cookedShader->second.data(), static_cast<std::streamsize>(cookedShader->second.size())))
+						return fail("Could not write " + relative.generic_u8string() + " into the package");
+				}
+				continue;
+			}
 			if (options.pack)
 				packed.push_back({ relative.generic_u8string(), it->path().u8string() });
 			else
@@ -715,12 +752,28 @@ bool Packager::Start(const PackageOptions& options)
 		return false;
 	}
 
+	// Slang shaders, made ready to cook here (their includes are found through the registry).
+	std::map<String, String> slangShaders;
+	const String assetsRoot = File::GetPath("[assets]");
+	File::FindEach("[assets]", ".shader", [&](const String& path, const String&)
+	{
+		const String text = File::ReadTextFile(path);
+		if (!Shader::IsSlang(text))
+			return;
+		String relative = path;
+		if (relative.rfind("[assets]/", 0) == 0)
+			relative = relative.substr(9);
+		else
+			relative = fs::relative(fs::u8path(path), fs::u8path(assetsRoot)).generic_u8string();
+		slangShaders[relative] = Shader::PrepareSlang(text, path);
+	});
+
 	SetStatus("Starting");
 	s_state = PackageState::RUNNING;
 	s_thread = std::thread(Run, options, player, title, excludes,
 		File::GetPath("[assets]"), File::GetProjectFile(), registryFile, File::GetProjectDir() + "/user/cook_cache",
 		key, std::move(secretsJson), hardened, TextureCook::ProjectDefaults(),
-		Data::GetBool("Cook Meshes", true, DataTarget::GAME), Data::GetBool("Cook Animations", true, DataTarget::GAME), names);
+		Data::GetBool("Cook Meshes", true, DataTarget::GAME), Data::GetBool("Cook Animations", true, DataTarget::GAME), names, std::move(slangShaders));
 	return true;
 }
 

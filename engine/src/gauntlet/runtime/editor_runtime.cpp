@@ -1,6 +1,7 @@
 #include "gauntlet/runtime/runtime.hpp"
 #include "gauntlet/editor/core/packager.hpp"
 #include "gauntlet/editor/core/hardened_key.hpp"
+#include "gauntlet/editor/core/shader_cook.hpp"
 #include "gauntlet/editor/core/projects.hpp"
 #include "gauntlet/editor/views/launcher_view.hpp"
 
@@ -40,6 +41,7 @@
 #include <gauntlet/framework/systems/acoustics.hpp>
 #include <gauntlet/framework/gameobject.hpp>
 #include <gauntlet/framework/resources/resource_types.hpp>
+#include <gauntlet/framework/resources/shader.hpp>
 
 #include "gauntlet/editor/core/assets.hpp"
 #include "gauntlet/editor/core/selection.hpp"
@@ -314,6 +316,54 @@ int Runtime::Launch(int argc, char** argv)
 		return EXIT_SUCCESS;
 	}
 
+	// GauntletEditor <project> --cook-shader <shader> [--target gles] [--out <file>]: cook a
+	// Slang shader (an [assets]/... path or a file name) and write the cooked shader (to stdout
+	// without --out). Like --package, it needs no window or GPU.
+	for (int i = 1; i + 1 < argc; i++)
+	{
+		if (String(argv[i]) != "--cook-shader")
+			continue;
+		String target = "gles", out;
+		for (int j = 1; j + 1 < argc; j++)
+		{
+			if (String(argv[j]) == "--target")
+				target = argv[j + 1];
+			if (String(argv[j]) == "--out")
+				out = argv[j + 1];
+		}
+		Time::Initialize();
+		File::Initialize();
+		if (!File::SetProject(s_project))
+			return EXIT_FAILURE;
+		Data::Initialize();
+		RegisterResourceTypes();
+		AssetRegistry::Initialize();
+		String path = argv[i + 1];
+		if (const AssetRecord* rec = path.find_first_of("/\\") == String::npos ? AssetRegistry::FindByName(path) : nullptr)
+			path = rec->path;
+		const String text = File::ReadTextFile(path);
+		String cooked, error;
+		bool ok = !text.empty() && Shader::IsSlang(text);
+		if (!ok)
+			error = path + " is no Slang shader";
+		else
+			ok = ShaderCook::Cook(Shader::PrepareSlang(text, path), target, String(), cooked, error);
+		AssetRegistry::Shutdown();
+		if (!ok)
+		{
+			std::fprintf(stderr, "Could not cook %s: %s\n", path.c_str(), error.c_str());
+			return EXIT_FAILURE;
+		}
+		if (out.empty())
+			std::fwrite(cooked.data(), 1, cooked.size(), stdout);
+		else
+		{
+			std::ofstream file(out, std::ios::binary | std::ios::trunc);
+			file.write(cooked.data(), static_cast<std::streamsize>(cooked.size()));
+		}
+		return EXIT_SUCCESS;
+	}
+
 	// GauntletEditor <project> --package <folder> [--no-zip] [--loose] [--hardened] [--patch <package>]:
 	// package the game and exit. --loose copies the assets as files instead of packing them;
 	// --hardened ships the hardened player; --patch keeps an earlier package's packs and adds a
@@ -584,6 +634,11 @@ bool Runtime::Initialize()
 	Data::Declare<String>("Current Scene", "", DataTarget::EDITOR, "The scene open in the editor.");
 	Log::OpenFile(File::GetPath("[save]/log.txt"));
 	RegisterResourceTypes();
+	// Slang shaders are cooked when they load, through the project's shader cook cache.
+	Shader::SetCooker([](const String& prepared, const String& target, String& cooked, String& error)
+	{
+		return ShaderCook::Cook(prepared, target, Shader::GetCookCacheDir(), cooked, error);
+	});
 	// The editor may fix asset files on disk (duplicate ids after a copy).
 	AssetRegistry::SetWritable(true);
 	AssetRegistry::Initialize();

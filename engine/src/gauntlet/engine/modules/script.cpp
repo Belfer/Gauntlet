@@ -2035,6 +2035,9 @@ void Script::BindApi()
 					else
 						wrenSetSlotDouble(vm, 0, (double)depth);
 				});
+			// True in the fixed-function preview (Shader::IsFixedFunction): no post effects, no sky,
+			// no shadows, as a GPU without shaders would draw.
+			Script::BindCFunction(true, "fixedFunction", [](WrenVM* vm) { ScriptArg<bool>::Set(vm, 0, Shader::IsFixedFunction()); });
 			Script::BindCFunction(true, "setTarget(_)", [](WrenVM* vm) { RenderContext::SetTarget(GetTarget(vm, 1)); });
 			Script::BindCFunction(true, "clear(_,_)", [](WrenVM* vm) { RenderContext::Clear(ScriptArg<Vec4>::Get(vm, 1), ScriptArg<bool>::Get(vm, 2)); });
 			Script::BindCFunction(true, "clearBackground()", [](WrenVM* vm) { RenderContext::ClearBackground(); });

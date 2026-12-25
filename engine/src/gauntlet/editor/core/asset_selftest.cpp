@@ -22,6 +22,7 @@
 #include <gauntlet/framework/gameobject.hpp>
 #include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/core/pack_writer.hpp"
+#include "gauntlet/editor/core/shader_cook.hpp"
 #include "gauntlet/editor/core/hardened_key.hpp"
 #include "gauntlet/editor/core/texture_cook.hpp"
 #include "gauntlet/editor/core/mesh_cook.hpp"
@@ -754,9 +755,9 @@ namespace
 		Check(std::find(scriptUsers.begin(), scriptUsers.end(), ROOT + "/art/user.wren") != scriptUsers.end(), "a script that imports a script uses it");
 		Check(AssetRegistry::GetUsers(ROOT + "/art").empty(), "a folder isn't used by the files inside it");
 		fs::remove(Full(ROOT + "/art/user.wren"));
-		if (AssetRegistry::FindByName("Lighting.glsl") && AssetRegistry::FindByName("SimpleLit.shader"))
+		if (AssetRegistry::FindByName("Gauntlet.slang") && AssetRegistry::FindByName("SimpleLit.shader"))
 		{
-			const List<String> includers = AssetRegistry::GetUsers(AssetRegistry::FindByName("Lighting.glsl")->path);
+			const List<String> includers = AssetRegistry::GetUsers(AssetRegistry::FindByName("Gauntlet.slang")->path);
 			Check(std::find(includers.begin(), includers.end(), AssetRegistry::FindByName("SimpleLit.shader")->path) != includers.end(), "a shader that includes an include uses it");
 			Check(!AssetRegistry::GetUsers(AssetRegistry::FindByName("SimpleLit.shader")->path).empty(), "a shader is used by its materials");
 		}
@@ -1523,6 +1524,71 @@ namespace
 	}
 
 	// The read layer: mounts searched before the disk, so the same loaders read packs.
+	void TestShaderCook()
+	{
+		GAUNTLET_LOGI("Shader cook (Slang)");
+
+		// The #pragma lines of a Slang shader, and what Build makes of a cooked one.
+		const String source =
+			"#pragma language slang\n#pragma property Albedo texture white\n#pragma property Tint color (1, 0.5, 0.25, 1)\n"
+			"#pragma fallback color Tint\n#pragma fallback lighting none\n#pragma blend additive\n"
+			"cbuffer ConstantBuffer { float4x4 ViewMtx; float4x4 ProjMtx; float4x4 ViewProjMtx; float4 FrameParams; };\n"
+			"cbuffer ModelBuffer { float4x4 WorldMtx; float4x4 MeshMtx; int4 LightIndices; float4 ModelParams; float4 ModelHighlight; };\n"
+			"struct V { float4 pos : SV_Position; float2 uv : TEXCOORD0; nointerpolation float4 tint : TEXCOORD1; };\n"
+			"[shader(\"vertex\")] V vertexMain([[vk::location(0)]] float3 p : POSITION, [[vk::location(4)]] float2 uv : TEXCOORD0)\n"
+			"{ V o; o.pos = mul(ViewProjMtx, mul(WorldMtx, mul(MeshMtx, float4(p, 1.0)))); o.uv = uv; o.tint = ModelHighlight; return o; }\n"
+			"[shader(\"fragment\")] float4 pixelMain(V v) : SV_Target { return Albedo.Sample(v.uv) * Tint * v.tint; }\n";
+		Check(Shader::IsSlang(source) && !Shader::IsSlang("#pragma property A float 1\n"), "a shader is Slang by its #pragma language line");
+		const String prepared = Shader::PrepareSlang(source, ROOT + "/Test.shader");
+		Check(prepared.find("#pragma property Tint color") != String::npos && prepared.find("#define Tint (MaterialParams[0])") != String::npos
+			&& prepared.find("Sampler2D Albedo;") != String::npos, "prepared: the #pragma lines, then the properties declared");
+		Check(Shader::CookCacheName(prepared, "gles") != Shader::CookCacheName(prepared, "other")
+			&& Shader::CookCacheName(prepared, "gles") != Shader::CookCacheName(prepared + " ", "gles"), "the cook cache tells targets and sources apart");
+
+		String slangc, spirvCross, error;
+		if (!ShaderCook::FindTools(slangc, spirvCross, error))
+		{
+			GAUNTLET_LOGW("  skipped cooking: {}", error);
+			return;
+		}
+		String gles;
+		Check(ShaderCook::Cook(prepared, "gles", String(), gles, error), "cook for GL" + (error.empty() ? String() : ": " + error));
+		Check(gles.find("#pragma cooked gles") != String::npos && gles.find("#pragma language") == String::npos
+			&& gles.find("#pragma stage vertex") != String::npos && gles.find("#pragma stage pixel") != String::npos, "GL: cooked, with both stages");
+		Check(gles.find("uniform ModelBuffer") != String::npos && gles.find("SLANG_ParameterGroup") == String::npos && gles.find("#version") == String::npos,
+			"GL: blocks named as the engine binds them, no #version");
+		Check(gles.find("out vec2 gauntlet_v0") != String::npos && gles.find("in highp vec2 gauntlet_v0") != String::npos, "GL: varyings named by location in both stages");
+
+		Shader shader;
+		Check(shader.Build(gles, ROOT + "/Test.shader") && !shader.IsPlaceholder()
+			&& shader.GetVertex() != INVALID_GRAPHICS_HANDLE && shader.GetPixel() != INVALID_GRAPHICS_HANDLE, "a cooked shader builds");
+		Check(shader.IsBlended() && shader.GetBlend() == PipelineBlend::ADDITIVE && shader.FindProperty("Tint") && shader.FindProperty("Albedo"),
+			"a cooked shader keeps its #pragma lines");
+		Check(shader.GetFallback().color == "Tint" && shader.GetFallback().texture == "Albedo" && !shader.GetFallback().lit, "#pragma fallback lines are read");
+		Check(shader.GetInstancedVertex() != INVALID_GRAPHICS_HANDLE, "a cooked shader draws instanced");
+		String other = gles;
+		other.replace(other.find("#pragma cooked gles"), 19, "#pragma cooked other");
+		Shader wrong;
+		Check(wrong.Build(other, ROOT + "/Test.shader") ? wrong.GetVertex() == INVALID_GRAPHICS_HANDLE : true, "a shader cooked for another GPU doesn't build");
+		Shader broken;
+		Check(broken.Build("#pragma language slang\n#pragma property A float 1\nthis isn't Slang;\n", ROOT + "/Broken.shader") && broken.IsPlaceholder()
+			&& broken.GetVertex() != INVALID_GRAPHICS_HANDLE && broken.FindProperty("A"), "a Slang shader that doesn't cook draws as the placeholder, keeping its properties");
+
+		// The fixed-function preview: any shader builds as its fallback, instanced like the rest.
+		Shader::SetFixedFunction(true);
+		Shader fixedFn;
+		Check(fixedFn.Build(source + "#pragma fallback opacity Fade 0.4\n#pragma property Fade float 1\n", ROOT + "/Fixed.shader")
+			&& !fixedFn.IsPlaceholder() && fixedFn.GetVertex() != INVALID_GRAPHICS_HANDLE && fixedFn.GetPixel() != INVALID_GRAPHICS_HANDLE
+			&& fixedFn.GetInstancedVertex() != INVALID_GRAPHICS_HANDLE, "fixed-function preview: a shader builds as its fallback, and instanced");
+		Check(fixedFn.GetFallback().opacity == "Fade" && fixedFn.GetFallback().opacityScale > 0.39f && fixedFn.GetFallback().opacityScale < 0.41f,
+			"#pragma fallback opacity: a property and a scale");
+		Shader::SetFixedFunction(false);
+		Resource<Shader>::Unload(fixedFn);
+
+		Resource<Shader>::Unload(shader);
+		Resource<Shader>::Unload(broken);
+	}
+
 	void TestMounts()
 	{
 		GAUNTLET_LOGI("Mounts");
@@ -1671,6 +1737,7 @@ bool RunAssetSelfTest()
 	TestTextureCook();
 	TestMeshCook();
 	TestAnimCook();
+	TestShaderCook();
 
 	ResourceCache::Collect();
 	fs::remove_all(Full(ROOT), ec);

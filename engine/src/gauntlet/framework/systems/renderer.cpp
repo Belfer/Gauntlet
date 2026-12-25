@@ -86,7 +86,7 @@ struct ShadowData
     Vec4 params = Vec4(0, 0, 0, 0); // x: far distance, y/z: atlas texel size
 };
 
-// A light adds nothing beyond this (LIGHT_RANGE in Lighting.glsl). Each object is shaded by the
+// A light adds nothing beyond this (LIGHT_RANGE in Gauntlet.slang). Each object is shaded by the
 // lights that reach its bounding sphere, at most MAX_OBJECT_LIGHTS of them (packed four to an int
 // in ModelData::lightIndices); as long as no more than that overlap, it looks the same as shading
 // every light per pixel, without the cost.
@@ -1819,7 +1819,8 @@ void RenderContext::ClearBackground()
 {
     PROFILE_SECTION("Clear");
     const Vec4 color = GetBackgroundColor();
-    const Vec3 hdr = DisplayToHdr(Vec3(color.x, color.y, color.z));
+    // The fixed-function preview draws display colours, with no tonemapping after.
+    const Vec3 hdr = Shader::IsFixedFunction() ? Vec3(color.x, color.y, color.z) : DisplayToHdr(Vec3(color.x, color.y, color.z));
     Clear(Vec4(hdr.x, hdr.y, hdr.z, 1.0f), true);
 }
 

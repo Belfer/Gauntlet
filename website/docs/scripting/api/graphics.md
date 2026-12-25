@@ -105,6 +105,7 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 | `RenderContext.width(texture)` | A render texture's width. `null` for the camera's target. |
 | `RenderContext.height(texture)` | A render texture's height. |
 | `RenderContext.depth(texture)` | The depth buffer that drawing into `texture` uses, for `setGlobalTexture`. `null` for the camera's target. Full-size render textures share the camera's depth; smaller ones have their own of the same size, so a scene drawn at a lower render scale still has a depth buffer to read. Returns `null` when there is none to read: the game window's own depth can't be read, so draw the scene into a render texture first. |
+| `RenderContext.fixedFunction` | True in the fixed-function preview (the `GAUNTLET_FIXED_FUNCTION` environment variable): every material draws as its shader's fallback, the way a GPU without shaders would draw it. A pipeline draws the plain path then: no HDR, sky, shadows or post effects. |
 | `RenderContext.setTarget(texture)` | Draws into `texture` from now on, and sets the viewport to it. |
 | `RenderContext.clear(color, depth)` | Clears the target to `color` (`Vec4`), and its depth too if `depth` is `true`. |
 | `RenderContext.clearBackground()` | Clears the target to the scene's background colour, and clears depth. |
@@ -171,7 +172,7 @@ Read it before anything clears that depth (`clear(color, true)` or `clearBackgro
 
 #### Reading the shadow atlas
 
-The torch shadow atlas is bound for every blit and material shader, as it is for the lit shaders. A shader reads it by declaring the same uniforms as `Shaders/Include/Lighting.glsl`:
+The torch shadow atlas is bound for every blit and material shader, as it is for the lit shaders. A shader reads it by declaring the same uniforms as the lit shaders (`ShadowBuffer` and `ShadowMap` in `Shaders/Framework/Gauntlet.slang`):
 
 ```glsl
 layout (std140) uniform ShadowBuffer

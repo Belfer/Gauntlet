@@ -79,7 +79,7 @@ id made from that path, so references to it keep only the path (`{"uuid": "", "p
 Our plain text files (shaders, GLSL includes, Wren scripts) carry no header either: a line of JSON
 at the top of code is noise. Each is found by its file name instead, and its id is made from that
 name (`AssetId::FromName`, case ignored), so it stays the same wherever the file moves. That is
-why `#include "Lighting.glsl"` and `Material.new("Sky.shader")` need no folder, the way Wren finds
+why `#include "Gauntlet.slang"` and `Material.new("Sky.shader")` need no folder, the way Wren finds
 a script by its class. Two such files with one name are a *duplicate name* problem: only one is
 found by it until the other is renamed. Renaming one in the editor gives it the new name's id and
 rewrites the files that refer to it. Shaders written before this had a `// meta:` first line; the

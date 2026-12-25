@@ -96,7 +96,7 @@ A shader declares the properties its materials can set. The engine adds the unif
 #pragma property Glow float 0 range(0, 4)
 #pragma blend alpha          // optional; also cull, queue and depthwrite
 
-#include "Include/Lighting.glsl"   // shared code, next to this file or an [assets]/... path
+#include "Include/Common.glsl"     // shared code, next to this file or an [assets]/... path
 ```
 
 Scripts can change them per renderer, e.g. `meshRenderer.setFloat("Dissolve", t)`.
