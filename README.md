@@ -269,7 +269,7 @@ Edit any of them in the editor's Settings panel. The files are plain JSON with s
 
 ## Notes
 
-- The engine started from the version that shipped with the game's v0.1.1 release. Wren is the [Belfer/wren](https://github.com/Belfer/wren) fork (branch `debugger-hooks`), and the script editor and debugger come from [ImWren](https://github.com/Belfer/ImWren); both are submodules like the other libraries.
+- The engine started from the version that shipped with the game's v0.1.1 release. Wren is the [Belfer/wren](https://github.com/Belfer/wren) fork (branch `dev`: the debugger hooks, GC fixes, `WeakRef` and signals), and the script editor and debugger come from [ImWren](https://github.com/Belfer/ImWren) (branch `main`); both are submodules like the other libraries.
 - Art: [KayKit](https://www.kaylousberg.com) dungeon, adventurer and skeleton packs by Kay Lousberg (CC0).
 - Sound effects: [Kenney](https://kenney.nl/assets/rpg-audio) RPG Audio (CC0).
 - Releases are built for Windows and Linux. The renderer is OpenGL ES 3.0 and newer (it uses 3.1 and 3.2 features when the driver has them), so the same code runs on desktops and boards like the Raspberry Pi.

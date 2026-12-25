@@ -256,8 +256,8 @@ if (GAUNTLET_BUILD_EDITOR)
 
 endif ()
 
-# Wren: the wren submodule, Belfer/wren on branch debugger-hooks (upstream Wren plus the
-# debugger hooks). ImWren (Belfer/ImWren) builds it as ImWren::Wren, which the engine links
+# Wren: the wren submodule, Belfer/wren on branch dev (upstream Wren plus the debugger hooks,
+# GC fixes, WeakRef and signals); ImWren tracks its main branch, which pins the same dev. ImWren (Belfer/ImWren) builds it as ImWren::Wren, which the engine links
 # through ImWren::Debugger, so the engine and ImWren share one Wren and configuring downloads
 # nothing. In the editor ImWren::ImWren adds the script editor and debug panel (on our imgui
 # and texteditor targets).

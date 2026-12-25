@@ -47,10 +47,11 @@
 [submodule "engine/extern/ImWren"]
 	path = engine/extern/ImWren
 	url = https://github.com/Belfer/ImWren.git
+	branch = main
 [submodule "engine/extern/wren"]
 	path = engine/extern/wren
 	url = https://github.com/Belfer/wren.git
-	branch = debugger-hooks
+	branch = dev
 [submodule "engine/extern/yyjson"]
 	path = engine/extern/yyjson
 	url = https://github.com/ibireme/yyjson.git
