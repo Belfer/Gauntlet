@@ -332,8 +332,22 @@ bool ShaderCook::Cook(const String& prepared, const String& target, const String
 	// Cached by the source, the target and the tools that cook it: other tools (an upgrade, or
 	// GAUNTLET_SLANGC pointing elsewhere) cook it again.
 	const String name = Shader::CookCacheName(prepared + "\n" + ToolStamp(slangc, "-version") + ToolStamp(spirvCross, "--revision"), target);
+	// A game run from the project has no tools to ask, so it looks the shader up by its source
+	// alone (Shader::Build): keep a copy under that name too, what these tools cooked.
+	const auto publish = [&]()
+	{
+		if (cacheDir.empty())
+			return;
+		const fs::path plain = fs::u8path(cacheDir) / Shader::CookCacheName(prepared, target);
+		String current;
+		if (!ReadFile(plain, current) || current != cooked)
+			WriteFile(plain, cooked);
+	};
 	if (!cacheDir.empty() && ReadFile(fs::u8path(cacheDir) / name, cooked) && !cooked.empty())
+	{
+		publish();
 		return true;
+	}
 
 	const fs::path work = (cacheDir.empty() ? fs::temp_directory_path(ec) / "gauntlet_shader_cook" : fs::u8path(cacheDir) / "work")
 		/ (name.substr(0, 16) + "-" + std::to_string(s_workCounter++));
@@ -390,6 +404,7 @@ bool ShaderCook::Cook(const String& prepared, const String& target, const String
 	{
 		fs::create_directories(fs::u8path(cacheDir), ec);
 		WriteFile(fs::u8path(cacheDir) / name, cooked);
+		publish();
 	}
 	return true;
 }
