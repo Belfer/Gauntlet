@@ -19,6 +19,8 @@ public:
 
 	// Opens a file in the editor (or focuses it), optionally at a 1-based line.
 	static void Open(const String& path, i32 line = -1);
+	// Whether the file is text the code editor opens: scripts, every kind of shader, notes and JSON.
+	static bool CanOpen(const String& path);
 	static bool HasUnsavedChanges();
 	static int UnsavedCount();
 	// Saves every script with changes; false if one couldn't be written.

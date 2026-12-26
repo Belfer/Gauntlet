@@ -471,8 +471,7 @@ static void ShowAssetIcon(f32 cellSize, TreeNodeId id, const Asset& asset)
 		{
 			AssetEditorView::Open(asset.path);
 		}
-		else if (asset.extension == "wren" || asset.extension == "shader" || asset.extension == "glsl" || asset.extension == "txt"
-			|| asset.extension == "json" || asset.extension == "md")
+		else if (ScriptView::CanOpen(asset.path))
 		{
 			ScriptView::Open(asset.path);
 		}
@@ -784,8 +783,7 @@ static void ShowNewFilePopup()
 		if (WriteFileAtomic(path, g_newFileIsShader ? StarterShader(stem) : String()))
 		{
 			AssetRegistry::NotifySaved(path);
-			const String ext = name.substr(name.find_last_of('.') + 1);
-			if (ext == "wren" || ext == "shader" || ext == "glsl" || ext == "txt" || ext == "json" || ext == "md")
+			if (ScriptView::CanOpen(path))
 				ScriptView::Open(path);
 			g_pingPath = path;
 			g_pingTime = ImGui::GetTime();

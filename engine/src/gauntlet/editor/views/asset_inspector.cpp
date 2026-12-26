@@ -85,7 +85,7 @@ static String Num(f64 value, int decimals = 0)
 
 static bool IsTextFile(const String& ext)
 {
-	return ext == "wren" || ext == "shader" || ext == "glsl" || ext == "txt" || ext == "json" || ext == "md";
+	return ScriptView::CanOpen("x." + ext);
 }
 
 static void Build(const Asset& asset)

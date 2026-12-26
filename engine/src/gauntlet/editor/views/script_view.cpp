@@ -296,7 +296,9 @@ namespace
 		// Slang is close enough to HLSL to colour as it.
 		if (e == ".slang" || (e == ".shader" && Shader::IsSlang(ReadDocText(d))))
 			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".hlsl"));
-		else if (e == ".shader")
+		else if (e == ".hlsl" || e == ".cg")
+			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".hlsl"));
+		else if (e == ".shader" || e == ".glsl" || e == ".vert" || e == ".frag")
 			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".glsl"));
 		else if (e == ".scene" || e == ".gameobject" || e == ".material" || e == ".project")
 			Editor(d).SetLanguage(TextEditor::LookupLanguageByExtension(".json"));
@@ -1026,12 +1028,7 @@ namespace
 
 	bool IsSearchedFile(const String& path)
 	{
-		static const char* exts[] = { ".wren", ".shader", ".glsl", ".slang", ".md", ".txt", ".json" };
-		const String e = ExtOf(path);
-		for (const char* x : exts)
-			if (e == x)
-				return true;
-		return false;
+		return ScriptView::CanOpen(path);
 	}
 
 	// "*.wren, Scripts/": a "*.ext" (or ".ext") picks files by extension, anything else by a
@@ -1773,6 +1770,19 @@ void ScriptView::Shutdown()
 	s.session.reset();
 }
 
+bool ScriptView::CanOpen(const String& path)
+{
+	// Shaders: the engine's .shader files and their includes in GLSL or Slang, plus the
+	// HLSL, Cg (platform variants such as .ps3hb.cg) and loose GLSL stage files.
+	static const char* exts[] = { ".wren", ".shader", ".glsl", ".slang", ".hlsl", ".cg", ".vert", ".frag",
+		".txt", ".md", ".json" };
+	const String e = ExtOf(path);
+	for (const char* x : exts)
+		if (e == x)
+			return true;
+	return false;
+}
+
 void ScriptView::Open(const String& path, i32 line)
 {
 	if (OpenDoc(path, line) != nullptr)
@@ -2110,6 +2120,11 @@ bool ScriptView::RunSelfTest()
 		Check(PassesFilter("Scripts/player.wren", "*.wren") && !PassesFilter("Scripts/notes.txt", "*.wren"), "file filter by extension");
 		Check(PassesFilter("Scripts/notes.txt", "*.wren, scripts/") && !PassesFilter("Shaders/a.glsl", ".wren scripts/"), "file filter by folder");
 		Check(PassesFilter("anything.md", "  "), "empty filter takes every file");
+		bool shaders = true;
+		for (const char* f : { "a.shader", "a.glsl", "a.slang", "a.hlsl", "a.ps3hb.cg", "a.vert", "a.frag", "A.SLANG" })
+			shaders = shaders && CanOpen(String("Shaders/") + f);
+		Check(shaders, "every kind of shader opens in the code editor");
+		Check(CanOpen("Scripts/a.wren") && !CanOpen("Textures/a.png") && !CanOpen("Models/a.fbx"), "scripts open, binary assets don't");
 	}
 
 	const size_t before = s.docs.size();
