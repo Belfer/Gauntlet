@@ -93,7 +93,7 @@ class GameObject {
     property(name) { _base.property(name) }
 
     //! Networking
-    /// The same object on every machine (see the network module): a scene file's objects are numbered when it loads; for one made during play the host gets one from `Network.reserveId` and tells the others. 0: not networked.
+    /// The object's network id, the same on every machine: a scene file's objects are numbered when it loads; for one made during play the host gets one from `Network.reserveId` and tells the others. 0: not networked.
     netId { _base.netId }
     netId=(v) { _base.netId = v }
     /// The peer that owns the object (1, the host, by default). Its `#!rpc` methods in the default mode may only be called from there, and a `syncTransform` object sends its position and rotation from there to everyone else.
@@ -105,13 +105,7 @@ class GameObject {
     syncTransform { _base.syncTransform }
     syncTransform=(v) { _base.syncTransform = v }
 
-    /// Calls an `#!rpc` method on this object on every machine (here too with `callLocal = true`). `args`: a list of nulls, bools, numbers, strings, lists, maps, vectors, quaternions and GameObjects with a netId.
-    ///
-    ///     #!rpc(mode = "any", reliability = "unreliable", callLocal = true, channel = 1)
-    ///     hit(damage) { ... }
-    ///     ... rpc("hit", [10])
-    ///
-    /// With `replay = true` the host keeps its reliable calls to every machine for the scene, and `Network.replay(peer)` sends them again to a client that loads it late: use it for changes that last, such as a door opening.
+    /// Calls the `#!rpc` method `name` of this object on every other machine (here too with `callLocal = true`). `args` is a list of nulls, bools, numbers, strings, lists, maps, vectors, quaternions and GameObjects that have a network id. See the [network module](network.md#rpcs) for `#!rpc`'s options.
     rpc(name) { rpcId(0, name, []) }
     rpc(name, args) { rpcId(0, name, args) }
     /// Calls an `#!rpc` method on this object on one peer (0: every machine).
@@ -120,6 +114,7 @@ class GameObject {
         if (here != 0) Rpc.invoke_(this, name, args, here)
     }
 
+    //! Members
     /// Whether the object's entity still exists.
     isValid { _base.entity.isValid }
     /// Whether the object has a component of that class.

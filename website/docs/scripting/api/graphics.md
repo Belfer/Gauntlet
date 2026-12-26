@@ -93,7 +93,7 @@ The base class for a render pipeline. Extend it, then put the class's name in th
 
 ## RenderContext
 
-What a pipeline can do for the camera it's drawing. All members are static; the `context` argument of `render` is this class, so you can write `context.drawSky()`.
+What a pipeline can do for the camera it's drawing. All members are static; the `context` argument of `render` is this class, so you can write `context.drawSky(material)`.
 
 Render textures are numbers. `null` means the camera's own target. Scenes render into linear HDR, so a pipeline should end with a pass that tonemaps into the camera's target.
 
@@ -108,7 +108,7 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 | `RenderContext.fixedFunction` | True in the fixed-function preview (the `GAUNTLET_FIXED_FUNCTION` environment variable): every material draws as its shader's fallback, the way a GPU without shaders would draw it. A pipeline draws the plain path then: no HDR, sky, shadows or post effects. |
 | `RenderContext.setTarget(texture)` | Draws into `texture` from now on, and sets the viewport to it. |
 | `RenderContext.clear(color, depth)` | Clears the target to `color` (`Vec4`), and its depth too if `depth` is `true`. |
-| `RenderContext.clearBackground()` | Clears the target to the scene's background colour, and clears depth. |
+| `RenderContext.clearBackground()` | Clears the target to the project's **Background Color** setting, and clears depth. |
 
 ### Drawing
 
@@ -118,7 +118,7 @@ Render textures are numbers. `null` means the camera's own target. Scenes render
 | `RenderContext.drawShadows(lights, faceSize, soft)` | The same, at a quality you choose: shadows for the `lights` nearest the camera (0 to 4; 0 turns them off), each cube face `faceSize` pixels square (128 to 1024), with soft or hard edges. The defaults are 4, 512 and `true`. Lower them for slower machines. |
 | `RenderContext.setupCamera()` | Sets up the camera's view and projection for drawing the scene. |
 | `RenderContext.drawRenderers(queue, layerMask, material)` | Draws the mesh renderers in `queue` (a `RenderQueue` value) whose `layers` share a bit with `layerMask`. `material` is `null` to draw each with its own material, or a `Material` to draw them all with. |
-| `RenderContext.drawSky()` | Draws the sky. |
+| `RenderContext.drawSky(material)` | Draws a sky with `material` (a `Material`) behind what is already drawn: its shader covers the screen from `gl_VertexID` at the far plane (`z` just under `w`), is tested against the scene's depth and doesn't write it. It can read the camera from `ConstantBuffer` (`inverse(ViewProjMtx)` gives each pixel's view direction). Call it after the opaque geometry. |
 | `RenderContext.drawParticles()` | Draws the particles. |
 | `RenderContext.drawGizmos()` | Draws debug lines. |
 

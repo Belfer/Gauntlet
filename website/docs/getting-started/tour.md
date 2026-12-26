@@ -66,6 +66,7 @@ In the middle of the menu bar are the play controls and the scene picker:
 - **Play** (F5) starts the game in the Game panel. Press it again (it turns into **Stop**) to end the run.
 - **Pause** (F6) holds the game; press it again to resume.
 - **Next frame** (F7) runs one frame while paused.
+- The screen button with a number beside **Play** sets how many copies of the game Play runs, for trying a network game: the Game panel and up to three windows of their own. See [trying it in the editor](../guides/networking.md#trying-it-in-the-editor).
 - The scene name opens a list of every scene in the project. Pick one to open it. An asterisk after the name means the scene has unsaved changes.
 
 Playing saves the scene first. Stopping reloads it from that file, so anything that happened during the run is thrown away. Undo, redo, save and reload are off while the game plays.
@@ -123,7 +124,9 @@ The Inspector shows whatever is selected.
 - **An object in the scene:** its name, its script class and the `.gameobject` asset it came from, the properties its script declares, then each of its components. See [scenes and GameObjects](../guides/scenes-and-gameobjects.md) and [components](../guides/components.md).
 - **A `.gameobject` asset:** its class, the values it sets for that class's properties, and its components.
 - **A material:** its shader and a widget for each property the shader declares. See [assets and materials](../guides/assets-and-materials.md).
-- **Any other file:** its id, size and date, and what the editor can tell about it (a mesh's vertex count, a texture's preview, a script's classes, a shader's properties). Buttons open scenes and text files, play sounds, or show the file in Explorer.
+- **Any other file:** what the editor can tell about it (a mesh's vertex count, a texture's preview, a script's classes, a shader's properties).
+
+For a file, a row of icon buttons sits beside its name; hover one to see what it does. They open a scene, open the file in the Asset Editor or the Script Editor, play and stop a sound, switch an animation or skeleton between JSON and binary, show the **details** (path, size, date, id and the files that use it), find the file in the Assets panel, and show it in Explorer.
 
 ### Assets
 
@@ -132,12 +135,17 @@ The asset browser shows the project's `assets/` folder: a folder tree on the lef
 - Double-click a folder to open it, a scene to open it, a `.gameobject`, `.skeleton` or `.animation` to open it in the Asset Editor, or a `.wren`, `.shader`, `.txt`, `.json` or `.md` file to edit it in the Script Editor.
 - Back, forward and up buttons sit at the top; the mouse's back and forward buttons and Backspace work too. Click a part of the path to go there.
 - The search box filters the open folder by name.
-- Double-click a file's name, or press F2, to rename it.
+- Double-click a file's name, or press F2, to rename it. Scripts, shaders and includes are found by their names, so a name another one already has turns red and isn't taken.
 - Drag a file onto a part of the path to move it into that folder. References to it keep working.
-- Right-click a file for **Import** (models and PNG images) and **Delete**. Right-click a folder for **Import**, which imports every model and PNG directly inside it.
-- Right-click an empty space for **New Folder**, **New Input Map**, **New GameObject** (a `.gameobject` asset of any GameObject class in your scripts) and **New Data Asset** (a `.data` file of any `DataAsset` class).
+- Right-click a file for **Import** (models and PNG images) and **Delete...**. Right-click a folder for **Import**, which imports every model and PNG directly inside it.
+- Right-click an empty space to make something in the open folder:
+  - **New Folder**.
+  - **New File...**: an empty file of any kind. Type its name with the extension, such as `player.wren`; text files open in the Script Editor.
+  - **New Asset**: **Scene** (an empty scene; double-click it to open it), **Material** (pick its shader in the Inspector), **Shader...** (a starter unlit shader with a `Tint` colour), **Input Map**, **Animation** and **Skeleton** (empty, in JSON, for the Asset Editor).
+  - **New GameObject**: a `.gameobject` asset of any GameObject class in your scripts.
+  - **New Data Asset**: a `.data` file of any `DataAsset` class.
 
-Delete removes the file from disk; there's no recycle bin.
+**Delete...** asks first. If other files still use the file (or anything in the folder), it lists them: their references to it go missing if you delete it anyway. Deleting removes the file from disk; there's no recycle bin.
 
 :::note
 Renaming, moving and deleting files in the asset browser only work on Windows for now.

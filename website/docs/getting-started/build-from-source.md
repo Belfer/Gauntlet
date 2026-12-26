@@ -48,6 +48,31 @@ The editor cooks [Slang shaders](../guides/assets-and-materials.md#slang-shaders
 
 The build copies both next to the editor and installs them with it, so a release folder needs nothing on the machine either. Without them (offline with no Slang given, say) the build says so, the editor looks for the programs on the machine (`GAUNTLET_SLANGC`, `SLANG_DIR`, `GAUNTLET_SPIRV_CROSS`, `VULKAN_SDK`, `PATH`), and if they aren't there every Slang shader draws flat magenta and packaging stops. The log's `Shader cook:` line says which copies the editor uses.
 
+## Build options
+
+Pass these to the configure step, such as `cmake --preset windows -DGAUNTLET_BUILD_TESTS=OFF`:
+
+| Option | Default | What it does |
+|---|---|---|
+| `GAUNTLET_BUILD_EDITOR` | `ON` | Builds the editor too. Off builds only the player. |
+| `GAUNTLET_BUILD_TESTS` | `ON` | Builds the engine's tests (see below). |
+| `GAUNTLET_STEAM` | `OFF` | Adds the Steam transport for [network games](../guides/networking.md#steam). Needs `STEAMWORKS_SDK_DIR` (or the `STEAMWORKS_SDK` environment variable) set to an unpacked Steamworks SDK, the folder with `public/` and `redistributable_bin/`; it isn't in the repository. `steam_api` is copied next to the executables. |
+| `GAUNTLET_SLANG_DIR` | empty | A Slang to use instead of downloading one (see [shader tools](#shader-tools)). |
+| `GAUNTLET_SLANG_DOWNLOAD` | `ON` | Whether configuring downloads Slang when none is given. |
+| `GAUNTLET_SPIRV_CROSS` | empty | A `spirv-cross` program to use instead of building one. |
+| `GAUNTLET_HARDENED_KEY` | empty | A project's key code, from `GauntletEditor <project> --harden <file.cpp>`: builds the [hardened player](../tutorials/packaging.md#the-hardened-player), `GauntletHardened`, for that project. |
+| `GAUNTLET_PACKAGE_EDITOR` | `OFF` | Makes CPack package the editor (a release) instead of the Gilded Sin game. See [making a release folder](#making-a-release-folder). |
+
+## Tests
+
+The engine's tests cover the network layer: the transports, sessions, the input stream sent between machines and the values RPCs carry. Run them after a build with CTest:
+
+```sh
+ctest --test-dir out/build/windows -C Release
+```
+
+On Linux, `ctest --test-dir out/build/linux-release`. The editor has two self-tests of its own, run against a project: `--asset-selftest` and `--script-editor-selftest` (see [the command line](../reference/command-line.md#gauntleteditor)).
+
 ## Running from the build
 
 A build run from its build folder reads the engine's files (`engine/resources`, `engine/wren`, the fonts) straight from the source tree, so you can edit the engine's Wren modules and see the change on the next start. The start screen lists the `demo/` folder's Gilded Sin project.

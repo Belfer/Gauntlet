@@ -138,7 +138,7 @@ Open **View > Settings**. The **Project** section holds the settings that ship w
 
 Change **Title** to `My Game`, then click **Save** in that section. The settings are saved in `My Game.project`.
 
-The editor has no New Scene command yet: to add a scene, copy `main.scene` in your file manager and open the copy from the scene picker in the play bar. To start the game in another scene, set **Main Scene** to its path, such as `[assets]/Scenes/level1.scene`.
+To add a scene, right-click in the Assets panel and choose **New Asset > Scene**, rename the new `NewScene.scene`, and double-click it to open it. To start the game in another scene, set **Main Scene** to its path, such as `[assets]/Scenes/level1.scene`.
 
 ## Next
 

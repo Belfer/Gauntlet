@@ -70,6 +70,43 @@ A base class meant only to be extended can have `static isAbstract { true }`, so
 | `getComponent(type)` | Returns the object's component of that class. |
 | `removeComponent(type)` | Removes the component. |
 
+### Networking
+
+In a network game, objects that have a network id are the same object on every machine: RPCs on one run on all of them, and one machine, its authority, decides where it is. See [Network games](../../guides/networking.md) and the [network module](network.md).
+
+| Member | Description |
+|---|---|
+| `netId`, `netId=(v)` | The object's network id, the same on every machine: a scene file's objects are numbered when it loads; for one made during play the host gets one from `Network.reserveId` and tells the others. 0: not networked. |
+| `authority`, `authority=(v)` | The peer that owns the object (1, the host, by default). Its `#!rpc` methods in the default mode may only be called from there, and a `syncTransform` object sends its position and rotation from there to everyone else. |
+| `isAuthority` | Whether this machine is the object's authority. |
+| `syncTransform`, `syncTransform=(v)` | Whether the authority streams the object's position and rotation to the other machines. |
+| `rpc(name)`, `rpc(name, args)` | Calls the `#!rpc` method `name` of this object on every other machine (here too with `callLocal = true`). `args` is a list of nulls, bools, numbers, strings, lists, maps, vectors, quaternions and GameObjects that have a network id. See the [network module](network.md#rpcs) for `#!rpc`'s options. |
+| `rpcId(peer, name, args)` | Calls an `#!rpc` method on this object on one peer (0: every machine). |
+
+```wren
+#!components(Transform, MeshFilter, MeshRenderer)
+class Door is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = component(Transform)
+    }
+
+    // The host opens it here and on every other machine; clients that join later get it too
+    #!rpc(callLocal = true, replay = true)
+    open() { _open = true }
+
+    update() {
+        if (Network.isServer && !_open && playerIsNear) rpc("open", [])
+    }
+}
+```
+
+`Rpc.sender` is the peer whose RPC is running (`Network.remoteSender` is the same).
+
+| Member | Description |
+|---|---|
+| `Rpc.sender` | The peer whose RPC is running (0 outside one). |
+
 `GameObjectBase` and `GameObjectData` are the foreign classes `GameObject` is built on. Scripts don't use them directly.
 
 ## Scene
@@ -80,6 +117,7 @@ All members are static.
 |---|---|
 | `Scene.load(path)` | Switches to the scene at `path`, such as `"[assets]/Scenes/crypt.scene"`, at the end of the frame. Static fields in your scripts survive the switch. |
 | `Scene.path` | The path of the scene that's loaded. |
+| `Scene.serial` | Counts scene loads: it changes with every load, even of the same scene again. |
 
 ## DataAsset
 

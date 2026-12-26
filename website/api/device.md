@@ -67,13 +67,30 @@ The project's input map, loaded from the asset the **Input Map** project setting
 
 ## Players
 
-The local players, one per device (the keyboard and mouse, or a pad). Players are numbered from 0 and keep their number for the session. All members are static.
+The players, one per device (the keyboard and mouse, or a pad). Players are numbered from 0 and keep their number for the session. All members are static.
 
 <!-- api Players -->
 
+### Network games
+
+In a network game every machine has the same player slots: a player on another machine is in `Players.list` too, with `isLocal` false. On the host, a remote player's `device` is a device of its own (`Input.isRemote` is true for it), fed with the actions their machine sends, so the per-player queries work the same for every player. See [Network games](../../guides/networking.md#players).
+
+<!-- api Players: Network games -->
+
+Actions carry buttons and sticks. Anything else the host needs from a player's machine, such as where their mouse points in the world, goes in a named vector:
+
+```wren
+// On the player's own machine, each frame
+if (player.isLocal && player.usesKeyboardMouse) player.setVector("aim", mouseWorldPoint)
+
+// On the host
+var aim = player.vector("aim")
+if (aim != null) faceTowards(aim)
+```
+
 ## Player
 
-One local player: `Player.new(index)`, or from `Players.list`.
+One player: `Player.new(index)`, or from `Players.list`.
 
 <!-- api Player -->
 

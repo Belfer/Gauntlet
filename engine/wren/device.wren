@@ -152,8 +152,7 @@ class Input {
     static keyboardMouse { -1 }
     static anyDevice { -2 }
     static noDevice { -3 }
-    // A player on another machine in a network game reads as a device of their own (one per
-    // player slot), fed with what their machine sends; only the host gets it.
+    /// Whether `device` is a player on another machine in a network game. On the host each remote player reads as a device of their own, fed with what their machine sends, so the per-device queries work the same for them.
     static isRemote(device) { device <= -16 && device > -24 }
 
     /// Held now.
@@ -272,13 +271,21 @@ class Players {
     foreign static left(player)
     foreign static deviceLost(player)
     foreign static deviceRestored(player)
-    // Network games: the machine a player plays on (1 is the host, and every player offline),
-    // and whether that is this one. Every machine has the same player slots.
+    /// The active players as `Player` objects.
+    static list {
+        var out = []
+        for (i in 0...max) if (isActive(i)) out.add(Player.new(i))
+        return out
+    }
+
+    //! Network games
+    // Every machine has the same player slots.
+    /// The machine the player plays on (1 is the host, and every player offline), and whether that is this one.
     foreign static peer(player)
     foreign static isLocal(player)
+    /// This machine's peer: 1 when hosting or offline.
     foreign static localPeer
-    // The device the player uses on their own machine (for a remote player, what their machine
-    // reported): keyboard and mouse or a pad, for prompts and aiming.
+    /// The device the player uses on their own machine (for a remote player, what their machine reported): keyboard and mouse or a pad, for prompts and aiming.
     foreign static ownerDevice(player)
     /// A named vector the game sets for a player on the player's own machine, each frame it changes, and that goes to the host with their input in a network game: what actions can't carry, such as where the mouse points in the world or a camera's yaw and pitch. `vector` is a `Vec3`, or `null` when the player has none by that name (not set, or not arrived yet). `setVector` takes a `Vec3` or a `Vec2` (kept as `Vec3.new(x, y, 0)`). Up to 16 names a player.
     static vector(player, name) { vector_(player, name) }
@@ -293,13 +300,6 @@ class Players {
     foreign static vector_(player, name)
     /// @internal
     foreign static setVector_(player, name, x, y, z)
-
-    /// The active players as `Player` objects.
-    static list {
-        var out = []
-        for (i in 0...max) if (isActive(i)) out.add(Player.new(i))
-        return out
-    }
 }
 
 // One local player: the action queries read only their device.

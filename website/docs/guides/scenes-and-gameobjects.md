@@ -8,12 +8,12 @@ sidebar_label: Scenes and GameObjects
 A scene is a `.scene` file under `assets/`: a list of GameObjects with their components and values. One scene is loaded at a time.
 
 - **The main scene** is where the game starts: the project setting **Main Scene**, `[assets]/main.scene` in a new project. See [projects and settings](projects-and-settings.md).
-- **In the editor**, open a scene from the scene picker in the play bar, **File > Open scene**, by double-clicking it in the asset browser, or with **Open scene** in the Inspector when it's selected. Opening another scene saves the current one first if it has changes, and clears the undo history.
+- **In the editor**, open a scene from the scene picker in the play bar, **File > Open scene**, by double-clicking it in the asset browser, or with the open button in the Inspector when it's selected. Opening another scene saves the current one first if it has changes, and clears the undo history.
 - **From a script**, `Scene.load(path)` swaps scenes at the end of the frame, so it's safe to call from an object's `update()`. The Gilded Sin sample's doors and loading screen work this way. See the [framework API](../scripting/api/framework.md).
 
 Save the open scene with **Ctrl + S** or **File > Save scene**. The play bar shows an asterisk after the scene's name while it has unsaved changes.
 
-There's no New Scene command yet. To make a scene, copy an existing `.scene` file (an empty one is fine) in your file manager.
+To make a scene, right-click in the asset browser and choose **New Asset > Scene**. It makes an empty `NewScene.scene` in the open folder; rename it, then double-click it to open it.
 
 ## GameObjects
 

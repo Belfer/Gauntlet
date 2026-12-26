@@ -48,6 +48,34 @@ A base class meant only to be extended can have `static isAbstract { true }`, so
 
 <!-- api GameObject: Members -->
 
+### Networking
+
+In a network game, objects that have a network id are the same object on every machine: RPCs on one run on all of them, and one machine, its authority, decides where it is. See [Network games](../../guides/networking.md) and the [network module](network.md).
+
+<!-- api GameObject: Networking -->
+
+```wren
+#!components(Transform, MeshFilter, MeshRenderer)
+class Door is GameObject {
+    construct new(data) {
+        super(data)
+        _trx = component(Transform)
+    }
+
+    // The host opens it here and on every other machine; clients that join later get it too
+    #!rpc(callLocal = true, replay = true)
+    open() { _open = true }
+
+    update() {
+        if (Network.isServer && !_open && playerIsNear) rpc("open", [])
+    }
+}
+```
+
+`Rpc.sender` is the peer whose RPC is running (`Network.remoteSender` is the same).
+
+<!-- api Rpc -->
+
 `GameObjectBase` and `GameObjectData` are the foreign classes `GameObject` is built on. Scripts don't use them directly.
 
 ## Scene

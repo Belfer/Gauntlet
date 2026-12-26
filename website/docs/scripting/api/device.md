@@ -23,6 +23,7 @@ All members are static.
 |---|---|
 | `Input.getKey(key)` | Whether the key is held down. `key` is a `Key` value. |
 | `Input.getKeyOnce(key)` | Whether the key went down this frame (held this frame, not the last). |
+| `Input.text` | The text typed this frame, as the keyboard layout makes it (letters, digits, the numpad, symbols): for a text field. Backspace and Enter aren't in it; read them with `getKeyOnce`. |
 
 ```wren
 if (Input.getKey(Key.w)) move.z = move.z + 1
@@ -81,6 +82,7 @@ Named actions from the project's input map; see [Input and local players](../../
 | Member | Description |
 |---|---|
 | `Input.keyboardMouse`, `Input.anyDevice`, `Input.noDevice` | The devices: the keyboard and mouse, every device at once, and none (reads nothing). A pad is its number. |
+| `Input.isRemote(device)` | Whether `device` is a player on another machine in a network game. On the host each remote player reads as a device of their own, fed with what their machine sends, so the per-device queries work the same for them. |
 | `Input.isActionPressed(action)`, `Input.isActionPressed(action, device)` | Held now. |
 | `Input.isActionJustPressed(action)`, `Input.isActionJustPressed(action, device)` | Went down this frame. |
 | `Input.isActionJustReleased(action)`, `Input.isActionJustReleased(action, device)` | Went up this frame. |
@@ -118,7 +120,7 @@ The project's input map, loaded from the asset the **Input Map** project setting
 
 ## Players
 
-The local players, one per device (the keyboard and mouse, or a pad). Players are numbered from 0 and keep their number for the session. All members are static.
+The players, one per device (the keyboard and mouse, or a pad). Players are numbered from 0 and keep their number for the session. All members are static.
 
 | Member | Description |
 |---|---|
@@ -132,18 +134,44 @@ The local players, one per device (the keyboard and mouse, or a pad). Players ar
 | `Players.joined(player)`, `Players.left(player)`, `Players.deviceLost(player)`, `Players.deviceRestored(player)` | True for one frame. |
 | `Players.list` | The active players as `Player` objects. |
 
+### Network games
+
+In a network game every machine has the same player slots: a player on another machine is in `Players.list` too, with `isLocal` false. On the host, a remote player's `device` is a device of its own (`Input.isRemote` is true for it), fed with the actions their machine sends, so the per-player queries work the same for every player. See [Network games](../../guides/networking.md#players).
+
+| Member | Description |
+|---|---|
+| `Players.peer(player)`, `Players.isLocal(player)` | The machine the player plays on (1 is the host, and every player offline), and whether that is this one. |
+| `Players.localPeer` | This machine's peer: 1 when hosting or offline. |
+| `Players.ownerDevice(player)` | The device the player uses on their own machine (for a remote player, what their machine reported): keyboard and mouse or a pad, for prompts and aiming. |
+| `Players.vector(player, name)`, `Players.setVector(player, name, value)` | A named vector the game sets for a player on the player's own machine, each frame it changes, and that goes to the host with their input in a network game: what actions can't carry, such as where the mouse points in the world or a camera's yaw and pitch. `vector` is a `Vec3`, or `null` when the player has none by that name (not set, or not arrived yet). `setVector` takes a `Vec3` or a `Vec2` (kept as `Vec3.new(x, y, 0)`). Up to 16 names a player. |
+
+Actions carry buttons and sticks. Anything else the host needs from a player's machine, such as where their mouse points in the world, goes in a named vector:
+
+```wren
+// On the player's own machine, each frame
+if (player.isLocal && player.usesKeyboardMouse) player.setVector("aim", mouseWorldPoint)
+
+// On the host
+var aim = player.vector("aim")
+if (aim != null) faceTowards(aim)
+```
+
 ## Player
 
-One local player: `Player.new(index)`, or from `Players.list`.
+One player: `Player.new(index)`, or from `Players.list`.
 
 | Member | Description |
 |---|---|
 | `Player.new(index)` | The player with that number, as from `Players.list`. |
 | `index`, `isActive`, `device`, `isDeviceLost` | Its number, whether it is in the game, its device, and whether its pad is unplugged. |
-| `usesKeyboardMouse`, `usesGamepad` | Which kind of device the player has (aim with the mouse or a stick). |
+| `peer` | The machine the player plays on in a network game (1 is the host, and every player offline). |
+| `isLocal` | Whether the player plays on this machine. |
+| `ownerDevice` | The device the player uses on their own machine (for a remote player, what their machine reported). |
+| `vector(name)`, `setVector(name, value)` | A named vector set on the player's own machine and sent to the host (see `Players.vector`). |
+| `usesKeyboardMouse`, `usesGamepad` | Which kind of device the player has on their own machine (aim with the mouse or a stick). |
 | `isActionPressed(action)`, `isActionJustPressed(action)`, `isActionJustReleased(action)`, `getActionStrength(action)`, `getActionAxis(negative, positive)`, `getVector(left, right, down, up)` | The action queries, on this player's device only. |
 | `rumble(low, high, seconds)`, `setPadLight(r, g, b)` | On the player's pad; nothing for the keyboard player. |
-| `a == b`, `a != b`, `toString` | The same player. |
+| `a == b`, `a != b` | The same player. |
 
 ## Key, MouseButton, GamepadAxis
 
@@ -151,7 +179,7 @@ Keyboard keys for `Input.getKey` and `Input.getKeyOnce`, mouse buttons for `Inpu
 
 | Class | Values |
 |---|---|
-| `Key` | `right`, `left`, `down`, `up`, `space`, `escape`, `enter`, `tab`, `backspace`, `backquote`, `digit0`, `digit1`, `digit2`, `digit3`, `digit4`, `digit5`, `digit6`, `digit7`, `digit8`, `digit9`, `a`, `b`, `c`, `d`, `e`, `f`, `g`, `h`, `i`, `j`, `k`, `l`, `m`, `n`, `o`, `p`, `q`, `r`, `s`, `t`, `u`, `v`, `w`, `x`, `y`, `z` |
+| `Key` | `right`, `left`, `down`, `up`, `space`, `escape`, `enter`, `tab`, `backspace`, `backquote`, `period`, `digit0`, `digit1`, `digit2`, `digit3`, `digit4`, `digit5`, `digit6`, `digit7`, `digit8`, `digit9`, `a`, `b`, `c`, `d`, `e`, `f`, `g`, `h`, `i`, `j`, `k`, `l`, `m`, `n`, `o`, `p`, `q`, `r`, `s`, `t`, `u`, `v`, `w`, `x`, `y`, `z` |
 | `MouseButton` | `left`, `right`, `middle` |
 | `GamepadAxis` | `leftStickX`, `leftStickY`, `rightStickX`, `rightStickY`, `leftTrigger`, `rightTrigger` |
 
@@ -176,7 +204,7 @@ Keyboard keys for `Input.getKey` and `Input.getKeyOnce`, mouse buttons for `Inpu
 
 ## Screen
 
-The window: the size the game is drawn at (in the editor, the Game panel), VSync, fullscreen, and quitting. All members are static.
+The window: the size the game is drawn at (in the editor, the Game panel), VSync, fullscreen, the mouse cursor, and quitting. All members are static.
 
 | Member | Description |
 |---|---|
@@ -185,3 +213,4 @@ The window: the size the game is drawn at (in the editor, the Game panel), VSync
 | `Screen.quit()` | Closes the game (in the editor, stops playing). |
 | `Screen.vsync=(on)` | Waits for the display's refresh before each frame (on by default). |
 | `Screen.fullscreen`, `Screen.fullscreen=(on)` | Fills the screen (borderless, at the desktop's resolution) or plays in a window. Ignored in the editor, which keeps the game in its Game panel; there `fullscreen` reads false. |
+| `Screen.cursor`, `Screen.cursor=(mode)` | The mouse cursor while the game runs: `"visible"` (the system's arrow, the default), `"hidden"` (the game draws its own), `"locked"` (hidden, and the mouse never runs out of room: mouse look) or `"confined"` (shown, kept inside the window). In the editor's Game panel it applies while the game has the mouse, and `"locked"` acts like `"hidden"`. |

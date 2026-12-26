@@ -194,6 +194,8 @@ You don't have to use it. A Slang shader that doesn't include the framework decl
 
 The editor cooks a Slang shader when it loads it. Cooked shaders are kept in the project's `user/shader_cache` folder, so a shader is only cooked again when it, a file it includes or the cooker changes. A packaged game gets the cooked shader in place of its source (see [packaging](../tutorials/packaging.md#shaders)). If a shader can't be cooked, the console shows Slang's messages with the file and line, and the shader draws flat magenta until it's fixed. A shader that a GPU can't run at all draws magenta too.
 
+Only the editor cooks. The player (`Gauntlet`), run on a project, uses what the editor cooked into `user/shader_cache`, so open the project in the editor after changing a shader before you play it that way. A shader it finds no cooked copy of draws magenta, and the log says `it isn't cooked for gles (open the project in the editor, or package the game)`.
+
 Cooking uses two programs, Slang's compiler (`slangc`) and SPIRV-Cross, and the editor comes with both, in its `tools` folder: there is nothing to install. To use other copies, set `GAUNTLET_SLANGC` and `GAUNTLET_SPIRV_CROSS` to the programs. A build of the engine from source gets its copies by itself, as [Building from source](../getting-started/build-from-source.md#shader-tools) describes. To cook one shader from the command line:
 
 ```

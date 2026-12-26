@@ -35,7 +35,7 @@ An action's **strength** goes from 0 to 1. Keys and buttons are 0 or 1. A stick 
 
 ### Editing it in the editor
 
-Right-click in the Assets panel and choose **New Input Map** to make one with the `ui_*` actions filled in. Select an `.inputmap` asset to edit it in the Inspector; every change is saved straight away, and the running map reloads if it is the project's.
+Right-click in the Assets panel and choose **New Asset > Input Map** to make one (`NewInputMap.inputmap`) with the `ui_*` actions filled in. Select an `.inputmap` asset to edit it in the Inspector; every change is saved straight away, and the running map reloads if it is the project's.
 
 - **Use it** makes the asset the project's input map (the **Input Map** setting, which also has an asset field in the Project settings).
 - Type a name and press **Add action** to add one. Double-click an action to rename it; its right-click menu also moves it up or down or deletes it.
@@ -105,6 +105,19 @@ player.rumble(0.4, 0.8, 0.2) // does nothing for the keyboard player
 
 **Unplugged pads.** A player whose pad is unplugged keeps their number; their device is `Input.noDevice`, so their actions read as released, and `Players.deviceLost(player)` is true for a frame (a good moment to pause). When the same pad comes back, it's theirs again. Any free device pressing the join action also takes over a player without a device. Either way, `Players.deviceRestored(player)` is true for a frame.
 
+## Players on other machines
+
+In a [network game](networking.md), players on other machines are in `Players.list` too, with the same numbers on every machine. `player.isLocal` is false for them and `player.peer` is their machine (the host is 1).
+
+On the host, read their input the same way as a local player's: their device is a remote device fed with the actions their machine sends, and `Input.isRemote(player.device)` is true for it. Only actions travel, so read input through actions, not keys. What actions can't carry, such as where the mouse points in the world, goes in a **player vector**:
+
+```wren
+if (player.isLocal) player.setVector("aim", mouseWorldPoint)   // on the player's machine
+var aim = player.vector("aim")                                  // on the host: null until one arrives
+```
+
+`player.ownerDevice` is the device they use on their own machine, for button prompts. See [players in network games](networking.md#players).
+
 ## Rebinding
 
 Scripts can change the map while the game runs, for a controls menu:
@@ -122,6 +135,32 @@ if (event != "") {
 ```
 
 `InputMap.saveOverrides()` keeps every action whose events differ from the asset with the player's settings, and they come back on the next run. `InputMap.resetOverrides()` puts the asset's events back. See the [device API](../scripting/api/device.md#inputmap) for everything `InputMap` can do.
+
+## Keys, the mouse and typed text
+
+Actions are the way to read controls, but scripts can read devices directly too:
+
+- `Input.getKey(Key.f1)` and `Input.getKeyOnce(Key.f1)` for a key held or just pressed; `Input.getMouseButton`, `Input.getMouseX()` and `Input.getMouseY()` for the mouse. See the [device API](../scripting/api/device.md#input).
+- `Input.text` is what was typed this frame, as the keyboard layout makes it: letters, digits, the numpad and symbols. Use it for a text field such as a player name or a chat line. Backspace and Enter aren't in it; read them with `getKeyOnce`:
+
+```wren
+_name = _name + Input.text
+if (Input.getKeyOnce(Key.backspace) && _name.count > 0) _name = _name[0..-2]
+if (Input.getKeyOnce(Key.enter)) submit(_name)
+```
+
+### The mouse cursor
+
+`Screen.cursor` sets what the mouse cursor does while the game runs:
+
+| Mode | |
+|---|---|
+| `"visible"` | The system's arrow. The default. |
+| `"hidden"` | No cursor: the game draws its own. |
+| `"locked"` | Hidden, and the mouse never runs out of room: for mouse look. |
+| `"confined"` | Shown, and kept inside the window. |
+
+In the editor's Game panel it applies while the game has the mouse, and `"locked"` acts like `"hidden"`.
 
 ## Gamepads
 

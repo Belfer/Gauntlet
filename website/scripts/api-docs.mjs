@@ -18,8 +18,9 @@
 //   /// @values   above a class: an enumeration, listed by its values, which need no doc
 //                 comments of their own.
 //   /// @internal above a class: the whole class is left out.
-// Members whose names start with _, and toString, are left out. Commented-out code (//, ////,
-// /* */) is ignored.
+// Members whose names start or end with _ (private by convention), and toString, are left out.
+// Commented-out code (//, ////, /* */) is ignored, but a plain // line ends a row: members under it
+// need a doc comment of their own.
 //
 // In a template, each table is a marker on a line of its own:
 //   <!-- api Class -->          the members of Class that are in no group
@@ -153,7 +154,9 @@ function readModules() {
         } else if (code.trim().startsWith('}')) {
           // The end of the class.
         } else if (trimmed.startsWith('//')) {
-          // Commented-out code or a remark: neither documents nor separates members.
+          // Commented-out code or a remark: it documents nothing, and ends the row above (a member
+          // under it is not part of that row), unless it sits between a doc comment and its member.
+          if (!doc) row = null;
         } else if (!trimmed) {
           row = null;
           if (doc) problems.push(`engine/wren/${file}:${doc.line}: a doc comment with a blank line under it documents nothing`);
@@ -167,16 +170,18 @@ function readModules() {
           }
           member.line = i + 1;
           member.where = where;
-          const hidden = member.name.startsWith('_') || member.name === 'toString';
+          const hidden = member.name.startsWith('_') || member.name.endsWith('_') || member.name === 'toString';
           if (doc) {
-            if (hidden && !doc.internal) problems.push(`${where}: ${member.name} is never documented (it starts with _ or is toString)`);
+            if (hidden && !doc.internal) problems.push(`${where}: ${member.name} is never documented (it starts or ends with _, or is toString)`);
             if (!doc.internal && !doc.text.length) problems.push(`${where}: an empty doc comment`);
             row = { group, doc: doc.text.join(' '), internal: doc.internal || hidden, members: [member], line: i + 1, cls };
             cls.rows.push(row);
             doc = null;
+          } else if (hidden) {
+            // Private: left out, and it doesn't join the row above.
           } else if (row) {
             row.members.push(member);
-          } else if (!hidden) {
+          } else {
             row = { group, doc: null, internal: false, members: [member], line: i + 1, cls };
             cls.rows.push(row);
           }
