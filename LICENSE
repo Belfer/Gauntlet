@@ -34,18 +34,32 @@ scripts, art, sound) is substantially yours.
    Your Game must include, in its credits, documentation or licence file:
    "Made with the Gauntlet engine, Copyright (c) Conor Damery".
 
-4. Third-party components
+4. The Gilded Sin demo
+
+   "The Demo" is the game Gilded Sin in demo/: its levels, scenes, scripts, game objects,
+   data and any content in it made for it, but not the third-party assets of section 5.
+   The Demo is there to show what the Software can do and to learn from.
+
+   a. You may read, run, study and modify the Demo, and reuse parts of it (code, levels,
+      ideas) in Your Game, as long as Your Game stays substantially yours as defined above.
+   b. You may not distribute the Demo, modified or not, or a game that is substantially the
+      Demo, such as a reskin, an extension, a port or a sequel of it, whether for free or for
+      money.
+   c. You may not use the name "Gilded Sin", its logo or its characters to name or promote
+      anything, or present Your Game as related to or endorsed by Gilded Sin.
+
+5. Third-party components
 
    Libraries under engine/extern/ and assets under demo/assets/ that come with their own
    licence files (for example the CC0 KayKit and Kenney packs, and the Apache 2.0 fonts)
    stay under those licences. This licence does not restrict them.
 
-5. Ending
+6. Ending
 
    If you break these terms, your rights under this licence end. They come back if you fix
    the breach within 30 days of being told about it, the first time it happens.
 
-6. No warranty
+7. No warranty
 
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
    INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
