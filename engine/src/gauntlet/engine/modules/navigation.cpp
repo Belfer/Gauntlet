@@ -3,6 +3,7 @@
 #include "gauntlet/engine/core/data.hpp"
 #include "gauntlet/engine/core/macros.hpp"
 #include "gauntlet/engine/core/profiler.hpp"
+#include "gauntlet/framework/gameobject.hpp"
 
 #include <Recast.h>
 #include <DetourNavMesh.h>
@@ -90,7 +91,7 @@ namespace
 	unsigned NextPow2(unsigned v)
 	{
 		unsigned p = 1;
-		while (p < v)
+		while (p < v && p < 0x80000000u) // past the top bit it would wrap to 0 and never end
 			p <<= 1;
 		return p;
 	}
@@ -440,8 +441,34 @@ namespace
 		s.bounds.min = Vec3(bounds.min.x - 1, bounds.min.y - 1, bounds.min.z - 1);
 		s.bounds.max = Vec3(bounds.max.x + 1, bounds.max.y + 1, bounds.max.z + 1);
 		s.tileWorld = TILE_CELLS * s.settings.cellSize;
-		s.tilesX = Math::Max(1, (int)std::ceil((s.bounds.max.x - s.bounds.min.x) / s.tileWorld));
-		s.tilesZ = Math::Max(1, (int)std::ceil((s.bounds.max.z - s.bounds.min.z) / s.tileWorld));
+		const f32 spanX = std::ceil((s.bounds.max.x - s.bounds.min.x) / s.tileWorld);
+		const f32 spanZ = std::ceil((s.bounds.max.z - s.bounds.min.z) / s.tileWorld);
+		// Detour holds at most 2^14 tiles here: bounds that would need more are broken geometry.
+		if (!std::isfinite(spanX) || !std::isfinite(spanZ) || spanX * spanZ > 16384.0f)
+		{
+			GAUNTLET_LOGW("Navigation: the level's bounds ({}, {}, {}) to ({}, {}, {}) are too large for a mesh", s.bounds.min.x, s.bounds.min.y, s.bounds.min.z, s.bounds.max.x, s.bounds.max.y, s.bounds.max.z);
+			// Name the colliders that stretch them, once per scene.
+			static Scene* named = nullptr;
+			if (named != &Scene::GetCurrent())
+			{
+				named = &Scene::GetCurrent();
+				List<std::pair<u64, PhysicsBox>> boxes;
+				Physics::GetStaticBoxes(boxes);
+				for (const auto& [id, box] : boxes)
+				{
+					const f32 far = Math::Max(Math::Max(std::abs(box.min.x), std::abs(box.max.x)), Math::Max(std::abs(box.min.z), std::abs(box.max.z)));
+					if (far < 1000.0f)
+						continue;
+					const auto* obj = GameObject::TryFind(Scene::GetCurrent(), (EntityId)id);
+					GAUNTLET_LOGW("Navigation: static collider of '{}' ({}, id {}) spans ({}, {}, {}) to ({}, {}, {})", obj ? obj->GetName() : String("?"), obj ? obj->GetClassName() : String("?"), id,
+						box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z);
+				}
+			}
+			Free();
+			return;
+		}
+		s.tilesX = Math::Max(1, (int)spanX);
+		s.tilesZ = Math::Max(1, (int)spanZ);
 
 		const unsigned tileBits = Math::Min(Log2(NextPow2((unsigned)(s.tilesX * s.tilesZ))), 14u);
 		dtNavMeshParams params = {};

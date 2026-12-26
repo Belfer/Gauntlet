@@ -7,6 +7,7 @@
 #include "gauntlet/engine/modules/graphics.hpp"
 
 #include <btBulletDynamicsCommon.h>
+#include <cmath>
 #include <btBulletCollisionCommon.h>
 #include <BulletDynamics/Character/btKinematicCharacterController.h>
 #include <BulletCollision/CollisionDispatch/btGhostObject.h>
@@ -98,6 +99,7 @@ static List<PhysicsBox> g_staticChanges;
 static bool g_staticOverflow = false;
 static constexpr SizeType MAX_STATIC_CHANGES = 512;
 static constexpr btScalar MAX_STATIC_EXTENT = 100000; // larger bounds: a plane, not level geometry
+static constexpr btScalar MAX_STATIC_COORD = 100000; // farther out: a broken transform, not level geometry
 
 static bool IsStaticCollider(const btCollisionObject* object)
 {
@@ -108,6 +110,13 @@ static bool IsStaticCollider(const btCollisionObject* object)
 static bool GetStaticAabb(const btCollisionObject* object, btVector3& mn, btVector3& mx)
 {
     object->getCollisionShape()->getAabb(object->getWorldTransform(), mn, mx);
+    // A collider with a broken transform (NaN, or flung far off) isn't level geometry: let into
+    // the navigation bounds it would make them astronomically large.
+    for (int i = 0; i < 3; ++i)
+    {
+        if (!std::isfinite(mn[i]) || !std::isfinite(mx[i]) || std::abs(mn[i]) > MAX_STATIC_COORD || std::abs(mx[i]) > MAX_STATIC_COORD)
+            return false;
+    }
     return (mx - mn).length() < MAX_STATIC_EXTENT;
 }
 
@@ -711,14 +720,37 @@ bool Physics::GetStaticBounds(PhysicsBox& bounds)
     {
         const btCollisionObject* object = pair.second.collisionObject;
         btVector3 mn, mx;
-        if (object == nullptr || !IsStaticCollider(object) || !GetStaticAabb(object, mn, mx))
+        if (object == nullptr || !IsStaticCollider(object))
             continue;
+        if (!GetStaticAabb(object, mn, mx))
+        {
+            const btVector3& p = object->getWorldTransform().getOrigin();
+            if (!std::isfinite(p.getX()) || !std::isfinite(p.getY()) || !std::isfinite(p.getZ())
+                || std::abs(p.getX()) > MAX_STATIC_COORD || std::abs(p.getY()) > MAX_STATIC_COORD || std::abs(p.getZ()) > MAX_STATIC_COORD)
+                GAUNTLET_LOGW("Physics: static collider of object {} is at ({}, {}, {}), left out of the level bounds", UnpackID(object), p.getX(), p.getY(), p.getZ());
+            continue;
+        }
         const Vec3 a(mn.getX(), mn.getY(), mn.getZ()), b(mx.getX(), mx.getY(), mx.getZ());
         bounds.min = any ? Vec3(Math::Min(bounds.min.x, a.x), Math::Min(bounds.min.y, a.y), Math::Min(bounds.min.z, a.z)) : a;
         bounds.max = any ? Vec3(Math::Max(bounds.max.x, b.x), Math::Max(bounds.max.y, b.y), Math::Max(bounds.max.z, b.z)) : b;
         any = true;
     }
     return any;
+}
+
+void Physics::GetStaticBoxes(List<std::pair<u64, PhysicsBox>>& boxes)
+{
+    for (const auto& pair : g_colliders)
+    {
+        const btCollisionObject* object = pair.second.collisionObject;
+        btVector3 mn, mx;
+        if (object == nullptr || !IsStaticCollider(object) || !GetStaticAabb(object, mn, mx))
+            continue;
+        PhysicsBox box;
+        box.min = Vec3(mn.getX(), mn.getY(), mn.getZ());
+        box.max = Vec3(mx.getX(), mx.getY(), mx.getZ());
+        boxes.push_back(std::make_pair(UnpackID(object), box));
+    }
 }
 
 bool Physics::ConsumeStaticChanges(List<PhysicsBox>& changes)

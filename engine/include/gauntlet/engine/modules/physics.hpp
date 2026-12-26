@@ -158,6 +158,8 @@ public:
 	static void GetStaticTriangles(List<Vec3>& vertices, List<u32>& indices, const PhysicsBox* within = nullptr);
 	// The bounds of every static collider together; false when there are none.
 	static bool GetStaticBounds(PhysicsBox& bounds);
+	// Each static collider's id and bounds (for diagnostics: what stretches the level's bounds).
+	static void GetStaticBoxes(List<std::pair<u64, PhysicsBox>>& boxes);
 	// Where static colliders were added, removed or moved since the last call (both the old and
 	// the new place of a moved one), then forgets them. True when there were too many to list:
 	// treat everything as changed.
