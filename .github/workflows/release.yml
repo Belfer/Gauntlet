@@ -138,6 +138,19 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      # The frozen docs copy the site's images.
+      # Its Git LFS files are cached between runs, so each run downloads only what changed.
+      - name: List the LFS files
+        shell: bash
+        run: git lfs ls-files --long --include "website/**" | cut -d ' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-site-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-site-
+      - name: Fetch the LFS files
+        shell: bash
+        run: git lfs pull --include "website/**"
       - uses: actions/setup-node@v4
         with:
           node-version: 22

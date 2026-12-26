@@ -220,9 +220,10 @@ New projects start with an empty main scene and the engine's built-in render pip
 
 ## Build
 
-Requires CMake 3.25+ and, on Windows, Visual Studio 2022. One build makes both `Gauntlet.exe` (the player) and `GauntletEditor.exe`.
+Requires CMake 3.25+, [Git LFS](https://git-lfs.com) (models, textures, audio and other binary files are stored with it) and, on Windows, Visual Studio 2022. One build makes both `Gauntlet.exe` (the player) and `GauntletEditor.exe`.
 
 ```sh
+git lfs install
 git clone --recursive <repo-url>
 cmake --preset windows
 cmake --build --preset release

@@ -7,14 +7,15 @@ Gauntlet builds with CMake. One build makes both the player (`Gauntlet`) and the
 
 ## Get the code
 
-The libraries the engine uses are Git submodules, so clone with `--recursive`:
+The libraries the engine uses are Git submodules, so clone with `--recursive`. The sample's models, textures, sounds and other binary files are stored with [Git LFS](https://git-lfs.com), so install it first (it comes with Git for Windows) and turn it on once:
 
 ```sh
+git lfs install
 git clone --recursive https://github.com/Belfer/Gauntlet.git
 cd Gauntlet
 ```
 
-If you cloned without it, run `git submodule update --init --recursive`.
+If you cloned without `--recursive`, run `git submodule update --init --recursive`. If you cloned before turning Git LFS on, the binary files are small text pointers instead: run `git lfs pull`.
 
 ## Windows
 
