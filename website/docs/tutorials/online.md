@@ -106,8 +106,8 @@ class Game {
     }
 
     static update() {
-        // This machine's player: the keyboard and mouse
-        if (Players.count == 0 && !Network.isActive) Players.join(Input.keyboardMouse)
+        // This machine's player: the keyboard and mouse (a machine that joins brings its own)
+        if (Players.count == 0 && (Network.isServer || !Network.isActive)) Players.join(Input.keyboardMouse)
 
         if (!Network.isActive && !Network.isJoining) {
             if (Input.getKeyOnce(Key.h)) Network.host()
