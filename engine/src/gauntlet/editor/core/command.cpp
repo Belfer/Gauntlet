@@ -227,6 +227,11 @@ void SceneUndo::Update(bool playing)
 
 	if (!g_check || editing || ImGui::IsMouseDown(ImGuiMouseButton_Left))
 		return;
+	// Wait while a second click could still make this a double-click: the snapshot below can take
+	// a long frame in a big scene, and a frame that long between the clicks loses the double-click
+	// (opening an asset from Assets, a folder, a script).
+	if ((f32)(g.Time - g.IO.MouseClickedTime[ImGuiMouseButton_Left]) < g.IO.MouseDoubleClickTime)
+		return;
 	g_check = false;
 
 	String now = Scene::SaveToString();

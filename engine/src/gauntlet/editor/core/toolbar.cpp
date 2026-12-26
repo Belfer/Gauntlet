@@ -454,6 +454,7 @@ static void BuildDefaultLayout(ImGuiID id, const ImVec2& size)
 	ImGui::DockBuilderDockWindow("###Types", bottom);
 	ImGui::DockBuilderDockWindow("###Assets", bottom);
 	ImGui::DockBuilderDockWindow("###ScriptEditor", center);
+	ImGui::DockBuilderDockWindow("###AssetEditor", center);
 	ImGui::DockBuilderDockWindow("###Game", center);
 	ImGui::DockBuilderDockWindow("###Scene", center);
 	ImGui::DockBuilderFinish(id);
