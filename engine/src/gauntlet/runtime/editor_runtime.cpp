@@ -318,7 +318,8 @@ int Runtime::Launch(int argc, char** argv)
 
 	// GauntletEditor <project> --cook-shader <shader> [--target gles] [--out <file>]: cook a
 	// Slang shader (an [assets]/... path or a file name) and write the cooked shader (to stdout
-	// without --out). Like --package, it needs no window or GPU.
+	// without --out), keeping it in the project's shader cook cache too, where a game run from the
+	// project finds it. Like --package, it needs no window or GPU.
 	for (int i = 1; i + 1 < argc; i++)
 	{
 		if (String(argv[i]) != "--cook-shader")
@@ -347,7 +348,7 @@ int Runtime::Launch(int argc, char** argv)
 		if (!ok)
 			error = path + " is no Slang shader";
 		else
-			ok = ShaderCook::Cook(Shader::PrepareSlang(text, path), target, String(), cooked, error);
+			ok = ShaderCook::Cook(Shader::PrepareSlang(text, path), target, Shader::GetCookCacheDir(), cooked, error);
 		AssetRegistry::Shutdown();
 		if (!ok)
 		{
