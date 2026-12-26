@@ -143,6 +143,7 @@ class Director {
                     if (m.hero != null) GameState.markHeroWon(m.hero)
                 }
                 if (id == "hoard") {
+                    __necroOpened = !GameState.vesperSlain
                     GameState.vesperSlain = true
                     Achievements.unlock("ACH_HOARD")
                 } else {
@@ -750,7 +751,14 @@ class Director {
 
         } else if (__state == "victory") {
             drawVictory()
-            if (__t > 2 && !Online.puppet && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || ui("ui_accept"))) restartRun()
+            if (__t > 2 && !Online.puppet && !GameState.consoleOpen && (Input.getKeyOnce(Key.r) || ui("ui_accept"))) {
+                // The true end carries the party on into Vesper's Hoard.
+                if (__trueEnd && GameState.hoardOpen) {
+                    enterHoard()
+                } else {
+                    restartRun()
+                }
+            }
             if (__t > 2 && !Online.puppet && !GameState.consoleOpen && ui("ui_cancel")) restartRun("title")
         }
         drawAchievementPopups(dt)
@@ -949,9 +957,13 @@ class Director {
 
     // --- Hero picker ---
 
-    static cardWidth { GameState.heroes.count > 3 ? 268 : 300 }
+    // The cards shrink to fit the screen as heroes are added.
+    static cardWidth {
+        var n = GameState.heroes.count
+        return Math.min(300, ((UI.width - 48 - cardGap * (n - 1)) / n).floor)
+    }
     static cardHeight { 220 }
-    static cardGap { 24 }
+    static cardGap { GameState.heroes.count > 4 ? 16 : 24 }
 
     // Left edge of card i, centred on screen.
     static cardX(i) {
@@ -1384,6 +1396,22 @@ class Director {
         }
         __card = 0
         load(GameState.campaignById("hoard").levels[0])
+    }
+
+    // From the true victory straight into Vesper's Hoard: the same party and heroes, on a fresh
+    // run staked the way the hero picker stakes it (startHoard).
+    static enterHoard() {
+        if (Online.puppet) return
+        Sfx.play("confirm")
+        Bounty.clear()
+        __trueEnd = false
+        __hoardOpened = false
+        __hoard = true
+        __ready = {}
+        GameState.resetRun()
+        Dares.clear()
+        Bounty.post()
+        startHoard()
     }
 
     // Up / down on the hero picker switch the run between the story and Vesper's Hoard, once
@@ -1987,7 +2015,10 @@ class Director {
                 __hoardOpened = true
                 GameState.hoardOpen = true
             }
-            if (GameState.campaign.id == "hoard") GameState.vesperSlain = true
+            if (GameState.campaign.id == "hoard") {
+                __necroOpened = !GameState.vesperSlain
+                GameState.vesperSlain = true
+            }
         }
         var to = state
         if (to == "pause" || to == "settings") to = "play"
@@ -2307,7 +2338,7 @@ class Director {
             }
             if (!GameState.trained(hero)) UI.text("TRAINING", x + cardWidth - 18, y + 62, 13, Vec4.new(0.8, 0.6, 1, 0.8 * a * dim), 2)
             if (!GameState.heroWon(hero) && !GameState.ascends) UI.text("NEW", x + cardWidth - 18, y + 22, 16, Vec4.new(c.x, c.y, c.z, a * dim), 2)
-            UI.text(hero.name, x + 18, y + 18, 34, Vec4.new(1, 0.9, 0.75, a * dim), 0)
+            UI.text(hero.name, x + 18, y + 18, UI.textWidth(hero.name, 34) > cardWidth - 70 ? 28 : 34, Vec4.new(1, 0.9, 0.75, a * dim), 0)
             UI.text(hero.title, x + 18, y + 60, 16, Vec4.new(c.x, c.y, c.z, a * dim), 0)
             var ly = y + 88
             for (line in wrap(hero.blurb, 18, cardWidth - 36)) {
@@ -2407,7 +2438,7 @@ class Director {
                 UI.rect(x + 130, row + 13, 176, 8, Vec4.new(1, 1, 1, 0.1))
                 UI.rect(x + 130, row + 13, 176 * ammo[2], 8, Vec4.new(1, 0.8, 0.45, 0.9))
             } else {
-                UI.text("BOLTS", x + 14, row + 7, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
+                UI.text(player.ammoLabel, x + 14, row + 7, 17, Vec4.new(0.95, 0.85, 0.7, 0.8), 0)
                 for (i in 0...ammo[1]) {
                     UI.rect(x + 130 + i * 22, row + 9, 14, 16, Vec4.new(1, 0.85, 0.5, i < ammo[0] ? 0.95 : 0.15))
                 }
@@ -2809,7 +2840,9 @@ class Director {
         // Until the captive rises, the next run suggests a hero that hasn't won yet.
         var next = !__trueEnd && GameState.campaign.id == "main" && !GameState.demigodSlain ? GameState.untriedHero : null
         if (next != null && __t > 1.6) UI.text("Next run, try the %(next.name).", w * 0.5, y + 252, 18, Vec4.new(1, 0.85, 0.6, Math.min((__t - 1.6) / 1.5, 1) * 0.8), 1)
-        if (__trueEnd && __hoardOpened == true && __t > 1.6) UI.text("A new campaign is open on the hero picker: Vesper's Hoard", w * 0.5, y + 252, 18, Vec4.new(1, 0.8, 0.3, Math.min((__t - 1.6) / 1.5, 1) * 0.9), 1)
+        if (__trueEnd && __hoardOpened == true && __t > 1.6) UI.text("A new campaign is open: Vesper's Hoard", w * 0.5, y + 252, 18, Vec4.new(1, 0.8, 0.3, Math.min((__t - 1.6) / 1.5, 1) * 0.9), 1)
+        // Vesper's first fall calls the last hero.
+        if (hoardWon && __necroOpened == true && __t > 1.6) UI.text("A new hero answers the call: the Necromancer", w * 0.5, y + 252, 18, Vec4.new(0.7, 1, 0.35, Math.min((__t - 1.6) / 1.5, 1) * 0.9), 1)
         if (__t > 2 && Online.puppet) {
             UI.text("Waiting for the host", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, 0.6 + (__clock * 3).sin * 0.3), 1)
         } else if (__t > 2) {
@@ -2821,6 +2854,9 @@ class Director {
                 UI.text(dare[0], w * 0.5, y + 290, 34 + (1 - pop) * 10, Vec4.new(1, 0.8, 0.4, pop), 1)
                 Prompts.hint(dare[1], w * 0.5, y + 334, 24, Vec4.new(1, 0.9, 0.8, p), 1)
                 Prompts.hint("{ui_cancel} title screen", w * 0.5, y + 374, 18, Vec4.new(1, 0.9, 0.8, p * 0.6), 1)
+            } else if (__trueEnd && GameState.hoardOpen) {
+                Prompts.hint("Press %(again) to enter Vesper's Hoard", w * 0.5, y + 290, 24, Vec4.new(1, 0.8, 0.3, p), 1)
+                Prompts.hint("{ui_cancel} title screen", w * 0.5, y + 330, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)
             } else {
                 Prompts.hint("Press %(again) to play again", w * 0.5, y + 290, 24, Vec4.new(1, 0.9, 0.8, p), 1)
                 Prompts.hint("{ui_cancel} title screen", w * 0.5, y + 330, 18, Vec4.new(1, 0.9, 0.8, p * 0.7), 1)

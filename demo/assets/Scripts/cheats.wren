@@ -8,6 +8,7 @@ import "director" for Director
 import "bounty" for Bounty
 import "waves" for Waves
 import "online" for Online
+import "network" for Network
 
 // Cheats, two ways in:
 // - Codes typed during play (no box, just type the word): see codes below.
@@ -196,6 +197,7 @@ class Cheats {
             ["runs", "[count]", "show or set the story runs won (3rd run: the captive rises; 0 resets the save)"],
             ["greed", "[amount]", "show or set the greed on Vesper's ledger (Vesper's Hoard)"],
             ["openhoard", "[0 | 1]", "open Vesper's Hoard on the title and hero picker (0 closes it again)"],
+            ["unlockall", "[0 | 1]", "unlock every hero and Vesper's Hoard, online for everyone in the game (0 locks them again)"],
             ["clear", "", "clear the console"],
             ["close", "", "close the console (or press ` / Escape)"]
         ]
@@ -349,6 +351,12 @@ class Cheats {
         } else if (cmd == "openhoard") {
             GameState.hoardOpen = !(args.count > 0 && args[0] == "0")
             say(GameState.hoardOpen ? "Vesper's Hoard is open" : "Vesper's Hoard is closed", good)
+        } else if (cmd == "unlockall") {
+            var v = !(args.count > 0 && args[0] == "0")
+            unlockAll_(v)
+            // Each player's unlocks live in their own save: the host sends them to every client.
+            if (Online.isHost) Network.rpc(Cheats, "unlockAll_", [v])
+            say(v ? "every hero and Vesper's Hoard unlocked" + (Online.isHost ? ", for everyone in the game" : "") : "back to a fresh save's locks", good)
         } else if (cmd == "clear") {
             __log.clear()
         } else if (cmd == "close" || cmd == "exit" || cmd == "quit") {
@@ -360,6 +368,15 @@ class Cheats {
     }
 
     static close() { setOpen(false) }
+
+    // The unlocks a finished game earns: the Highlander (the Unchained slain), the Necromancer
+    // (Vesper slain) and Vesper's Hoard. Run here and, online, on each client from the host.
+    static unlockAll_(v) {
+        GameState.demigodSlain = v
+        GameState.vesperSlain = v
+        GameState.hoardOpen = v
+        if (Online.puppet) Director.toast(v ? "Every hero answers the call" : "The heroes are locked again")
+    }
 
     // --- Actions (shared by codes and commands) ---
 

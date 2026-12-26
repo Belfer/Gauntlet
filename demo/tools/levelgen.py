@@ -912,6 +912,107 @@ def write_hero_assets():
     print("wrote GameObjects/Characters/Claymore.gameobject")
 
 
+# --- The necromancer ------------------------------------------------------------------------
+
+ROGUE_HOODED = "[assets]/Models/Characters/RogueHooded/RogueHooded_"
+# The hooded rogue in grave colours: a violet-black cloak and hood, ashen skin.
+NECROMANCER_PARTS = ["Rogue_Head_Hooded_11", "Rogue_Body_2", "Rogue_ArmLeft_0", "Rogue_ArmRight_1",
+                     "Rogue_LegLeft_3", "Rogue_LegRight_4", "Rogue_Cape_5"]
+# Animation slots, in the order of Necromancer in necromancer.wren.
+NECROMANCER_ANIMS = ["2H_Melee_Idle_34", "Idle_1", "Running_A_6", "Running_Strafe_Left_9", "Running_Strafe_Right_8",
+                     "Walking_Backwards_5", "Spellcasting_63", "2H_Melee_Attack_Slice_36", "2H_Melee_Attack_Stab_37",
+                     "2H_Melee_Attack_Chop_35", "2H_Melee_Attack_Spin_38", "Hit_A_24", "Death_A_26",
+                     "Spellcast_Shoot_60", "Spellcast_Raise_61"]
+
+
+def write_necromancer_texture():
+    """necromancer_texture: the rogue's palette with its greens and leathers turned to a
+    violet-black and its skin ashen; the bright swatches of the bottom row are left alone. A
+    .texture is "GRES", the length of its JSON asset header, that header, a 25-byte image
+    header, then 1024x1024 RGBA, bottom row first. It gets an asset id of its own (kept when
+    the file is written again)."""
+    import colorsys
+    import struct
+    import uuid
+    with open(os.path.join(TEXTURES, "rogue_texture.texture"), "rb") as f:
+        src = f.read()
+    n = struct.unpack("<I", src[4:8])[0]
+    source_id = json.loads(src[8:8 + n])["uuid"]
+    data = bytearray(src[8 + n:])
+    out = os.path.join(TEXTURES, "necromancer_texture.texture")
+    keep = None
+    if os.path.exists(out):
+        with open(out, "rb") as f:
+            old = f.read()
+        if old[:4] == b"GRES":
+            m = struct.unpack("<I", old[4:8])[0]
+            keep = json.loads(old[8:8 + m]).get("uuid")
+    if keep == source_id:
+        keep = None
+    size = 1024
+    for iy in range(768):  # image rows 0..767 (the bottom swatch row is left as it is)
+        for x in range(size):
+            o = 25 + ((size - 1 - iy) * size + x) * 4
+            r, g, b = data[o] / 255, data[o + 1] / 255, data[o + 2] / 255
+            h, sat, v = colorsys.rgb_to_hsv(r, g, b)
+            deg = h * 360
+            skin = deg < 45 and v > 0.78 and sat < 0.5
+            if skin:
+                # Ashen: most of the colour drained, a little cooler.
+                nr, ng, nb = colorsys.hsv_to_rgb(0.75, sat * 0.18, min(1, v * 0.97))
+            elif sat > 0.25 and 70 < deg < 200:
+                # Green and teal cloth: deep violet.
+                nr, ng, nb = colorsys.hsv_to_rgb(0.76, min(1, sat * 0.9), v * 0.62)
+            elif sat > 0.2 and deg < 50:
+                # Leather: near black, a touch of violet.
+                nr, ng, nb = colorsys.hsv_to_rgb(0.78, 0.3, v * 0.38)
+            elif sat <= 0.2:
+                # Greys and steel: darker, colder.
+                nr, ng, nb = colorsys.hsv_to_rgb(0.7, sat * 0.5 + 0.05, v * 0.7)
+            else:
+                continue
+            data[o], data[o + 1], data[o + 2] = int(nr * 255), int(ng * 255), int(nb * 255)
+    header = json.dumps({"format": 2, "uuid": keep or str(uuid.uuid4()), "type": "Texture", "version": 1},
+                        separators=(",", ":")).encode()
+    with open(out, "wb") as f:
+        f.write(b"GRES" + struct.pack("<I", len(header)) + header + bytes(data))
+    print("wrote Models/Characters/Textures/necromancer_texture.texture")
+
+
+def write_necromancer_assets():
+    write_necromancer_texture()
+    write_material("Models/Characters/RogueHooded/Necromancer_0.material", "SkinnedSimpleLit.shader",
+                   "[assets]/Models/Characters/Textures/necromancer_texture.texture")
+    chars = os.path.join(ROOT, "GameObjects", "Characters")
+    # The archer's asset, with the hooded body, the grave palette and her clips.
+    with open(os.path.join(chars, "Archer.gameobject")) as f:
+        hero = json.load(f)
+    hero.pop("meta", None)
+    g = hero["gameobject"]
+    g["name"] = "Necromancer"
+    g["className"] = "Necromancer"
+    g["properties"] = []
+    for c in g["components"]:
+        d = c["ptr_wrapper"]["data"]
+        if c["polymorphic_name"] == "MeshFilter":
+            d["meshes"] = [res(ROGUE_HOODED + p + ".mesh") for p in NECROMANCER_PARTS]
+        elif c["polymorphic_name"] == "MeshRenderer":
+            d["materials"] = [res("[assets]/Models/Characters/RogueHooded/Necromancer_0.material")]
+        elif c["polymorphic_name"] == "Animator":
+            d["skeleton"] = res(ROGUE_HOODED + "0.skeleton")
+            d["animations"] = [res(ROGUE_HOODED + a + ".animation") for a in NECROMANCER_ANIMS]
+    path = os.path.join(chars, "Necromancer.gameobject")
+    if os.path.exists(path):
+        with open(path) as f:
+            old = json.load(f)
+        if "meta" in old:
+            hero["meta"] = old["meta"]
+    with open(path, "w", newline="\n") as f:
+        json.dump(hero, f, indent=4)
+    print("wrote GameObjects/Characters/Necromancer.gameobject")
+    copy_asset(path, os.path.join(chars, "ReflectionNecromancer.gameobject"), "ReflectionNecromancer", "ReflectionNecromancer")
+
+
 def write_key_assets():
     """The gold chest a key opens, its lid, the key that drops, and the key a keybearer carries
     over its head (LockedChest, Pickup and Skeleton in the game's scripts)."""
@@ -966,6 +1067,7 @@ def write_variant_assets():
 def write_prefabs():
     write_materials()
     write_hero_assets()
+    write_necromancer_assets()
     write_key_assets()
     write_grate_assets()
     write_variant_assets()
@@ -1700,19 +1802,38 @@ GLEN = [  # highlander: a crowd to wade into and whirl through
     "###############",
 ]
 
+BARROW = [  # necromancer: a pack to mark and finish, a warrior and mages to turn
+    "#############",
+    "####.....####",
+    "####..P..####",
+    "####c....####",
+    "######G######",
+    "#...........#",
+    "#..n.....n..#",
+    "#....n.n....#",
+    "#.m...w...m.#",
+    "#....n.n....#",
+    "######.######",
+    "#####.X.#####",
+    "#############",
+]
+
 TRAINING = [
     ("barbarian", YARD, 61),
     ("archer", GALLERY, 62),
     ("wizard", CLOISTER, 63),
     ("highlander", GLEN, 64),
+    ("necromancer", BARROW, 65),
 ]
 
 
-def build_training(templates):
+def build_training(templates, only=None):
     folder = os.path.join(ROOT, "Scenes", "Training")
     os.makedirs(folder, exist_ok=True)
     scenes = []
     for name, rows, seed in TRAINING:
+        if only is not None and name not in only:
+            continue
         assert len({len(r) for r in rows}) == 1, name + ": rows differ in length"
         assert reachable(rows, find(rows, "P"), find(rows, "X")), name + ": no way from the start to the exit"
         objs = MapBuilder(rows, seed, templates, torches=16).build({"G": "TrainingGate", "X": "clear"})
@@ -2128,7 +2249,7 @@ def write_hoard_assets(templates):
     with open(mat_path, "w", newline="\n") as f:
         json.dump(mat, f, indent=4)
     # A reflection of each hero: their asset, under a class of the dead (mirror.wren).
-    for hero in ("Barbarian", "Archer", "Wizard", "Highlander"):
+    for hero in ("Barbarian", "Archer", "Wizard", "Highlander", "Necromancer"):
         copy_asset(os.path.join(chars, hero + ".gameobject"), os.path.join(chars, "Reflection" + hero + ".gameobject"),
                    "Reflection" + hero, "Reflection" + hero)
 
@@ -2278,6 +2399,11 @@ if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["training"]:
         resave(build_training(read_templates()))
+    elif sys.argv[1:] == ["necromancer"]:
+        # Only the necromancer: her assets and her training room. Then, from demo/, migrate the
+        # new assets to asset ids (GauntletEditor GildedSin.project --migrate-assets).
+        write_necromancer_assets()
+        resave(build_training(read_templates(), only=["necromancer"]))
     elif sys.argv[1:] == ["vaults"]:
         resave(build_vaults(read_templates()))
     elif sys.argv[1:] == ["deep"]:

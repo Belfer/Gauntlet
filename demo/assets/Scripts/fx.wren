@@ -189,6 +189,40 @@ class Fx {
         emit(pos, Vec3.up * 1.5, 0.8, 30, color(0.35, 1, 0.45, 1), color(0.1, 0.6, 0.2, 0), 0.1, 1, 0.5, true)
     }
 
+    // A necromancer's magic: sickly green wisps rising, with a little dark smoke.
+    static necro(pos, count) {
+        Online.echo("fx", "necro", [pos, count])
+        emit(pos, Vec3.up * 1.2, 0.5, count, color(0.65, 1, 0.35, 1), color(0.1, 0.35, 0.05, 0), 0.12, 1.1, 0.8, true)
+        emit(pos, Vec3.up * 0.3, 0.4, Math.max(1, (count / 3).floor), color(0.04, 0.06, 0.03, 0.7), color(0, 0, 0, 0), 0.4, 0.9, 0.3, false)
+    }
+
+    // A thread of green from a necromancer's staff to the one she turns.
+    static soulBeam(from, to) {
+        Online.echo("fx", "soulBeam", [from, to])
+        var d = to - from
+        var n = Math.max(6, (d.magnitude * 3).floor)
+        for (i in 0..n) {
+            var p = from + d * (i / n)
+            emit(p, Vec3.up * 0.3, 0.08, 2, color(0.7, 1, 0.4, 1), color(0.1, 0.4, 0.05, 0), 0.1, 0.5, 0, true)
+        }
+    }
+
+    // A ring of green on the floor, r metres across from its middle.
+    static markRing(center, r, count) {
+        Online.echo("fx", "markRing", [center, r, count])
+        for (i in 0...count) {
+            var a = i / count * Num.pi * 2
+            var p = center + Vec3.new(a.cos * r, 0.15, a.sin * r)
+            emit(p, Vec3.up * 0.9, 0.1, 1, color(0.6, 1, 0.3, 1), color(0.1, 0.4, 0.05, 0), 0.13, 0.7, 0.2, true)
+        }
+    }
+
+    // Poison seeping from a marked one.
+    static poison(pos) {
+        Online.echo("fx", "poison", [pos])
+        emit(pos + Vec3.up * 1.1, Vec3.up * 0.5, 0.5, 4, color(0.55, 0.95, 0.25, 0.9), color(0.15, 0.3, 0.05, 0), 0.1, 0.8, 0.3, true)
+    }
+
     static glow(pos, c, count) {
         emit(pos, Vec3.up * 0.5, 0.4, count, c, color(c.x, c.y, c.z, 0), 0.12, 0.9, 0.4, true)
     }

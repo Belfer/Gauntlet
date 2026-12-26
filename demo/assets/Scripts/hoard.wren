@@ -201,7 +201,7 @@ class TitheHorn is Interactable {
         var p = GameState.nearestHero(transform.position)
         if (p == null) return
         for (e in _foes) {
-            if (e.isValid && e.health > 0 && !e.blinded) {
+            if (e.isValid && e.health > 0 && !e.blinded && !e.ally) {
                 var s = e.state
                 if (s == null || s == EnemyState.idle || s == EnemyState.roaming) {
                     e.target = p

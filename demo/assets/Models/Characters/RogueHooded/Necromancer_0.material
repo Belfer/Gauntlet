@@ -1,0 +1,23 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "7d01dc76-b080-4dde-971a-653d3a6e70f1",
+        "type": "Material",
+        "version": 1
+    },
+    "material": {
+        "shader": {
+            "uuid": "da0495eb-01e1-8ac6-8371-92f74fac0412",
+            "path": "[assets]/Shaders/SkinnedSimpleLit.shader"
+        },
+        "textures": [
+            {
+                "key": "Albedo",
+                "value": {
+                    "uuid": "0b3f77a8-3bf2-49b0-b106-0b9f4050893c",
+                    "path": "[assets]/Models/Characters/Textures/necromancer_texture.texture"
+                }
+            }
+        ]
+    }
+}

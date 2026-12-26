@@ -195,7 +195,7 @@ class Horde {
         var i = 0
         while (i < __fresh.count) {
             var e = __fresh[i]
-            if (!e.isValid || e.health <= 0) {
+            if (!e.isValid || e.health <= 0 || e.ally) {
                 __fresh.removeAt(i)
             } else if (e.seekDistance != null) {
                 e.seekDistance = 80

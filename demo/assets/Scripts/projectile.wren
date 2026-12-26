@@ -280,9 +280,11 @@ class Projectile is GameObject {
         var best = null
         var bestDist = 0
         var heroShot = _owner != null && _owner.isValid && GameState.memberOf(_owner) != null
+        // A thrall's shot flies past the heroes too, and a hero's or a thrall's past the thralls.
+        if (!heroShot && _owner != null && _owner.isValid && GameState.allies.contains(_owner)) heroShot = true
         for (hit in Physics.sphereCastAll(origin, direction, step, Projectile.radius, CollisionFlags.default, Projectile.mask)) {
             if (hit.gameObject is InvisibleCollider) continue
-            if (heroShot && GameState.heroObjects.contains(hit.gameObject)) continue
+            if (heroShot && (GameState.heroObjects.contains(hit.gameObject) || GameState.allies.contains(hit.gameObject))) continue
             var d = (hit.point - origin).magnitude
             if (best == null || d < bestDist) {
                 best = hit

@@ -26,19 +26,22 @@ class Tutorial {
             "barbarian": Lesson.new("Left click to swing. Keep clicking to chain all four hits", Fn.new {|t| t.clicks >= 4 }),
             "archer": Lesson.new("Aim with the mouse, left click to fire a bolt", Fn.new {|t| t.clicks >= 3 }),
             "wizard": Lesson.new("Aim with the mouse, left click to cast. Every fourth bolt bursts", Fn.new {|t| t.clicks >= 4 }),
-            "highlander": Lesson.new("Left click to swing the claymore. The third swing spins all the way round", Fn.new {|t| t.clicks >= 3 })
+            "highlander": Lesson.new("Left click to swing the claymore. The third swing spins all the way round", Fn.new {|t| t.clicks >= 3 }),
+            "necromancer": Lesson.new("Left click to swing the staff. Keep clicking to chain all four hits", Fn.new {|t| t.clicks >= 4 })
         }[id]
         var special = {
             "barbarian": Lesson.new("Hold right mouse to raise your shield", Fn.new {|t| t.special > 0.6 }),
             "archer": Lesson.new("Right click while moving to dodge roll", Fn.new {|t| t.special > 0 }),
             "wizard": Lesson.new("Right click for a force field: spells bounce off it", Fn.new {|t| t.special > 0 }),
-            "highlander": Lesson.new("Right click to whirlwind. You can walk while you spin", Fn.new {|t| t.special > 1 })
+            "highlander": Lesson.new("Right click to whirlwind. You can walk while you spin", Fn.new {|t| t.special > 1 }),
+            "necromancer": Lesson.new("Tap right mouse to turn the nearest skeleton. Hold it to mark all around you", Fn.new {|t| t.special > 1.2 })
         }[id]
         var fight = {
             "barbarian": "Clear the arena. Block a mage's spell to send it back at them",
             "archer": "Clear the arena. Shoot, then back away before they reach you",
             "wizard": "Clear the arena. Keep your distance and let the bursts do the work",
-            "highlander": "Clear the arena. Wade into the crowd and whirl"
+            "highlander": "Clear the arena. Wade into the crowd and whirl",
+            "necromancer": "Clear the arena. Mark a crowd, then finish it with the staff: those rise strongest"
         }[id]
         return [move, attack, special,
             Lesson.new(fight, Fn.new {|t| t.gateOpen && GameState.aliveEnemies == 0 }),
@@ -105,6 +108,7 @@ class Tutorial {
         if (id == "archer") return p.state == 6 ? dt : 0      // dodge
         if (id == "wizard") return p.shielded ? dt : 0
         if (id == "highlander") return p.state == 7 ? dt : 0  // special
+        if (id == "necromancer") return p.state == 7 ? dt : 0 // special: raising
         return 0
     }
 

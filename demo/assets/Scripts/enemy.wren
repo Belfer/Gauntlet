@@ -28,7 +28,26 @@ class Enemy is Character {
     }
 
     target { _target }
-    target=(v) { _target = v }
+    // A thrall never takes a hero for its target, whatever sets it (hordes, arenas, bosses).
+    target=(v) {
+        if (_ally == true && v is Player) return
+        _target = v
+    }
+
+    // Whether its target is down: a fallen hero, or a monster at 0 health. (Not target.state:
+    // a monster's hit state has the same number as a hero's dead one.)
+    targetDown { _target != null && (_target is Player ? _target.isDown : _target.health <= 0) }
+
+    // Raised by a necromancer to fight for the heroes (Skeleton.raise): out of GameState.enemies,
+    // in GameState.allies, and nothing the heroes or the dead do hurts it.
+    ally { _ally == true }
+    ally=(v) { _ally = v }
+
+    // Who its shots are meant for.
+    foeClass { ally ? Enemy : Player }
+
+    // The necromancer whose staff or poison dealt the killing blow (GameState.reaper), or null.
+    reapedBy { _reapedBy }
 
     targetDistance { _targetDistance }
 
@@ -68,7 +87,7 @@ class Enemy is Character {
     fellAt=(v) { _fellAt = v }
 
     getHit(dir, dmg) {
-        if (puppet) return false
+        if (puppet || ally) return false
         // Hits still land while staggered, so player combos can chain.
         if (state != EnemyState.dead) {
             // Whetstones from the merchant sharpen every hit the hero lands.
@@ -78,10 +97,36 @@ class Enemy is Character {
             Sfx.at("bones", transform.position + Vec3.new(0, 1, 0), 0.55, 1.35)
             // Getting hit from afar still makes them notice you.
             if (target == null) target = GameState.player
-            if (health <= 0) onKilled()
+            if (health <= 0) {
+                _reapedBy = GameState.reaper
+                onKilled()
+            }
             return true
         }
         return false
+    }
+
+    // A heavy bolt no blade turns back (Projectile.reflectable): a thrall archer's, fired at the
+    // hostile dead. For them it is an ordinary blow (a hero's shield or guard is what it goes
+    // through, Player.getHitThrough).
+    getHitThrough(dir, dmg) { getHit(dir, dmg) }
+
+    // Whether poison may finish it (the common dead, Skeleton).
+    poisonKills { false }
+
+    // A necromancer's poison: health seeps away without a stagger or a push. It can only finish
+    // off one of the common dead; a boss or a reflection is left at 1 for a blade to end.
+    poison(dmg) {
+        if (puppet || ally || health <= 0 || state == EnemyState.dead) return false
+        var d = (dmg * GameState.might).round
+        if (d >= health) {
+            if (poisonKills) return getHit(Vec3.new(0, 0, 0), 99999)
+            if (health <= 1) return false
+            d = health - 1
+        }
+        health = health - d
+        if (target == null) target = GameState.player
+        return true
     }
 
     onKilled() {
@@ -96,6 +141,7 @@ class Enemy is Character {
     onRemoved() {
         Online.despawned(this)
         GameState.removeEnemy(this)
+        GameState.removeAlly(this)
     }
 
     start() {
@@ -127,7 +173,8 @@ class Enemy is Character {
     }
 
     update_roaming() {
-        if (blinded) return
+        // A thrall finds its foes itself (Skeleton.updateThrall).
+        if (blinded || ally) return
         var origin = transform.position
         // The cast below only reaches seekDistance (plus its radius): skip it, and the garbage it
         // makes, while the hero is farther away than that.
@@ -154,9 +201,7 @@ class Enemy is Character {
             state = EnemyState.fleeing
         }
 
-        if (target != null && target.state == PlayerState.dead) {
-            state = EnemyState.cheer
-        }
+        if (targetDown) state = ally ? EnemyState.roaming : EnemyState.cheer
     }
 
     update_fleeing() {

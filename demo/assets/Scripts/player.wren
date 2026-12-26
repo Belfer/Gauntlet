@@ -27,7 +27,7 @@ class PlayerState {
 }
 
 // The hero. Placed in a level, a plain Player marks the start point: it turns into the
-// hero picked on the start screen (Barbarian, Archer or Wizard, in heroes.wren).
+// hero picked on the start screen (heroes.wren, highlander.wren, necromancer.wren).
 class Player is Character {
     construct new(data) {
         super(data)
@@ -150,6 +150,8 @@ class Player is Character {
     // Heroes with a magazine, for the HUD: [shots left, shots per load, reload progress 0..1
     // (1: loaded)], or null for none.
     ammo { null }
+    // What the HUD calls the pips of ammo when it isn't reloading.
+    ammoLabel { "BOLTS" }
 
     // Raised by Vigor from the merchant (shop.wren).
     maxHealth { _member.maxHealth }

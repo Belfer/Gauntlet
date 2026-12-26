@@ -402,7 +402,7 @@ class Chest is Interactable {
             } else if (_risen != null && _riseT != null && !Online.puppet) {
                 // Once every one that rose has fallen, the curse is broken.
                 _riseT = _riseT + Time.deltaTime
-                if (_riseT > 1.5 && _risen.all {|m| !m.isValid || m.health <= 0 }) {
+                if (_riseT > 1.5 && _risen.all {|m| !m.isValid || m.health <= 0 || m.ally }) {
                     _risen = null
                     Director.toast("The curse is broken")
                     Achievements.unlock("ACH_CURSED")
@@ -1354,7 +1354,7 @@ class Ambush is GameObject {
             hunt(p)
         } else if (_state == "fighting") {
             hunt(p)
-            if (_foes.all {|e| !e.isValid || e.health <= 0 }) clear()
+            if (_foes.all {|e| !e.isValid || e.health <= 0 || e.ally }) clear()
         }
     }
 
@@ -1396,7 +1396,7 @@ class Ambush is GameObject {
     // Skeletons of the ambush never stand idle: they come for the hero.
     hunt(p) {
         for (e in _foes) {
-            if (e.isValid && e.health > 0 && !e.blinded) {
+            if (e.isValid && e.health > 0 && !e.blinded && !e.ally) {
                 var s = e.state
                 if (s == null || s == EnemyState.idle || s == EnemyState.roaming) {
                     e.target = p

@@ -457,6 +457,35 @@ class ReflectionHighlander is Reflection {
     }
 }
 
+// The grave staff: quick, darting swings, the last spinning all round.
+class ReflectionNecromancer is Reflection {
+    construct new(data) {
+        super(data)
+    }
+
+    idleSlot { 0 }
+    hitSlot { 11 }
+    deathSlot { 12 }
+    attackSlots { [7, 8, 10] }
+    gear { [["Staff", "handslot.r"]] }
+    reach { 2.6 }
+    windup { 0.5 }
+    damage { 13 }
+    runSpeed { 4.6 }
+    toughness { 2.0 }
+
+    windupFor(slot) { slot == 10 ? 0.7 : windup }
+
+    strike(hero, to) {
+        if (slotNow == 10) {
+            Sfx.at("whoosh", transform.position, 1, 0.9)
+            hitAround(transform.position, 2.9, -2, damage)
+        } else {
+            super.strike(hero, to)
+        }
+    }
+}
+
 // The crossbow: keeps its distance, rolls away from a blade, and its bolts go through a block.
 class ReflectionArcher is Reflection {
     construct new(data) {

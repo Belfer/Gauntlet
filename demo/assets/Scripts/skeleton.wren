@@ -6,6 +6,7 @@ import "physics" for Physics, CollisionFlags, Navigation
 import "framework" for GameObject, Transform, Camera, MeshFilter, MeshRenderer, Animator, CharacterController, Attributes
 import "graphics" for Particles
 import "enemy" for Enemy, EnemyState
+import "character" for Character
 import "player" for Player, PlayerState
 import "gamestate" for GameState
 import "fx" for Fx, Sfx
@@ -97,6 +98,7 @@ class Skeleton is Enemy {
     }
 
     getHit(dir, dmg) {
+        if (ally) return false
         // The ward takes the blow instead, until it breaks.
         if (_ward != null && _ward > 0 && health > 0 && state != EnemyState.dead) {
             _ward = _ward - 1
@@ -136,6 +138,148 @@ class Skeleton is Enemy {
             return true
         }
         return false
+    }
+
+    // --- Thralls: the dead a necromancer turns to fight for the heroes ---
+
+    // Poison finishes the common dead (Enemy.poison).
+    poisonKills { true }
+
+    // The kinds a necromancer can raise: no treasure, no other raiser, no boss's own.
+    static raisable { ["SkeletonMinion", "SkeletonWarrior", "SkeletonRogue", "SkeletonShieldbearer", "SkeletonMage", "SkeletonArcher"] }
+    canRaise { Skeleton.raisable.contains(type.name) && !ally && fellAt == null }
+
+    // How strong each kind of thrall rises: [share of full health, damage scale, seconds it
+    // lasts, speed scale]. "turned": taken alive by the staff's tap. "reaped": a marked one the
+    // necromancer (her staff or her poison) killed. "risen": a marked one someone else killed.
+    static thrallTier(name) {
+        if (name == "turned") return [1.0, 1.6, 24, 1.15]
+        if (name == "reaped") return [0.6, 1.2, 16, 1.0]
+        return [0.35, 0.7, 10, 0.85]
+    }
+    static thrallColor(name) {
+        if (name == "turned") return Vec4.new(0.55, 1, 0.3, 1)
+        if (name == "reaped") return Vec4.new(0.3, 0.95, 0.7, 1)
+        return Vec4.new(0.5, 0.62, 0.55, 1)
+    }
+
+    // The necromancer it serves, and how it was raised (a thrallTier name).
+    master { _master }
+    thrallTier { _thrallTier }
+    // Damage scale of its blows and shots (1 for the hostile dead).
+    power { ally ? _power : 1 }
+    // How much of its time is left, 1 to 0.
+    lifeLeft { _life == null || _lifeMax == null ? 0 : (_life / _lifeMax).clamp(0, 1) }
+
+    // Turns it (alive, or a body still on the floor) into a thrall of master's.
+    raise(master, tier) {
+        var t = Skeleton.thrallTier(tier)
+        ally = true
+        _master = master
+        _thrallTier = tier
+        _power = t[1]
+        _life = t[2]
+        _lifeMax = t[2]
+        _foeCheck = 0
+        GameState.removeEnemy(this)
+        if (!GameState.allies.contains(this)) GameState.addAlly(this)
+        health = Math.max(1, (maxHealth * t[0]).round)
+        // It withers as its time runs out: its health is the time it has left.
+        _drain = health / _lifeMax
+        speedScale = (elite == "hasted" ? 1.4 : 1) * t[3]
+        fellAt = null
+        target = null
+        dissolve(0)
+        move = Vec3.new(0, 0, 0)
+        state = EnemyState.roaming
+        var c = Skeleton.thrallColor(tier)
+        Fx.death(transform.position)
+        Fx.glow(transform.position + Vec3.up * 0.4, c, 24)
+        Sfx.at("bones", transform.position, 1, tier == "turned" ? 0.6 : 0.8)
+        if (Online.isHost) {
+            Online.flush()
+            rpc("netRaise_", [tier])
+        }
+    }
+
+    // Online, on a client: the host raised it.
+    #!rpc(replay = true)
+    netRaise_(tier) {
+        ally = true
+        _thrallTier = tier
+        GameState.removeEnemy(this)
+        if (!GameState.allies.contains(this)) GameState.addAlly(this)
+        _timer = 4.0
+        dissolve(0)
+    }
+
+    // Its time is up (or its master is gone): it falls to dust, with nothing in its pockets.
+    crumble() {
+        if (state == EnemyState.dead) return
+        if (keybearer) dropKey()
+        health = 0
+        _timer = 1.8
+        move = Vec3.new(0, 0, 0)
+        state = EnemyState.dead
+        Fx.death(transform.position)
+        Sfx.at("bones", transform.position, 0.7, 0.7)
+    }
+
+    // The nearest of the hostile dead it can go for: close to it, and not far from its master.
+    nearestFoe() {
+        var pos = transform.position
+        var home = _master != null && _master.isValid ? _master.transform.position : pos
+        var best = null
+        var bestD = 12
+        for (e in GameState.enemies) {
+            if (e.isValid && e.health > 0 && !e.isTreasure && e.state != EnemyState.dead) {
+                var d = (e.transform.position - pos).magnitude
+                if (d < bestD && (e.transform.position - home).magnitude < 16) {
+                    best = e
+                    bestD = d
+                }
+            }
+        }
+        return best
+    }
+
+    // A thrall's own thinking, before the usual states run: it withers, and picks its foes from
+    // the hostile dead (or follows its master when there are none).
+    updateThrall(dt) {
+        _life = _life - dt
+        health = Math.max(0, health - _drain * dt)
+        if (_life <= 0 || health <= 0 || transform.position.y < Character.deathPlane || _master == null || !_master.isValid) {
+            crumble()
+            return
+        }
+        _foeCheck = _foeCheck - dt
+        var lost = target == null || !target.isValid || target.health <= 0 || target.ally
+        if (lost || _foeCheck <= 0) {
+            _foeCheck = 0.4
+            var foe = nearestFoe()
+            if (foe == null) {
+                target = null
+                if (state == EnemyState.seeking || state == EnemyState.attack || state == EnemyState.cheer || state == EnemyState.fleeing || state == EnemyState.idle) state = EnemyState.roaming
+            } else if (lost || (foe != target && (foe.transform.position - transform.position).magnitude + 2 < targetDistance)) {
+                target = foe
+                if (state == EnemyState.idle || state == EnemyState.roaming || state == EnemyState.cheer) state = EnemyState.seeking
+            }
+        }
+    }
+
+    // With no foe about, a thrall keeps near its master.
+    followMaster() {
+        if (_master == null || !_master.isValid) {
+            move = Vec3.new(0, 0, 0)
+            return
+        }
+        var d = _master.transform.position - transform.position
+        d.y = 0
+        var m = d.magnitude
+        move = m > (_followGap == null ? 3 : _followGap) ? steerTo(_master.transform.position) : Vec3.new(0, 0, 0)
+        // Stop well inside the ring, so it doesn't stutter at its edge.
+        _followGap = move.sqrMagnitude > 0 ? 2 : 3.2
+        alignToMove()
     }
 
     start() {
@@ -195,6 +339,10 @@ class Skeleton is Enemy {
     }
 
     update_idle() {
+        if (ally) {
+            state = EnemyState.roaming
+            return
+        }
         super.update_idle()
 
          _timer = _timer - Time.deltaTime
@@ -209,6 +357,7 @@ class Skeleton is Enemy {
     }
 
     update_roaming() {
+        if (ally) return followMaster()
         super.update_roaming()
 
         _timer = _timer - Time.deltaTime
@@ -340,12 +489,24 @@ class Skeleton is Enemy {
     }
 
     update() {
+        if (ally && !puppet && health > 0 && state != EnemyState.dead) updateThrall(Time.deltaTime)
         super.update()
         if (_keyMark != null && isValid) {
             var t = Time.time
             _keyMark.transform.position = transform.position + Vec3.up * (2.75 + (t * 3).sin * 0.08)
             _keyMark.transform.rotation = Quat.euler(0, t * 120, 0) * Quat.euler(0, 0, 90)
             _keyMark.meshRenderer.highlight = Vec4.new(1, 0.82, 0.35, 0.55 + (t * 4).sin * 0.15)
+        }
+        if (ally && isValid && health > 0 && !flashing) {
+            // A thrall glows in its tier's green, and gives off the odd wisp.
+            var t = Time.time
+            var c = Skeleton.thrallColor(_thrallTier)
+            meshRenderer.highlight = Vec4.new(c.x, c.y, c.z, 0.3 + (t * 4).sin * 0.08)
+            if (Fx.rng.float() < Time.deltaTime * 6 * Fx.particleScale) {
+                Fx.glow(transform.position + Vec3.new(Fx.rng.float(-0.4, 0.4), Fx.rng.float(0.4, 1.8), Fx.rng.float(-0.4, 0.4)), c, 1)
+            }
+        } else if (_keyMark != null && isValid) {
+            var t = Time.time
             meshRenderer.highlight = Vec4.new(0.6, 0.85, 1, 0.18 + (t * 4).sin * 0.06)
         } else if (_elite != null && isValid && health > 0 && !flashing) {
             var t = Time.time
@@ -411,10 +572,14 @@ class SkeletonMage is Skeleton {
         var spell = GameObject.load("[assets]/GameObjects/Skeletons/Spell.gameobject")
         spell.transform.position = origin
         spell.transform.scale = spell.transform.scale * 0.7
-        spell.target = Player
+        spell.target = foeClass
         spell.owner = this
         spell.direction = aim.normalized
         spell.speed = 11
+        if (ally) {
+            spell.damage = (spell.damage * power).round
+            spell.rimColor = Skeleton.thrallColor(thrallTier)
+        }
         Online.shot(spell, "[assets]/GameObjects/Skeletons/Spell.gameobject")
     }
 
@@ -429,10 +594,13 @@ class SkeletonMage is Skeleton {
         super.update_roaming()
 
         animator.looping = true
-        animator.current = walking_anim
+        animator.current = ally && move.sqrMagnitude == 0 ? idle_anim : walking_anim
+        // A thrall keeps up with its master.
+        if (ally) moveSpeed = 4
     }
 
     update_seeking() {
+        if (ally) moveSpeed = 3.2
         super.update_seeking()
         // Too close to cast in peace: back off if there's room, otherwise stand and fight.
         if (state == EnemyState.fleeing) {
@@ -615,8 +783,14 @@ class SkeletonMelee is Skeleton {
 
     update_roaming() {
         super.update_roaming()
-        moveSpeed = 1.2
         animator.looping = true
+        if (ally) {
+            // A thrall runs to keep up with its master.
+            moveSpeed = runSpeed
+            animator.current = move.sqrMagnitude > 0 ? running_anim : idle_anim
+            return
+        }
+        moveSpeed = 1.2
         animator.current = walking_anim
     }
 
@@ -624,8 +798,8 @@ class SkeletonMelee is Skeleton {
         moveSpeed = runSpeed
         _cooldown = _cooldown - Time.deltaTime
 
-        if (target != null && target.state == PlayerState.dead) {
-            state = EnemyState.cheer
+        if (targetDown) {
+            state = ally ? EnemyState.roaming : EnemyState.cheer
             return
         }
         if (targetDistance > seekDistance) {
@@ -672,10 +846,12 @@ class SkeletonMelee is Skeleton {
             if (target != null && targetDistance < attackDistance + 0.6) {
                 var to = (target.transform.position - transform.position).normalized
                 if (Vec3.dot(to, fwd) > 0.3) {
-                    if (target.getHit(fwd, damage)) {
+                    var dmg = (damage * power).round
+                    if (target.getHit(fwd, dmg)) {
                         Sfx.at("hit", target.transform.position)
                         Fx.sparks(target.transform.position + Vec3.up * 1.1, fwd)
-                        drink(damage)
+                        if (ally) Fx.number(target.transform.position, "%(dmg)", Vec3.new(0.6, 1, 0.45))
+                        drink(dmg)
                     }
                 }
             }
@@ -1002,6 +1178,7 @@ class SkeletonShieldbearer is SkeletonWarrior {
     alignToMove() { turnTo(move) }
 
     getHit(dir, dmg) {
+        if (ally) return false
         var flat = Vec3.new(dir.x, 0, dir.z)
         if (health > 0 && state != EnemyState.attack && state != EnemyState.dead && flat.sqrMagnitude > 0.0001) {
             var fwd = transform.rotation * Vec3.new(0, 0, 1)
@@ -1020,7 +1197,7 @@ class SkeletonShieldbearer is SkeletonWarrior {
 
     update() {
         super.update()
-        if (isValid && health > 0 && elite == null && !keybearer && !flashing) {
+        if (isValid && health > 0 && elite == null && !keybearer && !flashing && !ally) {
             meshRenderer.highlight = Vec4.new(0.55, 0.65, 0.85, 0.12)
         }
     }
@@ -1156,12 +1333,12 @@ class SkeletonArcher is SkeletonMage {
         // The bolt model points up its own Y axis: tip it forward, then turn it to the shot.
         bolt.transform.rotation = Quat.euler(0, Math.degrees(dir.x.atan(dir.z)), 0) * Quat.euler(-90, 0, 0)
         bolt.kind = "bolt"
-        bolt.target = Player
+        bolt.target = foeClass
         bolt.owner = this
         bolt.direction = dir
         bolt.speed = 15
         bolt.lifetime = 1.6
-        bolt.damage = damage
+        bolt.damage = (damage * power).round
         bolt.knockback = 8
         bolt.reflectable = false
         Online.shot(bolt, "[assets]/GameObjects/Characters/Bolt.gameobject")
@@ -1170,7 +1347,7 @@ class SkeletonArcher is SkeletonMage {
 
     update() {
         super.update()
-        if (isValid && health > 0 && elite == null && !keybearer && !flashing) {
+        if (isValid && health > 0 && elite == null && !keybearer && !flashing && !ally) {
             meshRenderer.highlight = Vec4.new(0.9, 0.7, 0.4, 0.1)
         }
     }

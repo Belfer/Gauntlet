@@ -1,0 +1,226 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "72eff2c4-6d26-4705-841d-77099bf50c4d",
+        "type": "GameObject",
+        "version": 1
+    },
+    "gameobject": {
+        "name": "ReflectionNecromancer",
+        "className": "ReflectionNecromancer",
+        "entity": {
+            "id": 0
+        },
+        "components": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "Transform",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483650,
+                "polymorphic_name": "MeshFilter",
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "meshes": [
+                            {
+                                "uuid": "039a2423-8bd2-8104-b4fe-84c359544067",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Head_Hooded_11.mesh"
+                            },
+                            {
+                                "uuid": "4bcbe10e-5ed0-82f1-8fef-80b58578c276",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Body_2.mesh"
+                            },
+                            {
+                                "uuid": "2950961f-2e01-814c-9cf9-9e9e38d83276",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmLeft_0.mesh"
+                            },
+                            {
+                                "uuid": "d5665533-c81b-86a1-a6ef-55288a73dca4",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_ArmRight_1.mesh"
+                            },
+                            {
+                                "uuid": "7efc2cf5-77d8-899a-ac0e-c22bdec6f694",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegLeft_3.mesh"
+                            },
+                            {
+                                "uuid": "26b0079c-6045-831f-ba2d-4ee0c68c818d",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_LegRight_4.mesh"
+                            },
+                            {
+                                "uuid": "45373a02-7c84-8be3-828f-4151a15f9f65",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Rogue_Cape_5.mesh"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "MeshRenderer",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "materials": [
+                            {
+                                "uuid": "7d01dc76-b080-4dde-971a-653d3a6e70f1",
+                                "path": "[assets]/Models/Characters/RogueHooded/Necromancer_0.material"
+                            }
+                        ],
+                        "shadowCastingMode": 1,
+                        "receiveShadows": true,
+                        "contributeGI": true,
+                        "receiveGI": true
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483652,
+                "polymorphic_name": "Animator",
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "skeleton": {
+                            "uuid": "84633eec-6764-8136-89ce-f3472212dcbd",
+                            "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_0.skeleton"
+                        },
+                        "animations": [
+                            {
+                                "uuid": "979fd9fd-fb96-89f7-a022-c17d8a7508b0",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_2H_Melee_Idle_34.animation"
+                            },
+                            {
+                                "uuid": "f10904d7-19c9-89ca-8b60-d98666660b97",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Idle_1.animation"
+                            },
+                            {
+                                "uuid": "e950b810-6bbb-848d-8bd2-7425c68dffb4",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Running_A_6.animation"
+                            },
+                            {
+                                "uuid": "1eb3dacd-c722-8c20-828f-b167db101261",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Running_Strafe_Left_9.animation"
+                            },
+                            {
+                                "uuid": "1ddc556c-9cac-8f09-b93e-8dc8964e6899",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Running_Strafe_Right_8.animation"
+                            },
+                            {
+                                "uuid": "6c13f7bd-0013-879d-a07f-f4aa8f59a814",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Walking_Backwards_5.animation"
+                            },
+                            {
+                                "uuid": "0dd06089-de2c-83e5-bf9e-4e52ae026f2a",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Spellcasting_63.animation"
+                            },
+                            {
+                                "uuid": "5335a6ba-cfaf-8ef5-8991-7aa3a23fa659",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_2H_Melee_Attack_Slice_36.animation"
+                            },
+                            {
+                                "uuid": "72311769-78b7-8c38-aacd-f784149824e8",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_2H_Melee_Attack_Stab_37.animation"
+                            },
+                            {
+                                "uuid": "cf8c5e05-51b0-84f5-ba50-c74a6023b755",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_2H_Melee_Attack_Chop_35.animation"
+                            },
+                            {
+                                "uuid": "546eb411-25e7-880c-bd0f-7e95fa636542",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_2H_Melee_Attack_Spin_38.animation"
+                            },
+                            {
+                                "uuid": "394a5356-9d62-82e9-9055-2df55bbed22e",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Hit_A_24.animation"
+                            },
+                            {
+                                "uuid": "8e2a1244-4066-87a6-b6cc-ff83c49e4bf7",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Death_A_26.animation"
+                            },
+                            {
+                                "uuid": "87fa8e95-ef21-80e2-bf71-4936e4e2f022",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Spellcast_Shoot_60.animation"
+                            },
+                            {
+                                "uuid": "ee3f06dc-e0f7-8c42-b577-ad517c2f3b21",
+                                "path": "[assets]/Models/Characters/RogueHooded/RogueHooded_Spellcast_Raise_61.animation"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483653,
+                "polymorphic_name": "CharacterController",
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "offset": {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        },
+                        "width": 0.5,
+                        "height": 1.0,
+                        "stepHeight": 0.3499999940395355
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 2147483654,
+                "polymorphic_name": "Attributes",
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {}
+                }
+            }
+        ],
+        "asset": "",
+        "properties": [],
+        "bounds": {
+            "min": {
+                "x": 3.227558135986328,
+                "y": 6.219780921936035,
+                "z": -13.889729499816895
+            },
+            "max": {
+                "x": 5.170064926147461,
+                "y": 8.40612506866455,
+                "z": -12.903550148010254
+            }
+        },
+        "colliderBounds": {
+            "min": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "max": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    }
+}

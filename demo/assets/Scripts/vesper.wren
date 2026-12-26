@@ -1262,7 +1262,8 @@ class Vesper is Enemy {
         var i = 0
         while (i < _minions.count) {
             var m = _minions[i]
-            if (!m[0].isValid) {
+            // One a necromancer turned is no longer the boss's.
+            if (!m[0].isValid || m[0].ally) {
                 _minions.removeAt(i)
             } else {
                 m[1] = m[1] + dt

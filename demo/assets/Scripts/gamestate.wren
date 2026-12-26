@@ -62,7 +62,8 @@ class Hero {
     lock=(fn) { _locked = fn }
     unlocked { _locked == null || _locked.call() }
     // What the locked card says.
-    unlockHint { "Defeat the Unchained to unlock" }
+    unlockHint { _unlockHint != null ? _unlockHint : "Defeat the Unchained to unlock" }
+    unlockHint=(v) { _unlockHint = v }
 
     // The hero's training room (a Level of the "training" campaign).
     training { _training }
@@ -266,7 +267,9 @@ class GameState {
             Level.new("Scenes/Training/wizard.scene", "The Cloister", "TRAINING",
                 "Learn the staff", "Count your bolts: the fourth one bursts and hits everything around it."),
             Level.new("Scenes/Training/highlander.scene", "The Glen Pit", "TRAINING",
-                "Learn the claymore", "Swings are slow to chain but cut wide. Every hit that lands turns the next blow aside.")
+                "Learn the claymore", "Swings are slow to chain but cut wide. Every hit that lands turns the next blow aside."),
+            Level.new("Scenes/Training/necromancer.scene", "The Barrow", "TRAINING",
+                "Learn the grave staff", "What you kill yourself rises strongest. What the others kill rises weak.")
         ]
         __campaigns = [
             Campaign.new("main", "The Bone Sanctum", story,
@@ -292,12 +295,18 @@ class GameState {
                 "Right mouse / LT: force field", Vec4.new(0.45, 0.65, 1, 1)),
             Hero.new("highlander", "Highlander", "CLAYMORE",
                 "Slow, wide, two-handed swings that cut through crowds; the third spins all the way round.",
-                "Right mouse / LT: whirlwind", Vec4.new(0.35, 0.75, 0.6, 1))
+                "Right mouse / LT: whirlwind", Vec4.new(0.35, 0.75, 0.6, 1)),
+            Hero.new("necromancer", "Necromancer", "GRAVE STAFF",
+                "Quick staff combos up close. Turns the dead against each other.",
+                "Right: tap to turn, hold to mark", Vec4.new(0.7, 1, 0.35, 1))
         ]
         // Their training rooms, in the same order.
         for (i in 0...__heroes.count) __heroes[i].training = training[i]
         // The highlander joins after the Unchained falls.
         __heroes[3].lock = Fn.new { GameState.demigodSlain }
+        // The necromancer joins once the whole game is won: Vesper's ledger closed.
+        __heroes[4].lock = Fn.new { GameState.vesperSlain }
+        __heroes[4].unlockHint = "Defeat Vesper to unlock"
         // Where the sanctum warps to when the captive falls on the third run: the demigod's
         // arena. It belongs to no campaign; beating the demigod is the true end of the story.
         __aerie = Level.new("Scenes/aerie.scene", "The Bone Aerie", "TRUE FINAL",
@@ -519,6 +528,8 @@ class GameState {
         __greedFrozen = false
         __keys = 0
         __enemies = []
+        __allies = []
+        __reaper = null
         __projectiles = []
         __interactables = []
         __breakables = []
@@ -706,6 +717,20 @@ class GameState {
         var i = __projectiles.indexOf(p)
         if (i >= 0) __projectiles.removeAt(i)
     }
+
+    // The dead fighting for the heroes (a necromancer's thralls, Skeleton.raise): out of the
+    // enemies list, so blades and aim pass them by and they don't hold a level open.
+    static allies { __allies }
+    static addAlly(e) { __allies.add(e) }
+    static removeAlly(e) {
+        var i = __allies.indexOf(e)
+        if (i >= 0) __allies.removeAt(i)
+    }
+
+    // The necromancer whose staff or poison is dealing the blow being struck right now (null:
+    // anyone else's). Enemy.getHit remembers it on the killing blow (Enemy.reapedBy).
+    static reaper { __reaper }
+    static reaper=(v) { __reaper = v }
 
     static addEnemy(e) { __enemies.add(e) }
     static removeEnemy(e) {
