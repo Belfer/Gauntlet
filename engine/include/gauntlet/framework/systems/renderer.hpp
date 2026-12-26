@@ -2,11 +2,14 @@
 
 #include <gauntlet/engine/core/ecs.hpp>
 #include <gauntlet/engine/core/math.hpp>
+#include <gauntlet/engine/containers/hash_map.hpp>
 #include <gauntlet/engine/modules/graphics.hpp>
 #include <gauntlet/framework/systems/render_context.hpp>
 
 class Material;
+class Mesh;
 class MeshFilter;
+struct ModelData;
 class MeshRenderer;
 class Light;
 
@@ -27,6 +30,13 @@ public:
 	void AddPreviewRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources = INVALID_GRAPHICS_HANDLE);
 	void AddPreviewLight(const Vec3& position, const Light& light);
 	void EndPreview();
+
+	// One mesh drawn with a material, as a MeshRenderer's would be (mesh particles): call between
+	// CollectDrawCommands' start and end (Particles::CollectDraws), or BeginPreview and EndPreview.
+	void AppendMesh(const Mat4& worldMtx, const Mesh& mesh, const Material& material, const Vec4& highlight, bool castShadows, u32 layers = 1);
+	// Draws now, in the view being rendered: vertices made this frame (Mesh::Vertex, in world
+	// space) with a material, lit by the lights near the bounds (particle quads).
+	void DrawDynamic(const Material& material, GraphicsHandle vertexBuffer, GraphicsHandle indexBuffer, u32 numIndices, const Vec3& center, f32 radius);
 
 	void DrawCommand(const GraphicsHandle pipeline, u32 numResourceBindings, const GraphicsHandle* pResourcesBindings, u32 numBuffers, const GraphicsHandle* pBuffers, const u64* offset, const GraphicsHandle indexBuffer, u32 count, u32 instances = 1);
 	// Opaque geometry; then blended materials and particles.
@@ -71,6 +81,9 @@ public:
 
 private:
 	void AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources);
+	void AppendMeshDraw(const Mat4& worldMtx, const Mesh& mesh, const Material& material, const HashMap<String, Vec4>* overrides,
+		bool receiveShadows, const Vec4& highlight, u32 layers, bool castShadows, bool visible, GraphicsHandle animResources);
+	void AssignLights(ModelData& model, const Vec3& center, f32 radius) const;
 	void FinishDrawCommands(); // each draw's lights, then one upload of every draw's data
 	void AppendLight(const Vec3& position, const Light& light);
 	void UploadLights();

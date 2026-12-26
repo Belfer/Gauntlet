@@ -303,6 +303,49 @@ foreign class AudioSource {
     toString { "[%(clip), %(volume)]" }
 }
 
+foreign class ParticleSystem {
+    /// @internal
+    construct new() {}
+
+    /// The particle effect it plays, as a path such as `"[assets]/Effects/Embers.particles"` (empty: none). Setting it while playing starts the new one.
+    foreign effect
+    foreign effect=(v)
+
+    /// Whether it starts playing as soon as the game runs (true by default).
+    foreign playOnStart
+    foreign playOnStart=(v)
+
+    /// How fast it plays: 1 by default, 0.5 half speed.
+    foreign speed
+    foreign speed=(v)
+
+    /// Destroys the object once the effect has finished and its last particle is gone.
+    foreign destroyWhenDone
+    foreign destroyWhenDone=(v)
+
+    /// Plays the effect from the start (again, if it's playing).
+    foreign play()
+    /// Stops emitting; the particles already out live out their lives. `stop(true)` removes them too.
+    foreign stop()
+    foreign stop(clear)
+    /// Freezes it, particles and all, while true.
+    foreign paused
+    foreign paused=(v)
+    /// Removes its particles (it keeps emitting if playing).
+    foreign clear()
+    /// `count` particles at once from every emitter, or only emitter number `emitter` (from 0), playing or not.
+    foreign emit(count)
+    foreign emit(count, emitter)
+    /// Whether it's emitting.
+    foreign isPlaying
+    /// Whether it's emitting or still has particles out.
+    foreign isAlive
+    /// Its particles alive now.
+    foreign particleCount
+
+    toString { "[%(effect)]" }
+}
+
 foreign class Camera {
     /// @internal
     construct new() {}

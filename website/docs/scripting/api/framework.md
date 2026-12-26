@@ -154,6 +154,7 @@ Component classes, for `#!components` and `component`. Their values are set in t
 | [`Camera`](#camera) | fov, aspect, near, far |
 | [`Light`](#light) | intensity, falloff, colour, shadow layers |
 | [`AudioSource`](#audiosource) | clip, volume, pitch, playback |
+| [`ParticleSystem`](#particlesystem) | effect, playback, speed, emitting by hand |
 | [`AudioListener`](#others) | none |
 | [`Attributes`](#others) | none |
 | [`Spline`](#others) | none |
@@ -300,6 +301,32 @@ Plays an Ogg clip from where its object is. Whether it loops, plays on start and
 _sfx.clip = "[assets]/Audio/Combat/block_0.ogg"
 _sfx.pitch = 1.1
 _sfx.play()
+```
+
+### ParticleSystem
+
+Plays a particle effect (a `.particles` asset) where its object is, and moves with it. See [Particles](../../guides/particles.md).
+
+| Member | Description |
+|---|---|
+| `effect`, `effect=(v)` | The particle effect it plays, as a path such as `"[assets]/Effects/Embers.particles"` (empty: none). Setting it while playing starts the new one. |
+| `playOnStart`, `playOnStart=(v)` | Whether it starts playing as soon as the game runs (true by default). |
+| `speed`, `speed=(v)` | How fast it plays: 1 by default, 0.5 half speed. |
+| `destroyWhenDone`, `destroyWhenDone=(v)` | Destroys the object once the effect has finished and its last particle is gone. |
+| `play()` | Plays the effect from the start (again, if it's playing). |
+| `stop()`, `stop(clear)` | Stops emitting; the particles already out live out their lives. `stop(true)` removes them too. |
+| `paused`, `paused=(v)` | Freezes it, particles and all, while true. |
+| `clear()` | Removes its particles (it keeps emitting if playing). |
+| `emit(count)`, `emit(count, emitter)` | `count` particles at once from every emitter, or only emitter number `emitter` (from 0), playing or not. |
+| `isPlaying` | Whether it's emitting. |
+| `isAlive` | Whether it's emitting or still has particles out. |
+| `particleCount` | Its particles alive now. |
+
+```wren
+_fire = component(ParticleSystem)
+_fire.speed = 2            // burn faster
+_fire.emit(20)             // a puff on top of what it emits anyway
+_fire.stop()               // the flame dies down
 ```
 
 ### Others

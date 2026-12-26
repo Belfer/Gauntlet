@@ -1,0 +1,43 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "0880fbec-f3e6-480f-8565-8202c332399a",
+        "type": "Material",
+        "version": 1
+    },
+    "material": {
+        "shader": {
+            "uuid": "",
+            "path": "[assets]/Shaders/Particles/ParticleAdditive.shader"
+        },
+        "textures": [
+            {
+                "key": "Albedo",
+                "value": {
+                    "uuid": "cba8e4ed-8fa1-879f-acd3-324b065adb0a",
+                    "path": "[assets]/Textures/Particles/trace_01.texture"
+                }
+            }
+        ],
+        "properties": [
+            {
+                "key": "Intensity",
+                "value": {
+                    "x": 4.0,
+                    "y": 0,
+                    "z": 0,
+                    "w": 0
+                }
+            },
+            {
+                "key": "Softness",
+                "value": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0,
+                    "w": 0
+                }
+            }
+        ]
+    }
+}

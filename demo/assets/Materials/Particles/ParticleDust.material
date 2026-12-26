@@ -1,0 +1,16 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "d40921a5-1515-4377-bfe5-0da0f180aed0",
+        "type": "Material",
+        "version": 1
+    },
+    "material": {
+        "shader": {
+            "uuid": "",
+            "path": "[assets]/Shaders/Particles/ParticleUnlit.shader"
+        },
+        "textures": [],
+        "properties": []
+    }
+}

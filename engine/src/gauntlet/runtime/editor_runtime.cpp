@@ -51,6 +51,7 @@
 #include "gauntlet/editor/core/asset_selftest.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/core/asset_migration.hpp"
+#include "gauntlet/editor/core/asset_importer.hpp"
 #include "gauntlet/editor/views/asset_inspector.hpp"
 #include "gauntlet/editor/views/scene_view.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
@@ -466,6 +467,36 @@ int Runtime::Launch(int argc, char** argv)
 				GAUNTLET_LOGE("Failed to resave {}: {}", argv[j], e.what());
 				ok = false;
 			}
+		}
+		Shutdown();
+		return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+	}
+
+	// GauntletEditor <project> --import <file> [<file> ...]: import images (.png) and models (.fbx,
+	// .glb, .obj) as the asset browser's Import does, then exit. Paths are like [assets]/Textures/a.png.
+	for (int i = 1; i < argc; i++)
+	{
+		if (String(argv[i]) != "--import")
+			continue;
+
+		Reload();
+		bool ok = true;
+		for (int j = i + 1; j < argc && String(argv[j]).rfind("--", 0) != 0; j++)
+		{
+			const String path = argv[j];
+			const String ext = File::GetExt(path);
+			bool imported = false;
+			if (ext == "png")
+				imported = AssetImporter::ImportTexture(path);
+			else if (ext == "fbx" || ext == "glb" || ext == "obj")
+				imported = AssetImporter::ImportModel(path);
+			else
+				GAUNTLET_LOGE("Can't import {}: only .png, .fbx, .glb and .obj", path);
+			if (imported)
+				GAUNTLET_LOGI("Imported {}", path);
+			else
+				GAUNTLET_LOGE("Failed to import {}", path);
+			ok = ok && imported;
 		}
 		Shutdown();
 		return ok ? EXIT_SUCCESS : EXIT_FAILURE;

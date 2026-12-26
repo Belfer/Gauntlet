@@ -38,19 +38,26 @@ if (p.z > 0) UI.rect(p.x - 20, p.y, 40, 4, Vec4.new(0.8, 0.1, 0.1, 1))
 
 ## Particles
 
-Soft, camera-facing particles simulated on the CPU. Additive particles glow; the others are alpha blended, so they can be dark (smoke). All members are static.
+Particles simulated on the CPU. `play` and `playAlong` fire a particle effect (a `.particles` asset made in the editor) once, somewhere in the world; for an effect that stays on an object, such as a torch's flame, give the object a [`ParticleSystem`](framework.md#particlesystem) instead. `emit` is the quick way, with no asset: soft, camera-facing dots. Additive dots glow; the others are alpha blended, so they can be dark (smoke). All members are static. See [Particles](../../guides/particles.md).
 
 | Member | Description |
 |---|---|
 | `Particles.emit(position, velocity, spread, count, color, colorEnd, size, life, gravity, additive)` | Spawns `count` particles at `position` (`Vec3`). Each moves at `velocity` (`Vec3`) plus a random offset of up to `spread` in every direction. Colour and alpha fade from `color` to `colorEnd` (`Vec4`), and size shrinks to half over `life` seconds. `gravity` is in m/s², negative pulls down. `additive` is a Bool. |
-| `Particles.clear()` | Removes every particle. |
+| `Particles.play(effect, position)` | Plays a particle effect (a `.particles` path such as `"[assets]/Effects/Sparks.particles"`) once at `position` (`Vec3`); it goes when it's done. A looping effect plays one cycle. |
+| `Particles.play(effect, position, rotation)` | The same, turned by `rotation` (`Quat`): a cone shoots along the rotated up axis. |
+| `Particles.playAlong(effect, position, direction)` | The same, turned so the effect's up axis (the way a cone shoots) points along `direction` (`Vec3`): sparks off a hit. |
+| `Particles.clear()` | Removes every particle: the ones `emit` made, the effects `play` started and every `ParticleSystem`'s. |
+| `Particles.liveCount` | How many particles are alive now, everywhere. |
 
 ```wren
-// Sparks
+// Sparks off a hit, along the hit's normal
+Particles.playAlong("[assets]/Effects/Sparks.particles", hitPoint, normal)
+
+// The same without an asset
 Particles.emit(pos, dir * 3, 2.5, 16, Vec4.new(1, 0.85, 0.45, 1), Vec4.new(1, 0.25, 0, 0), 0.07, 0.35, -9, true)
 ```
 
-At most 4096 particles are alive at once.
+At most 4096 of `emit`'s dots are alive at once. Effects have their own limit per emitter, its **Max particles**.
 
 ## Graphics
 

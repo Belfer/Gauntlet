@@ -50,6 +50,7 @@ struct ShaderFallback
 	String color;
 	String emissive;
 	bool lit = true;
+	bool vertexColor = false;  // multiply by the vertex colour (particles carry theirs in it)
 	String opacity;            // a float property; empty: opacityScale alone
 	f32 opacityScale = 1.0f;
 };

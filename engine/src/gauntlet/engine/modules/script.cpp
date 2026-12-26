@@ -43,6 +43,7 @@
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
 #include <gauntlet/framework/systems/particles.hpp>
+#include <gauntlet/framework/components/particle_system.hpp>
 #include <gauntlet/framework/systems/ui.hpp>
 #include <gauntlet/framework/gameobject.hpp>
 
@@ -856,7 +857,7 @@ i32 Script::ComponentOrder(const String& name)
 {
 	// Where it sits, then what draws it, what moves it, what it gives off; the rest by name after.
 	static const char* order[] = { "Transform", "MeshFilter", "MeshRenderer", "Animator", "CharacterController",
-		"Collider", "RigidBody", "Attributes", "Light", "Camera", "AudioSource", "AudioListener", "Spline" };
+		"Collider", "RigidBody", "Attributes", "Light", "Camera", "AudioSource", "AudioListener", "ParticleSystem", "Spline" };
 	for (i32 i = 0; i < (i32)(sizeof(order) / sizeof(order[0])); ++i)
 		if (name == order[i])
 			return i;
@@ -1946,6 +1947,19 @@ void Script::BindApi()
 		{
 			Script::BindFunction<decltype(&Particles::Emit), &Particles::Emit>(true, "emit(_,_,_,_,_,_,_,_,_,_)");
 			Script::BindFunction<decltype(&Particles::Clear), &Particles::Clear>(true, "clear()");
+			Script::BindCFunction(true, "play(_,_)", [](WrenVM* vm)
+				{
+					Particles::Play(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec3>::Get(vm, 2));
+				});
+			Script::BindCFunction(true, "play(_,_,_)", [](WrenVM* vm)
+				{
+					Particles::Play(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec3>::Get(vm, 2), ScriptArg<Quat>::Get(vm, 3));
+				});
+			Script::BindCFunction(true, "playAlong(_,_,_)", [](WrenVM* vm)
+				{
+					Particles::PlayAlong(ScriptArg<String>::Get(vm, 1), ScriptArg<Vec3>::Get(vm, 2), ScriptArg<Vec3>::Get(vm, 3));
+				});
+			Script::BindFunction<decltype(&Particles::GetLiveCount), &Particles::GetLiveCount>(true, "liveCount");
 		}
 		Script::EndClass();
 
@@ -2444,6 +2458,30 @@ void Script::BindApi()
 
 		Script::BeginComponentClass<RigidBody>("RigidBody");
 		{
+		}
+		Script::EndClass();
+
+		Script::BeginComponentClass<ParticleSystem>("ParticleSystem");
+		{
+			Script::BindFunction<decltype(&ParticleSystem::GetEffectPath), &ParticleSystem::GetEffectPath>(false, "effect");
+			Script::BindFunction<decltype(&ParticleSystem::SetEffectPath), &ParticleSystem::SetEffectPath>(false, "effect=(_)");
+			Script::BindFunction<decltype(&ParticleSystem::GetPlayOnStart), &ParticleSystem::GetPlayOnStart>(false, "playOnStart");
+			Script::BindFunction<decltype(&ParticleSystem::SetPlayOnStart), &ParticleSystem::SetPlayOnStart>(false, "playOnStart=(_)");
+			Script::BindFunction<decltype(&ParticleSystem::GetSimulationSpeed), &ParticleSystem::GetSimulationSpeed>(false, "speed");
+			Script::BindFunction<decltype(&ParticleSystem::SetSimulationSpeed), &ParticleSystem::SetSimulationSpeed>(false, "speed=(_)");
+			Script::BindFunction<decltype(&ParticleSystem::GetDestroyWhenDone), &ParticleSystem::GetDestroyWhenDone>(false, "destroyWhenDone");
+			Script::BindFunction<decltype(&ParticleSystem::SetDestroyWhenDone), &ParticleSystem::SetDestroyWhenDone>(false, "destroyWhenDone=(_)");
+			Script::BindFunction<decltype(&ParticleSystem::Play), &ParticleSystem::Play>(false, "play()");
+			Script::BindCFunction(false, "stop()", [](WrenVM* vm) { ScriptArg<ParticleSystem&>::Get(vm, 0).Stop(false); });
+			Script::BindCFunction(false, "stop(_)", [](WrenVM* vm) { ScriptArg<ParticleSystem&>::Get(vm, 0).Stop(ScriptArg<bool>::Get(vm, 1)); });
+			Script::BindFunction<decltype(&ParticleSystem::IsPaused), &ParticleSystem::IsPaused>(false, "paused");
+			Script::BindFunction<decltype(&ParticleSystem::SetPaused), &ParticleSystem::SetPaused>(false, "paused=(_)");
+			Script::BindFunction<decltype(&ParticleSystem::Clear), &ParticleSystem::Clear>(false, "clear()");
+			Script::BindCFunction(false, "emit(_)", [](WrenVM* vm) { ScriptArg<ParticleSystem&>::Get(vm, 0).Emit(ScriptArg<i32>::Get(vm, 1)); });
+			Script::BindCFunction(false, "emit(_,_)", [](WrenVM* vm) { ScriptArg<ParticleSystem&>::Get(vm, 0).Emit(ScriptArg<i32>::Get(vm, 1), ScriptArg<i32>::Get(vm, 2)); });
+			Script::BindFunction<decltype(&ParticleSystem::IsPlaying), &ParticleSystem::IsPlaying>(false, "isPlaying");
+			Script::BindFunction<decltype(&ParticleSystem::IsAlive), &ParticleSystem::IsAlive>(false, "isAlive");
+			Script::BindFunction<decltype(&ParticleSystem::GetParticleCount), &ParticleSystem::GetParticleCount>(false, "particleCount");
 		}
 		Script::EndClass();
 

@@ -13,7 +13,7 @@ public:
 	static void Shutdown();
 	static void Present(bool& show);
 
-	// Whether the Asset Editor can show this file (.gameobject, .skeleton, .animation).
+	// Whether the Asset Editor can show this file (.gameobject, .skeleton, .animation, .particles).
 	static bool CanOpen(const String& path);
 	// Opens a tab for the file, or brings its tab forward.
 	static void Open(const String& path);

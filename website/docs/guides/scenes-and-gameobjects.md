@@ -91,13 +91,14 @@ An object placed from a `.gameobject` keeps a link to it. The scene saves only w
 
 ## The Asset Editor
 
-**View > Asset Editor**, or double-click a `.gameobject`, `.skeleton` or `.animation`. Each file opens in a tab with a 3D preview; the Inspector edits the tab's copy, which is saved with Ctrl + S (and has its own undo).
+**View > Asset Editor**, or double-click a `.gameobject`, `.skeleton`, `.animation` or `.particles`. Each file opens in a tab with a 3D preview; the Inspector edits the tab's copy, which is saved with Ctrl + S (and has its own undo).
 
 | Tab | What it shows |
 |---|---|
 | GameObject | The object's meshes under a studio light rig, its own light, and its Animator's clips playing |
 | Skeleton | The bones over a model that uses them. Click a joint to add a socket, then move it with the gizmo |
 | Animation | The clip playing on a model, with a timeline. Double-click the timeline to add an event, drag to move one, right-click to delete it |
+| Particle effect | The effect playing on a loop, with its emitters' shapes. Restart, pause, slow it down, or carry it round a circle to see trails (see [particles](particles.md)) |
 
 Right-drag (or Alt + drag) orbits, middle-drag pans, the wheel zooms and F frames the asset.
 

@@ -6,7 +6,7 @@ sidebar_label: Command line
 ## GauntletEditor
 
 ```sh
-GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose] [--hardened] [--patch <package>]] [--harden <file.cpp>] [--resave <scene>...] [--migrate-assets]
+GauntletEditor [path/to/Name.project] [--package <folder> [--no-zip] [--loose] [--hardened] [--patch <package>]] [--harden <file.cpp>] [--resave <scene>...] [--import <file>...] [--migrate-assets]
 GauntletEditor --pak-list <file.gpak> [--verify] [<project> | --key <hex>]
 GauntletEditor --pak-extract <file.gpak> <folder> [<project> | --key <hex>]
 GauntletEditor <project> --cook-shader <shader> [--target gles] [--out <file>]
@@ -27,6 +27,7 @@ GauntletEditor <project> --asset-selftest | --script-editor-selftest
 | `--pak-extract <file.gpak> <folder>` | Writes a pack's files into a folder, then exits. The secrets aren't written. |
 | `<project>` or `--key <hex>` | With `--pak-list` or `--pak-extract`: the key of an encrypted pack, from the project's stored pack key or given as 64 hex digits. `GAUNTLET_SECRET_PACK_KEY` works too. |
 | `--resave <scene>...` | Loads each scene and saves it again, then exits. Scenes are given as asset paths such as `[assets]/main.scene`. Saving refreshes each object's `bounds` and `colliderBounds` in the file. |
+| `--import <file>...` | Imports images (`.png`) and models (`.fbx`, `.glb`, `.obj`), as the asset browser's Import does, then exits. Files are given as asset paths such as `[assets]/Textures/smoke.png`. Importing again keeps each asset's id. |
 | `--migrate-assets` | Converts a project from before asset ids, as File > Convert to asset ids... does, then exits. See [asset ids](../guides/assets-and-materials.md#asset-ids). |
 | `--cook-shader <shader>` | Cooks a Slang shader, given as an `[assets]/...` path or a file name, and writes the cooked shader to `--out <file>` (or prints it), then exits. `--target` is `gles`, the default. Needs no window or graphics driver. See [Slang shaders](../guides/assets-and-materials.md#slang-shaders). |
 | `--capture <file.png>` | Saves a picture of the editor after a few frames, then exits. `--scene <scene>` opens another scene for this run, `--object <name>` selects an object in it, `--inspect <asset>` selects an asset, `--select <asset>` selects it in the asset browser and `--open <asset>` opens one in the Asset Editor. |

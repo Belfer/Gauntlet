@@ -1,6 +1,7 @@
 #include "gauntlet/editor/views/inputmap_inspector.hpp"
 #include "gauntlet/editor/views/inspector_view.hpp"
 #include "gauntlet/editor/views/asset_editor_view.hpp"
+#include "gauntlet/editor/views/particle_inspector.hpp"
 
 #include "gauntlet/editor/core/assets.hpp"
 #include "gauntlet/editor/core/command.hpp"
@@ -30,6 +31,8 @@
 #include <gauntlet/framework/components/light.hpp>
 #include <gauntlet/framework/components/mesh_filter.hpp>
 #include <gauntlet/framework/components/mesh_renderer.hpp>
+#include <gauntlet/framework/components/particle_system.hpp>
+#include <gauntlet/framework/systems/particles.hpp>
 #include <gauntlet/framework/components/rigidbody.hpp>
 #include <gauntlet/framework/components/spline.hpp>
 #include <gauntlet/framework/components/transform.hpp>
@@ -50,6 +53,7 @@ static GameObjectData g_selectedAsset;
 static String g_selectedAssetPath;
 
 static Resource<DataAsset> g_selectedData;
+static Resource<ParticleEffect> g_selectedParticles;
 
 // Overrides of the selected object when it's an instance of a .gameobject (framework/
 // placed_objects.hpp): fields it changes from the asset get a bar in the margin, and right-click
@@ -97,7 +101,7 @@ static ComponentEditState g_componentEdit;
 
 // The components the Inspector can draw, in component order.
 static const char* const EDITABLE_COMPONENTS[] = { "Transform", "MeshFilter", "MeshRenderer", "Animator", "CharacterController",
-	"Collider", "RigidBody", "Light", "Camera", "AudioSource", "AudioListener", "Spline" };
+	"Collider", "RigidBody", "Light", "Camera", "AudioSource", "AudioListener", "ParticleSystem", "Spline" };
 
 // "Add Component": a menu of those [has] says it lacks, the ones the script can use first.
 static void AddComponentButton(const std::function<bool(const String&)>& has)
@@ -897,6 +901,51 @@ public:
 };
 
 template <>
+class Inspector<ParticleSystem>
+{
+public:
+	static void Inspect(ParticleSystem& cmp)
+	{
+		if (ComponentHeader("Particle System", "ParticleSystem"))
+		{
+			ImGui::Indent(10);
+			Resource<ParticleEffect> effect = cmp.m_effect;
+			ImGui::AlignTextToFramePadding();
+			ImGui::Text("Effect");
+			ImGui::SameLine(110);
+			if (ResourceSlot("##Effect", effect, 0, "No effect"))
+				cmp.SetEffect(effect);
+			MarkOverride("effect");
+			ImGui::Checkbox("Play on start", &cmp.m_playOnStart);
+			MarkOverride("playOnStart");
+			ImGui::SameLine();
+			ImGui::Checkbox("Destroy when done", &cmp.m_destroyWhenDone);
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+				ImGui::SetTooltip("Destroys the object once the effect has finished and its last particle is gone");
+			MarkOverride("destroyWhenDone");
+			ImGui::DragFloat("Speed", &cmp.m_simulationSpeed, 0.01f, 0.0f, 10.0f, "%.2fx");
+			MarkOverride("simulationSpeed");
+
+			// The selected system plays in the Scene view (Particles::SimulateInEditor).
+			if (const ParticleSimulation* sim = cmp.FindSimulation())
+			{
+				if (ImGui::SmallButton(ICON_FA_REDO " Restart"))
+					cmp.Play();
+				ImGui::SameLine();
+				if (ImGui::SmallButton(cmp.IsPaused() ? ICON_FA_PLAY " Resume" : ICON_FA_PAUSE " Pause"))
+					cmp.SetPaused(!cmp.IsPaused());
+				ImGui::SameLine();
+				ImGui::TextDisabled("%u particles, %.1f s", sim->GetParticleCount(), sim->GetTime());
+			}
+			ImGui::Unindent(10);
+		}
+		ImGui::Spacing();
+		ImGui::Separator();
+		ImGui::Spacing();
+	}
+};
+
+template <>
 class Inspector<Camera>
 {
 public:
@@ -1605,7 +1654,7 @@ void InspectorView::InspectGameObject(GameObjectData& data, const String& path, 
 		ComponentBase& cmp = *data.components[i];
 		ImGui::PushID((int)i);
 		InspectStoredComponent<Transform>(cmp) || InspectStoredComponent<Camera>(cmp) || InspectStoredComponent<Light>(cmp)
-			|| InspectStoredComponent<AudioSource>(cmp) || InspectStoredComponent<AudioListener>(cmp)
+			|| InspectStoredComponent<AudioSource>(cmp) || InspectStoredComponent<AudioListener>(cmp) || InspectStoredComponent<ParticleSystem>(cmp)
 			|| InspectStoredComponent<MeshFilter>(cmp) || InspectStoredComponent<MeshRenderer>(cmp)
 			|| InspectStoredComponent<Animator>(cmp) || InspectStoredComponent<CharacterController>(cmp)
 			|| InspectStoredComponent<Collider>(cmp) || InspectStoredComponent<RigidBody>(cmp) || InspectStoredComponent<Spline>(cmp);
@@ -1689,6 +1738,7 @@ void InspectorView::Initialize()
 {
 	DataEditors()[Type<Material>::Id()] = [](void* data) { return Inspector<Material>::Inspect(*static_cast<Material*>(data), false); };
 	DataEditors()[Type<DataAsset>::Id()] = [](void* data) { return InspectDataAsset(*static_cast<DataAsset*>(data)); };
+	DataEditors()[Type<ParticleEffect>::Id()] = [](void* data) { return ParticleInspector::InspectEffect(*static_cast<ParticleEffect*>(data)); };
 }
 
 void InspectorView::Shutdown()
@@ -1696,6 +1746,7 @@ void InspectorView::Shutdown()
 	g_selectedMaterial = Resource<Material>();
 	g_selectedMaterialPath = "";
 	g_selectedData = Resource<DataAsset>();
+	g_selectedParticles = Resource<ParticleEffect>();
 	g_selectedAsset = GameObjectData();
 	g_selectedAssetPath.clear();
 	DataEditors().clear();
@@ -1744,6 +1795,7 @@ void InspectorView::Present(bool& show)
 				INSPECT_COMPONENT(entity, Light);
 				INSPECT_COMPONENT(entity, AudioSource);
 				INSPECT_COMPONENT(entity, AudioListener);
+				INSPECT_COMPONENT(entity, ParticleSystem);
 				INSPECT_COMPONENT(entity, MeshFilter);
 				INSPECT_COMPONENT(entity, MeshRenderer);
 				INSPECT_COMPONENT(entity, Animator);
@@ -1824,11 +1876,24 @@ void InspectorView::Present(bool& show)
 		{
 			const auto& node = AssetManager::GetAssetTree().GetNode(nodeId);
 			const bool ownEditor = node.data.extension == "gameobject" || node.data.extension == "material" || node.data.extension == "data"
-				|| node.data.extension == "inputmap" || AssetEditorView::IsOpen(node.data.path);
+				|| node.data.extension == "inputmap" || node.data.extension == "particles" || AssetEditorView::IsOpen(node.data.path);
 			AssetInspector::Inspect(node.data, ownEditor);
 			if (node.data.extension == "gameobject")
 			{
 				InspectGameObjectAsset(node.data.path);
+			}
+			else if (node.data.extension == "particles" && !AssetEditorView::IsOpen(node.data.path))
+			{
+				if (!g_selectedParticles.HasReference() || g_selectedParticles.GetPath() != node.data.path)
+					g_selectedParticles = Resource<ParticleEffect>(node.data.path);
+				if (!g_selectedParticles)
+					ImGui::TextDisabled("Can't read %s", node.data.path.c_str());
+				else
+				{
+					ImGui::TextDisabled("Double-click it in Assets to watch it play in the Asset Editor.");
+					if (ParticleInspector::InspectEffect(g_selectedParticles.GetData()))
+						g_selectedParticles.Save(node.data.path);
+				}
 			}
 			else if (AssetEditorView::CanOpen(node.data.path))
 			{
@@ -1882,4 +1947,13 @@ void InspectorView::Present(bool& show)
 	}
 
 	ImGui::End();
+}
+bool InspectorView::MaterialSlot(const char* id, Resource<Material>& material)
+{
+	return ResourceSlot(id, material);
+}
+
+bool InspectorView::MeshSlot(const char* id, Resource<Mesh>& mesh)
+{
+	return ResourceSlot(id, mesh);
 }

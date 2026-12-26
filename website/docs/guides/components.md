@@ -174,6 +174,10 @@ The ears of the scene: positioned sounds are panned and faded from the first obj
 
 A marker for an object that makes sound. It has no fields yet: scripts play sounds with the `Audio` class. See [audio](audio.md).
 
+## ParticleSystem
+
+Plays a particle effect (a `.particles` asset) where its object is. **Play on start** plays it when the game runs, **Speed** plays it faster or slower, and **Destroy when done** removes the object once a one-off effect is over. The editor plays the selected object's effect, so you can see it without running the game. See [particles](particles.md).
+
 ## Spline
 
 A marker for paths. It has no fields yet. The scene view shows a curve icon for an object with one.
@@ -192,6 +196,7 @@ Objects without a mesh get an icon, picked by the first of these components they
 | Light | A light bulb |
 | AudioSource | A speaker |
 | AudioListener | Headphones |
+| ParticleSystem | A flame |
 | Spline | A curve |
 | CharacterController | A running figure |
 | Collider | A square |

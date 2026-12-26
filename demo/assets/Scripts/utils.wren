@@ -1,7 +1,7 @@
 import "random" for Random
 import "core" for Time
 import "math" for Math, Vec3, Vec4
-import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light, AudioSource
+import "framework" for GameObject, Transform, MeshFilter, MeshRenderer, Collider, RigidBody, Light, AudioSource, ParticleSystem
 import "fx" for Fx
 import "gamestate" for GameState
 import "graphics" for Particles
@@ -117,7 +117,8 @@ class LightSource is GameObject {
     }
 }
 
-// A flickering light that also draws its own flame and embers. Placed at a torch's flame.
+// A flickering light with its flame and embers. Placed at a torch's flame. The asset's
+// ParticleSystem (Effects/TorchFlame.particles) draws them; a torch without one makes its own.
 class Torch is LightSource {
     construct new(data) {
         super(data)
@@ -126,10 +127,12 @@ class Torch is LightSource {
     start() {
         super.start()
         _flameTimer = 0
+        _particles = component(ParticleSystem)
     }
 
     update() {
         super.update()
+        if (_particles != null) return
 
         _flameTimer = _flameTimer - Time.deltaTime
         if (_flameTimer <= 0) {

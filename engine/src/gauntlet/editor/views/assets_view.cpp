@@ -7,6 +7,7 @@
 #include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/views/script_view.hpp"
 #include "gauntlet/editor/views/asset_editor_view.hpp"
+#include "gauntlet/editor/views/particle_inspector.hpp"
 
 #include <gauntlet/engine/core/asset_registry.hpp>
 #include <gauntlet/engine/core/file.hpp>
@@ -371,6 +372,7 @@ static const char* GetAssetIcon(bool isDirectory, const String& extension)
 			{ hashFn("audio"),		ICON_FA_MUSIC },
 			{ hashFn("terrain"),	ICON_FA_MOUNTAIN },
 			{ hashFn("inputmap"),	ICON_FA_GAMEPAD },
+			{ hashFn("particles"),	ICON_FA_FIRE },
 		};
 		static SizeType g_iconsCount = GAUNTLET_ARRAYSIZE(g_icons);
 
@@ -396,6 +398,7 @@ static ImVec4 GetAssetIconColor(bool isDirectory, const String& extension)
 	if (extension == "mesh")				return ImVec4(0.50f, 0.80f, 0.85f, 1.0f);
 	if (extension == "material")			return ImVec4(0.95f, 0.55f, 0.70f, 1.0f);
 	if (extension == "inputmap")			return ImVec4(0.70f, 0.85f, 0.40f, 1.0f);
+	if (extension == "particles")			return ImVec4(1.00f, 0.65f, 0.30f, 1.0f);
 	if (extension == "texture" || extension == "png") return ImVec4(0.85f, 0.80f, 0.45f, 1.0f);
 	if (extension == "skeleton" || extension == "animation") return ImVec4(0.85f, 0.85f, 0.80f, 1.0f);
 	if (extension == "wav" || extension == "ogg" || extension == "audio") return ImVec4(0.40f, 0.85f, 0.75f, 1.0f);
@@ -891,6 +894,21 @@ static void NewMaterialAsset()
 	Resource<Material>::Create(Material(), "New material").Save(path); // the asset watcher picks the new file up
 }
 
+// A new particle effect: one emitter of glowing dots, to change in the Asset Editor.
+static void NewParticleEffectAsset()
+{
+	if (g_selectedFolder == INVALID_TREENODE_ID)
+		return;
+	const auto& folderPath = AssetManager::GetAssetTree().GetNode(g_selectedFolder).data.path;
+	String path = folderPath + "/NewEffect.particles";
+	for (i32 i = 1; File::Exists(path); ++i)
+		path = folderPath + "/NewEffect" + std::to_string(i) + ".particles";
+	Resource<ParticleEffect>::Create(ParticleInspector::MakeStarter(), "New effect").Save(path); // the asset watcher picks the new file up
+	g_pingPath = path;
+	g_pingTime = ImGui::GetTime();
+	g_pingScroll = true;
+}
+
 static void SaveGameObject(EntityId entityId)
 {
 	if (g_selectedFolder == INVALID_TREENODE_ID)
@@ -1039,6 +1057,8 @@ void AssetsView::Present(bool& show)
 				NewSceneAsset();
 			if (ImGui::MenuItem("Material"))
 				NewMaterialAsset();
+			if (ImGui::MenuItem("Particle Effect"))
+				NewParticleEffectAsset();
 			if (ImGui::MenuItem("Shader..."))
 			{
 				newAssetPopup = true;

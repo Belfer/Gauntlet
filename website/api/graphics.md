@@ -27,16 +27,19 @@ if (p.z > 0) UI.rect(p.x - 20, p.y, 40, 4, Vec4.new(0.8, 0.1, 0.1, 1))
 
 ## Particles
 
-Soft, camera-facing particles simulated on the CPU. Additive particles glow; the others are alpha blended, so they can be dark (smoke). All members are static.
+Particles simulated on the CPU. `play` and `playAlong` fire a particle effect (a `.particles` asset made in the editor) once, somewhere in the world; for an effect that stays on an object, such as a torch's flame, give the object a [`ParticleSystem`](framework.md#particlesystem) instead. `emit` is the quick way, with no asset: soft, camera-facing dots. Additive dots glow; the others are alpha blended, so they can be dark (smoke). All members are static. See [Particles](../../guides/particles.md).
 
 <!-- api Particles -->
 
 ```wren
-// Sparks
+// Sparks off a hit, along the hit's normal
+Particles.playAlong("[assets]/Effects/Sparks.particles", hitPoint, normal)
+
+// The same without an asset
 Particles.emit(pos, dir * 3, 2.5, 16, Vec4.new(1, 0.85, 0.45, 1), Vec4.new(1, 0.25, 0, 0), 0.07, 0.35, -9, true)
 ```
 
-At most 4096 particles are alive at once.
+At most 4096 of `emit`'s dots are alive at once. Effects have their own limit per emitter, its **Max particles**.
 
 ## Graphics
 

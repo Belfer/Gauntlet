@@ -4,6 +4,7 @@
 #include "gauntlet/framework/resources/data_asset.hpp"
 #include "gauntlet/framework/resources/material.hpp"
 #include "gauntlet/framework/resources/mesh.hpp"
+#include "gauntlet/framework/resources/particle_effect.hpp"
 #include "gauntlet/framework/resources/shader.hpp"
 #include "gauntlet/framework/resources/skeleton.hpp"
 #include "gauntlet/framework/resources/texture.hpp"
@@ -50,6 +51,10 @@ void RegisterResourceTypes()
 	dataAsset.saveInline = &SaveDataAssetInline;
 	dataAsset.loadInline = &LoadDataAssetInline;
 	ResourceCache::RegisterType(dataAsset);
+	ResourceTypeInfo particles = Resource<ParticleEffect>::MakeTypeInfo("ParticleEffect", { ".particles" }, AssetHeaderKind::JSON, true);
+	particles.saveInline = &SaveParticleEffectInline;
+	particles.loadInline = &LoadParticleEffectInline;
+	ResourceCache::RegisterType(particles);
 
 	// Our other formats, which carry the header in a "meta" member.
 	AssetRegistry::RegisterExtension(".gameobject", "GameObject", AssetHeaderKind::JSON);

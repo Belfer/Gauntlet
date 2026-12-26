@@ -36,6 +36,7 @@ Gauntlet's own files are JSON, with sorted keys so diffs stay small, except mesh
 | `.gameobject` | A GameObject asset: a script class, components and property values that objects made from it use. |
 | `.data` | A data asset: values for a `DataAsset` class's fields. |
 | `.material` | A shader and the values of its properties. |
+| `.particles` | A particle effect: its emitters, each with its shape, timing, curves and material. See [particles](../guides/particles.md). |
 | `.shader` | GLSL ES, with `#pragma property` lines that declare what a material can set. Shared code goes in `.glsl` files that shaders `#include`. |
 | `.mesh`, `.skeleton`, `.animation`, `.texture` | Imported from a model (`.fbx`, `.glb` and other formats) or an image. Skeletons and clips are JSON text or binary, under the same extension. |
 | `.inputmap` | An input map: the game's actions and the keys, buttons and sticks that trigger them. See [input and local players](../guides/input.md). |

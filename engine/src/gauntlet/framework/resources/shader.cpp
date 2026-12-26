@@ -269,6 +269,7 @@ String Shader::ReadDirectives(const String& source, const String& path, bool sla
 			else if (part == "color") m_fallback.color = name;
 			else if (part == "emissive") m_fallback.emissive = name;
 			else if (part == "lighting") m_fallback.lit = Lower(name) != "none";
+			else if (part == "vertexcolor") m_fallback.vertexColor = Lower(name) != "off";
 			else if (part == "opacity")
 			{
 				// A property or a number, then an optional scale.
@@ -284,7 +285,7 @@ String Shader::ReadDirectives(const String& source, const String& path, bool sla
 						m_fallback.opacityScale = scale;
 				}
 			}
-			else GAUNTLET_LOGW("{} line {}: unknown fallback part '{}' (texture, color, emissive, lighting or opacity).", file, lineNumber, part);
+			else GAUNTLET_LOGW("{} line {}: unknown fallback part '{}' (texture, color, emissive, lighting, vertexcolor or opacity).", file, lineNumber, part);
 		}
 		else if (key == "property")
 		{
@@ -618,10 +619,11 @@ namespace
 	// lighting from up to four of the object's lights, as the hardware lights of a PSP or a
 	// GameCube would, the colours in display space (no HDR, no tonemapping), per-vertex fog, and
 	// a pixel stage that only multiplies the texture by the vertex colour and adds the rest.
-	// FF_TEXTURE, FF_COLOR, FF_EMISSIVE, FF_OPACITY and FF_LIT come from the fallback.
+	// FF_TEXTURE, FF_COLOR, FF_EMISSIVE, FF_OPACITY, FF_LIT and FF_VERTEX_COLOR come from the fallback.
 	constexpr const char* FIXED_FUNCTION_GLSL = R"(
 #ifdef VERTEX
 layout (location = 0) in vec3 Position;
+layout (location = 1) in vec4 Color;
 layout (location = 2) in vec3 Normal;
 layout (location = 4) in vec2 UV;
 layout (location = 5) in ivec4 Bones;
@@ -668,6 +670,9 @@ void main()
     Frag_UV = UV;
 
     vec4 base = FF_COLOR;
+#if FF_VERTEX_COLOR
+    base *= Color; // particles: their colour
+#endif
     vec3 light = vec3(1.0);
 #if FF_LIT
     light = FF_AMBIENT;
@@ -781,6 +786,7 @@ bool Shader::BuildFixedFunction(const String& path)
 	std::snprintf(scale, sizeof(scale), "%.6f", m_fallback.opacityScale); // a float literal: GLSL ES has no int to float
 	prelude += "#define FF_OPACITY (" + (opacity.empty() || type == ShaderPropertyType::TEXTURE ? String("1.0") : "(" + opacity + ")" + (type == ShaderPropertyType::FLOAT ? "" : ".a")) + " * " + scale + ")\n";
 	prelude += String("#define FF_LIT ") + (m_fallback.lit ? "1" : "0") + "\n";
+	prelude += String("#define FF_VERTEX_COLOR ") + (m_fallback.vertexColor ? "1" : "0") + "\n";
 
 	m_compiled = prelude + FIXED_FUNCTION_GLSL;
 	ShaderInfo info;

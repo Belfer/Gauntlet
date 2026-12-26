@@ -57,6 +57,22 @@
                         "shadowIgnoreLayers": 0
                     }
                 }
+            },
+            {
+                "polymorphic_id": 2147483651,
+                "polymorphic_name": "ParticleSystem",
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "effect": {
+                            "uuid": "ebf47921-18ca-4303-9298-262059b1b3e8",
+                            "path": "[assets]/Effects/TorchFlame.particles"
+                        },
+                        "playOnStart": true,
+                        "simulationSpeed": 1.0,
+                        "destroyWhenDone": false
+                    }
+                }
             }
         ],
         "asset": "",

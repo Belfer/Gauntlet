@@ -21,6 +21,10 @@
 #include <gauntlet/framework/resources/skeleton.hpp>
 #include <gauntlet/framework/resources/animation.hpp>
 #include <gauntlet/framework/systems/renderer.hpp>
+#include <gauntlet/framework/systems/particles.hpp>
+#include <gauntlet/framework/resources/particle_effect.hpp>
+#include <gauntlet/framework/resources/particle_effect.serial.hpp>
+#include "gauntlet/editor/views/particle_inspector.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -31,6 +35,7 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <sstream>
 
 namespace
 {
@@ -526,6 +531,152 @@ namespace
 			InspectorView::InspectGameObject(data, path, nullptr);
 			ImGui::Spacing();
 			ImGui::TextDisabled("Saving changes every object placed from this asset,\nexcept the values an object overrides in its scene.");
+		}
+	};
+
+	// -- A particle effect: it plays in 3D, looping; the Inspector edits its emitters.
+	class ParticleTab : public AssetTab
+	{
+	public:
+		ParticleEffect data;
+		Resource<ParticleEffect> live;	// what the preview plays: the working copy
+		ParticleSimulation simulation;
+		String playingOf;
+		bool paused = false;
+		bool showShapes = true;
+		f32 speed = 1.0f;
+		bool moving = false;			// carry the emitter round a circle (trails, WORLD space)
+		f32 moveTime = 0.0f;
+
+		const char* Icon() const override { return ICON_FA_FIRE; }
+
+		static String ToJson(const ParticleEffect& effect)
+		{
+			std::ostringstream out;
+			{
+				cereal::JSONOutputArchive archive(out);
+				archive(cereal::make_nvp("data", effect));
+			}
+			return out.str();
+		}
+
+		bool Load() override
+		{
+			Resource<ParticleEffect> file(path);
+			if (!file)
+				return false;
+			data = file.GetData();
+			live = Resource<ParticleEffect>::Create(data, name + " (preview)");
+			simulation.SetEffect(live);
+			simulation.Play();
+			return true;
+		}
+
+		bool Write() override
+		{
+			Resource<ParticleEffect> file(path);
+			if (!file)
+				return false;
+			// The cached effect takes the new values, so systems playing it in the scene change too.
+			file.GetData() = data;
+			if (!file.Save(path))
+				return false;
+			SetStatus("Saved.");
+			return true;
+		}
+
+		String Snapshot() const override { return ToJson(data); }
+
+		void Restore(const String& snapshot) override
+		{
+			try
+			{
+				std::istringstream in(snapshot);
+				cereal::JSONInputArchive archive(in);
+				ParticleEffect restored;
+				archive(cereal::make_nvp("data", restored));
+				data = restored;
+			}
+			catch (std::exception& e)
+			{
+				GAUNTLET_LOGW("Asset Editor: can't restore {}: {}", path, e.what());
+			}
+		}
+
+		void Draw(Renderer& renderer) override
+		{
+			// The preview plays the working copy as it's edited.
+			if (live)
+				live.GetData() = data;
+
+			ViewOptions();
+			ImGui::SameLine();
+			ImGui::Checkbox("Shapes", &showShapes);
+			ImGui::SameLine();
+			ImGui::TextDisabled("|");
+			ImGui::SameLine();
+			if (ImGui::SmallButton(ICON_FA_REDO))
+				simulation.Play();
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("Restart");
+			ImGui::SameLine();
+			if (ImGui::SmallButton(paused ? ICON_FA_PLAY : ICON_FA_PAUSE))
+				paused = !paused;
+			ImGui::SameLine();
+			ImGui::SetNextItemWidth(90);
+			ImGui::SliderFloat("##speed", &speed, 0.05f, 2.0f, "%.2fx");
+			ImGui::SameLine();
+			ImGui::Checkbox("Move", &moving);
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("Carry the emitter round a circle, to see trails and world-space particles");
+			ImGui::SameLine();
+			ImGui::TextDisabled("%u particles  %.1f s", simulation.GetParticleCount(), simulation.GetTime());
+
+			const f32 dt = paused ? 0.0f : Time::GetUnscaledDeltaTime() * speed;
+			if (moving)
+				moveTime += dt;
+			const Mat4 world = moving ? Mat4::Translate(Vec3(std::cos(moveTime * 1.5f) * 1.5f, 0.0f, std::sin(moveTime * 1.5f) * 1.5f)) : Mat4::Identity();
+			// Plays on a loop, so one-shot effects can be watched.
+			if (!paused && !simulation.IsAlive())
+				simulation.Play();
+			simulation.Simulate(dt, world);
+
+			viewport.SetBounds(Vec3(0, 0.75f, 0), moving ? 2.5f : 1.5f);
+			if (viewport.Begin("##view", ImGui::GetContentRegionAvail()))
+			{
+				renderer.BeginPreview();
+				Particles::AppendDraws(renderer, simulation);
+				if (studioLights)
+					viewport.AddStudioLights(renderer);
+				renderer.EndPreview();
+				Particles::SetPreview(&simulation);
+				viewport.Render(renderer);
+				Particles::SetPreview(nullptr);
+
+				if (showShapes)
+				{
+					List<Vec3> lines;
+					for (const auto& e : data.emitters)
+						if (e.enabled)
+							ParticleInspector::ShapeOutline(e, world, lines);
+					ImDrawList* draw = viewport.GetDrawList();
+					draw->PushClipRect(viewport.GetMin(), viewport.GetMax(), true);
+					for (SizeType i = 0; i + 1 < lines.size(); i += 2)
+					{
+						ImVec2 a, b;
+						if (viewport.Project(lines[i], a) && viewport.Project(lines[i + 1], b))
+							draw->AddLine(a, b, IM_COL32(120, 200, 255, 160));
+					}
+					draw->PopClipRect();
+				}
+				DrawStatus();
+			}
+			viewport.End();
+		}
+
+		void Inspect() override
+		{
+			ParticleInspector::InspectEffect(data);
 		}
 	};
 
@@ -1370,7 +1521,7 @@ void AssetEditorView::Shutdown()
 bool AssetEditorView::CanOpen(const String& path)
 {
 	const String ext = Extension(path);
-	return ext == "gameobject" || ext == "skeleton" || ext == "animation";
+	return ext == "gameobject" || ext == "skeleton" || ext == "animation" || ext == "particles";
 }
 
 bool AssetEditorView::IsOpen(const String& path)
@@ -1394,6 +1545,7 @@ void AssetEditorView::Open(const String& path)
 	if (ext == "gameobject") tab = std::make_unique<GameObjectTab>();
 	else if (ext == "skeleton") tab = std::make_unique<SkeletonTab>();
 	else if (ext == "animation") tab = std::make_unique<AnimationTab>();
+	else if (ext == "particles") tab = std::make_unique<ParticleTab>();
 	else return;
 
 	tab->path = AssetRegistry::NormalizePath(path);
@@ -1521,7 +1673,7 @@ void AssetEditorView::Present(bool& show)
 	if (s.tabs.empty())
 	{
 		const ImVec2 avail = ImGui::GetContentRegionAvail();
-		const char* lines[] = { "No asset open.", "Double-click a .gameobject, .skeleton or .animation in Assets to see it here." };
+		const char* lines[] = { "No asset open.", "Double-click a .gameobject, .skeleton, .animation or .particles in Assets to see it here." };
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + avail.y * 0.4f);
 		for (auto line : lines)
 		{

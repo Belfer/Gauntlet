@@ -107,7 +107,7 @@ class Shop {
         var p = player
         Sfx.play("coins")
         Sfx.play("confirm", 0.6)
-        if (p != null) Fx.gold(p.transform.position + Vec3.up)
+        if (p != null) Fx.spend(p.transform.position + Vec3.up)
         return true
     }
 

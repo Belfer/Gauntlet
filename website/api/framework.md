@@ -115,6 +115,7 @@ Component classes, for `#!components` and `component`. Their values are set in t
 | [`Camera`](#camera) | fov, aspect, near, far |
 | [`Light`](#light) | intensity, falloff, colour, shadow layers |
 | [`AudioSource`](#audiosource) | clip, volume, pitch, playback |
+| [`ParticleSystem`](#particlesystem) | effect, playback, speed, emitting by hand |
 | [`AudioListener`](#others) | none |
 | [`Attributes`](#others) | none |
 | [`Spline`](#others) | none |
@@ -200,6 +201,19 @@ Plays an Ogg clip from where its object is. Whether it loops, plays on start and
 _sfx.clip = "[assets]/Audio/Combat/block_0.ogg"
 _sfx.pitch = 1.1
 _sfx.play()
+```
+
+### ParticleSystem
+
+Plays a particle effect (a `.particles` asset) where its object is, and moves with it. See [Particles](../../guides/particles.md).
+
+<!-- api ParticleSystem -->
+
+```wren
+_fire = component(ParticleSystem)
+_fire.speed = 2            // burn faster
+_fire.emit(20)             // a puff on top of what it emits anyway
+_fire.stop()               // the flame dies down
 ```
 
 ### Others

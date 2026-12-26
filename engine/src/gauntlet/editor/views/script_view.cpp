@@ -1738,7 +1738,7 @@ void ScriptView::Initialize()
 		"Quat", "Mat4", "Color", "Physics", "CollisionFlags", "Audio", "Graphics", "UI", "Particles",
 		"Entity", "Scene", "GameObject", "Transform", "MeshFilter", "MeshRenderer", "Animator",
 		"Camera", "Light", "LightSource", "Collider", "Rigidbody", "CharacterController", "Attributes",
-		"AudioSource", "AudioListener", "Spline", "Game" });
+		"AudioSource", "AudioListener", "ParticleSystem", "Spline", "Game" });
 	s.session = std::make_unique<ImWren::Session>(ScriptDebug::Get());
 	ImWren::Session& session = *s.session;
 

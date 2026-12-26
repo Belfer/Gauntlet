@@ -85,10 +85,12 @@ class Fx {
     static color(r, g, b, a) { Vec4.new(r, g, b, a) }
 
     // Weapon contact: hot sparks along the hit direction.
+    // An authored particle effect (Effects/*.particles), shot along dir.
+    static effect(name) { "[assets]/Effects/" + name + ".particles" }
+
     static sparks(pos, dir) {
         Online.echo("fx", "sparks", [pos, dir])
-        emit(pos, dir * 3, 2.5, 16, color(1, 0.85, 0.45, 1), color(1, 0.25, 0, 0), 0.07, 0.35, -9, true)
-        emit(pos, Vec3.zero, 0.2, 1, color(1, 0.8, 0.5, 0.9), color(1, 0.4, 0.1, 0), 0.6, 0.12, 0, true)
+        Particles.playAlong(effect("Sparks"), pos, dir)
     }
 
     // Skeleton hit: bone chips and dust.
@@ -179,9 +181,17 @@ class Fx {
         emit(pos, Vec3.up * 0.6, 2, count, color(0.5, 0.46, 0.42, 0.45), color(0.4, 0.36, 0.32, 0), 0.6, 1.4, 0, false)
     }
 
+    // Coins (mesh particles, lit by the torches) and glints.
+    // A gold sparkle: loot, pickups, Vesper. No coins in it, as real ones may be flying out beside it.
     static gold(pos) {
         Online.echo("fx", "gold", [pos])
-        emit(pos, Vec3.up * 1.5, 1.2, 14, color(1, 0.85, 0.3, 1), color(1, 0.6, 0.1, 0), 0.07, 0.6, -3, true)
+        Particles.play(effect("GoldSparkle"), pos)
+    }
+
+    // Coins thrown away: gold spent. They're mesh particles, gone when they land.
+    static spend(pos) {
+        Online.echo("fx", "spend", [pos])
+        Particles.play(effect("CoinBurst"), pos)
     }
 
     static heal(pos) {

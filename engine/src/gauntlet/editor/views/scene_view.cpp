@@ -3,6 +3,7 @@
 
 #include "gauntlet/editor/core/selection.hpp"
 #include "gauntlet/editor/core/command.hpp"
+#include "gauntlet/editor/core/toolbar.hpp"
 #include "gauntlet/editor/gizmos/transform_gizmo.hpp"
 
 #include <gauntlet/engine/core/input.hpp>
@@ -30,6 +31,8 @@
 #include <gauntlet/framework/components/audio_source.hpp>
 #include <gauntlet/framework/components/audio_listener.hpp>
 #include <gauntlet/framework/components/spline.hpp>
+#include <gauntlet/framework/components/particle_system.hpp>
+#include <gauntlet/framework/systems/particles.hpp>
 #include <gauntlet/framework/systems/renderer.hpp>
 #include <gauntlet/framework/systems/dynamics.hpp>
 #include <gauntlet/framework/systems/acoustics.hpp>
@@ -44,6 +47,8 @@
 #include <imgui_internal.h>
 #include <ImGuizmo.h>
 #include <IconsFontAwesome5.h>
+
+#include "gauntlet/editor/views/particle_inspector.hpp"
 
 #include <cmath>
 #include <map>
@@ -84,16 +89,16 @@ static const char* VIEW_MODE_TIPS[VIEW_COUNT] = {
 static const int VIEW_MODE_ORDER[VIEW_COUNT] = { VIEW_SHADED, VIEW_UNSHADED, VIEW_SHADED_WIREFRAME, VIEW_WIREFRAME, VIEW_COLLIDERS, VIEW_NORMALS, VIEW_UVS };
 static int g_viewMode = VIEW_SHADED;
 
-enum MarkerKind { MARKER_CAMERA, MARKER_LIGHT, MARKER_AUDIO, MARKER_LISTENER, MARKER_SPLINE, MARKER_CHARACTER, MARKER_COLLIDER, MARKER_EMPTY, MARKER_COUNT };
-static const char* MARKER_NAMES[MARKER_COUNT] = { "Cameras", "Lights", "Audio sources", "Audio listeners", "Splines", "Characters", "Colliders", "Empty objects" };
-static const char* MARKER_KEYS[MARKER_COUNT] = { "Cameras", "Lights", "Audio", "Listeners", "Splines", "Characters", "Colliders", "Empties" };
-static const char* MARKER_ICONS[MARKER_COUNT] = { ICON_FA_VIDEO, ICON_FA_LIGHTBULB, ICON_FA_VOLUME_UP, ICON_FA_HEADPHONES, ICON_FA_BEZIER_CURVE, ICON_FA_RUNNING, ICON_FA_VECTOR_SQUARE, ICON_FA_DOT_CIRCLE };
+enum MarkerKind { MARKER_CAMERA, MARKER_LIGHT, MARKER_AUDIO, MARKER_LISTENER, MARKER_PARTICLES, MARKER_SPLINE, MARKER_CHARACTER, MARKER_COLLIDER, MARKER_EMPTY, MARKER_COUNT };
+static const char* MARKER_NAMES[MARKER_COUNT] = { "Cameras", "Lights", "Audio sources", "Audio listeners", "Particle systems", "Splines", "Characters", "Colliders", "Empty objects" };
+static const char* MARKER_KEYS[MARKER_COUNT] = { "Cameras", "Lights", "Audio", "Listeners", "Particles", "Splines", "Characters", "Colliders", "Empties" };
+static const char* MARKER_ICONS[MARKER_COUNT] = { ICON_FA_VIDEO, ICON_FA_LIGHTBULB, ICON_FA_VOLUME_UP, ICON_FA_HEADPHONES, ICON_FA_FIRE, ICON_FA_BEZIER_CURVE, ICON_FA_RUNNING, ICON_FA_VECTOR_SQUARE, ICON_FA_DOT_CIRCLE };
 
 struct GizmoSettings
 {
     bool show = true;               // everything below at once
     bool icons = true;
-    bool kinds[MARKER_COUNT] = { true, true, true, true, true, true, true, true };
+    bool kinds[MARKER_COUNT] = { true, true, true, true, true, true, true, true, true };
     f32 iconScale = 1.0f;
     bool colliders = true;          // outlines of objects without a mesh
     bool selection = true;          // the selected object's collider
@@ -665,6 +670,13 @@ static void Render(const ImVec2& size)
     renderer.UpdateAnimators();
     renderer.UpdateCameras();
     renderer.UpdateLights();
+    // While editing, the selected particle system plays (the game's own run plays them all).
+    if (!Toolbar::IsPlaying())
+    {
+        const ObjectRef sel = Selection::GetSelected();
+        const EntityId selectedEntity = sel.Is<Entity>() ? sel.As<Entity>()->GetId() : INVALID_ENTITY_ID;
+        Particles::SimulateInEditor(selectedEntity, Time::GetUnscaledDeltaTime());
+    }
     renderer.CollectDrawCommands();
 
     g_drawCmds.clear();
@@ -804,6 +816,7 @@ static MarkerKind GetMarkerKind(Entity e)
     if (e.HasComponent<Light>()) return MARKER_LIGHT;
     if (e.HasComponent<AudioSource>()) return MARKER_AUDIO;
     if (e.HasComponent<AudioListener>()) return MARKER_LISTENER;
+    if (e.HasComponent<ParticleSystem>()) return MARKER_PARTICLES;
     if (e.HasComponent<Spline>()) return MARKER_SPLINE;
     if (e.HasComponent<CharacterController>()) return MARKER_CHARACTER;
     if (e.HasComponent<Collider>()) return MARKER_COLLIDER;
@@ -886,6 +899,21 @@ static void DrawMarkers(const ImVec2& origin, const ImVec2& size, EntityId selec
                 {
                     DrawSphere(dl, vp, trx.GetPosition(), src.GetMinDistance(), origin, size, IM_COL32(120, 200, 255, selected ? 200 : 90), 1.0f);
                     DrawSphere(dl, vp, trx.GetPosition(), src.GetMaxDistance(), origin, size, IM_COL32(120, 200, 255, selected ? 110 : 50), 1.0f);
+                }
+            }
+
+            // The selected particle system's emitter shapes.
+            if (selected && entity.HasComponent<ParticleSystem>())
+            {
+                const ParticleSystem& ps = entity.GetComponent<ParticleSystem>();
+                if (ps.GetEffect())
+                {
+                    List<Vec3> lines;
+                    for (const auto& e : ps.GetEffect().GetData().emitters)
+                        if (e.enabled)
+                            ParticleInspector::ShapeOutline(e, trx.GetMatrix(), lines);
+                    for (SizeType i = 0; i + 1 < lines.size(); i += 2)
+                        DrawClippedLine(dl, vp, lines[i], lines[i + 1], origin, size, IM_COL32(120, 200, 255, 170), 1.0f);
                 }
             }
 

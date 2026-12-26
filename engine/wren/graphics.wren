@@ -150,8 +150,16 @@ class UI {
 class Particles {
     /// Spawns `count` particles at `position` (`Vec3`). Each moves at `velocity` (`Vec3`) plus a random offset of up to `spread` in every direction. Colour and alpha fade from `color` to `colorEnd` (`Vec4`), and size shrinks to half over `life` seconds. `gravity` is in m/s², negative pulls down. `additive` is a Bool.
     foreign static emit(position, velocity, spread, count, color, colorEnd, size, life, gravity, additive)
-    /// Removes every particle.
+    /// Plays a particle effect (a `.particles` path such as `"[assets]/Effects/Sparks.particles"`) once at `position` (`Vec3`); it goes when it's done. A looping effect plays one cycle.
+    foreign static play(effect, position)
+    /// The same, turned by `rotation` (`Quat`): a cone shoots along the rotated up axis.
+    foreign static play(effect, position, rotation)
+    /// The same, turned so the effect's up axis (the way a cone shoots) points along `direction` (`Vec3`): sparks off a hit.
+    foreign static playAlong(effect, position, direction)
+    /// Removes every particle: the ones `emit` made, the effects `play` started and every `ParticleSystem`'s.
     foreign static clear()
+    /// How many particles are alive now, everywhere.
+    foreign static liveCount
 }
 
 /// @internal

@@ -52,6 +52,7 @@ The Inspector shows a selected file's id, its source and how many assets use it,
 | `.wren` | A script | You |
 | `.shader` | A GLSL shader with property comments | You |
 | `.material` | A shader plus values for its properties | Importing a model, or by hand |
+| `.particles` | A particle effect: its emitters (see [particles](particles.md)) | The editor |
 | `.mesh` | A mesh: vertices, normals, UVs, bone weights | Importing a model |
 | `.skeleton` | A model's bones, and the sockets added to them | Importing a model |
 | `.animation` | One animation clip, and the events added to it | Importing a model |
@@ -147,7 +148,7 @@ Compiler messages name the file and line as `N:line`: `0` is the shader itself a
 
 Select a shader in the asset browser to see its queue, whether it writes depth and its properties.
 
-**`#pragma fallback <part> <name>`** says what a GPU without shaders draws the material as. Fixed-function GPUs (PSP, PS2, GameCube and Wii) can't run a shader, so they draw a material from a few of its properties instead: `texture` names the base texture, `color` a colour that multiplies it, `emissive` one that's added unlit, `lighting vertex` or `lighting none` says whether hardware lights it, and `opacity` gives a blended material its alpha (a float property or a number, then an optional scale). Other GPUs ignore these lines. Without them, the material is drawn lit with its first texture.
+**`#pragma fallback <part> <name>`** says what a GPU without shaders draws the material as. Fixed-function GPUs (PSP, PS2, GameCube and Wii) can't run a shader, so they draw a material from a few of its properties instead: `texture` names the base texture, `color` a colour that multiplies it, `emissive` one that's added unlit, `lighting vertex` or `lighting none` says whether hardware lights it, `opacity` gives a blended material its alpha (a float property or a number, then an optional scale), and `vertexcolor on` multiplies the colour by the mesh's vertex colours, which particle shaders need: a particle's colour reaches the shader as its vertex colour. Other GPUs ignore these lines. Without them, the material is drawn lit with its first texture.
 
 ```glsl
 #pragma fallback texture Albedo
@@ -254,7 +255,7 @@ If a shader change doesn't show after reloading with Ctrl + R, reopen the projec
 
 ## Particles
 
-Particles come from scripts, not from a component or an asset: `Particles.emit(...)` fires a burst of soft, camera-facing quads that move, fade and shrink. Additive particles glow; the others are alpha blended, so they can be dark, like smoke. A render pipeline draws them with `drawParticles()`. The Gilded Sin sample's torch flames, embers, spell trails and lava smoke are all particles. See the [graphics API](../scripting/api/graphics.md).
+Particle effects are `.particles` assets made in the editor (**New Asset > Particle Effect**). Each emitter draws its particles with a material, so its shader decides whether they're lit and how they blend. A ParticleSystem component plays an effect on an object, and scripts fire one-off effects with `Particles.play`. The Gilded Sin sample's torch flames, sparks and coin bursts are effects; its spell trails and lava smoke still use `Particles.emit`, the quick way with no asset. See [Particles](particles.md).
 
 ## Audio
 

@@ -712,6 +712,7 @@ void Renderer::CollectDrawCommands()
                 animResources = entity.GetComponent<Animator>().GetResources();
             AppendRenderer(trx.GetMatrix(), mf, mr, animResources);
         });
+    Particles::CollectDraws(*this);
 
     FinishDrawCommands();
 }
@@ -742,7 +743,6 @@ void Renderer::EndPreview()
 
 void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const MeshRenderer& mr, GraphicsHandle animResources)
 {
-    auto& cmds = m_impl->drawCmds;
     if (mr.GetMaterialCount() == 0)
         return;
     const u64 frame = s_drawFrame;
@@ -763,7 +763,7 @@ void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const 
 
     const ShadowCastingMode shadowMode = mr.GetShadowCastingMode();
     const HashMap<String, Vec4>* overrides = mr.GetPropertyOverrides().empty() ? nullptr : &mr.GetPropertyOverrides();
-    
+
     SizeType index = 0;
     for (const auto& mesh : mf.GetMeshes())
     {
@@ -771,57 +771,126 @@ void Renderer::AppendRenderer(const Mat4& worldMtx, const MeshFilter& mf, const 
         const Material* materialPtr = s_materials[index++ % s_materials.size()];
         if (!materialPtr || !mesh)
             continue;
+        AppendMeshDraw(worldMtx, mesh.GetData(), *materialPtr, overrides, mr.GetReceiveShadows(), mr.GetHighlight(), mr.GetLayers(),
+            shadowMode != ShadowCastingMode::OFF, shadowMode != ShadowCastingMode::SHADOWS_ONLY, animResources);
+    }
+}
 
-        const auto& meshData = mesh.GetData();
-        const auto& materialData = *materialPtr;
+void Renderer::AppendMesh(const Mat4& worldMtx, const Mesh& mesh, const Material& material, const Vec4& highlight, bool castShadows, u32 layers)
+{
+    material.PrepareFrame(s_drawFrame);
+    AppendMeshDraw(worldMtx, mesh, material, nullptr, true, highlight, layers, castShadows, true, INVALID_GRAPHICS_HANDLE);
+}
 
-        cmds.emplace_back();
-        DrawCommandData& cmd = cmds.back();
-        cmd.model.meshMtx = meshData.GetMatrix();
-        cmd.model.worldMtx = worldMtx;
-        cmd.model.params = Vec4(mr.GetReceiveShadows() ? 1.0f : 0.0f, 0.0f, 0, 0);
-        cmd.model.highlight = mr.GetHighlight();
-        if (overrides)
-            materialData.Pack(cmd.material.params, overrides);
-        else
-            memcpy(cmd.material.params, materialData.GetPackedParams(), sizeof(cmd.material.params));
-        cmd.overrides = overrides;
-        cmd.layers = mr.GetLayers();
-        cmd.materialRes = materialPtr;
+void Renderer::AppendMeshDraw(const Mat4& worldMtx, const Mesh& meshData, const Material& materialData, const HashMap<String, Vec4>* overrides,
+    bool receiveShadows, const Vec4& highlight, u32 layers, bool castShadows, bool visible, GraphicsHandle animResources)
+{
+    auto& cmds = m_impl->drawCmds;
+    cmds.emplace_back();
+    DrawCommandData& cmd = cmds.back();
+    cmd.model.meshMtx = meshData.GetMatrix();
+    cmd.model.worldMtx = worldMtx;
+    cmd.model.params = Vec4(receiveShadows ? 1.0f : 0.0f, 0.0f, 0, 0);
+    cmd.model.highlight = highlight;
+    if (overrides)
+        materialData.Pack(cmd.material.params, overrides);
+    else
+        memcpy(cmd.material.params, materialData.GetPackedParams(), sizeof(cmd.material.params));
+    cmd.overrides = overrides;
+    cmd.layers = layers;
+    cmd.materialRes = &materialData;
 
-        cmd.vbuffers = meshData.GetVertexBuffers();
-        cmd.ibuffer = meshData.GetIndexBuffer();
-        cmd.numIndices = static_cast<u32>(meshData.GetTriangles().size());
-        cmd.pipeline = materialData.GetPipeline();
-        cmd.matResources = materialData.GetResources();
-        cmd.animResources = animResources;
+    cmd.vbuffers = meshData.GetVertexBuffers();
+    cmd.ibuffer = meshData.GetIndexBuffer();
+    cmd.numIndices = static_cast<u32>(meshData.GetTriangles().size());
+    cmd.pipeline = materialData.GetPipeline();
+    cmd.matResources = materialData.GetResources();
+    cmd.animResources = animResources;
 
-        cmd.blended = materialData.IsBlendedPrepared();
-        cmd.castShadows = shadowMode != ShadowCastingMode::OFF && !cmd.blended;
-        cmd.visible = shadowMode != ShadowCastingMode::SHADOWS_ONLY;
+    cmd.blended = materialData.IsBlendedPrepared();
+    cmd.castShadows = castShadows && !cmd.blended;
+    cmd.visible = visible;
 
-        // World bounding sphere. Skinned meshes move away from their bind pose: pad them.
-        cmd.modelMtx = worldMtx * cmd.model.meshMtx;
-        const f32* d = cmd.modelMtx.data;
-        if (meshData.GetBoundsRadius() > 0.0f)
+    // World bounding sphere. Skinned meshes move away from their bind pose: pad them.
+    cmd.modelMtx = worldMtx * cmd.model.meshMtx;
+    const f32* d = cmd.modelMtx.data;
+    if (meshData.GetBoundsRadius() > 0.0f)
+    {
+        const Vec3& c = meshData.GetBoundsCenter();
+        cmd.center = Vec3(d[0] * c.x + d[4] * c.y + d[8] * c.z + d[12],
+                          d[1] * c.x + d[5] * c.y + d[9] * c.z + d[13],
+                          d[2] * c.x + d[6] * c.y + d[10] * c.z + d[14]);
+        const f32 sx = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+        const f32 sy = d[4] * d[4] + d[5] * d[5] + d[6] * d[6];
+        const f32 sz = d[8] * d[8] + d[9] * d[9] + d[10] * d[10];
+        cmd.radius = meshData.GetBoundsRadius() * std::sqrt(Math::Max(sx, Math::Max(sy, sz)));
+        if (animResources != INVALID_GRAPHICS_HANDLE)
+            cmd.radius = cmd.radius * 1.5f + 0.5f;
+    }
+    else
+    {
+        cmd.center = Vec3(d[12], d[13], d[14]);
+        cmd.radius = UNBOUNDED_RADIUS;
+    }
+}
+
+void Renderer::AssignLights(ModelData& model, const Vec3& center, f32 radius) const
+{
+    const auto& lights = m_impl->lights;
+    f32 dist[MAX_OBJECT_LIGHTS];
+    i32 found[MAX_OBJECT_LIGHTS];
+    u32 count = 0;
+    for (SizeType i = 0; i < lights.size(); ++i)
+    {
+        const Vec3 delta = Vec3(lights[i].position.x - center.x, lights[i].position.y - center.y, lights[i].position.z - center.z);
+        const f32 d2 = Vec3::Dot(delta, delta);
+        const f32 reach = LIGHT_RANGE + radius;
+        if (d2 > reach * reach)
+            continue;
+        if (count < MAX_OBJECT_LIGHTS)
         {
-            const Vec3& c = meshData.GetBoundsCenter();
-            cmd.center = Vec3(d[0] * c.x + d[4] * c.y + d[8] * c.z + d[12],
-                              d[1] * c.x + d[5] * c.y + d[9] * c.z + d[13],
-                              d[2] * c.x + d[6] * c.y + d[10] * c.z + d[14]);
-            const f32 sx = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-            const f32 sy = d[4] * d[4] + d[5] * d[5] + d[6] * d[6];
-            const f32 sz = d[8] * d[8] + d[9] * d[9] + d[10] * d[10];
-            cmd.radius = meshData.GetBoundsRadius() * std::sqrt(Math::Max(sx, Math::Max(sy, sz)));
-            if (animResources != INVALID_GRAPHICS_HANDLE)
-                cmd.radius = cmd.radius * 1.5f + 0.5f;
+            dist[count] = d2;
+            found[count++] = (i32)i;
+            continue;
         }
-        else
+        u32 farthest = 0;
+        for (u32 k = 1; k < count; ++k)
+            if (dist[k] > dist[farthest])
+                farthest = k;
+        if (d2 < dist[farthest])
         {
-            cmd.center = Vec3(d[12], d[13], d[14]);
-            cmd.radius = UNBOUNDED_RADIUS;
+            dist[farthest] = d2;
+            found[farthest] = (i32)i;
         }
     }
+    i32 packed[4] = { 0, 0, 0, 0 };
+    for (u32 k = 0; k < count; ++k)
+        packed[k >> 2] |= found[k] << ((k & 3) * 8);
+    model.lightIndices = Vec4i(packed[0], packed[1], packed[2], packed[3]);
+    model.params.y = (f32)count;
+}
+
+void Renderer::DrawDynamic(const Material& material, GraphicsHandle vertexBuffer, GraphicsHandle indexBuffer, u32 numIndices, const Vec3& center, f32 radius)
+{
+    if (material.GetPipeline() == INVALID_GRAPHICS_HANDLE || numIndices == 0)
+        return;
+    if (m_impl->hasFrustum && !SphereInFrustum(m_impl->frustum, center, radius))
+        return;
+    material.PrepareFrame(s_drawFrame);
+
+    ModelData model;
+    model.params = Vec4(1.0f, 0.0f, 0.0f, 0.0f);
+    AssignLights(model, center, radius);
+    MaterialData params;
+    memcpy(params.params, material.GetPackedParams(), sizeof(params.params));
+    Graphics::UpdateBuffer(m_impl->modelBuffer, BufferData(&model, sizeof(ModelData)));
+    Graphics::UpdateBuffer(m_impl->materialBuffer, BufferData(&params, sizeof(MaterialData)));
+    Graphics::BindResource(m_impl->resources, "ModelBuffer", m_impl->modelBuffer);
+    Graphics::BindResource(m_impl->resources, "MaterialBuffer", m_impl->materialBuffer);
+
+    GraphicsHandle bindings[] = { m_impl->resources, material.GetResources() };
+    const u64 offset = 0;
+    DrawCommand(material.GetPipeline(), 2, bindings, 1, &vertexBuffer, &offset, indexBuffer, numIndices);
 }
 
 void Renderer::FinishDrawCommands()
@@ -846,41 +915,8 @@ void Renderer::FinishDrawCommands()
     m_impl->numInstanceIds = (u32)ids.size();
 
     // Each draw's lights: those whose range reaches its bounds, nearest first if too many.
-    const auto& lights = m_impl->lights;
     for (auto& cmd : cmds)
-    {
-        f32 dist[MAX_OBJECT_LIGHTS];
-        i32 found[MAX_OBJECT_LIGHTS];
-        u32 count = 0;
-        for (SizeType i = 0; i < lights.size(); ++i)
-        {
-            const Vec3 delta = Vec3(lights[i].position.x - cmd.center.x, lights[i].position.y - cmd.center.y, lights[i].position.z - cmd.center.z);
-            const f32 d2 = Vec3::Dot(delta, delta);
-            const f32 reach = LIGHT_RANGE + cmd.radius;
-            if (d2 > reach * reach)
-                continue;
-            if (count < MAX_OBJECT_LIGHTS)
-            {
-                dist[count] = d2;
-                found[count++] = (i32)i;
-                continue;
-            }
-            u32 farthest = 0;
-            for (u32 k = 1; k < count; ++k)
-                if (dist[k] > dist[farthest])
-                    farthest = k;
-            if (d2 < dist[farthest])
-            {
-                dist[farthest] = d2;
-                found[farthest] = (i32)i;
-            }
-        }
-        i32 packed[4] = { 0, 0, 0, 0 };
-        for (u32 k = 0; k < count; ++k)
-            packed[k >> 2] |= found[k] << ((k & 3) * 8);
-        cmd.model.lightIndices = Vec4i(packed[0], packed[1], packed[2], packed[3]);
-        cmd.model.params.y = (f32)count;
-    }
+        AssignLights(cmd.model, cmd.center, cmd.radius);
 
     // One upload each for every draw's model and material data.
     const u32 modelStride = m_impl->modelStride;
@@ -1121,7 +1157,7 @@ GraphicsHandle Renderer::GetMaterialBuffer() const
 void Renderer::DrawTransparent(const Mat4& viewMtx, const Mat4& viewProjMtx)
 {
     DrawCommandList(true);
-    Particles::Render(viewMtx, viewProjMtx);
+    Particles::Render(*this, viewMtx, viewProjMtx, false);
 }
 
 // Rough visibility test of a bounding sphere against one 90 degree cube face.
@@ -1905,10 +1941,8 @@ void RenderContext::DrawSky(const Material& material)
 
 void RenderContext::DrawParticles()
 {
-    PROFILE_SCOPE("Draw Particles", ProfileCategory::PARTICLES);
-    if (s_view.preview)
-        return; // the scene's particles, not the asset's
-    Particles::Render(s_view.viewMtx, s_view.viewProjMtx);
+    // A preview draws the asset's particles (Particles::SetPreview), not the scene's.
+    Particles::Render(*s_renderer, s_view.viewMtx, s_view.viewProjMtx, s_view.preview);
 }
 
 void RenderContext::DrawGizmos()

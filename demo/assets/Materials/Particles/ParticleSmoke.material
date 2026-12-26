@@ -1,0 +1,34 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "36bffdc0-fff4-4617-80e3-0042f26079a2",
+        "type": "Material",
+        "version": 1
+    },
+    "material": {
+        "shader": {
+            "uuid": "",
+            "path": "[assets]/Shaders/Particles/ParticleLit.shader"
+        },
+        "textures": [
+            {
+                "key": "Albedo",
+                "value": {
+                    "uuid": "ce4a7918-c4a1-8909-af15-5326bba8a889",
+                    "path": "[assets]/Textures/Particles/smoke_04.texture"
+                }
+            }
+        ],
+        "properties": [
+            {
+                "key": "Softness",
+                "value": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0,
+                    "w": 0
+                }
+            }
+        ]
+    }
+}

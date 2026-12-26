@@ -30,6 +30,7 @@ module.exports = {
         'guides/scenes-and-gameobjects',
         'guides/components',
         'guides/assets-and-materials',
+        'guides/particles',
         'guides/physics',
         'guides/navigation',
         'guides/audio',

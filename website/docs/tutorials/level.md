@@ -72,7 +72,7 @@ To block a gap with nothing to see, such as the edge of a drop, use an object wi
 
 The scene view shows a light bulb icon for each light. The four lights nearest the camera cast shadows. The renderer uses up to 32 lights; any after the first 32 in the scene are left out.
 
-The Gilded Sin sample's torches are a `Torch` class (in its `Scripts/utils.wren`) that flickers and throws flame particles. Copy that idea once you've read [your first script](first-script.md).
+The Gilded Sin sample's torches are a `Torch` class (in its `Scripts/utils.wren`) that flickers its light, with a ParticleSystem playing `TorchFlame.particles` for the flame (see [particles](../guides/particles.md)). Copy that idea once you've read [your first script](first-script.md).
 
 ## Change a piece everywhere
 

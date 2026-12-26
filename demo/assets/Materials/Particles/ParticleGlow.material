@@ -1,0 +1,26 @@
+{
+    "meta": {
+        "format": 2,
+        "uuid": "32845632-bea3-4100-9afb-24e7c6b19346",
+        "type": "Material",
+        "version": 1
+    },
+    "material": {
+        "shader": {
+            "uuid": "",
+            "path": "[assets]/Shaders/Particles/ParticleAdditive.shader"
+        },
+        "textures": [],
+        "properties": [
+            {
+                "key": "Intensity",
+                "value": {
+                    "x": 2.5,
+                    "y": 0,
+                    "z": 0,
+                    "w": 0
+                }
+            }
+        ]
+    }
+}
